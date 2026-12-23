@@ -658,8 +658,8 @@ fn rtti_template_paths_name_their_vak() {
         Some("nat")
     );
     assert_eq!(
-        rtti_template_vak("Templates/RTTI/WISB_5.JSON").as_deref(),
-        Some("wi")
+        rtti_template_vak("Templates/RTTI/X-WISOB_1.JSON").as_deref(),
+        Some("x-wisob")
     );
     assert_eq!(
         rtti_template_vak("templates/rtti/wi_1.json").as_deref(),
@@ -676,7 +676,7 @@ fn rtti_template_paths_name_their_vak() {
 fn only_the_sectiebestuur_of_the_vak_and_the_admin_change_the_rtti_uitleg() {
     let (_t, s) = setup();
     let nat = RelPath::parse("templates/rtti/nat_3.json").unwrap();
-    let wi = RelPath::parse("templates/rtti/wisb_5.json").unwrap();
+    let wi = RelPath::parse("templates/rtti/1025_5.json").unwrap();
     let text = json!({ "uitleg": { "R": "Leren" } });
     let ok = |who: &Session, rel: &RelPath| check_json_write(&s, Some(who), rel, Some(&text));
     assert!(ok(&session("admin", Role::Beheer), &nat).is_ok());
@@ -721,24 +721,26 @@ fn only_the_sectiebestuur_of_the_vak_and_the_admin_change_the_rtti_uitleg() {
 }
 
 #[test]
-fn the_wiskunde_bestuur_writes_the_bovenbouw_variants() {
+fn a_bestuur_writes_the_rtti_uitleg_of_every_vak_of_its_sectie() {
     let (_t, s) = setup();
+    let mut school = crate::vakken::items::tests::school_json();
+    school["secties"]["wi"]["voorzitter"] = json!("gebr-b");
     s.write_json(
         &RelPath::parse("school.json").unwrap(),
-        &json!({ "secties": { "wi": { "voorzitter": "gebr-b" } } }),
+        &school,
         Expect::Any,
     )
     .unwrap();
     let b = session("gebr-b", Role::Bestuur("wi".into()));
     let text = json!({ "uitleg": {} });
-    for file in ["wi_2", "wisa_4", "WISD_6"] {
+    for file in ["x-wisob_2", "1024_4", "1027_6"] {
         let rel = RelPath::parse(&format!("templates/rtti/{file}.json")).unwrap();
         assert!(
             check_json_write(&s, Some(&b), &rel, Some(&text)).is_ok(),
             "{file}"
         );
     }
-    let nat = RelPath::parse("templates/rtti/nat_4.json").unwrap();
+    let nat = RelPath::parse("templates/rtti/1023_4.json").unwrap();
     assert!(is_forbidden(check_json_write(
         &s,
         Some(&b),
@@ -782,18 +784,6 @@ fn the_login_vak_of_a_docent_parses_and_must_be_theirs() {
         Some("nat")
     );
     assert_eq!(session("admin", Role::Beheer).vak(), None);
-}
-
-#[test]
-fn wiskunde_owns_its_variants() {
-    let v = |list: &[&str]| list.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    assert!(vakken_fit(&v(&["wisa"]), "wi"));
-    assert!(vakken_fit(&v(&["WISOB", "bio"]), "wi"));
-    assert!(vakken_fit(&v(&["wi"]), "wi"));
-    assert!(vakken_fit(&v(&["bio", "nat"]), "nat"));
-    assert!(!vakken_fit(&v(&["wisa"]), "nat"));
-    assert!(!vakken_fit(&v(&["nat"]), "wi"));
-    assert!(!vakken_fit(&[], "nat"));
 }
 
 #[test]
@@ -859,9 +849,9 @@ fn the_folder_of_another_vaks_opdracht_is_refused_too() {
 
 /// The user's example (2026-12-09): T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1 is in 4wisD1 and
 /// 4wisB2. T1 changes S1's scores of a wisD exam, not of a wisB exam. Lenient (user): an exam
-/// without a bovenbouw subcategory, or a group whose subcategory is unknown, counts as before.
+/// without vakken, or a group whose vak is unknown, counts as before.
 fn wiskunde_setup(s: &Storage) {
-    // `wold` is older data without a subcategory (before decision 189): past the guards.
+    // `wold` has no vakken: past the guards.
     let put = |rel: &str, v: Value| {
         crate::locks::unlocked(|| s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any))
             .unwrap();
@@ -872,29 +862,29 @@ fn wiskunde_setup(s: &Storage) {
             json!({ "id": id, "isAdmin": false, "actief": true, "vakken": ["wi"] }),
         );
     }
-    // 4wisD1 has the field; the others only the name (older groups).
+    // The vak of "4awi" is unknown.
     for (id, name, sub, docent, students) in [
-        ("g-d1", "4wisD1", Some("wisd"), "t1", vec!["s1"]),
-        ("g-b1", "4wisB1", None, "t1", vec!["s2"]),
-        ("g-b2", "4wisB2", None, "t2", vec!["s1", "s3"]),
+        ("g-d1", "4wisD1", Some("1027"), "t1", vec!["s1"]),
+        ("g-b1", "4wisB1", Some("1025"), "t1", vec!["s2"]),
+        ("g-b2", "4wisB2", Some("1025"), "t2", vec!["s1", "s3"]),
         ("g-x", "4awi", None, "t2", vec!["s4"]),
     ] {
         let mut g = json!({ "id": id, "name": name, "subject": "wi", "jaarlaag": "4",
                             "docenten": [docent], "student_ids": students });
         if let Some(sub) = sub {
-            g["subcategory"] = json!(sub);
+            g["vak"] = json!(sub);
         }
         put(&format!("{Y}/groups/{id}.json"), g);
     }
     for (id, kind, sub) in [
-        ("wb", "toets", Some("wisb")),
-        ("wd", "toets", Some("wisd")),
+        ("wb", "toets", Some("1025")),
+        ("wd", "toets", Some("1027")),
         ("wold", "toets", None),
-        ("pb", "po", Some("wisb")),
+        ("pb", "po", Some("1025")),
     ] {
         let mut e = json!({ "id": id, "kind": kind, "subject": "wi", "jaarlaag": "4" });
         if let Some(sub) = sub {
-            e["subcategory"] = json!(sub);
+            e["vakken"] = json!([sub]);
         }
         if kind == "po" {
             e["projectgroepen"] = json!([{ "id": "pg", "student_ids": ["s1", "s3"] }]);
@@ -905,7 +895,7 @@ fn wiskunde_setup(s: &Storage) {
     put(
         &format!("{Y}/exams/wbd.json"),
         json!({ "id": "wbd", "kind": "toets", "subject": "wi", "jaarlaag": "4",
-                "subcategories": ["wisd", "wisb"] }),
+                "vakken": ["1027", "1025"] }),
     );
 }
 
@@ -915,7 +905,7 @@ fn check_wi(s: &Storage, who: &Session, student: &str, new: Value) -> Result<()>
 }
 
 #[test]
-fn wiskunde_the_lock_follows_the_exams_subcategory() {
+fn wiskunde_the_lock_follows_the_exams_vakken() {
     let (_t, s) = setup();
     wiskunde_setup(&s);
     let t1 = session("t1", Role::Docent(Some("wi".into())));
@@ -926,16 +916,16 @@ fn wiskunde_the_lock_follows_the_exams_subcategory() {
     assert!(is_forbidden(check_wi(&s, &t1, "s1", score("wb"))));
     assert!(check_wi(&s, &t2, "s1", score("wb")).is_ok());
     assert!(is_forbidden(check_wi(&s, &t2, "s1", score("wd"))));
-    // S2 in T1's 4wisB1 (subcategory from the name).
+    // S2 in T1's 4wisB1.
     assert!(check_wi(&s, &t1, "s2", score("wb")).is_ok());
     // A PO of wisB: the projectgroep with S1 and S3 is all T2's there.
     let graded = json!({ "scores": { "pb": { "c1": 4 } },
                          "po": { "pb": { "projectgroep": "pg" } } });
     assert!(is_forbidden(check_wi(&s, &t1, "s1", graded.clone())));
     assert!(check_wi(&s, &t2, "s1", graded).is_ok());
-    // Lenient: an exam without a subcategory counts any own wiskunde group.
+    // Lenient: an exam without vakken counts any own wiskunde group.
     assert!(check_wi(&s, &t1, "s1", score("wold")).is_ok());
-    // A group whose subcategory is unknown fits every exam (lenient, user 2026-12-09, review 53
+    // A group whose vak is unknown fits every exam (lenient, user 2026-12-09, review 53
     // M2): T2's "4awi" keeps S4 in the wisB and wisD exams, as before step 53.
     assert!(check_wi(&s, &t2, "s4", score("wold")).is_ok());
     assert!(check_wi(&s, &t2, "s4", score("wb")).is_ok());

@@ -14,10 +14,9 @@ const group = (name: string, over: Partial<GroupFields> = {}): GroupFields => ({
 
 const base: GroupFilters = {
   adminSubject: null,
-  subject: 'nat',
   schoolsoort: new Set(['Havo', 'Vwo']),
   jaarlagen: new Set(['1', '2', '3', '4', '5', '6']),
-  klassen: new Set(),
+  vak: null,
   eigenUser: null,
 };
 const names = (list: GroupFields[]) => list.map((g) => g.name);
@@ -38,31 +37,28 @@ describe('Groepen filters (review 1.0 m50)', () => {
     expect(names(filterGroups(list, base))).toEqual(['a']);
   });
 
-  it('jaarlaag (not wiskunde): by the jaarlaag chips', () => {
+  it('jaarlaag: by the jaarlaag chips', () => {
     const list = [group('a', { jaarlaag: 3 }), group('b', { jaarlaag: '4' })];
     expect(names(filterGroups(list, { ...base, jaarlagen: new Set(['4']) }))).toEqual(['b']);
   });
 
-  it('wiskunde: klas and the subcategory chips; no known subcategory passes the chips', () => {
+  it('jaarlaag and the vak chips; an unknown vak passes when one that is on is taught there', () => {
     const list = [
-      group('ob', { jaarlaag: 2, subcategory: 'onderbouw' }),
-      group('a', { jaarlaag: 5, subcategory: 'wisa' }),
-      group('b', { jaarlaag: 5, subcategory: 'wisb' }),
+      group('ob', { jaarlaag: 2, vak: 'x-wisob' }),
+      group('a', { jaarlaag: 5, vak: '1024' }),
+      group('b', { jaarlaag: 5, vak: '1025' }),
       group('none', { jaarlaag: 5 }),
-      group('klas4', { jaarlaag: 4, subcategory: 'wisa' }),
+      group('klas4', { jaarlaag: 4, vak: '1024' }),
     ];
     const f: GroupFilters = {
       ...base,
-      subject: 'wi',
-      jaarlagen: new Set(['WisB']),
-      klassen: new Set(['2', '5']),
+      jaarlagen: new Set(['2', '5']),
+      vak: { sectie: 'wi', on: new Set(['1025']) },
     };
     expect(names(filterGroups(list, f))).toEqual(['b', 'none']);
-    expect(names(filterGroups(list, { ...f, jaarlagen: new Set(['OB', 'WisA']) }))).toEqual([
-      'ob',
-      'a',
-      'none',
-    ]);
+    expect(
+      names(filterGroups(list, { ...f, vak: { sectie: 'wi', on: new Set(['x-wisob', '1024']) } })),
+    ).toEqual(['ob', 'a', 'none']);
   });
 
   it("eigen: the teacher's groups only", () => {

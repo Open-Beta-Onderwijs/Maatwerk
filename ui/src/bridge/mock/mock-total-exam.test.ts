@@ -16,6 +16,7 @@ function totalExam(id = 'pt-1', mode = 'total'): Exam {
     id,
     title: 'Puntentoets',
     subject: 'nat',
+    vakken: ['1023'],
     kind: 'toets',
     structureMode: mode,
     n_term: 1,

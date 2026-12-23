@@ -23,13 +23,15 @@ A session is what the login screen started on this PC. Its role is checked again
 
 "The vak" below is the session's login vak. A teacher of two vakken logs in for each separately
 (**new**, decision 218: score files only of the login vak). A bare `docent` login without a vak
-(older apps) reads only what every login reads and writes nothing (**new**). A deactivated user has none either. `wi` owns the wiskunde variants
-(`wisob`, `wisa`-`wisd`) of observaties and opdrachten (`rights::vakken_fit`).
+(older apps) reads only what every login reads and writes nothing (**new**). A deactivated user has none either. Which vakken a sectie
+owns is in `school.json` `secties.<sectie>.vakken` (1.3): `wi` owns `x-wisob` and `1024`-`1027`, and
+an observatie or opdracht belongs to the sectie of each vakcode it names (`SchoolVakken::owns`). The
+vak of a login, group, exam and rubric is the sectie key.
 
 How a file belongs to a vak: exams, groups and rubrics by `subject`; observaties by
 `subjects[]`, opdrachten by `vakken[]` (both can name several vakken; every file in an opdracht
 folder follows its `opdracht.json`); score files by the path, `<year>/scores/<vak>/<id>.json`;
-RTTI templates by the file name (`templates/rtti/<vak>_<jaar>.json`, `wisa`-`wisd` are `wi`);
+RTTI templates by the file name (`templates/rtti/<vakcode>_<jaar>.json`, the sectie of that vakcode);
 berichten by their thread's exam, opdracht or rubric.
 
 ## Reading
@@ -60,7 +62,7 @@ berichten by their thread's exam, opdracht or rubric.
 3. Observaties hold no student data; the Opdrachten tab names the observaties of every vak's
    opdrachten. Where an observatie is used (the Toets/PO lock, the delete guard and the kept
    chips on the Observaties tab) comes from `observatie_usage`: per observatie only the scope of
-   each linked test and rubric (jaarlaag, schoolsoorten, vak, wiskunde variants), no titles, ids
+   each linked test and rubric (jaarlaag, schoolsoorten, sectie, vakken), no titles, ids
    or students; never another vak's exams or rubrics themselves (**new**, decision 217).
 4. `berichten::access::may_read`: the teachers linked to the thread's exam, opdracht or rubric,
    who was tagged, the bestuur of the vak, the admin. Never through the generic file commands.
@@ -148,7 +150,9 @@ above; write through the write rules (or a core check of its own: PIN flows, Ber
 naar, presence); a session check only (logged in, the login vak, or the admin: Gegevenscontrole,
 snapshots, the data folder, renders and printing of the session's own data, the AI data of the
 logged-in user, never of a gast (decision 233)); or no data of the shared folder (the login
-itself, start-up screens, this PC's files, dialogs).
+itself, start-up screens, this PC's files, dialogs). `migration_check` and `migration_open_folder`
+are in the last class: they answer only after a failed migration to 1.3, when the folder is closed
+and nobody can log in.
 
 The session-checked class has a table of who may call what, `tests/rights/session-commands.json`
 (synthetic data, review 1.0 m13): `logins` (a role, or `none`, to a user id), `files` (the data

@@ -2,13 +2,15 @@
 
 // The Groepen filters, pure (review 1.0 m50: they were inline in the screen; now beside
 // observaties/filter.ts and opdrachten/filter.ts, and tested). A group without schoolsoort never
-// passes (an empty schoolsoort filter shows nothing); a wiskunde group without a known
-// subcategory passes the subcategory chips.
+// passes (an empty schoolsoort filter shows nothing); a group whose vak is
+// unknown passes with the vakken of its jaarlaag.
+
+import { passesVakFilter, type VakFilter } from '../../domain/vakken';
 
 export interface GroupFields {
   name: string;
   subject?: string;
-  subcategory?: string;
+  vak?: string;
   jaarlaag?: string | number;
   schoolsoort?: string[];
   docenten?: string[];
@@ -17,24 +19,13 @@ export interface GroupFields {
 export interface GroupFilters {
   /** The admin's vak choice: only that vak's groups; null for all (and for a teacher). */
   adminSubject: string | null;
-  /** The vak of the list (the admin's choice, else the active vak); `wi` reads klas and chips. */
-  subject: string | null;
   schoolsoort: ReadonlySet<string>;
-  /** Jaarlagen 1-6, or for wiskunde the chips OB, WisA..WisD. */
+  /** Jaarlagen 1-6. */
   jaarlagen: ReadonlySet<string>;
-  /** Wiskunde only: klas 1-6. */
-  klassen: ReadonlySet<string>;
+  vak: VakFilter | null;
   /** "Eigen": the teacher whose groups show, or null for all. */
   eigenUser: string | null;
 }
-
-const SUBCATEGORY_TO_FILTER: Record<string, string> = {
-  onderbouw: 'OB',
-  wisa: 'WisA',
-  wisb: 'WisB',
-  wisc: 'WisC',
-  wisd: 'WisD',
-};
 
 /** The groups that pass the filter bar, by jaarlaag then name. */
 export function filterGroups<T extends GroupFields>(list: readonly T[], f: GroupFilters): T[] {
@@ -43,14 +34,11 @@ export function filterGroups<T extends GroupFields>(list: readonly T[], f: Group
 
   groups = groups.filter((g) => (g.schoolsoort ?? []).some((ss) => f.schoolsoort.has(ss)));
 
-  if (f.subject === 'wi') {
-    groups = groups.filter((g) => {
-      const filterKey = SUBCATEGORY_TO_FILTER[g.subcategory ?? ''];
-      return f.klassen.has(String(g.jaarlaag)) && (!filterKey || f.jaarlagen.has(filterKey));
-    });
-  } else {
-    groups = groups.filter((g) => f.jaarlagen.has(String(g.jaarlaag)));
-  }
+  groups = groups.filter(
+    (g) =>
+      f.jaarlagen.has(String(g.jaarlaag)) &&
+      passesVakFilter({ vakken: g.vak ? [g.vak] : [], jaarlagen: [g.jaarlaag] }, f.vak),
+  );
 
   const user = f.eigenUser;
   if (user) groups = groups.filter((g) => (g.docenten ?? []).includes(user));

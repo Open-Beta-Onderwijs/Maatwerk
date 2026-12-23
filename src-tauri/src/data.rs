@@ -44,7 +44,7 @@ fn camel<T: Serialize>(v: T) -> String {
         .unwrap_or_default()
 }
 
-fn data_check(report: validate::ValidationReport) -> DataCheck {
+pub(crate) fn data_check(report: validate::ValidationReport) -> DataCheck {
     DataCheck {
         files_checked: report.files_checked as u32,
         issues: report

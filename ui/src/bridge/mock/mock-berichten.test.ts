@@ -4,6 +4,7 @@
 // (the admin reads every thread), tags, Bewerken, Verwijderen, read state and the menu.
 
 import { describe, expect, it } from 'vitest';
+import { TEST_SCHOOL } from '../../../tests/test-school';
 import { MockApi, type MockSeed } from './mock-api';
 import type { MessageInput, Tag, TagKind } from '../api';
 
@@ -26,6 +27,7 @@ function rig(adminVak = 'nat'): MockApi {
     put(`gebruikers/${id}.json`, { id, isAdmin, actief: true, vakken: [vak] });
   }
   put('school.json', {
+    ...TEST_SCHOOL,
     naam: 'S',
     minAppVersion: '0.40.0',
     secties: { nat: { voorzitter: 'gebr-v', gast: true } },
@@ -219,7 +221,7 @@ describe('mock berichten', () => {
     expect((await api.berichtenThreads())[0]).toMatchObject({
       unread: 0,
       tagged: 0,
-      code: '302',
+      code: 'H302',
       examType: '',
       diagnostic: false,
     });

@@ -12,7 +12,7 @@ import { Store } from '../../store';
 import { examScoresCsv, poScoresCsv, type CsvGroup } from './csv-export';
 import { examGroups, examObservaties, groupStudentsOf } from './roster';
 
-/** "4A01 Mechanica.csv": the badge code and title, without characters a file name refuses. */
+/** "H4A01 Mechanica.csv": the badge code and title, without characters a file name refuses. */
 function csvFileName(
   exam: Pick<
     Exam,
@@ -21,8 +21,9 @@ function csvFileName(
     | 'parent_id'
     | 'description'
     | 'subject'
-    | 'subcategory'
-    | 'subcategories'
+    | 'vakken'
+    | 'groepen'
+    | 'schoolsoort'
     | 'jaarlaag'
   >,
 ): string {

@@ -70,7 +70,9 @@
     "obs-1756713600102"
   ],
   "subject": "nat",
-  "volgnummer": 301,
+  "vakken": [
+    "1023"
+  ],
   "_meta": {
     "rev": 1,
     "createdBy": "gebr-1756713600001",
@@ -92,5 +94,10 @@
   "parent_id": "nat-toets-h1-krachten-nergie-2025-2026",
   "kind": "toets",
   "diagnostic": false,
-  "obs_from_parent": true
+  "obs_from_parent": true,
+  "groepen": [
+    "3a-nat-2025-2026",
+    "3-nat-cluster-2025-2026"
+  ],
+  "volgnummer": 301
 }

@@ -209,7 +209,7 @@ export async function loadLastSession(): Promise<LocalSession | null> {
 export interface FilterInput {
   schoolsoorten: Iterable<string>;
   jaarlagen: Iterable<string>;
-  jaarlagenKlas: Iterable<string>;
+  vakken?: Iterable<string>;
   eigenOnly: boolean;
 }
 
@@ -218,7 +218,7 @@ export function saveFilterState(userId: string, state: FilterInput): Promise<voi
   const filters: FilterState = {
     schoolsoorten: [...state.schoolsoorten],
     jaarlagen: [...state.jaarlagen],
-    jaarlagenKlas: [...state.jaarlagenKlas],
+    ...(state.vakken ? { vakken: [...state.vakken] } : {}),
     eigenOnly: state.eigenOnly,
   };
   return updateSession((existing) => ({

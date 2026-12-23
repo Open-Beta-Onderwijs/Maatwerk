@@ -17,7 +17,7 @@ import { mountPhotoCrop } from '../components/photo-crop';
 import { RING_COLOURS } from '../domain/gebruikers';
 import { newPinProblem } from '../domain/accounts';
 import { userMessage } from '../bridge/errors';
-import { SUBJECT_DISPLAY } from '../domain/rapport';
+import { sectieKeys, sectieNaam } from '../domain/vakken';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
 import { Store, type User } from '../store';
 import { photoPathFor } from './foto-wijzigen';
@@ -26,8 +26,6 @@ import { opaqueId } from '../domain/v2';
 
 /** A user file as the Gebruikers screens edit it: every user has a voornaam. */
 export type EditableUser = User & { voornaam: string };
-
-const SUBJECTS = ['bio', 'nat', 'schk', 'wi'];
 
 const RING_NAMES = [
   'Blauw',
@@ -137,7 +135,7 @@ export async function openUserModal(
       <span class="form-label">Vakken</span>
       <div class="vak-toggle-group">${chips(
         'vak',
-        SUBJECTS.map((s) => [s, (SUBJECT_DISPLAY as Record<string, string>)[s] ?? s]),
+        sectieKeys().map((s) => [s, sectieNaam(s)]),
         user?.vakken ?? [],
       )}</div>
     </div>`
@@ -272,7 +270,7 @@ export async function openUserModal(
           achternaam: val('#f-uachter'),
           afkorting: val('#f-uafkorting').toUpperCase() || voornaam.slice(0, 3).toUpperCase(),
           schoolsoort: isAdmin ? (user?.schoolsoort ?? []) : selected('.ss-toggle', 'ss'),
-          vakken: isAdmin ? (user?.vakken ?? SUBJECTS) : selected('.vak-toggle', 'vak'),
+          vakken: isAdmin ? (user?.vakken ?? sectieKeys()) : selected('.vak-toggle', 'vak'),
           kleur,
           foto,
           isAdmin: user?.isAdmin ?? false,

@@ -5,8 +5,9 @@
 // the admin too), `@` colleagues and `#` observaties of this opdracht only (decision 121).
 
 import type { Suggestion, Tag } from '../../domain/berichten';
+import { inSentence } from '../../domain/categories';
 import type { Observatie } from '../../domain/types';
-import { VAK_CHIPS } from '../../domain/vakken';
+import { sectieOf, vakNaam } from '../../domain/vakken';
 import { Store } from '../../store';
 import { colleagueSuggestions, joinNl, observatieSuggestions, roleOf, type People } from './people';
 import type { TagState, ThreadContext } from './thread';
@@ -25,13 +26,10 @@ export type OpdrachtThreadContext = Omit<
   'thread' | 'onClose' | 'onRead' | 'compact' | 'header'
 >;
 
-const vakLabel = (code: string): string =>
-  VAK_CHIPS.find(([c]) => c === code)?.[1]?.toLowerCase() ?? code;
-
 /** "Docenten natuurkunde en scheikunde en wie getagd is". */
 function opdrachtAudience(vakken: readonly string[]): string {
   return vakken.length
-    ? `Docenten ${joinNl(vakken.map(vakLabel))} en wie getagd is`
+    ? `Docenten ${joinNl(vakken.map((v) => inSentence(vakNaam(v))))} en wie getagd is`
     : 'Wie getagd is';
 }
 
@@ -40,18 +38,20 @@ export async function opdrachtThreadContext(
   me: string,
 ): Promise<OpdrachtThreadContext> {
   const users = Store.getUsersSync() ?? (await Store.loadUsers());
-  const vakken = (o.vakken ?? []).map((v) => v.toLowerCase());
+  const vakken = o.vakken ?? [];
+  // The teachers of a vak are those of its sectie.
+  const secties = [...new Set(vakken.map((v) => (sectieOf(v) ?? v).toLowerCase()))];
   const linked = new Set(
     users
       .filter(
         (u) =>
           u.actief !== false &&
-          (u.isAdmin || (u.vakken ?? []).some((v) => vakken.includes(v.toLowerCase()))),
+          (u.isAdmin || (u.vakken ?? []).some((v) => secties.includes(v.toLowerCase()))),
       )
       .map((u) => u.id),
   );
-  // The observaties of the active vak (an admin: the opdracht's first vak).
-  const subject = Store.getActiveSubject() ?? vakken[0] ?? null;
+  // The observaties of the active vak (an admin: the sectie of the opdracht's first vak).
+  const subject = Store.getActiveSubject() ?? secties[0] ?? null;
   const allObs = (
     subject ? await Store.getObservaties(subject).catch(() => []) : []
   ) as Observatie[];
@@ -63,7 +63,7 @@ export async function opdrachtThreadContext(
     groups: [],
     students: [],
     obs,
-    vak: vakken[0] ?? '',
+    vak: secties[0] ?? '',
     me,
     linked,
   };

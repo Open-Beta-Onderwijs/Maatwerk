@@ -16,6 +16,8 @@ import {
   watchErrors,
   withMock,
   openSettings,
+  withRoles,
+  rolesOf,
 } from './helpers';
 
 const BIO = 'gebr-1756713600002'; // Docent Leven, bio
@@ -32,7 +34,7 @@ async function seed(
   await expect(page.locator('.subject-card').first()).toBeVisible();
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
   const files: Record<string, unknown> = {
-    'school.json': { ...school, secties: gast ? { nat: { gast: true } } : {} },
+    'school.json': withRoles(school, gast ? { nat: { gast: true } } : {}),
   };
   for (const [id, pin] of Object.entries({ [BIO]: BIO_PIN, ...pins })) {
     const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${id}.json`);
@@ -62,7 +64,7 @@ test('the admin switches the Gastaccount of a sectie on', async ({ page }) => {
   await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const school = await readMockJson<{ secties: Record<string, unknown> }>(page, 'school.json');
-  expect(school.secties).toEqual({ nat: { gast: true } });
+  expect(rolesOf(school)).toEqual({ nat: { gast: true } });
 });
 
 test('a gast logs in without a PIN and nothing is writable on any tab', async ({ page }) => {
@@ -201,7 +203,7 @@ test('Kopieer naar…: a wrong PIN copies nothing, the right one copies as that 
     _meta?: { createdBy?: string };
   }[];
   expect(all.length).toBe(before + 1);
-  const copy = all.find((c) => c.vakken?.[0] === 'bio' && c._meta?.createdBy === BIO);
+  const copy = all.find((c) => c.vakken?.[0] === '1018' && c._meta?.createdBy === BIO);
   expect(copy).toBeTruthy();
   expect(copy!.observaties).toEqual([]);
   const peek = (rel: string) => withMock(page, (m, p) => m.peek(p), rel);
@@ -209,7 +211,7 @@ test('Kopieer naar…: a wrong PIN copies nothing, the right one copies as that 
   expect(await peek(`berichten/opdracht_${copy!.id}/${MSG}.json`)).toBeNull();
 });
 
-test('Kopieer naar… wiskunde asks for the variants (step 50.0b)', async ({ page }) => {
+test('Kopieer naar… wiskunde asks for the vakken (step 50.0b)', async ({ page }) => {
   const errors = watchErrors(page);
   // The fixture's wiskunde teacher is inactive: seed switches them on with a PIN.
   const WI = 'gebr-1756713600003';
@@ -219,19 +221,20 @@ test('Kopieer naar… wiskunde asks for the variants (step 50.0b)', async ({ pag
   await page.locator('[data-action="opd-menu"][data-id="opdracht_1756713600200"]').click();
   await page.getByRole('menuitem', { name: 'Kopieer naar…' }).click();
   const d = page.locator('.dlg').last();
-  const chips = d.locator('.kn-varianten');
+  const chips = d.locator('.kn-vakken');
   await expect(chips).toBeHidden();
   await d.locator('#kn-vak').selectOption('wi');
   await expect(chips).toBeVisible();
   await d.locator('#kn-docent').selectOption(WI);
   await d.locator('#kn-pin').fill('13579');
   await expect(d.locator('#kn-ok')).toBeDisabled();
-  await chips.getByRole('button', { name: 'WisB', exact: true }).click();
+  await chips.getByRole('button', { name: 'Wiskunde B', exact: true }).click();
   await expect(d.locator('#kn-ok')).toBeEnabled();
-  // Another sectie hides the chips again.
+  // Another sectie hides the chips; back at wiskunde they are chosen anew.
   await d.locator('#kn-vak').selectOption('bio');
   await expect(chips).toBeHidden();
   await d.locator('#kn-vak').selectOption('wi');
+  await chips.getByRole('button', { name: 'Wiskunde B', exact: true }).click();
   await d.locator('#kn-docent').selectOption(WI);
   await d.locator('#kn-pin').fill('13579');
   await d.locator('#kn-ok').click();
@@ -240,7 +243,7 @@ test('Kopieer naar… wiskunde asks for the variants (step 50.0b)', async ({ pag
     vakken?: string[];
     _meta?: { createdBy?: string };
   }[];
-  expect(all.find((c) => c._meta?.createdBy === WI)?.vakken).toEqual(['wisb']);
+  expect(all.find((c) => c._meta?.createdBy === WI)?.vakken).toEqual(['1025']);
   expect(errors).toEqual([]);
 });
 
@@ -289,7 +292,7 @@ test('Kopieer naar… versions: a checkbox per version; two copy as a new group 
       versieGroep?: string;
     }[]
   )
-    .filter((c) => c.vakken?.[0] === 'bio')
+    .filter((c) => c.vakken?.[0] === '1018')
     .sort((x, y) => x.versie!.localeCompare(y.versie!));
   expect(copies.map((c) => c.versie)).toEqual(['A', 'B']);
   expect(new Set(copies.map((c) => c.id)).size).toBe(2);

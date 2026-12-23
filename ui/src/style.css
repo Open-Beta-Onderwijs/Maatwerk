@@ -17,6 +17,7 @@
 @import './styles/avatar.css';
 @import './styles/splash.css';
 @import './styles/login.css';
+@import './styles/migration.css';
 @import './styles/photo-crop.css';
 @import './styles/cards.css';
 @import './styles/beheer.css';
@@ -1174,8 +1175,10 @@ code {
   font-style: italic;
 }
 
-/* Subject toggle group — allow wrapping for longer labels */
-#obs-subj-group {
+/* Vak chips: wrap, for the full names of the vakken. */
+#obs-subj-group,
+#op-vak-group,
+#copy-vakken {
   flex-wrap: wrap;
 }
 

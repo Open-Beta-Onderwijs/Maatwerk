@@ -10,10 +10,11 @@ use serde_json::Value;
 
 use crate::ids::{id_text, text_list, text_of, text_or_number};
 use crate::paths::{RelPath, is_year_name};
-use crate::rights::scores::{exam_wi_variants, exam_wis_subs, group_wis_sub};
 use crate::rights::{self, Access, Session};
 use crate::storage::Storage;
 use crate::total_exam::is_total_exam;
+use crate::vakken::items::{exam_vakken, group_vak};
+use crate::vakken::model::{SchoolVakken, item_problems};
 use crate::{Error, Result};
 
 pub mod usage;
@@ -133,7 +134,8 @@ thread_local! {
 
 /// Runs `f` with the edit locks lifted on this thread: "Herstellen uit snapshot" is a repair
 /// (it puts back a version that existed), not an edit, and so is `maatwerk-cli admin reset-pin`
-/// (the admin guard, M2.1). Nothing else may call it (tests set up older shapes with it).
+/// (the admin guard, M2.1), and the migration to 1.3 (`migrate_13::run`, M3.2). Nothing else may
+/// call it (tests set up older shapes with it).
 pub(crate) fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     struct Reset(bool);
     impl Drop for Reset {
@@ -315,11 +317,12 @@ pub(crate) fn group_students(group: &Value) -> Vec<String> {
 }
 
 /// The group fields that stay while a group has students (2.2).
-const GROUP_FIELDS: [(&str, &str); 4] = [
+const GROUP_FIELDS: [(&str, &str); 5] = [
     ("name", "naam"),
     ("jaarlaag", "jaarlaag"),
     ("schoolsoort", "schoolsoort"),
-    ("subject", "vak"),
+    ("subject", "sectie"),
+    ("vak", "vak"),
 ];
 
 /// A value compared as the UI writes it: `"3"` and `3` are the same jaarlaag.
@@ -358,6 +361,8 @@ fn guard_group(storage: &Storage, rel: &RelPath, new: Option<&Value>) -> Result<
     let changed: Vec<&str> = GROUP_FIELDS
         .iter()
         .filter(|(key, _)| !same(old.get(*key), new.get(*key)))
+        // An unknown vak may be filled in (M3 decision 63).
+        .filter(|(key, _)| *key != "vak" || group_vak(&old).is_some())
         .map(|(_, label)| *label)
         .collect();
     if changed.is_empty() {
@@ -376,7 +381,7 @@ fn guard_group(storage: &Storage, rel: &RelPath, new: Option<&Value>) -> Result<
 
 /// The fields every member of a herkansing family shares (decision 5): changed for all at once
 /// (the verzamelkaart) or not at all. The Dutch name is for the message.
-const FAMILY_FIELDS: [(&str, &str); 12] = [
+const FAMILY_FIELDS: [(&str, &str); 11] = [
     ("type", "PTA"),
     ("diagnostic", "diagnostisch"),
     ("weging", "weging"),
@@ -384,15 +389,14 @@ const FAMILY_FIELDS: [(&str, &str); 12] = [
     ("periode", "periode"),
     ("jaarlaag", "jaarlaag"),
     ("schoolsoort", "schoolsoort"),
-    ("subject", "vak"),
-    ("subcategory", "subcategorie"),
-    ("subcategories", "subcategorie"),
+    ("subject", "sectie"),
+    ("vakken", "vak"),
     ("kind", "soort toets"),
     ("rubric_id", "rubric"),
 ];
 
-/// The PO fields that stay once its family has data (decision 8). The subcategories have their
-/// own rule for every exam (decision 188, `guard_wis_subs`).
+/// The PO fields that stay once its family has data (decision 8). The vakken have their own
+/// rule for every exam (decision 188, `guard_vakken`).
 const PO_SCOPE_FIELDS: [(&str, &str); 3] = [
     ("jaarlaag", "jaarlaag"),
     ("schoolsoort", "schoolsoort"),
@@ -501,51 +505,40 @@ fn family_has_data(scores: &Scores<'_>, root: &str) -> Result<bool> {
 }
 
 fn labels_changed(fields: &[(&str, &str)], old: &Value, new: &Value) -> Vec<String> {
-    let mut out: Vec<String> = fields
+    fields
         .iter()
         .filter(|(key, _)| !same(old.get(*key), new.get(*key)))
         .map(|(_, label)| (*label).to_owned())
-        .collect();
-    out.dedup(); // `subcategory` and `subcategories` share a label
-    out
+        .collect()
 }
 
-/// Decision 189: every wiskunde test or PO has a subcategory: jaarlaag 1-3 `onderbouw` (set by
-/// the app), 4-6 at least one of A-D. Why `exam` breaks that, or `None` (also without a jaarlaag:
-/// Gegevenscontrole's).
-pub(crate) fn wis_sub_problem(exam: &Value) -> Option<&'static str> {
-    if text_of(exam, "subject") != Some("wi") {
+/// Decision 189, M3 decision 58: an exam has at least one vak, each of its own sectie. Why `exam`
+/// breaks that, or `None` (also when the sectie has no vakken in `school.json`).
+pub(crate) fn exam_vak_problem(school: &SchoolVakken, exam: &Value) -> Option<String> {
+    let sectie = text_of(exam, "subject").unwrap_or("");
+    if school.vakken_of(sectie).is_empty() {
         return None;
     }
-    let jaarlaag: u32 = exam
-        .get("jaarlaag")
-        .and_then(text_or_number)
-        .and_then(|j| j.trim().parse().ok())?;
-    if jaarlaag >= 4 {
-        exam_wis_subs(exam).is_empty().then_some(
-            "Een wiskundetoets van jaarlaag 4-6 heeft minstens één subcategorie nodig (A, B, C \
-             of D).",
-        )
-    } else {
-        let onderbouw = text_of(exam, "subcategory")
-            .is_some_and(|s| s.eq_ignore_ascii_case("onderbouw"))
-            && exam_wis_subs(exam).is_empty();
-        (!onderbouw)
-            .then_some("Een wiskundetoets van jaarlaag 1-3 heeft de subcategorie onderbouw.")
+    let vakken = exam_vakken(exam);
+    if vakken.is_empty() {
+        return Some("Een toets heeft minstens één vak nodig.".into());
     }
+    let keys: Vec<&str> = vakken.iter().map(String::as_str).collect();
+    item_problems(school, sectie, &keys).into_iter().next()
 }
 
-/// Decision 188: a wiskunde subcategory can always be added to an exam; one is removed only while
-/// no student of its groups has data for the exam's family.
-fn guard_wis_subs(
+/// Decision 188: a vak can always be added to an exam; one is removed only while no student of its
+/// groups has data for the exam's family.
+fn guard_vakken(
+    school: &SchoolVakken,
     scores: &Scores<'_>,
     rel: &RelPath,
     id: &str,
     old: &Value,
     new: &Value,
 ) -> Result<()> {
-    let after = exam_wis_subs(new);
-    let removed: Vec<String> = exam_wis_subs(old)
+    let after = exam_vakken(new);
+    let removed: Vec<String> = exam_vakken(old)
         .into_iter()
         .filter(|s| !after.contains(s))
         .collect();
@@ -556,8 +549,7 @@ fn guard_wis_subs(
     let mut students = BTreeSet::new();
     for g in groups_of(storage, year)? {
         let subject = text_of(&g, "subject").unwrap_or("");
-        if subject.eq_ignore_ascii_case(vak)
-            && group_wis_sub(&g).is_some_and(|s| removed.contains(&s))
+        if subject.eq_ignore_ascii_case(vak) && group_vak(&g).is_some_and(|s| removed.contains(&s))
         {
             students.extend(group_students(&g));
         }
@@ -575,24 +567,21 @@ fn guard_wis_subs(
     if !scored {
         return Ok(());
     }
-    let letters: Vec<String> = removed
-        .iter()
-        .map(|s| s.trim_start_matches("wis").to_ascii_uppercase())
-        .collect();
+    let names: Vec<&str> = removed.iter().map(|v| school.naam(v)).collect();
     Err(refuse(
         rel,
         format!(
-            "Er zijn al scores van leerlingen in subcategorie {}: die kan niet meer worden \
-             verwijderd.",
-            letters.join(", ")
+            "Er zijn al scores van leerlingen van {}: dat vak kan niet meer worden verwijderd.",
+            names.join(", ")
         ),
     ))
 }
 
 /// 2.3, 2.4 and the family rule for one exam write.
 fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Value) -> Result<()> {
-    if let Some(problem) = wis_sub_problem(new) {
-        return Err(refuse(rel, problem.into()));
+    let school = SchoolVakken::of(storage);
+    if let Some(problem) = exam_vak_problem(&school, new) {
+        return Err(refuse(rel, problem));
     }
     let old = storage
         .read_json(rel)
@@ -609,7 +598,7 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
         if !same(old.get("subject"), new.get("subject")) && scores.any_data(&[id])? {
             return Err(refuse(
                 rel,
-                "Er zijn scores ingevoerd voor deze toets: het vak ligt vast.".into(),
+                "Er zijn scores ingevoerd voor deze toets: de sectie ligt vast.".into(),
             ));
         }
         // 2.3: a question of an exam with data stays.
@@ -631,8 +620,8 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
                     .into(),
             ));
         }
-        // Decision 188: a subcategory is removed only while none of its students has data.
-        guard_wis_subs(&scores, rel, id, old, new)?;
+        // Decision 188: a vak is removed only while none of its students has data.
+        guard_vakken(&school, &scores, rel, id, old, new)?;
         // Decision 8: a PO's scope and rubric stay once its family has data.
         if text_of(new, "kind") == Some("po") || text_of(old, "kind") == Some("po") {
             let changed = labels_changed(&PO_SCOPE_FIELDS, old, new);
@@ -668,7 +657,7 @@ fn guard_family_member(
         let Some(root) = read_exam(storage, year, root_id)? else {
             return Ok(()); // an orphan: Gegevenscontrole reports it
         };
-        let mut changed: Vec<String> = FAMILY_FIELDS
+        let changed: Vec<String> = FAMILY_FIELDS
             .iter()
             .filter(|(key, _)| {
                 let was = old.and_then(|o| o.get(*key));
@@ -676,7 +665,6 @@ fn guard_family_member(
             })
             .map(|(_, label)| (*label).to_owned())
             .collect();
-        changed.dedup(); // `subcategory` and `subcategories` share a label
         if !changed.is_empty() {
             return Err(refuse(
                 rel,
@@ -866,8 +854,8 @@ struct LinkedTest {
     jaarlaag: String,
     schoolsoort: Vec<String>,
     subject: String,
-    /// `exam_wi_variants`: empty when any wiskunde variant fits.
-    variants: Vec<String>,
+    /// Empty: any vak of the sectie fits.
+    vakken: Vec<String>,
 }
 
 /// What links an observatie: tests (any year), rubrics and opdrachten.
@@ -920,7 +908,7 @@ fn links_of(storage: &Storage, id: &str) -> Result<ObsLinks> {
                         .unwrap_or_default(),
                     schoolsoort: texts(&exam, "schoolsoort"),
                     subject: label(&exam, "subject"),
-                    variants: exam_wi_variants(&exam),
+                    vakken: exam_vakken(&exam),
                 });
             }
         }
@@ -998,85 +986,60 @@ fn allows(list: &[String], value: &str) -> bool {
     list.is_empty() || list.iter().any(|v| v == value)
 }
 
-/// The wiskunde variants an observatie names; a test or rubric of vak `wi` fits any of them (the
-/// UI's `obsMatchesSubject`, `WI_VARIANTS`).
-const WI_VARIANTS: [&str; 5] = ["wisob", "wisa", "wisb", "wisc", "wisd"];
-
-/// Whether an observatie with vakken `vak` fits a test or rubric of `subject`.
-fn fits_vak(vak: &[String], subject: &str) -> bool {
-    if subject == "wi" {
-        vak.iter().any(|v| WI_VARIANTS.contains(&v.as_str()))
+/// Whether an observatie with vakken `vak` fits a test of `sectie` with these vakken: one in
+/// common (decision 188); a test without vakken takes any vak of the sectie.
+fn fits_test(school: &SchoolVakken, vak: &[String], sectie: &str, vakken: &[String]) -> bool {
+    if vakken.is_empty() {
+        school.owns(sectie, vak)
     } else {
-        vak.iter().any(|v| v == subject)
+        vak.iter().any(|v| vakken.contains(v))
     }
 }
 
-/// Whether an observatie with vakken `vak` fits a test of `subject` whose observaties must name
-/// one of `variants` (decision 188; empty: `fits_vak`).
-fn fits_test_vak(vak: &[String], subject: &str, variants: &[String]) -> bool {
-    if subject != "wi" || variants.is_empty() {
-        return fits_vak(vak, subject);
-    }
-    vak.iter()
-        .any(|v| variants.iter().any(|w| w.eq_ignore_ascii_case(v)))
+/// The name of a sectie for a message.
+fn sectie_label<'a>(school: &'a SchoolVakken, sectie: &'a str) -> &'a str {
+    school
+        .secties
+        .get(sectie)
+        .map_or(sectie, |s| s.naam.as_str())
 }
 
-/// The variants as a refusal names them: `WisA/WisC`, `Wis OB`.
-fn variants_label(variants: &[String]) -> String {
-    variants
-        .iter()
-        .map(|v| match v.as_str() {
-            "wisob" => "Wis OB".to_owned(),
-            other => format!(
-                "Wis{}",
-                other.trim_start_matches("wis").to_ascii_uppercase()
-            ),
-        })
-        .collect::<Vec<_>>()
-        .join("/")
-}
-
-/// A vak as the refusal names it.
-fn vak_label(subject: &str) -> &str {
-    if subject == "wi" { "wiskunde" } else { subject }
-}
-
-/// What one linked test (`jaarlaag`, `schoolsoort`, `subject`, `variants`) uses that `obs` does
-/// not allow.
-fn test_misfits(
-    obs: &Value,
-    jaarlaag: &str,
-    schoolsoort: &[String],
-    subject: &str,
-    variants: &[String],
-) -> Vec<String> {
+/// What one linked test uses that `obs` does not allow.
+fn test_misfits(school: &SchoolVakken, obs: &Value, test: &LinkedTest) -> Vec<String> {
     let (jl, ss, vak) = (
         jaarlagen_of(obs),
         texts(obs, "schoolsoort"),
         obs_vakken(obs),
     );
     let mut out = Vec::new();
-    if !allows(&jl, jaarlaag) {
-        out.push(format!("jaarlaag {jaarlaag}"));
+    if !allows(&jl, &test.jaarlaag) {
+        out.push(format!("jaarlaag {}", test.jaarlaag));
     }
-    out.extend(schoolsoort.iter().filter(|s| !allows(&ss, s)).cloned());
-    out.extend(vak_misfit(&vak, subject, variants));
+    out.extend(test.schoolsoort.iter().filter(|s| !allows(&ss, s)).cloned());
+    out.extend(vak_misfit(school, &vak, &test.subject, &test.vakken));
     out
 }
 
-/// "vak ..." when `vak` does not fit a test of `subject` and `variants`.
-fn vak_misfit(vak: &[String], subject: &str, variants: &[String]) -> Option<String> {
-    if fits_test_vak(vak, subject, variants) {
-        None
-    } else if subject == "wi" && !variants.is_empty() {
-        Some(format!("vak {}", variants_label(variants)))
-    } else {
-        Some(format!("vak {}", vak_label(subject)))
+/// "vak ..." when `vak` does not fit a test of `sectie` with these vakken.
+fn vak_misfit(
+    school: &SchoolVakken,
+    vak: &[String],
+    sectie: &str,
+    vakken: &[String],
+) -> Option<String> {
+    if fits_test(school, vak, sectie, vakken) {
+        return None;
     }
+    if vakken.is_empty() {
+        return Some(format!("vak {}", sectie_label(school, sectie)));
+    }
+    let names: Vec<&str> = vakken.iter().map(|v| school.naam(v)).collect();
+    Some(format!("vak {}", names.join("/")))
 }
 
 /// What one linked rubric uses that `obs` does not allow.
 fn rubric_misfits(
+    school: &SchoolVakken,
     obs: &Value,
     jaarlagen: &[String],
     schoolsoort: &[String],
@@ -1093,8 +1056,8 @@ fn rubric_misfits(
         .map(|j| format!("jaarlaag {j}"))
         .collect();
     out.extend(schoolsoort.iter().filter(|s| !allows(&ss, s)).cloned());
-    if !fits_vak(&vak, subject) {
-        out.push(format!("vak {}", vak_label(subject)));
+    if !school.owns(subject, &vak) {
+        out.push(format!("vak {}", sectie_label(school, subject)));
     }
     out
 }
@@ -1109,7 +1072,7 @@ fn shares(a: &[String], b: &[String]) -> bool {
 /// toetstype Toets, the jaarlaag, a shared schoolsoort, the vak). A link that rule never makes
 /// came from elsewhere. Empty when it fits. The write guard is stricter (decision 12: no value
 /// in use is removed), so the app cannot make what this reports.
-pub(crate) fn obs_misfits_test(obs: &Value, exam: &Value) -> Vec<String> {
+pub(crate) fn obs_misfits_test(school: &SchoolVakken, obs: &Value, exam: &Value) -> Vec<String> {
     let jaarlaag = exam
         .get("jaarlaag")
         .and_then(text_or_number)
@@ -1124,9 +1087,10 @@ pub(crate) fn obs_misfits_test(obs: &Value, exam: &Value) -> Vec<String> {
         out.push(ss.join("/"));
     }
     out.extend(vak_misfit(
+        school,
         &obs_vakken(obs),
         subject,
-        &exam_wi_variants(exam),
+        &exam_vakken(exam),
     ));
     if !toetstypes(obs).iter().any(|t| t == "toets") {
         out.push("toetstype Toets".into());
@@ -1157,11 +1121,11 @@ pub(crate) fn po_misfits_rubric(po: &Value, rubric: &Value) -> Vec<String> {
 }
 
 /// What a linked test or rubric uses that `obs` does not allow.
-fn misfits(links: &ObsLinks, obs: &Value) -> Vec<String> {
+fn misfits(school: &SchoolVakken, links: &ObsLinks, obs: &Value) -> Vec<String> {
     let tt = toetstypes(obs);
     let mut out = Vec::new();
     for t in &links.tests {
-        for m in test_misfits(obs, &t.jaarlaag, &t.schoolsoort, &t.subject, &t.variants) {
+        for m in test_misfits(school, obs, t) {
             out.push(format!("{m} (toets {})", t.title));
         }
     }
@@ -1169,7 +1133,7 @@ fn misfits(links: &ObsLinks, obs: &Value) -> Vec<String> {
         out.push("toetstype Toets".into());
     }
     for (naam, jaarlagen, schoolsoort, subject) in &links.rubrics {
-        for m in rubric_misfits(obs, jaarlagen, schoolsoort, subject) {
+        for m in rubric_misfits(school, obs, jaarlagen, schoolsoort, subject) {
             out.push(format!("{m} (rubric {naam})"));
         }
     }
@@ -1199,8 +1163,9 @@ fn guard_obs(storage: &Storage, rel: &RelPath, id: &str, new: &Value) -> Result<
         return Ok(());
     }
     let links = links_of(storage, id)?;
-    let before = misfits(&links, &old);
-    let mut taken: Vec<String> = misfits(&links, new)
+    let school = SchoolVakken::of(storage);
+    let before = misfits(&school, &links, &old);
+    let mut taken: Vec<String> = misfits(&school, &links, new)
         .into_iter()
         .filter(|m| !before.contains(m))
         .collect();

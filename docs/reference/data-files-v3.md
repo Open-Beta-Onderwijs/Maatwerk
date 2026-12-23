@@ -1,12 +1,14 @@
 # Shared `data/` folder, the current format
 
 The format Maatwerk reads and writes: format v3 (step 18; PLAN-2 decisions 5, 11, 13, 14;
-ADR-0010 item 7), encrypted (`schema_version` 4, ADR-0012) and normalised (0.47, last section).
+ADR-0010 item 7), encrypted (ADR-0012), normalised (0.47, last section) and, from 1.3, with vakcodes
+(`schema_version` 5, "Vakken (1.3)"; that section wins over the wiskunde subcategories below).
 Only the differences from v2 ([data-files-v2.md](../archive/phase-2/reference/data-files-v2.md)) are listed.
 
 **From step 54b (1.0) only a normalised folder opens.** Every other folder is refused with
 "Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet ondersteund. Open hem eerst met
-Maatwerk 0.47 om hem bij te werken." (decision 201); the migration code is gone. Notes below on
+Maatwerk 0.47 om hem bij te werken." (decision 201); that migration code is gone. 1.3 migrates a
+normalised folder of 1.0-1.2 itself ("The migration to 1.3"). Notes below on
 what "the migration" did are history: they explain why the shapes are as they are.
 
 ## Layout
@@ -43,8 +45,9 @@ data/
 
 ## `config.json`, `school.json`
 
-`schema_version` was **3** for plain v3 folders; an encrypted folder has **4** (ADR-0012), and 1.0
-opens only 4 with the 0.47 marker (last section). Apps up to 0.8 refuse the folder at start
+`schema_version` was **3** for plain v3 folders; an encrypted folder has **4** (ADR-0012), and 1.0-1.2
+open only 4 with the 0.47 marker (last section). 1.3 writes **5**, migrates 4 first, and refuses
+anything else. Apps up to 0.8 refuse the folder at start
 (`unsupported_schema`, "een nieuwere versie van Maatwerk"). The migration raised `school.json` `minAppVersion` to `0.9.0`
 when it is absent or lower (decision 5), so later additive changes can use the read-only guard.
 
@@ -147,7 +150,7 @@ Additive within v3 (PLAN-2 decisions 16-18, 22). A PO is an exam file with `kind
   Unplaced students get no grade. Empty groups are dropped on save. A student who leaves every
   projectgroep loses everything their score file holds for the PO (`scores`, `overrides`,
   `observations`, `po` under its id), after a confirm (user 2026-11-10, review 22 M2).
-- Wiskunde: `subcategory` as for a test (`onderbouw` up to jaarlaag 3; `wisa`..`wisd` required
+- Wiskunde (until 1.2; from 1.3 `vakken`): `subcategory` as for a test (`onderbouw` up to jaarlaag 3; `wisa`..`wisd` required
   from jaarlaag 4; user 2026-11-10).
 - Scores (graded from step 23): `scores[examId][categoryId]`, whole points `0..max`. The grade is
   `maatwerk_grades` `calc_results` with the rubric **attached by the caller** (`exam.rubric`; an
@@ -218,7 +221,8 @@ school.json   secties: { <vak>: { voorzitter: <userId>, secretaris: <userId> } }
   groups of that subcategory count (the group's `subcategory`, else read from its name, e.g.
   `4wisB2`); an exam without one counts every wiskunde group, and a group whose subcategory is
   unknown (a CSV-imported `4awi`) fits every exam (lenient, user 2026-12-09). An exam file that
-  cannot be read refuses the write. No data change.
+  cannot be read refuses the write. No data change. From 1.3 this holds for every sectie: a group
+  with a `vak` counts only for the exams that name that vak.
 - Guard: every login raises `school.json` `minAppVersion` to **0.26.0**: an older app would ignore
   the lock, so it opens read-only.
 
@@ -393,8 +397,8 @@ gebruikers/<id>.json   { ..., isAdmin: true, pinHash: <phc>, pinTemporary: <phc>
 
 ## Vakken (1.3)
 
-M3 decisions 32-39, 43, 47, 53, 57-59, 61, 69, 77. **Defined in M3.1, written from M3.2 on**: the
-migration of 1.3 writes these fields; until then the app reads and writes the shapes above.
+M3 decisions 32-39, 43, 47, 53, 57-59, 61, 69, 77, 83. The migration below writes these fields; a
+new folder starts with them (the secties `nat`, `bio`, `schk` and `wi` on havo, vwo and gymnasium).
 
 ```
 school.json   vakken:  { <vak>: { naam, codes: { havoVwo, vmbo }, jaarlagen, schoolsoorten,
@@ -437,7 +441,48 @@ templates/rtti/<vak>_<jaar>.json
   vak, with the combinations).
 - `validate-data`, only when `school.json` has `vakken`: every rule above on `school.json`, and a
   group or exam with a vak of another sectie or of none (errors). A `groepen` entry without a
-  group is reported as missing.
+  group is reported as missing. A group without `vak` is a warning, an exam without `vakken` an
+  error.
+
+### The migration to 1.3
+
+`maatwerk_core::migrate_13` (M3 decisions 36, 41, 58, 59, 62, 63, 65-69, 82), at the first start of
+1.3 on a folder with `schema_version` 4, while it opens and before anyone can log in.
+`maatwerk-cli migrate --dry-run` prints the plan and writes nothing.
+
+1. The plan is made in memory. An error in it (such as a class that took an exam of another
+   category) stops here: nothing is written and the folder stays closed.
+2. A claim in `snapshots/migratie-1.3.json`, which settles for 45 s so that OneDrive can bring in a
+   competing one. Another PC waits and shows who is busy. The run renews its claim; one of over 30
+   minutes is taken over, and the PC that lost it stops.
+3. The backup `snapshots/voor-1.3 <date>.zip`: never pruned, can be restored.
+4. `minAppVersion` **1.3.0**: a 1.2 app that is still open turns read-only. The old value is kept in
+   the state file until step 5, so an error found there gives 1.2 its folder back.
+5. The plan is made again and stored in `snapshots/migratie-1.3.json`.
+6. Every file still in the 1.2 shape is rewritten from the stored plan: `school.json`, groups, RTTI
+   files (new names), exams, observaties, opdrachten. Scores and students do not change.
+7. A check reads every file back, then `schema_version` becomes **5**. A 1.2 app refuses the folder
+   from then on (`unsupported_schema`). A file that came in after step 5 is not in the plan: it
+   stays in the 1.2 shape and is a notice.
+8. The state file says which PC finished (`finishedBy`). On another PC it can come in before
+   `config.json`: that PC waits for `schema_version` 5 and does not run the plan again.
+
+A run that stops halfway loses nothing: the next start goes on from the stored plan. That file
+stays, because a file restored from a snapshot of before 1.3 is converted with it. An RTTI text of
+before 1.3 cannot be restored by its new name (`1024_4.json`): the backup has it as `wisa_4.json`.
+
+To put a whole 1.2 folder back, also remove `snapshots/migratie-1.3.json`. With that file there, a
+PC other than the one that migrated keeps waiting for `schema_version` 5.
+
+| 1.2                                                     | 1.3                                              |
+| ------------------------------------------------------- | ------------------------------------------------ |
+| group `subcategory` (else read from the name)           | `vak`; absent when it cannot be told             |
+| exam `subcategory`, `subcategories`                     | `vakken`, `groepen`                              |
+| observatie `subjects`, opdracht `vakken`: `nat`, `wisa` | the vakcodes: `1023`, `1024`                     |
+| wiskunde onderbouw (`wisob`)                            | the own vak `x-wisob`                            |
+| wiskunde in vmbo 4                                      | `0153`                                           |
+| `templates/rtti/<vak>_<jaar>.json`                      | the same per vakcode                             |
+| `volgnummer` per jaarlaag                               | per category, by periode and then the old number |
 
 ## `validate-data`
 
@@ -462,7 +507,7 @@ that names no rubric (warning).
 Checks the above: `kind` value, `diagnostic` a bool and not with PTA (error), a diagnostic test
 with a `weging` above 0 (warning; `weging_se` may stay, it applies only with PTA), `obs_from_parent` without `parent_id` (warning), `opdrachtenVraag` shape,
 question and opdracht references, the shape of a total exam (warning). From 1.0 (step 54b) also as
-errors: an exam without `kind` or `diagnostic`, a wiskunde exam without its subcategory, an
+errors: an exam without `kind` or `diagnostic`, an exam without `vakken` (1.3), an
 observatie without `toetstypes`, a numeric question id. As warnings (decisions 222, 223): an
 overwritten grade outside 1,0-10,0 (it counts), and a resit of a resit, of itself or in a loop. An
 older folder is refused with the 0.47 advice. Nothing is ever removed by `validate-data`.
@@ -472,8 +517,8 @@ older folder is refused with the 0.47 advice. Nothing is ever removed by `valida
 `config.json` `genormaliseerd: true` (decision 209): the 0.47 normalise run wrote every file in
 the current shape (rules N1-N21 of `docs/archive/phase-2/step-54-normalise.md`) and raised
 `minAppVersion` to 0.47.0. `schema_version` stays 4. A new folder and `maatwerk-cli encrypt` set
-the marker too, and `school.json` `minAppVersion` 0.47.0 (decision 228; seeding writes a
-`school.json` with only that field, `encrypt` raises a lower or missing one). The per-feature
+the marker too, and `school.json` `minAppVersion` 0.47.0 (decision 228; `encrypt` raises a lower or
+missing one; from 1.3 a new folder starts with 1.3.0 and `schema_version` 5). The per-feature
 raises above (0.12-0.45) are below that floor and are skipped since 1.0.
 From 1.0 (step 54b) a folder without the marker is refused (`unsupported_folder`), and
 the app reads only the normalised shapes: e.g. every observatie has `subjects` and `toetstypes`,

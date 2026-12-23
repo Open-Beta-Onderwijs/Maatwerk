@@ -9,8 +9,7 @@ import {
   KLAS_OPTIONS,
   type ObservatieOption,
   PERIODE_OPTIONS,
-  VAKKEN_OPTIONS,
-  WI_JAARLAAG_OPTIONS,
+  sectieOptions,
   ZONDER_OBSERVATIE,
 } from './filter-labels';
 import type { FilterGroup, MultiGroup, MultiGroupId } from './filter-model';
@@ -21,7 +20,8 @@ interface GroupState {
   adminSubject: string | null;
   schoolsoorten: ReadonlySet<string>;
   jaarlagen: ReadonlySet<string>;
-  klassen: ReadonlySet<string>;
+  /** The vakken that are on, of a sectie with several. */
+  vakken: ReadonlySet<string>;
   periodes: ReadonlySet<string>;
   eigenOnly: boolean;
   observaties: ReadonlySet<string> | null;
@@ -32,7 +32,8 @@ interface GroupState {
 export interface GroupInputs {
   state: GroupState;
   schoolsoortOptions: readonly string[];
-  jaarlaagOpts: readonly FilterOption[];
+  /** The vakken of the sectie, when it has several. */
+  vakOpts: readonly FilterOption[];
   observatieOptions: readonly ObservatieOption[];
   /** Every observatie key, "Zonder observatie" first (all on when nothing is chosen). */
   allObservatieKeys: string[];
@@ -47,9 +48,6 @@ export const SEARCH_LEGENDS: Partial<Record<ScreenName, string>> = {
   observaties: 'Zoek observatie',
   opdrachten: 'Zoek opdracht',
 };
-
-const VAK_OPTIONS = [{ key: '', label: 'Alle vakken' }, ...VAKKEN_OPTIONS];
-const VAK_CHIPS = Object.fromEntries(VAKKEN_OPTIONS.map((o) => [o.key, o.label]));
 
 function multi(
   id: MultiGroupId,
@@ -73,10 +71,10 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
         kind: 'single',
         id: 'vak',
         legend: 'Vak',
-        options: VAK_OPTIONS,
+        options: [{ key: '', label: 'Alle vakken' }, ...sectieOptions()],
         value: state.adminSubject ?? '',
         defaultValue: '',
-        chipLabels: VAK_CHIPS,
+        chipLabels: Object.fromEntries(sectieOptions().map((o) => [o.key, o.label])),
       };
     case 'vakscope':
       return {
@@ -129,14 +127,11 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
         state.schoolsoorten,
         'Geen schoolsoort',
       );
-    // Wiskunde (user, 2026-12-10): Onderbouw / Wiskunde A-D is the Subvak, Klas 1-6 the
-    // Jaarlaag, as the other vakken name it.
+    // The vakken of a sectie with several (user, 2026-12-10: "Subvak").
+    case 'subvak':
+      return multi('subvak', 'Subvak', g.vakOpts, state.vakken, 'Geen subvak');
     case 'jaarlaag':
-      return g.jaarlaagOpts === WI_JAARLAAG_OPTIONS
-        ? multi('jaarlaag', 'Subvak', g.jaarlaagOpts, state.jaarlagen, 'Geen subvak')
-        : multi('jaarlaag', 'Jaarlaag', g.jaarlaagOpts, state.jaarlagen, 'Geen jaarlaag');
-    case 'klas':
-      return multi('klas', 'Jaarlaag', KLAS_OPTIONS, state.klassen, 'Geen jaarlaag');
+      return multi('jaarlaag', 'Jaarlaag', KLAS_OPTIONS, state.jaarlagen, 'Geen jaarlaag');
     case 'periode':
       return multi('periode', 'Periode', PERIODE_OPTIONS, state.periodes, 'Geen periode');
     case 'observatie': {

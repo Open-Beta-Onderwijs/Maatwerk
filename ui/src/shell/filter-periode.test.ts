@@ -2,19 +2,14 @@
 
 import { describe, expect, it } from 'vitest';
 import { groupFor, type GroupInputs } from './filter-groups';
-import {
-  KLAS_OPTIONS,
-  matchesPeriode,
-  PERIODE_OPTIONS,
-  WI_JAARLAAG_OPTIONS,
-} from './filter-labels';
+import { matchesPeriode, PERIODE_OPTIONS, vakOptions } from './filter-labels';
 
-const inputs = (wi: boolean): GroupInputs => ({
+const inputs = (sectie: string): GroupInputs => ({
   state: {
     adminSubject: null,
     schoolsoorten: new Set(),
     jaarlagen: new Set(),
-    klassen: new Set(),
+    vakken: new Set(),
     periodes: new Set(['2']),
     eigenOnly: false,
     observaties: null,
@@ -22,20 +17,20 @@ const inputs = (wi: boolean): GroupInputs => ({
     toetstype: 'alle',
   },
   schoolsoortOptions: [],
-  jaarlaagOpts: wi ? WI_JAARLAAG_OPTIONS : KLAS_OPTIONS,
+  vakOpts: vakOptions(sectie),
   observatieOptions: [],
   allObservatieKeys: [],
 });
 
 describe('Toetsen filters (user, 2026-12-10)', () => {
-  it('wiskunde names its groups Subvak and Jaarlaag, the other vakken Jaarlaag', () => {
-    expect(groupFor('jaarlaag', 'toetsen', inputs(true))?.legend).toBe('Subvak');
-    expect(groupFor('klas', 'toetsen', inputs(true))?.legend).toBe('Jaarlaag');
-    expect(groupFor('jaarlaag', 'toetsen', inputs(false))?.legend).toBe('Jaarlaag');
+  it('a sectie with several vakken has a group for them, every sectie Jaarlaag', () => {
+    expect(groupFor('subvak', 'toetsen', inputs('wi'))?.legend).toBe('Subvak');
+    expect(groupFor('jaarlaag', 'toetsen', inputs('wi'))?.legend).toBe('Jaarlaag');
+    expect(groupFor('jaarlaag', 'toetsen', inputs('nat'))?.legend).toBe('Jaarlaag');
   });
 
   it('has a Periode group with periodes 1-5 and Zonder periode', () => {
-    const g = groupFor('periode', 'toetsen', inputs(false));
+    const g = groupFor('periode', 'toetsen', inputs('nat'));
     expect(g?.legend).toBe('Periode');
     expect(PERIODE_OPTIONS.map((o) => o.label)).toEqual([
       'Periode 1',

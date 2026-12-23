@@ -249,7 +249,7 @@ table.questions-table .rtti-btn {
   padding: 0 12px;
   font-size: var(--fs-secondary);
 }
-/* Size modifiers, also outside a form: a square (jaarlaag, periode, wiskunde subcategorie) and
+/* Size modifiers, also outside a form: a square (jaarlaag, periode, vak) and
    control height at the text's own width (schoolsoort, vak, docent). */
 .tog-btn.tog-btn--square {
   display: flex;
@@ -353,11 +353,6 @@ table.questions-table .rtti-btn {
   border-color: var(--grade-diagnostic-border);
   background: var(--surface-2);
   color: var(--muted);
-}
-/* Wiskunde A/B/C/D letter before the test code. */
-.test-badge--sub {
-  --tb: var(--text);
-  --tb-on: var(--surface);
 }
 
 /* Read-only banner (minimum app version, PLAN-2 decision 5). */

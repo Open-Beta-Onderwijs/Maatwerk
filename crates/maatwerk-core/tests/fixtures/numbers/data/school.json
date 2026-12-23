@@ -8,5 +8,226 @@
   ],
   "logo": "afbeeldingen/school-logo.png",
   "watermerk": "afbeeldingen/school-watermerk.svg",
-  "minAppVersion": "0.12.0"
+  "minAppVersion": "1.3.0",
+  "vakken": {
+    "1018": {
+      "naam": "Biologie",
+      "codes": {
+        "havoVwo": "1018"
+      },
+      "jaarlagen": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "csv": [
+        "biol",
+        "bio",
+        "bi"
+      ]
+    },
+    "1023": {
+      "naam": "Natuurkunde",
+      "codes": {
+        "havoVwo": "1023"
+      },
+      "jaarlagen": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "csv": [
+        "nat",
+        "na",
+        "nk"
+      ]
+    },
+    "1024": {
+      "naam": "Wiskunde A",
+      "codes": {
+        "havoVwo": "1024"
+      },
+      "jaarlagen": [
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "letter": "A",
+      "csv": [
+        "wa",
+        "wia",
+        "wisa"
+      ]
+    },
+    "1025": {
+      "naam": "Wiskunde B",
+      "codes": {
+        "havoVwo": "1025"
+      },
+      "jaarlagen": [
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "letter": "B",
+      "csv": [
+        "wb",
+        "wib",
+        "wisb"
+      ]
+    },
+    "1026": {
+      "naam": "Wiskunde C",
+      "codes": {
+        "havoVwo": "1026"
+      },
+      "jaarlagen": [
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Vwo"
+      ],
+      "letter": "C",
+      "csv": [
+        "wc",
+        "wic",
+        "wisc"
+      ]
+    },
+    "1027": {
+      "naam": "Wiskunde D",
+      "codes": {
+        "havoVwo": "1027"
+      },
+      "jaarlagen": [
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "letter": "D",
+      "csv": [
+        "wd",
+        "wid",
+        "wisd"
+      ]
+    },
+    "1028": {
+      "naam": "Scheikunde",
+      "codes": {
+        "havoVwo": "1028"
+      },
+      "jaarlagen": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "csv": [
+        "schk",
+        "sk",
+        "sch"
+      ]
+    },
+    "x-wisob": {
+      "naam": "Wiskunde onderbouw",
+      "jaarlagen": [
+        "1",
+        "2",
+        "3"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "csv": [
+        "wiskunde",
+        "wis",
+        "wi"
+      ]
+    }
+  },
+  "secties": {
+    "nat": {
+      "naam": "Natuurkunde",
+      "emoji": "⚡",
+      "vakken": [
+        "1023"
+      ],
+      "combinaties": {
+        "schoolsoorten": [],
+        "vakken": []
+      }
+    },
+    "bio": {
+      "naam": "Biologie",
+      "emoji": "🌱",
+      "vakken": [
+        "1018"
+      ],
+      "combinaties": {
+        "schoolsoorten": [],
+        "vakken": []
+      }
+    },
+    "schk": {
+      "naam": "Scheikunde",
+      "emoji": "⚗️",
+      "vakken": [
+        "1028"
+      ],
+      "combinaties": {
+        "schoolsoorten": [],
+        "vakken": []
+      }
+    },
+    "wi": {
+      "naam": "Wiskunde",
+      "emoji": "📐",
+      "vakken": [
+        "x-wisob",
+        "1024",
+        "1025",
+        "1026",
+        "1027"
+      ],
+      "combinaties": {
+        "schoolsoorten": [],
+        "vakken": []
+      }
+    }
+  }
 }

@@ -38,7 +38,7 @@ import { spinnerValue, wireSpinners } from '../utils/spinners';
 import { stepper } from './exam-fields';
 import { openNewPoModal, poSteps, type PoDraft } from './po-gegevens';
 import { compareStudents, fullName as studentName, makeExamId } from '../domain/ids';
-import { SUBJECT_DISPLAY } from '../domain/rapport';
+import { sectieNaam } from '../domain/vakken';
 
 export interface GroupsOptions {
   /** `new`: step 2 of a new PO; `edit`: an existing PO's groups; `resit`: a new herkansing. */
@@ -72,8 +72,7 @@ export function showProjectgroepen(po: PoDraft, opts: GroupsOptions): void {
     subject: po.subject,
     schoolsoort: po.schoolsoort,
     jaarlaag: po.jaarlaag,
-    subcategory: po.subcategory,
-    subcategories: po.subcategories,
+    vakken: po.vakken,
   };
   const classes = matchingClasses(Store.getGroupsSync(year) as PoClass[], scope);
   const byStudent = classesByStudent(classes);
@@ -100,7 +99,7 @@ export function showProjectgroepen(po: PoDraft, opts: GroupsOptions): void {
   if (!state.groups.length) state.groups.push({ id: newGroupId(), student_ids: [] });
   state.active = state.groups[0]!.id;
 
-  const vak = SUBJECT_DISPLAY[po.subject ?? ''] ?? po.subject ?? '';
+  const vak = sectieNaam(po.subject ?? '');
   const scopeText = [vak, (po.schoolsoort ?? []).join(', '), `jaarlaag ${po.jaarlaag}`].join(' · ');
   const title =
     mode === 'edit'

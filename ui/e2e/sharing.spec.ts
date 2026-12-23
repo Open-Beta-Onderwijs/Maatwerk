@@ -5,7 +5,15 @@
 // the copy or the observatie, and both vakken edit the one shared observatie.
 
 import { expect, test, type Page } from '@playwright/test';
-import { chooseVak, enterPin, logout, readMockJson, seedFiles, watchErrors } from './helpers';
+import {
+  chooseVak,
+  enterPin,
+  logout,
+  readMockJson,
+  seedFiles,
+  watchErrors,
+  withRoles,
+} from './helpers';
 
 const NAT = 'gebr-1756713600001'; // Docent van Natuur, nat + schk; PIN 12345
 const BIO = 'gebr-1756713600002'; // Docent Leven, bio
@@ -19,14 +27,14 @@ async function seed(page: Page): Promise<void> {
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
   const bio = await readMockJson<Record<string, unknown>>(page, `gebruikers/${BIO}.json`);
   await seedFiles(page, {
-    'school.json': { ...school, secties: { nat: { gast: true } } },
+    'school.json': withRoles(school, { nat: { gast: true } }),
     [`gebruikers/${BIO}.json`]: { ...bio, actief: true, pinHash: `mock$${BIO_PIN}` },
     [`observaties/${OBS}.json`]: {
       id: OBS,
       naam: 'Bronnen vermeld',
       icon: '📚',
       uitleg: 'Gedeeld',
-      subjects: ['nat'],
+      subjects: ['1023'],
       toetstypes: ['po'],
       schoolsoort: ['Havo', 'Vwo'],
       jaarlagen: ['3'],
@@ -94,14 +102,14 @@ test('Kopieer naar… a rubric: a wrong PIN copies nothing; the right one shares
   await expect(d.locator('.pin-error')).not.toBeEmpty();
   expect(
     (await readMockJson<{ subjects: string[] }>(page, `observaties/${OBS}.json`)).subjects,
-  ).toEqual(['nat']);
+  ).toEqual(['1023']);
   // The choice names the target vak; sharing is the default.
   await expect(d.getByRole('radio', { name: 'Observaties delen met Biologie' })).toBeChecked();
   await d.locator('#kn-pin').fill(BIO_PIN);
   await d.locator('#kn-ok').click();
   await expect(page.locator('.toast').last()).toContainText('Rubric gekopieerd naar Biologie');
   const obs = await readMockJson<{ subjects: string[] }>(page, `observaties/${OBS}.json`);
-  expect(obs.subjects).toEqual(['nat', 'bio']);
+  expect(obs.subjects).toEqual(['1023', '1018']);
 
   // The bio teacher sees the copy (their vak) and the shared observatie.
   await logout(page);
@@ -140,7 +148,7 @@ test('Kopieer naar… a rubric with "Koppelingen weglaten" leaves the observatie
   await d.locator('#kn-ok').click();
   await expect(page.locator('.toast').last()).toContainText('Rubric gekopieerd naar Biologie');
   const obs = await readMockJson<{ subjects: string[] }>(page, `observaties/${OBS}.json`);
-  expect(obs.subjects).toEqual(['nat']);
+  expect(obs.subjects).toEqual(['1023']);
 });
 
 test('Kopieer naar…: a right PIN that copies nothing says so (review 1.0 n50)', async ({
@@ -182,7 +190,7 @@ test('Ook gebruiken in mijn vak…: the right PIN shares the observatie with tha
   await expect(d.locator('.pin-error')).not.toBeEmpty();
   expect(
     (await readMockJson<{ subjects: string[] }>(page, `observaties/${OBS}.json`)).subjects,
-  ).toEqual(['nat']);
+  ).toEqual(['1023']);
   await d.locator('#kn-pin').fill(BIO_PIN);
   await d.locator('#kn-ok').click();
   await expect(page.locator('.toast').last()).toContainText('Gedeeld met Biologie');
@@ -190,7 +198,7 @@ test('Ook gebruiken in mijn vak…: the right PIN shares the observatie with tha
     page,
     `observaties/${OBS}.json`,
   );
-  expect(obs.subjects).toEqual(['nat', 'bio']);
+  expect(obs.subjects).toEqual(['1023', '1018']);
 
   await logout(page);
   await loginAs(page, 'bio', BIO, BIO_PIN);

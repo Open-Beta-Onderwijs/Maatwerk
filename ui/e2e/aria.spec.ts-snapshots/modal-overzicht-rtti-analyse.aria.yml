@@ -1,6 +1,6 @@
 - 'dialog "Overzicht: Toets H2"':
   - banner:
-    - text: /\d+/
+    - text: HV302
     - 'heading "Overzicht: Toets H2" [level=2]'
     - paragraph: /Jaarlaag 3 · \d+-\d+/
     - button "Sluiten"
@@ -23,7 +23,7 @@
     - heading "RTTI-verloop dit schooljaar, jaarlaag 3" [level=3]
     - text: deze toets gemarkeerd R reproductie T1 training T2 transfer I inzicht
     - img "RTTI-verloop over het schooljaar": /0% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+%/
-    - text: /\d+ \d+ \d+ \d+ Praktische opdrachten hebben geen RTTI-verdeling en staan niet in het verloop\./
+    - text: HV301 HV302 HV304 HV305 Praktische opdrachten hebben geen RTTI-verdeling en staan niet in het verloop.
     - heading "RTTI per cijfergroep" [level=3]
     - text: <4 (3) 4–5 (3) 5–6 (1) 6–7 (0) 7–8 (0) ≥8 (1) · percentage van de punten; tussen haakjes de groepsgrootte R reproductie
     - img "R reproductie per cijfergroep": /\d+% \d+% \d+% — — \d+%/

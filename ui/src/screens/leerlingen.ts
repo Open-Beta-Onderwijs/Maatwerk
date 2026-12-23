@@ -12,7 +12,7 @@ import { yearSelects } from '../shell/year-selects';
 import {
   getSchoolsoortFilter,
   getJaarlagFilter,
-  getJaarlagKlasFilter,
+  getVakFilter,
   getEigenOnly,
 } from '../shell/filter-bar';
 import { openProfielModal } from '../modals/profile';
@@ -40,7 +40,7 @@ interface Student {
 const filters = {
   schoolsoort: () => getSchoolsoortFilter(),
   jaarlaag: () => getJaarlagFilter(),
-  jaarlaagKlas: () => getJaarlagKlasFilter(),
+  vak: () => getVakFilter(),
   eigen: () => getEigenOnly(),
 };
 
@@ -89,10 +89,9 @@ function filteredStudents(year: string, query: string): Student[] {
   const activeUser = Store.getActiveUser() as { id: string } | null;
   const eigen = filters.eigen() && activeUser && !Store.isAdminActive();
   const students = filterStudents(Store.getStudentsSync(year) as Student[], {
-    subject: Store.getActiveSubject() as string | null,
     schoolsoort: filters.schoolsoort(),
     jaarlagen: filters.jaarlaag(),
-    klassen: filters.jaarlaagKlas(),
+    vak: filters.vak(),
     eigen: eigen
       ? { userId: activeUser.id, groups: Store.getGroupsSync(year) as StudentGroup[] }
       : null,

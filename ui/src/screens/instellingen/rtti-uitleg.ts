@@ -1,20 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Instellingen › RTTI uitleg (step 45, decision 96; a modal opened from Toetsen until then): the
-// RTTI uitleg and leeradvies texts per jaarlaag (`templates/rtti/`, C11). The admin picks the vak
-// in the pane; a sectievoorzitter or -secretaris edits their own vak. The core refuses everyone
+// RTTI uitleg and leeradvies texts per vak and jaarlaag (`templates/rtti/`, C11, M3 decision 69). The
+// admin picks a vak in the pane; a sectievoorzitter or -secretaris one of their sectie. The core refuses everyone
 // else's write (`rights::check_rtti_write`).
 
 import { userMessage } from '../../bridge/errors';
 import { confirmDialog } from '../../components/dialog';
 import { CustomSelect } from '../../custom-select';
 import { GRADE_BAR } from '../../domain/grade-colors';
-import {
-  SUBJECT_DISPLAY,
-  defaultTabData,
-  rttiExplFilePath,
-  type AdviesData,
-} from '../../domain/rapport';
+import { defaultTabData, rttiExplFilePath, type AdviesData } from '../../domain/rapport';
+import { allVakken, sectieOf, vakkenOf, vakSchool } from '../../domain/vakken';
 import { rttiLabel } from '../../domain/rtti-names';
 import { saveChangesDialog } from '../../components/dialog';
 import type { SettingsContext, SettingsPage } from '../../components/settings-menu';
@@ -25,7 +21,7 @@ import { esc } from '../../utils/html';
 
 interface Tab {
   label: string;
-  fileKey: string;
+  vak: string;
   jaar: number;
 }
 
@@ -73,27 +69,13 @@ const RTTI_PLACEHOLDERS: Record<(typeof RTTI_CATS)[number], Record<'uitleg' | Br
   },
 };
 
-function buildTabs(subject: string): Tab[] {
-  if (subject === 'wi') {
-    return [
-      { label: '1', fileKey: 'wi', jaar: 1 },
-      { label: '2', fileKey: 'wi', jaar: 2 },
-      { label: '3', fileKey: 'wi', jaar: 3 },
-      { label: 'A4', fileKey: 'wisa', jaar: 4 },
-      { label: 'A5', fileKey: 'wisa', jaar: 5 },
-      { label: 'A6', fileKey: 'wisa', jaar: 6 },
-      { label: 'B4', fileKey: 'wisb', jaar: 4 },
-      { label: 'B5', fileKey: 'wisb', jaar: 5 },
-      { label: 'B6', fileKey: 'wisb', jaar: 6 },
-      { label: 'C4', fileKey: 'wisc', jaar: 4 },
-      { label: 'C5', fileKey: 'wisc', jaar: 5 },
-      { label: 'C6', fileKey: 'wisc', jaar: 6 },
-      { label: 'D4', fileKey: 'wisd', jaar: 4 },
-      { label: 'D5', fileKey: 'wisd', jaar: 5 },
-      { label: 'D6', fileKey: 'wisd', jaar: 6 },
-    ];
-  }
-  return [1, 2, 3, 4, 5, 6].map((j) => ({ label: String(j), fileKey: subject, jaar: j }));
+/** A tab per jaarlaag the vak is taught in. */
+function buildTabs(vak: string): Tab[] {
+  return (vakSchool().vakken?.[vak]?.jaarlagen ?? []).map((j) => ({
+    label: j,
+    vak,
+    jaar: Number(j),
+  }));
 }
 
 function buildTabHtml(data: AdviesData, tabs: Tab[], activeTab: number): string {
@@ -224,8 +206,6 @@ function initDualSliders(el: HTMLElement) {
   }
 }
 
-const VAKKEN = ['nat', 'bio', 'schk', 'wi'];
-
 /** One vak's tabs as loaded: the data, the version each was read at, what is on disk. */
 interface Loaded {
   tabs: Tab[];
@@ -274,7 +254,7 @@ async function loadVak(vak: string): Promise<Loaded> {
   // saving asks before replacing it (review 4a m4).
   await Promise.all(
     tabs.map(async (t, i) => {
-      const relPath = rttiExplFilePath(t.fileKey, t.jaar);
+      const relPath = rttiExplFilePath(t.vak, t.jaar);
       try {
         const { data, hash } = (await Store.loadVersioned(relPath)) as {
           data: AdviesData | null;
@@ -297,18 +277,25 @@ async function loadVak(vak: string): Promise<Loaded> {
 }
 
 export interface RttiUitlegOptions {
-  /** The vak of a sectievoorzitter or -secretaris (fixed); omitted: the admin picks it. */
-  vak?: string;
+  /** The sectie of a sectievoorzitter or -secretaris; omitted: the admin picks any vak. */
+  sectie?: string;
 }
 
 /** Renders the RTTI uitleg item into `body`. */
 export async function renderRttiUitleg(
   body: HTMLElement,
   ctx: SettingsContext,
-  { vak: fixedVak }: RttiUitlegOptions = {},
+  { sectie }: RttiUitlegOptions = {},
 ): Promise<SettingsPage> {
   const active = Store.getActiveSubject() as string | null;
-  let vak = fixedVak ?? (active && VAKKEN.includes(active) ? active : 'nat');
+  const choices: [string, string][] = sectie
+    ? vakkenOf(sectie).map(([key, v]) => [key, v.naam])
+    : allVakken().filter(([key]) => (vakSchool().vakken?.[key]?.jaarlagen ?? []).length);
+  let vak = (choices.find(([key]) => sectieOf(key) === active) ?? choices[0])?.[0] ?? '';
+  if (!buildTabs(vak).length) {
+    body.replaceChildren(el('p', 'hint', 'Er zijn nog geen vakken.'));
+    return { save: async () => true };
+  }
   let loaded = await loadVak(vak);
   let activeTab = 0;
 
@@ -316,7 +303,7 @@ export async function renderRttiUitleg(
   // Choosing the vak or the jaarlaag is not an edit.
   top.dataset.noDirty = '';
   let vakSelect: CustomSelect | null = null;
-  if (!fixedVak) {
+  if (choices.length > 1) {
     const field = el('div', 'form-group rtti-pane__vak');
     const label = el('span', 'form-label', 'Vak');
     const host = el('div');
@@ -324,9 +311,7 @@ export async function renderRttiUitleg(
     field.append(label, host);
     top.append(field);
     vakSelect = new CustomSelect(host, { onChange: (next) => void switchVak(next) });
-    vakSelect.setOptions(
-      VAKKEN.map((v) => ({ value: v, label: (SUBJECT_DISPLAY as Record<string, string>)[v] ?? v })),
-    );
+    vakSelect.setOptions(choices.map(([value, label]) => ({ value, label })));
     vakSelect.setValue(vak);
   }
   const tabRow = el('div', 'rtti-pane__tabs');
@@ -492,8 +477,7 @@ export async function renderRttiUitleg(
     vakSelect?.setDisabled(true);
     tabRow.inert = true;
     // Unchanged tabs whose file exists are skipped, so they cannot conflict. A missing file is
-    // still written, as in the reference: the rapport falls back from a missing variant file
-    // to the subject file. Review 4a m4: an unreadable file is replaced only when asked.
+    // still written. Review 4a m4: an unreadable file is replaced only when asked.
     let skip = new Set<number>();
     if (l.unreadable.size) {
       const names = [...l.unreadable].map((i) => `tabblad ${tabs[i]!.label}`).join(', ');
@@ -509,7 +493,7 @@ export async function renderRttiUitleg(
         if (skip.has(i)) return;
         const json = JSON.stringify(l.data[i]);
         if (l.saved[i] !== null && l.saved[i] === json) return;
-        const relPath = rttiExplFilePath(t.fileKey, t.jaar);
+        const relPath = rttiExplFilePath(t.vak, t.jaar);
         l.hash[i] = (await Store.saveVersioned(relPath, l.data[i], l.hash[i])) as string;
         l.saved[i] = json;
         l.unreadable.delete(i);

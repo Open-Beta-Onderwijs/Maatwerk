@@ -8,7 +8,7 @@
 //! - A rubric copy is a new `rubrics/<id>.json` with the target `subject`, written by the target
 //!   teacher. Its linked observaties (`obs_ids`, at the top and per category) are either shared
 //!   with the target vak (their `subjects` gain its codes) or dropped from the copy.
-//! - Sharing an observatie adds the target vak's codes (wiskunde: the picked variants) to its
+//! - Sharing an observatie adds the target vak's codes (the picked vakken) to its
 //!   existing `subjects` list. No data-format change; the ordinary write guards apply (a vak a
 //!   linked test or rubric uses cannot be removed again, `locks::guard_obs`), and every write is
 //!   compare-and-swap on the hash just read.
@@ -181,7 +181,12 @@ pub fn copy_rubric_to_sectie(
     let Some(Value::Object(source)) = storage.read_json(&rubric_json(from_id)?)? else {
         return Err(invalid("Rubric niet gevonden."));
     };
-    check_own_sectie(auth, &vak_codes(&Value::Object(source.clone())), "rubrics")?;
+    check_own_sectie(
+        storage,
+        auth,
+        &vak_codes(&Value::Object(source.clone())),
+        "rubrics",
+    )?;
     let codes = match authorize(storage, auth, target, "kopieert een rubric", now)? {
         Ok(codes) => codes,
         Err(check) => {
@@ -263,7 +268,7 @@ pub fn share_observatie_with_sectie(
     let Some(source) = storage.read_json(&obs_json(obs_id)?)? else {
         return Err(invalid("Observatie niet gevonden."));
     };
-    check_own_sectie(auth, &vak_codes(&source), "observaties")?;
+    check_own_sectie(storage, auth, &vak_codes(&source), "observaties")?;
     let codes = match authorize(storage, auth, target, "deelt een observatie", now)? {
         Ok(codes) => codes,
         Err(check) => {

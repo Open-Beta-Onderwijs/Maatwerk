@@ -14,8 +14,6 @@ import {
   type LoginUser,
 } from './login';
 
-const DISPLAY = { nat: 'Natuurkunde', bio: 'Biologie', schk: 'Scheikunde', wi: 'Wiskunde' };
-
 const users: LoginUser[] = [
   { id: 'tw', voornaam: 'Tom', actief: true, vakken: ['nat'] },
   { id: 'mk', voornaam: 'Mila', actief: true, vakken: ['nat', 'wi'] },
@@ -25,7 +23,7 @@ const users: LoginUser[] = [
 
 describe('login screen model (V-04)', () => {
   it('disables a vak without active teachers', () => {
-    const tiles = vakTiles(users, DISPLAY);
+    const tiles = vakTiles(users);
     // Alphabetical by name (step 49 design 1), whatever the display order.
     expect(tiles.map((t) => [t.key, t.disabled])).toEqual([
       ['bio', true],
@@ -37,7 +35,7 @@ describe('login screen model (V-04)', () => {
   });
 
   it('keeps every vak open when there are no teachers at all (the admin sets them up)', () => {
-    const tiles = vakTiles(users.slice(3), DISPLAY);
+    const tiles = vakTiles(users.slice(3));
     expect(tiles.every((t) => !t.disabled)).toBe(true);
   });
 
@@ -152,7 +150,7 @@ describe('login screen model (V-04)', () => {
   });
 
   it('highlights the remembered vak only when it can be chosen', () => {
-    const tiles = vakTiles(users, DISPLAY);
+    const tiles = vakTiles(users);
     expect(rememberedTile(tiles, 'wi')).toBe('wi');
     expect(rememberedTile(tiles, 'bio')).toBeNull();
     expect(rememberedTile(tiles, null)).toBeNull();

@@ -15,10 +15,9 @@ const exam = (id: string, over: Partial<Exam> = {}): Exam => ({
 
 const ALL_PERIODES = new Set(['1', '2', '3', '4', '5', 'geen']);
 const base: ExamFilters = {
-  subject: 'nat',
   schoolsoort: new Set(['Havo', 'Vwo']),
   jaarlagen: new Set(['1', '2', '3', '4', '5', '6']),
-  klassen: new Set(),
+  vak: null,
   periodes: ALL_PERIODES,
   eigen: null,
 };
@@ -35,33 +34,30 @@ describe('Toetsen filters (review 1.0 m50)', () => {
     expect(ids(filterExams(list, base))).toEqual(['a', 'c', 'd']);
   });
 
-  it('jaarlaag (not wiskunde): by the jaarlaag chips', () => {
+  it('jaarlaag: by the jaarlaag chips', () => {
     const list = [exam('a', { jaarlaag: 3 }), exam('b', { jaarlaag: '4' }), exam('c', {})];
     const f = { ...base, jaarlagen: new Set(['3']) };
     expect(ids(filterExams(list, f))).toEqual(['a', 'c']);
     expect(ids(filterExams([exam('x', { jaarlaag: undefined })], f))).toEqual([]);
   });
 
-  it('wiskunde: klas and the variant chips; an exam of several variants shows for any (decision 188)', () => {
+  it('jaarlaag and the vak chips; an exam of several vakken shows for any (decision 188)', () => {
     const list = [
-      exam('ob', { jaarlaag: 2, subcategory: 'onderbouw' }),
-      exam('a', { jaarlaag: 5, subcategory: 'wisa' }),
-      exam('bc', { jaarlaag: 5, subcategories: ['wisb', 'wisc'] }),
+      exam('ob', { jaarlaag: 2, vakken: ['x-wisob'] }),
+      exam('a', { jaarlaag: 5, vakken: ['1024'] }),
+      exam('bc', { jaarlaag: 5, vakken: ['1025', '1026'] }),
       exam('none', { jaarlaag: 5 }),
-      exam('klas4', { jaarlaag: 4, subcategory: 'wisa' }),
+      exam('klas4', { jaarlaag: 4, vakken: ['1024'] }),
     ];
     const f: ExamFilters = {
       ...base,
-      subject: 'wi',
-      jaarlagen: new Set(['WisC']),
-      klassen: new Set(['2', '5']),
+      jaarlagen: new Set(['2', '5']),
+      vak: { sectie: 'wi', on: new Set(['1026']) },
     };
     expect(ids(filterExams(list, f))).toEqual(['bc', 'none']);
-    expect(ids(filterExams(list, { ...f, jaarlagen: new Set(['OB', 'WisA']) }))).toEqual([
-      'ob',
-      'a',
-      'none',
-    ]);
+    expect(
+      ids(filterExams(list, { ...f, vak: { sectie: 'wi', on: new Set(['x-wisob', '1024']) } })),
+    ).toEqual(['ob', 'a', 'none']);
   });
 
   it('periode: only the ticked ones; zonder periode by its own key', () => {

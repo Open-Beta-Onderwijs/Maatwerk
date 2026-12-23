@@ -10,7 +10,6 @@ import {
   changedExams,
   editableStudents,
   forbiddenMessage,
-  groupFitsExam,
   lockTitle,
   ownStudentIds,
   rttiTemplateVak,
@@ -20,12 +19,12 @@ import {
   type GroupLike,
   type ScoreWriteContext,
 } from './rights';
+import { groupFitsExam } from './vakken';
 
 describe('rttiTemplateVak (as rights::rtti_template_vak, step 45)', () => {
-  it('names the vak of an RTTI uitleg file; the wiskunde variants are wi', () => {
-    expect(rttiTemplateVak('templates/rtti/nat_3.json')).toBe('nat');
-    expect(rttiTemplateVak('Templates/RTTI/WISB_5.JSON')).toBe('wi');
-    expect(rttiTemplateVak('templates/rtti/wi_1.json')).toBe('wi');
+  it('names the vak of an RTTI uitleg file', () => {
+    expect(rttiTemplateVak('templates/rtti/1023_3.json')).toBe('1023');
+    expect(rttiTemplateVak('Templates/RTTI/X-WISOB_1.JSON')).toBe('x-wisob');
     expect(rttiTemplateVak('templates/rtti/nat.json')).toBeNull();
     expect(rttiTemplateVak('templates/rtti/_3.json')).toBeNull();
     expect(rttiTemplateVak('templates/rtti/sub/nat_3.json')).toBeNull();
@@ -202,21 +201,21 @@ describe('lockTitle', () => {
     );
   });
 
-  it('wiskunde: the lock and the roster follow the exam subcategory (user 2026-12-09)', () => {
+  it('wiskunde: the lock and the roster follow the vakken of the exam (user 2026-12-09)', () => {
     // T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1 is in 4wisD1 and 4wisB2 (core test, same case).
     const groups = [
-      { name: '4wisD1', subcategory: 'wisd', subject: 'wi', docenten: ['t1'], student_ids: ['s1'] },
-      { name: '4wisB1', subject: 'wi', docenten: ['t1'], student_ids: ['s2'] },
-      { name: '4wisB2', subject: 'wi', docenten: ['t2'], student_ids: ['s1', 's3'] },
+      { name: '4wisD1', vak: '1027', subject: 'wi', docenten: ['t1'], student_ids: ['s1'] },
+      { name: '4wisB1', vak: '1025', subject: 'wi', docenten: ['t1'], student_ids: ['s2'] },
+      { name: '4wisB2', vak: '1025', subject: 'wi', docenten: ['t2'], student_ids: ['s1', 's3'] },
       { name: '4awi', subject: 'wi', docenten: ['t2'], student_ids: ['s4'] },
     ];
     const wiExams: Record<string, ExamLike> = {
-      wb: { kind: 'toets', subcategory: 'wisb' },
-      wd: { kind: 'toets', subcategory: 'WisD' },
+      wb: { kind: 'toets', vakken: ['1025'] },
+      wd: { kind: 'toets', vakken: ['1027'] },
       wold: { kind: 'toets' },
       pb: {
         kind: 'po',
-        subcategory: 'wisb',
+        vakken: ['1025'],
         projectgroepen: [{ id: 'pg', student_ids: ['s1', 's3'] }],
       },
     };
@@ -226,7 +225,7 @@ describe('lockTitle', () => {
       record: () => null,
     });
     const score = (exam: string) => ({ scores: { [exam]: { q1: 3 } } });
-    // "4awi" (subcategory unknown) fits every exam: lenient (review 53 M2).
+    // "4awi" (vak unknown) fits every exam: lenient (review 53 M2).
     expect(groups.filter((g) => groupFitsExam(g, wiExams.wb)).map((g) => g.name)).toEqual([
       '4wisB1',
       '4wisB2',

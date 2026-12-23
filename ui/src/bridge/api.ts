@@ -35,6 +35,7 @@ import type {
   EditorRange,
   EditorUpdateEvent,
   ImageStored,
+  MigrationStatus,
   Message,
   MessageInput,
   ProjectFileInfo,
@@ -62,7 +63,7 @@ export interface DataChange {
  * when it cannot be used (e.g. `unsupported_schema`, `io`); the app then shows
  * the startup error screen instead of running on empty data (review 4b m5).
  */
-export type { ChosenFolder, DataFolderStatus, ProblemInfo } from './bindings';
+export type { ChosenFolder, DataFolderStatus, MigrationStatus, ProblemInfo } from './bindings';
 import type { ChosenFolder, ProblemInfo } from './bindings';
 
 /** Live editor types (generated from Rust, Step 8b). */
@@ -259,6 +260,8 @@ export interface MaatwerkApi {
   openDataFolder(relPath: string): Promise<void>;
 
   // ── Events ────────────────────────────────────────────────────────────────
+  /** The migration to 1.3 at start (`MigrationStatus`). */
+  onMigrationChanged(cb: (status: MigrationStatus) => void): Unsubscribe;
   onDataChanged(cb: (changes: DataChange[]) => void): Unsubscribe;
   onAssignmentProgress(cb: (progress: { done: number; total: number }) => void): Unsubscribe;
   /**
@@ -291,6 +294,13 @@ export interface MaatwerkApi {
   setWatchYear(year: string | null): Promise<void>;
   /** Checked before anything else at start (not a reference method). */
   dataFolderStatus(): Promise<DataFolderStatus>;
+  /** The migration to 1.3 as it is now; unlike `dataFolderStatus` it does not wait for it. */
+  migrationStatus(): Promise<MigrationStatus>;
+  /** "Gegevenscontrole" and "Map openen" after a failed migration: `forbidden` otherwise. */
+  migrationCheck(): Promise<DataCheck>;
+  migrationOpenFolder(): Promise<void>;
+  /** Closes the window, and with it the app. */
+  closeApp(): Promise<void>;
   /** "Opnieuw proberen" on the startup error screen: restarts the app. */
   restartApp(): Promise<void>;
   /**
@@ -388,32 +398,32 @@ export interface MaatwerkApi {
    * "Kopieer naar…" (step 36): a gast copies opdrachten to sectie `vak` as teacher `teacherId`,
    * who confirms with their PIN once. `opdrachten` are the copies when `outcome` is `ok`. Two or
    * more ids must be versions of one group; they become a new group (step 52). For wiskunde
-   * `variants` names the copy's wiskunde codes (at least one, step 50.0b); else empty.
+   * `vakken` names the copy's vakken in a sectie with several (at least one, step 50.0b); else empty.
    */
   copyOpdrachtToSectie(
     fromIds: string[],
     vak: string,
-    variants: string[],
+    vakken: string[],
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo>;
   /**
    * Step 50c: a gast copies a rubric to sectie `vak` as teacher `teacherId` (their PIN). `share`:
-   * the linked observaties also get the vak (wiskunde: `variants`), else the copy drops them.
+   * the linked observaties also get the vak (of several: `vakken`), else the copy drops them.
    */
   copyRubricToSectie(
     fromId: string,
     vak: string,
-    variants: string[],
+    vakken: string[],
     teacherId: string,
     pin: string,
     share: boolean,
   ): Promise<RubricCopiedTo>;
-  /** Step 50c: "Ook gebruiken in mijn vak…", observatie `obsId` also of `vak` (`variants`). */
+  /** Step 50c: "Ook gebruiken in mijn vak…", observatie `obsId` also of `vak` (`vakken`). */
   shareObservatieWithSectie(
     obsId: string,
     vak: string,
-    variants: string[],
+    vakken: string[],
     teacherId: string,
     pin: string,
   ): Promise<ObsSharedWith>;

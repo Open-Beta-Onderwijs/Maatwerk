@@ -6,7 +6,8 @@
 import { userMessage } from '../bridge/errors';
 import { confirmDialog } from '../components/dialog';
 import { decodeCsv, parseCSV } from '../domain/csv';
-import { VAK_NAMES, type VakKey, candidateName } from '../domain/csv-import';
+import { candidateName } from '../domain/csv-import';
+import { sectieNaam, vakNaam } from '../domain/vakken';
 import {
   type CsvGroupRow,
   type GroupOverwrite,
@@ -33,9 +34,9 @@ import { askSchoolYear } from './school-year';
 const GROUP_FIELD_LABELS: Record<string, string> = {
   name: 'Naam',
   jaarlaag: 'Leerjaar',
-  subject: 'Vak',
+  subject: 'Sectie',
   schoolsoort: 'Schoolsoort',
-  subcategory: 'Subcategorie',
+  vak: 'Vak',
   docenten: 'Docenten',
 };
 
@@ -164,7 +165,7 @@ function groupOverwritesHtml(
 
 /** "na → Natuurkunde"; just the name when the cell already says it. */
 function vakCell(row: CsvGroupRow): string {
-  const name = VAK_NAMES[row.group.subject as VakKey] ?? row.group.subject;
+  const name = row.group.vak ? vakNaam(row.group.vak) : sectieNaam(row.group.subject);
   return row.vakRaw.toLowerCase() === name.toLowerCase()
     ? esc(name)
     : `${esc(row.vakRaw)} → ${esc(name)}`;
@@ -172,7 +173,7 @@ function vakCell(row: CsvGroupRow): string {
 
 /** Each Docent value and what it matched (decision 110): unmatched red, another vak amber. */
 function docentCell(row: CsvGroupRow): string {
-  const vak = VAK_NAMES[row.group.subject as VakKey] ?? row.group.subject;
+  const vak = sectieNaam(row.group.subject);
   return row.docenten
     .map((m) => {
       if (!m.user) {

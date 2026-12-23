@@ -82,7 +82,7 @@ describe('serialised work per path', () => {
       saveFilterState('jan', {
         schoolsoorten: new Set(['havo']),
         jaarlagen: [],
-        jaarlagenKlas: [],
+        vakken: [],
         eigenOnly: true,
       }),
     ]);

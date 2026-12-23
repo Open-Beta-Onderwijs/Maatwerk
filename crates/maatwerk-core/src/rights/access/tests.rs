@@ -239,7 +239,7 @@ fn paths_are_classified() {
                 json: false,
             },
         ),
-        ("templates/rtti/wisb_5.json", Kind::Rtti("wi".into())),
+        ("templates/rtti/1025_5.json", Kind::Rtti("1025".into())),
         ("berichten/t/m.json", Kind::Berichten),
         ("berichten-gelezen/a.json", Kind::Berichten),
         ("sleutels.json", Kind::Other),
@@ -327,7 +327,7 @@ fn the_admin_reads_every_vak_but_not_the_core_files() {
         format!("{Y}/scores/bio/1.json"),
         "rubrics/r-bio.json".into(),
         "instellingen.json".into(),
-        "templates/rtti/wisa_4.json".into(),
+        "templates/rtti/1024_4.json".into(),
     ] {
         assert!(reads(&s, admin, &rel), "{rel}");
     }
@@ -569,8 +569,14 @@ fn decision_219_shared_observaties() {
 }
 
 #[test]
-fn wiskunde_owns_the_observaties_of_its_variants() {
+fn a_sectie_owns_the_observaties_of_its_vakken() {
     let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("school.json").unwrap(),
+        &crate::vakken::items::tests::school_json(),
+        Expect::Any,
+    )
+    .unwrap();
     s.write_json(
         &RelPath::parse("gebruikers/gebr-w.json").unwrap(),
         &json!({ "id": "gebr-w", "actief": true, "vakken": ["wi"] }),
@@ -582,7 +588,7 @@ fn wiskunde_owns_the_observaties_of_its_variants() {
         &s,
         Some(&w),
         "observaties/o-wi.json",
-        Some(json!({ "subjects": ["wisa", "wisb"] })),
+        Some(json!({ "subjects": ["1024", "1025"] })),
     )
     .unwrap();
     write(&s, Some(&w), "observaties/o-wi.json", None).unwrap();

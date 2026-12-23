@@ -18,6 +18,8 @@ import {
   seedFiles,
   settingsItem,
   withMock,
+  withRoles,
+  rolesOf,
 } from './helpers';
 
 async function admin(page: Page, tab: string) {
@@ -44,7 +46,7 @@ test('Gebruikers: 52 px avatars, the amber pill and the action order', async ({ 
   await expect(page.locator('#voorzitter-list')).toHaveCount(0);
   await openSettings(page, 'secties');
   await expect(page.locator('#voorzitter-list tbody tr')).toHaveCount(4);
-  await expect(page.locator('#voorzitter-list tbody tr').first()).toContainText('Natuurkunde');
+  await expect(page.locator('#voorzitter-list tbody tr').first()).toContainText('Biologie');
 });
 
 test('Instellingen: the admin menu, grouped, one page at a time, remembered (step 53b)', async ({
@@ -506,7 +508,7 @@ test('44c: the group import shows what Vak and Docent matched (decisions 109-110
   const rows = page.locator('#csv-grp-preview tbody tr');
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0).locator('td').nth(2)).toHaveText('na → Natuurkunde');
-  await expect(rows.nth(1).locator('td').nth(2)).toHaveText('Wiskunde');
+  await expect(rows.nth(1).locator('td').nth(2)).toHaveText('Wiskunde → Wiskunde B');
   const docent = rows.nth(0).locator('td').nth(4);
   await expect(docent.locator('[data-docent-status="ok"]')).toHaveText('dvn → Docent van Natuur');
   await expect(docent.locator('[data-docent-status="other-vak"]')).toContainText(
@@ -582,22 +584,24 @@ test('Instellingen › RTTI uitleg: the admin picks the vak in the pane (step 45
 }) => {
   await adminSettings(page, 'rtti');
   const vak = page.locator('#rtti-uitleg-vak');
-  await expect(vak.locator('.csel-label')).toHaveText('Natuurkunde');
+  // The vakken of every sectie, by name of the sectie.
+  await expect(vak.locator('.csel-label')).toHaveText('Biologie');
   const tabs = page.locator('.rtti-pane__tabs [role="tab"]');
   await expect(tabs).toHaveText(['1', '2', '3', '4', '5', '6']);
   // A change asks first when there is unsaved text.
-  await page.locator('textarea[data-uitleg="R"]').fill('Natuurkunde-uitleg');
+  await page.locator('textarea[data-uitleg="R"]').fill('Biologie-uitleg');
   await vak.locator('.csel-trigger').click();
-  await vak.locator('.csel-option[data-value="wi"]').click();
+  await vak.locator('.csel-option[data-value="x-wisob"]').click();
   const ask = page.getByRole('alertdialog', { name: 'Wijzigingen opslaan?' });
   await ask.getByRole('button', { name: 'Niet opslaan' }).click();
-  await expect(tabs).toHaveCount(15);
-  await expect(tabs.nth(3)).toHaveText('A4');
+  await expect(tabs).toHaveText(['1', '2', '3']);
   await expect(page.locator('.settings-savebar')).toBeHidden();
   await page.locator('textarea[data-uitleg="R"]').fill('Wiskunde-uitleg');
   await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
-  const saved = await withMock(page, (m) => JSON.parse(m.peek('templates/rtti/wi_1.json') ?? '{}'));
+  const saved = await withMock(page, (m) =>
+    JSON.parse(m.peek('templates/rtti/x-wisob_1.json') ?? '{}'),
+  );
   expect(saved.uitleg.R).toBe('Wiskunde-uitleg');
 });
 
@@ -618,10 +622,10 @@ test('RTTI-uitleg: Standaardtekst invullen fills the empty fields, Standaardwaar
   await expect(page.locator('[data-slider="R-low"]')).toHaveValue('40');
   await expect(page.locator('[data-slider-labels="R"]')).toHaveText('40% / 70%');
   // Nothing saved until Opslaan.
-  expect(await withMock(page, (m) => m.peek('templates/rtti/nat_1.json'))).toBeFalsy();
+  expect(await withMock(page, (m) => m.peek('templates/rtti/1018_1.json'))).toBeFalsy();
   await page.locator('#settings-save').click();
   const saved = await withMock(page, (m) =>
-    JSON.parse(m.peek('templates/rtti/nat_1.json') ?? '{}'),
+    JSON.parse(m.peek('templates/rtti/1018_1.json') ?? '{}'),
   );
   expect(saved.uitleg.T1).toMatch(/^Trainingsvragen/);
   expect(saved.grenswaarden.R).toEqual({ laag_midden: 40, midden_hoog: 70 });
@@ -688,10 +692,11 @@ test('Instellingen: two pages of one file save one after the other; another PC k
   await settingsItem(page, 'secties');
   await settingsItem(page, 'school');
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
-  await withMock(page, (m, s) => m.externalWriteText('school.json', JSON.stringify(s)), {
-    ...school,
-    secties: { bio: { voorzitter: TEACHER } },
-  });
+  await withMock(
+    page,
+    (m, s) => m.externalWriteText('school.json', JSON.stringify(s)),
+    withRoles(school, { bio: { voorzitter: TEACHER } }),
+  );
   await settingsItem(page, 'secties');
   await page.locator('#vz-nat').selectOption(TEACHER);
   await page.locator('#settings-save').click();
@@ -702,13 +707,14 @@ test('Instellingen: two pages of one file save one after the other; another PC k
   await expect(page.locator('.settings-savebar')).toBeHidden();
   const saved = await readMockJson<{ motto: string; secties: unknown }>(page, 'school.json');
   expect(saved.motto).toBe('Samen verder');
-  expect(saved.secties).toEqual({ bio: { voorzitter: TEACHER }, nat: { voorzitter: TEACHER } });
+  expect(rolesOf(saved)).toEqual({ bio: { voorzitter: TEACHER }, nat: { voorzitter: TEACHER } });
 
   // The same role changed on both sides: a conflict, nothing written.
-  await withMock(page, (m, s) => m.externalWriteText('school.json', JSON.stringify(s)), {
-    ...saved,
-    secties: { bio: { voorzitter: TEACHER } },
-  });
+  await withMock(
+    page,
+    (m, s) => m.externalWriteText('school.json', JSON.stringify(s)),
+    withRoles(saved, { bio: { voorzitter: TEACHER } }),
+  );
   await settingsItem(page, 'secties');
   await page.locator('#vz-nat').selectOption('');
   await page.locator('#settings-save').click();

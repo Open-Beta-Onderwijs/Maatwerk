@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 import { parseCSV } from './csv';
 import {
+  csvVakIn,
   type DocentCandidate,
-  VAK_ALIASES,
   geslachtFromCsv,
   matchDocenten,
   normalStamklas,
@@ -14,43 +14,52 @@ import {
 } from './csv-import';
 
 describe('vakFromCsv (decision 109)', () => {
-  const cases: [string, string][] = [
-    ['natuurkunde', 'nat'],
-    ['nat', 'nat'],
-    ['na', 'nat'],
-    ['nk', 'nat'],
-    ['biologie', 'bio'],
-    ['biol', 'bio'],
-    ['bio', 'bio'],
-    ['bi', 'bio'],
-    ['scheikunde', 'schk'],
-    ['schk', 'schk'],
-    ['sk', 'schk'],
-    ['sch', 'schk'],
-    ['wiskunde', 'wi'],
-    ['wis', 'wi'],
-    ['wi', 'wi'],
-    ['wa', 'wi'],
-    ['wb', 'wi'],
-    ['wc', 'wi'],
-    ['wd', 'wi'],
-    ['wia', 'wi'],
-    ['wib', 'wi'],
-    ['wic', 'wi'],
-    ['wid', 'wi'],
-    ['wisa', 'wi'],
-    ['wisb', 'wi'],
-    ['wisc', 'wi'],
-    ['wisd', 'wi'],
+  const cases: [string, string, string[]][] = [
+    ['natuurkunde', 'nat', ['1023']],
+    ['nat', 'nat', ['1023']],
+    ['na', 'nat', ['1023']],
+    ['nk', 'nat', ['1023']],
+    ['1023', 'nat', ['1023']],
+    ['biologie', 'bio', ['1018']],
+    ['biol', 'bio', ['1018']],
+    ['bio', 'bio', ['1018']],
+    ['bi', 'bio', ['1018']],
+    ['scheikunde', 'schk', ['1028']],
+    ['schk', 'schk', ['1028']],
+    ['sk', 'schk', ['1028']],
+    ['sch', 'schk', ['1028']],
+    ['wiskunde', 'wi', ['x-wisob']],
+    ['wis', 'wi', ['x-wisob']],
+    ['wi', 'wi', ['x-wisob']],
+    ['wa', 'wi', ['1024']],
+    ['wia', 'wi', ['1024']],
+    ['wisa', 'wi', ['1024']],
+    ['wiskunde a', 'wi', ['1024']],
+    ['wb', 'wi', ['1025']],
+    ['wib', 'wi', ['1025']],
+    ['wisb', 'wi', ['1025']],
+    ['wiskunde b', 'wi', ['1025']],
+    ['wc', 'wi', ['1026']],
+    ['wic', 'wi', ['1026']],
+    ['wisc', 'wi', ['1026']],
+    ['wiskunde c', 'wi', ['1026']],
+    ['wd', 'wi', ['1027']],
+    ['wid', 'wi', ['1027']],
+    ['wisd', 'wi', ['1027']],
+    ['wiskunde d', 'wi', ['1027']],
   ];
 
-  it.each(cases)('%s -> %s', (raw, key) => {
-    expect(vakFromCsv(raw)).toBe(key);
-    expect(vakFromCsv(` ${raw.toUpperCase()} `)).toBe(key);
+  it.each(cases)('%s -> %s', (raw, sectie, vakken) => {
+    expect(vakFromCsv(raw)).toEqual({ sectie, vakken });
+    expect(vakFromCsv(` ${raw.toUpperCase()} `)).toEqual({ sectie, vakken });
   });
 
-  it('has exactly the aliases of the decision', () => {
-    expect(Object.keys(VAK_ALIASES).sort()).toEqual(cases.map(([raw]) => raw).sort());
+  it('is the one vak taught in the jaarlaag, else unknown', () => {
+    const wis = vakFromCsv('wiskunde')!;
+    expect(csvVakIn(wis, '2', 'Havo')).toBe('x-wisob');
+    expect(csvVakIn(wis, '4', 'Havo')).toBeNull();
+    expect(csvVakIn(vakFromCsv('wisC')!, '4', 'Vwo')).toBe('1026');
+    expect(csvVakIn(vakFromCsv('wisC')!, '4', 'Havo')).toBeNull();
   });
 
   it.each(['', 'we', 'wie', 'wise', 'natuur', 'Engels'])('refuses %j', (raw) => {

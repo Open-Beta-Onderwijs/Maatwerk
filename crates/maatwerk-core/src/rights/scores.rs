@@ -12,6 +12,7 @@ use crate::error::{Error, Result};
 use crate::ids::text_list;
 use crate::paths::RelPath;
 use crate::storage::Storage;
+use crate::vakken::items::{exam_vakken, group_fits, group_vak};
 
 /// The score file keys that hold per-exam entries.
 const EXAM_KEYS: [&str; 4] = ["scores", "overrides", "observations", "po"];
@@ -59,14 +60,14 @@ pub(super) fn check_score_write(
         return Ok(());
     }
     let year_ctx = YearGroups::read(storage, year, vak, &session.user_id)?;
-    // Per exam: a wiskunde bovenbouw exam counts only the groups of its subcategories (user,
+    // Per exam: it counts only the groups of its vakken (user,
     // 2026-12-09: teaching a student in 4wisD1 is no right to their 4wisB scores).
     for entry in &changed {
         let ok = match entry {
             Changed::Other => year_ctx.teaches(student, None),
             Changed::Exam(exam_id) => {
                 // Fail closed as for the score file: an exam OneDrive holds or a damaged file
-                // is an error, not "no subcategory" (review 53 m1). A missing exam: any group.
+                // is an error, not "no vakken" (review 53 m1). A missing exam: any group.
                 let rel = RelPath::parse(&format!("{year}/exams/{exam_id}.json"))?;
                 let exam = storage.read_json(&rel)?;
                 year_ctx.teaches(student, exam.as_ref())
@@ -321,78 +322,7 @@ fn group_grading(rec: &Value, exam: &str) -> Map<String, Value> {
     out
 }
 
-/// The wiskunde bovenbouw subcategories: an exam with one of these counts only the groups of it.
-pub(crate) const WIS_SUBS: [&str; 4] = ["wisa", "wisb", "wisc", "wisd"];
-
-/// An exam's wiskunde bovenbouw subcategories, lower case, in A-D order (empty: any group
-/// counts). Several are written as `subcategories: ["wisa", "wisc"]`, one as `subcategory:
-/// "wisa"` (decision 188); the list wins when it names any.
-pub(crate) fn exam_wis_subs(exam: &Value) -> Vec<String> {
-    let lower = |v: &Value| v.as_str().map(str::to_ascii_lowercase);
-    let listed: Vec<String> = exam
-        .get("subcategories")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(lower)
-        .collect();
-    let named: Vec<String> = if listed.iter().any(|s| WIS_SUBS.contains(&s.as_str())) {
-        listed
-    } else {
-        exam.get("subcategory")
-            .and_then(lower)
-            .into_iter()
-            .collect()
-    };
-    WIS_SUBS
-        .iter()
-        .filter(|w| named.iter().any(|s| s == *w))
-        .map(|s| (*s).to_owned())
-        .collect()
-}
-
-/// The wiskunde variant codes (`wisob`, `wisa`-`wisd`) an observatie or opdracht must name one of
-/// to fit `exam` (decision 188): a bovenbouw exam's subcategories, `wisob` for an onderbouw exam.
-/// Empty: any wiskunde variant fits (another vak).
-pub(crate) fn exam_wi_variants(exam: &Value) -> Vec<String> {
-    let subs = exam_wis_subs(exam);
-    if !subs.is_empty() {
-        return subs;
-    }
-    let onderbouw = exam
-        .get("subcategory")
-        .and_then(Value::as_str)
-        .is_some_and(|s| s.eq_ignore_ascii_case("onderbouw"));
-    if onderbouw {
-        vec!["wisob".to_owned()]
-    } else {
-        vec![]
-    }
-}
-
-/// A group's wiskunde subcategory: the `subcategory` field, else read from the name as the UI's
-/// `parseGroupName` does ("4wisB2" -> `wisb`). `None`: unknown.
-pub(crate) fn group_wis_sub(group: &Value) -> Option<String> {
-    let field = group
-        .get("subcategory")
-        .and_then(Value::as_str)
-        .map(str::to_ascii_lowercase)
-        .filter(|s| !s.is_empty());
-    if field.is_some() {
-        return field;
-    }
-    let name = group
-        .get("name")
-        .and_then(Value::as_str)?
-        .to_ascii_lowercase();
-    ["wisd", "wisc", "wisb", "wisa"]
-        .into_iter()
-        .find(|s| name.contains(s))
-        .map(str::to_owned)
-}
-
-/// The students of the user's groups of one vak in one school year, with each group's
-/// wiskunde subcategory.
+/// The students of the user's groups of one sectie in one school year, with each group's vak.
 struct YearGroups {
     groups: Vec<(Option<String>, BTreeSet<String>)>,
 }
@@ -413,19 +343,18 @@ impl YearGroups {
                 continue;
             }
             let students = text_list(group.get("student_ids")).into_iter().collect();
-            groups.push((group_wis_sub(&group), students));
+            groups.push((group_vak(&group), students));
         }
         Ok(YearGroups { groups })
     }
 
     /// Whether `student` is in one of the user's groups that fit `exam` (`None`: any group). A
-    /// group whose subcategory is unknown fits every exam (lenient, user 2026-12-09, review 53
+    /// group whose vak is unknown fits every exam (lenient, user 2026-12-09, review 53
     /// M2: a CSV-imported "4awi" stays listed and editable as before step 53).
     fn teaches(&self, student: &str, exam: Option<&Value>) -> bool {
-        let want = exam.map(exam_wis_subs).unwrap_or_default();
-        self.groups.iter().any(|(sub, students)| {
-            students.contains(student)
-                && (want.is_empty() || sub.as_ref().is_none_or(|s| want.contains(s)))
-        })
+        let want = exam.map(exam_vakken).unwrap_or_default();
+        self.groups
+            .iter()
+            .any(|(vak, students)| students.contains(student) && group_fits(vak.as_deref(), &want))
     }
 }

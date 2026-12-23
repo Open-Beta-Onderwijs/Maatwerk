@@ -68,6 +68,37 @@ const OVERVIEW_TABS = [
   'observaties',
 ];
 
+/** What the backend reports in each state of the migration (`MigrationStatus`). */
+const MIGRATION = {
+  bezig: { state: 'bezig', step: 'toetsen', done: 380, total: 612 },
+  wachten: { state: 'wachten', by: 'LOK-214' },
+  fout: {
+    state: 'fout',
+    step: 'backup',
+    errors: ['2025-2026/groups/4havo.json: het vak is niet te bepalen'],
+  },
+  klaar: {
+    state: 'klaar',
+    report: {
+      backup: 'voor-1.3-2026-12-22.zip',
+      groepen: 214,
+      toetsen: 612,
+      observaties: 96,
+      opdrachten: 143,
+      nummers: [
+        {
+          year: '2025-2026',
+          heading: '4 havo',
+          title: 'Krachten',
+          before: 'H407',
+          after: 'H401',
+        },
+        { year: '2025-2026', heading: '4 havo', title: 'Golven', before: 'H402', after: 'H402' },
+      ],
+    },
+  },
+};
+
 export const VIEWS: View[] = [
   {
     name: 'startup',
@@ -89,6 +120,19 @@ export const VIEWS: View[] = [
       await p.locator('#splash').waitFor();
     },
   },
+  // The migration to 1.3 (M3.2), before login.
+  ...(['bezig', 'klaar', 'wachten', 'fout'] as const).map((state): View => ({
+    name: `migratie-${state}`,
+    user: 'none',
+    target: 'page',
+    open: async (p) => {
+      await p.addInitScript((s) => {
+        (window as unknown as { __maatwerkMockMigration: unknown }).__maatwerkMockMigration = s;
+      }, MIGRATION[state]);
+      await p.goto('/');
+      await p.locator(`.migratie-card[data-state="${state}"]`).waitFor();
+    },
+  })),
   {
     name: 'login-start',
     user: 'none',

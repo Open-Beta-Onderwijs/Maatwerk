@@ -4,11 +4,10 @@
 // 15): Schoolsoort, Vakken and Jaarlagen as toggle buttons.
 
 import { esc } from '../utils/html';
-import { VAK_CHIPS } from '../domain/vakken';
+import { allVakken } from '../domain/vakken';
 import { Store } from '../store';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 
-/** The vak codes of observaties and opdrachten (wiskunde in its variants). */
 const JAARLAGEN = ['1', '2', '3', '4', '5', '6'] as const;
 
 /** A labelled group of toggle buttons; `id` is the group's element id, `attr` its data key. */
@@ -71,7 +70,7 @@ export function schoolsoortField(id: string, selected: readonly string[], lock?:
 }
 
 export function vakkenField(id: string, selected: readonly string[], lock?: ChipLock): string {
-  return chipField({ label: 'Vakken', id, attr: 'vak', items: VAK_CHIPS, selected, ...lock });
+  return chipField({ label: 'Vakken', id, attr: 'vak', items: allVakken(), selected, ...lock });
 }
 
 export function jaarlagenField(

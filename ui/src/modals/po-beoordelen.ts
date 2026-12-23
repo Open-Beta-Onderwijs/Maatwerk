@@ -15,7 +15,7 @@
 // are rewritten only when they were edited here (review 23 M2).
 
 import { userMessage } from '../bridge/errors';
-import { groupFitsExam } from '../domain/rights';
+import { groupFitsExam } from '../domain/vakken';
 import { PO_GRADE_BERICHTEN_BUTTON_HTML, wirePoGradeBerichten } from './po-scores-berichten';
 import {
   closeModal,
@@ -142,7 +142,7 @@ export function openPoGrading(
               Store.getGroupsSync(year) as {
                 subject?: string;
                 name?: string;
-                subcategory?: string | null;
+                vak?: string | null;
                 docenten?: string[];
                 student_ids: unknown[];
               }[]

@@ -22,11 +22,7 @@ fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let s =
         Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
-    put(
-        &s,
-        "school.json",
-        json!({ "naam": "S", "secties": { "nat": { "gast": true }, "bio": {}, "wi": {} } }),
-    );
+    crate::copy_to_sectie::tests::put_school(&s);
     put(
         &s,
         "gebruikers/gebr-bio.json",
@@ -70,10 +66,10 @@ fn gast(s: &Storage) -> Auth {
     auth
 }
 
-fn to<'a>(vak: &'a str, teacher: &'a str, pin: &'a str, variants: &'a [String]) -> Target<'a> {
+fn to<'a>(vak: &'a str, teacher: &'a str, pin: &'a str, picked: &'a [String]) -> Target<'a> {
     Target {
         vak,
-        variants,
+        picked,
         teacher_id: teacher,
         pin,
     }
@@ -109,7 +105,7 @@ fn a_rubric_copy_shares_its_observaties_as_the_target_teacher() {
     assert_eq!(on_disk["_meta"]["rev"], 1);
     for o in ["obs-1", "obs-2"] {
         let obs = read(&s, &format!("observaties/{o}.json"));
-        assert_eq!(obs["subjects"], json!(["nat", "bio"]));
+        assert_eq!(obs["subjects"], json!(["nat", "1022"]));
         assert_eq!(obs["_meta"]["updatedBy"], "gebr-bio");
     }
     // The original is untouched; the gast is still read-only.
@@ -234,7 +230,7 @@ fn a_wrong_pin_or_no_gast_copies_and_shares_nothing() {
 }
 
 #[test]
-fn sharing_an_observatie_with_wiskunde_names_the_variants() {
+fn sharing_an_observatie_with_wiskunde_names_its_vakken() {
     let (_t, s) = setup();
     let auth = gast(&s);
     let now = Instant::now();
@@ -249,14 +245,14 @@ fn sharing_an_observatie_with_wiskunde_names_the_variants() {
             at
         )
         .is_err(),
-        "wiskunde without a variant"
+        "wiskunde without a vak"
     );
-    let variants = vec!["WisB".to_owned(), "wisob".to_owned()];
+    let picked = vec!["1025".to_owned(), "x-wisob".to_owned()];
     let done = share_observatie_with_sectie(
         &s,
         &auth,
         "obs-1",
-        &to("wi", "gebr-wi", "24680", &variants),
+        &to("wi", "gebr-wi", "24680", &picked),
         now,
         at,
     )
@@ -264,7 +260,7 @@ fn sharing_an_observatie_with_wiskunde_names_the_variants() {
     assert_eq!(done.check, Check::Ok);
     assert_eq!(
         read(&s, "observaties/obs-1.json")["subjects"],
-        json!(["nat", "wisob", "wisb"])
+        json!(["nat", "x-wisob", "1025"])
     );
     assert!(
         share_observatie_with_sectie(
@@ -315,7 +311,7 @@ fn a_stale_hash_is_refused_and_a_share_reads_the_new_version() {
         json!({ "id": "obs-1", "naam": "nieuw", "subjects": ["nat"], "toetstypes": ["po"] }),
     );
     let mut next = stale.data.clone();
-    next["subjects"] = json!(["nat", "bio"]);
+    next["subjects"] = json!(["nat", "1022"]);
     assert!(
         s.write_json(&rel, &next, Expect::Hash(&stale.hash))
             .is_err()
@@ -334,7 +330,7 @@ fn a_stale_hash_is_refused_and_a_share_reads_the_new_version() {
     let obs = read(&s, "observaties/obs-1.json");
     assert_eq!(
         (obs["naam"].as_str(), obs["subjects"].clone()),
-        (Some("nieuw"), json!(["nat", "bio"]))
+        (Some("nieuw"), json!(["nat", "1022"]))
     );
 }
 
@@ -392,7 +388,7 @@ fn a_gast_copies_and_shares_only_its_own_sectie() {
         &s,
         &auth,
         "rub-1",
-        &to("wi", "gebr-wi", "24680", &["wisa".to_owned()]),
+        &to("wi", "gebr-wi", "24680", &["1024".to_owned()]),
         false,
         Instant::now(),
         SystemTime::now(),

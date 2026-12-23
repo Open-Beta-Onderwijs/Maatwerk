@@ -1,24 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The Observaties tab's filters (unchanged from the JS screen): toetstype, schoolsoort, jaarlaag
-// (wiskunde: klas 1-6 and the subcategory chips, which match the vak codes since step 50), and "eigen groepen". An observatie without
-// schoolsoort or jaarlagen passes that filter.
+// and vak (a sectie with several: the observatie's own vakken, decision 138), and "eigen groepen".
+// An observatie without schoolsoort or jaarlagen passes that filter.
 
 import { compareNames } from '../../domain/ids';
 import { obsToetstypes, type Toetstype } from '../../domain/rubric';
-import { matchesWiskunde } from '../../shell/filter-labels';
+import { passesVakFilter, vakkenFit, type VakFilter } from '../../domain/vakken';
+import { matchesJaarlaag } from '../../shell/filter-labels';
 import type { ObsFields } from './card';
 
 export interface ObsFilters {
   toetstype: 'alle' | Toetstype;
-  subject: string;
   schoolsoort: ReadonlySet<string>;
-  /** Jaarlagen 1-6, or for wiskunde the chips OB, WisA..WisD. */
+  /** Jaarlagen 1-6. */
   jaarlagen: ReadonlySet<string>;
-  /** Wiskunde only: klas 1-6. */
-  jaarlagenKlas: ReadonlySet<string>;
+  vak: VakFilter | null;
   /** "Observaties eigen groepen": the teacher's groups, or null for all. */
-  ownGroups: readonly { subject?: string; schoolsoort?: string[]; jaarlaag?: unknown }[] | null;
+  ownGroups:
+    | readonly { subject?: string; vak?: string; schoolsoort?: string[]; jaarlaag?: unknown }[]
+    | null;
 }
 
 const some = (list: readonly unknown[] | undefined, ok: (s: string) => boolean): boolean =>
@@ -30,19 +31,17 @@ export function filterObservaties<T extends ObsFields>(list: readonly T[], f: Ob
       (f.toetstype === 'alle' || obsToetstypes(o).includes(f.toetstype)) &&
       some(o.schoolsoort, (ss) => f.schoolsoort.has(ss)),
   );
-  if (f.subject === 'wi') {
-    // Decision 138: Onderbouw / Wiskunde A-D match the observatie's vak codes.
-    const filter = { jaarlagen: f.jaarlagen, klassen: f.jaarlagenKlas };
-    obs = obs.filter((o) => matchesWiskunde(o.subjects ?? [], o.jaarlagen, filter));
-  } else {
-    obs = obs.filter((o) => some(o.jaarlagen, (jl) => f.jaarlagen.has(jl)));
-  }
+  obs = obs.filter(
+    (o) =>
+      matchesJaarlaag(o.jaarlagen, f.jaarlagen) &&
+      passesVakFilter({ vakken: o.subjects, jaarlagen: o.jaarlagen }, f.vak),
+  );
   const own = f.ownGroups;
   if (own) {
     obs = obs.filter((o) =>
       own.some(
         (g) =>
-          (o.subjects ?? []).includes(g.subject ?? '') &&
+          (g.vak ? (o.subjects ?? []).includes(g.vak) : vakkenFit(o.subjects, g.subject ?? '')) &&
           (o.schoolsoort ?? []).some((ss) => (g.schoolsoort ?? []).includes(ss)) &&
           (o.jaarlagen ?? []).map(String).includes(String(g.jaarlaag)),
       ),

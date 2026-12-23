@@ -26,7 +26,7 @@ export const PO_OBSERVATIES = [
   uitleg: `Uitleg bij ${naam.toLowerCase()}.`,
   leeradvies: '',
   schoolsoort: ['Havo', 'Vwo'],
-  subjects: ['nat'],
+  subjects: ['1023'],
   jaarlagen: [],
   toetstypes,
   _meta: META,

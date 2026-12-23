@@ -4,7 +4,7 @@
 //! delete guard and kept scopes (edit-locks.md decisions 12-13) need the tests and rubrics of
 //! every vak that link an observatie. A teacher no longer reads another vak's exams or rubrics,
 //! so the core answers with only what those rules use: per observatie, the scope of each linked
-//! test and rubric (jaarlaag, schoolsoorten, vak, wiskunde variants). No titles, no ids, nothing
+//! test and rubric (jaarlaag, schoolsoorten, sectie, vakken). No titles, no ids, nothing
 //! about students.
 
 use std::collections::BTreeMap;
@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use serde_json::Value;
 
-use super::{exam_wi_variants, ids_of, jaarlagen_of, texts};
+use super::{exam_vakken, ids_of, jaarlagen_of, texts};
 use crate::Result;
 use crate::ids::{text, text_or_number};
 use crate::paths::RelPath;
@@ -24,8 +24,8 @@ pub struct TestScope {
     pub jaarlaag: String,
     pub schoolsoort: Vec<String>,
     pub subject: String,
-    /// The wiskunde variants of the test; empty when any variant fits.
-    pub variants: Vec<String>,
+    /// The vakcodes of the test; empty when any vak of the sectie fits.
+    pub vakken: Vec<String>,
 }
 
 /// The scope of a rubric that links an observatie.
@@ -83,7 +83,7 @@ pub fn observatie_usage(storage: &Storage) -> Result<ObsUsage> {
                         .unwrap_or_default(),
                     schoolsoort: texts(&exam, "schoolsoort"),
                     subject: text(&exam, "subject"),
-                    variants: exam_wi_variants(&exam),
+                    vakken: exam_vakken(&exam),
                 });
             }
         }

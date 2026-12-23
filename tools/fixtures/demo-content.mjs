@@ -384,13 +384,13 @@ export const BOVENBOUW_TOPICS = {
   },
 };
 
-const ALL_WIS = ['wisob', 'wisa', 'wisb', 'wisc', 'wisd'];
+const ALL_WIS = ['x-wisob', '1024', '1025', '1026', '1027'];
 const ALL_SOORT = ['Havo', 'Vwo', 'Gymnasium'];
 
 /** Toets observaties (decision 35); `weak` is how strongly they follow a low grade. */
 /**
- * RTTI-uitleg and leeradvies on the rapport (templates/rtti/wi_<jaarlaag>.json), the same for
- * every jaarlaag; boundaries in percent of the points per category (M1.1c: the README rapport).
+ * RTTI-uitleg and leeradvies on the rapport (templates/rtti/<vak>_<jaarlaag>.json), the same for
+ * every vak and jaarlaag; boundaries in percent of the points per category (M1.1c: the README rapport).
  */
 export const RTTI_TEMPLATE = {
   uitleg: {
@@ -451,7 +451,7 @@ export const OBSERVATIES = [
     id: 'obs-demo-haakjes',
     naam: 'Haakjes verkeerd uitgewerkt',
     icon: '⚠️',
-    subjects: ['wisob', 'wisa', 'wisb'],
+    subjects: ['x-wisob', '1024', '1025'],
     jaarlagen: ['2', '3', '4'],
     weak: 1.3,
     uitleg: 'Bij het wegwerken van haakjes ging een teken of een term verloren.',
@@ -471,7 +471,7 @@ export const OBSERVATIES = [
     id: 'obs-demo-afronden',
     naam: 'Afronden of eenheid vergeten',
     icon: '📏',
-    subjects: ['wisob', 'wisa', 'wisc'],
+    subjects: ['x-wisob', '1024', '1026'],
     jaarlagen: [],
     weak: 0.8,
     uitleg: 'Het antwoord is niet afgerond zoals gevraagd, of de eenheid ontbreekt.',
@@ -501,7 +501,7 @@ export const OBSERVATIES = [
     id: 'obs-demo-gr',
     naam: 'Rekenmachine verkeerd gebruikt',
     icon: '🔢',
-    subjects: ['wisa', 'wisb', 'wisc', 'wisd'],
+    subjects: ['1024', '1025', '1026', '1027'],
     jaarlagen: ['4', '5', '6'],
     weak: 1.1,
     uitleg: 'Een functie van de grafische rekenmachine is verkeerd ingesteld of gebruikt.',
@@ -529,7 +529,7 @@ export const PO_OBSERVATIES = [
 ].map((o) => ({
   ...o,
   schoolsoort: ALL_SOORT,
-  subjects: ['wisa', 'wisb', 'wisc', 'wisd'],
+  subjects: ['1024', '1025', '1026', '1027'],
   jaarlagen: ['4', '5', '6'],
   toetstypes: ['po'],
 }));
@@ -597,7 +597,7 @@ export const RUBRIC = {
 export const OPDRACHTEN = [
   {
     naam: 'Haakjes wegwerken',
-    vakken: ['wisob', 'wisa', 'wisb'],
+    vakken: ['x-wisob', '1024', '1025'],
     jaarlagen: ['2', '3', '4'],
     obs: ['obs-demo-haakjes'],
     beschrijving: 'Oefenen met haakjes wegwerken, ook met een minteken ervoor.',
@@ -624,7 +624,7 @@ export const OPDRACHTEN = [
   },
   {
     naam: 'Rekenen met breuken',
-    vakken: ['wisob'],
+    vakken: ['x-wisob'],
     jaarlagen: ['1', '2'],
     obs: ['obs-demo-rekenfout'],
     beschrijving: 'Breuken optellen, aftrekken en vermenigvuldigen, met controle door schatten.',
@@ -654,7 +654,7 @@ export const OPDRACHTEN = [
   },
   {
     naam: 'Netjes noteren: tussenstappen',
-    vakken: ['wisob', 'wisa', 'wisb', 'wisc'],
+    vakken: ['x-wisob', '1024', '1025', '1026'],
     jaarlagen: [],
     obs: ['obs-demo-tussenstappen', 'obs-demo-lezen'],
     beschrijving: 'Een aanpak in stappen: lezen, plannen, uitrekenen en controleren.',
@@ -690,7 +690,7 @@ export const OPDRACHTEN = [
   },
   {
     naam: 'De stelling van Pythagoras',
-    vakken: ['wisob'],
+    vakken: ['x-wisob'],
     jaarlagen: ['2', '3'],
     obs: ['obs-demo-formule'],
     beschrijving: 'Pythagoras toepassen: eerst de schuine zijde vinden, dan invullen.',
@@ -726,7 +726,7 @@ export const OPDRACHTEN = [
   },
   {
     naam: 'Lineaire formules opstellen',
-    vakken: ['wisob', 'wisa'],
+    vakken: ['x-wisob', '1024'],
     jaarlagen: ['2', '3', '4'],
     obs: ['obs-demo-formule', 'obs-demo-grafiek'],
     beschrijving: 'Van tabel of verhaal naar een formule van de vorm y = ax + b.',
@@ -758,7 +758,7 @@ export const OPDRACHTEN = [
   },
   {
     naam: 'Grafieken tekenen en aflezen',
-    vakken: ['wisob', 'wisa', 'wisb'],
+    vakken: ['x-wisob', '1024', '1025'],
     jaarlagen: [],
     obs: ['obs-demo-grafiek'],
     beschrijving: 'Een complete grafiek: assen, schaal, namen en eenheden.',
@@ -780,7 +780,7 @@ export const OPDRACHTEN = [
   },
   {
     naam: 'Afronden en eenheden',
-    vakken: ['wisob', 'wisa', 'wisc'],
+    vakken: ['x-wisob', '1024', '1026'],
     jaarlagen: [],
     obs: ['obs-demo-afronden'],
     beschrijving: 'Afronden zoals gevraagd en de eenheid niet vergeten.',
@@ -806,7 +806,7 @@ export const OPDRACHTEN = [
   },
   {
     naam: 'Exponentiële groei',
-    vakken: ['wisa', 'wisb', 'wisc'],
+    vakken: ['1024', '1025', '1026'],
     jaarlagen: ['4', '5'],
     obs: ['obs-demo-formule'],
     beschrijving: 'Groeifactor bepalen en een exponentiële formule opstellen.',
@@ -838,7 +838,7 @@ export const OPDRACHTEN = [
   },
   {
     naam: 'Differentiëren: de kettingregel',
-    vakken: ['wisb', 'wisd'],
+    vakken: ['1025', '1027'],
     jaarlagen: ['5', '6'],
     obs: ['obs-demo-formule', 'obs-demo-tussenstappen'],
     beschrijving: 'De kettingregel stap voor stap: binnenste en buitenste functie.',
@@ -857,7 +857,7 @@ export const OPDRACHTEN = [
   },
   {
     naam: 'De grafische rekenmachine',
-    vakken: ['wisa', 'wisb', 'wisc'],
+    vakken: ['1024', '1025', '1026'],
     jaarlagen: ['4', '5', '6'],
     obs: ['obs-demo-gr'],
     beschrijving: 'Snijpunten, nulpunten en extremen met de GR, en hoe je dat noteert.',

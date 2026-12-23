@@ -3,43 +3,47 @@
 // Shared rules of the CSV imports (step 44c, decisions 106-110): vak aliases, the tussenvoegsel
 // strip, Geslacht and Stamklas, and the docent matcher. Pure; the import modals only render.
 
-import type { VakKey } from './vakken';
+import { sectieKeys, sectieNaam, sectieOf, vakSchool, vakTaught } from './vakken';
 
-/** The vak keys and their UI names (the preview shows "na -> Natuurkunde"). */
-export { VAK_NAMES, type VakKey } from './vakken';
+/** What a Vak cell of a CSV means: a sectie, and the vakken in it that the text names. */
+export interface CsvVak {
+  sectie: string;
+  /** Vak keys; empty: only the sectie is named ("wiskunde" may be several vakken). */
+  vakken: string[];
+}
 
 /**
- * The vak values the Groepen and Gebruikers imports accept, lower case (decision 109). Wiskunde
- * A-D are all `wi`.
+ * The vak of a CSV value (any case, surrounding spaces ignored; decision 109, M3 decision 38): the
+ * name, vakcode or a CSV name of a vak, or the name or key of a sectie. Null when it names none,
+ * or vakken of more than one sectie.
  */
-export const VAK_ALIASES: Readonly<Record<string, VakKey>> = Object.freeze({
-  natuurkunde: 'nat',
-  nat: 'nat',
-  na: 'nat',
-  nk: 'nat',
-  biologie: 'bio',
-  biol: 'bio',
-  bio: 'bio',
-  bi: 'bio',
-  scheikunde: 'schk',
-  schk: 'schk',
-  sk: 'schk',
-  sch: 'schk',
-  wiskunde: 'wi',
-  wis: 'wi',
-  wi: 'wi',
-  ...Object.fromEntries(
-    ['a', 'b', 'c', 'd'].flatMap((l) => [
-      [`w${l}`, 'wi'],
-      [`wi${l}`, 'wi'],
-      [`wis${l}`, 'wi'],
-    ]),
-  ),
-});
+export function vakFromCsv(raw: string | null | undefined, school = vakSchool()): CsvVak | null {
+  const text = (raw ?? '').trim().toLowerCase();
+  if (!text) return null;
+  const vakken = Object.entries(school.vakken ?? {}).flatMap(([key, vak]) =>
+    vak && [key, vak.naam, ...(vak.csv ?? [])].some((x) => x.toLowerCase() === text) ? [key] : [],
+  );
+  const sectie = sectieKeys(school).find(
+    (s) => s.toLowerCase() === text || sectieNaam(s, school).toLowerCase() === text,
+  );
+  const of = new Set(vakken.map((v) => sectieOf(v, school)));
+  const found = sectie ?? (of.size === 1 ? [...of][0] : undefined);
+  if (!found) return null;
+  return { sectie: found, vakken: vakken.filter((v) => sectieOf(v, school) === found) };
+}
 
-/** The vak key of a CSV value (any case, surrounding spaces ignored), or null. */
-export function vakFromCsv(raw: string | null | undefined): VakKey | null {
-  return VAK_ALIASES[(raw ?? '').trim().toLowerCase()] ?? null;
+/** The one vak of a Vak cell that is taught in this jaarlaag on this schoolsoort, or null. */
+export function csvVakIn(
+  csv: CsvVak,
+  jaarlaag: string,
+  schoolsoort: string,
+  school = vakSchool(),
+): string | null {
+  const fit = csv.vakken.filter((v) => {
+    const vak = school.vakken?.[v];
+    return vak && vakTaught(vak, jaarlaag, [schoolsoort]);
+  });
+  return fit.length === 1 ? fit[0]! : null;
 }
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -121,7 +125,7 @@ export interface DocentMatch {
   /** The matched gebruiker; absent when unknown or ambiguous. */
   user?: DocentCandidate;
   status: 'ok' | 'unknown' | 'ambiguous';
-  /** Matched, but the gebruiker does not teach the group's vak (linked, amber in the preview). */
+  /** Matched, but the gebruiker does not teach in the group's sectie (linked, amber in the preview). */
   otherVak?: boolean;
 }
 

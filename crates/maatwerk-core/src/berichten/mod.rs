@@ -15,7 +15,7 @@ mod ids;
 mod ops;
 mod seen;
 
-pub(crate) use access::{attempt_code, attempt_letter};
+pub(crate) use access::attempt_letter;
 
 #[cfg(test)]
 mod tests;

@@ -8,7 +8,7 @@ import { userMessage } from '../bridge/errors';
 import { readPhoto, renderAvatar } from '../components/avatar';
 import { closeUserMenu, toggleUserMenu } from '../components/user-menu';
 import { fullName } from '../domain/ids';
-import { SUBJECT_DISPLAY } from '../domain/rapport';
+import { sectieNaam } from '../domain/vakken';
 import { openAiSettings } from '../modals/ai-settings';
 import { openFotoWijzigen } from '../modals/foto-wijzigen';
 import * as Presence from '../presence';
@@ -59,10 +59,10 @@ function lookNotSaved(e: unknown): void {
 }
 
 function roleLabel(role: ActiveRole | null): string {
-  if (role?.gast) return `Gast · ${SUBJECT_DISPLAY[role.gast] ?? role.gast} · alleen lezen`;
+  if (role?.gast) return `Gast · ${sectieNaam(role.gast)} · alleen lezen`;
   if (!role?.bestuur) return '';
   const name = role.kind === 'secretaris' ? 'Sectiesecretaris' : 'Sectievoorzitter';
-  return `${name} ${SUBJECT_DISPLAY[role.bestuur] ?? role.bestuur}`;
+  return `${name} ${sectieNaam(role.bestuur)}`;
 }
 
 /** The line under the name in the user menu (spec 3.6). */
@@ -70,7 +70,7 @@ function menuSubtitle(user: User, role: ActiveRole | null): string {
   if (role) return roleLabel(role);
   if (user.isAdmin) return 'Beheerder';
   const vak = Store.getActiveSubject();
-  return vak ? `Docent · ${SUBJECT_DISPLAY[vak] ?? vak}` : 'Docent';
+  return vak ? `Docent · ${sectieNaam(vak)}` : 'Docent';
 }
 
 function applyRoleVisibility(user: User, role: ActiveRole | null): void {

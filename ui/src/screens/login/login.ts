@@ -40,7 +40,7 @@ import { applyUserLook } from '../../theme';
 import { showAbout } from '../about';
 import { backendLogoutDone, scoreSavesDone } from '../scores/session';
 import { mountPinPanel } from './pin-panel';
-import { SUBJECT_DISPLAY } from '../../domain/rapport';
+import { sectieNaam } from '../../domain/vakken';
 
 type Stage = 'start' | 'vak' | 'user';
 
@@ -235,8 +235,7 @@ export async function renderStartup(): Promise<void> {
 }
 
 function mountLogin(container: HTMLElement, users: LoginUser[], remembered: string | null): void {
-  const display = SUBJECT_DISPLAY;
-  const tiles = vakTiles(users, display);
+  const tiles = vakTiles(users);
   container.innerHTML = shellHtml(tiles);
 
   const root = container.querySelector('.login') as HTMLElement;
@@ -335,7 +334,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
       user: picked.user,
       role: picked.role,
       vak,
-      vakName: SUBJECT_DISPLAY[vak] ?? vak,
+      vakName: sectieNaam(vak),
       api: window.maatwerk,
       onBack: () => void back(),
       onLoggedIn: (fresh) => logIn(fresh, picked.role),

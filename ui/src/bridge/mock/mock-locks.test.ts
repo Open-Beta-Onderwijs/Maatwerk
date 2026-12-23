@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
+import { TEST_SCHOOL } from '../../../tests/test-school';
 import { lockGuard, type LockFiles } from './mock-locks';
 
 // The cases of maatwerk-core `locks::tests` (students, groups, exams, observaties).
@@ -27,6 +28,9 @@ function files(map: Record<string, unknown>): LockFiles {
         .map(([, v]) => v),
   };
 }
+
+/** With the vakken of the school. */
+const school = { 'school.json': TEST_SCHOOL };
 
 const scored = { scores: { e1: { q1: 'N' } } };
 
@@ -100,7 +104,7 @@ describe('lockGuard: observaties (2.6, decisions 12, 13)', () => {
     id: 'o1',
     jaarlagen: ['3', '4'],
     schoolsoort: ['Havo', 'Vwo'],
-    subjects: ['nat', 'wisa', 'wisb'],
+    subjects: ['1023', '1024', '1025'],
   };
   const test = {
     id: 'e1',
@@ -124,72 +128,80 @@ describe('lockGuard: observaties (2.6, decisions 12, 13)', () => {
 
   it('what a linked test uses stays; the rest is free', () => {
     const f = files({
+      ...school,
       [rel]: obs,
       [`${Y}/exams/e1.json`]: test,
       [`${Y}/exams/e2.json`]: { ...test, id: 'e2', subject: 'wi' },
     });
     expect(lockGuard(f, rel, { ...obs, jaarlagen: ['4'] })).toMatch(/jaarlaag 3/);
     expect(lockGuard(f, rel, { ...obs, schoolsoort: ['Vwo'] })).toMatch(/Havo/);
-    expect(lockGuard(f, rel, { ...obs, subjects: ['wisa', 'wisb'] })).toMatch(/vak nat/);
-    expect(lockGuard(f, rel, { ...obs, subjects: ['nat', 'wisa'] })).toBeNull();
-    expect(lockGuard(f, rel, { ...obs, subjects: ['nat'] })).toMatch(/vak wiskunde/);
+    expect(lockGuard(f, rel, { ...obs, subjects: ['1024', '1025'] })).toMatch(/vak Natuurkunde/);
+    expect(lockGuard(f, rel, { ...obs, subjects: ['1023', '1024'] })).toBeNull();
+    expect(lockGuard(f, rel, { ...obs, subjects: ['1023'] })).toMatch(/vak Wiskunde/);
     expect(lockGuard(f, rel, { ...obs, jaarlagen: ['3'], schoolsoort: [] })).toBeNull();
   });
 });
 
-// Decisions 188, 189 (review 53d m3): as `locks::tests` `wiskunde_subcategories_...`,
-// `a_wiskunde_exam_is_written_only_with_a_subcategory`, `observaties_fit_a_wiskunde_test_...`.
-describe('lockGuard: wiskunde subcategories', () => {
+// Decision 188, M3 decision 58: as `locks::tests` on the vakken of an exam and its observaties.
+describe('lockGuard: vakken', () => {
   const rel = (id: string) => `${Y}/exams/${id}.json`;
-  const wi = (id: string, subs: string[], extra: Record<string, unknown> = {}) => ({
+  const wi = (id: string, vakken: string[], extra: Record<string, unknown> = {}) => ({
     id,
     subject: 'wi',
     jaarlaag: '5',
     questions: [{ id: 'q1' }],
-    ...(subs.length === 1 ? { subcategory: subs[0] } : { subcategories: subs }),
+    vakken,
     ...extra,
   });
   const base = {
-    [`${Y}/groups/ga.json`]: { subject: 'wi', name: '5wisA1', student_ids: ['101'] },
-    [`${Y}/groups/gc.json`]: { subject: 'wi', name: '5wisC1', student_ids: ['201'] },
+    ...school,
+    [`${Y}/groups/ga.json`]: { subject: 'wi', vak: '1024', student_ids: ['101'] },
+    [`${Y}/groups/gc.json`]: { subject: 'wi', vak: '1026', student_ids: ['201'] },
     [`${Y}/scores/wi/101.json`]: { scores: { w1: { q1: 1 } } },
   };
 
-  it('adds freely; removes only a subcategory without scores, the family counted', () => {
-    const f = files({ ...base, [rel('w1')]: wi('w1', ['wisa', 'wisc']) });
-    expect(lockGuard(f, rel('w1'), wi('w1', ['wisa', 'wisb', 'wisc']))).toBeNull();
-    expect(lockGuard(f, rel('w1'), wi('w1', ['wisa']))).toBeNull();
-    expect(lockGuard(f, rel('w1'), wi('w1', ['wisc']))).toMatch(/subcategorie A/);
+  it('adds freely; removes only a vak without scores, the family counted', () => {
+    const f = files({ ...base, [rel('w1')]: wi('w1', ['1024', '1026']) });
+    expect(lockGuard(f, rel('w1'), wi('w1', ['1024', '1025', '1026']))).toBeNull();
+    expect(lockGuard(f, rel('w1'), wi('w1', ['1024']))).toBeNull();
+    expect(lockGuard(f, rel('w1'), wi('w1', ['1026']))).toMatch(/leerlingen van Wiskunde A/);
     const h = files({
       ...base,
-      [rel('w1')]: wi('w1', ['wisa', 'wisc']),
-      [rel('w1h')]: wi('w1h', ['wisa', 'wisc'], { parent_id: 'w1' }),
+      [rel('w1')]: wi('w1', ['1024', '1026']),
+      [rel('w1h')]: wi('w1h', ['1024', '1026'], { parent_id: 'w1' }),
       [`${Y}/scores/wi/201.json`]: { scores: { w1h: { q1: 1 } } },
     });
-    expect(lockGuard(h, rel('w1'), wi('w1', ['wisa']))).toMatch(/subcategorie C/);
+    expect(lockGuard(h, rel('w1'), wi('w1', ['1024']))).toMatch(/leerlingen van Wiskunde C/);
   });
 
-  it('writes a wiskunde exam only with a subcategory', () => {
-    const f = files({});
-    expect(lockGuard(f, rel('n'), { id: 'n', subject: 'wi', jaarlaag: '5' })).toMatch(
-      /minstens één subcategorie/,
-    );
-    expect(lockGuard(f, rel('n'), { id: 'n', subject: 'wi', jaarlaag: '2' })).toMatch(
-      /subcategorie onderbouw/,
-    );
-    expect(
-      lockGuard(f, rel('n'), { id: 'n', subject: 'wi', jaarlaag: '2', subcategory: 'onderbouw' }),
-    ).toBeNull();
-    expect(lockGuard(f, rel('n'), { id: 'n', subject: 'nat', jaarlaag: '5' })).toBeNull();
+  it('writes an exam only with vakken of its own sectie', () => {
+    const f = files(school);
+    expect(lockGuard(f, rel('n'), wi('n', []))).toMatch(/minstens één vak/);
+    expect(lockGuard(f, rel('n'), wi('n', ['1023']))).toMatch(/sectie nat, niet bij wi/);
+    expect(lockGuard(f, rel('n'), wi('n', ['9999']))).toMatch(/hoort bij geen sectie/);
+    expect(lockGuard(f, rel('n'), wi('n', ['x-wisob'], { jaarlaag: '2' }))).toBeNull();
+    // A school without vakken yet: not checked.
+    expect(lockGuard(files({}), rel('n'), wi('n', []))).toBeNull();
   });
 
-  it('keeps an observatie on one of a linked test subcategories', () => {
+  it('a group with students keeps its vak; an unknown one may be filled in (M3 decision 63)', () => {
+    const g = `${Y}/groups/ga.json`;
+    const group = { subject: 'wi', student_ids: ['101'] };
+    const known = files({ ...school, [g]: { ...group, vak: '1024' } });
+    expect(lockGuard(known, g, { ...group, vak: '1025' })).toMatch(/vak ligt vast/);
+    expect(lockGuard(files({ ...school, [g]: group }), g, { ...group, vak: '1025' })).toBeNull();
+  });
+
+  it('keeps an observatie on one of the vakken of a linked test', () => {
     const obsRel = 'observaties/o1.json';
     const f = files({
-      [obsRel]: { id: 'o1', subjects: ['wisa', 'wisc', 'wisd'] },
-      [rel('t')]: { ...wi('t', ['wisa', 'wisc']), obs_ids: ['o1'] },
+      ...school,
+      [obsRel]: { id: 'o1', subjects: ['1024', '1026', '1027'] },
+      [rel('t')]: { ...wi('t', ['1024', '1026']), obs_ids: ['o1'] },
     });
-    expect(lockGuard(f, obsRel, { id: 'o1', subjects: ['wisc', 'wisd'] })).toBeNull();
-    expect(lockGuard(f, obsRel, { id: 'o1', subjects: ['wisd'] })).toMatch(/vak WisA\/WisC/);
+    expect(lockGuard(f, obsRel, { id: 'o1', subjects: ['1026', '1027'] })).toBeNull();
+    expect(lockGuard(f, obsRel, { id: 'o1', subjects: ['1027'] })).toMatch(
+      /vak Wiskunde A\/Wiskunde C/,
+    );
   });
 });

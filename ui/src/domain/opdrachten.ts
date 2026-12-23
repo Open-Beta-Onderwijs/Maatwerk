@@ -19,7 +19,7 @@ import { isPo, rubricOf } from './po';
 import { poObsIds, poStudentObs } from './po-grading';
 import { studentGroup } from './statistics';
 import { isTotalExam } from './total-exam';
-import { vakkenFit, WI_VARIANT_CODES } from './vakken';
+import { examVakken, vakkenFit } from './vakken';
 import {
   type CijferCard,
   type Exam,
@@ -32,40 +32,30 @@ import {
   type StudentId,
   type VraagCard,
 } from './types';
-import { examWiVariants } from './wis-subs';
-
-/** Wiskunde sub-variants: wisob = onderbouw (jaarlaag 1-3), wisa/b/c/d = bovenbouw. */
-export const WI_VARIANTS: ReadonlySet<string> = new Set(WI_VARIANT_CODES);
 
 /**
- * The opdracht belongs to `subject` (`vakkenFit`, the core's `vakken_fit`: any case, `wi` owns
- * the wiskunde variants), except that the bare `wi` fits nothing: a wiskunde opdracht names a
- * variant (step 50.0b, review 1.0 m47). An opdracht without vakken fits no vak (user, step
- * 50.0b; the reference let it fit every exam, T35): only the admin sees it on the Opdrachten
+ * The opdracht belongs to the sectie `subject` (`vakkenFit`). One without vakken fits none (user,
+ * step 50.0b; the reference let it fit every exam, T35): only the admin sees it on the Opdrachten
  * tab, and Gegevenscontrole lists it.
  */
 export function opdrachtFitsVak(opdracht: Opdracht, subject: string | null | undefined): boolean {
-  if (!subject) return false;
-  const vakken = (opdracht.vakken ?? []).filter((v) => v.toLowerCase() !== 'wi');
-  return vakkenFit(vakken, subject);
+  return !!subject && vakkenFit(opdracht.vakken, subject);
 }
 
 /**
- * The opdracht fits the exam's vak, jaarlaag and schoolsoort (empty jaarlagen
- * and schoolsoort lists always fit; empty vakken never do). `activeSubject` stands in for an exam without `subject`.
- * A wiskunde exam with subcategories takes only opdrachten that name one of them (Wis OB for
- * onderbouw; decision 188, `examWiVariants`).
+ * The opdracht fits the exam's vakken, jaarlaag and schoolsoort (empty jaarlagen and schoolsoort
+ * lists always fit; empty vakken never do): one of the exam's vakken (decision 188), or for an
+ * exam without vakken any of its sectie. `activeSubject` stands in for an exam without `subject`.
  */
 export function opdrachtMatchesExam(
   opdracht: Opdracht,
-  exam: Pick<Exam, 'subject' | 'jaarlaag' | 'schoolsoort' | 'subcategory' | 'subcategories'>,
+  exam: Pick<Exam, 'subject' | 'jaarlaag' | 'schoolsoort' | 'vakken'>,
   activeSubject?: string | null,
 ): boolean {
-  const subject = exam.subject ?? activeSubject;
-  const variants = subject === 'wi' ? examWiVariants(exam) : [];
-  const vakOk = variants.length
-    ? (opdracht.vakken ?? []).some((v) => variants.includes(v.toLowerCase()))
-    : opdrachtFitsVak(opdracht, subject);
+  const want = examVakken(exam);
+  const vakOk = want.length
+    ? (opdracht.vakken ?? []).some((v) => want.includes(v))
+    : opdrachtFitsVak(opdracht, exam.subject ?? activeSubject);
   const jl = opdracht.jaarlagen ?? [];
   const jlOk = !jl.length || !exam.jaarlaag || jl.map(String).includes(String(exam.jaarlaag));
   const ss = opdracht.schoolsoort ?? [];

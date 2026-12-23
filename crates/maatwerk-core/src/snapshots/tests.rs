@@ -207,6 +207,30 @@ fn retention_keeps_the_newest_per_day_week_and_month() {
     assert_eq!(none.len(), 1, "the newest always stays");
 }
 
+/// M3 decision 67: never removed, and it does not take the place of a daily snapshot.
+#[test]
+fn the_backup_before_a_migration_is_outside_the_retention() {
+    let all: Vec<Snapshot> = [
+        "2026-12-22 1400.zip",
+        "voor-1.3 2026-12-22 1500.zip",
+        "voor-1.3 2024-01-01 0800.zip",
+    ]
+    .iter()
+    .map(|n| snap(n))
+    .collect();
+    let settings = Settings {
+        interval_hours: 24,
+        daily: 1,
+        weekly: 1,
+        monthly: 1,
+    };
+    let kinds = kinds(&all, settings);
+    assert_eq!(kinds.len(), 1);
+    assert_eq!(kinds["2026-12-22 1400.zip"], Kind::Dagelijks);
+    assert_eq!(keep(&all, settings).len(), 3);
+    assert_eq!(parse_name("voor-1.4 2026-12-22 1500.zip"), None);
+}
+
 /// Review 26-28 m6: the kinds the Instellingen screen shows come from here (the UI repeated the
 /// rule). The example of the UI test it replaces.
 #[test]

@@ -43,9 +43,11 @@ import {
   TEACHER,
   viewSettled,
   withMock,
+  withRoles,
 } from './helpers';
 import { PO_ID, poSeed } from './po-seed';
 import { bootRenders, realRenders, stopRenderer } from './real-renders';
+import { VIEWS } from './views';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const today = new Date().toISOString().slice(0, 10);
@@ -190,6 +192,20 @@ test('reset', { tag: '@reset' }, () => {
   writeFileSync(INDEX, '');
   writeFileSync(join(OUT, 'index.txt'), '');
   writeFileSync(FAILED, '');
+});
+
+// The start of 1.3 on a 1.2 folder (M3.2): the states of e2e/views.ts.
+test('Migratie naar 1.3', { tag: '@migratie' }, async ({ page }) => {
+  await boot(page);
+  for (const state of ['bezig', 'klaar', 'wachten', 'fout']) {
+    await step(page, state, async () => {
+      await VIEWS.find((v) => v.name === `migratie-${state}`)?.open(page);
+      await shot(page, `Migratie: ${state}`);
+      if (state !== 'klaar') return;
+      await page.getByText('Lijst met oude en nieuwe toetsnummers').click();
+      await shot(page, 'Migratie: klaar, lijst open');
+    });
+  }
 });
 
 test('Start en inloggen', { tag: '@start' }, async ({ page }) => {
@@ -965,7 +981,7 @@ test('Gast', { tag: '@gast' }, async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.subject-card').first()).toBeVisible();
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
-  await seedFiles(page, { 'school.json': { ...school, secties: { nat: { gast: true } } } });
+  await seedFiles(page, { 'school.json': withRoles(school, { nat: { gast: true } }) });
   await step(page, 'login', async () => {
     await page.goto('/');
     await chooseVak(page, 'nat');

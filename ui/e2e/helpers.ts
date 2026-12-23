@@ -232,3 +232,26 @@ export function filterOption(page: Page, group: string, label: string): Locator 
 export function filterAll(page: Page, group: string, which: 'Alles' | 'Niets'): Locator {
   return filterGroup(page, group).locator('.fs-link', { hasText: which });
 }
+
+/** The roles of the secties in `school.json`: `{ nat: { voorzitter, gast, … } }`. */
+export type Roles = Record<string, Record<string, unknown>>;
+const ROLES = ['voorzitter', 'secretaris', 'gast'];
+type School = Record<string, unknown> & { secties?: Roles };
+
+/** `school` with exactly these roles; the secties keep their vakken (1.3). */
+export function withRoles(school: Record<string, unknown>, roles: Roles): School {
+  const secties = Object.entries((school as School).secties ?? {}).map(([key, s]) => {
+    const rest = Object.entries(s).filter(([k]) => !ROLES.includes(k));
+    return [key, { ...Object.fromEntries(rest), ...roles[key] }];
+  });
+  return { ...school, secties: Object.fromEntries(secties) as Roles };
+}
+
+/** Only the roles that are set, of the secties that have one. */
+export function rolesOf(school: Record<string, unknown>): Roles {
+  const secties = Object.entries((school as School).secties ?? {}).map(
+    ([key, s]) =>
+      [key, Object.fromEntries(Object.entries(s).filter(([k]) => ROLES.includes(k)))] as const,
+  );
+  return Object.fromEntries(secties.filter(([, r]) => Object.keys(r).length));
+}

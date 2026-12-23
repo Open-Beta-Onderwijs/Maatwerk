@@ -12,7 +12,8 @@
 //!   as it is and reported.
 //! - [`seal_folder`]: a plain folder of the current shape copied (without `snapshots/`) and
 //!   sealed under the given KEK: a new key file, every file [`encrypts`] names sealed under its
-//!   encrypted name, `config.json` last with `schema_version` 4 and [`NORMALISED_MARKER`]. No
+//!   encrypted name, `config.json` last with `schema_version` 4 (5 when `school.json` has the
+//!   vakken of 1.3) and [`NORMALISED_MARKER`]. No
 //!   shape is changed: the source must already have the current shape, so its `config.json`
 //!   must carry the marker (a decrypted folder keeps it; review 54b m4). An older folder is
 //!   refused like the app refuses it.
@@ -34,7 +35,8 @@ use crate::integrity;
 use crate::paths::RelPath;
 use crate::storage::atomic::write_atomic;
 use crate::storage::{
-    Codec, ENCRYPTED_VERSION, Entry, NORMALISED_MARKER, create_key_file_with, encrypts, walk_all,
+    Codec, ENCRYPTED_VERSION, Entry, NORMALISED_MARKER, SCHEMA_VERSION, create_key_file_with,
+    encrypts, walk_all,
 };
 use crate::vault::{KEY_FILE, Kek};
 
@@ -53,10 +55,11 @@ pub struct ToolReport {
 /// Writes the plain copy of the encrypted folder `src` to `out` (missing or empty).
 pub fn decrypt_folder(src: &Path, out: &Path, kek: &Kek) -> Result<ToolReport> {
     let version = config_version(src)?;
-    if version != Some(ENCRYPTED_VERSION) {
+    if !matches!(version, Some(ENCRYPTED_VERSION | SCHEMA_VERSION)) {
         let found = version.map_or_else(|| "none".to_owned(), |v| v.to_string());
         return Err(invalid(format!(
-            "{} is not an encrypted folder (schema_version {found}, not {ENCRYPTED_VERSION})",
+            "{} is not an encrypted folder (schema_version {found}, not {ENCRYPTED_VERSION} or \
+             {SCHEMA_VERSION})",
             src.display()
         )));
     }
@@ -204,9 +207,11 @@ pub fn seal_in_place(root: &Path, kek: &Kek) -> Result<ToolReport> {
 
 /// A plain folder: no key file, and `config.json` (if any) without the encrypted version.
 fn check_plain(root: &Path) -> Result<()> {
-    if root.join(KEY_FILE).exists() || config_version(root)? == Some(ENCRYPTED_VERSION) {
+    let sealed = config_version(root)?.is_some_and(|v| v >= ENCRYPTED_VERSION);
+    if root.join(KEY_FILE).exists() || sealed {
         return Err(invalid(format!(
-            "{} is not a plain folder (it has {KEY_FILE} or schema_version {ENCRYPTED_VERSION})",
+            "{} is not a plain folder (it has {KEY_FILE} or schema_version {ENCRYPTED_VERSION} \
+             or newer)",
             root.display()
         )));
     }
@@ -238,7 +243,22 @@ fn config_version(root: &Path) -> Result<Option<u64>> {
     }
 }
 
-/// `config.json` of the sealed folder: the plain one's fields, `schema_version` 4 and the
+/// 5 for a folder of 1.3 (`school.json` has its vakken), else 4: the app then migrates it.
+fn sealed_version(root: &Path) -> Result<u64> {
+    let school: Option<Value> = match fs::read(root.join("school.json")) {
+        Ok(bytes) => serde_json::from_slice(&bytes).ok(),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => None,
+        Err(e) => return Err(Error::io("school.json", e)),
+    };
+    let migrated = school.is_some_and(|s| s.get("vakken").is_some_and(Value::is_object));
+    Ok(if migrated {
+        SCHEMA_VERSION
+    } else {
+        ENCRYPTED_VERSION
+    })
+}
+
+/// `config.json` of the sealed folder: the plain one's fields, [`sealed_version`] and the
 /// normalised marker, stamped as the app writes it.
 fn sealed_config(root: &Path) -> Result<Vec<u8>> {
     let mut config = match fs::read(root.join("config.json")) {
@@ -250,7 +270,7 @@ fn sealed_config(root: &Path) -> Result<Vec<u8>> {
         Err(e) => return Err(Error::io("config.json", e)),
     };
     config.remove("_meta");
-    config.insert("schema_version".into(), ENCRYPTED_VERSION.into());
+    config.insert("schema_version".into(), sealed_version(root)?.into());
     config.insert(NORMALISED_MARKER.into(), Value::Bool(true));
     Ok(integrity::stamped_text(&Value::Object(config))
         .1

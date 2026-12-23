@@ -13,6 +13,7 @@ mod data;
 pub mod debug_env;
 mod editor;
 mod error;
+mod migration;
 mod opdrachten;
 mod problems;
 mod render;
@@ -208,9 +209,13 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             ai::ai_syllabus_list,
             ai::ai_open_syllabus_folder,
             ai::ai_pick_attachments,
+            migration::migration_status,
+            migration::migration_check,
+            migration::migration_open_folder::<tauri::Wry>,
         ])
         .events(collect_events![
             DataChanged,
+            migration::MigrationChanged,
             render::AssignmentProgress,
             editor::EditorUpdateEvent
         ])
@@ -330,7 +335,13 @@ pub fn run() {
             // Local, outside OneDrive: this PC's copy of the key file (`key_cache_dir`).
             let backup_dir = app.path().app_local_data_dir()?.join("backups");
             let handle = app.handle().clone();
-            let slot = Arc::new(state::CoreSlot::default());
+            let emitter = app.handle().clone();
+            let migration = Arc::new(migration::Migration::new(move |status| {
+                if let Err(e) = migration::MigrationChanged(status.clone()).emit(&emitter) {
+                    tracing::warn!("emitting migration:changed failed: {e}");
+                }
+            }));
+            let slot = Arc::new(state::CoreSlot::new(Arc::clone(&migration)));
             // Where `data::local_config_path` looks: local, not roaming (review 16 n6).
             let local_config = app
                 .path()
@@ -349,6 +360,7 @@ pub fn run() {
                         session_file,
                         output_dir,
                         backup_dir,
+                        &migration,
                         move |batch| {
                             let batch = visible_changes(&handle, batch);
                             if batch.is_empty() {
@@ -492,6 +504,9 @@ pub(crate) mod tests {
             "get_data_dir",
             "data_folder_status",
             "restart_app",
+            "migration_status",
+            "migration_check",
+            "migration_open_folder",
             "key_file_copy",
             "choose_data_folder",
             "start_new_data_folder",
@@ -680,11 +695,16 @@ pub(crate) mod tests {
         ];
         // No data of the shared folder: the login flow itself, the start-up screens, this PC's
         // files, an editor session `editor_open` checked, bundled assets, dialogs.
+        // `migration_*`: before anyone can log in; the check and the folder only after a failed
+        // migration, while the folder stays closed (board 117).
         const NO_SHARED_DATA: &[&str] = &[
             "list_years",
             "get_data_dir",
             "data_folder_status",
             "restart_app",
+            "migration_status",
+            "migration_check",
+            "migration_open_folder",
             "key_file_copy",
             "restore_key_file",
             "choose_data_folder",

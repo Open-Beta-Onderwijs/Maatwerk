@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import type { Exam, Opdracht } from '../../domain/types';
 import { obsCardHtml, obsDeleteBlock, obsSharedDeleteBlock, obsUse, type ObsFields } from './card';
 import { filterObservaties, type ObsFilters } from './filter';
+import { useTestSchool } from '../../../tests/test-school';
+
+useTestSchool();
 
 const exam = (id: string, obs: string[], parent?: string) =>
   ({ id, obs_ids: obs, ...(parent ? { parent_id: parent } : {}) }) as unknown as Exam;
@@ -55,7 +58,7 @@ describe('obsCardHtml', () => {
     schoolsoort: ['Havo', 'Vwo'],
     jaarlagen: [4, 5],
     toetstypes: ['toets', 'po'],
-    subjects: ['nat'],
+    subjects: ['1023'],
   };
   const all = (html: string, cls: string) =>
     [...html.matchAll(new RegExp(`class="${cls}"[^>]*>([^<]*)<`, 'g'))].map((m) => m[1]);
@@ -96,14 +99,13 @@ describe('filterObservaties', () => {
   const list: ObsFields[] = [
     { id: '1', naam: 'beta', toetstypes: ['po'], schoolsoort: ['Havo'], jaarlagen: [4] },
     { id: '2', naam: 'Alfa', toetstypes: ['toets'], schoolsoort: ['Vwo'], jaarlagen: [2] },
-    { id: '3', naam: 'gamma', toetstypes: ['toets'], subjects: ['nat'] },
+    { id: '3', naam: 'gamma', toetstypes: ['toets'], subjects: ['1023'] },
   ];
   const base: ObsFilters = {
     toetstype: 'alle',
-    subject: 'nat',
     schoolsoort: new Set(['Havo', 'Vwo']),
     jaarlagen: new Set(['1', '2', '3', '4', '5', '6']),
-    jaarlagenKlas: new Set(),
+    vak: null,
     ownGroups: null,
   };
   const ids = (f: Partial<ObsFilters>) =>
@@ -120,37 +122,25 @@ describe('filterObservaties', () => {
     expect(ids({ jaarlagen: new Set(['4']) })).toEqual(['1', '3']);
   });
 
-  it('wiskunde: klas 1-6 and OB / WisX', () => {
-    const wi = { subject: 'wi', jaarlagenKlas: new Set(['1', '2', '3', '4', '5', '6']) };
-    expect(ids({ ...wi, jaarlagen: new Set(['OB']) })).toEqual(['2', '3']);
-    expect(ids({ ...wi, jaarlagen: new Set(['WisB']) })).toEqual(['1', '3']);
-    expect(ids({ ...wi, jaarlagen: new Set(['OB']), jaarlagenKlas: new Set(['3']) })).toEqual([
-      '3',
-    ]);
-  });
-
-  it('decision 138: a wiskunde variant matches on its vak code', () => {
+  it('decision 138: the vak chips match on the vakken, else on the jaarlaag', () => {
     const wiList: ObsFields[] = [
-      { id: 'a', naam: 'a', subjects: ['wisb'], jaarlagen: [4] },
-      { id: 'b', naam: 'b', subjects: ['wisa', 'wisob'], jaarlagen: [3, 4] },
-      { id: 'c', naam: 'c', subjects: ['wi'], jaarlagen: [5] },
+      { id: 'a', naam: 'a', subjects: ['1025'], jaarlagen: [4] },
+      { id: 'b', naam: 'b', subjects: ['1024', 'x-wisob'], jaarlagen: [3, 4] },
+      { id: 'c', naam: 'c', subjects: [], jaarlagen: [5] },
     ];
-    const f = (keys: string[]) => ({
-      ...base,
-      subject: 'wi',
-      jaarlagen: new Set(keys),
-      jaarlagenKlas: new Set(['1', '2', '3', '4', '5', '6']),
-    });
-    const wiIds = (keys: string[]) => filterObservaties(wiList, f(keys)).map((o) => o.id);
-    expect(wiIds(['WisB'])).toEqual(['a', 'c']);
-    expect(wiIds(['WisA'])).toEqual(['b', 'c']);
-    expect(wiIds(['OB'])).toEqual(['b']);
-    expect(wiIds([])).toEqual([]);
+    const wiIds = (...on: string[]) =>
+      filterObservaties(wiList, { ...base, vak: { sectie: 'wi', on: new Set(on) } }).map(
+        (o) => o.id,
+      );
+    expect(wiIds('1025')).toEqual(['a', 'c']);
+    expect(wiIds('1024')).toEqual(['b', 'c']);
+    expect(wiIds('x-wisob')).toEqual(['b']);
+    expect(wiIds()).toEqual([]);
   });
 
   it('eigen groepen: vak, schoolsoort and jaarlaag of one of the groups', () => {
-    const own = [{ subject: 'nat', schoolsoort: ['Havo'], jaarlaag: 4 }];
-    const withSubject = list.map((o) => ({ ...o, subjects: ['nat'] }));
+    const own = [{ subject: 'nat', vak: '1023', schoolsoort: ['Havo'], jaarlaag: 4 }];
+    const withSubject = list.map((o) => ({ ...o, subjects: ['1023'] }));
     expect(filterObservaties(withSubject, { ...base, ownGroups: own }).map((o) => o.id)).toEqual([
       '1',
     ]);
@@ -159,11 +149,11 @@ describe('filterObservaties', () => {
 
 describe('obsSharedDeleteBlock (decision 219, as rights::access)', () => {
   it('a teacher deletes an observatie of the own vak alone; the admin any', () => {
-    expect(obsSharedDeleteBlock(['nat'], 'nat', false)).toBeNull();
-    expect(obsSharedDeleteBlock(['wisb', 'wisob'], 'wi', false)).toBeNull();
-    expect(obsSharedDeleteBlock(['nat', 'schk'], 'nat', false)).toMatch(/ook bij een ander vak/);
-    expect(obsSharedDeleteBlock(['bio'], 'nat', false)).toMatch(/bij een ander vak/);
+    expect(obsSharedDeleteBlock(['1023'], 'nat', false)).toBeNull();
+    expect(obsSharedDeleteBlock(['1025', 'x-wisob'], 'wi', false)).toBeNull();
+    expect(obsSharedDeleteBlock(['1023', '1028'], 'nat', false)).toMatch(/ook bij een ander vak/);
+    expect(obsSharedDeleteBlock(['1018'], 'nat', false)).toMatch(/bij een ander vak/);
     expect(obsSharedDeleteBlock([], 'nat', false)).toMatch(/bij een ander vak/);
-    expect(obsSharedDeleteBlock(['nat', 'schk'], null, true)).toBeNull();
+    expect(obsSharedDeleteBlock(['1023', '1028'], null, true)).toBeNull();
   });
 });

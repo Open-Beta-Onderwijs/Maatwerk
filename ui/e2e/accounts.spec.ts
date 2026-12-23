@@ -18,6 +18,7 @@ import {
   withMock,
   YEAR,
   openSettings,
+  rolesOf,
 } from './helpers';
 
 type User = { pinHash?: string; recoveryCodeHashes?: string[]; _meta: { rev: number } };
@@ -199,7 +200,7 @@ test('a sectievoorzitter edits only the composition and teachers of the vak grou
     page,
     'school.json',
   );
-  expect(school.secties).toEqual({ nat: { voorzitter: TEACHER } });
+  expect(rolesOf(school)).toEqual({ nat: { voorzitter: TEACHER } });
 
   // As a regular teacher: no group editing.
   await logout(page);

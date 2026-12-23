@@ -114,7 +114,7 @@ pub struct Sectie {
 }
 
 /// The vakken and secties of the school.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SchoolVakken {
     pub vakken: BTreeMap<String, Vak>,
     pub secties: BTreeMap<String, Sectie>,

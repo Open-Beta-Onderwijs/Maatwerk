@@ -3,7 +3,7 @@
 // "Kopieer naar…" (step 36, PLAN-2 decision 82): a gast copies an opdracht to another sectie.
 // Pick the sectie, then yourself as a teacher there, then your PIN; the backend checks the PIN
 // (throttled like a login) and writes under that teacher's name. The copy's vak is the target
-// (wiskunde: the variants picked here, step 50.0b); the linked observaties (of this vak) stay
+// (of a sectie with several: those picked here, step 50.0b); the linked observaties (of this vak) stay
 // behind, and the dialog says so. Step 50c (decisions 139-140) uses the same dialog for a rubric
 // copy (with "Observaties delen met <vak>" / "Koppelingen weglaten") and for "Ook gebruiken in
 // mijn vak…" on an observatie.
@@ -18,10 +18,9 @@ import type { Rubric } from '../domain/rubric';
 import { errorMessage, holdOff } from '../screens/pin';
 import { Store } from '../store';
 import { fullName } from '../domain/ids';
-import { SUBJECT_DISPLAY, subjectDisplayName } from '../domain/rapport';
-import { copyTargets } from '../domain/vakken';
+import { copyTargets, sectieKeys, sectieNaam, vakNaam } from '../domain/vakken';
 import { versionName } from '../domain/versies';
-import { readVarianten, variantenField, wireVarianten } from './wiskunde-varianten';
+import { asksVakken, copyVakkenField, readCopyVakken, wireCopyVakken } from './copy-vakken';
 import { readVersionPick, versionPickHtml, wireVersionPick } from './version-pick';
 
 interface TeacherLike {
@@ -60,7 +59,7 @@ interface SectieDialog {
   empty: string;
   submit: (a: {
     vak: string;
-    variants: string[];
+    vakken: string[];
     teacherId: string;
     pin: string;
     root: Element;
@@ -72,7 +71,6 @@ interface SectieDialog {
 const NOTHING_COPIED = 'Er is niets gekopieerd.';
 
 function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
-  const display = SUBJECT_DISPLAY;
   openModal({
     title: spec.title,
     key: 'kopieer-naar',
@@ -83,10 +81,10 @@ function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
           <label class="form-label" for="kn-vak">Sectie</label>
           <select id="kn-vak" class="input">
             <option value="">Kies een sectie</option>
-            ${spec.secties.map((v) => `<option value="${esc(v)}">${esc(display[v] ?? v)}</option>`).join('')}
+            ${spec.secties.map((v) => `<option value="${esc(v)}">${esc(sectieNaam(v))}</option>`).join('')}
           </select>
         </div>
-        <div class="kn-varianten" hidden>${variantenField()}</div>
+        <div class="kn-vakken" hidden></div>
         <div class="form-group">
           <label class="form-label" for="kn-docent">Docent (jij)</label>
           <select id="kn-docent" class="input" disabled><option value="">Kies eerst een sectie</option></select>
@@ -109,26 +107,27 @@ function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
       const pin = root.querySelector<HTMLInputElement>('#kn-pin');
       const ok = root.querySelector<HTMLButtonElement>('#kn-ok')!;
       const box = root.querySelector<HTMLElement>('.pin-error');
-      const varianten = root.querySelector<HTMLElement>('.kn-varianten');
+      const vakken = root.querySelector<HTMLElement>('.kn-vakken');
       const extra = root.querySelector<HTMLElement>('.kn-extra');
-      if (!vak || !docent || !pin || !box || !varianten || !extra) return;
-      // Wiskunde: at least one variant (step 50.0b).
-      const variantsOk = () => vak.value !== 'wi' || readVarianten(varianten).length > 0;
+      if (!vak || !docent || !pin || !box || !vakken || !extra) return;
+      // A sectie with several vakken: at least one (step 50.0b).
+      const vakkenOk = () => !asksVakken(vak.value) || readCopyVakken(vakken).length > 0;
       const versionsOk = () => readVersionPick(root, '-').length > 0;
       const ready = () => {
         if (!ok.dataset.holding)
           ok.disabled = !(
             vak.value &&
-            variantsOk() &&
+            vakkenOk() &&
             versionsOk() &&
             docent.value &&
             pin.value.trim()
           );
       };
-      wireVarianten(varianten, ready);
       wireVersionPick(root, ready);
       vak.addEventListener('change', () => {
-        varianten.hidden = vak.value !== 'wi';
+        vakken.hidden = !asksVakken(vak.value);
+        vakken.innerHTML = vakken.hidden ? '' : copyVakkenField(vak.value);
+        wireCopyVakken(vakken, ready);
         extra.innerHTML = vak.value && spec.extra ? spec.extra(vak.value) : '';
         const list = vak.value ? teachersOf(users, vak.value) : [];
         docent.innerHTML = list.length
@@ -156,7 +155,7 @@ function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
         try {
           const done = await spec.submit({
             vak: vak.value,
-            variants: vak.value === 'wi' ? readVarianten(varianten) : [],
+            vakken: asksVakken(vak.value) ? readCopyVakken(vakken) : [],
             teacherId: docent.value,
             pin: pin.value.trim(),
             root,
@@ -176,7 +175,7 @@ function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
           const teacher = users.find((u) => u.id === docent.value);
           toast(
             spec.success(
-              display[vak.value] ?? vak.value,
+              sectieNaam(vak.value),
               teacher ? (fullName(teacher) as string) : docent.value,
             ),
             'success',
@@ -223,7 +222,11 @@ export async function openKopieerNaar(
     ...(head ? versions : [opdracht]).map((o) => (o.observaties ?? []).length),
   );
   // The observaties belong to the opdracht's vak (Wiskunde B, not the gast's "Wiskunde").
-  const from = [...new Set((opdracht.vakken ?? [own]).map((v) => subjectDisplayName(v)))];
+  const from = [
+    ...new Set(
+      opdracht.vakken?.length ? opdracht.vakken.map((v) => vakNaam(v)) : [sectieNaam(own)],
+    ),
+  ];
   let copied = 0;
   openSectieDialog(users, {
     title: 'Kopieer naar…',
@@ -231,9 +234,9 @@ export async function openKopieerNaar(
     okLabel: 'Kopiëren',
     head,
     // Only secties the opdracht is not in yet (step 50), with a teacher to write it.
-    secties: withTeachers(users, copyTargets(Object.keys(SUBJECT_DISPLAY), own, opdracht.vakken)),
+    secties: withTeachers(users, copyTargets(sectieKeys(), own, opdracht.vakken)),
     note: linked
-      ? `<p class="hint">De ${linked === 1 ? 'gekoppelde observatie gaat' : `${linked} gekoppelde observaties gaan`} niet mee: die ${linked === 1 ? 'hoort' : 'horen'} bij ${esc(from.join(', ') || own)}.</p>`
+      ? `<p class="hint">De ${linked === 1 ? 'gekoppelde observatie gaat' : `${linked} gekoppelde observaties gaan`} niet mee: die ${linked === 1 ? 'hoort' : 'horen'} bij ${esc(from.join(', '))}.</p>`
       : '',
     empty: 'Er is geen andere sectie met docenten.',
     submit: async (a) => {
@@ -241,7 +244,7 @@ export async function openKopieerNaar(
       const done = await window.maatwerk.copyOpdrachtToSectie(
         ids,
         a.vak,
-        a.variants,
+        a.vakken,
         a.teacherId,
         a.pin,
       );
@@ -268,7 +271,7 @@ export async function openRubricKopieerNaar(rubric: Rubric): Promise<void> {
   const linked = rubricObsIds(rubric).length;
   const secties = withTeachers(
     users,
-    Object.keys(SUBJECT_DISPLAY).filter((v) => v !== own),
+    sectieKeys().filter((v) => v !== own),
   );
   openSectieDialog(users, {
     title: 'Kopieer naar…',
@@ -277,7 +280,7 @@ export async function openRubricKopieerNaar(rubric: Rubric): Promise<void> {
     secties,
     extra: linked
       ? (vak) => {
-          const name = esc(SUBJECT_DISPLAY[vak] ?? vak);
+          const name = esc(sectieNaam(vak));
           const n =
             linked === 1 ? 'De gekoppelde observatie' : `De ${linked} gekoppelde observaties`;
           return `<fieldset class="form-group kn-share">
@@ -294,7 +297,7 @@ export async function openRubricKopieerNaar(rubric: Rubric): Promise<void> {
       const done = await window.maatwerk.copyRubricToSectie(
         rubric.id,
         a.vak,
-        a.variants,
+        a.vakken,
         a.teacherId,
         a.pin,
         linked > 0 && share,
@@ -324,14 +327,14 @@ export async function openObsDelen(obs: ObsLike, onDone: () => void): Promise<vo
     subtitle: obs.naam ?? '',
     okLabel: 'Delen',
     // Not the gast's own sectie, nor one that has the observatie already.
-    secties: withTeachers(users, copyTargets(Object.keys(SUBJECT_DISPLAY), own, vakken)),
+    secties: withTeachers(users, copyTargets(sectieKeys(), own, vakken)),
     note: '<p class="hint">De observatie blijft één bestand: een wijziging geldt voor elk vak dat haar gebruikt.</p>',
     empty: 'Elke andere sectie met docenten gebruikt deze observatie al.',
     submit: async (a) => {
       const done = await window.maatwerk.shareObservatieWithSectie(
         obs.id,
         a.vak,
-        a.variants,
+        a.vakken,
         a.teacherId,
         a.pin,
       );

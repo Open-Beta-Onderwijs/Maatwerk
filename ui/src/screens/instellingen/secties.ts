@@ -8,16 +8,13 @@
 import { userMessage } from '../../bridge/errors';
 import type { SettingsPage } from '../../components/settings-menu';
 import { switchControl, type Switch } from '../../components/switch';
-import { VAK_EMOJI } from '../../domain/login';
-import { SUBJECT_DISPLAY } from '../../domain/rapport';
+import { sectieEmoji } from '../../domain/login';
+import { sectieKeys, sectieNaam } from '../../domain/vakken';
 import type { EditableUser } from '../../modals/gebruiker-edit';
 import { toast } from '../../shell/toast';
 import { Store } from '../../store';
 import { esc } from '../../utils/html';
 import { el } from '../../utils/dom';
-
-const SUBJECTS = ['nat', 'bio', 'schk', 'wi'];
-const SUBJECT_LABEL = SUBJECT_DISPLAY as Record<string, string>;
 
 type SectieRole = 'voorzitter' | 'secretaris';
 const ROLE_NAME: Record<SectieRole, string> = {
@@ -60,7 +57,7 @@ function roleSelect(vak: string, role: SectieRole): HTMLSelectElement {
   select.id = `${role === 'voorzitter' ? 'vz' : 'sec'}-${vak}`;
   select.dataset.vak = vak;
   select.dataset.role = role;
-  select.setAttribute('aria-label', `${ROLE_NAME[role]} ${SUBJECT_LABEL[vak] ?? vak}`);
+  select.setAttribute('aria-label', `${ROLE_NAME[role]} ${sectieNaam(vak)}`);
   return select;
 }
 
@@ -74,7 +71,7 @@ export async function renderSectiebestuur(body: HTMLElement): Promise<SettingsPa
     '<thead><tr><th scope="col">Vak</th><th scope="col">Sectievoorzitter</th>' +
     '<th scope="col">Sectiesecretaris</th><th scope="col">Gastaccount</th></tr></thead><tbody></tbody>';
   const rows = new Map<string, { vz: HTMLSelectElement; sec: HTMLSelectElement; gast: Switch }>();
-  for (const vak of SUBJECTS) {
+  for (const vak of sectieKeys()) {
     const teachers = users.filter((u) => u.actief && !u.isAdmin && (u.vakken ?? []).includes(vak));
     const vz = roleSelect(vak, 'voorzitter');
     const sec = roleSelect(vak, 'secretaris');
@@ -91,7 +88,7 @@ export async function renderSectiebestuur(body: HTMLElement): Promise<SettingsPa
     // Step 36 (decision 81): the admin switches the sectie's gast on knowingly.
     const gast = switchControl({
       id: `gast-${vak}`,
-      label: `Gastaccount ${SUBJECT_LABEL[vak] ?? vak}`,
+      label: `Gastaccount ${sectieNaam(vak)}`,
       checked: secties[vak]?.gast === true,
     });
     gast.button.dataset.gastVak = vak;
@@ -100,7 +97,7 @@ export async function renderSectiebestuur(body: HTMLElement): Promise<SettingsPa
     const tr = el('tr');
     const name = el('th') as HTMLTableCellElement;
     name.scope = 'row';
-    name.innerHTML = `<span class="voorzitter-vak"><span aria-hidden="true">${VAK_EMOJI[vak] ?? ''}</span>${esc(SUBJECT_LABEL[vak] ?? vak)}</span>`;
+    name.innerHTML = `<span class="voorzitter-vak"><span aria-hidden="true">${sectieEmoji(vak)}</span>${esc(sectieNaam(vak))}</span>`;
     const cell = (child: HTMLElement, cls = '') => {
       const td = el('td', cls);
       td.append(child);
@@ -118,7 +115,7 @@ export async function renderSectiebestuur(body: HTMLElement): Promise<SettingsPa
   // What the page showed, per vak: the base of the three-way save (review 53b M3).
   type Roles = { voorzitter: string; secretaris: string; gast: boolean };
   const shown = new Map<string, Roles>(
-    SUBJECTS.map((vak) => [
+    sectieKeys().map((vak) => [
       vak,
       {
         voorzitter: secties[vak]?.voorzitter ?? '',
@@ -211,7 +208,7 @@ export async function renderSectieOverview(body: HTMLElement, vak: string): Prom
     dd.append(value);
     list.append(el('dt', '', term), dd);
   };
-  row('Vak', SUBJECT_LABEL[vak] ?? vak);
+  row('Vak', sectieNaam(vak));
   row(ROLE_NAME.voorzitter, name(sectie.voorzitter));
   row(ROLE_NAME.secretaris, name(sectie.secretaris));
   row('Gastaccount', sectie.gast === true ? 'Aan' : 'Uit');

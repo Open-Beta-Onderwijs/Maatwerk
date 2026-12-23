@@ -39,7 +39,7 @@ import {
   versionName,
 } from '../domain/versies';
 import { ownVakCopy, sectieCopyVakken, vakkenFit } from '../domain/vakken';
-import { pickOwnVakCopy } from '../modals/wiskunde-varianten';
+import { pickOwnVakCopy } from '../modals/copy-vakken';
 import { versionPickHtml } from '../modals/version-pick';
 import { openKopieerNaar } from '../modals/kopieer-naar';
 import { openOpdrachtModal } from '../modals/opdracht-edit';
@@ -107,7 +107,7 @@ const copying = new Set<string>();
 
 /**
  * Kopiëren; for another vak's opdracht "Kopiëren naar mijn vak" (decision 136): the copy gets
- * the own vak (wiskunde: the variants the teacher picks, step 50.0b) and keeps only the links
+ * the own vak (of several: those the teacher picks, step 50.0b) and keeps only the links
  * to the own vak's observaties.
  */
 async function copyOpdracht(id: string): Promise<void> {
@@ -124,12 +124,12 @@ async function copyOpdracht(id: string): Promise<void> {
       );
       const g = groupOf(original);
       const pick = await pickOwnVakCopy(versionName(original), {
-        wiskunde: vak === 'wi',
+        sectie: vak,
         versionsHtml: versionPickHtml((g && lastGroups.get(g)) || [], id, 'eigen-vak'),
         fallbackId: id,
       });
       if (!pick) return;
-      const vakken = sectieCopyVakken(vak, pick.variants);
+      const vakken = sectieCopyVakken(vak, pick.vakken);
       if (typeof vakken === 'string') throw new Error(vakken);
       copies = await Store.copyOpdrachtVersions(pick.ids, (o) => {
         const copy = ownVakCopy(o, vakken, (obsId) => ownObs.has(obsId));

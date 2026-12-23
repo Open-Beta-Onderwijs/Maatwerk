@@ -13,7 +13,7 @@ import { adminFlagRefusal } from './mock-admins';
 import type { DataChange, Json } from '../api';
 import { backendError } from '../errors';
 import * as berichten from './mock-berichten';
-import { vakkenFit } from '../../domain/vakken';
+import { sectieOf, vakkenFit, type VakSchool } from '../../domain/vakken';
 import {
   bestuurOf,
   forbiddenMessage,
@@ -137,7 +137,13 @@ export class MockRights {
       content = this.json(change.relPath);
       if (content === null) return role === 'beheer';
     }
-    return mayReadPath(login, change.relPath, content, () => this.vakkenOf(change.relPath));
+    return mayReadPath(
+      login,
+      change.relPath,
+      content,
+      () => this.vakkenOf(change.relPath),
+      this.vakSchool(),
+    );
   }
 
   /** As `Access::visible_unreadable`: the paths of files that do not open, for this login. */
@@ -146,7 +152,7 @@ export class MockRights {
     return paths.filter((p) =>
       needsContent(pathKind(p), login.role)
         ? login.role === 'beheer'
-        : mayReadPath(login, p, null, () => this.vakkenOf(p)),
+        : mayReadPath(login, p, null, () => this.vakkenOf(p), this.vakSchool()),
     );
   }
 
@@ -263,7 +269,7 @@ export class MockRights {
     if (!session) return true;
     const role = this.role();
     const login = role === null ? null : { userId: session.userId, role };
-    return mayReadPath(login, relPath, value, () => this.vakkenOf(relPath));
+    return mayReadPath(login, relPath, value, () => this.vakkenOf(relPath), this.vakSchool());
   }
 
   /** `check_read`: the core's refusal of a read. */
@@ -294,9 +300,9 @@ export class MockRights {
     if (!vak) return 'Log opnieuw in om opdrachten te wijzigen (de inlog kent je vak niet).';
     const vakken = (v: unknown) => strList((v as { vakken?: unknown } | null)?.vakken);
     const old = this.json(`opdrachten/${id}/opdracht.json`);
-    if (old !== null && !vakkenFit(vakken(old), vak))
+    if (old !== null && !vakkenFit(vakken(old), vak, this.vakSchool()))
       return 'Deze opdracht hoort bij een ander vak. Kopieer hem naar je eigen vak om hem te wijzigen.';
-    if (next !== null && !vakkenFit(vakken(next), vak))
+    if (next !== null && !vakkenFit(vakken(next), vak, this.vakSchool()))
       return 'Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.';
     return null;
   }
@@ -328,7 +334,9 @@ export class MockRights {
   private rttiGuard(vak: string): string | null {
     if (!this.host.session()) return null;
     const role = this.role();
-    const allowed = role === 'beheer' || role?.toLowerCase() === `bestuur:${vak}`;
+    const allowed =
+      role === 'beheer' ||
+      role?.toLowerCase() === `bestuur:${sectieOf(vak, this.vakSchool()) ?? vak}`;
     return allowed
       ? null
       : 'Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI ' +
@@ -359,6 +367,11 @@ export class MockRights {
     return own && same && role !== null && !isGast(role)
       ? null
       : 'Alleen de beheerder mag gebruikers toevoegen, verwijderen of hun gegevens wijzigen (Beheer › Gebruikers).';
+  }
+
+  /** `school.json` as the vak functions read it. */
+  vakSchool(): VakSchool {
+    return this.schoolJson() as VakSchool;
   }
 
   /** As `vakken::model::sectie_keys`: the secties of a 1.3 school, else the four of before. */

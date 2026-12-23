@@ -79,11 +79,11 @@ test('Opdracht bewerken: observaties as emoji chips, filtered by the chosen fiel
   expect(all).toBeGreaterThan(0);
   // Every chip has its emoji and its name.
   await expect(chips.first().locator('.opd-obs-chip-icon')).not.toBeEmpty();
-  await page.locator('#op-vak-group [data-vak="bio"]').click();
+  await page.locator('#op-vak-group [data-vak="1018"]').click();
   await expect.poll(() => chips.count()).toBeLessThan(all);
 
-  await page.locator('#op-vak-group [data-vak="bio"]').click();
-  await page.locator('#op-vak-group [data-vak="nat"]').click();
+  await page.locator('#op-vak-group [data-vak="1018"]').click();
+  await page.locator('#op-vak-group [data-vak="1023"]').click();
   await page.locator('#op-ss-group [data-ss="Havo"]').click();
   await page.locator('#op-jl-group [data-jl="3"]').click();
   const first = chips.first();
@@ -104,6 +104,20 @@ test('Opdracht bewerken: observaties as emoji chips, filtered by the chosen fiel
   expect(errors).toEqual([]);
 });
 
+test('Opdracht bewerken: the vak chips wrap, so every name can be read (M3.2)', async ({
+  page,
+}) => {
+  await login(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await page.locator('#btn-add-opdracht').click();
+  const cut = await page
+    .locator('#op-vak-group .chip-btn')
+    .evaluateAll((els) =>
+      els.filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent),
+    );
+  expect(cut).toEqual([]);
+});
+
 test('a double click on Toevoegen adds one opdracht (review 1.0 M9)', async ({ page }) => {
   const errors = watchErrors(page);
   await login(page);
@@ -111,7 +125,7 @@ test('a double click on Toevoegen adds one opdracht (review 1.0 M9)', async ({ p
   await page.locator('#btn-add-opdracht').click();
   await page.locator('#f-opnam').fill('Dubbel geklikt');
   await page.locator('#op-ss-group [data-ss="Havo"]').click();
-  await page.locator('#op-vak-group [data-vak="nat"]').click();
+  await page.locator('#op-vak-group [data-vak="1023"]').click();
   await page.locator('#op-jl-group [data-jl="4"]').click();
   // A slow folder, as on a network share: the second click comes while the first saves.
   await page.evaluate(() => {
@@ -142,7 +156,7 @@ test('"Inhoud bewerken in de editor" saves the opdracht and opens the editor', a
   await expect(page.locator('.dlg.modal-opd-edit')).toBeVisible();
   await page.locator('#f-opnam').fill('Direct naar de editor');
   await page.locator('#op-ss-group [data-ss="Havo"]').click();
-  await page.locator('#op-vak-group [data-vak="nat"]').click();
+  await page.locator('#op-vak-group [data-vak="1023"]').click();
   await page.locator('#op-jl-group [data-jl="4"]').click();
   await page.getByRole('button', { name: 'Inhoud bewerken in de editor' }).click();
   await expect(page.locator('.dlg.modal-opd-edit')).toHaveCount(0);
@@ -161,15 +175,16 @@ test('a linked test keeps its jaarlaag, schoolsoort and vak in the observatie (d
     naam: 'Gekoppeld',
     icon: '🧪',
     schoolsoort: ['Havo', 'Vwo'],
-    subjects: ['nat', 'wisob', 'wisa'],
+    subjects: ['1023', 'x-wisob', '1024'],
     jaarlagen: ['3', '4'],
     toetstypes: ['toets'],
     _meta: { rev: 1 },
   };
-  const exam = (id: string, subject: string) => ({
+  const exam = (id: string, subject: string, vak: string) => ({
     id,
     title: `Toets ${id}`,
     subject,
+    vakken: [vak],
     jaarlaag: '3',
     schoolsoort: ['Havo'],
     obs_ids: ['obs-lock'],
@@ -178,9 +193,8 @@ test('a linked test keeps its jaarlaag, schoolsoort and vak in the observatie (d
   });
   await seedFiles(page, {
     'observaties/obs-lock.json': obs,
-    [`${YEAR}/exams/e-lock-nat.json`]: exam('e-lock-nat', 'nat'),
-    // Decision 189: a wiskunde test of jaarlaag 1-3 is `onderbouw`, so it links by Wis OB.
-    [`${YEAR}/exams/e-lock-wi.json`]: { ...exam('e-lock-wi', 'wi'), subcategory: 'onderbouw' },
+    [`${YEAR}/exams/e-lock-nat.json`]: exam('e-lock-nat', 'nat', '1023'),
+    [`${YEAR}/exams/e-lock-wi.json`]: exam('e-lock-wi', 'wi', 'x-wisob'),
   });
   await login(page);
   await page.locator('.nav-btn[data-screen="observaties"]').click();
@@ -195,19 +209,19 @@ test('a linked test keeps its jaarlaag, schoolsoort and vak in the observatie (d
   await expect(chip('obs-jl-group', 'jl', '4')).toBeEnabled();
   await expect(chip('obs-ss-group', 'ss', 'Havo')).toBeDisabled();
   await expect(chip('obs-ss-group', 'ss', 'Vwo')).toBeEnabled();
-  await expect(chip('obs-subj-group', 'vak', 'nat')).toBeDisabled();
-  // Wiskunde (decision 188): the onderbouw test needs Wis OB; WisA may go.
-  await expect(chip('obs-subj-group', 'vak', 'wisob')).toBeDisabled();
-  await expect(chip('obs-subj-group', 'vak', 'wisa')).toBeEnabled();
+  await expect(chip('obs-subj-group', 'vak', '1023')).toBeDisabled();
+  // Wiskunde (decision 188): the onderbouw test needs wiskunde onderbouw; wiskunde A may go.
+  await expect(chip('obs-subj-group', 'vak', 'x-wisob')).toBeDisabled();
+  await expect(chip('obs-subj-group', 'vak', '1024')).toBeEnabled();
 
   await chip('obs-jl-group', 'jl', '4').click();
   await chip('obs-ss-group', 'ss', 'Vwo').click();
-  await chip('obs-subj-group', 'vak', 'wisa').click();
+  await chip('obs-subj-group', 'vak', '1024').click();
   await page.locator('#f-osave').click();
   await expect(page.locator('.dlg.modal-obs-edit')).toHaveCount(0);
   const saved = (await withMock(page, (m) => m.readAllJson('observaties'))) as (typeof obs)[];
   const o = saved.find((x) => x.id === 'obs-lock')!;
-  expect([o.jaarlagen, o.schoolsoort, o.subjects]).toEqual([['3'], ['Havo'], ['nat', 'wisob']]);
+  expect([o.jaarlagen, o.schoolsoort, o.subjects]).toEqual([['3'], ['Havo'], ['1023', 'x-wisob']]);
   expect(errors).toEqual([]);
 });
 
@@ -220,7 +234,7 @@ test('an observatie that opdrachten link cannot be deleted; the menu names them 
       naam: 'Alleen in een opdracht',
       icon: '🧪',
       schoolsoort: ['Havo'],
-      subjects: ['nat'],
+      subjects: ['1023'],
       jaarlagen: ['3'],
       toetstypes: ['toets'],
       _meta: { rev: 1 },
@@ -229,7 +243,7 @@ test('an observatie that opdrachten link cannot be deleted; the menu names them 
       id: 'op-link',
       naam: 'Breuken oefenen',
       observaties: ['obs-opd-link'],
-      subjects: ['nat'],
+      subjects: ['1023'],
       schoolsoort: ['Havo'],
       jaarlagen: [3],
       _meta: { rev: 1 },

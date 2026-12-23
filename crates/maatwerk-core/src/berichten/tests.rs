@@ -211,8 +211,8 @@ fn a_resit_has_its_own_thread() {
     let target = target_of(&s, &resit).unwrap().unwrap();
     let original = target_of(&s, &t1()).unwrap().unwrap();
     assert_eq!(target.linked, original.linked);
-    assert_eq!(target.badge.unwrap().code, "302-H");
-    assert_eq!(original.badge.unwrap().code, "302");
+    assert_eq!(target.badge.unwrap().code, "H302-H");
+    assert_eq!(original.badge.unwrap().code, "H302");
 }
 
 #[test]
@@ -626,7 +626,7 @@ fn the_menu_lists_readable_threads_newest_first_without_student_names() {
     assert_eq!((exam.unread, exam.tagged), (1, 1));
     assert_eq!(exam.title, "H1");
     // The badge of the menu row (design 4): the original's code and test type.
-    assert_eq!(exam.code.as_deref(), Some("302"));
+    assert_eq!(exam.code.as_deref(), Some("H302"));
     assert_eq!(
         exam.exam_type.as_deref(),
         Some(""),

@@ -62,7 +62,7 @@ test.describe('group overview (board 45)', () => {
     await cell.hover();
     const tip = page.locator('.ov-tip');
     await expect(tip).toBeVisible();
-    await expect(tip.locator('.ov-tip__head')).toHaveText(/^\d+ .+: \d+,\d$/);
+    await expect(tip.locator('.ov-tip__head')).toHaveText(/^HV\d+ .+: \d+,\d$/);
     await expect(tip.locator('.ov-tip__obs').first()).toBeVisible();
     // Leaving the table hides it.
     await d.locator('.dlg-title, h2').first().hover();
@@ -529,7 +529,7 @@ test.describe('student profile (board 44)', () => {
       );
     await slots.nth(i).hover();
     const tip = page.locator('.ov-tip');
-    await expect(tip.locator('.ov-tip__head')).toHaveText('309 PO Onderzoek valbeweging');
+    await expect(tip.locator('.ov-tip__head')).toHaveText('HV309 PO Onderzoek valbeweging');
     await expect(tip).toContainText('Cijfer 8,3 · projectgroep Valtoren 8,8 · groep −0,5');
     await expect(tip.locator('.ov-tip__rows')).toContainText('Theorie6 / 8');
     await expect(tip.locator('.ov-tip__rows')).toContainText('Samenwerken (diagnostisch)3 / 3');

@@ -1,0 +1,15 @@
+- main:
+  - img "Maatwerk"
+  - region "Maatwerk 1.3 werkt de gegevensmap bij":
+    - status:
+      - heading "Maatwerk 1.3 werkt de gegevensmap bij" [level=1]
+      - paragraph: Dit gebeurt één keer. Vakken krijgen hun wettelijke vakcode en toetsen een nieuw nummer per categorie. Daarna opent de map alleen nog met Maatwerk 1.3 of nieuwer; collega’s met een oudere versie zien dat ze moeten bijwerken.
+    - list:
+      - listitem: Back-up gemaakt
+      - listitem: Vakken omgezet naar vakcodes
+      - listitem: /Toetsnummers per categorie \d+ van \d+/
+      - listitem: Observaties en opdrachten
+      - listitem: Controle
+    - progressbar "Voortgang"
+    - paragraph: Dit duurt een paar minuten. Sluit Maatwerk niet af.
+  - paragraph: "/Maatwerk \\d+\\.\\d+\\.\\d+ · Gegevensmap: .+/"

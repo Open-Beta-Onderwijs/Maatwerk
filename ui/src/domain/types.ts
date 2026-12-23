@@ -21,14 +21,10 @@ type ExamKind = 'toets' | 'po';
 export interface Exam {
   id: string;
   subject?: string;
-  /** 1.3 (M3 decision 58): vak keys; replaces `subcategory` and `subcategories`. */
+  /** Vak keys (M3 decision 58). */
   vakken?: string[];
-  /** 1.3 (M3 decision 47): the groups that take it; absent: every matching group. */
+  /** The groups that take it (M3 decision 47); absent: every matching group. */
   groepen?: string[];
-  /** Wiskunde: one subcategory (`onderbouw`, `wisa`-`wisd`); several: `subcategories`. */
-  subcategory?: string | null;
-  /** Wiskunde bovenbouw of several subcategories (decision 188, `wis-subs.ts`). */
-  subcategories?: string[];
   title?: string;
   jaarlaag?: string | number;
   schoolsoort?: string[];
@@ -142,7 +138,7 @@ export interface Group {
   id: string;
   name: string;
   subject?: string;
-  /** 1.3 (M3 decision 58): the vak key; absent when unknown (M3 decision 63). */
+  /** The vak key (M3 decision 58); absent when unknown (M3 decision 63). */
   vak?: string;
   jaarlaag?: string | number;
   student_ids: StudentId[];

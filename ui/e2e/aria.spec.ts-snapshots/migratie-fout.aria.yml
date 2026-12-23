@@ -1,0 +1,17 @@
+- main:
+  - img "Maatwerk"
+  - region "Bijwerken is niet gelukt":
+    - alert:
+      - heading "Bijwerken is niet gelukt" [level=1]
+      - paragraph: Er is nog niets gewijzigd. Los de melding hieronder op en probeer het opnieuw, of vraag de beheerder.
+    - list:
+      - listitem: Back-up maken
+      - listitem: Vakken omzetten naar vakcodes
+      - listitem: Toetsnummers per categorie
+      - listitem: Observaties en opdrachten
+      - listitem: Controle
+    - text: "/\\d+-\\d+\\/groups\\/4havo\\.json: het vak is niet te bepalen/"
+    - button "Map openen"
+    - button "Gegevenscontrole"
+    - button "Opnieuw proberen"
+  - paragraph: "/Maatwerk \\d+\\.\\d+\\.\\d+ · Gegevensmap: .+/"

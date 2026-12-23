@@ -12,11 +12,11 @@
     - group:
       - button "Onderbouw" [pressed]
       - button "Bovenbouw"
-    - text: /Toets SE-toets Praktische opdracht \(beweeg erover voor de categorieën\) Diagnostisch \(telt niet mee\) 2 4 6 8 \d+ \d+-\d+ · jaarlaag 3 \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+ \d+ \d+ \d+ \d+/
+    - text: /Toets SE-toets Praktische opdracht \(beweeg erover voor de categorieën\) Diagnostisch \(telt niet mee\) 2 4 6 8 \d+ \d+-\d+ · jaarlaag 3 \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ HV301 HV302 HV304 HV305 HV306/
     - heading "Ten opzichte van het toetsgemiddelde" [level=3]
     - group:
       - button /\d+-\d+/ [pressed]
-    - text: /D'Angelo \(kleur = cijfer\) Toetsgemiddelde ± 1 standaarddeviatie \d+ Toets H1 Krachten & Énergie \d+,\d+ vs \d+,\d+\+\d+,\d+ \d+-H Toets H1 Krachten & Énergie — HERKANSING \d+,\d+ vs \d+,\d+\+\d+,\d+ \d+-I Toets H1 Krachten & Énergie — INHAAL \d+,\d+ vs \d+,\d+\+\d+,\d+ \d+ Toets H2 \d+,\d+ vs \d+,\d+−\d+,\d+ \d+ Toets H3 \d+,\d+ vs \d+,\d+\+\d+,\d+ \d+ Toets één leerling \d+,\d+ vs \d+,\d+,0 \d+ Puntentoets \d+,\d+ vs \d+,\d+−\d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/
+    - text: /D'Angelo \(kleur = cijfer\) Toetsgemiddelde ± 1 standaarddeviatie HV301 Toets H1 Krachten & Énergie \d+,\d+ vs \d+,\d+\+\d+,\d+ HV301-H Toets H1 Krachten & Énergie — HERKANSING \d+,\d+ vs \d+,\d+\+\d+,\d+ HV301-I Toets H1 Krachten & Énergie — INHAAL \d+,\d+ vs \d+,\d+\+\d+,\d+ HV302 Toets H2 \d+,\d+ vs \d+,\d+−\d+,\d+ HV304 Toets één leerling \d+,\d+ vs \d+,\d+,0 HV305 Toets H3 \d+,\d+ vs \d+,\d+\+\d+,\d+ HV306 Puntentoets \d+,\d+ vs \d+,\d+−\d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/
     - heading "Gemiddeld cijfer per jaar, ten opzichte van de jaarlaag" [level=3]
     - text: /D'Angelo \(kleur = cijfer\) Jaarlaaggemiddelde ± 1 standaarddeviatie \d+-\d+ · jaarlaag 3 \d+,\d+ vs \d+,\d+\+\d+,\d+ Examendossier \(SE\) \d+,\d+ vs \d+,\d+−\d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/
   - contentinfo:

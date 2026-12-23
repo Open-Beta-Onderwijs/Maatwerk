@@ -15,7 +15,7 @@ use crate::integrity::{self, StampState};
 use crate::opdracht_images::IMAGE_EXTS;
 use crate::paths::{RelPath, is_year_name};
 use crate::storage::atomic::{read_retrying, read_text_retrying};
-use crate::storage::{Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, walk_all_with_skipped};
+use crate::storage::{Codec, Entry, OLDER_FOLDER, SCHEMA_VERSION, walk_all_with_skipped};
 use crate::total_exam::{is_total_exam, total_exam_problem};
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
@@ -86,7 +86,7 @@ pub fn validate(root: &Path) -> Result<ValidationReport> {
         Err(Error::UnsupportedFolder) => Some(OLDER_FOLDER.to_owned()),
         Err(Error::UnsupportedSchema { found }) => Some(format!(
             "De gegevensmap heeft versie {found}; deze Maatwerk gebruikt versie \
-             {ENCRYPTED_VERSION}. Gebruik de nieuwste versie van Maatwerk."
+             {SCHEMA_VERSION}. Gebruik de nieuwste versie van Maatwerk."
         )),
         Err(e) => return Err(e),
     };
@@ -154,8 +154,8 @@ pub fn validate(root: &Path) -> Result<ValidationReport> {
 /// The names that depend on the school: its score folders and RTTI template files.
 struct SchoolKeys {
     secties: Vec<String>,
-    /// `<key>` of `templates/rtti/<key>_<jaar>.json`: the names of 1.2, and the vak keys of a
-    /// 1.3 school (M3 decision 69).
+    /// `<key>` of `templates/rtti/<key>_<jaar>.json`: the vak keys of a 1.3 school (M3 decision
+    /// 69), else the names of 1.2.
     templates: BTreeSet<String>,
 }
 
@@ -167,13 +167,16 @@ impl SchoolKeys {
             .and_then(|b| serde_json::from_slice(&b).ok());
         let model =
             crate::vakken::model::SchoolVakken::read(school.as_ref().unwrap_or(&Value::Null));
+        let templates: BTreeSet<String> = if model.vakken.is_empty() {
+            ["nat", "bio", "schk", "wi", "wisa", "wisb", "wisc", "wisd"]
+                .map(str::to_owned)
+                .into()
+        } else {
+            model.vakken.into_keys().collect()
+        };
         SchoolKeys {
             secties: crate::vakken::model::sectie_keys(school.as_ref()),
-            templates: ["nat", "bio", "schk", "wi", "wisa", "wisb", "wisc", "wisd"]
-                .map(str::to_owned)
-                .into_iter()
-                .chain(model.vakken.into_keys())
-                .collect(),
+            templates,
         }
     }
 }
@@ -463,6 +466,7 @@ fn check_references(
         .get("school.json")
         .filter(|s| crate::vakken::model::has_vakken(s))
         .map(crate::vakken::model::SchoolVakken::read);
+    let no_model = crate::vakken::model::SchoolVakken::default();
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -621,6 +625,14 @@ fn check_references(
             if let Some(model) = &model {
                 let vak = value.get("vak").and_then(Value::as_str);
                 check_item_vakken(rel, model, value, vak.as_slice(), out);
+                // M3 decision 63: the group fits every toets of its sectie.
+                if vak.is_none() {
+                    out.warn(
+                        IssueKind::Shape,
+                        rel,
+                        "Groep zonder vak: kies het vak bij Groep bewerken".into(),
+                    );
+                }
             }
             for s in list("student_ids") {
                 if !students.contains(s) {
@@ -645,6 +657,9 @@ fn check_references(
             check_exam(rel, value, exams, &observaties, &opdrachten, out);
             if let Some(model) = &model {
                 check_item_vakken(rel, model, value, &list("vakken"), out);
+                if list("vakken").is_empty() {
+                    out.error(IssueKind::Shape, rel, "Toets zonder vak".into());
+                }
             }
             for g in list("groepen") {
                 if !files.contains(format!("{year}/groups/{g}.json").as_str()) {
@@ -659,7 +674,7 @@ fn check_references(
             check_po_exam(rel, value, students, out);
             check_exam_rubric_refs(rel, year, value, &exam_by, out);
             check_resit_chain(rel, year, value, &exam_by, out);
-            check_exam_lock_fits(rel, value, json, out);
+            check_exam_lock_fits(rel, model.as_ref().unwrap_or(&no_model), value, json, out);
         } else if rest.starts_with("scores/") {
             check_scores(rel, year, value, students, exams, out);
             check_po_scores(rel, year, value, &exam_by, out);
@@ -706,7 +721,13 @@ fn obs_ids_of(v: &Value) -> Vec<&str> {
 /// A PO outside its rubric's scope (decisions 8, 9) and an observatie the test uses outside the
 /// observatie's scope (decision 12). Not for rubrics: the rubric editor offers every PO
 /// observatie, so a rubric outside an observatie's scope is normal use there.
-fn check_exam_lock_fits(rel: &str, exam: &Value, json: &BTreeMap<&str, Value>, out: &mut Found) {
+fn check_exam_lock_fits(
+    rel: &str,
+    model: &crate::vakken::model::SchoolVakken,
+    exam: &Value,
+    json: &BTreeMap<&str, Value>,
+    out: &mut Found,
+) {
     if crate::rubrics::is_po_exam(exam)
         && let Some(rid) = crate::rubrics::exam_rubric_id(exam)
         && let Some(rubric) = json.get(format!("rubrics/{rid}.json").as_str())
@@ -730,7 +751,7 @@ fn check_exam_lock_fits(rel: &str, exam: &Value, json: &BTreeMap<&str, Value>, o
         let Some(o) = json.get(format!("observaties/{obs}.json").as_str()) else {
             continue; // "bestaat niet" is reported with the references
         };
-        let misfits = crate::locks::obs_misfits_test(o, exam);
+        let misfits = crate::locks::obs_misfits_test(model, o, exam);
         if !misfits.is_empty() {
             out.warn(
                 IssueKind::Reference,
@@ -1461,10 +1482,6 @@ fn check_exam(
     }
     check_exam_v3(rel, exam, out);
     check_question_ids(rel, exam, out);
-    // Decision 189: 0.47 gave every wiskunde exam a subcategory; the app writes none without.
-    if let Some(problem) = crate::locks::wis_sub_problem(exam) {
-        out.error(IssueKind::Shape, rel, problem.into());
-    }
 }
 
 /// Quirk B24: two questions with the same id share one score slot. Reported only; a repair

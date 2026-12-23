@@ -5,12 +5,13 @@
 // percentages (design spec 4.7, 4.11), and how the original's observaties reach
 // its attempts (F-12).
 
+import { categorieBadge } from './categories';
 import { formatNTerm, formatNumber } from './format';
 import { calcResults, type RttiCategory } from './grades';
 import { rapportTotals } from './statistics';
 import { groupCountText, isPo } from './po';
 import type { Exam, Question } from './types';
-import { examWisSubs, wisLetters } from './wis-subs';
+import { examCategorie, examVakken, groupsWithIds, vakSchool } from './vakken';
 
 const RTTI: readonly RttiCategory[] = ['R', 'T1', 'T2', 'I'];
 
@@ -83,33 +84,40 @@ export interface AttemptFields {
   volgnummer?: number;
   description?: string;
   subject?: string;
-  subcategory?: string | null;
-  subcategories?: string[];
+  vakken?: string[];
+  groepen?: string[];
+  schoolsoort?: string[];
   jaarlaag?: string | number;
 }
 
-/**
- * The exam's number as shown: `501`; a wiskunde bovenbouw exam of a variant shows jaarlaag,
- * variant letter and two digits, `4A01`, `5B12` (user, 2026-12-10; the stored number stays
- * jaarlaag * 100 + sequence, step 54 renumbers the old ones per variant). Several variants show
- * their letters in A-D order, `5AC03` (decision 188). Empty without one.
- */
-export function examNumber(e: AttemptFields): string {
+/** The badge text of an exam, `suffix` the letter of a resit; empty without a number. */
+function badgeText(e: AttemptFields, suffix?: string): string {
   if (e.volgnummer == null) return '';
-  const nr = e.volgnummer;
-  const letter = e.subject === 'wi' ? wisLetters(examWisSubs(e)) : '';
-  const jl = parseInt(String(e.jaarlaag ?? ''), 10);
-  const seq = nr - jl * 100;
-  if (!letter || !(jl >= 4) || !(seq >= 1 && seq <= 99)) return String(nr);
-  return `${jl}${letter}${String(seq).padStart(2, '0')}`;
+  const school = vakSchool();
+  const sectie = e.subject ?? '';
+  const groups = groupsWithIds(e.groepen ?? []);
+  const vakken = examVakken(e);
+  const own = vakken.filter((v) => groups.some((g) => g.vak === v));
+  return categorieBadge(school, sectie, examCategorie(e, school), {
+    vakken: own.length ? own : vakken,
+    volgnummer: e.volgnummer,
+    suffix,
+  });
 }
 
-/** The code on an attempt's badge: `501`, or `501-I` for a resit (first letter of its description). */
+/**
+ * The exam's number as shown: the badge of its category, `H301`, `VG5AC03` (M3 decisions 40, 54;
+ * `maatwerk_core::categories`), with the letters of the vakken of its groups. The stored number is
+ * jaarlaag * 100 + the sequence in the category. Empty without one.
+ */
+export function examNumber(e: AttemptFields): string {
+  return badgeText(e);
+}
+
+/** The code on an attempt's badge: `H501`, or `H501-I` for a resit (first letter of its description). */
 export function attemptCode(e: AttemptFields): string {
-  const nr = examNumber(e);
-  if (!e.parent_id) return nr;
-  const letter = (e.description ?? '').trim().charAt(0).toUpperCase() || '?';
-  return `${nr}-${letter}`;
+  if (!e.parent_id) return badgeText(e);
+  return badgeText(e, (e.description ?? '').trim().charAt(0).toUpperCase() || '?');
 }
 
 /** The label of an attempt on the tree: Origineel, Inhaal, Herkansing or its own description. */

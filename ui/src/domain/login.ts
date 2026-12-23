@@ -5,6 +5,7 @@
 // -secretaris", Gast and Beheer. Pure: the screen (screens/login/) draws it.
 
 import { initialsOf } from './initials';
+import { sectieKeys, sectieNaam, vakSchool } from './vakken';
 
 export interface LoginUser {
   id: string;
@@ -50,12 +51,18 @@ export interface VakTile {
   disabled: boolean;
 }
 
-export const VAK_EMOJI: Readonly<Record<string, string>> = {
+/** The emoji of the secties of a `school.json` without them. */
+const DEFAULT_EMOJI: Readonly<Record<string, string>> = {
   nat: '⚡',
   bio: '🌱',
   schk: '⚗️',
   wi: '📐',
 };
+
+/** The emoji of a sectie on its login tile. */
+export function sectieEmoji(sectie: string, school = vakSchool()): string {
+  return school.secties?.[sectie]?.emoji ?? DEFAULT_EMOJI[sectie] ?? '';
+}
 
 /** The title under the name on a tile and in the PIN block (user 2026-12-07). */
 const ROLE_LABEL: Record<LoginRole, string> = {
@@ -120,21 +127,18 @@ function teachersOf(users: readonly LoginUser[], vak: string): LoginUser[] {
 const collator = new Intl.Collator('nl', { sensitivity: 'base' });
 
 /**
- * The tiles, alphabetical by name (step 49 design 1). A vak without teachers is disabled, unless
- * no vak has any: then the admin (who sets up the users) must still get in.
+ * The tiles, a sectie each, alphabetical by name (step 49 design 1). A sectie without teachers is
+ * disabled, unless none has any: then the admin (who sets up the users) must still get in.
  */
-export function vakTiles(
-  users: readonly LoginUser[],
-  display: Readonly<Record<string, string>>,
-): VakTile[] {
-  const keys = Object.keys(display);
+export function vakTiles(users: readonly LoginUser[], school = vakSchool()): VakTile[] {
+  const keys = sectieKeys(school);
   const counts = new Map(keys.map((k) => [k, teachersOf(users, k).length]));
   const anyTeachers = [...counts.values()].some((n) => n > 0);
   return keys
     .map((key) => ({
       key,
-      name: display[key] ?? key,
-      emoji: VAK_EMOJI[key] ?? '',
+      name: sectieNaam(key, school),
+      emoji: sectieEmoji(key, school),
       disabled: anyTeachers && counts.get(key) === 0,
     }))
     .sort((a, b) => collator.compare(a.name, b.name));

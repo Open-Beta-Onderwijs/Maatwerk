@@ -19,6 +19,7 @@ use crate::error::{Error, Result};
 use crate::ids::text_list;
 use crate::paths::RelPath;
 use crate::storage::Storage;
+use crate::vakken::model::SchoolVakken;
 
 pub mod access;
 pub(crate) mod scores;
@@ -89,20 +90,6 @@ impl Session {
             Role::Beheer => None,
         }
     }
-}
-
-/// The wiskunde variants an opdracht or observatie can name (`domain/opdrachten.ts`
-/// `WI_VARIANTS`); a session of vak `wi` owns them all.
-pub(crate) const WI_VARIANTS: [&str; 5] = ["wisob", "wisa", "wisb", "wisc", "wisd"];
-
-/// Whether an item with these `vakken` belongs to `vak` (decision 136): `wi` also owns the
-/// wiskunde variants. An item without vakken belongs to no vak (the admin's, decision 137).
-pub(crate) fn vakken_fit(vakken: &[String], vak: &str) -> bool {
-    vakken.iter().any(|v| {
-        v.eq_ignore_ascii_case(vak)
-            || (vak.eq_ignore_ascii_case("wi")
-                && WI_VARIANTS.iter().any(|w| v.eq_ignore_ascii_case(w)))
-    })
 }
 
 fn invalid(message: &str) -> Error {
@@ -250,7 +237,7 @@ pub fn check_json_write(
             check_opdracht_folder(storage, session, id)?;
             if *json
                 && let (Some(new), Some(vak)) = (new, session.and_then(Session::vak))
-                && !vakken_fit(&text_list(new.get("vakken")), vak)
+                && !SchoolVakken::of(storage).owns(vak, &text_list(new.get("vakken")))
             {
                 return Err(forbidden(
                     "Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.",
@@ -300,7 +287,7 @@ pub fn check_opdracht_folder(storage: &Storage, session: Option<&Session>, id: &
     let Some(old) = storage.read_json(&json)? else {
         return Ok(());
     };
-    if vakken_fit(&text_list(old.get("vakken")), vak) {
+    if SchoolVakken::of(storage).owns(vak, &text_list(old.get("vakken"))) {
         Ok(())
     } else {
         Err(forbidden(
@@ -323,8 +310,8 @@ fn check_settings_write(storage: &Storage, session: Option<&Session>) -> Result<
     }
 }
 
-/// The vak of `templates/rtti/<key>_<jaar>.json` (the RTTI uitleg and leeradvies per jaarlaag,
-/// C11; any ASCII case): the key itself, or `wi` for the bovenbouw variants `wisa`..`wisd`.
+/// The vakcode of `templates/rtti/<vakcode>_<jaar>.json` (the RTTI uitleg and leeradvies per
+/// jaarlaag, C11, M3 decision 69; any ASCII case).
 pub(crate) fn rtti_template_vak(rel: &str) -> Option<String> {
     let mut parts = rel.split('/');
     let (Some(dir), Some(sub), Some(file), None) =
@@ -344,11 +331,7 @@ pub(crate) fn rtti_template_vak(rel: &str) -> Option<String> {
     if key.is_empty() || jaar.is_empty() {
         return None;
     }
-    let key = key.to_ascii_lowercase();
-    Some(match key.as_str() {
-        "wisa" | "wisb" | "wisc" | "wisd" => "wi".to_owned(),
-        _ => key,
-    })
+    Some(key.to_ascii_lowercase())
 }
 
 /// Step 45 (decision 96): the RTTI uitleg and leeradvies of a vak are set in Instellingen by its
@@ -360,7 +343,7 @@ fn check_rtti_write(storage: &Storage, session: Option<&Session>, vak: &str) -> 
     }
     match effective_role(storage, session)? {
         Some(Role::Beheer) => Ok(()),
-        Some(Role::Bestuur(v)) if v.eq_ignore_ascii_case(vak) => Ok(()),
+        Some(Role::Bestuur(v)) if SchoolVakken::of(storage).owns(&v, &[vak.to_owned()]) => Ok(()),
         _ => Err(forbidden(
             "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI \
              uitleg en het leeradvies (Instellingen › RTTI uitleg).",

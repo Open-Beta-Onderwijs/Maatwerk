@@ -44,6 +44,10 @@ pub(crate) const PRESENCE_DIR: &str = "aanwezigheid";
 /// 41b. Apps before 0.33 refuse it at start ("nieuwere versie").
 pub(crate) const ENCRYPTED_VERSION: u64 = 4;
 
+/// The `schema_version` from 1.3 on: vakcodes everywhere (M3 decision 65). A folder with
+/// [`ENCRYPTED_VERSION`] opens too, to be migrated (`migrate_13`).
+pub(crate) const SCHEMA_VERSION: u64 = 5;
+
 /// Why a folder from before 0.47 does not open (decision 201): no migration code is left
 /// (step 54b); Maatwerk 0.47 normalises such a folder.
 pub const OLDER_FOLDER: &str = "Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet \
@@ -881,16 +885,12 @@ impl Storage {
             && !key_copies::has_vault_names(root))
     }
 
-    /// `school.json` with the folder floor `minAppVersion` (decision 228, review 1.0 m31): an
-    /// app older than 0.47 may not write the pre-0.47 shapes into a new folder. First, so no
-    /// older app writes before the floor is there.
+    /// `school.json` with `minAppVersion` 1.3.0 (an older app may not write its shapes into a new
+    /// folder) and the vakken a school starts with (`migrate_13::new_school`). First, so no older
+    /// app writes before the minimum is there.
     fn seed_school(&self) -> Result<()> {
         let rel = RelPath::parse("school.json")?;
-        let mut school = serde_json::Map::new();
-        school.insert(
-            crate::app_version::MIN_APP_VERSION_FIELD.into(),
-            crate::app_version::FOLDER_MIN_APP_VERSION.into(),
-        );
+        let school = crate::migrate_13::new_school();
         let school = stamp_meta(school, None, None, std::time::SystemTime::now());
         match self.write_json(&rel, &school, Expect::Missing) {
             Ok(_) | Err(Error::Conflict { .. }) => Ok(()), // already there (maybe another PC)
@@ -977,7 +977,7 @@ pub(crate) fn walk_all_with_skipped(root: &Path) -> io::Result<(Vec<String>, Vec
 }
 
 /// Makes the new folder `root` encrypted: the key file ([`create_key_file`]), then `config.json`
-/// with [`ENCRYPTED_VERSION`] and [`NORMALISED_MARKER`] (a new folder has nothing older in it;
+/// with [`SCHEMA_VERSION`] and [`NORMALISED_MARKER`] (a new folder has nothing older in it;
 /// the marker last). Refuses a folder that already has either file.
 pub fn init_encrypted(root: &Path) -> Result<()> {
     let dir = DataDir::open(root)?;
@@ -989,7 +989,7 @@ pub fn init_encrypted(root: &Path) -> Result<()> {
     create_key_file(root)?;
     let config = RelPath::parse("config.json")?;
     let (_, text) = integrity::stamped_text(&serde_json::json!({
-        "schema_version": ENCRYPTED_VERSION,
+        "schema_version": SCHEMA_VERSION,
         NORMALISED_MARKER: true,
     }));
     atomic::write_atomic(&dir.resolve(&config)?, text.as_bytes())
@@ -1058,8 +1058,8 @@ fn is_photo(rel: &RelPath) -> bool {
 
 /// C1 (step 54b): whether this build opens the data folder `root`, from what is on disk.
 ///
-/// - `config.json` with [`ENCRYPTED_VERSION`] and [`NORMALISED_MARKER`]: yes.
-/// - An older version, none, or version 4 without the marker: [`Error::UnsupportedFolder`]
+/// - `config.json` with [`ENCRYPTED_VERSION`] or [`SCHEMA_VERSION`] and [`NORMALISED_MARKER`]: yes.
+/// - An older version, none, or one of these without the marker: [`Error::UnsupportedFolder`]
 ///   ([`OLDER_FOLDER`]); a newer or odd one: [`Error::UnsupportedSchema`].
 /// - No readable `config.json`: an encrypted folder that has not synced it yet (a key file, its
 ///   copy or encrypted names) opens, so does a new, empty folder; a folder with data and nothing
@@ -1095,12 +1095,12 @@ pub(crate) fn check_folder(root: &Path) -> Result<()> {
     match config.get("schema_version") {
         None | Some(Value::Null) => Err(Error::UnsupportedFolder),
         Some(Value::Number(n)) => match n.as_u64() {
-            Some(ENCRYPTED_VERSION)
+            Some(ENCRYPTED_VERSION | SCHEMA_VERSION)
                 if config.get(NORMALISED_MARKER) == Some(&Value::Bool(true)) =>
             {
                 Ok(())
             }
-            Some(v) if v <= ENCRYPTED_VERSION => Err(Error::UnsupportedFolder),
+            Some(v) if v <= SCHEMA_VERSION => Err(Error::UnsupportedFolder),
             _ => Err(Error::UnsupportedSchema {
                 found: n.to_string(),
             }),

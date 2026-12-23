@@ -3,21 +3,20 @@
 // What a group import changes in existing groups (quirk D34: a re-import
 // overwrites them; the user confirms an overview of old vs new first).
 
-import { type DocentCandidate, type DocentMatch, matchDocenten, vakFromCsv } from './csv-import';
+import {
+  type DocentCandidate,
+  type DocentMatch,
+  csvVakIn,
+  matchDocenten,
+  vakFromCsv,
+} from './csv-import';
 import { parseGroupName } from './ids';
 import { SCHOOLSOORTEN } from './schoolsoort';
 import type { Group, StudentId } from './types';
 import { opaqueId } from './v2';
 
 /** Group fields shown in the overview, in display order. */
-const GROUP_FIELDS = [
-  'name',
-  'jaarlaag',
-  'subject',
-  'schoolsoort',
-  'subcategory',
-  'docenten',
-] as const;
+const GROUP_FIELDS = ['name', 'jaarlaag', 'subject', 'schoolsoort', 'vak', 'docenten'] as const;
 
 type GroupField = (typeof GROUP_FIELDS)[number];
 
@@ -119,7 +118,7 @@ export type CsvGroup = {
   jaarlaag: string;
   subject: string;
   schoolsoort: string[];
-  subcategory: string | undefined;
+  vak: string | undefined;
   docenten: string[];
   student_ids: StudentId[];
 };
@@ -164,8 +163,8 @@ export function groupsFromCsvRows(
       skipped.push(`Rij overgeslagen (${naam}): ongeldige Schoolsoort "${schoolsoortRaw}".`);
       continue;
     }
-    const subject = vakFromCsv(vakRaw);
-    if (!subject) {
+    const csvVak = vakFromCsv(vakRaw);
+    if (!csvVak) {
       skipped.push(`Rij overgeslagen (${naam}): ongeldig Vak "${vakRaw}".`);
       continue;
     }
@@ -173,13 +172,17 @@ export function groupsFromCsvRows(
       skipped.push(`Rij overgeslagen (${naam}): ongeldig Leerjaar "${leerjaarRaw}".`);
       continue;
     }
+    const subject = csvVak.sectie;
     const docenten = matchDocenten(docentRaw, teachers, subject);
     const group: CsvGroup = {
       name: naam,
       jaarlaag: leerjaarRaw,
       subject,
       schoolsoort: [schoolsoort],
-      subcategory: parseGroupName(naam, subject).subcategory ?? undefined,
+      vak:
+        csvVakIn(csvVak, leerjaarRaw, schoolsoort) ??
+        parseGroupName(naam, subject, [schoolsoort]).vak ??
+        undefined,
       docenten: [...new Set(docenten.flatMap((m) => (m.user ? [m.user.id] : [])))],
       student_ids: [],
     };

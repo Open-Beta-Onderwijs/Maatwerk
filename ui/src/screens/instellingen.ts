@@ -248,7 +248,7 @@ async function renderSectieInstellingen(container: HTMLElement, vak: string): Pr
       id: 'rtti',
       label: 'RTTI-uitleg',
       intro: INTRO.rtti,
-      render: (b, ctx) => renderRttiUitleg(b, ctx, { vak }),
+      render: (b, ctx) => renderRttiUitleg(b, ctx, { sectie: vak }),
     },
     {
       id: 'sectie',

@@ -19,14 +19,14 @@
           - columnheader "PERIODE 2"
           - columnheader "PERIODE 3"
           - columnheader "JAAR"
-        - row /Naam \d+ \d+ \d+ \d+ \d+ \d+ gem\. SE/:
+        - row "Naam HV301 HV302 HV303 HV304 HV305 HV306 gem. SE":
           - columnheader "Naam"
-          - columnheader /\d+/
-          - columnheader /\d+/
-          - columnheader /\d+/
-          - columnheader /\d+/
-          - columnheader /\d+/
-          - columnheader /\d+/
+          - columnheader "HV301"
+          - columnheader "HV302"
+          - columnheader "HV303"
+          - columnheader "HV304"
+          - columnheader "HV305"
+          - columnheader "HV306"
           - columnheader "gem."
           - columnheader "SE"
       - rowgroup:

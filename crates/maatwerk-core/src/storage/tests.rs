@@ -864,13 +864,23 @@ fn seed_creates_an_encrypted_folder_with_the_admin_once() {
     s.seed_initial_data().unwrap();
     let admin = s.read_json(&rel("gebruikers/admin.json")).unwrap().unwrap();
     assert_eq!(admin["id"], json!("admin"));
-    assert_eq!(admin["vakken"], json!(["nat", "bio", "schk", "wi"]));
+    assert_eq!(admin["vakken"], json!(["bio", "nat", "schk", "wi"]));
     assert_eq!(admin["_meta"]["rev"], json!(1));
     let config = s.read_json(&rel("config.json")).unwrap().unwrap();
-    assert_eq!(config["schema_version"], json!(4));
-    // Decision 228 (review 1.0 m31): the floor of a normalised folder, written by the app.
+    assert_eq!(config["schema_version"], json!(5));
+    // An older app may not write into it (M3 decision 65), and it has vakken to start with.
     let school = s.read_json(&rel("school.json")).unwrap().unwrap();
-    assert_eq!(school["minAppVersion"], json!("0.47.0"));
+    assert_eq!(school["minAppVersion"], json!("1.3.0"));
+    assert_eq!(
+        crate::vakken::model::problems(&school),
+        Vec::<String>::new()
+    );
+    assert_eq!(school["secties"]["nat"]["vakken"], json!(["1023"]));
+    assert_eq!(
+        school["secties"]["wi"]["vakken"],
+        json!(["x-wisob", "1024", "1025", "1026", "1027"])
+    );
+    assert!(!crate::migrate_13::needed(&s).unwrap());
     assert_eq!(school["_meta"]["rev"], json!(1));
     assert_eq!(school["_meta"]["updatedBy"], Value::Null);
     // Step 41b: a new folder is encrypted, the admin under an encrypted name.
@@ -972,13 +982,12 @@ fn schema_version_c1() {
     fs::write(data.join("config.json"), "{\"half").unwrap();
     open().unwrap(); // unreadable (still syncing?) in a folder without data does not block
     // Current, but without its key file it does not open.
-    fs::write(
-        data.join("config.json"),
-        "{\"schema_version\": 4, \"genormaliseerd\": true}",
-    )
-    .unwrap();
-    assert_eq!(code(), Some("key_file"));
-    for v in ["5", "99", "\"1\"", "1.5"] {
+    for v in [4, 5] {
+        let config = format!("{{\"schema_version\": {v}, \"genormaliseerd\": true}}");
+        fs::write(data.join("config.json"), config).unwrap();
+        assert_eq!(code(), Some("key_file"), "{v}");
+    }
+    for v in ["6", "99", "\"1\"", "1.5"] {
         fs::write(
             data.join("config.json"),
             format!("{{\"schema_version\": {v}}}"),

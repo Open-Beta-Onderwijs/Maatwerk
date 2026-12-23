@@ -1,6 +1,6 @@
 - dialog "PO Onderzoek valbeweging":
   - banner:
-    - text: /\d+/
+    - text: HV309
     - heading "PO Onderzoek valbeweging" [level=2]
     - text: SE · praktische opdracht
     - paragraph: /Jaarlaag 3 · \d+-\d+ · rubric Onderzoeksverslag · 4 categorieën · \d+ punten · bonus 4 · 2 projectgroepen · 4 leerlingen · 2 onvoldoendes \(\d+%\)/
@@ -11,4 +11,4 @@
       - tab "Boxplot" [selected]
       - tab "Categorieën"
       - tab "Observaties"
-  - tabpanel: /kwartielen en mediaan \(kleur = toetssoort\) leerling \d+,\d+ \d+ Alle leerlingen · 4 leerlingen mediaan \d+,\d+ \d+ 3 nat cluster · 1 leerling mediaan \d+,\d+ \d+ 3a nat · 2 leerlingen mediaan \d+,\d+ \d+ [\d,.]+[bkmBKM]+ nat · 1 leerling mediaan \d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/
+  - tabpanel: /kwartielen en mediaan \(kleur = toetssoort\) leerling \d+,\d+ HV309 Alle leerlingen · 4 leerlingen mediaan \d+,\d+ HV309 3 nat cluster · 1 leerling mediaan \d+,\d+ HV309 3a nat · 2 leerlingen mediaan \d+,\d+ HV309 [\d,.]+[bkmBKM]+ nat · 1 leerling mediaan \d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/

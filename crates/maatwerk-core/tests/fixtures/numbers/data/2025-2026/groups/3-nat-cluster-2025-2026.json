@@ -3,6 +3,7 @@
   "name": "3 nat cluster",
   "jaarlaag": "3",
   "subject": "nat",
+  "vak": "1023",
   "schoolsoort": [
     "Havo",
     "Vwo"

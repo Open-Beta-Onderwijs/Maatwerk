@@ -4,9 +4,10 @@
 // numbers and `_meta` stamps. Ported from store.js; pinned by
 // tests/golden/logic/ids.json.
 
-import type { Exam, Meta, Student } from './types';
+import { categorieKey } from './categories';
+import type { Exam, Group, Meta, Student } from './types';
 import { opaqueId } from './v2';
-import { examWisSubs, type WisSubFields } from './wis-subs';
+import { examCategorie, vakkenInJaarlaag, type CategorieFields } from './vakken';
 
 /** School year of `now`: it turns over on 1 August, local time (BR 10). */
 export function currentSchoolYear(now: Date = new Date()): string {
@@ -129,65 +130,73 @@ export function subjectFromGroupName(name: string | null | undefined): string | 
 }
 
 /**
- * Jaarlaag (leading digits) and, for wiskunde, the subcategory (`wisa`..`wisd`,
- * or 'onderbouw' for jaarlaag 1-3) derived from a group name.
+ * Jaarlaag (leading digits) and vak derived from a group name. The only vak the sectie has in that
+ * jaarlaag (and schoolsoort) needs no name; of several, the one whose name or CSV name stands in
+ * it ("4wisb2"), the longest first. Null when that names none ("4awi") or more than one.
  */
 export function parseGroupName(
   name: string | null | undefined,
-  subject: string | null | undefined,
-): { jaarlaag: string | null; subcategory: string | null } {
-  const n = (name ?? '').toLowerCase();
-  const jlMatch = n.match(/^(\d+)/);
-  const jaarlaag = jlMatch ? jlMatch[1]! : null;
-
-  let subcategory: string | null = null;
-  if (subject === 'wi') {
-    if (/wisd/.test(n)) subcategory = 'wisd';
-    else if (/wisc/.test(n)) subcategory = 'wisc';
-    else if (/wisb/.test(n)) subcategory = 'wisb';
-    else if (/wisa/.test(n)) subcategory = 'wisa';
-    // "4awi"/"5bwi" are not recognised (subcategory stays null)
-    if (!subcategory && jaarlaag && parseInt(jaarlaag, 10) <= 3) {
-      subcategory = 'onderbouw';
+  sectie: string | null | undefined,
+  schoolsoorten: readonly string[] = [],
+): { jaarlaag: string | null; vak: string | null } {
+  const text = (name ?? '').toLowerCase();
+  const jaarlaag = /^(\d+)/.exec(text)?.[1] ?? null;
+  const vakken = vakkenInJaarlaag(sectie, jaarlaag).filter(
+    ([, v]) => !schoolsoorten.length || v.schoolsoorten.some((s) => schoolsoorten.includes(s)),
+  );
+  if (vakken.length <= 1) return { jaarlaag, vak: vakken[0]?.[0] ?? null };
+  const plain = text.replace(/[^\p{L}\p{N}]+/gu, '');
+  const words: string[] = text.match(/\p{L}+/gu) ?? [];
+  let best = 0;
+  let found: string[] = [];
+  for (const [key, v] of vakken) {
+    for (const raw of [v.naam, ...(v.csv ?? [])]) {
+      const alias = raw.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+      // Two letters ("wa") only as a word of their own.
+      const hit = alias.length > 2 ? plain.includes(alias) : words.includes(alias);
+      if (!hit || alias.length < best) continue;
+      found = alias.length > best ? [key] : [...new Set([...found, key])];
+      best = alias.length;
     }
   }
-
-  return { jaarlaag, subcategory };
-}
-
-type NumberingFields = WisSubFields & Pick<Exam, 'jaarlaag'>;
-
-/** A wiskunde bovenbouw exam's variants (`wisa`-`wisd`), counted on their own; else empty. */
-function numberingVariants(e: NumberingFields): string[] {
-  const upper = parseInt(String(e.jaarlaag ?? ''), 10) >= 4;
-  return e.subject === 'wi' && upper ? examWisSubs(e) : [];
+  return { jaarlaag, vak: found.length === 1 ? found[0]! : null };
 }
 
 /**
- * Sequence number for a new exam: jaarlaag * 100 + (highest existing sequence
- * of that jaarlaag mod 100) + 1; undefined when the jaarlaag is not a number.
- * Overflows above 99 exams per jaarlaag (quirk B27). A wiskunde bovenbouw exam of
- * a variant counts only that variant's exams (shown as `4A01`, `4B01`; user,
- * 2026-12-10), so two variants can share a stored number. One of several variants
- * counts the exams of any of them (decision 188: A+C after 5A02 and 5C01 is `5AC03`,
- * and the next A-only one `5A04`).
+ * The vak of a group after Groep bewerken: a new name that names another vak than the old one did
+ * decides; else the group keeps the vak it has (its name need not say it). In another sectie or
+ * jaarlaag the name decides.
+ */
+export function groupVakAfterEdit(
+  group: Pick<Group, 'name' | 'vak' | 'subject' | 'jaarlaag'>,
+  to: { name: string; subject: string; jaarlaag: string; schoolsoort: readonly string[] },
+): string | null {
+  const named = (name: string) => parseGroupName(name, to.subject, to.schoolsoort).vak;
+  const next = named(to.name);
+  if (group.subject !== to.subject || String(group.jaarlaag) !== to.jaarlaag) return next;
+  if (next && next !== named(group.name)) return next;
+  return group.vak ?? next;
+}
+
+/** The category an exam is numbered in (M3 decision 41). */
+export const numberingKey = (e: CategorieFields): string => categorieKey(examCategorie(e));
+
+/**
+ * Sequence number for a new exam: jaarlaag * 100 + (highest existing sequence of its category mod
+ * 100) + 1 (M3 decisions 41, 77); undefined when the jaarlaag is not a number. Two categories can
+ * share a stored number (`H401`, `V401`). Overflows above 99 exams per category (quirk B27).
  */
 export function nextVolgnummer(
-  existing: (NumberingFields & Pick<Exam, 'volgnummer'>)[],
-  jaarlaag: Exam['jaarlaag'],
-  exam: WisSubFields = {},
+  existing: readonly (CategorieFields & Pick<Exam, 'volgnummer'>)[],
+  exam: CategorieFields,
 ): number | undefined {
-  const jl = parseInt(String(jaarlaag), 10);
+  const jl = parseInt(String(exam.jaarlaag), 10);
   if (isNaN(jl)) return undefined;
-  const variants = numberingVariants({ ...exam, jaarlaag });
-  const same = existing.filter(
-    (e) =>
-      String(e.jaarlaag) === String(jaarlaag) &&
-      e.volgnummer &&
-      (!variants.length || numberingVariants(e).some((v) => variants.includes(v))),
-  );
-  const maxSeq = same.length > 0 ? Math.max(...same.map((e) => e.volgnummer! % 100)) : 0;
-  return jl * 100 + maxSeq + 1;
+  const key = numberingKey(exam);
+  const sequences = existing
+    .filter((e) => e.volgnummer && numberingKey(e) === key)
+    .map((e) => e.volgnummer! % 100);
+  return jl * 100 + Math.max(0, ...sequences) + 1;
 }
 
 /**

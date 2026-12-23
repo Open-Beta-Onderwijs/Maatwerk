@@ -29,7 +29,7 @@ Data root `R` (the chosen `data/` folder). Examples from the fixture.
 
 ```
 R/                                         before                                after
-├── config.json                            N plain C plain                       N plain C plain   schema_version 4 = format marker (Q1)
+├── config.json                            N plain C plain                       N plain C plain   schema_version 4 (1.3: 5) = format marker (Q1)
 ├── sleutels.json                          (new)                                 N plain C plain*  wrapped school keys (section 5)
 ├── school.json                            N plain C plain                       N enc   C enc     -> 3k7q…m2a.mwk
 ├── instellingen.json                      N plain C plain                       N enc   C enc

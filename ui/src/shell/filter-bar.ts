@@ -21,12 +21,11 @@ import {
   KLAS_OPTIONS,
   PERIODE_OPTIONS,
   type ObservatieOption,
-  WI_JAARLAAG_OPTIONS,
   ZONDER_OBSERVATIE,
-  jaarlaagOptions,
   matchesJaarlaag,
-  matchesWiskunde,
+  vakOptions,
 } from './filter-labels';
+import { passesVakFilter, type VakFilter } from '../domain/vakken';
 import { groupFor, SEARCH_LEGENDS } from './filter-groups';
 import {
   type Chip,
@@ -59,8 +58,8 @@ const state = {
   adminSubject: null as string | null,
   schoolsoorten: new Set<string>(),
   jaarlagen: new Set<string>(),
-  /** Wiskunde's Klas 1-6 filter; every klas for the other vakken. */
-  klassen: new Set<string>(KLAS_OPTIONS.map((o) => o.key)),
+  /** The vakken that are on (`vakOpts`); empty for a sectie with one. */
+  vakken: new Set<string>(),
   /** Toetsen's Periode filter (user, 2026-12-10); not saved, every periode at login. */
   periodes: new Set<string>(PERIODE_OPTIONS.map((o) => o.key)),
   eigenOnly: false,
@@ -72,7 +71,11 @@ const state = {
   toetstype: 'alle' as ToetstypeFilter,
 };
 let schoolsoortOptions: string[] = [];
-let jaarlaagOpts: readonly FilterOption[] = KLAS_OPTIONS;
+/** The sectie whose vakken the Subvak group shows, and those vakken when it has several. */
+let vakSectie: string | null = null;
+let vakOpts: readonly FilterOption[] = [];
+/** The saved vakken of a sectie with several, kept while the login is for another one. */
+let savedVakken: string[] | undefined;
 let observatieOptions: ObservatieOption[] = [];
 let activeUserId: string | null = null;
 let role = { isAdmin: false, gast: false };
@@ -86,8 +89,9 @@ export function getSchoolsoortFilter(): Set<string> {
 export function getJaarlagFilter(): Set<string> {
   return state.jaarlagen;
 }
-export function getJaarlagKlasFilter(): Set<string> {
-  return state.klassen;
+/** The Vak filter; null when the sectie has one vak (nothing to filter). */
+export function getVakFilter(): VakFilter | null {
+  return vakSectie && vakOpts.length ? { sectie: vakSectie, on: state.vakken } : null;
 }
 export function getPeriodeFilter(): Set<string> {
   return state.periodes;
@@ -104,24 +108,17 @@ export function getToetstypeFilter(): ToetstypeFilter {
 }
 
 /**
- * True when an item with these jaarlagen passes the jaarlaag filter(s). With `vakken` (Opdrachten,
- * Observaties) wiskunde's Onderbouw / Wiskunde A-D match the item's vak codes (decision 138).
+ * True when an item with these jaarlagen (and vakken) passes the Jaarlaag and the Vak filter
+ * (`passesVakFilter`, decision 138).
  */
 export function matchesJaarlaagFilter(
   jaarlagen: readonly unknown[] | null | undefined,
   vakken?: readonly string[],
 ): boolean {
-  if (vakken && jaarlaagOpts === WI_JAARLAAG_OPTIONS) {
-    return matchesWiskunde(vakken, jaarlagen, {
-      jaarlagen: state.jaarlagen,
-      klassen: state.klassen,
-    });
-  }
-  return matchesJaarlaag(jaarlagen, {
-    wi: jaarlaagOpts === WI_JAARLAAG_OPTIONS,
-    jaarlagen: state.jaarlagen,
-    klassen: state.klassen,
-  });
+  return (
+    matchesJaarlaag(jaarlagen, state.jaarlagen) &&
+    passesVakFilter({ jaarlagen, vakken }, getVakFilter())
+  );
 }
 
 const ZONDER: ObservatieOption = { id: ZONDER_OBSERVATIE, naam: 'Zonder observatie' };
@@ -146,14 +143,14 @@ export function getObservatieFilter(): Set<string> | null {
 /** The groups of a tab for the logged-in user; the student search only in the sidebar. */
 export function groupsFor(screen: ScreenName, wide: boolean): FilterGroup[] {
   if (!activeUserId) return [];
-  const ids = groupIdsFor(screen, { ...role, wi: jaarlaagOpts === WI_JAARLAAG_OPTIONS });
+  const ids = groupIdsFor(screen, { ...role, vakken: vakOpts.length > 0 });
   return ids
     .filter((id) => wide || id !== 'search')
     .map((id) =>
       groupFor(id, screen, {
         state,
         schoolsoortOptions,
-        jaarlaagOpts,
+        vakOpts,
         observatieOptions,
         allObservatieKeys: allObservatieOptions().map((o) => o.id),
       }),
@@ -167,7 +164,11 @@ function persist(): void {
   void Store.saveFilterState(activeUserId, {
     schoolsoorten: [...state.schoolsoorten],
     jaarlagen: [...state.jaarlagen],
-    jaarlagenKlas: [...state.klassen],
+    ...(vakOpts.length
+      ? { vakken: [...state.vakken] }
+      : savedVakken
+        ? { vakken: savedVakken }
+        : {}),
     eigenOnly: state.eigenOnly,
   });
 }
@@ -181,12 +182,16 @@ function changed(focusChip?: number): void {
   if (name && name !== 'startup') void renderScreen(name);
 }
 
-function setAdminSubject(subject: string | null, saved: Set<string> | null = null): void {
+/** The sectie of the list changed: its vakken are all on. */
+function setVakSectie(sectie: string | null): void {
+  vakSectie = sectie;
+  vakOpts = vakOptions(sectie);
+  state.vakken = new Set(vakOpts.map((o) => o.key));
+}
+
+function setAdminSubject(subject: string | null): void {
   state.adminSubject = subject;
-  jaarlaagOpts = jaarlaagOptions(subject);
-  state.jaarlagen = saved ?? new Set(jaarlaagOpts.map((o) => o.key));
-  // The Klas 1-6 group is only there for wiskunde.
-  if (subject !== 'wi') state.klassen = new Set(KLAS_OPTIONS.map((o) => o.key));
+  setVakSectie(subject);
 }
 
 function selectionOf(id: MultiGroupId): Set<string> {
@@ -195,8 +200,8 @@ function selectionOf(id: MultiGroupId): Set<string> {
       return state.schoolsoorten;
     case 'jaarlaag':
       return state.jaarlagen;
-    case 'klas':
-      return state.klassen;
+    case 'subvak':
+      return state.vakken;
     case 'periode':
       return state.periodes;
     case 'observatie':
@@ -207,7 +212,7 @@ function selectionOf(id: MultiGroupId): Set<string> {
 function storeSelection(id: MultiGroupId, sel: Set<string>): void {
   if (id === 'schoolsoort') state.schoolsoorten = sel;
   else if (id === 'jaarlaag') state.jaarlagen = sel;
-  else if (id === 'klas') state.klassen = sel;
+  else if (id === 'subvak') state.vakken = sel;
   else if (id === 'periode') state.periodes = sel;
   else {
     // Everything selected again: back to "no filtering".
@@ -252,10 +257,10 @@ function removeChip(chip: Chip, index: number): void {
 /** "Wis filters" (decision 144): every option on, Vak and Toetstype to their default. */
 export function clearFilters(focusChip?: number): void {
   state.schoolsoorten = new Set(schoolsoortOptions);
-  // Only the admin's Vak resets: a teacher's jaarlaag options follow their own vak (review 50 B1).
+  // Only the admin's Vak resets: a teacher's vakken follow their own sectie (review 50 B1).
   if (role.isAdmin) setAdminSubject(null);
-  state.jaarlagen = new Set(jaarlaagOpts.map((o) => o.key));
-  state.klassen = new Set(KLAS_OPTIONS.map((o) => o.key));
+  state.vakken = new Set(vakOpts.map((o) => o.key));
+  state.jaarlagen = new Set(KLAS_OPTIONS.map((o) => o.key));
   state.periodes = new Set(PERIODE_OPTIONS.map((o) => o.key));
   state.observaties = null;
   state.alleVakken = false;
@@ -616,13 +621,17 @@ export async function initFilterBar(user: User, subject: string | null): Promise
   // The admin's vak filter is not saved: it always starts at every vak. The admin has no vak
   // until the vak filter picks one.
   state.adminSubject = null;
-  jaarlaagOpts = jaarlaagOptions(user.isAdmin ? null : subject);
-  const jlKeys = jaarlaagOpts.map((o) => o.key);
-  state.jaarlagen = savedSet(saved?.jaarlagen, jlKeys) ?? new Set(jlKeys);
-  state.klassen =
-    !user.isAdmin && subject === 'wi' && saved?.jaarlagenKlas
-      ? new Set(saved.jaarlagenKlas)
-      : new Set(KLAS_OPTIONS.map((o) => o.key));
+  setVakSectie(user.isAdmin ? null : subject);
+  savedVakken = saved?.vakken;
+  if (vakOpts.length) {
+    const kept = savedSet(
+      savedVakken,
+      vakOpts.map((o) => o.key),
+    );
+    if (kept) state.vakken = kept;
+  }
+  const jaarlagen = KLAS_OPTIONS.map((o) => o.key);
+  state.jaarlagen = savedSet(saved?.jaarlagen, jaarlagen) ?? new Set(jaarlagen);
   state.eigenOnly = saved?.eigenOnly ?? false;
   // Decision 136: every login starts at the own vak.
   state.alleVakken = false;

@@ -1,0 +1,14 @@
+- main:
+  - img "Maatwerk"
+  - region "De gegevensmap is bijgewerkt":
+    - status:
+      - heading "De gegevensmap is bijgewerkt" [level=1]
+      - paragraph: Alles is omgezet. Nieuwe toetsnummers staan voortaan op de kaarten, in de rapporten en in Berichten.
+    - text: /\d+ groepen \d+ toetsen, 1 met een nieuw nummer \d+ observaties \d+ opdrachten/
+    - paragraph:
+      - text: De back-up staat in
+      - code: /snapshots\/voor-1\.3-\d+-\d+-\d+\.zip/
+      - text: .
+    - group: Lijst met oude en nieuwe toetsnummers
+    - button "Verder naar inloggen"
+  - paragraph: "/Maatwerk \\d+\\.\\d+\\.\\d+ · Gegevensmap: .+/"
