@@ -8,6 +8,7 @@
 import { byId } from '../utils/dom';
 import { ask, askConfirm, notifyParent } from './bridge';
 import { errorCode } from '../bridge/errors';
+import { failureText } from './failure';
 import { MAIN_FILE, editor, entry, files, opdrachtId, stripBom, switchTo, textOf } from './files';
 import type { EditorFile } from './protocol';
 import { setDirty, setStatus } from './status';
@@ -100,7 +101,7 @@ function saveNow(file: EditorFile = editor.current): Promise<boolean> {
         showConflict(true, file);
         setStatus('Niet opgeslagen', null, true);
       } else {
-        setStatus('Fout bij opslaan', (err as Error).message);
+        setStatus('Fout bij opslaan', failureText(err));
       }
       e.failed = true;
       refreshDirty();
@@ -217,7 +218,7 @@ async function loadTheirs(): Promise<void> {
 /** The conflict bar's buttons; called once. */
 export function wireConflictBar(): void {
   byId('btn-conflict-theirs').addEventListener('click', () => {
-    loadTheirs().catch((err: Error) => setStatus('Fout bij laden', err.message));
+    loadTheirs().catch((err: Error) => setStatus('Fout bij laden', failureText(err)));
   });
   // "Mijn versie bewaren als kopie": a copy of the opdracht with the text of the file in
   // conflict (opdracht.typ), also while another tab is shown (review 1.0 M6); the editor then
@@ -230,7 +231,7 @@ export function wireConflictBar(): void {
       await loadTheirs();
       setStatus(`Jouw versie staat in "${copy?.naam ?? 'de kopie'}"`);
     } catch (err) {
-      setStatus('Fout bij kopiëren', (err as Error).message);
+      setStatus('Fout bij kopiëren', failureText(err));
     }
   });
 }

@@ -3,6 +3,8 @@
 // The preview panel's rendered pages, per item until it changes (its `_meta.rev`, or `forget`):
 // blob URLs of the SVG pages, the least recently shown dropped first.
 
+import { userMessage } from '../../bridge/errors';
+
 export interface Rendered {
   rev: unknown;
   urls?: string[];
@@ -72,7 +74,7 @@ export class RenderCache<T extends Item> {
           urls: pages.map((svg) => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))),
         };
       } catch (e) {
-        out = { rev, error: (e as Error).message ?? String(e) };
+        out = { rev, error: userMessage(e) };
       }
       // Forgotten while rendering (the editor saved): show it this once, keep nothing.
       if ((this.generation.get(o.id) ?? 0) !== gen) return out;

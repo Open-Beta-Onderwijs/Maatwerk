@@ -6,6 +6,7 @@
 import { createEditorAi } from './ai/client';
 import { AiPanel } from './ai/panel';
 import { askRaw, onAppMessage } from './bridge';
+import { failureText } from './failure';
 import { editor, files, stateOf, switchTo } from './files';
 import { errorCount, refit, refreshPreview } from './preview';
 import type { EditorFile } from './protocol';
@@ -74,7 +75,8 @@ export async function initAi(): Promise<void> {
       save: saveMainNow,
       errorCount,
       setBusy,
-      refreshPreview: () => refreshPreview((err) => setStatus('Fout bij renderen', err.message)),
+      refreshPreview: () =>
+        refreshPreview((err) => setStatus('Fout bij renderen', failureText(err))),
       layoutChanged: refit,
     },
     rail,

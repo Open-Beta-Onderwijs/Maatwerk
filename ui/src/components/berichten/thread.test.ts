@@ -5,6 +5,7 @@
 // divider, own and deleted messages, quotes, the ⋮ menu, the composer with chips and the keys.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { backendError } from '../../bridge/errors';
 import type { Message, MessageInput, ThreadView } from '../../bridge/api';
 import { TAG_MARK, type Suggestion } from '../../domain/berichten';
 import type { User } from '../../store/types';
@@ -366,5 +367,20 @@ describe('BerichtenThread', () => {
     resolveOlder(older);
     await first;
     expect(el.querySelector('[data-id="b"]')).not.toBeNull();
+  });
+
+  it("a failed load or send shows Dutch text, never the backend's own (55b.1)", async () => {
+    const { el, api, thread } = await mount([msg('a', 'jan', '2026-12-04T09:00:00.000Z')]);
+    const io = backendError('io', 'cannot open C:/data/berichten/t1.json');
+    api.berichtenPost.mockRejectedValueOnce(io);
+    type(el, 'Hallo');
+    el.querySelector<HTMLElement>('.ber-send')!.click();
+    await vi.waitFor(() => expect(el.querySelector('.ber-error')).not.toBeNull());
+    expect(el.querySelector('.ber-error')!.textContent).toMatch(/^Het bestand kon niet worden/);
+    api.berichtenThread.mockRejectedValueOnce(io);
+    await thread.load();
+    expect(el.querySelector('.ber-empty')!.textContent).toContain(
+      'De berichten konden niet geladen worden: Het bestand kon niet worden gelezen',
+    );
   });
 });

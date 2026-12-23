@@ -45,6 +45,7 @@ import {
   setStateFactory,
   wireFileTabs,
 } from './editor/files';
+import { failureText } from './editor/failure';
 import { wireLayoutFiles } from './editor/layout-files';
 import { mountPanelResize } from './editor/panel-resize';
 import { FLUSH_REQUEST, type EditorInfo, type EditorNotice } from './editor/protocol';
@@ -225,7 +226,7 @@ async function init(): Promise<void> {
     [, dir] = await Promise.all([loadFile(MAIN_FILE), ask<string | null>('maatwerk-get-data-dir')]);
   } catch (err) {
     // No editor view is created, so nothing can overwrite the file.
-    setStatus('Fout bij laden', (err as Error).message);
+    setStatus('Fout bij laden', failureText(err));
     return;
   }
   setDataDir(dir ?? '');
@@ -239,7 +240,7 @@ async function init(): Promise<void> {
     // same, so this changes nothing unless it differs.
     sendText(MAIN_FILE, editor.view.state.doc.toString());
   } catch (err) {
-    setStatus('Fout bij renderen', (err as Error).message);
+    setStatus('Fout bij renderen', failureText(err));
   }
 }
 

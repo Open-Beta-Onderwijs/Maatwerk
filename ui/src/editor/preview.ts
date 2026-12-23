@@ -25,6 +25,7 @@ import {
   vragenSummary,
 } from '../editor-live';
 import { callEditor, onAppMessage } from './bridge';
+import { failureText } from './failure';
 import { editor, reveal } from './files';
 import type { EditorFile } from './protocol';
 import { setAbandoned, setCompiling, setRenderError, setRenderWarnings, setStatus } from './status';
@@ -109,7 +110,7 @@ export function sendText(file: EditorFile, text: string): void {
   updateCompiling();
   callEditor<number>('editorUpdate', session, file, text)
     .then((g) => (lastSent = Math.max(lastSent, g)))
-    .catch((err: Error) => setStatus('Fout bij renderen', err.message))
+    .catch((err: Error) => setStatus('Fout bij renderen', failureText(err)))
     .finally(() => {
       inFlight -= 1;
       updateCompiling();

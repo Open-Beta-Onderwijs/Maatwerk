@@ -10,6 +10,7 @@ import {
   settingsMenu,
   type SettingsItem,
 } from './settings-menu';
+import { backendError } from '../bridge/errors';
 import { setSaveReporter } from './button';
 
 const reported: unknown[] = [];
@@ -121,6 +122,22 @@ describe('settingsMenu', () => {
     ]);
     await menu.ready;
     expect(menu.pane('x')!.textContent).toBe('Laden mislukt: kapot');
+  });
+
+  it("never shows the backend's own English text in a failed pane (55b.1)", async () => {
+    const menu = settingsMenu('t', [
+      {
+        id: 'x',
+        label: 'X',
+        render: () => {
+          throw backendError('io', 'cannot read C:/data/school.json');
+        },
+      },
+    ]);
+    await menu.ready;
+    const text = menu.pane('x')!.textContent;
+    expect(text).toContain('Laden mislukt: Het bestand kon niet worden gelezen');
+    expect(text).not.toContain('C:/data');
   });
 
   it('opens an item by an old id (aliases, step 53b)', async () => {

@@ -10,6 +10,7 @@ import { EditorView } from '@codemirror/view';
 import { esc } from '../../utils/html';
 import { askOr } from '../bridge';
 import type { ImageStored } from '../../bridge/api';
+import { failureText } from '../failure';
 import { editor } from '../files';
 import { refreshPreview } from '../preview';
 import { insertFigure } from './insert';
@@ -134,7 +135,7 @@ async function saveNamedImage(overwrite: boolean): Promise<void> {
   const p = panel();
   const name = p.querySelector<HTMLInputElement>('#fig-name')?.value.trim() ?? '';
   if (!source) return;
-  const failed = (err: Error): ImageStored => ({ status: 'rejected', message: err.message });
+  const failed = (err: Error): ImageStored => ({ status: 'rejected', message: failureText(err) });
   const result =
     source.kind === 'paste'
       ? await askOr<ImageStored, 'maatwerk-save-image'>(

@@ -9,6 +9,7 @@
 // (docs/admin-procedures.md section 4). Since step 53b each page saves its own fields with the save bar.
 
 import type { MaatwerkApi, SnapshotEntry } from '../../bridge/api';
+import { userMessage } from '../../bridge/errors';
 import { switchControl } from '../../components/switch';
 import {
   SNAPSHOT_DEFAULTS,
@@ -232,7 +233,7 @@ export async function snapshotListCard(api: SnapshotApi, toast: Toast): Promise<
   openBtn.addEventListener('click', async () => {
     const problem = await api.openDataFolder('snapshots').then(
       () => '',
-      (e: unknown) => (e as Error)?.message ?? String(e),
+      (e: unknown) => userMessage(e),
     );
     if (problem) toast(`Map openen mislukt: ${problem}`, 'error');
   });

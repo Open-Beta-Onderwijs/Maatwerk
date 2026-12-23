@@ -7,7 +7,7 @@
 // (decision 100); this only shows what the user may do.
 
 import type { MaatwerkApi, Message, Tag, ThreadView } from '../../bridge/api';
-import { BackendError } from '../../bridge/errors';
+import { BackendError, userMessage } from '../../bridge/errors';
 import {
   dayLabel,
   firstLine,
@@ -175,7 +175,7 @@ export class BerichtenThread {
       const text =
         e instanceof BackendError && e.code === 'forbidden'
           ? 'Je kunt de berichten van deze toets of opdracht niet lezen.'
-          : `De berichten konden niet geladen worden: ${(e as Error).message}`;
+          : `De berichten konden niet geladen worden: ${userMessage(e)}`;
       this.list.innerHTML = `<p class="ber-empty">${esc(text)}</p>`;
       return;
     }
@@ -418,13 +418,13 @@ export class BerichtenThread {
     return true;
   }
 
-  /** A failed send or delete: the backend's Dutch message under the list. */
+  /** A failed send or delete: the reason, in Dutch, under the list. */
   private flash(e: unknown): void {
     this.el.querySelector('.ber-error')?.remove();
     const p = document.createElement('p');
     p.className = 'ber-error';
     p.setAttribute('role', 'alert');
-    p.textContent = (e as Error).message || 'Het bericht kon niet opgeslagen worden.';
+    p.textContent = userMessage(e);
     this.composer.el.before(p);
     setTimeout(() => p.remove(), 6000);
   }

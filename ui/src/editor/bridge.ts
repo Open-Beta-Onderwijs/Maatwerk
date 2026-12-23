@@ -4,6 +4,7 @@
 // iframe has no bridge of its own: every file, compile and AI call is a message to the main
 // window (modals/editor.ts, protocol in protocol.ts), answered with `maatwerk-response`.
 
+import { failureText } from './failure';
 import type { EditorNotice, EditorRequest, EditorResponse } from './protocol';
 import { setStatus } from './status';
 
@@ -72,7 +73,7 @@ export function askOr<T, K extends RequestType>(
   fallback: T | ((err: Error) => T),
 ): Promise<T> {
   return ask<T, K>(type, data).catch((err: Error) => {
-    setStatus('Fout bij afbeelding', err.message);
+    setStatus('Fout bij afbeelding', failureText(err));
     return typeof fallback === 'function' ? (fallback as (e: Error) => T)(err) : fallback;
   });
 }

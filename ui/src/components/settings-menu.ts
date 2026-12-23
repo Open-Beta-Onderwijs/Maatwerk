@@ -13,6 +13,7 @@
 // "Wijzigingen opslaan?". The selected page is remembered per menu key for the app session;
 // other screens deep link with `rememberSettingsItem` (an item's `aliases` keep old ids working).
 
+import { userMessage } from '../bridge/errors';
 import { CustomSelect } from '../custom-select';
 import { el } from '../utils/dom';
 import { saveChangesDialog, type SaveChoice } from './dialog';
@@ -237,9 +238,7 @@ export function settingsMenu(
         })
         .catch((e: unknown) => {
           built.delete(item.id); // the next select tries again (review 45 n7)
-          body.replaceChildren(
-            el('p', 'pin-error', `Laden mislukt: ${e instanceof Error ? e.message : String(e)}`),
-          );
+          body.replaceChildren(el('p', 'pin-error', `Laden mislukt: ${userMessage(e)}`));
         });
       built.set(item.id, done);
     }
