@@ -134,3 +134,23 @@ fn wiskunde_d_cannot_be_combined_with_a_b_or_c() {
         assert!(c.find(a).is_some() && c.find(b).is_some(), "{a} {b}");
     }
 }
+
+/// `ui/src/bridge/mock/mock-school.test.ts` holds the mock to the same rows.
+#[test]
+fn the_view_names_what_the_dialog_shows() {
+    let view = catalogue().view();
+    let row = |list: &[VakRow], code: &str| list.iter().find(|v| v.code == code).unwrap().clone();
+    let bio = row(&view.havo_vwo, "1018");
+    assert_eq!(bio.schoolsoorten, ["Havo", "Vwo", "Gymnasium"]);
+    assert_eq!(
+        (bio.vanaf, bio.laatste_examenjaar, bio.extra),
+        (None, None, false)
+    );
+    assert_eq!(row(&view.havo_vwo, "1010").laatste_examenjaar, Some(2018));
+    assert!(row(&view.havo_vwo, "1169").extra);
+    assert!(row(&view.vmbo, "0191").schoolsoorten.contains(&"Vmbo-tl"));
+    assert_eq!(view.niet_combineerbaar.len(), 3);
+    let json = serde_json::to_value(&view).unwrap();
+    assert_eq!(json["bron"]["geldigVanaf"], "2026-10-22");
+    assert!(json["havoVwo"][0].get("laatsteExamenjaar").is_some());
+}

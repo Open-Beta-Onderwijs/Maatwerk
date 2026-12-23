@@ -14,13 +14,12 @@ use serde_json::Value;
 
 use super::ids::{ThreadId, root_of, year_exams};
 use super::{Message, TagKind};
-use crate::categories::{Item, categorie};
 use crate::error::Result;
 use crate::ids::{text, text_list, text_or_number};
 use crate::paths::RelPath;
 use crate::rights::{self, Role, Session};
 use crate::storage::Storage;
-use crate::vakken::items::{exam_vakken, group_vak};
+use crate::vakken::items::exam_categorie;
 use crate::vakken::model::SchoolVakken;
 
 /// What a thread's target says about its audience. `None` from [`target_of`]: the exam or
@@ -175,24 +174,8 @@ fn attempt_code(school: &SchoolVakken, exam: &Value, groups: &[Value]) -> String
             None => nr,
         };
     };
-    let chosen = text_list(exam.get("groepen"));
-    let own: Vec<&Value> = groups
-        .iter()
-        .filter(|g| chosen.contains(&text(g, "id")))
-        .collect();
-    let schoolsoorten = own.first().map_or(exam, |g| *g).get("schoolsoort");
-    let item = Item {
-        jaarlaag: plain(exam, "jaarlaag"),
-        schoolsoorten: text_list(schoolsoorten),
-        vakken: exam_vakken(exam),
-    };
-    let mut letters: Vec<String> = item.vakken.clone();
-    letters.retain(|v| own.iter().any(|g| group_vak(g).as_ref() == Some(v)));
-    if letters.is_empty() {
-        letters.clone_from(&item.vakken);
-    }
-    let sectie = text(exam, "subject");
-    categorie(school, &sectie, &item).badge(school, &sectie, &letters, n, letter.as_deref())
+    let (sectie, categorie, letters) = exam_categorie(school, exam, groups);
+    categorie.badge(school, &sectie, &letters, n, letter.as_deref())
 }
 
 /// The letter of a resit: the first of its description, in upper case. `None`: no resit.

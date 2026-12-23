@@ -19,7 +19,7 @@ use crate::ids::{text, text_list};
 use crate::vakken::model::{SCHOOLSOORTEN, SchoolVakken, has_vakken, problems};
 
 mod derive;
-mod exams;
+pub(crate) mod exams;
 mod old;
 mod read;
 mod run;

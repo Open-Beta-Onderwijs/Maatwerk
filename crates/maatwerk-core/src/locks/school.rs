@@ -1,0 +1,662 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! The locks on the vakken and secties of `school.json` (step M3.3, `edit-locks.md` "Vakken and
+//! secties"): a vak in use stays in its sectie (M3 decision 70), a sectie goes only when nothing
+//! hangs on it, and a combination that an exam's groups share stays (M3 decision 62). A change
+//! that moves an exam to another category would leave its number behind, so it is written only by
+//! [`crate::renumber`], which shows the new numbers first (M3 decision 90).
+//!
+//! One pass over every year's groups and exams, the observaties, opdrachten, rubrics and users;
+//! it fails closed on a file that cannot be read. The same pass gives the admin's screens their
+//! counts ([`school_usage`]).
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde::Serialize;
+use serde_json::Value;
+
+use super::{groups_of, refuse, unreadable};
+use crate::Result;
+use crate::ids::{text, text_list, text_or_number};
+use crate::migrate_13::exams::stored_number;
+use crate::paths::RelPath;
+use crate::storage::Storage;
+use crate::vakken::items::{exam_categorie, exam_groups, exam_vakken, group_vak};
+use crate::vakken::model::{SchoolVakken, has_vakken};
+
+/// How many items name a vak, over every year.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct VakUse {
+    pub groepen: u32,
+    pub toetsen: u32,
+    pub observaties: u32,
+    pub opdrachten: u32,
+}
+
+impl VakUse {
+    fn is_used(&self) -> bool {
+        *self != VakUse::default()
+    }
+
+    /// "9 groepen, 1 toets".
+    fn describe(&self) -> String {
+        [
+            (self.groepen, "groep", "groepen"),
+            (self.toetsen, "toets", "toetsen"),
+            (self.observaties, "observatie", "observaties"),
+            (self.opdrachten, "opdracht", "opdrachten"),
+        ]
+        .into_iter()
+        .filter(|(n, _, _)| *n > 0)
+        .map(|(n, one, many)| format!("{n} {}", if n == 1 { one } else { many }))
+        .collect::<Vec<_>>()
+        .join(", ")
+    }
+}
+
+/// What hangs on a sectie itself, besides its vakken.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct SectieUse {
+    /// The users who log in for it, deactivated ones too.
+    pub gebruikers: u32,
+    /// Score files, of any year.
+    pub scores: u32,
+    /// Groups, exams and rubrics of the sectie.
+    pub items: u32,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct SchoolUsage {
+    pub vakken: BTreeMap<String, VakUse>,
+    pub secties: BTreeMap<String, SectieUse>,
+}
+
+pub(crate) struct Year {
+    pub(crate) name: String,
+    pub(crate) groups: Vec<Value>,
+    pub(crate) exams: Vec<Value>,
+}
+
+/// The `.json` files directly in `dir`; fails closed.
+fn all_json(storage: &Storage, dir: &str) -> Result<Vec<Value>> {
+    let dir = RelPath::parse(dir)?;
+    let mut out = Vec::new();
+    for name in storage
+        .list_dir(&dir, false)
+        .map_err(|e| unreadable(dir.as_str(), &e))?
+    {
+        if name.ends_with(".json") {
+            out.extend(json(storage, &dir.join(&name)?)?);
+        }
+    }
+    Ok(out)
+}
+
+fn json(storage: &Storage, rel: &RelPath) -> Result<Option<Value>> {
+    storage
+        .read_json(rel)
+        .map_err(|e| unreadable(rel.as_str(), &e))
+}
+
+pub(crate) fn years(storage: &Storage) -> Result<Vec<Year>> {
+    storage
+        .try_list_years()
+        .map_err(|e| unreadable("de gedeelde map", &e))?
+        .into_iter()
+        .map(|name| {
+            Ok(Year {
+                groups: groups_of(storage, &name)?,
+                exams: all_json(storage, &format!("{name}/exams"))?,
+                name,
+            })
+        })
+        .collect()
+}
+
+fn opdrachten(storage: &Storage) -> Result<Vec<Value>> {
+    let dir = RelPath::parse("opdrachten")?;
+    let mut out = Vec::new();
+    for id in storage
+        .list_dir(&dir, true)
+        .map_err(|e| unreadable(dir.as_str(), &e))?
+    {
+        // As the folder reads: a folder that is no opdracht's does not count.
+        if let Ok(folder) = crate::opdracht_images::folder(&id) {
+            out.extend(json(storage, &folder.join("opdracht.json")?)?);
+        }
+    }
+    Ok(out)
+}
+
+/// What uses the vakken and secties of the school (admin only: the command checks it).
+pub fn school_usage(storage: &Storage) -> Result<SchoolUsage> {
+    usage(storage, &years(storage)?)
+}
+
+fn usage(storage: &Storage, years: &[Year]) -> Result<SchoolUsage> {
+    let mut out = SchoolUsage::default();
+    let once = |list: Vec<String>| list.into_iter().collect::<BTreeSet<_>>();
+    for year in years {
+        for g in &year.groups {
+            if let Some(vak) = group_vak(g) {
+                out.vakken.entry(vak).or_default().groepen += 1;
+            }
+        }
+        for e in &year.exams {
+            for vak in once(exam_vakken(e)) {
+                out.vakken.entry(vak).or_default().toetsen += 1;
+            }
+        }
+        for item in year.groups.iter().chain(&year.exams) {
+            sectie_use(&mut out, &text(item, "subject")).items += 1;
+        }
+        let scores = RelPath::parse(&format!("{}/scores", year.name))?;
+        for sectie in storage
+            .list_dir(&scores, true)
+            .map_err(|e| unreadable(scores.as_str(), &e))?
+        {
+            // `ensure_year` makes the folder of every sectie: only its files count.
+            let dir = scores.join(&sectie)?;
+            let files = storage
+                .list_dir(&dir, false)
+                .map_err(|e| unreadable(dir.as_str(), &e))?;
+            sectie_use(&mut out, &sectie).scores += files.len() as u32;
+        }
+    }
+    for o in all_json(storage, "observaties")? {
+        for vak in once(text_list(o.get("subjects"))) {
+            out.vakken.entry(vak).or_default().observaties += 1;
+        }
+    }
+    for o in opdrachten(storage)? {
+        for vak in once(text_list(o.get("vakken"))) {
+            out.vakken.entry(vak).or_default().opdrachten += 1;
+        }
+    }
+    for r in all_json(storage, crate::rubrics::RUBRICS_DIR)? {
+        sectie_use(&mut out, &text(&r, "subject")).items += 1;
+    }
+    for u in all_json(storage, "gebruikers")? {
+        for sectie in once(text_list(u.get("vakken"))) {
+            sectie_use(&mut out, &sectie).gebruikers += 1;
+        }
+    }
+    out.secties.remove("");
+    Ok(out)
+}
+
+fn sectie_use<'a>(out: &'a mut SchoolUsage, sectie: &str) -> &'a mut SectieUse {
+    // Items name a sectie in any case (`items::owns`).
+    out.secties.entry(sectie.to_ascii_lowercase()).or_default()
+}
+
+/// Runs under the commit lock, before a write of `school.json`.
+pub(super) fn guard_school(storage: &Storage, rel: &RelPath, new: &Value) -> Result<()> {
+    let Some(old) = json(storage, rel)? else {
+        return Ok(());
+    };
+    // A school of 1.2 gets its vakken from the migration.
+    if !has_vakken(&old) {
+        return Ok(());
+    }
+    let (old, new) = (SchoolVakken::read(&old), SchoolVakken::read(new));
+    if !changes(&old, &new) {
+        return Ok(());
+    }
+    let years = years(storage)?;
+    if let Some(message) = problem(storage, &old, &new, &years)? {
+        return Err(refuse(rel, message));
+    }
+    let moved = |y: &Year| {
+        y.exams
+            .iter()
+            .any(|e| category_key(&old, e, &y.groups) != category_key(&new, e, &y.groups))
+    };
+    if !RENUMBER.with(std::cell::Cell::get) && years.iter().any(moved) {
+        return Err(refuse(
+            rel,
+            "Deze wijziging verandert toetsnummers. Open het scherm opnieuw en bevestig eerst de \
+             lijst met nieuwe nummers."
+                .into(),
+        ));
+    }
+    Ok(())
+}
+
+thread_local! {
+    /// Set while [`crate::renumber::apply`] writes the school it numbers the exams for.
+    static RENUMBER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Runs `f`, a write of `school.json` whose exams are renumbered right after it.
+pub(crate) fn renumbering<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            RENUMBER.with(|c| c.set(false));
+        }
+    }
+    RENUMBER.with(|c| c.set(true));
+    let _reset = Reset;
+    f()
+}
+
+/// Why the vakken and secties may not go from `old` to `new`, in Dutch.
+pub(crate) fn problem(
+    storage: &Storage,
+    old: &SchoolVakken,
+    new: &SchoolVakken,
+    years: &[Year],
+) -> Result<Option<String>> {
+    let usage = usage(storage, years)?;
+    Ok(vak_moved(old, new, &usage)
+        .or_else(|| sectie_removed(old, new, &usage))
+        .or_else(|| exam_split(old, new, years)))
+}
+
+/// The sectie and category of an exam: its numbers count within these.
+pub(crate) fn category_key(
+    school: &SchoolVakken,
+    exam: &Value,
+    groups: &[Value],
+) -> (String, String) {
+    let (sectie, categorie, _) = exam_categorie(school, exam, groups);
+    (sectie, categorie.key())
+}
+
+/// Whether the write touches what the locks are about. A name, an emoji, a CSV name or
+/// `combinatiesBevestigd` does not.
+fn changes(old: &SchoolVakken, new: &SchoolVakken) -> bool {
+    let vakken = |m: &SchoolVakken| -> Vec<_> {
+        m.vakken
+            .iter()
+            .map(|(k, v)| {
+                (
+                    k.clone(),
+                    v.jaarlagen.clone(),
+                    v.schoolsoorten.clone(),
+                    v.letter.clone(),
+                )
+            })
+            .collect()
+    };
+    let secties = |m: &SchoolVakken| -> Vec<_> {
+        m.secties
+            .iter()
+            .map(|(k, s)| (k.clone(), s.vakken.clone(), s.combinaties.clone()))
+            .collect()
+    };
+    vakken(old) != vakken(new) || secties(old) != secties(new)
+}
+
+/// M3 decision 70: a vak in use stays in the school and in its sectie. A vak without a sectie can
+/// always get one.
+fn vak_moved(old: &SchoolVakken, new: &SchoolVakken, usage: &SchoolUsage) -> Option<String> {
+    old.vakken.keys().find_map(|key| {
+        let removed = !new.vakken.contains_key(key);
+        let sectie = old.sectie_of(key);
+        let moved = sectie.is_some() && new.sectie_of(key) != sectie;
+        if !removed && !moved {
+            return None;
+        }
+        let used = usage.vakken.get(key).filter(|u| u.is_used())?;
+        Some(format!(
+            "{} is in gebruik ({}) en kan niet {}.",
+            old.naam(key),
+            used.describe(),
+            if removed {
+                "worden verwijderd"
+            } else {
+                "naar een andere sectie"
+            }
+        ))
+    })
+}
+
+/// A sectie goes only when nothing hangs on it: no vakken, users, scores or other items.
+fn sectie_removed(old: &SchoolVakken, new: &SchoolVakken, usage: &SchoolUsage) -> Option<String> {
+    old.secties.iter().find_map(|(key, sectie)| {
+        if new.secties.contains_key(key) {
+            return None;
+        }
+        let used = usage.secties.get(key).cloned().unwrap_or_default();
+        let reason = if !sectie.vakken.is_empty() {
+            "er horen nog vakken bij"
+        } else if used.gebruikers > 0 {
+            "er zijn nog gebruikers die ervoor inloggen"
+        } else if used.scores > 0 {
+            "er zijn scores van leerlingen bewaard"
+        } else if used.items > 0 {
+            "er zijn nog groepen, toetsen of rubrics van deze sectie"
+        } else {
+            return None;
+        };
+        Some(format!(
+            "Sectie {} kan niet worden verwijderd: {reason}.",
+            sectie.naam
+        ))
+    })
+}
+
+/// The badge of an exam as `school` shows it with `volgnummer`.
+pub(crate) fn badge(
+    school: &SchoolVakken,
+    exam: &Value,
+    groups: &[Value],
+    volgnummer: Option<i64>,
+) -> String {
+    let (sectie, categorie, letters) = exam_categorie(school, exam, groups);
+    let resit = crate::berichten::attempt_letter(exam);
+    volgnummer.map_or_else(String::new, |n| {
+        categorie.badge(school, &sectie, &letters, n, resit.as_deref())
+    })
+}
+
+/// The categories of an exam: one for each schoolsoort set of its groups with each of its vakken.
+/// More than one: it spans categories that are not combined (M3 decision 62).
+fn categories(school: &SchoolVakken, exam: &Value, groups: &[Value]) -> BTreeSet<String> {
+    let own = exam_groups(exam, groups);
+    let soorten: Vec<Option<&Value>> = if own.is_empty() {
+        vec![exam.get("schoolsoort")]
+    } else {
+        own.iter().map(|g| g.get("schoolsoort")).collect()
+    };
+    let vakken = exam_vakken(exam);
+    let vakken: Vec<Vec<String>> = if vakken.is_empty() {
+        vec![vakken]
+    } else {
+        vakken.into_iter().map(|v| vec![v]).collect()
+    };
+    let item = |soorten: Option<&Value>, vakken: &Vec<String>| crate::categories::Item {
+        jaarlaag: exam
+            .get("jaarlaag")
+            .and_then(text_or_number)
+            .unwrap_or_default(),
+        schoolsoorten: text_list(soorten),
+        vakken: vakken.clone(),
+    };
+    let sectie = text(exam, "subject");
+    soorten
+        .iter()
+        .flat_map(|s| vakken.iter().map(|v| item(*s, v)))
+        .map(|i| crate::categories::categorie(school, &sectie, &i).key())
+        .collect()
+}
+
+/// M3 decision 62: a combination that the groups or vakken of one exam share stays.
+fn exam_split(old: &SchoolVakken, new: &SchoolVakken, years: &[Year]) -> Option<String> {
+    years.iter().rev().find_map(|year| {
+        let exam = year.exams.iter().find(|e| {
+            categories(old, e, &year.groups).len() == 1
+                && categories(new, e, &year.groups).len() > 1
+        })?;
+        Some(format!(
+            "Toets {} \"{}\" ({}) wordt door de groepen van deze combinatie samen gemaakt: de \
+             combinatie kan niet worden opgeheven.",
+            badge(old, exam, &year.groups, stored_number(exam)),
+            text(exam, "title"),
+            year.name
+        ))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::super::tests::{locked, put, rel, setup};
+    use super::*;
+    use crate::storage::Expect;
+    use crate::vakken::items::tests::school_json;
+
+    /// The golden's school (`wi` with several vakken, `nat`, …) with a spare vak and two extra
+    /// secties without vakken.
+    fn school() -> Value {
+        let mut s = school_json();
+        s["vakken"]["x-robot"] =
+            json!({ "naam": "Robotica", "jaarlagen": ["1"], "schoolsoorten": ["Havo"] });
+        s["secties"]["leeg"] = json!({ "naam": "Leeg" });
+        s["secties"]["wi"]["combinaties"] = json!({ "schoolsoorten": [], "vakken": [] });
+        s
+    }
+
+    fn write(s: &Storage, school: &Value) -> Result<()> {
+        s.write_json(&rel("school.json"), school, Expect::Any)
+            .map(|_| ())
+    }
+
+    fn start() -> (tempfile::TempDir, Storage, Value) {
+        let (t, s) = setup();
+        let school = school();
+        write(&s, &school).unwrap();
+        (t, s, school)
+    }
+
+    fn drop_from(school: &mut Value, sectie: &str, vak: &str) {
+        school["secties"][sectie]["vakken"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|v| v != vak);
+    }
+
+    fn exam(id: &str, soort: &str, vakken: &[&str], nr: i64) -> Value {
+        json!({ "id": id, "title": format!("Toets {id}"), "subject": "wi", "jaarlaag": "4",
+                "schoolsoort": [soort], "vakken": vakken, "volgnummer": nr, "groepen": [] })
+    }
+
+    #[test]
+    fn a_vak_in_use_keeps_its_sectie_for_each_kind_of_item() {
+        for (path, item, reason) in [
+            (
+                "2024-2025/groups/g.json",
+                json!({ "id": "g", "subject": "wi", "vak": "1026" }),
+                "1 groep",
+            ),
+            (
+                "2024-2025/exams/e.json",
+                exam("e", "Vwo", &["1026"], 401),
+                "1 toets",
+            ),
+            (
+                "observaties/o.json",
+                json!({ "id": "o", "subjects": ["1026"] }),
+                "1 observatie",
+            ),
+            (
+                "opdrachten/p/opdracht.json",
+                json!({ "id": "p", "vakken": ["1026"] }),
+                "1 opdracht",
+            ),
+        ] {
+            let (_t, s, school) = start();
+            put(&s, path, item);
+            let mut moved = school.clone();
+            drop_from(&mut moved, "wi", "1026");
+            let loose = locked(write(&s, &moved));
+            assert!(loose.contains(reason), "{loose}");
+            assert!(loose.contains("naar een andere sectie"), "{loose}");
+            moved["secties"]["leeg"]["vakken"] = json!(["1026"]);
+            assert!(locked(write(&s, &moved)).contains("naar een andere sectie"));
+            let mut gone = school.clone();
+            drop_from(&mut gone, "wi", "1026");
+            gone["vakken"].as_object_mut().unwrap().remove("1026");
+            assert!(locked(write(&s, &gone)).contains("worden verwijderd"));
+        }
+    }
+
+    #[test]
+    fn an_unused_vak_moves_and_goes_and_a_loose_one_gets_a_sectie() {
+        let (_t, s, mut school) = start();
+        school["secties"]["leeg"]["vakken"] = json!(["x-robot"]);
+        write(&s, &school).unwrap();
+        drop_from(&mut school, "wi", "1026");
+        school["secties"]["leeg"]["vakken"] = json!(["1026"]);
+        write(&s, &school).unwrap();
+        school["secties"]["leeg"]["vakken"] = json!([]);
+        school["vakken"].as_object_mut().unwrap().remove("1026");
+        write(&s, &school).unwrap();
+    }
+
+    #[test]
+    fn a_sectie_goes_only_when_nothing_hangs_on_it() {
+        let gone = |school: &Value| {
+            let mut v = school.clone();
+            v["secties"].as_object_mut().unwrap().remove("leeg");
+            v
+        };
+        for (path, item, reason) in [
+            (
+                "gebruikers/u.json",
+                json!({ "id": "u", "actief": false, "vakken": ["leeg"] }),
+                "gebruikers",
+            ),
+            (
+                "2024-2025/scores/leeg/1.json",
+                json!({ "student_id": "1" }),
+                "scores",
+            ),
+            (
+                "2024-2025/groups/g.json",
+                json!({ "id": "g", "subject": "leeg" }),
+                "groepen, toetsen of rubrics",
+            ),
+            (
+                "rubrics/r.json",
+                json!({ "id": "r", "naam": "Verslag", "subject": "leeg", "schoolsoort": ["Vwo"],
+                        "jaarlagen": ["5"], "obs_ids": [], "categories": [
+                        { "id": "a", "naam": "x", "max": 2, "soort": "normaal", "obs_ids": [],
+                          "niveaus": [{ "min": 0, "max": 1, "uitleg": "x" },
+                                      { "min": 2, "max": 2, "uitleg": "y" }] }] }),
+                "groepen, toetsen of rubrics",
+            ),
+        ] {
+            let (_t, s, school) = start();
+            put(&s, path, item);
+            let text = locked(write(&s, &gone(&school)));
+            assert!(text.contains(reason), "{text}");
+        }
+        // With a vak, also when the same write drops the vak from it.
+        let (_t, s, mut school) = start();
+        school["secties"]["leeg"]["vakken"] = json!(["x-robot"]);
+        write(&s, &school).unwrap();
+        assert!(locked(write(&s, &gone(&school))).contains("vakken"));
+        // Empty: it goes, also with the empty score folder of a new year.
+        school["secties"]["leeg"]["vakken"] = json!([]);
+        write(&s, &school).unwrap();
+        std::fs::create_dir_all(s.physical_path(&rel("2025-2026/scores/leeg")).unwrap()).unwrap();
+        write(&s, &gone(&school)).unwrap();
+    }
+
+    #[test]
+    fn a_combination_an_exam_shares_stays() {
+        let (_t, s, mut school) = start();
+        school["secties"]["wi"]["combinaties"] =
+            json!({ "schoolsoorten": [["Vwo", "Gymnasium"]], "vakken": [["1024", "1026"]] });
+        write(&s, &school).unwrap();
+        for (id, soort) in [("a", "Vwo"), ("b", "Gymnasium")] {
+            put(
+                &s,
+                &format!("2025-2026/groups/{id}.json"),
+                json!({ "id": id, "subject": "wi", "vak": "1024", "jaarlaag": "4",
+                        "schoolsoort": [soort] }),
+            );
+        }
+        let mut e = exam("e", "Vwo", &["1024", "1026"], 401);
+        e["groepen"] = json!(["a", "b"]);
+        put(&s, "2025-2026/exams/e.json", e);
+        for field in ["schoolsoorten", "vakken"] {
+            let mut less = school.clone();
+            less["secties"]["wi"]["combinaties"][field] = json!([]);
+            let text = locked(write(&s, &less));
+            assert!(text.contains("samen gemaakt"), "{field}: {text}");
+            assert!(text.contains("Toets e"), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_direct_write_leaves_no_number_behind_in_another_category() {
+        let (_t, s, school) = start();
+        put(
+            &s,
+            "2024-2025/exams/v.json",
+            exam("v", "Vwo", &["1024"], 401),
+        );
+        let with = |f: &dyn Fn(&mut Value)| {
+            let mut v = school.clone();
+            f(&mut v);
+            write(&s, &v)
+        };
+        let combine = |v: &mut Value, set: Value| {
+            v["secties"]["wi"]["combinaties"]["schoolsoorten"] = set;
+        };
+        let text = locked(with(&|v| combine(v, json!([["Vwo", "Gymnasium"]]))));
+        assert!(text.contains("bevestig eerst de lijst"), "{text}");
+        // What moves no exam goes: other schoolsoorten, a letter, names, the bestuur.
+        with(&|v| combine(v, json!([["Havo", "Gymnasium"]]))).unwrap();
+        with(&|v| v["vakken"]["1024"]["letter"] = json!("Q")).unwrap();
+        with(&|v| {
+            v["vakken"]["1024"]["naam"] = json!("Wiskunde A!");
+            v["secties"]["wi"]["voorzitter"] = json!("u1");
+            v["secties"]["wi"]["combinatiesBevestigd"] = json!(true);
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn an_unreadable_file_refuses_the_change() {
+        let (_t, s, mut school) = start();
+        let path = s.physical_path(&rel("2025-2026/exams/e.json")).unwrap();
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, b"{ half").unwrap();
+        school["secties"]["wi"]["naam"] = json!("Wiskunde!");
+        write(&s, &school).unwrap();
+        school["secties"].as_object_mut().unwrap().remove("leeg");
+        assert!(locked(write(&s, &school)).contains("onleesbaar"));
+        assert!(school_usage(&s).is_err());
+    }
+
+    #[test]
+    fn the_usage_counts_items_over_the_years() {
+        let (_t, s, _) = start();
+        for year in ["2024-2025", "2025-2026"] {
+            put(
+                &s,
+                &format!("{year}/groups/g.json"),
+                json!({ "id": "g", "subject": "wi", "vak": "1024" }),
+            );
+        }
+        put(
+            &s,
+            "2025-2026/exams/e.json",
+            exam("e", "Vwo", &["1024", "1026"], 401),
+        );
+        put(
+            &s,
+            "gebruikers/u.json",
+            json!({ "id": "u", "vakken": ["wi"] }),
+        );
+        put(
+            &s,
+            "2025-2026/scores/wi/1.json",
+            json!({ "student_id": "1" }),
+        );
+        let u = school_usage(&s).unwrap();
+        assert_eq!(
+            u.vakken["1024"],
+            VakUse {
+                groepen: 2,
+                toetsen: 1,
+                ..VakUse::default()
+            }
+        );
+        assert_eq!(u.vakken["1026"].toetsen, 1);
+        assert_eq!(
+            u.secties["wi"],
+            SectieUse {
+                gebruikers: 1,
+                scores: 1,
+                items: 3
+            }
+        );
+    }
+}

@@ -36,6 +36,7 @@ pub mod paths;
 mod pdf_merge;
 pub mod presence;
 pub mod rapporten;
+pub mod renumber;
 pub mod rights;
 pub mod rubrics;
 pub mod snapshots;

@@ -89,11 +89,11 @@ fn an_unreadable_score_file_refuses_instead_of_counting_as_empty() {
     assert!(err.to_string().contains("onleesbaar"), "{err}");
 }
 
-fn rel(s: &str) -> RelPath {
+pub(super) fn rel(s: &str) -> RelPath {
     RelPath::parse(s).unwrap()
 }
 
-fn locked(r: Result<impl std::fmt::Debug>) -> String {
+pub(super) fn locked(r: Result<impl std::fmt::Debug>) -> String {
     match r {
         Err(Error::EditLocked { message, .. }) => message,
         other => panic!("expected edit_locked, got {other:?}"),

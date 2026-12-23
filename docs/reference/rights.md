@@ -128,6 +128,10 @@ file restore on the start-up error screen.
     adds a problem to the vakken or secties (`vakken::model::problems`, such as wiskunde A with
     wiskunde D in one combination) is refused with `invalid_argument`.
 
+12. M3 decision 90: a change of the combinations that touches toetsnummers goes through
+    `renumber_plan` and `renumber_apply`, for the admin and the bestuur of that sectie: the rules of
+    ¹¹ for `school.json` and those of exams for each exam it numbers.
+
 ## PIN and login
 
 - PIN: 5 to 8 digits for a new or changed PIN (**new**, decision 220); an existing 4-digit PIN

@@ -6,7 +6,8 @@
 use serde_json::Value;
 
 use super::model::SchoolVakken;
-use crate::ids::{text_list, text_of};
+use crate::categories::{Categorie, Item, categorie};
+use crate::ids::{text, text_list, text_of, text_or_number};
 use crate::paths::RelPath;
 use crate::storage::Storage;
 
@@ -24,6 +25,43 @@ pub(crate) fn group_vak(group: &Value) -> Option<String> {
 /// exam of the sectie (M3 decision 63).
 pub(crate) fn group_fits(vak: Option<&str>, vakken: &[String]) -> bool {
     vakken.is_empty() || vak.is_none_or(|v| vakken.iter().any(|x| x == v))
+}
+
+/// The sectie and category of an exam (M3 decisions 41, 47): that of its groups, else of its own
+/// schoolsoorten, with the vakken its badge names (M3 decision 54: those of its groups). As
+/// `examCategorie` in `ui/src/domain/vakken.ts`.
+pub(crate) fn exam_categorie(
+    school: &SchoolVakken,
+    exam: &Value,
+    groups: &[Value],
+) -> (String, Categorie, Vec<String>) {
+    let own = exam_groups(exam, groups);
+    let schoolsoorten = own.first().map_or(exam, |g| *g).get("schoolsoort");
+    let item = Item {
+        jaarlaag: exam
+            .get("jaarlaag")
+            .and_then(text_or_number)
+            .unwrap_or_default(),
+        schoolsoorten: text_list(schoolsoorten),
+        vakken: exam_vakken(exam),
+    };
+    let mut letters: Vec<String> = item.vakken.clone();
+    letters.retain(|v| own.iter().any(|g| group_vak(g).as_ref() == Some(v)));
+    if letters.is_empty() {
+        letters.clone_from(&item.vakken);
+    }
+    let sectie = text(exam, "subject");
+    let categorie = categorie(school, &sectie, &item);
+    (sectie, categorie, letters)
+}
+
+/// The groups of `groups` that `exam` names in `groepen`.
+pub(crate) fn exam_groups<'a>(exam: &Value, groups: &'a [Value]) -> Vec<&'a Value> {
+    let chosen = text_list(exam.get("groepen"));
+    groups
+        .iter()
+        .filter(|g| chosen.contains(&text(g, "id")))
+        .collect()
 }
 
 impl SchoolVakken {

@@ -17,6 +17,7 @@ use crate::vakken::items::{exam_vakken, group_vak};
 use crate::vakken::model::{SchoolVakken, item_problems};
 use crate::{Error, Result};
 
+pub mod school;
 pub mod usage;
 
 /// Whether a score record holds anything for `exam` (decision 14): an entry in `scores[exam]`
@@ -160,12 +161,14 @@ enum Kind<'a> {
     Group,
     Exam { year: &'a str, id: &'a str },
     Observatie { id: &'a str },
+    School,
     Other,
 }
 
 fn kind(rel: &str) -> Kind<'_> {
     let parts: Vec<&str> = rel.split('/').collect();
     match parts.as_slice() {
+        ["school.json"] => Kind::School,
         [year, file] if is_year_name(year) && *file == format!("students-{year}.json") => {
             Kind::Students { year }
         }
@@ -193,6 +196,7 @@ pub(crate) fn guard_write(storage: &Storage, rel: &RelPath, new: &Value) -> Resu
         Kind::Group => guard_group(storage, rel, Some(new)),
         Kind::Exam { year, id } => guard_exam(storage, rel, year, id, new),
         Kind::Observatie { id } => guard_obs(storage, rel, id, new),
+        Kind::School => school::guard_school(storage, rel, new),
         Kind::Other => Ok(()),
     }
 }
@@ -211,7 +215,8 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
             rel,
             "Het leerlingenbestand van een schooljaar wordt niet verwijderd.".into(),
         )),
-        Kind::Other => Ok(()),
+        // `rights::check_school_write` refuses a delete once the school has vakken.
+        Kind::School | Kind::Other => Ok(()),
     }
 }
 

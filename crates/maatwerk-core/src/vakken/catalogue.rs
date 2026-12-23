@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::assets::{NIET_COMBINEERBAAR_JSON, VAKCODES_JSON};
 
@@ -20,7 +20,7 @@ pub enum Tabel {
 }
 
 /// The section of the table a vak sits in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Groep {
     Algemeen,
@@ -137,7 +137,7 @@ impl CatalogueVak {
 }
 
 /// Where the catalogue comes from.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Bron {
     pub regeling: String,
@@ -146,6 +146,34 @@ pub struct Bron {
     pub geldig_vanaf: String,
     pub url: String,
     pub xml: String,
+}
+
+/// A catalogue vak as the vakcodetabel dialog shows it (`VakCatalogue` in
+/// `ui/src/domain/vak-catalogue.ts`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VakRow {
+    pub code: String,
+    pub naam: String,
+    pub roepnaam: String,
+    pub afkorting: String,
+    /// The Maatwerk schoolsoorten it has a code for.
+    pub schoolsoorten: Vec<&'static str>,
+    /// The first exam year when no column has one yet.
+    pub vanaf: Option<u16>,
+    pub laatste_examenjaar: Option<u16>,
+    /// Behind "Meer tonen".
+    pub extra: bool,
+}
+
+/// The catalogue as the UI gets it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CatalogueView {
+    pub bron: Bron,
+    pub havo_vwo: Vec<VakRow>,
+    pub vmbo: Vec<VakRow>,
+    pub niet_combineerbaar: Vec<(String, String)>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -226,6 +254,34 @@ impl Catalogue {
     /// the year's groups is the caller's.
     pub fn combinable(&self, a: &str, b: &str) -> bool {
         !self.not_combinable.iter().any(|(x, y)| x == a && y == b)
+    }
+
+    /// What the admin's and the bestuur's screens show of it.
+    pub fn view(&self) -> CatalogueView {
+        let rows = |list: &[CatalogueVak]| {
+            list.iter()
+                .map(|v| VakRow {
+                    code: v.code.clone(),
+                    naam: v.naam.clone(),
+                    roepnaam: v.roepnaam.clone(),
+                    afkorting: v.afkorting.clone(),
+                    schoolsoorten: v.schoolsoorten(),
+                    // `None` sorts first: one column without a start has always had exams.
+                    vanaf: v.soorten.values().map(|y| y.vanaf).min().flatten(),
+                    laatste_examenjaar: v.last_exam_year(),
+                    extra: v.is_extra(),
+                })
+                .collect()
+        };
+        CatalogueView {
+            bron: self.bron.clone(),
+            havo_vwo: rows(&self.havo_vwo),
+            vmbo: rows(&self.vmbo),
+            niet_combineerbaar: self
+                .not_combinable_pairs()
+                .map(|(a, b)| (a.to_owned(), b.to_owned()))
+                .collect(),
+        }
     }
 
     /// The fixed list of pairs that cannot be combined, each pair once.

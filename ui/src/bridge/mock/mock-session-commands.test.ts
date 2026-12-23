@@ -33,6 +33,7 @@ const key = (a: Case['args']) => [s(a.gebruiker), s(a.opdrachtId), 'claude'] as 
 const CALLS: Record<string, (m: MockApi, a: Case['args']) => Promise<unknown>> = {
   ensure_year: (m, a) => m.ensureYear(s(a.year)),
   observatie_usage: (m) => m.observatieUsage(),
+  school_usage: (m) => m.schoolUsage(),
   vak_numbers: (m, a) => m.vakNumbers(s(a.year), s(a.vak)),
   exam_has_data: (m, a) => m.examHasData(s(a.year), s(a.vak), s(a.examId)),
   students_with_data: (m, a) => m.studentsWithData(s(a.year)),

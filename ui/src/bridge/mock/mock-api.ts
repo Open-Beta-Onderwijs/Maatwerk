@@ -63,9 +63,16 @@ import { MockAi } from './mock-ai';
 import { vakNumbersInSteps } from './mock-numbers';
 import { readFormats, type VakNumbers } from '../../domain/numbers';
 import { obsUsageOf, type ObsUsage } from '../../domain/obs-locks';
+import type {
+  HernummerPlan,
+  HernummerUitkomst,
+  SchoolUsage,
+  VakCatalogue,
+} from '../../domain/vak-catalogue';
+import { renumberDraft, schoolUsage, vakCatalogue } from './mock-school';
 import { MockEditor } from './mock-editor';
 import { cannedPdf } from './pdf';
-import { stampMeta } from '../../domain/ids';
+import { currentSchoolYear, stampMeta } from '../../domain/ids';
 import { requiredVersion } from './mock-version';
 import { checkRubric, lockedChanges, type Rubric } from '../../domain/rubric';
 import { snapshotSettings } from '../../domain/snapshot-settings';
@@ -1349,6 +1356,71 @@ export class MockApi implements MaatwerkApi {
     const exams = years.flatMap((y) => this.jsonFilesIn(`${y}/exams`).map((f) => f.data));
     const rubrics = this.jsonFilesIn('rubrics').map((f) => f.data);
     return obsUsageOf(exams as never[], rubrics as never[]);
+  }
+
+  /** As `data::vak_catalogue`: Bijlage VI, no login needed. */
+  async vakCatalogue(): Promise<VakCatalogue> {
+    this.record('vakCatalogue', []);
+    return vakCatalogue();
+  }
+
+  /** As `data::school_usage`: the admin's counts per vak and sectie. */
+  async schoolUsage(): Promise<SchoolUsage> {
+    this.record('schoolUsage', []);
+    this.rights.requireAdmin();
+    return schoolUsage(this.lockFiles());
+  }
+
+  /** As `maatwerk_core::renumber::plan` (M3 decision 90). */
+  async renumberPlan(school: Json | null): Promise<HernummerPlan> {
+    this.record('renumberPlan', [school]);
+    return this.renumberDraft(school).plan;
+  }
+
+  /** As `maatwerk_core::renumber::apply`: the school first, then the exams one by one. */
+  async renumberApply(school: Json | null, controle: string): Promise<HernummerUitkomst> {
+    this.record('renumberApply', [school, controle]);
+    this.refuseIfReadOnly();
+    const { plan, writes } = this.renumberDraft(school);
+    if (plan.controle !== controle) return { toegepast: false, plan };
+    type Doc = { _meta?: { rev?: number } };
+    const put = (rel: string, change: (disk: Doc) => object) => {
+      const disk = JSON.parse(this.readText(rel) ?? '{}') as Doc;
+      const saved = stampMeta(change(disk), disk as { _meta?: never }, this.authSession);
+      this.putFile(rel, encoder.encode(JSON.stringify(saved, null, 2) + '\n'));
+    };
+    if (school)
+      put('school.json', (disk) => {
+        if ((disk._meta?.rev ?? 0) !== ((school as Doc)._meta?.rev ?? 0))
+          throw backendError('conflict', 'conflict', { path: 'school.json' });
+        return { ...(school as object) };
+      });
+    let failed = 0;
+    for (const [rel, volgnummer] of writes) {
+      // The core writes each file: an injected write failure applies here too.
+      if (this.faultFor('writeJson', [rel])) failed++;
+      else put(rel, (disk) => ({ ...disk, volgnummer }));
+    }
+    if (failed)
+      throw backendError(
+        'invalid_argument',
+        `De wijziging is opgeslagen, maar ${failed} van de ${writes.length} toetsen hebben nog ` +
+          'hun oude nummer. Kies "Nummers herstellen" bij Combinatievakken / -groepen om het af ' +
+          'te maken.',
+      );
+    return { toegepast: true, plan };
+  }
+
+  private renumberDraft(school: Json | null) {
+    this.rights.requireBestuurOrAdmin();
+    const refusal = school === null ? null : this.rights.writeGuard('school.json', school);
+    if (refusal) throw backendError('forbidden', refusal);
+    const { role } = this.rights.requireLogin();
+    const own = role === 'beheer' ? null : role.slice('bestuur:'.length);
+    const draft = renumberDraft(this.lockFiles(), school, currentSchoolYear(), own);
+    if (typeof draft === 'string')
+      throw backendError('edit_locked', draft, { path: 'school.json' });
+    return draft;
   }
 
   async rubricUsage(): Promise<Partial<Record<string, RubricUse[]>>> {
