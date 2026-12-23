@@ -248,6 +248,43 @@ fn a_total_exam_does_not_check_the_rtti_uitleg_it_does_not_show() {
     }
 }
 
+/// M3 decision 102: nobody in the exam's groups has a score, but a student outside them has.
+#[test]
+fn a_rapport_without_class_results_shows_a_dash_and_no_diamond() {
+    let mut data = total_data();
+    let shapes = |data: &RapportData| {
+        let doc = compile(data, true)
+            .unwrap_or_else(|e| panic!("{}", e.to_text()))
+            .output;
+        let mut count = 0;
+        count_shapes(&doc.pages()[0].frame, &mut count);
+        (count, squash(&page_text(&doc, 0)))
+    };
+    let (with, _) = shapes(&data);
+    let rows = data.students[0]["vragen"].as_array_mut().unwrap();
+    let n = rows.len();
+    for row in rows {
+        row["class_avg"] = Value::Null;
+        row["class_pct"] = Value::Null;
+    }
+    let (without, text) = shapes(&data);
+    // The Jij column, the dot, then the empty average.
+    assert!(text.contains("27/2827\u{2014}"), "{text}");
+    assert!(!text.contains("%)"), "{text}");
+    // Each row loses its diamond, and only that.
+    assert_eq!(with - without, n);
+}
+
+fn count_shapes(frame: &Frame, n: &mut usize) {
+    for (_, item) in frame.items() {
+        match item {
+            FrameItem::Group(g) => count_shapes(&g.frame, n),
+            FrameItem::Shape(..) => *n += 1,
+            _ => {}
+        }
+    }
+}
+
 #[test]
 fn t4_a_rapport_without_watermark_compiles_without_one() {
     // The reference failed with "file not found (searched at …school-watermerk.svg)" (T4).

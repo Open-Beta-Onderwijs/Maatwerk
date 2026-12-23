@@ -6,7 +6,14 @@
 // port: T26 (non-numeric score), T27 (`$` guard) and B9 (wiskunde advice file).
 // The numbers come from the core (crates/maatwerk-grades, decisions 4, 5, 6, 15, 16, 17).
 
-import { examVakken, sectieKeys, sectieNaam, vakkenInJaarlaag, vakNaam } from './vakken';
+import {
+  examTakers,
+  examVakken,
+  sectieKeys,
+  sectieNaam,
+  vakkenInJaarlaag,
+  vakNaam,
+} from './vakken';
 import { formatCompact, formatGrade, formatNumber } from './format';
 import { calcResults, qKind, type RttiCategory } from './grades';
 import {
@@ -81,8 +88,9 @@ export interface Vraag {
   /** Points, or null when not entered (also for a score that is not a number, T26). */
   score: number | null;
   max: number;
-  class_avg: number;
-  class_pct: number;
+  /** Null when nobody in the exam's groups has a score (M3 decision 102). */
+  class_avg: number | null;
+  class_pct: number | null;
   dot_color: string;
 }
 
@@ -91,13 +99,13 @@ const isNotEntered = (v: unknown) =>
 
 /**
  * The per-question data of one student. `classResults` is the class's result per question,
- * from `classQuestions`. An "alleen puntentotaal" exam (decision 99) has the rows P, B, D,
- * labelled by id, without the bonus or diag. row when its maximum is 0.
+ * from `classQuestions`, null when there is none. An "alleen puntentotaal" exam (decision 99) has
+ * the rows P, B, D, labelled by id, without the bonus or diag. row when its maximum is 0.
  */
 function assembleVragen(
   exam: Pick<Exam, 'questions' | 'structureMode'>,
   questionScores: QuestionScores | undefined,
-  classResults: ClassQuestion[],
+  classResults: ClassQuestion[] | null,
 ): Vraag[] {
   const total = isTotalExam(exam);
   const labels = examQuestionLabels(exam);
@@ -106,7 +114,7 @@ function assembleVragen(
     // N, empty and invalid (text, negative, over the maximum) earn nothing: shown as "N / max"
     // with a grey dot (T26, decisions 4 and 5). The check is the grade rules' (step 38 answer D).
     const score = isNotEntered(raw) ? null : scorePoints(raw, q.max_points);
-    const { classAvg, classPct } = classResults[i]!;
+    const result = classResults?.[i];
 
     const label = total ? q.id : (labels.get(q.id) ?? q.id);
 
@@ -117,8 +125,8 @@ function assembleVragen(
       rtti_color: RAPPORT_RTTI[q.rtti] ?? '#888888',
       score,
       max: q.max_points,
-      class_avg: classAvg,
-      class_pct: classPct,
+      class_avg: result?.classAvg ?? null,
+      class_pct: result?.classPct ?? null,
       dot_color: scoreDotColor(score, q.max_points),
     };
   });
@@ -330,6 +338,10 @@ export interface RapportInput {
  * The students and exam info passed to renderRapportPdf (typst-contract.md
  * 2.1). Students of the exam's jaarlaag (by stamklas) with any entry, `N` included, or an
  * overwritten grade (B10, decisions 4 and 6), sorted by group, then achternaam.
+ *
+ * The class results (the average per question, the ranking lines, the histogram) count only the
+ * students of the exam's groups, as its card and overview do (M3 decisions 47, 102). A student
+ * outside them has a rapport with their own numbers and those class results, without a ranking line.
  */
 export function buildRapportData({
   exam,
@@ -392,9 +404,15 @@ export function buildRapportData({
       compareStudents(a.student, b.student),
   );
 
-  const allQuestionScores = entries.filter((e) => e.hasScores).map((e) => e.questionScores);
-  const allGrades = entries.flatMap((e) => (e.grade === null ? [] : [e.grade]));
-  const classResults = classQuestions(exam.questions, allQuestionScores);
+  const takers = examTakers(exam, groups);
+  const counts = (e: (typeof entries)[number]) => takers?.has(String(e.student.id)) ?? true;
+  const counted = entries.filter(counts);
+  const allQuestionScores = counted.filter((e) => e.hasScores).map((e) => e.questionScores);
+  const allGrades = counted.flatMap((e) => (e.grade === null ? [] : [e.grade]));
+  // Nobody who counts has a score: no average, not one of 0.
+  const classResults = allQuestionScores.length
+    ? classQuestions(exam.questions, allQuestionScores)
+    : null;
   const noTotals = { scored: 0, max: 0 };
   const globalMax = exam?.questions?.length
     ? Math.max(...exam.questions.map((q) => q.max_points))
@@ -418,7 +436,7 @@ export function buildRapportData({
       grade_overridden: e.overridden,
       // An overwritten grade without scores: no question table or RTTI charts (decision 6).
       grade_only: !e.hasScores,
-      ranking: e.grade === null ? null : ranking(e.grade, allGrades),
+      ranking: e.grade === null || !counts(e) ? null : ranking(e.grade, allGrades),
       rtti_points: totals,
       score_pct: e.normalMax > 0 ? pct(e.scored, e.normalMax) : null,
       grade_bin: e.grade === null ? null : rapportBin(e.grade),

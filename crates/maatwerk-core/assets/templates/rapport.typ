@@ -15,7 +15,7 @@
 //   rtti_points (R, T1, T2, I: (scored, max, pct, share)),
 //   vragen: array of (
 //     label, rtti, rtti_color, score (or none), max,
-//     class_avg, class_pct, dot_color
+//     class_avg, class_pct (both none without class results: "—", no diamond), dot_color
 //   ),
 //   observaties: array of (icon, naam, uitleg),
 //   leeradvies_rows: array of (cat, score_str, advies),
@@ -180,10 +180,10 @@
   let gm = float(_scale_max(global_max))
   let sx = if q.score == none { 0.0 } else { float(q.score) / gm * TRACK_W }
   let mx = float(q.max)  / gm * TRACK_W
-  let ax = float(q.class_avg) / gm * TRACK_W
+  let ax = if q.class_avg == none { none } else { float(q.class_avg) / gm * TRACK_W }
 
   let cat_clr = _color(q.rtti_color)
-  let avg_y   = if calc.abs(ax - sx) < OVERLAP { BL + 0.18 } else { BL }
+  let avg_y   = if ax != none and calc.abs(ax - sx) < OVERLAP { BL + 0.18 } else { BL }
 
   canvas(length: 1cm, {
     import draw: line, circle, rect, content
@@ -226,13 +226,15 @@
     else { content((sx, BL), text(white, dots.size)[#_num(q.score)]) }
 
     // Class average diamond ◇  (raised if it would overlap the student circle)
-    line(
-      (ax, avg_y + R_CLS), (ax + R_CLS, avg_y),
-      (ax, avg_y - R_CLS), (ax - R_CLS, avg_y),
-      (ax, avg_y + R_CLS),
-      fill: white, stroke: (paint: gray, thickness: 0.8pt),
-      close: false,
-    )
+    if ax != none {
+      line(
+        (ax, avg_y + R_CLS), (ax + R_CLS, avg_y),
+        (ax, avg_y - R_CLS), (ax - R_CLS, avg_y),
+        (ax, avg_y + R_CLS),
+        fill: white, stroke: (paint: gray, thickness: 0.8pt),
+        close: false,
+      )
+    }
   })
 }
 
@@ -294,7 +296,9 @@
       } else {
         _num(q.score) + " / " + _num(q.max)
       }
-      let avg_str = fmt1(q.class_avg) + " / " + _num(q.max) + " (" + str(q.class_pct) + "%)"
+      let avg_str = if q.class_avg == none { "—" } else {
+        fmt1(q.class_avg) + " / " + _num(q.max) + " (" + str(q.class_pct) + "%)"
+      }
       let is_special = q.kind == "bonus" or q.kind == "diag"
       let muted = rgb("#9aa0ab")
       let bd_label = if q.kind == "bonus" { "Bonus" } else if q.kind == "diag" { "Diag." } else { "" }
