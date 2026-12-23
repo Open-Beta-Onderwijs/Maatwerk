@@ -21,6 +21,14 @@ interface SchoolFile {
   vakken: Record<string, Record<string, unknown>>;
   secties: Record<string, Record<string, unknown> & { vakken: string[] }>;
 }
+/**
+ * The first load, to read the fixture for `seedFiles`. Waits for the login screen: `login` loads the
+ * page again, and WebKit reports a module that is still loading then as a page error.
+ */
+async function firstLoad(page: Page): Promise<void> {
+  await page.goto('/');
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+}
 const school = (page: Page) => readMockJson<SchoolFile>(page, 'school.json');
 
 async function adminPage(page: Page, item: string) {
@@ -205,7 +213,7 @@ const EXAM = '2025-2026/exams/nat-toets-h2-2025-2026.json';
 /** A klas 4 of nat in vwo and one in gymnasium, each with its own toets 401 (V401 and G401). */
 async function seedVwoGymnasium(page: Page, combined = false): Promise<void> {
   await page.clock.setFixedTime(new Date(2026, 0, 14, 11, 0));
-  await page.goto('/');
+  await firstLoad(page);
   const file = await readMockJson<Record<string, unknown> & SchoolFile>(page, 'school.json');
   const exam = await readMockJson<Record<string, unknown>>(page, EXAM);
   const files: Record<string, unknown> = {};
@@ -382,7 +390,7 @@ test('Combinatievakken: the picker says why vakken cannot be combined', async ({
 
 /** Two groups of wiskunde without a vak: 4awi with a student, 4bwi empty. */
 async function seedZonderVak(page: Page): Promise<void> {
-  await page.goto('/');
+  await firstLoad(page);
   const students = (
     await readMockJson<{ student_ids: string[] }>(page, `${YEAR}/groups/3a-nat-${YEAR}.json`)
   ).student_ids;
@@ -411,7 +419,7 @@ for (const year of ['2025-2026', '2024-2025'])
     page,
   }) => {
     await page.clock.setFixedTime(new Date(2026, 0, 14, 11, 0));
-    await page.goto('/');
+    await firstLoad(page);
     const exam = await readMockJson<Record<string, unknown>>(page, EXAM);
     const path = `${year}/exams/wi-a.json`;
     await seedFiles(page, {
