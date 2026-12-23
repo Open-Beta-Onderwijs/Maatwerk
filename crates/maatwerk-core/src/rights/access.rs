@@ -586,8 +586,8 @@ fn check_observatie_write(
                 Ok(())
             } else {
                 Err(forbidden(
-                    "Deze observatie hoort ook bij een ander vak. Haal je eigen vak eruit, of \
-                     vraag de beheerder hem te verwijderen.",
+                    "Deze observatie hoort ook bij een andere sectie. Vraag de beheerder hem te \
+                     verwijderen.",
                 ))
             }
         }

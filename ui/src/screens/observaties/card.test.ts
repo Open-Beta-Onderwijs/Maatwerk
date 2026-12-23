@@ -151,7 +151,7 @@ describe('obsSharedDeleteBlock (decision 219, as rights::access)', () => {
   it('a teacher deletes an observatie of the own vak alone; the admin any', () => {
     expect(obsSharedDeleteBlock(['1023'], 'nat', false)).toBeNull();
     expect(obsSharedDeleteBlock(['1025', 'x-wisob'], 'wi', false)).toBeNull();
-    expect(obsSharedDeleteBlock(['1023', '1028'], 'nat', false)).toMatch(/ook bij een ander vak/);
+    expect(obsSharedDeleteBlock(['1023', '1028'], 'nat', false)).toMatch(/ook bij een andere sectie/);
     expect(obsSharedDeleteBlock(['1018'], 'nat', false)).toMatch(/bij een ander vak/);
     expect(obsSharedDeleteBlock([], 'nat', false)).toMatch(/bij een ander vak/);
     expect(obsSharedDeleteBlock(['1023', '1028'], null, true)).toBeNull();

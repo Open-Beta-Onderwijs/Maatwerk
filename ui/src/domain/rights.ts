@@ -479,7 +479,7 @@ export function otherWriteRefusal(
       const alone = old == null || subjects(old).every((s) => vakkenFit([s], vak));
       return alone
         ? null
-        : 'Deze observatie hoort ook bij een ander vak. Haal je eigen vak eruit, of vraag de beheerder hem te verwijderen.';
+        : 'Deze observatie hoort ook bij een andere sectie. Vraag de beheerder hem te verwijderen.';
     }
     default:
       return 'Dit mag je met je inlog niet wijzigen.';

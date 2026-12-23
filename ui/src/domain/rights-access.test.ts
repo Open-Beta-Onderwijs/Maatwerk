@@ -138,7 +138,7 @@ describe('otherWriteRefusal (check_other_write)', () => {
       /eigen vak/,
     );
     expect(otherWriteRefusal(nat, obs, { subjects: ['1023', '1018'] }, null)).toMatch(
-      /ook bij een ander vak/,
+      /ook bij een andere sectie/,
     );
     expect(otherWriteRefusal(nat, obs, { subjects: ['1023'] }, null)).toBeNull();
   });

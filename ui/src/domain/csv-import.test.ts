@@ -54,6 +54,25 @@ describe('vakFromCsv (decision 109)', () => {
     expect(vakFromCsv(` ${raw.toUpperCase()} `)).toEqual({ sectie, vakken });
   });
 
+  it('knows a vmbo code linked to the vak, and a code without its zeros (M3 decision 38)', () => {
+    const school = {
+      vakken: {
+        '0161': { naam: 'Informatica', jaarlagen: ['4'], schoolsoorten: ['Havo'] },
+        '1018': {
+          naam: 'Biologie',
+          jaarlagen: ['4'],
+          schoolsoorten: ['Havo'],
+          codes: { havoVwo: '1018', vmbo: '0191' },
+        },
+      },
+      secties: { in: { naam: 'IT', vakken: ['0161'] }, bio: { naam: 'Bio', vakken: ['1018'] } },
+    };
+    expect(vakFromCsv('0191', school)).toEqual({ sectie: 'bio', vakken: ['1018'] });
+    expect(vakFromCsv('191', school)).toEqual({ sectie: 'bio', vakken: ['1018'] });
+    expect(vakFromCsv('161', school)).toEqual({ sectie: 'in', vakken: ['0161'] });
+    expect(vakFromCsv('18', school)).toBeNull();
+  });
+
   it('is the one vak taught in the jaarlaag, else unknown', () => {
     const wis = vakFromCsv('wiskunde')!;
     expect(csvVakIn(wis, '2', 'Havo')).toBe('x-wisob');

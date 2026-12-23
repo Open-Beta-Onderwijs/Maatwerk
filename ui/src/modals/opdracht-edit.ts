@@ -18,6 +18,7 @@ import { esc } from '../utils/html';
 import { openEditor } from './editor';
 import { toast } from '../shell/toast';
 import type { Observatie, Opdracht } from '../domain/types';
+import { onlyVak } from '../domain/vakken';
 import { duplicateProblem, groupLetters, groupOf } from '../domain/versies';
 import { Store } from '../store';
 import { aiStartCard, type AiStartCard } from './opdracht-ai';
@@ -26,7 +27,9 @@ import {
   readChips,
   schoolsoortField,
   vakkenField,
+  vakkenProblem,
   wireChips,
+  wireVakken,
 } from './obs-opd-fields';
 
 interface OpdrachtForm extends Opdracht {
@@ -108,7 +111,14 @@ export async function openOpdrachtModal(
   const isEdit = !!existing;
   const data: OpdrachtForm = existing
     ? structuredClone(existing)
-    : { id: '', naam: '', beschrijving: '', schoolsoort: [], vakken: [], jaarlagen: [] };
+    : {
+        id: '',
+        naam: '',
+        beschrijving: '',
+        schoolsoort: [],
+        vakken: onlyVak(Store.getActiveSubject(), null),
+        jaarlagen: [],
+      };
   // Kept across re-renders of the chips; also those hidden by the current filter.
   const selectedObs = new Set(data.observaties ?? []);
   const allOpdrachten = Store.getOpdrachtenSync();
@@ -165,7 +175,8 @@ export async function openOpdrachtModal(
         );
       };
       renderObs();
-      wireChips(el, ['op-ss-group', 'op-vak-group', 'op-jl-group'], renderObs);
+      wireVakken(el, 'op-vak-group', { onChange: renderObs });
+      wireChips(el, ['op-ss-group', 'op-jl-group'], renderObs);
       group.addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>('.opd-obs-chip');
         if (!b) return;
@@ -210,7 +221,8 @@ export async function openOpdrachtModal(
         const versie = versieInput.value.trim();
         if (!schoolsoort.length)
           return (toast('Selecteer minstens één schoolsoort.', 'error'), null);
-        if (!vakken.length) return (toast('Selecteer minstens één vak.', 'error'), null);
+        const problem = vakkenProblem(vakken);
+        if (problem) return (toast(problem, 'error'), null);
         if (!jl.length) return (toast('Selecteer minstens één jaarlaag.', 'error'), null);
         // Saved: the ones chosen and still offered for the chosen schoolsoort, vak and jaarlaag.
         const offered = new Set(

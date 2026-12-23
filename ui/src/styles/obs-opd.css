@@ -22,6 +22,40 @@
   color: var(--accent-text);
   font-weight: 600;
 }
+/* A grey line under a field. */
+.form-group .form-line {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* The vakken per sectie (M3 board 116 A). */
+.vak-secties {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vak-sectie {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vak-sectie__naam {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.vak-sectie .btn-toggle-group {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* A chosen vak that stays: still readable as chosen. */
+.vak-sectie .chip-btn.selected.tog-btn-disabled {
+  opacity: 0.75;
+}
+.vak-sectie--eigen .vak-sectie__naam {
+  color: var(--accent-text);
+}
 .form-label-hint {
   font-weight: 400;
   letter-spacing: 0;

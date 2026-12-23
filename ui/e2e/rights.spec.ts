@@ -285,8 +285,12 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   const tab = page.locator('.nav-btn[data-screen="instellingen"]');
   await tab.click();
   const nav = page.getByRole('navigation', { name: 'Instellingen' });
-  await expect(nav.locator('.settings-menu__item')).toHaveText(['RTTI-uitleg', 'Sectie']);
-  await expect(nav.locator('.settings-menu__group')).toHaveCount(0);
+  await expect(nav.locator('.settings-menu__item')).toHaveText([
+    'RTTI-uitleg',
+    'Combinatievakken / -groepen',
+    'Sectie',
+  ]);
+  await expect(nav.locator('.settings-menu__group')).toHaveText('Sectie natuurkunde');
   // Their own vak: no vak choice.
   await expect(page.locator('#rtti-uitleg-vak')).toHaveCount(0);
   await page.locator('textarea[data-uitleg="R"]').fill('Uitleg van de sectie');
