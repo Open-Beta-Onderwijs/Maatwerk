@@ -9,7 +9,8 @@ import { esc } from '../../components/dialog';
 import { skelLine } from '../../components/skeleton';
 import { attemptCode, attemptLabel, metaLine } from '../../domain/exam-info';
 import { isPo, rubricOf } from '../../domain/po';
-import { testBadgeClass, testKind, testKindLabel } from '../../domain/test-type';
+import { testKind, testKindLabel } from '../../domain/test-type';
+import { testBadgeHtml } from '../../components/test-badge';
 import type { Exam } from '../../domain/types';
 import { ICONS } from '../../utils/icons';
 import { miniHistHtml } from '../cards/mini-hist';
@@ -31,7 +32,7 @@ const LOCK_TITLE =
 
 function badge(e: Exam): string {
   const code = attemptCode(e);
-  return code ? `<span class="${testBadgeClass(e)}">${esc(code)}</span>` : '';
+  return code ? testBadgeHtml(e, code) : '';
 }
 
 /** What a click on the card (or its title) opens; a Verzamelkaart's is over the best attempts. */

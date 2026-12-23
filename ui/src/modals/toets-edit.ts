@@ -31,7 +31,7 @@ import {
   type NumberedQuestion,
   questionLabels,
 } from '../domain/question-structure';
-import { testBadgeClass } from '../domain/test-type';
+import { testBadgeHtml } from '../components/test-badge';
 import type { Exam, QuestionKind, Rtti } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
@@ -147,7 +147,7 @@ export interface ExamEditorOptions {
 }
 
 function badgeHtml(e: Exam): string {
-  return `<span class="${testBadgeClass(e)}">${esc(attemptCode(e))}</span>`;
+  return testBadgeHtml(e, attemptCode(e));
 }
 
 export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {

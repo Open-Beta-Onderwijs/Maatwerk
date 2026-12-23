@@ -79,7 +79,7 @@ function ctx(extra: Partial<ThreadContext> = {}): ThreadContext {
     thread: T,
     kind: 'toets',
     title: 'H1',
-    badge: 'SE',
+    badge: { exam: { type: 'pta' }, code: 'H4A01' },
     audience: 'Docenten van 3a nat, sectie nat en wie getagd is',
     me: 'me',
     users,

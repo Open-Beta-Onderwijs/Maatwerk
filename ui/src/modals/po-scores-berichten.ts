@@ -170,7 +170,7 @@ function wire(
       return {
         kind: 'po',
         title: exam.title ?? '',
-        ...(exam.volgnummer ? { badge: examNumber(exam) } : {}),
+        ...(exam.volgnummer ? { badge: { exam, code: examNumber(exam) } } : {}),
         audience: audienceLine(p),
         me,
         users: new Map(p.users.map((u) => [u.id, u])),

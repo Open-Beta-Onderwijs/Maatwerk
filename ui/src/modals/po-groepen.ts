@@ -29,7 +29,7 @@ import {
 } from '../domain/po';
 import { attemptCode } from '../domain/exam-info';
 import { poHasGrading, takeNewGroupGrading } from './po-regroup';
-import { testBadgeClass } from '../domain/test-type';
+import { testBadgeHtml } from '../components/test-badge';
 import type { Exam, Student } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
@@ -108,9 +108,7 @@ export function showProjectgroepen(po: PoDraft, opts: GroupsOptions): void {
       : mode === 'resit'
         ? 'Herkansing toevoegen'
         : 'Nieuwe praktische opdracht';
-  const badge = opts.parent
-    ? `<span class="${testBadgeClass(opts.parent)}">${esc(attemptCode(opts.parent))}</span> `
-    : '';
+  const badge = opts.parent ? `${testBadgeHtml(opts.parent, attemptCode(opts.parent))} ` : '';
 
   openModal({
     title,

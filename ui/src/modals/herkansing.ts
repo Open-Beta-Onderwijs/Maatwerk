@@ -12,7 +12,7 @@ import { CustomSelect } from '../custom-select';
 import { attemptCode } from '../domain/exam-info';
 import { formatNTerm, formatNumber } from '../domain/format';
 import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
-import { testBadgeClass } from '../domain/test-type';
+import { testBadgeHtml } from '../components/test-badge';
 import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
@@ -77,7 +77,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
 
   openModal({
     title: 'Nieuwe poging',
-    subtitleHtml: `van <span class="${testBadgeClass(parent)}">${esc(code)}</span> ${esc(parent.title)}`,
+    subtitleHtml: `van ${testBadgeHtml(parent, code)} ${esc(parent.title)}`,
     // Verder replaces it with the exam editor (step 2).
     key: 'exam-edit',
     className: 'dlg--attempt',

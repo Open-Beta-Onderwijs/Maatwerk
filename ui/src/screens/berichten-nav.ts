@@ -19,7 +19,7 @@ import { colleagueLabel } from '../components/berichten/people';
 import { clearThreadOpen, requestThreadOpen } from '../components/berichten/signals';
 import { BerichtenThread, type ThreadContext } from '../components/berichten/thread';
 import { parseThreadId, type Suggestion } from '../domain/berichten';
-import { testBadgeClass } from '../domain/test-type';
+import { testBadgeHtml } from '../components/test-badge';
 import type { Rubric } from '../domain/rubric';
 import type { Exam } from '../domain/types';
 import { openExamOverviewModal } from '../modals/exam-overview';
@@ -167,7 +167,10 @@ function openThreadDialog(row: ThreadSummary): void {
     );
     const badge =
       row.code !== null
-        ? `<span class="${testBadgeClass({ type: row.examType, kind: row.po ? 'po' : 'toets', diagnostic: row.diagnostic })}">${esc(row.code)}</span>`
+        ? testBadgeHtml(
+            { type: row.examType, kind: row.po ? 'po' : 'toets', diagnostic: row.diagnostic },
+            row.code,
+          )
         : '';
     openModal({
       title: 'Berichten',

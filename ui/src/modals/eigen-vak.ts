@@ -4,6 +4,7 @@
 // code of a vak from the vakcodetabel are fixed (M3 decision 91), the code and sectie of a vak in
 // use too (M3 decision 70). Saves at once; new toetsnummers are confirmed first (toetsnummers.ts).
 
+import { badgeHalves } from '../components/test-badge';
 import { chipGroup } from '../components/chips';
 import { openDialog, type Dialog } from '../components/dialog';
 import { reportSave } from '../components/button';
@@ -245,7 +246,15 @@ export function openVakModal(o: VakModalOptions): void {
     nummers.hidden = !badges.length;
     nummers.replaceChildren(
       h('span', {}, 'Zo zien toetsnummers eruit:'),
-      ...badges.map((b) => h('span', { class: 'test-badge' }, b)),
+      ...badges.map((b) => {
+        const [pre, post] = badgeHalves(b);
+        return h(
+          'span',
+          { class: 'test-badge' },
+          h('span', { class: 'test-badge__pre' }, pre),
+          post,
+        );
+      }),
     );
   };
 

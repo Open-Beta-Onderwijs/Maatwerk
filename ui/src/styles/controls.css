@@ -318,10 +318,12 @@ table.questions-table .rtti-btn {
 .test-badge {
   --tb: var(--accent);
   --tb-on: var(--on-accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1px 6px;
+  --tb-pre: color-mix(in srgb, var(--tb) 15%, #fff);
+  --tb-pre-on: color-mix(in srgb, var(--tb) 60%, #000);
+  display: inline-block;
+  /* clip: hidden would move the baseline. */
+  overflow: clip;
+  padding: 1px 5px;
   border: 1.5px solid var(--tb);
   border-radius: var(--r-badge);
   background: var(--tb);
@@ -353,6 +355,23 @@ table.questions-table .rtti-btn {
   border-color: var(--grade-diagnostic-border);
   background: var(--surface-2);
   color: var(--muted);
+}
+/* Schoolsoort and jaarlaag (board 114 B). Inline, so the badge reads as one word; the padding fills
+ * the height and the badge clips it. */
+.test-badge__pre {
+  margin: 0 5px 0 -5px;
+  padding: 4px 5px;
+  background: var(--tb-pre);
+  color: var(--tb-pre-on);
+  text-shadow: none;
+}
+.test-badge--diagnostic .test-badge__pre {
+  background: var(--surface);
+  color: inherit;
+}
+html[data-theme='dark'] .test-badge {
+  --tb-pre: color-mix(in srgb, var(--tb) 30%, var(--surface));
+  --tb-pre-on: color-mix(in srgb, var(--tb) 50%, #fff);
 }
 
 /* Read-only banner (minimum app version, PLAN-2 decision 5). */

@@ -38,7 +38,7 @@ import {
   STATUS_TEXT,
 } from '../domain/po-grading';
 import type { Rubric } from '../domain/rubric';
-import { testBadgeClass } from '../domain/test-type';
+import { testBadgeHtml } from '../components/test-badge';
 import type { Exam, PoLine, ScoreRecord, Student } from '../domain/types';
 import { ALL_SAVED, onPoSave, type SaveStatus } from '../services/po-save-status';
 import { Store } from '../store';
@@ -285,9 +285,7 @@ export async function openPoScoresModal(
   const ctx = prefetched ?? (await loadPoContext(examId, year));
   if (!ctx) return;
   const { exam } = ctx;
-  const badge = exam.volgnummer
-    ? `<span class="${testBadgeClass(exam)}">${esc(examNumber(exam))}</span>`
-    : '';
+  const badge = exam.volgnummer ? testBadgeHtml(exam, examNumber(exam)) : '';
   openModal({
     title: 'Scores invoeren',
     key: 'po-scores',
