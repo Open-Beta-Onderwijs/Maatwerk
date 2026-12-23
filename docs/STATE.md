@@ -2,24 +2,27 @@
 
 # State
 
-Last updated: 2026-12-23 (M3.3: PR open)
-Branch: `step/M3.3-instellingen-vakken-secties`
+Last updated: 2026-12-23 (M3.4 started)
+Branch: `step/M3.4-toetsen-groepen-nummering` (worktree `C:\Users\Matthias\git\maatwerk-M3.4`)
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
 
-**Current step:** none. M3.3 (Instellingen and login for vakken and secties) is done, its PR is open.
-What was done: `docs/archive/M3/state/M3.3.md`; the review: `docs/reviews/M3.3.md`.
+M3.3 is done, its PR (#27) is open: `docs/archive/M3/state/M3.3.md`, `docs/reviews/M3.3.md`. The user
+tries its exe on a copy of real data before the merge.
 
-**Next action:** the user tries `target\release\maatwerk.exe` on a copy of real data
-(`docs/manual-test.md`, "Setup") and merges the PR. Something wrong: fix it on this branch first.
-After the merge: `/next-step` for the next step of `PLAN.md`, M3.4 (it tags `step-M3.3`).
+## Step M3.4: Exams: groups, badge, numbering
 
-At the start of M3.4 (user, 2026-12-23), before its sub-tasks:
+Plan: `PLAN.md` section 4, "M3.4" (sub-tasks a-d, size M). Started from the M3.3 branch (user,
+2026-12-23): the macOS CI job may not get a runner. After the merge of #27: tag `step-M3.3` on the
+merge commit, push the tag, and merge `origin/main` into this branch (no rebase).
 
-1. Add `npm run knip` to the command list in `CLAUDE.md`, so that the local gate matches CI.
-2. Put the `cross-spawn` update on the `ROADMAP.md` intake: development-only, 7.0.0-7.1.0,
-   GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; a fix is available through
-   `npm audit fix`.
+- [x] Start: `npm run knip` in `CLAUDE.md`, the cross-spawn update in the `ROADMAP.md` intake.
+- [ ] a. Groepen row.
+- [ ] b. Only the chosen groups count.
+- [ ] c. The badge in two halves.
+- [ ] Stop 1: `/numbers-diff`.
+
+**Next action:** sub-task a.
 
 Gotchas:
 

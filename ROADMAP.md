@@ -97,7 +97,10 @@ items are candidates for a milestone's planning chat (marked).
 - **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
   optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
   it; the two quick-xml advisories ignored in `deny.toml` (decision 214); cross-spawn 7.0.6
-  (dev-only, via eslint). _Candidate for a small maintenance step._
+  (dev-only, via eslint; see the next item). _Candidate for a small maintenance step._
+- **cross-spawn update (M3.3, user 2026-12-23):** development-only, 7.0.0-7.1.0 has
+  GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; a fix is available through
+  `npm audit fix`.
 - **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
   Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs).
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real

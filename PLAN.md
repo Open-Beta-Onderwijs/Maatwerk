@@ -139,7 +139,7 @@ wiskunde-only).
 | M3.1 | Vak model, catalogue and migration planner (core)    | L    | done    |
 | M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done    |
 | M3.3 | Instellingen and login for vakken and secties        | L    | done    |
-| M3.4 | Exams: groups, badge, numbering                      | M    | planned |
+| M3.4 | Exams: groups, badge, numbering                      | M    | current |
 | M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | planned |
 | M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | planned |
 | M3.7 | Demo, README shots, CI and release 1.3.0             | M    | planned |
