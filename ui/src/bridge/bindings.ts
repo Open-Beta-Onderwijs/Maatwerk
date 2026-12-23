@@ -207,8 +207,8 @@ export const commands = {
 	 */
 	copyRubricToSectie: (fromId: string, vak: string, picked: string[], teacherId: string, pin: string, share: boolean) => typedError<RubricCopiedTo, CommandError>(__TAURI_INVOKE("copy_rubric_to_sectie", { fromId, vak, picked, teacherId, pin, share })),
 	/**
-	 *  "Ook gebruiken in mijn vak…" (step 50c): a gast lets vak `vak` (of a sectie with several: `picked`) use
-	 *  observatie `obsId`, written as teacher `teacherId` after their PIN.
+	 *  "Ook gebruiken in mijn vak…" (step 50c): a gast lets vak `vak` (of a sectie with several:
+	 *  `picked`) use observatie `obsId`, written as teacher `teacherId` after their PIN.
 	 */
 	shareObservatieWithSectie: (obsId: string, vak: string, picked: string[], teacherId: string, pin: string) => typedError<ObsSharedWith, CommandError>(__TAURI_INVOKE("share_observatie_with_sectie", { obsId, vak, picked, teacherId, pin })),
 	/**

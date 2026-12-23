@@ -156,8 +156,8 @@ pub(crate) fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student
         .collect())
 }
 
-/// The vak's groups of the year (`subject` = `vak`) that have students, and per group id its
-/// vakcode when it has one.
+/// The vak's groups of the year (`subject` = `vak`) that have students, and per group id (of this
+/// sectie only) its vakcode when it has one.
 pub(crate) fn load_groups(
     storage: &Storage,
     year: &str,
@@ -167,6 +167,7 @@ pub(crate) fn load_groups(
     let groups = storage
         .read_all_json(&rel(&format!("{year}/groups"))?)?
         .into_iter()
+        .filter(|v| v.get("subject").and_then(Value::as_str) == Some(vak))
         .filter_map(|v| {
             let g = serde_json::from_value::<Group>(v.clone()).ok()?;
             if let Some(code) = group_vak(&v) {
@@ -174,7 +175,7 @@ pub(crate) fn load_groups(
             }
             Some(g)
         })
-        .filter(|g| g.subject.as_deref() == Some(vak) && !g.student_ids.is_empty())
+        .filter(|g| !g.student_ids.is_empty())
         .collect();
     Ok((groups, vakken))
 }

@@ -453,17 +453,26 @@ templates/rtti/<vak>_<jaar>.json
 1. The plan is made in memory. An error in it (such as a class that took an exam of another
    category) stops here: nothing is written and the folder stays closed.
 2. A claim in `snapshots/migratie-1.3.json`, which settles for 45 s so that OneDrive can bring in a
-   competing one. Another PC waits and shows who is busy; a claim of over 30 minutes is taken over.
+   competing one. Another PC waits and shows who is busy. The run renews its claim; one of over 30
+   minutes is taken over, and the PC that lost it stops.
 3. The backup `snapshots/voor-1.3 <date>.zip`: never pruned, can be restored.
-4. `minAppVersion` **1.3.0**: a 1.2 app that is still open turns read-only.
+4. `minAppVersion` **1.3.0**: a 1.2 app that is still open turns read-only. The old value is kept in
+   the state file until step 5, so an error found there gives 1.2 its folder back.
 5. The plan is made again and stored in `snapshots/migratie-1.3.json`.
-6. Every file is rewritten from the stored plan, each to a fixed value: `school.json`, groups, RTTI
+6. Every file still in the 1.2 shape is rewritten from the stored plan: `school.json`, groups, RTTI
    files (new names), exams, observaties, opdrachten. Scores and students do not change.
-7. A check reads the result back, then `schema_version` becomes **5**. A 1.2 app refuses the folder
-   from then on (`unsupported_schema`).
+7. A check reads every file back, then `schema_version` becomes **5**. A 1.2 app refuses the folder
+   from then on (`unsupported_schema`). A file that came in after step 5 is not in the plan: it
+   stays in the 1.2 shape and is a notice.
+8. The state file says which PC finished (`finishedBy`). On another PC it can come in before
+   `config.json`: that PC waits for `schema_version` 5 and does not run the plan again.
 
 A run that stops halfway loses nothing: the next start goes on from the stored plan. That file
-stays, because a file restored from a snapshot of before 1.3 is converted with it.
+stays, because a file restored from a snapshot of before 1.3 is converted with it. An RTTI text of
+before 1.3 cannot be restored by its new name (`1024_4.json`): the backup has it as `wisa_4.json`.
+
+To put a whole 1.2 folder back, also remove `snapshots/migratie-1.3.json`. With that file there, a
+PC other than the one that migrated keeps waiting for `schema_version` 5.
 
 | 1.2                                                     | 1.3                                              |
 | ------------------------------------------------------- | ------------------------------------------------ |
@@ -498,7 +507,7 @@ that names no rubric (warning).
 Checks the above: `kind` value, `diagnostic` a bool and not with PTA (error), a diagnostic test
 with a `weging` above 0 (warning; `weging_se` may stay, it applies only with PTA), `obs_from_parent` without `parent_id` (warning), `opdrachtenVraag` shape,
 question and opdracht references, the shape of a total exam (warning). From 1.0 (step 54b) also as
-errors: an exam without `kind` or `diagnostic`, a wiskunde exam without its subcategory, an
+errors: an exam without `kind` or `diagnostic`, an exam without `vakken` (1.3), an
 observatie without `toetstypes`, a numeric question id. As warnings (decisions 222, 223): an
 overwritten grade outside 1,0-10,0 (it counts), and a resit of a resit, of itself or in a loop. An
 older folder is refused with the 0.47 advice. Nothing is ever removed by `validate-data`.

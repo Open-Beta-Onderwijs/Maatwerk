@@ -6,17 +6,20 @@
 //! 1. the plan is made; with an error nothing is written;
 //! 2. a claim in [`STATE_FILE`], so two PCs that start together do not both do it;
 //! 3. the backup `snapshots/voor-1.3 <date>.zip`;
-//! 4. `minAppVersion` 1.3.0: an open 1.2 turns read-only, so nothing changes under the run;
+//! 4. `minAppVersion` 1.3.0 (the old value kept in [`STATE_FILE`]): an open 1.2 turns read-only,
+//!    so nothing changes under the run;
 //! 5. the plan is made again from what is there now and stored in [`STATE_FILE`];
-//! 6. every file is rewritten from the stored plan, each to a fixed value: a second pass changes
-//!    nothing;
-//! 7. `schema_version` 5 last, the marker that it is finished.
+//! 6. every file that is still in the 1.2 shape is rewritten from the stored plan; one that is in
+//!    the 1.3 shape already stays as it is;
+//! 7. every file is read back, then `schema_version` 5, the marker that it is finished;
+//! 8. the claim goes and [`STATE_FILE`] says that the run is finished. OneDrive can bring that in
+//!    on another PC before the marker: that PC waits for the marker.
 //!
 //! A run that stopped after 5 goes on with the stored plan. Planning again would read files that
 //! are half in the new shape and number the exams a second time.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -25,9 +28,9 @@ use time::OffsetDateTime;
 use super::{ExamPlan, Folder, GroupPlan, ItemPlan, Plan, derive, plan};
 use crate::app_version::MIN_APP_VERSION_FIELD;
 use crate::error::{Error, Result};
-use crate::ids::text;
 use crate::paths::{RelPath, is_year_name};
 use crate::storage::{ENCRYPTED_VERSION, Expect, SCHEMA_VERSION, Storage, stamp_meta};
+use crate::vakken::model::has_vakken;
 
 /// The claim, and from step 5 on the plan (encrypted, as every `.json` in `snapshots/`). It
 /// stays: a file restored from an older snapshot is converted with it ([`convert`]).
@@ -36,6 +39,8 @@ pub(crate) const STATE_FILE: &str = "snapshots/migratie-1.3.json";
 pub const MIN_APP_VERSION: &str = "1.3.0";
 /// A claim older than this is from a PC that stopped.
 const CLAIM_STALE: Duration = Duration::from_secs(30 * 60);
+/// How often a run renews its claim, besides at every step.
+const CLAIM_RENEW: Duration = Duration::from_secs(5 * 60);
 /// How long a claim waits for OneDrive to bring in a competing one, as for the snapshots.
 const CLAIM_SETTLE: Duration = Duration::from_secs(45);
 const ATTEMPTS: usize = 5;
@@ -98,6 +103,19 @@ struct State {
     backup: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     plan: Option<Plan>,
+    /// `minAppVersion` from before the raise, until the plan is stored.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    min_before: Option<MinBefore>,
+    /// The PC that finished the run.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    finished_by: Option<String>,
+}
+
+/// The value `minAppVersion` had; `None`: the field was not there.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+struct MinBefore {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    value: Option<Value>,
 }
 
 /// [`STATE_FILE`] with the hash it was read or written with.
@@ -153,6 +171,15 @@ pub fn needed(storage: &Storage) -> Result<bool> {
     Ok(schema_version(storage)? == Some(ENCRYPTED_VERSION))
 }
 
+/// Whether a run has stored its plan, so files can have changed. A state file that cannot be read
+/// counts as begun.
+pub fn begun(storage: &Storage) -> bool {
+    match RelPath::parse(STATE_FILE).and_then(|rel| storage.read_json(&rel)) {
+        Ok(state) => state.is_some_and(|s| s.get("plan").is_some()),
+        Err(_) => true,
+    }
+}
+
 /// Migrates the folder when it is needed. `who` names this PC in the claim; `wait(d)` waits up to
 /// `d` and returns `false` when the app is quitting. Blocking: run it on a background thread.
 pub fn run(
@@ -194,6 +221,16 @@ fn run_claimed(
         return Ok(Outcome::NotNeeded);
     }
     let mut file = StateFile::read(storage)?;
+    if let Some(by) = &file.state.finished_by {
+        // Finished, but `config.json` is not here yet. Starting again would work on files that
+        // are still on their way. On the PC that finished it nothing is: there somebody put the
+        // 1.2 files back, and the run starts afresh.
+        let school = storage.read_json(&RelPath::parse("school.json")?)?;
+        if by != who || school.as_ref().is_some_and(has_vakken) {
+            return Ok(Outcome::Busy(by.clone()));
+        }
+        file.state = State::default();
+    }
     let now_ms = (now.unix_timestamp_nanos() / 1_000_000) as i64;
     if let Some(claim) = &file.state.claim {
         // Older than the limit, or far ahead (a PC with a wrong clock): not a live claim. One of
@@ -206,6 +243,8 @@ fn run_claimed(
     if file.state.plan.is_none() {
         let errors = make_plan(storage)?.errors;
         if !errors.is_empty() {
+            // An earlier try can have stopped after the raise.
+            restore_min_app_version(storage, &mut file)?;
             return Ok(Outcome::Blocked(errors));
         }
     }
@@ -226,6 +265,11 @@ fn run_claimed(
             Outcome::NotNeeded
         });
     }
+    if !needed(storage)? {
+        // The marker of another PC came in.
+        file.release(storage)?;
+        return Ok(Outcome::NotNeeded);
+    }
     if !go_on {
         file.release(storage)?;
         return Ok(Outcome::Stopped);
@@ -236,22 +280,40 @@ fn run_claimed(
     if file.state.plan.is_none() {
         // Always a fresh one: a colleague may have worked on after an earlier try.
         file.state.backup = Some(crate::snapshots::write_backup(storage, now)?);
-        file.write(storage)?;
-        let before = raise_min_app_version(storage)?;
+        raise_min_app_version(storage, &mut file)?;
         let plan = make_plan(storage)?;
         if !plan.errors.is_empty() {
             // A change since the first look. 1.2 must be able to write again to repair it.
-            set_min_app_version(storage, before)?;
+            restore_min_app_version(storage, &mut file)?;
             file.release(storage)?;
             return Ok(Outcome::Blocked(plan.errors));
         }
         file.state.plan = Some(plan);
+        file.state.min_before = None;
         file.write(storage)?;
     }
     report(Step::Backup, 1, 1);
 
-    let plan = file.state.plan.clone().unwrap_or_default();
-    crate::locks::unlocked(|| apply(storage, &plan, &mut report))?;
+    let mut plan = file.state.plan.clone().unwrap_or_default();
+    let started = Instant::now();
+    let mut renewed = started;
+    // Renews the claim. When another PC took it over (this one slept), the write is a conflict and
+    // the run stops.
+    let mut keep_claim = |step: bool| -> Result<()> {
+        if step || renewed.elapsed() >= CLAIM_RENEW {
+            renewed = Instant::now();
+            if let Some(claim) = &mut file.state.claim {
+                claim.at_ms = now_ms + started.elapsed().as_millis() as i64;
+            }
+            file.write(storage)?;
+        }
+        Ok(())
+    };
+    let unknown = crate::locks::unlocked(|| apply(storage, &plan, &mut report, &mut keep_claim))?;
+    plan.notices.extend(unknown.iter().map(|path| {
+        format!("{path} is niet omgezet: het bestand kwam binnen nadat het bijwerken begon")
+    }));
+    file.state.finished_by = Some(who.to_owned());
     file.release(storage)?;
     Ok(Outcome::Done(Box::new(Report {
         backup: file.state.backup.clone().unwrap_or_default(),
@@ -269,24 +331,34 @@ fn make_plan(storage: &Storage) -> Result<Plan> {
     Ok(out)
 }
 
-/// Raises `minAppVersion`; returns the value it had.
-fn raise_min_app_version(storage: &Storage) -> Result<Option<Value>> {
-    let school = storage.read_json(&RelPath::parse("school.json")?)?;
-    let before = school.and_then(|s| s.get(MIN_APP_VERSION_FIELD).cloned());
+/// Raises `minAppVersion`. The value it had is stored first (with the backup): a run that stops
+/// here can still give 1.2 its folder back.
+fn raise_min_app_version(storage: &Storage, file: &mut StateFile) -> Result<()> {
+    if file.state.min_before.is_none() {
+        let school = storage.read_json(&RelPath::parse("school.json")?)?;
+        file.state.min_before = Some(MinBefore {
+            value: school.and_then(|s| s.get(MIN_APP_VERSION_FIELD).cloned()),
+        });
+    }
+    file.write(storage)?;
     crate::rubrics::ensure_min_app_version(storage, MIN_APP_VERSION)?;
-    Ok(before)
+    Ok(())
 }
 
-fn set_min_app_version(storage: &Storage, value: Option<Value>) -> Result<()> {
+/// Undoes [`raise_min_app_version`], also that of an earlier try.
+fn restore_min_app_version(storage: &Storage, file: &mut StateFile) -> Result<()> {
+    let Some(before) = file.state.min_before.take() else {
+        return Ok(());
+    };
     rewrite(storage, &RelPath::parse("school.json")?, &|school| {
         let mut school = school.clone();
-        match &value {
+        match &before.value {
             Some(v) => school.insert(MIN_APP_VERSION_FIELD.into(), v.clone()),
             None => school.remove(MIN_APP_VERSION_FIELD),
         };
         Some(school)
     })?;
-    Ok(())
+    file.write(storage)
 }
 
 /// The fields of a JSON file.
@@ -351,8 +423,19 @@ impl<'a> Index<'a> {
         }
     }
 
-    /// The 1.3 shape of the 1.2 file `rel`; `None` when the plan does not know it. A file that has
-    /// no other shape in 1.3 comes back as it is.
+    /// Whether an item's vakken are vak keys already. `vakken` and `subjects` have the same name in
+    /// both formats; the subjects of 1.2 (`nat`, `wisa`) are not vak keys.
+    fn has_keys(&self, item: &Fields, field: &str) -> bool {
+        let list = item.get(field).and_then(Value::as_array);
+        list.is_some_and(|l| {
+            let known =
+                |v: &Value| (v.as_str()).is_some_and(|k| self.plan.school.vakken.contains_key(k));
+            !l.is_empty() && l.iter().all(known)
+        })
+    }
+
+    /// The 1.3 shape of the file `rel`; `None` when the plan does not know it. A file that has no
+    /// other shape in 1.3, or that is in the 1.3 shape already, comes back as it is.
     fn convert(&self, rel: &str, old: &Map<String, Value>) -> Option<Map<String, Value>> {
         let id = old.get("id").and_then(Value::as_str).unwrap_or_default();
         let mut new = old.clone();
@@ -361,6 +444,8 @@ impl<'a> Index<'a> {
             ["config.json"] => {
                 new.insert("schema_version".into(), SCHEMA_VERSION.into());
             }
+            // Written in one go with `minAppVersion`.
+            ["school.json"] if old.contains_key("vakken") => {}
             ["school.json"] => {
                 let old = Value::Object(old.clone());
                 let Value::Object(mut school) = derive::school_json(&old, &self.plan.school) else {
@@ -371,6 +456,9 @@ impl<'a> Index<'a> {
             }
             [year, "groups", _] if is_year_name(year) => {
                 let g = self.groups.get(&(*year, id))?;
+                if old.contains_key("vak") {
+                    return Some(new);
+                }
                 drop_subcategory(&mut new);
                 match &g.vak {
                     Some(vak) => new.insert("vak".into(), vak.clone().into()),
@@ -379,6 +467,9 @@ impl<'a> Index<'a> {
             }
             [year, "exams", _] if is_year_name(year) => {
                 let e = self.exams.get(&(*year, id))?;
+                if old.contains_key("vakken") {
+                    return Some(new);
+                }
                 drop_subcategory(&mut new);
                 new.insert("vakken".into(), e.vakken.clone().into());
                 new.insert("groepen".into(), e.groepen.clone().into());
@@ -388,11 +479,15 @@ impl<'a> Index<'a> {
             }
             ["observaties", _] => {
                 let i = self.observaties.get(id)?;
-                new.insert("subjects".into(), i.vakken.clone().into());
+                if !self.has_keys(old, "subjects") {
+                    new.insert("subjects".into(), i.vakken.clone().into());
+                }
             }
             ["opdrachten", _, "opdracht.json"] => {
                 let i = self.opdrachten.get(id)?;
-                new.insert("vakken".into(), i.vakken.clone().into());
+                if !self.has_keys(old, "vakken") {
+                    new.insert("vakken".into(), i.vakken.clone().into());
+                }
             }
             _ => {}
         }
@@ -418,52 +513,87 @@ pub(crate) fn convert(storage: &Storage, rel: &RelPath, value: Value) -> Result<
     })
 }
 
-fn apply(storage: &Storage, plan: &Plan, report: &mut dyn FnMut(Step, usize, usize)) -> Result<()> {
+/// The files the plan changes, but for `school.json`, `config.json` and the RTTI texts.
+struct Files {
+    groups: Vec<RelPath>,
+    exams: Vec<RelPath>,
+    /// Observaties and opdrachten.
+    items: Vec<RelPath>,
+}
+
+impl Files {
+    fn list(storage: &Storage, plan: &Plan) -> Result<Files> {
+        let years: BTreeSet<&str> = (plan.groups.iter().map(|g| g.year.as_str()))
+            .chain(plan.exams.iter().map(|e| e.year.as_str()))
+            .collect();
+        let in_years = |dir: &str| -> Result<Vec<RelPath>> {
+            let mut out = Vec::new();
+            for year in &years {
+                out.extend(json_files(storage, &format!("{year}/{dir}"))?);
+            }
+            Ok(out)
+        };
+        let mut items = json_files(storage, "observaties")?;
+        for id in storage.list_dir(&RelPath::parse("opdrachten")?, true)? {
+            items.push(RelPath::parse(&format!("opdrachten/{id}/opdracht.json"))?);
+        }
+        Ok(Files {
+            groups: in_years("groups")?,
+            exams: in_years("exams")?,
+            items,
+        })
+    }
+}
+
+/// Carries `plan` out. `keep_claim(step)` runs before every step (`true`) and file. Returns the
+/// files the plan does not know: they came in after it was made and are still in the 1.2 shape.
+fn apply(
+    storage: &Storage,
+    plan: &Plan,
+    report: &mut dyn FnMut(Step, usize, usize),
+    keep_claim: &mut dyn FnMut(bool) -> Result<()>,
+) -> Result<Vec<String>> {
     let index = Index::new(plan);
     let change = |rel: &RelPath| rewrite(storage, rel, &|old| index.convert(rel.as_str(), old));
+    let files = Files::list(storage, plan)?;
 
-    let years: BTreeSet<&str> = (plan.groups.iter().map(|g| g.year.as_str()))
-        .chain(plan.exams.iter().map(|e| e.year.as_str()))
-        .collect();
-    let in_years = |dir: &str| -> Result<Vec<RelPath>> {
-        let mut out = Vec::new();
-        for year in &years {
-            out.extend(json_files(storage, &format!("{year}/{dir}"))?);
-        }
-        Ok(out)
-    };
-
+    keep_claim(true)?;
     change(&RelPath::parse("school.json")?)?;
-    let groups = in_years("groups")?;
+    let groups = &files.groups;
     for (i, rel) in groups.iter().enumerate() {
         report(Step::Vakken, i, groups.len());
+        keep_claim(false)?;
         change(rel)?;
     }
     rename_rtti(storage, &plan.rtti)?;
     report(Step::Vakken, groups.len(), groups.len());
 
-    let exams = in_years("exams")?;
+    keep_claim(true)?;
+    let exams = &files.exams;
     for (i, rel) in exams.iter().enumerate() {
         report(Step::Toetsen, i, exams.len());
+        keep_claim(false)?;
         change(rel)?;
     }
     report(Step::Toetsen, exams.len(), exams.len());
 
-    let mut items = json_files(storage, "observaties")?;
-    for id in storage.list_dir(&RelPath::parse("opdrachten")?, true)? {
-        items.push(RelPath::parse(&format!("opdrachten/{id}/opdracht.json"))?);
-    }
+    keep_claim(true)?;
+    let items = &files.items;
     for (i, rel) in items.iter().enumerate() {
         report(Step::Items, i, items.len());
+        keep_claim(false)?;
         change(rel)?;
     }
     report(Step::Items, items.len(), items.len());
 
     report(Step::Controle, 0, 1);
-    check(storage, plan)?;
+    keep_claim(true)?;
+    let unknown = check(storage, &index)?;
+    // Not over the claim of another PC.
+    keep_claim(true)?;
     change(&RelPath::parse("config.json")?)?;
     report(Step::Controle, 1, 1);
-    Ok(())
+    Ok(unknown)
 }
 
 fn json_files(storage: &Storage, dir: &str) -> Result<Vec<RelPath>> {
@@ -494,24 +624,35 @@ fn rename_rtti(storage: &Storage, renames: &[(String, String)]) -> Result<()> {
     Ok(())
 }
 
-/// Reads every group and exam of the plan back before the marker is written.
-fn check(storage: &Storage, plan: &Plan) -> Result<()> {
-    let years: BTreeSet<&str> = plan.exams.iter().map(|e| e.year.as_str()).collect();
-    let mut found: BTreeMap<(&str, String), Value> = BTreeMap::new();
-    for year in years {
-        for rel in json_files(storage, &format!("{year}/exams"))? {
-            if let Some(v) = storage.read_json(&rel)? {
-                found.insert((year, text(&v, "id")), v);
-            }
+/// Reads every file back before the marker is written: each is in the 1.3 shape, and no group or
+/// exam of the plan is missing. Returns the files the plan does not know.
+fn check(storage: &Storage, index: &Index) -> Result<Vec<String>> {
+    let files = Files::list(storage, index.plan)?;
+    let mut unknown = Vec::new();
+    let mut found: BTreeSet<(bool, String, String)> = BTreeSet::new();
+    let lists = [(true, &files.groups), (false, &files.exams)];
+    let in_years = lists.map(|(group, list)| list.iter().map(move |rel| (Some(group), rel)));
+    let all = in_years.into_iter().flatten();
+    for (group, rel) in all.chain(files.items.iter().map(|rel| (None, rel))) {
+        let Some(Value::Object(file)) = storage.read_json(rel)? else {
+            continue;
+        };
+        match index.convert(rel.as_str(), &file) {
+            None => unknown.push(rel.to_string()),
+            Some(new) if new != file => return Err(not_converted(rel.as_str())),
+            Some(_) => {}
+        }
+        if let (Some(group), Some((year, _))) = (group, rel.as_str().split_once('/')) {
+            let id = file.get("id").and_then(Value::as_str).unwrap_or_default();
+            found.insert((group, year.to_owned(), id.to_owned()));
         }
     }
-    for e in &plan.exams {
-        let good = found
-            .get(&(e.year.as_str(), e.id.clone()))
-            .is_some_and(|v| v.get("vakken") == Some(&Value::from(e.vakken.clone())));
-        if !good {
+    let groups = index.groups.keys().map(|k| (true, k));
+    for (group, (year, id)) in groups.chain(index.exams.keys().map(|k| (false, k))) {
+        if !found.contains(&(group, (*year).to_owned(), (*id).to_owned())) {
+            let dir = if group { "groups" } else { "exams" };
             return Err(Error::NotFound {
-                path: format!("{}/exams/{}.json", e.year, e.id),
+                path: format!("{year}/{dir}/{id}.json"),
             });
         }
     }
@@ -519,7 +660,13 @@ fn check(storage: &Storage, plan: &Plan) -> Result<()> {
     let problems = school.as_ref().map(crate::vakken::model::problems);
     match problems.unwrap_or_default().into_iter().next() {
         Some(message) => Err(Error::InvalidArgument { message }),
-        None => Ok(()),
+        None => Ok(unknown),
+    }
+}
+
+fn not_converted(path: &str) -> Error {
+    Error::InvalidArgument {
+        message: format!("{path} is niet omgezet. Probeer het opnieuw."),
     }
 }
 

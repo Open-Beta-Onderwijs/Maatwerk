@@ -227,7 +227,11 @@ impl Migration {
                     return Ok(());
                 }
                 Ok(Outcome::Done(report)) => {
-                    tracing::info!("migrated to 1.3, backup {}", report.backup);
+                    tracing::info!(
+                        "migrated to 1.3, backup {}, {} notices",
+                        report.backup,
+                        report.plan.notices.len()
+                    );
                     self.set(|s| {
                         s.state = MigrationState::Klaar;
                         s.report = Some((*report).into());
@@ -248,8 +252,7 @@ impl Migration {
                 }
                 Ok(Outcome::Blocked(errors)) => return Err(self.fail(errors, false)),
                 Err(e) => {
-                    let begun = self.status().step != Some(MigrationStep::Backup);
-                    return Err(self.fail(vec![e.to_string()], begun));
+                    return Err(self.fail(vec![e.to_string()], migrate_13::begun(storage)));
                 }
             }
         }
@@ -366,22 +369,26 @@ mod tests {
         assert!(m.failed_folder().unwrap().ends_with("data"));
     }
 
+    /// Review M3.2 m2: also when this try failed at its first step, or its screen waited.
     #[test]
-    fn an_error_after_the_backup_says_that_files_changed() {
+    fn an_error_says_whether_files_can_have_changed() {
         let (_tmp, storage) = old_folder();
+        let fails =
+            |_: &mut dyn FnMut(Progress)| Err(maatwerk_core::Error::NotFound { path: "x".into() });
         let m = Migration::default();
-        m.run_with(&storage, |progress| {
-            progress(Progress {
-                step: Step::Toetsen,
-                done: 1,
-                total: 9,
-            });
-            Err(maatwerk_core::Error::NotFound { path: "x".into() })
-        })
-        .unwrap_err();
-        let status = m.status();
-        assert!(status.begun);
-        assert_eq!(status.step, Some(MigrationStep::Toetsen));
+        m.run_with(&storage, fails).unwrap_err();
+        assert!(!m.status().begun);
+
+        // An earlier try stored its plan and stopped halfway.
+        let rel = maatwerk_core::paths::RelPath::parse("snapshots/migratie-1.3.json").unwrap();
+        let state = serde_json::json!({ "plan": {} });
+        storage
+            .write_json(&rel, &state, maatwerk_core::storage::Expect::Any)
+            .unwrap();
+        let m = Migration::default();
+        m.run_with(&storage, fails).unwrap_err();
+        assert!(m.status().begun);
+        assert_eq!(m.status().step, Some(MigrationStep::Backup));
     }
 
     #[test]

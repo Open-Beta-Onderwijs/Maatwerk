@@ -333,3 +333,152 @@ fn a_file_from_the_backup_is_restored_in_the_new_shape() {
     }
     assert_eq!(back.get("subcategory"), None);
 }
+
+fn write(s: &Storage, path: &str, value: &Value) {
+    crate::locks::unlocked(|| s.write_json(&rel(path), value, Expect::Any)).unwrap();
+}
+
+fn set_schema(s: &Storage, version: u64) {
+    let mut config = read(s, "config.json");
+    config["schema_version"] = json!(version);
+    write(s, "config.json", &config);
+}
+
+/// Review M3.2 M1: OneDrive can bring in the state file of a finished run before `config.json`.
+/// This PC waits, however long ago the run was, and does not put back what 1.3 changed since.
+#[test]
+fn a_finished_run_whose_marker_is_still_syncing_is_not_repeated() {
+    let (_t, s) = folder();
+    done(migrate(&s, "PC-1"));
+    let mut e1 = read(&s, "2026-2027/exams/e1.json");
+    e1["volgnummer"] = json!(450);
+    write(&s, "2026-2027/exams/e1.json", &e1);
+    set_schema(&s, 4);
+
+    let later = NOW + time::Duration::days(3);
+    let outcome = run_with(&s, later, "PC-2", &|| true, &mut |_| {}).unwrap();
+    assert_eq!(outcome, Outcome::Busy("PC-1".into()));
+    assert_eq!(read(&s, "2026-2027/exams/e1.json")["volgnummer"], 450);
+    set_schema(&s, 5);
+    assert_eq!(migrate(&s, "PC-2"), Outcome::NotNeeded);
+}
+
+/// The marker of the other PC comes in while this one settles with its own claim.
+#[test]
+fn a_marker_that_comes_in_while_settling_stops_the_run() {
+    let (_t, s) = folder();
+    let synced = || {
+        set_schema(&s, 5);
+        true
+    };
+    let outcome = run_with(&s, NOW, "PC-2", &synced, &mut |_| {}).unwrap();
+    assert_eq!(outcome, Outcome::NotNeeded);
+    assert_eq!(StateFile::read(&s).unwrap().state.claim, None);
+    assert_eq!(crate::snapshots::list(&s).unwrap(), []);
+}
+
+/// A resumed run leaves the files alone that are in the 1.3 shape already.
+#[test]
+fn a_file_in_the_1_3_shape_is_not_converted_again() {
+    let (_t, s) = folder();
+    done(migrate(&s, "PC-1"));
+    let plan = StateFile::read(&s).unwrap().state.plan.unwrap();
+    let index = Index::new(&plan);
+    for (path, field, value) in [
+        ("2026-2027/exams/e1.json", "volgnummer", json!(450)),
+        ("2026-2027/groups/V4.json", "vak", json!("1025")),
+        ("observaties/o1.json", "subjects", json!(["1023"])),
+        ("opdrachten/p1/opdracht.json", "vakken", json!(["1025"])),
+    ] {
+        let mut file = read(&s, path);
+        file[field] = value;
+        let file = file.as_object().unwrap();
+        assert_eq!(index.convert(path, file).as_ref(), Some(file), "{path}");
+    }
+}
+
+/// Review M3.2 m1: the run stops after the raise of `minAppVersion`, before the plan is stored,
+/// and the data has an error the next time.
+#[test]
+fn an_error_after_a_stop_gives_1_2_its_folder_back() {
+    let (_t, s) = folder();
+    let mut file = StateFile::read(&s).unwrap();
+    raise_min_app_version(&s, &mut file).unwrap();
+    assert_eq!(read(&s, "school.json")["minAppVersion"], "1.3.0");
+    let mut bad = read(&s, "2026-2027/exams/e2.json");
+    bad["subject"] = json!("gs");
+    write(&s, "2026-2027/exams/e2.json", &bad);
+
+    assert!(matches!(migrate(&s, "PC-1"), Outcome::Blocked(_)));
+    assert_eq!(read(&s, "school.json")["minAppVersion"], "0.47.0");
+}
+
+/// Review M3.2 m2.
+#[test]
+fn begun_says_whether_files_can_have_changed() {
+    let (_t, s) = folder();
+    assert!(!begun(&s));
+    let mut file = StateFile::read(&s).unwrap();
+    file.state.plan = Some(make_plan(&s).unwrap());
+    file.write(&s).unwrap();
+    assert!(begun(&s));
+}
+
+/// Review M3.2 m3: every file is read back, and one the plan does not know is named.
+#[test]
+fn the_check_finds_what_is_not_converted() {
+    let (_t, s) = folder();
+    let mut file = StateFile::read(&s).unwrap();
+    file.state.plan = Some(make_plan(&s).unwrap());
+    file.write(&s).unwrap();
+    // Synced late from a 1.2 PC: after the plan.
+    let mut late = read(&s, "2026-2027/exams/e2.json");
+    late["id"] = json!("e9");
+    write(&s, "2026-2027/exams/e9.json", &late);
+
+    let index_plan = StateFile::read(&s).unwrap().state.plan.unwrap();
+    let e = check(&s, &Index::new(&index_plan)).unwrap_err();
+    assert!(e.to_string().contains("groups"), "{e}");
+
+    let report = done(migrate(&s, "PC-1"));
+    let named = |n: &&String| n.contains("2026-2027/exams/e9.json");
+    assert_eq!(report.plan.notices.iter().filter(named).count(), 1);
+}
+
+/// Review M3.2 m7: a PC that slept while another one took over stops writing.
+#[test]
+fn a_run_that_lost_its_claim_stops() {
+    let (t, s) = folder();
+    let other = open(&t);
+    let outcome = run_with(&s, NOW, "PC-1", &|| true, &mut |p| {
+        if p.step == Step::Toetsen && p.done == 0 {
+            let mut file = StateFile::read(&other).unwrap();
+            file.state.claim = Some(Claim {
+                by: "PC-2".into(),
+                at_ms: 7,
+            });
+            file.write(&other).unwrap();
+        }
+    })
+    .unwrap();
+    assert_eq!(outcome, Outcome::Busy("PC-2".into()));
+    assert!(needed(&s).unwrap());
+}
+
+/// Somebody copies the 1.2 files over a folder this PC migrated: a new run, with a new plan.
+#[test]
+fn the_1_2_files_put_back_on_the_same_pc_are_migrated_again() {
+    let (_t, s) = folder();
+    let old: Vec<(String, Value)> = data(&s);
+    done(migrate(&s, "PC-1"));
+    for (path, value) in &old {
+        if !value.is_null() {
+            write(&s, path, value);
+        }
+    }
+    assert!(needed(&s).unwrap());
+    let later = NOW + time::Duration::days(1);
+    let report = done(run_with(&s, later, "PC-1", &|| true, &mut |_| {}).unwrap());
+    assert_eq!(report.backup, "voor-1.3 2026-12-23 0815.zip");
+    assert_eq!(read(&s, "2026-2027/exams/e1.json")["volgnummer"], 402);
+}

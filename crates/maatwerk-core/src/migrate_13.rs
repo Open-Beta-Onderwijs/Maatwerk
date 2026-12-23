@@ -29,7 +29,7 @@ use exams::plan_exams;
 pub use read::{Folder, Year};
 use read::{onderbouw, read_exams, read_group};
 pub(crate) use run::convert;
-pub use run::{MIN_APP_VERSION, Outcome, Progress, Report, Step, needed, run};
+pub use run::{MIN_APP_VERSION, Outcome, Progress, Report, Step, begun, needed, run};
 
 /// `school.json` of a new folder: the four secties of 1.2 with their vakken, on havo, vwo and
 /// gymnasium (M3 decision 83), and [`MIN_APP_VERSION`].

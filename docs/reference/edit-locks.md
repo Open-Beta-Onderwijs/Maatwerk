@@ -10,6 +10,9 @@ confirm), in the **core** (the write is refused whatever the UI sends), or both.
 Aim (user): every lock is enforced in both layers, and fields that make no sense to change once
 data depends on them get locked too.
 
+What it calls subcategorie (`subcategory`) is `vakken` since 1.3 (M3 decision 58); the locks are the
+same.
+
 ## 1. How writes reach the disk
 
 The UI writes whole JSON files through generic commands (`write_json`, `delete_file`,

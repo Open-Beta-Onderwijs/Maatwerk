@@ -154,8 +154,8 @@ pub fn validate(root: &Path) -> Result<ValidationReport> {
 /// The names that depend on the school: its score folders and RTTI template files.
 struct SchoolKeys {
     secties: Vec<String>,
-    /// `<key>` of `templates/rtti/<key>_<jaar>.json`: the names of 1.2, and the vak keys of a
-    /// 1.3 school (M3 decision 69).
+    /// `<key>` of `templates/rtti/<key>_<jaar>.json`: the vak keys of a 1.3 school (M3 decision
+    /// 69), else the names of 1.2.
     templates: BTreeSet<String>,
 }
 
@@ -167,13 +167,16 @@ impl SchoolKeys {
             .and_then(|b| serde_json::from_slice(&b).ok());
         let model =
             crate::vakken::model::SchoolVakken::read(school.as_ref().unwrap_or(&Value::Null));
+        let templates: BTreeSet<String> = if model.vakken.is_empty() {
+            ["nat", "bio", "schk", "wi", "wisa", "wisb", "wisc", "wisd"]
+                .map(str::to_owned)
+                .into()
+        } else {
+            model.vakken.into_keys().collect()
+        };
         SchoolKeys {
             secties: crate::vakken::model::sectie_keys(school.as_ref()),
-            templates: ["nat", "bio", "schk", "wi", "wisa", "wisb", "wisc", "wisd"]
-                .map(str::to_owned)
-                .into_iter()
-                .chain(model.vakken.into_keys())
-                .collect(),
+            templates,
         }
     }
 }

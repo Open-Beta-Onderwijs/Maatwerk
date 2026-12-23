@@ -16,7 +16,8 @@ export async function installBridge(): Promise<MaatwerkApi> {
     // Test hooks: Playwright reaches the mock as window.__maatwerkMock and can
     // replace fixture files before the app starts (window.__maatwerkMockFiles,
     // relPath -> JSON value) and the data folder status
-    // (window.__maatwerkMockFolderStatus), or a migration (window.__maatwerkMockMigration). Data only: the strict CSP forbids eval.
+    // (window.__maatwerkMockFolderStatus), or a migration (window.__maatwerkMockMigration). Data
+    // only: the strict CSP forbids eval.
     const hooks = window as unknown as {
       __maatwerkMock: unknown;
       __maatwerkMockFiles?: Record<string, unknown>;

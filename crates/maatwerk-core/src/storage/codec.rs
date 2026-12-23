@@ -108,9 +108,9 @@ impl Codec {
 
     /// The codec of the data folder at `root`, for [`super::Storage`] and the tools that read a
     /// folder by path (Gegevenscontrole, the CLI): encrypted when `config.json` has
-    /// [`super::ENCRYPTED_VERSION`] or [`super::SCHEMA_VERSION`], its `sleutels.json` opened with this build's KEK; a new
-    /// folder (no `config.json`, nothing encrypted) gets [`Codec::new_folder`]; an older folder
-    /// is refused ([`super::check_folder`]).
+    /// [`super::ENCRYPTED_VERSION`] or [`super::SCHEMA_VERSION`], its `sleutels.json` opened with
+    /// this build's KEK; a new folder (no `config.json`, nothing encrypted) gets
+    /// [`Codec::new_folder`]; an older folder is refused ([`super::check_folder`]).
     /// A missing or unopenable key file is [`Error::KeyFile`]: a new key is never made here (it
     /// would orphan every file, layout report section 5).
     ///

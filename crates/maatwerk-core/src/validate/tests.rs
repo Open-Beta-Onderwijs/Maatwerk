@@ -1618,7 +1618,7 @@ fn a_new_sectie_has_its_own_files() {
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("1001.json"), &score).unwrap();
     }
-    for name in ["1110_4", "1111_4"] {
+    for name in ["1110_4", "1111_4", "wisa_4"] {
         fs::write(data.join(format!("templates/rtti/{name}.json")), b"{}").unwrap();
     }
     let report = check(&data).unwrap();
@@ -1631,6 +1631,8 @@ fn a_new_sectie_has_its_own_files() {
     assert!(stray("2025-2026/scores/xx/1001.json"));
     assert!(!stray("templates/rtti/1110_4.json"));
     assert!(stray("templates/rtti/1111_4.json"));
+    // A name of 1.2 that the migration left: the app does not read it any more.
+    assert!(stray("templates/rtti/wisa_4.json"));
 }
 
 /// M3.1: the vakken of 1.3 in `school.json`, `vak` of a group and `vakken`/`groepen` of an exam.

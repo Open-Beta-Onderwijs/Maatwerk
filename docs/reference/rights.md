@@ -25,7 +25,7 @@ A session is what the login screen started on this PC. Its role is checked again
 (**new**, decision 218: score files only of the login vak). A bare `docent` login without a vak
 (older apps) reads only what every login reads and writes nothing (**new**). A deactivated user has none either. Which vakken a sectie
 owns is in `school.json` `secties.<sectie>.vakken` (1.3): `wi` owns `x-wisob` and `1024`-`1027`, and
-an observatie or opdracht belongs to the sectie of each vakcode it names (`rights::vakken_fit`). The
+an observatie or opdracht belongs to the sectie of each vakcode it names (`SchoolVakken::owns`). The
 vak of a login, group, exam and rubric is the sectie key.
 
 How a file belongs to a vak: exams, groups and rubrics by `subject`; observaties by
