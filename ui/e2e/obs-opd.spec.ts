@@ -104,6 +104,20 @@ test('Opdracht bewerken: observaties as emoji chips, filtered by the chosen fiel
   expect(errors).toEqual([]);
 });
 
+test('Opdracht bewerken: the vak chips wrap, so every name can be read (M3.2)', async ({
+  page,
+}) => {
+  await login(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await page.locator('#btn-add-opdracht').click();
+  const cut = await page
+    .locator('#op-vak-group .chip-btn')
+    .evaluateAll((els) =>
+      els.filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent),
+    );
+  expect(cut).toEqual([]);
+});
+
 test('a double click on Toevoegen adds one opdracht (review 1.0 M9)', async ({ page }) => {
   const errors = watchErrors(page);
   await login(page);
