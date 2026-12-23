@@ -46,13 +46,17 @@ test('without WebAssembly the splash says why Maatwerk cannot start (review 19 m
 test('choosing a vak moves the tiles up and shows its users per group', async ({ page }) => {
   await page.goto('/');
   await expect(stage(page)).toHaveAttribute('data-stage', 'start');
-  await expect(page.locator('.login-mark-hint')).toHaveText('Kies je vak');
-  await expect(tile(page, 'nat')).toHaveCSS('width', '200px');
+  await expect(page.locator('.login-mark-hint')).toHaveText('Kies je sectie');
+  await expect(tile(page, 'nat')).toHaveCSS('width', '144px');
 
   await tile(page, 'nat').click();
   await expect(stage(page)).toHaveAttribute('data-stage', 'vak');
   await expect(tile(page, 'nat')).toHaveAttribute('aria-pressed', 'true');
-  await expect(tile(page, 'nat')).toHaveCSS('width', '112px');
+  // The strip (M3 board 113 A): the chosen sectie with its name, the others as an emoji.
+  await expect(tile(page, 'nat')).toHaveCSS('height', '44px');
+  await expect(tile(page, 'bio')).toHaveCSS('width', '44px');
+  await expect(tile(page, 'nat')).toHaveAccessibleName('Natuurkunde');
+  await expect(tile(page, 'bio')).toHaveAccessibleName('Biologie');
   await expect(page.locator('.login-group-label')).toContainText(['Docenten', 'Beheer']);
   await expect(badge(page).locator('.avatar')).toHaveClass(/avatar--round/);
   await expect(badge(page, 'admin').locator('.avatar')).toHaveClass(/avatar--square/);
@@ -61,6 +65,37 @@ test('choosing a vak moves the tiles up and shows its users per group', async ({
   await tile(page, 'nat').click();
   await expect(stage(page)).toHaveAttribute('data-stage', 'start');
   await expect(tile(page, 'nat')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('fourteen secties: rows of seven or five, and the users stay below the strip', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const school = await readMockJson<{ secties: Record<string, unknown> }>(page, 'school.json');
+  const secties = { ...school.secties };
+  for (let i = 0; i < 10; i++) secties[`s${i}`] = { naam: `Sectie ${i}`, vakken: [] };
+  await seedFiles(page, { 'school.json': { ...school, secties } });
+  const row = async () => {
+    const boxes = await page
+      .locator('.login-tile')
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    return boxes.filter((top) => top === boxes[0]).length;
+  };
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  await expect(page.locator('.login-tile')).toHaveCount(14);
+  expect(await row()).toBe(7);
+  await page.setViewportSize({ width: 900, height: 600 });
+  await expect(tile(page, 'nat')).toHaveCSS('width', '132px');
+  expect(await row()).toBe(5);
+  await tile(page, 'nat').click();
+  await expect(tile(page, 'nat')).toHaveCSS('height', '44px');
+  const bottom = () =>
+    page
+      .locator('.login-tile')
+      .evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().bottom)));
+  const users = (await page.locator('.login-users').boundingBox())!;
+  await expect.poll(bottom).toBeLessThan(users.y);
 });
 
 test('a chosen user gets the PIN block inline; "Andere gebruiker" goes back', async ({ page }) => {

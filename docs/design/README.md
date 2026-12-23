@@ -378,7 +378,8 @@ inline SVG + CSS in `index.html` and is removed when the app is ready.
 
 ### 4.2 Login (V-04)
 
-No accent yet, so `--brand` is the accent. Board 5 is clickable; follow it.
+No accent yet, so `--brand` is the accent. Board 5 is clickable; follow it. Since M3 the tiles and
+the state after the choice are those of 4.20 (a tile per sectie, then a strip of small buttons).
 
 1. **Start:** wordmark (400 px), "Kies je vak", four vak tiles 200×200 (radius 20, white, 2 px
    `--border`) with the vak emoji (64 px, neutral) and name (18/600). A vak without users is

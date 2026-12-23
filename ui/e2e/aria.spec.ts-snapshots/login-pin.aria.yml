@@ -1,6 +1,6 @@
 - main:
   - img "Maatwerk"
-  - paragraph: Kies je vak
+  - paragraph: Kies je sectie
   - text: ADM
   - form "Inloggen":
     - heading "Administrator" [level=2]

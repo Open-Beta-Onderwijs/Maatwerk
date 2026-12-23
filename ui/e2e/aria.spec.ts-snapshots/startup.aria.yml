@@ -1,11 +1,11 @@
 - main:
   - img "Maatwerk"
-  - paragraph: Kies je vak
-  - group "Vak":
+  - paragraph: Kies je sectie
+  - group "Sectie":
     - button "Biologie"
     - button "Natuurkunde" [pressed]
     - button "Scheikunde"
-    - button "Wiskunde" [disabled]
+    - button "Wiskunde nog geen gebruikers" [disabled]
   - toolbar "Docenten":
     - region "Docenten 1":
       - heading "Docenten 1" [level=2]
