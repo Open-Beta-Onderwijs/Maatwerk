@@ -103,6 +103,9 @@ decisions: next number, date, "user" or "Claude (tell the user)".
 | 84  | (2026-12-22, M3.2b) **Migration screen, text:** "een paar minuten" instead of the board's "halve minuut" (the claim alone settles for 45 s); the fout screen says whether files were changed. Gegevenscontrole and Map openen have their own commands, which work without a login only after a failed migration                                                                                                                                                                                                                                                                                                | Claude (tell the user) |
 | 85  | (2026-12-23, review M3.2) **Groups follow the vakken:** a vak added to or removed from an exam adds or removes its matching groups in `groepen`; a PO moved to another jaarlaag or schoolsoort gets the matching groups there. The number changes only when the category does (A to A & C keeps it when they are combined)                                                                                                                                                                                                                                                                                     | Claude (tell the user) |
 | 86  | (2026-12-23, review M3.2) **A finished migration is not repeated:** the state file names the PC that finished; another PC that has it before `config.json` 5 waits. Putting a whole 1.2 folder back on another PC needs that file removed (`data-files-v3.md`)                                                                                                                                                                                                                                                                                                                                                 | Claude (tell the user) |
+| 87  | (2026-12-23, review M3.2 m6) **Notices of the migration:** the done screen shows their number with the list below it. They also go into the "Lijst met oude en nieuwe toetsnummers", so that they can be looked up later                                                                                                                                                                                                                                                                                                                                                                                       | user                   |
+| 88  | (2026-12-23) **The done screen no longer says that the new toetsnummers are in the rapport:** no rapport prints one (M3 decision 81). The same in `docs/manual-test.md`                                                                                                                                                                                                                                                                                                                                                                                                                                        | user                   |
+| 89  | (2026-12-23) **A long list of vakken on an opdracht card** shows as many as fit, then a count of the rest ("+5"), with the full list on hover and for screen readers                                                                                                                                                                                                                                                                                                                                                                                                                                           | user                   |
 
 ## 2. Working rules
 
@@ -125,15 +128,15 @@ Planned in Claude desktop on 2026-12-20/21; intake check in Claude Code on 2026-
 decisions 57-81: the draft M3.1/M3.2 re-split, the draft M3.5 split, the demo stays
 wiskunde-only).
 
-| Step | Title                                                | Size | Status  |
-| ---- | ---------------------------------------------------- | ---- | ------- |
-| M3.1 | Vak model, catalogue and migration planner (core)    | L    | done    |
-| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done    |
-| M3.3 | Instellingen and login for vakken and secties        | L    | planned |
-| M3.4 | Exams: groups, badge, numbering                      | M    | planned |
-| M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | planned |
-| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | planned |
-| M3.7 | Demo, README shots, CI and release 1.3.0             | M    | planned |
+| Step | Title                                                | Size | Status      |
+| ---- | ---------------------------------------------------- | ---- | ----------- |
+| M3.1 | Vak model, catalogue and migration planner (core)    | L    | done        |
+| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done        |
+| M3.3 | Instellingen and login for vakken and secties        | L    | in progress |
+| M3.4 | Exams: groups, badge, numbering                      | M    | planned     |
+| M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | planned     |
+| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | planned     |
+| M3.7 | Demo, README shots, CI and release 1.3.0             | M    | planned     |
 
 ## 4. Steps
 
@@ -291,12 +294,11 @@ the demo are in the 1.3 format. After this step `main` opens only migrated folde
   PCs start 1.3 at once), release notes `docs/release-notes/1.3.0.md` started (older apps).
 - **Stop 1**, **done** (2026-12-22): `/numbers-diff` on `tiny`, `school` and `demo` (per-vak
   numbers; the trend after renumbering), `docs/notes/M3.2-numbers.md`, approved by the user.
-- Stops 2 and 3 are **still open** (2026-12-23): the user asked for the step-finish and the PR
-  first and does both checks before merging it.
-- **Stop 2:** the user runs the 1.3 build on a copy of real data: the migration screen, the
+- **Stop 2**, **done** (2026-12-23: the user would merge PR #26 once the check was fine, and
+  merged it): the user runs the 1.3 build on a copy of real data: the migration screen, the
   number list, the app after it (the stop of M3 decision 41).
-- **Stop 3:** catalogue before/after of the touched views (`docs/archive/M3/state/M3.2.md` says
-  where it is and what to look at).
+- **Stop 3**, **done** (2026-12-23, as stop 2): catalogue before/after of the touched views
+  (`docs/archive/M3/state/M3.2.md` says where it is and what to look at).
 - **g. Finish:** `/step-finish`. A long step: `/pause` and `/resume` between sub-tasks.
 
 **Stops:** data format (as planned in M3.1); grade numbers (stop 1).
@@ -313,10 +315,12 @@ of those only.
 combinations; login with many secties; vak chips per sectie in the modals; the raw error texts
 (55b.1).
 
-**Decisions:** M3 decisions 33, 35, 37, 39, 43, 48, 51-53, 57, 61, 63, 69-71.
+**Decisions:** M3 decisions 33, 35, 37, 39, 43, 48, 51-53, 57, 61, 63, 69-71, 87-89.
 
 **Sub-tasks:**
 
+- **Follow-ups of M3.2** (before a; M3 decisions 87-89): the notices of the migration, the text of
+  its done screen, the vakken on an opdracht card.
 - **a. Spec:** `docs/design/README.md` section 4.20 "Vakken en secties (M3)" with boards 110-113,
   116, 117, 128, 131 D and 136 (M3 decision 51) and the board table row.
 - **b. Instellingen › Vakken** (board 110 A, 111 A; `M3VakkenScherm.dc.html`): the school's
