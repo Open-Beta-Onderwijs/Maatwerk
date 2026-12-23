@@ -71,7 +71,11 @@ export function gradeFormula(max: number): string {
   return `Cijfer = 10 × punten ÷ ${max}, minimaal 1,0 en hoogstens 10,0. Bonuspunten tellen mee in de punten, niet in het maximum.`;
 }
 
-/** The classes a PO's students come from: its groups (M3 decision 47). */
+/**
+ * The classes a PO's students come from: its groups (M3 decision 47). Without `groepen` it is
+ * stricter than `takesExam`, which reads an open jaarlaag or schoolsoort as "every group": in the
+ * form of a new PO that means "not chosen yet", so no class.
+ */
 export function matchingClasses<C extends PoClass>(classes: readonly C[], scope: PoScope): C[] {
   return classes
     .filter(

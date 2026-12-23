@@ -302,9 +302,12 @@ Filled in as the user answers (2026-11-08).
 
 35. **The numbers of an exam count the students of its groups (M3 decisions 47, 78):** the grades,
     average, SD, histogram and observaties of a test or PO (its card, its verzamelkaart, the exam and
-    PO overviews) count the students of the groups in its `groepen`; without `groepen` those of every
+    PO overviews, the test's mean and SD in the student profile) count the students of the groups in its `groepen`; without `groepen` those of every
     group that matches its schoolsoort, jaarlaag and vak. A PO also counts every student in one of its
     projectgroepen. When no student is in one of these groups (all were removed), every student with a
     score counts, as before. A student who left the groups of an exam keeps the score: it counts in
     their own averages, trend and SE, not in the exam's numbers. The crate's calculations are
     unchanged; only the list of grades is shorter (`vakken::items::exam_takers`).
+    Not changed: the class numbers in the rapport (class result per question, top 10/20, histogram)
+    count every student of the jaarlaag with a score, as before 1.3. Whether they follow the groups
+    too is an open question for the user (review M3.4 M2).

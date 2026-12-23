@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The Vak field of a test or PO (decision 188, M3 decision 58): the vakken of its sectie, one or
-// more when the sectie combines them (M3 decision 62). Only a sectie with several has it. In a new test it follows the jaarlaag and schoolsoort:
-// a vak that is not taught there cannot be chosen. A change renumbers an existing test
-// (`renumberFor`); the note under the buttons says so before saving. The core refuses removing a
-// vak whose students have scores.
+// more when the sectie combines them (M3 decision 62). Only a sectie with several has it. In a new
+// test it follows the jaarlaag and schoolsoort: a vak that is not taught there cannot be chosen. A
+// change renumbers an existing test (`renumberFor`); the note under the buttons says so before
+// saving. The core refuses removing a vak whose students have scores.
 
 import { esc } from '../components/dialog';
 import { renumberFor, type Renumbered, type ScopeChange } from '../domain/renumber';

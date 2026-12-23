@@ -117,7 +117,8 @@ function rttiGradeGroupsHtml(data: ExamOverviewData): string {
 
 /**
  * The verloop's points: per original test of the jaarlaag (no PO's), by volgnummer, the RTTI of
- * the attempts of that test by the students of its groups (`takersOf`), pooled. Tests without RTTI points are left out.
+ * the attempts of that test by the students of its groups (`takersOf`), pooled. Tests without RTTI
+ * points are left out.
  */
 export async function verloopPoints(
   exams: Exam[],
