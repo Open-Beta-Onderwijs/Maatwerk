@@ -167,8 +167,11 @@ const locked = (s: VakSchool): string => {
   ]);
 };
 
-const keyOf = (school: VakSchool, e: Obj, groups: Obj[]): string =>
-  `${text(e.subject)}|${categorieKey(examCategorie(school, e, groups))}`;
+/** Another order of the vakken of a sectie is the same category. */
+const keyOf = (school: VakSchool, e: Obj, groups: Obj[]): string => {
+  const c = examCategorie(school, e, groups);
+  return `${text(e.subject)}|${categorieKey({ ...c, vakken: [...c.vakken].sort() })}`;
+};
 
 /** As the core's `guard_school`. */
 export function guardSchool(files: LockFiles, next: unknown): string | null {

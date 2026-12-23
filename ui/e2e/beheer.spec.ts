@@ -45,8 +45,8 @@ test('Gebruikers: 52 px avatars, the amber pill and the action order', async ({ 
   // The sectie roles moved to Instellingen › Secties (step 45, decision 114).
   await expect(page.locator('#voorzitter-list')).toHaveCount(0);
   await openSettings(page, 'secties');
-  await expect(page.locator('#voorzitter-list tbody tr')).toHaveCount(4);
-  await expect(page.locator('#voorzitter-list tbody tr').first()).toContainText('Biologie');
+  await expect(page.locator('#voorzitter-list .sectie-card')).toHaveCount(4);
+  await expect(page.locator('#voorzitter-list .sectie-card').first()).toContainText('Biologie');
 });
 
 test('Instellingen: the admin menu, grouped, one page at a time, remembered (step 53b)', async ({
@@ -761,13 +761,13 @@ test('Instellingen: two pages of one file save one after the other; another PC k
   expect(saved.motto).toBe('Samen verder');
   expect(rolesOf(saved)).toEqual({ bio: { voorzitter: TEACHER }, nat: { voorzitter: TEACHER } });
 
-  // The same role changed on both sides: a conflict, nothing written.
+  // The same role changed on both sides while the page is open: a conflict, nothing written.
+  await settingsItem(page, 'secties');
   await withMock(
     page,
     (m, s) => m.externalWriteText('school.json', JSON.stringify(s)),
     withRoles(saved, { bio: { voorzitter: TEACHER } }),
   );
-  await settingsItem(page, 'secties');
   await page.locator('#vz-nat').selectOption('');
   await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toContainText('intussen door iemand anders');

@@ -254,13 +254,15 @@ pub(crate) fn problem(
         .or_else(|| exam_split(old, new, years)))
 }
 
-/// The sectie and category of an exam: its numbers count within these.
+/// The sectie and category of an exam: its numbers count within these. Another order of the vakken
+/// of a sectie is the same category (only its letters move).
 pub(crate) fn category_key(
     school: &SchoolVakken,
     exam: &Value,
     groups: &[Value],
 ) -> (String, String) {
-    let (sectie, categorie, _) = exam_categorie(school, exam, groups);
+    let (sectie, mut categorie, _) = exam_categorie(school, exam, groups);
+    categorie.vakken.sort_unstable();
     (sectie, categorie.key())
 }
 

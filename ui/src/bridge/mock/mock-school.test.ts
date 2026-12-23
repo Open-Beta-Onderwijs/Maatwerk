@@ -117,6 +117,15 @@ describe('renumberDraft', () => {
     expect(writes.map(([rel]) => rel)).not.toContain('2024-2025/exams/o.json');
   });
 
+  it('keeps the numbers when only the order of the vakken changes', () => {
+    const both = (s: VakSchool) =>
+      void (s.secties!.wi!.combinaties = { schoolsoorten: [], vakken: [['1024', '1026']] });
+    const f = files({ ...clash, 'school.json': school(both) });
+    const turned = school((s) => (both(s), void s.secties!.wi!.vakken!.reverse()));
+    expect(guardSchool(f, turned)).toBeNull();
+    expect(draft(f, turned).writes).toEqual([]);
+  });
+
   it('finds the double numbers of an interrupted change', () => {
     const f = files({ ...clash, 'school.json': school(combined) });
     expect(draft(f, null).plan.toetsen).toHaveLength(3);

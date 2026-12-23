@@ -35,6 +35,8 @@ const JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
 export interface VakModalOptions {
   /** The vak to edit; absent: a new own vak. */
   key?: string;
+  /** The sectie to put a vak without one in (Secties › Vak toevoegen). */
+  sectie?: string;
   school: School;
   usage: SchoolUsage;
   catalogue: VakCatalogue;
@@ -92,7 +94,8 @@ function csvNames(start: readonly string[]): { element: HTMLElement; read(): str
   };
 }
 
-export function openVakModal({ key, school, usage, catalogue, onSaved }: VakModalOptions): void {
+export function openVakModal(o: VakModalOptions): void {
+  const { key, school, usage, catalogue, onSaved } = o;
   const old = key === undefined ? undefined : school.vakken?.[key];
   const own = !old?.codes?.havoVwo && !old?.codes?.vmbo;
   const used = key !== undefined && inGebruik(usage.vakken[key]);
@@ -121,7 +124,7 @@ export function openVakModal({ key, school, usage, catalogue, onSaved }: VakModa
     h('option', { value: '' }, 'Nog geen sectie'),
     ...sectieKeys(school).map((s) => h('option', { value: s }, sectieNaam(s, school))),
   );
-  sectie.value = sectieNow ?? '';
+  sectie.value = sectieNow ?? o.sectie ?? '';
 
   // The schoolsoorten of the school that have one of the vak's codes, and those it has now.
   const rows = [

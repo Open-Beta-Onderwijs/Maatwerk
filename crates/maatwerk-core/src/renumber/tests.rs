@@ -394,6 +394,35 @@ fn a_change_of_letters_only_shows_the_badges_and_writes_no_exam() {
 }
 
 #[test]
+fn another_order_of_the_vakken_keeps_the_numbers() {
+    let r = Rig::new();
+    let mut school = r.get("school.json");
+    school["secties"]["wi"]["combinaties"]["vakken"] = json!([["1024", "1026"]]);
+    r.put("school.json", school.clone());
+    // 402 was removed: a new number would close the gap.
+    r.exam(NOW, "v1", "Vwo", 401, "1");
+    r.exam(NOW, "v3", "Vwo", 403, "2");
+    r.exam(OLD, "o", "Vwo", 401, "1");
+    school["secties"]["wi"]["vakken"]
+        .as_array_mut()
+        .unwrap()
+        .reverse();
+    let p = plan(&r.s, Some(&admin()), Some(&school), now()).unwrap();
+    assert_eq!(shown(&p), Vec::<String>::new());
+    assert_eq!(p.andere_jaren, 0);
+    r.s.save_entity(
+        &RelPath::parse("school.json").unwrap(),
+        &school,
+        Some(1),
+        false,
+        Some("a"),
+        now(),
+    )
+    .unwrap();
+    assert_eq!(r.number(NOW, "v3"), 403);
+}
+
+#[test]
 fn the_school_year_turns_over_on_1_august() {
     let at = |secs| SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
     assert_eq!(school_year(at(1_785_542_399)), "2025-2026"); // 2026-07-31 23:59:59

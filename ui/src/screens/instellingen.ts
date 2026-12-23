@@ -50,6 +50,7 @@ type Api = Pick<
 interface Store {
   getActiveRole(): ActiveRole | null;
   isAdminActive(): boolean;
+  generation(): number;
   loadInstellingen(): Promise<Record<string, unknown> | null>;
   saveInstellingen(data: Record<string, unknown>, baseRev: number | undefined): Promise<unknown>;
 }
@@ -71,9 +72,9 @@ const INTRO = {
     'staan niet in de tabel: die voeg je toe als eigen vak. Welk vak bij welke sectie hoort, ' +
     'regel je onder Secties.',
   secties:
-    'Voorzitter en secretaris van een vak wijzigen alle scores van dat vak en de leerlingen en ' +
-    'docenten van de groepen. Ze loggen in met een eigen pincode via een eigen badge. ' +
-    'Gastaccount: leest alles van het vak zonder pincode en wijzigt niets.',
+    'Een sectie is waarvoor docenten inloggen. Ze bevat één of meer vakken; elk vak hoort bij ' +
+    'precies één sectie. Voorzitter en secretaris wijzigen alle scores van de sectie; het ' +
+    'gastaccount leest alles zonder pincode.',
   gemiddelden:
     'Hoe het gemiddelde van een leerling wordt getoond, voor de hele school. Jaargemiddelde en ' +
     'SE-gemiddelde hebben elk een eigen instelling.',
@@ -188,6 +189,8 @@ export async function renderInstellingen(
       };
     };
 
+  /** Vakken and Secties show each other's changes. */
+  const version = () => store.generation();
   const items: SettingsItem[] = [
     {
       id: 'school',
@@ -201,6 +204,7 @@ export async function renderInstellingen(
       group: 'School',
       label: 'Vakken',
       intro: INTRO.vakken,
+      version,
       render: (b) => renderVakken(b, api),
     },
     {
@@ -208,7 +212,8 @@ export async function renderInstellingen(
       group: 'School',
       label: 'Secties',
       intro: INTRO.secties,
-      render: (b) => renderSectiebestuur(b),
+      version,
+      render: (b, ctx) => renderSectiebestuur(b, api, ctx),
     },
     {
       id: 'gemiddelden',

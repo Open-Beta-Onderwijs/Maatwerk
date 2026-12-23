@@ -240,6 +240,23 @@ describe('settingsMenu', () => {
     });
   });
 
+  it('builds a page again when what it was built from changed', async () => {
+    const render = vi.fn();
+    let version = 1;
+    const list = items(render);
+    list[0]!.version = () => version;
+    const menu = settingsMenu('t', list);
+    document.body.append(menu.element);
+    await menu.ready;
+    await menu.select('b');
+    await menu.select('a');
+    expect(render).toHaveBeenCalledTimes(2);
+    version = 2;
+    await menu.select('b');
+    await menu.select('a');
+    expect(render.mock.calls.map(([id]) => id as string)).toEqual(['a', 'b', 'a']);
+  });
+
   it('offers the same items in the narrow-window select', async () => {
     const menu = settingsMenu('t', items());
     document.body.append(menu.element);

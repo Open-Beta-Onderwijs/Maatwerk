@@ -380,7 +380,7 @@
   width: 116px;
 }
 
-/* Tables (Secties, Aanwezige snapshots). */
+/* Tables (Vakken, Aanwezige snapshots). */
 .inst-table {
   width: 100%;
   border-collapse: collapse;
@@ -404,10 +404,6 @@
 .inst-card--table .inst-table th:first-child,
 .inst-card--table .inst-table td:first-child {
   padding-left: 20px;
-}
-.inst-secties select {
-  width: 100%;
-  min-width: 160px;
 }
 .inst-secties__gast .switch-row__text {
   position: absolute;
@@ -818,4 +814,208 @@ td > .vak-chip {
 .nummer-table__nr--new {
   color: var(--text);
   font-weight: 600;
+}
+
+/* Secties: a card per sectie, two in a row (one below 1200 px). */
+.vakken-bar--end {
+  justify-content: flex-end;
+}
+.sectie-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+@media (max-width: 1199px) {
+  .sectie-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.card.sectie-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border-radius: var(--r-card-lg);
+  overflow: hidden;
+}
+.sectie-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 10px;
+}
+.sectie-card__emoji {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--foot);
+  color: var(--muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+.sectie-card__emoji:hover {
+  border-color: var(--border-strong);
+}
+.sectie-card__emoji:focus-visible,
+.sectie-vakken__handle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.sectie-card__text {
+  flex: 1;
+  min-width: 0;
+}
+.sectie-card__text h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.sectie-card__text span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sectie-card__label {
+  padding: 0 16px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.sectie-vakken {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sectie-vakken > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.sectie-vakken > li.is-dragged {
+  opacity: 0.5;
+}
+.sectie-vakken > li.is-over {
+  background: var(--accent-soft);
+}
+.sectie-vakken > li.sectie-vakken__empty {
+  color: var(--muted);
+}
+.sectie-vakken__handle {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--disabled);
+  font-size: 14px;
+  letter-spacing: -2px;
+  cursor: grab;
+}
+.sectie-vakken__naam {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sectie-vakken__code,
+.sectie-vakken__klas {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sectie-vakken__klas {
+  width: 62px;
+  text-align: right;
+}
+.sectie-vakken__letter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sectie-vakken__letter.is-empty {
+  border-color: transparent;
+  color: var(--muted);
+}
+.btn.sectie-card__add {
+  align-self: flex-start;
+  margin: 6px 16px 12px;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 400;
+}
+.sectie-card__foot {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--foot);
+  font-size: 13px;
+}
+.sectie-card__foot label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+}
+.sectie-card__foot select {
+  width: 100%;
+  height: 32px;
+  font-size: 13px;
+}
+.inst-secties__gast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sectie-card__gast {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sectie-emoji {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sectie-emoji input {
+  width: 80px;
+}
+.sectie-emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sectie-emoji-grid button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-btn);
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+.sectie-emoji-grid button:hover {
+  background: var(--surface-2);
+}
+.sectie-emoji-grid button:focus-visible {
+  outline: 2px solid var(--accent);
 }

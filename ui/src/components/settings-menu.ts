@@ -43,6 +43,11 @@ export interface SettingsItem {
   /** Old ids that open this item (deep links from before step 53b). */
   aliases?: string[];
   /**
+   * What the page was built from (`Store.generation`): selected again with another value, a page
+   * without unsaved changes is built again. Absent: the page is kept.
+   */
+  version?: () => number;
+  /**
    * Fills the page's body (below its title); called the first time the item is selected, and
    * again after Annuleren. A page with settings returns its handle.
    */
@@ -125,6 +130,7 @@ export function settingsMenu(
   const built = new Map<string, Promise<void>>();
   const handles = new Map<string, SettingsPage>();
   const dirty = new Set<string>();
+  const versions = new Map<string, number>();
   let lastGroup: string | undefined;
   for (const item of items) {
     if (item.group && item.group !== lastGroup) {
@@ -207,6 +213,9 @@ export function settingsMenu(
   pickerBox.setAttribute('aria-label', label);
 
   function build(item: SettingsItem): Promise<void> {
+    const version = item.version?.() ?? 0;
+    if (versions.has(item.id) && versions.get(item.id) !== version && !dirty.has(item.id))
+      built.delete(item.id);
     let done = built.get(item.id);
     if (!done) {
       const body = paneBody(item.id)!;
@@ -223,6 +232,8 @@ export function settingsMenu(
         .then((handle) => {
           if (handle) handles.set(item.id, handle);
           else handles.delete(item.id);
+          // After the build: what it loaded itself is no change.
+          versions.set(item.id, item.version?.() ?? 0);
         })
         .catch((e: unknown) => {
           built.delete(item.id); // the next select tries again (review 45 n7)

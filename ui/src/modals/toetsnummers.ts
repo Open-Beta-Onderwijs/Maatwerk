@@ -79,7 +79,7 @@ function askPlan(
     other > 0 &&
       h(
         'p',
-        { class: 'hint' },
+        { class: 'inst-card__line' },
         `${toetsen(other)} van andere schooljaren ${other === 1 ? 'houdt het eigen nummer, maar toont' : 'houden hun nummer, maar tonen'} andere letters. Daar kan een nummer dan dubbel voorkomen.`,
       ),
   );
