@@ -2,31 +2,14 @@
 
 # State
 
-Last updated: 2026-12-23 (M3.5: numbers approved, step finish)
+Last updated: 2026-12-23 (M3.5: step finish)
 Branch: `step/M3.5-kop-en-filters`
 
-Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
+Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where). The finished steps
+of M3: `docs/archive/M3/state/`.
 
-## Step M3.5: Header and filters on Leerlingen, Groepen and Toetsen
-
-Plan: `PLAN.md` section 4, "M3.5" (sub-tasks a-d, size M). Branched from the M3.4 branch (`79a50d8c`)
-without waiting for PR #28 (user, 2026-12-23). #28 is merged: `step-M3.4` is tagged on `fd8f7f7f` and
-`origin/main` is merged in.
-
-- [x] Start: baseline lint, typecheck, links, knip, SPDX, `npm test` and the e2e tests (Chromium) green; the
-      Rust checks are taken over from the gate of M3.4 (the same commit).
-- [x] a. `shell/filter-bar.ts` split into state, drawer and bar (`2629c78c`), no ARIA snapshot changed.
-- [x] b. Header D: one row on the three tabs, admin views too (`29900784`).
-- [x] c. Filters: radios per tab, "Leerlingen zonder groep", Soort resultaat (`8eec63b8`); "Eigen …" as a
-      chip in its own commit after it. Data folder untouched: `filtersByUser.<user>.tabs` in
-      `<userData>/session.json` (M3 decision 73).
-- [x] **Stop 1:** approved by the user (2026-12-23, M3 decisions 103, 104): the design, the choices built on
-      the way and re-recording three ARIA snapshots.
-- [x] The class results in the rapport follow the groups of the exam (M3 decision 102). Numbers approved by
-      the user (2026-12-23, M3 decision 105): `docs/notes/M3.5-rapport-numbers.md`. No golden differs.
-- [ ] d. `/step-finish`.
-
-**Next action:** `/step-finish`: e2e, review, triage, gate, exe, PR.
+**Next:** the user merges the PR of M3.5. Then the next step of `PLAN.md`, M3.6; `/next-step` tags
+`step-M3.5` first.
 
 Gotchas:
 
@@ -37,4 +20,10 @@ Gotchas:
 
 ## Open questions
 
-None. The tie rule of the "beste 10%/20%" lines stays (user, 2026-12-23, M3 decision 105).
+1 and 2 are from the review of M3.5 (`docs/reviews/M3.5.md`, `ROADMAP.md` intake); neither blocks the merge.
+
+1. **M1, numbers:** should a student of another jaarlaag in a chosen group count in the class results of the
+   rapport, as on the card? Recommended: yes, after a before/after table.
+2. **m1:** may the rapport take the group name, and with it the leeradvies of an exam of several vakken, from
+   the exam's own groups first? Recommended: yes.
+3. (User, 2026-12-23, being considered) A separate look at the sample data of the `school` and `demo` fixtures.

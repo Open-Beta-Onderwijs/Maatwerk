@@ -129,6 +129,14 @@ items are candidates for a milestone's planning chat (marked).
   in the rapport (class result per question, "beste 10%/20%", histogram) counted every student of the
   jaarlaag with a score; since M3.5 only those of the exam's groups, as the card and the overview do.
   Numbers approved by the user on 2026-12-23: `docs/notes/M3.5-rapport-numbers.md`.
+- **M3.5 M1 (question for the user; numbers):** a student in a chosen group whose own jaarlaag is not the
+  exam's counts on the card and in the overview, but gets no rapport and does not count in the rapport's
+  class results (`buildRapportData`). This was so before M3.5. Recommended: count them there too, after a
+  before/after table; whether they should get a rapport is a separate question.
+- **M3.5 m1 (question for the user):** the rapport can print the name of an unticked group, for a student in
+  both a chosen and an unticked group of the exam (`studentGroup` does not read `groepen`). The order of
+  the rapporten and, for an exam of several vakken, the choice of the leeradvies follow that group. No
+  number changes. Recommended: look in the groups of the exam first, with a test.
 - **Flaky watcher test on macOS (M1 close-out):**
   `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
   CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
