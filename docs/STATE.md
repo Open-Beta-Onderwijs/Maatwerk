@@ -20,11 +20,13 @@ Plan: `PLAN.md` section 4, "M3.4" (sub-tasks a-d, size M). Started from the M3.3
 - [x] Review M3.3 m3 and n2, answered by the user (M3 decisions 96, 97).
 - [x] b. Only the chosen groups count.
 - [x] c. The badge in two halves.
-- [ ] Stop 1: `/numbers-diff` is ready (`docs/notes/M3.4-numbers.md`), awaiting the user's OK.
-- [ ] Stop 2: catalogue before/after.
+- [x] Stop 1 (user, 2026-12-23): the numbers are OK (`docs/notes/M3.4-numbers.md`, M3 decision 98), and
+      so are the choices built on the way (M3 decisions 99, 100).
+- [ ] Stop 2: catalogue before/after in `target/catalogue-M3.4/compare.html`, awaiting the user's OK,
+      which comes before the merge.
 - [ ] d. `/step-finish`.
 
-**Next action:** the user's answer on stop 1 and on the open questions; then stop 2.
+**Next action:** `/step-finish`; the user asked not to wait for stop 2 first (2026-12-23).
 
 Gotchas:
 
@@ -35,23 +37,4 @@ Gotchas:
 
 ## Open questions
 
-Stop 1 (numbers):
-
-1. Is it OK that only students of the chosen groups count in an exam's numbers? A student who left
-   those groups keeps every grade on their own page.
-2. An exam whose groups have students but no grades shows no numbers, even when others have grades.
-   Recommended: keep. An exam whose groups have no students at all counts everyone.
-
-Built provisionally by Claude, awaiting the user (recommended: keep each):
-
-3. A PO group with students in a projectgroep cannot be unticked.
-4. The Groepen row can also be changed in Verzamelkaart bewerken (not in the plan's list).
-5. The group overview leaves out the exams that the group does not take, unless a student there has
-   data for it (own commit `39434273`).
-6. A PO also counts every student in a projectgroep.
-7. Schoolsoort in a new toets or PO is one choice per category.
-8. The modals keep their stacked fields; the mock has the labels on the left.
-9. Step 2 of a new toets still shows Vak, without the Groepen row.
-10. A new exam needs at least one group: Verder is off when no group fits.
-11. The light half of the badge has darker text than the mock, for a contrast of 4.5:1.
-12. The lock on RTTI-uitleg (M3 decision 96) is for own vakken only.
+1. Stop 2 of M3.4: is the look OK? The user looks at the catalogue before the merge.
