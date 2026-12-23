@@ -460,7 +460,9 @@ test('Docent: Toetsen', { tag: '@toetsen' }, async ({ page }) => {
 test('Docent: Praktische opdracht (PO)', { tag: '@po' }, async ({ page }) => {
   await boot(page);
   await page.goto('/');
-  await seedFiles(page, await poSeed(page, { grading: true }));
+  // Students of 3a and 3b, whose docent grades them.
+  const members = ['900201', '900226', '900202', '900227'] as const;
+  await seedFiles(page, await poSeed(page, { grading: true, members }));
   await loginAs(page);
   await step(page, 'screen', async () => {
     await screen(page, 'toetsen');

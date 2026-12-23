@@ -897,6 +897,7 @@ table.questions-table .exam-obs-chip {
   margin: 12px var(--dlg-pad-x);
 }
 .exam-edit-body .groepen-list {
-  max-height: 124px;
+  /* Two rows of a locked group, whose text takes three lines. */
+  max-height: 152px;
   overflow-y: auto;
 }
