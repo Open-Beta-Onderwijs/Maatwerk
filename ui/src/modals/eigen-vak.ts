@@ -12,6 +12,7 @@ import type { Vak } from '../domain/types';
 import {
   codesText,
   inGebruik,
+  uitlegSlot,
   isSlug,
   lastJaarlaag,
   letterClash,
@@ -100,6 +101,7 @@ export function openVakModal(o: VakModalOptions): void {
   const old = key === undefined ? undefined : school.vakken?.[key];
   const own = !old?.codes?.havoVwo && !old?.codes?.vmbo;
   const used = key !== undefined && (!usage || inGebruik(usage.vakken[key]));
+  const uitleg = key === undefined || !usage ? null : uitlegSlot(usage.vakken[key]);
   const vast = usage
     ? 'Ligt vast: het vak is in gebruik.'
     : 'Ligt vast: Maatwerk kan nu niet nagaan of het vak in gebruik is.';
@@ -110,7 +112,7 @@ export function openVakModal(o: VakModalOptions): void {
     type: 'text',
     id: 'vak-code',
     value: own ? (key ?? '').replace(/^x-/, '') : codesText(key!, old!),
-    disabled: !own || used,
+    disabled: !own || used || !!uitleg,
     autocomplete: 'off',
   });
   const codeField = own
@@ -282,7 +284,9 @@ export function openVakModal(o: VakModalOptions): void {
         ? undefined
         : used
           ? vast
-          : 'Kleine letters en cijfers. Ligt vast zodra het vak in gebruik is.',
+          : uitleg
+            ? `Ligt vast. ${uitleg}`
+            : 'Kleine letters en cijfers. Ligt vast zodra het vak in gebruik is.',
     ),
     rowOf('Sectie', sectie, 'vak-sectie', used && sectieNow ? vast : undefined),
     rowOf('Jaarlagen', jaarlagen.element),

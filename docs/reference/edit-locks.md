@@ -165,6 +165,9 @@ loose.
 
 - A vak that a group, exam, observatie or opdracht of any year names is not removed and does not
   leave its sectie (M3 decision 70). A vak without a sectie can always get one.
+- An own vak (`x-…`) with an RTTI-uitleg or leeradvies text for any jaarlaag (`templates/rtti/`) is
+  not removed and keeps its code (M3 decision 96); its sectie, name and other fields stay free. A
+  file without a text does not count, so emptying the fields in Instellingen releases it.
 - A sectie is removed only without vakken, users who log in for it (deactivated ones too), score
   files, groups, exams and rubrics (M3 decision 92). An empty score folder does not count.
 - A combination that the groups or vakken of one exam share stays (M3 decision 62).

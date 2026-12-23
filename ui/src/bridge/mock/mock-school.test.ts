@@ -84,6 +84,24 @@ describe('guardSchool', () => {
     expect(schoolUsage(used).secties.leeg?.gebruikers).toBe(1);
   });
 
+  it('keeps an own vak with an RTTI-uitleg under its code (M3 decision 96)', () => {
+    const rel = 'templates/rtti/x-wisob_1.json';
+    const gone = school((s) => {
+      delete s.vakken!['x-wisob'];
+      s.secties!.wi!.vakken = s.secties!.wi!.vakken!.filter((v) => v !== 'x-wisob');
+    });
+    const full = files({ [rel]: { uitleg: { R: '' }, leeradvies: { R: { laag: 'Oefenen' } } } });
+    expect(guardSchool(full, gone)).toMatch(/heeft nog RTTI-uitleg \(klas 1\)/);
+    expect(schoolUsage(full).vakken['x-wisob']?.uitleg).toEqual(['1']);
+    const empty = files({ [rel]: { uitleg: { R: ' ' }, grenswaarden: { R: { laag_midden: 4 } } } });
+    expect(guardSchool(empty, gone)).toBeNull();
+    const elsewhere = school((s) => {
+      s.secties!.wi!.vakken = s.secties!.wi!.vakken!.filter((v) => v !== 'x-wisob');
+      s.secties!.leeg!.vakken = ['x-wisob'];
+    });
+    expect(guardSchool(full, elsewhere)).toBeNull();
+  });
+
   it('refuses a direct write that moves an exam to another category', () => {
     const f = files({ [`2024-2025/exams/v.json`]: exam('v', 'Vwo', 401) });
     expect(guardSchool(f, school(combined))).toMatch(/bevestig eerst de lijst/);

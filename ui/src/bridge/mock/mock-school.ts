@@ -88,10 +88,13 @@ const yearsOf = (files: LockFiles): Year[] =>
     exams: files.dir(`${name}/exams`).map((f) => obj(f.data)),
   }));
 
+const hasText = (v: unknown): boolean =>
+  typeof v === 'string' ? !!v.trim() : Object.values(obj(v)).some(hasText);
+
 export function schoolUsage(files: LockFiles): SchoolUsage {
   const out: SchoolUsage = { vakken: {}, secties: {} };
   const vak = (k: string) =>
-    (out.vakken[k] ??= { groepen: 0, toetsen: 0, observaties: 0, opdrachten: 0 });
+    (out.vakken[k] ??= { groepen: 0, toetsen: 0, observaties: 0, opdrachten: 0, uitleg: [] });
   const sectie = (k: string) =>
     (out.secties[k.toLowerCase()] ??= { gebruikers: 0, scores: 0, items: 0 });
   for (const year of yearsOf(files)) {
@@ -105,6 +108,11 @@ export function schoolUsage(files: LockFiles): SchoolUsage {
     for (const v of new Set(texts(obj(data).subjects))) vak(v).observaties++;
   for (const o of files.opdrachten())
     for (const v of new Set(texts(obj(o).vakken))) vak(v).opdrachten++;
+  for (const { name, data } of files.dir('templates/rtti')) {
+    const [, key, jaarlaag] = /^(x-.*)_([^_]*)\.json$/.exec(name) ?? [];
+    const { uitleg, leeradvies } = obj(data);
+    if (key && (hasText(uitleg) || hasText(leeradvies))) vak(key).uitleg.push(jaarlaag!);
+  }
   for (const { data } of files.dir('rubrics')) sectie(text(obj(data).subject)).items++;
   for (const { data } of files.dir('gebruikers'))
     for (const s of new Set(texts(obj(data).vakken))) sectie(s).gebruikers++;
@@ -196,7 +204,13 @@ function schoolProblem(files: LockFiles, old: VakSchool, now: VakSchool): string
     const was = sectieOf(key, old);
     if (!removed && (!was || sectieOf(key, now) === was)) continue;
     const u = usage.vakken[key];
-    if (!inGebruik(u)) continue;
+    if (!inGebruik(u)) {
+      if (!removed || !u?.uitleg.length) continue;
+      return (
+        `${vakNaam(key, old)} heeft nog RTTI-uitleg (klas ${u.uitleg.join(', ')}). Maak eerst die ` +
+        'teksten leeg bij Instellingen › RTTI-uitleg. Daarna kun je de code wijzigen of het vak verwijderen.'
+      );
+    }
     const how = removed ? 'worden verwijderd' : 'naar een andere sectie';
     const used = gebruikText(u).replaceAll(' · ', ', ');
     return `${vakNaam(key, old)} is in gebruik (${used}) en kan niet ${how}.`;

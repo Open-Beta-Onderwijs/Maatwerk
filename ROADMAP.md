@@ -121,12 +121,6 @@ items are candidates for a milestone's planning chat (marked).
   failed; needs the last good source kept and its offsets mapped onto the edited text (L).
 - **M3.2 n5:** a gast's list of opdrachten reads `school.json` once per opdracht
   (`rights/access.rs` `may_read`); read it once per list.
-- **M3.3 m3 (question for the user):** changing the code of an own vak that is not in use leaves its
-  RTTI-uitleg under the old code (`templates/rtti/<vak>_<jaar>.json`), and removing a vak leaves the
-  files behind. Options: move the files along, lock the code once there is an uitleg, or only say so in
-  the dialog.
-- **M3.3 n2 (question for the user):** Groep bewerken of a group without a vak cannot be saved without
-  choosing one, also when only the docent or a student changes; the vak is then fixed.
 - **M3.3 m4:** a change of vakken or combinations reads every year's files three times (the list, saving
   it, and the check under the commit lock). Measure on a large folder; act if it shows.
 - **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00

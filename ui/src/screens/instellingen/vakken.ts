@@ -15,6 +15,7 @@ import {
   examYear,
   gebruikText,
   inGebruik,
+  uitlegSlot,
   jaarlagenText,
   removeVak,
   type SchoolUsage,
@@ -248,7 +249,7 @@ function vakMenu(
         ? GEBRUIK_ONBEKEND
         : inGebruik(usage.vakken[key])
           ? `In gebruik: ${gebruikText(usage.vakken[key])}`
-          : null,
+          : uitlegSlot(usage.vakken[key]),
       run: remove,
     }),
   ];
