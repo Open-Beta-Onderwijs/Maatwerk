@@ -37,6 +37,24 @@ describe('columns', () => {
     expect(cols[0]!.attempts.map((e) => e.id)).toEqual(['a', 'a-h']);
   });
 
+  it('leaves out a test the group does not take, unless a student has data for it', () => {
+    const exams = [
+      exam({ id: 'own', volgnummer: 301, groepen: ['g'] }),
+      exam({ id: 'other', volgnummer: 302, groepen: ['h'] }),
+      exam({ id: 'moved', volgnummer: 303, groepen: ['h'] }),
+      exam({ id: 'old', volgnummer: 304 }),
+    ];
+    const records = new Map<string, ScoreRecord | null>([
+      ['1', { scores: { moved: { q1: 8 } } }],
+      ['2', null],
+    ]);
+    const ids = (cols: ReturnType<typeof columnsOf>) => cols.map((c) => c.original.id);
+    expect(ids(columnsOf(group, exams, [group], records))).toEqual(['own', 'moved', 'old']);
+    // A jaarlaag overview: the tests of every class.
+    const classes = [group, { ...group, id: 'h' }];
+    expect(ids(columnsOf({ ...group, id: 'jaarlaag' }, exams, classes))).toHaveLength(4);
+  });
+
   // User, 2026-12-10: 5wisb3 shows only the wiskunde B tests (and those without a vak),
   // also for a student who has wiskunde D grades too.
   it('a class shows only the tests of its vak and averages over them', () => {

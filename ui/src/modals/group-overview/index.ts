@@ -368,7 +368,7 @@ async function openOverview(
     return;
   }
   if (!dialog.isOpen) return;
-  model = buildGroupModel({ group, students, ...data });
+  model = buildGroupModel({ group, students, classes: scope.classes, ...data });
   showSubtitle();
   render(active);
 }

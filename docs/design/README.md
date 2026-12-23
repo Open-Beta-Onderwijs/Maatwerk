@@ -442,7 +442,9 @@ lazy-loaded with placeholders (3.4):
 
 1. **Resultaten:** rows 30 px; columns per test grouped by PERIODE, then JAAR with "gem." (the
    weighted year average, as on the card and the rapport, decision 12) and "SE" (examendossier
-   average; only for groups whose tests count for an examendossier). JAAR columns on `--foot`.
+   average; only for groups whose tests count for an examendossier). JAAR columns on `--foot`. A
+   test that the group does not take (M3 decision 47) has a column only when one of its students has
+   data for it.
    Names as links with "· leerlingnummer" and the trend arrow. Grade pills; diagnostic tests
    grey italic and out of the averages. One column per original test with the attempt that
    counts and the resit dot (3.10). A PO cell is the student's PO grade; a student not in a
