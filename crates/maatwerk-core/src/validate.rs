@@ -523,6 +523,7 @@ fn check_references(
             for problem in crate::vakken::model::problems(value) {
                 out.error(IssueKind::Shape, rel, problem);
             }
+            check_combined_vakken(json, model.as_ref().unwrap_or(&no_model), out);
             // Step 7b: `secties: { <vak>: { voorzitter: <userId> } }`; step 35 adds
             // `secretaris`: an active teacher of the vak, not the voorzitter.
             let secties = value.get("secties").and_then(Value::as_object);
@@ -679,6 +680,59 @@ fn check_references(
             check_scores(rel, year, value, students, exams, out);
             check_po_scores(rel, year, value, &exam_by, out);
             check_removed_questions(rel, year, value, &exam_by, out);
+        }
+    }
+}
+
+/// Combined vakken that a student takes both of (M3 decision 61): the picker refuses them, but a
+/// group can be made later. In the newest school year that has groups.
+fn check_combined_vakken(
+    json: &BTreeMap<&str, Value>,
+    model: &crate::vakken::model::SchoolVakken,
+    out: &mut Found,
+) {
+    let year_of = |rel: &str| {
+        let (year, rest) = rel.split_once('/')?;
+        (is_year_name(year) && rest.starts_with("groups/")).then(|| year.to_owned())
+    };
+    let Some(year) = json.keys().filter_map(|rel| year_of(rel)).max() else {
+        return;
+    };
+    let groups: Vec<&Value> = json
+        .iter()
+        .filter(|(rel, _)| year_of(rel).as_ref() == Some(&year))
+        .map(|(_, g)| g)
+        .collect();
+    let name = |key: &str| {
+        let vak = model.vakken.get(key);
+        vak.map_or_else(|| key.to_owned(), |v| v.naam.clone())
+    };
+    for (key, sectie) in &model.secties {
+        for set in &sectie.combinaties.vakken {
+            for (i, a) in set.iter().enumerate() {
+                for b in &set[i + 1..] {
+                    let n = crate::vakken::items::students_take_both(&groups, key, a, b);
+                    if n > 0 {
+                        let who = if n == 1 {
+                            "1 leerling volgt".to_owned()
+                        } else {
+                            format!("{n} leerlingen volgen")
+                        };
+                        out.warn(
+                            IssueKind::Shape,
+                            "school.json",
+                            format!(
+                                "Sectie {}: {} en {} zijn gecombineerd, maar {who} in {year} \
+                                 beide vakken. Hef de combinatie op bij Instellingen › \
+                                 Combinatievakken / -groepen, of pas de groepen aan",
+                                sectie.naam,
+                                name(a),
+                                name(b),
+                            ),
+                        );
+                    }
+                }
+            }
         }
     }
 }

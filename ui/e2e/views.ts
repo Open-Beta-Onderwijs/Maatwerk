@@ -172,11 +172,12 @@ export const VIEWS: View[] = [
     target: 'page',
     open: (p) => screen(p, name),
   })),
-  // Step 45: Instellingen is a settings menu; one view per page (step 53b: seven pages).
+  // Step 45: Instellingen is a settings menu; one view per page.
   ...[
     'school',
     'vakken',
     'secties',
+    'combinaties',
     'gemiddelden',
     'rtti',
     'snapshots',

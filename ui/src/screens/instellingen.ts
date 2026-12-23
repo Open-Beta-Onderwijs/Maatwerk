@@ -2,10 +2,10 @@
 
 // SCREEN: Instellingen (step 45, F-33, decisions 95, 114; rebuilt in step 53b, decisions 170-172,
 // 179, board 109): the title where other tabs have theirs, the page menu in the filter column,
-// the page right of it (max 900 px). The admin's pages: SCHOOL School, Secties,
+// the page right of it (max 900 px; Vakken, Secties and Combinaties 1060). The admin's pages: SCHOOL School, Secties,
 // Cijfergemiddelden, RTTI-uitleg; GEGEVENS Snapshots, Onderhoud; PROGRAMMA Editor en AI. A
-// sectievoorzitter or -secretaris (decisions 96, 116) gets RTTI-uitleg (their vak) and a
-// read-only Sectie page. Settings are saved with the menu's save bar (no pencils, no Opslaan per
+// sectievoorzitter or -secretaris (decisions 96, 116) gets RTTI-uitleg (their sectie), the
+// combinations (step M3.3) and a read-only Sectie page. Settings are saved with the menu's save bar (no pencils, no Opslaan per
 // page); actions (Herstellen…, Opruimen…, Opnieuw controleren, Map openen) act at once.
 
 import { userMessage } from '../bridge/errors';
@@ -29,6 +29,8 @@ import { renderGegevens } from './instellingen/gegevens';
 import { rapportenCard } from './instellingen/rapporten';
 import { renderRttiUitleg } from './instellingen/rtti-uitleg';
 import { renderSchool } from './instellingen/school';
+import { renderCombinaties } from './instellingen/combinaties';
+import { sectieNaam } from '../domain/vakken';
 import { renderVakken } from './instellingen/vakken';
 import { renderSectiebestuur, renderSectieOverview } from './instellingen/secties';
 
@@ -75,6 +77,11 @@ const INTRO = {
     'Een sectie is waarvoor docenten inloggen. Ze bevat één of meer vakken; elk vak hoort bij ' +
     'precies één sectie. Voorzitter en secretaris wijzigen alle scores van de sectie; het ' +
     'gastaccount leest alles zonder pincode.',
+  combinaties:
+    'Wat je hier combineert, staat in Groepen, Leerlingen en Toetsen onder één kopje met één ' +
+    'verzamelkaart, en is één keuze in de filters Schoolsoort en Vak. Een combinatie geldt in ' +
+    'alle jaarlagen. Een groep die zelf meer schoolsoorten heeft (een havo/vwo-klas), blijft een ' +
+    'eigen kopje. Alleen de beheerder, de voorzitter en de secretaris wijzigen dit.',
   gemiddelden:
     'Hoe het gemiddelde van een leerling wordt getoond, voor de hele school. Jaargemiddelde en ' +
     'SE-gemiddelde hebben elk een eigen instelling.',
@@ -87,6 +94,8 @@ const INTRO = {
   programma: 'Instellingen voor de opdrachteneditor en de AI-assistent, voor alle docenten.',
   sectie: 'Wie de sectie bestuurt, het gastaccount en de docenten van het vak.',
 };
+
+const COMBINATIES = 'Combinatievakken / -groepen';
 
 const revOf = (v: unknown) => (v as { _meta?: { rev?: number } } | null)?._meta?.rev;
 
@@ -124,7 +133,7 @@ export async function renderInstellingen(
   const { api, store, toast } = deps;
   const bestuur = store.getActiveRole()?.bestuur;
   if (!store.isAdminActive()) {
-    if (bestuur) await renderSectieInstellingen(container, bestuur);
+    if (bestuur) await renderSectieInstellingen(container, bestuur, deps);
     else container.replaceChildren();
     return;
   }
@@ -216,6 +225,14 @@ export async function renderInstellingen(
       render: (b, ctx) => renderSectiebestuur(b, api, ctx),
     },
     {
+      id: 'combinaties',
+      group: 'School',
+      label: COMBINATIES,
+      intro: INTRO.combinaties,
+      version,
+      render: (b) => renderCombinaties(b, api, null),
+    },
+    {
       id: 'gemiddelden',
       group: 'School',
       label: 'Cijfergemiddelden',
@@ -267,16 +284,31 @@ export async function renderInstellingen(
 }
 
 /** The sectievoorzitter's or -secretaris' Instellingen (decisions 96, 116, 179): their vak only. */
-async function renderSectieInstellingen(container: HTMLElement, vak: string): Promise<void> {
+async function renderSectieInstellingen(
+  container: HTMLElement,
+  vak: string,
+  { api, store }: InstellingenDeps,
+): Promise<void> {
+  const group = `Sectie ${sectieNaam(vak).toLowerCase()}`;
   const menu = settingsMenu(SECTIE_SETTINGS, [
     {
       id: 'rtti',
+      group,
       label: 'RTTI-uitleg',
       intro: INTRO.rtti,
       render: (b, ctx) => renderRttiUitleg(b, ctx, { sectie: vak }),
     },
     {
+      id: 'combinaties',
+      group,
+      label: COMBINATIES,
+      intro: INTRO.combinaties,
+      version: () => store.generation(),
+      render: (b) => renderCombinaties(b, api, vak),
+    },
+    {
       id: 'sectie',
+      group,
       label: 'Sectie',
       intro: INTRO.sectie,
       render: (b) => renderSectieOverview(b, vak),

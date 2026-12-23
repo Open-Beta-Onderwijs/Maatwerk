@@ -351,3 +351,51 @@ export function soortBlocked(c: CombiContext, soort: string): string | null {
   const set = sets?.find((s) => s.includes(soort));
   return set ? `Zit al in ${set.join(' & ')}` : null;
 }
+
+export type CombiSoort = 'schoolsoorten' | 'vakken';
+
+const setsOf = (school: VakSchool, sectie: string): Combinaties => {
+  const c = school.secties?.[sectie]?.combinaties;
+  return { schoolsoorten: c?.schoolsoorten ?? [], vakken: c?.vakken ?? [] };
+};
+
+const sameSet = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((x) => b.includes(x));
+
+/** `school` with the combinations of `sectie` changed by `change`. */
+function withSets<T extends VakSchool>(
+  school: T,
+  sectie: string,
+  soort: CombiSoort,
+  change: (sets: string[][]) => string[][],
+): T {
+  const old = school.secties?.[sectie];
+  if (!old) throw new Error('Deze sectie is intussen door iemand anders verwijderd.');
+  const sets = setsOf(school, sectie);
+  const combinaties = { ...sets, [soort]: change(sets[soort]) };
+  return { ...school, secties: { ...school.secties, [sectie]: { ...old, combinaties } } };
+}
+
+/** The school with `items` combined in `sectie`, in display order. */
+export function addCombinatie<T extends VakSchool>(
+  school: T,
+  sectie: string,
+  soort: CombiSoort,
+  items: readonly string[],
+): T {
+  return withSets(school, sectie, soort, (sets) => {
+    if (sets.some((set) => set.some((x) => items.includes(x))))
+      throw new Error('Deze combinaties zijn intussen door iemand anders gewijzigd.');
+    const order: readonly string[] =
+      soort === 'vakken' ? (school.secties?.[sectie]?.vakken ?? []) : SCHOOLSOORTEN;
+    return [...sets, order.filter((x) => items.includes(x))];
+  });
+}
+
+/** The school without that combination. */
+export const removeCombinatie = <T extends VakSchool>(
+  school: T,
+  sectie: string,
+  soort: CombiSoort,
+  items: readonly string[],
+): T => withSets(school, sectie, soort, (sets) => sets.filter((set) => !sameSet(set, items)));

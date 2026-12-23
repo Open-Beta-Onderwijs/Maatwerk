@@ -3,7 +3,18 @@
 // Step M3.3: the admin's Vakken, Secties and Combinatievakken / -groepen, on the tiny fixture.
 
 import { expect, test, type Page } from '@playwright/test';
-import { login, openSettings, readMockJson, settingsItem, watchErrors } from './helpers';
+import {
+  enterPin,
+  login,
+  logout,
+  openSettings,
+  readMockJson,
+  seedFiles,
+  settingsItem,
+  TEACHER,
+  watchErrors,
+  withMock,
+} from './helpers';
 
 interface SchoolFile {
   vakken: Record<string, Record<string, unknown>>;
@@ -185,4 +196,183 @@ test('Secties: the order waits for Opslaan, also over a dialog that saves at onc
   const saved = (await school(page)).secties.wi!;
   expect(saved.vakken).toEqual(['x-wisob', '1024', '1025', '1027', '1026']);
   expect(saved.naam).toBe('Rekenen');
+});
+
+const EXAM = '2025-2026/exams/nat-toets-h2-2025-2026.json';
+/** A klas 4 of nat in vwo and one in gymnasium, each with its own toets 401 (V401 and G401). */
+async function seedVwoGymnasium(page: Page, combined = false): Promise<void> {
+  await page.clock.setFixedTime(new Date(2026, 0, 14, 11, 0));
+  await page.goto('/');
+  const file = await readMockJson<Record<string, unknown> & SchoolFile>(page, 'school.json');
+  const exam = await readMockJson<Record<string, unknown>>(page, EXAM);
+  const files: Record<string, unknown> = {};
+  const add = (year: string, id: string, soort: string, title: string) => {
+    const rest = { jaarlaag: '4', schoolsoort: [soort], _meta: { rev: 1 } };
+    const groep = `4${id}-nat-${year}`;
+    files[`${year}/groups/${groep}.json`] = {
+      ...rest,
+      id: groep,
+      name: `4${id}`,
+      subject: 'nat',
+      vak: '1023',
+      student_ids: [],
+      teacher_ids: [],
+    };
+    const toets = `nat-${title.toLowerCase().replaceAll(' ', '-')}-${year}`;
+    files[`${year}/exams/${toets}.json`] = {
+      ...exam,
+      ...rest,
+      id: toets,
+      title,
+      groepen: [groep],
+      volgnummer: 401,
+    };
+  };
+  // First: a combination cannot be written over exams that it gives other numbers.
+  const nat = {
+    ...file.secties.nat!,
+    voorzitter: TEACHER,
+    combinaties: { schoolsoorten: combined ? [['Vwo', 'Gymnasium']] : [], vakken: [] },
+    combinatiesBevestigd: !combined,
+  };
+  files['school.json'] = {
+    ...file,
+    schoolsoort: ['Havo', 'Vwo', 'Gymnasium'],
+    secties: { ...file.secties, nat },
+  };
+  add('2025-2026', 'v', 'Vwo', 'Licht vwo');
+  add('2025-2026', 'g', 'Gymnasium', 'Licht gymnasium');
+  add('2024-2025', 'v', 'Vwo', 'Oud vwo');
+  add('2024-2025', 'g', 'Gymnasium', 'Oud gymnasium');
+  await seedFiles(page, files);
+}
+const nummer = async (page: Page, toets: string) =>
+  (await readMockJson<{ volgnummer: number }>(page, `${toets.slice(-9)}/exams/nat-${toets}.json`))
+    .volgnummer;
+const nummers = async (page: Page) => [
+  await nummer(page, 'licht-vwo-2025-2026'),
+  await nummer(page, 'licht-gymnasium-2025-2026'),
+];
+const combi = (page: Page, soort: string) => page.locator(`.combi-card[data-soort="${soort}"]`);
+async function kiesVwoGymnasium(page: Page): Promise<void> {
+  const kaart = combi(page, 'schoolsoorten');
+  await kaart.getByRole('button', { name: '+ Combinatie' }).click();
+  await expect(kaart.getByRole('button', { name: 'Combineren' })).toBeDisabled();
+  await kaart.getByRole('button', { name: 'Vwo', exact: true }).click();
+  await kaart.getByRole('button', { name: 'Gymnasium', exact: true }).click();
+  await kaart.getByRole('button', { name: 'Combineren' }).click();
+}
+
+test('Combinatievakken: V401 and G401 become VG401 and VG402 after a confirmation', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await seedVwoGymnasium(page);
+  await adminPage(page, 'combinaties');
+  await page.locator('#combi-sectie').selectOption('nat');
+  await kiesVwoGymnasium(page);
+  const lijst = page.locator('#toetsnummers');
+  await expect(lijst.locator('tbody tr:has(td)')).toHaveCount(2);
+  await expect(lijst.locator('tbody')).toContainText('V401');
+  await expect(lijst.locator('tbody')).toContainText('G401');
+  await expect(lijst.locator('tbody')).toContainText('VG401');
+  await expect(lijst.locator('tbody')).toContainText('VG402');
+  await expect(lijst.locator('tbody')).not.toContainText('Oud');
+
+  // Cancel: nothing is written.
+  await lijst.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(lijst).toHaveCount(0);
+  expect(await nummers(page)).toEqual([401, 401]);
+  expect((await school(page)).secties.nat!.combinaties).toEqual({ schoolsoorten: [], vakken: [] });
+
+  await combi(page, 'schoolsoorten').getByRole('button', { name: 'Combineren' }).click();
+  await lijst.getByRole('button', { name: 'Opslaan en nummeren' }).click();
+  await expect(combi(page, 'schoolsoorten').locator('.combi-row')).toContainText('Vwo&Gymnasium');
+  expect([...(await nummers(page))].sort()).toEqual([401, 402]);
+  expect((await school(page)).secties.nat!.combinaties).toEqual({
+    schoolsoorten: [['Vwo', 'Gymnasium']],
+    vakken: [],
+  });
+  // Another school year keeps its numbers.
+  expect(await nummer(page, 'oud-vwo-2024-2025')).toBe(401);
+  expect(await nummer(page, 'oud-gymnasium-2024-2025')).toBe(401);
+
+  // Taken apart again: each category starts at 401.
+  await page.getByRole('button', { name: 'Combinatie Vwo & gymnasium opheffen' }).click();
+  await lijst.getByRole('button', { name: 'Opslaan en nummeren' }).click();
+  await expect(combi(page, 'schoolsoorten')).toContainText('Nog niets gecombineerd.');
+  expect(await nummers(page)).toEqual([401, 401]);
+  expect(errors).toEqual([]);
+});
+
+test('Combinatievakken: data that changes before the confirmation gives a new list', async ({
+  page,
+}) => {
+  await seedVwoGymnasium(page);
+  await adminPage(page, 'combinaties');
+  await page.locator('#combi-sectie').selectOption('nat');
+  await kiesVwoGymnasium(page);
+  const lijst = page.locator('#toetsnummers');
+  await expect(lijst.locator('tbody')).toContainText('G401');
+  await withMock(page, (m) => {
+    const path = '2025-2026/exams/nat-licht-gymnasium-2025-2026.json';
+    const exam = JSON.parse(m.peek(path)!) as object;
+    m.externalWrite(path, { ...exam, volgnummer: 407, _meta: { rev: 9 } });
+  });
+  await lijst.getByRole('button', { name: 'Opslaan en nummeren' }).click();
+  await expect(lijst).toContainText('De gegevens zijn intussen gewijzigd');
+  await expect(lijst.locator('tbody')).toContainText('G407');
+  expect(await nummers(page)).toEqual([401, 407]);
+  await lijst.getByRole('button', { name: 'Opslaan en nummeren' }).click();
+  await expect(combi(page, 'schoolsoorten').locator('.combi-row')).toHaveCount(1);
+  expect([...(await nummers(page))].sort()).toEqual([401, 402]);
+});
+
+test('Combinatievakken: the voorzitter accepts, and finishes an interrupted change', async ({
+  page,
+}) => {
+  await seedVwoGymnasium(page, true);
+  await page.goto('/');
+  await page.locator('.subject-card[data-subject="nat"]').click();
+  await page.locator(`.badge-voorzitter[data-voorzitter-id="${TEACHER}"]`).click();
+  await enterPin(page);
+  await openSettings(page, 'combinaties');
+  await expect(page.locator('#combi-sectie')).toHaveCount(0);
+  await page.locator('#combi-afgeleid').getByRole('button', { name: 'Accepteren' }).click();
+  await expect(page.locator('#combi-afgeleid')).toHaveCount(0);
+  expect((await school(page)).secties.nat!.combinatiesBevestigd).toBe(true);
+
+  // The combination was saved, the numbers were not: both are 401 now.
+  await page.locator('#combi-dubbel').getByRole('button', { name: 'Nummers herstellen' }).click();
+  await page.locator('#toetsnummers').getByRole('button', { name: 'Herstellen' }).click();
+  await expect(page.locator('#combi-dubbel')).toHaveCount(0);
+  expect([...(await nummers(page))].sort()).toEqual([401, 402]);
+
+  // A docent has no such page.
+  await logout(page);
+  await login(page);
+  await expect(page.locator('.nav-btn[data-screen="instellingen"]')).toBeHidden();
+});
+
+test('Combinatievakken: the picker says why vakken cannot be combined', async ({ page }) => {
+  await adminPage(page, 'combinaties');
+  await page.locator('#combi-sectie').selectOption('wi');
+  const kaart = combi(page, 'vakken');
+  await kaart.getByRole('button', { name: '+ Combinatie' }).click();
+  await kaart.getByRole('button', { name: 'Wiskunde B', exact: true }).click();
+  await expect(kaart.getByRole('button', { name: 'Wiskunde D', exact: true })).toBeDisabled();
+  await expect(kaart).toContainText('Wiskunde D: kan niet met Wiskunde B');
+  await expect(kaart).toContainText('Wiskunde onderbouw: andere jaarlagen dan Wiskunde B');
+  await kaart.getByRole('button', { name: 'Annuleren' }).click();
+  await kaart.getByRole('button', { name: '+ Combinatie' }).click();
+  await kaart.getByRole('button', { name: 'Wiskunde A', exact: true }).click();
+  await kaart.getByRole('button', { name: 'Wiskunde C', exact: true }).click();
+  await kaart.getByRole('button', { name: 'Combineren' }).click();
+  // No toets has these vakken: saved without a list.
+  await expect(kaart.locator('.combi-row')).toContainText('wiskunde A & wiskunde C');
+  await expect(page.locator('#toetsnummers')).toHaveCount(0);
+  expect((await school(page)).secties.wi!.combinaties).toEqual({
+    schoolsoorten: [],
+    vakken: [['1024', '1026']],
+  });
 });

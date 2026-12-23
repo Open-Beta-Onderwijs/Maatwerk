@@ -67,6 +67,7 @@ test('Instellingen: the admin menu, grouped, one page at a time, remembered (ste
     'School',
     'Vakken',
     'Secties',
+    'Combinatievakken / -groepen',
     'Cijfergemiddelden',
     'RTTI-uitleg',
     'Snapshots',
@@ -87,7 +88,7 @@ test('Instellingen: the admin menu, grouped, one page at a time, remembered (ste
   );
   await expect(page.locator('#settings-save')).toBeHidden();
   await nav.locator('[aria-current="page"]').focus();
-  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
   await expect(nav.locator('[aria-current="page"]')).toHaveText('Cijfergemiddelden');
   await page.keyboard.press('End');
   await expect(page.locator('.settings-menu__pane[data-item="programma"]')).toBeVisible();

@@ -5,6 +5,7 @@ import { vakCatalogue } from '../../src/bridge/mock/mock-school';
 import { addVakken, examenjaarText, linkTargets, type Keuze } from '../../src/modals/vakcodetabel';
 import type { Vak } from '../../src/domain/types';
 import {
+  addCombinatie,
   beideGevolgd,
   catalogueRows,
   codesText,
@@ -15,6 +16,7 @@ import {
   letterClash,
   linkVmbo,
   placeVak,
+  removeCombinatie,
   removeVak,
   renameVak,
   slug,
@@ -215,5 +217,29 @@ describe('what may be combined', () => {
     expect(vakBlocked(c, '1026', [])).toBe('Zit al in Wiskunde A & Wiskunde C');
     expect(soortBlocked(c, 'Vwo')).toBe('Zit al in Vwo & Gymnasium');
     expect(soortBlocked(c, 'Havo')).toBeNull();
+  });
+});
+
+describe('the combinations of a sectie', () => {
+  test('a new one is in the order of the sectie or of the schoolsoorten', () => {
+    const vakken = addCombinatie(
+      removeCombinatie(school, 'wi', 'vakken', ['1024', '1026']),
+      'wi',
+      'vakken',
+      ['1025', '1024'],
+    );
+    expect(vakken.secties.wi.combinaties.vakken).toEqual([['1024', '1025']]);
+    const bio = addCombinatie(school, 'bio', 'schoolsoorten', ['Gymnasium', 'Vwo']);
+    expect((bio.secties.bio as { combinaties?: unknown }).combinaties).toEqual({
+      schoolsoorten: [['Vwo', 'Gymnasium']],
+      vakken: [],
+    });
+    expect(bio.secties.wi).toEqual(school.secties.wi);
+  });
+
+  test('something that is combined already is not combined twice', () => {
+    expect(() => addCombinatie(school, 'wi', 'vakken', ['1025', '1026'])).toThrow('intussen');
+    const none = removeCombinatie(school, 'wi', 'schoolsoorten', ['Vwo', 'Gymnasium']);
+    expect(none.secties.wi.combinaties).toEqual({ schoolsoorten: [], vakken: [['1024', '1026']] });
   });
 });

@@ -1,0 +1,44 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Vakken"
+    - button "Secties"
+    - button "Combinatievakken / -groepen"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "Combinatievakken / -groepen":
+    - heading "Combinatievakken / -groepen" [level=3]
+    - paragraph: Wat je hier combineert, staat in Groepen, Leerlingen en Toetsen onder één kopje met één verzamelkaart, en is één keuze in de filters Schoolsoort en Vak. Een combinatie geldt in alle jaarlagen. Een groep die zelf meer schoolsoorten heeft (een havo/vwo-klas), blijft een eigen kopje. Alleen de beheerder, de voorzitter en de secretaris wijzigen dit.
+    - text: Sectie
+    - combobox "Sectie":
+      - option "Biologie" [selected]
+      - option "Natuurkunde"
+      - option "Scheikunde"
+      - option "Wiskunde"
+    - heading "Schoolsoorten combineren" [level=4]
+    - paragraph: De schoolsoorten van de school. Een gemengde klas (havo/vwo) staat hier los van.
+    - button "+ Combinatie"
+    - paragraph: Nog niets gecombineerd.
+    - heading "Vakken combineren" [level=4]
+    - paragraph: Alleen vakken die in dezelfde jaarlagen gegeven worden.
+    - paragraph: "Deze sectie heeft één vak: er is niets te combineren."
+    - heading "Zo wordt het in Groepen en Toetsen" [level=4]
+    - paragraph: /Met de groepen van \d+-\d+\./
+    - paragraph: Er zijn nog geen groepen in dit schooljaar.

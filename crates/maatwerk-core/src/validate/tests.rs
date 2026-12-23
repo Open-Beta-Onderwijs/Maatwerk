@@ -1707,3 +1707,52 @@ fn the_vakken_of_1_3_are_checked() {
         );
     }
 }
+
+/// M3 decision 61: a combined pair that a student of the current year takes both of.
+#[test]
+fn combined_vakken_that_a_student_takes_both_of_are_a_warning() {
+    let (_tmp, data) = copy();
+    let vak = |naam: &str, letter: &str| {
+        serde_json::json!({ "naam": naam, "letter": letter, "jaarlagen": ["4"],
+                            "schoolsoorten": ["Havo", "Vwo"] })
+    };
+    let path = data.join("school.json");
+    let mut school: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    school["vakken"] = serde_json::json!({ "x-a": vak("Vak A", "A"), "x-b": vak("Vak B", "B") });
+    school["secties"] = serde_json::json!({ "wi": {
+        "naam": "Wiskunde", "vakken": ["x-a", "x-b"],
+        "combinaties": { "schoolsoorten": [], "vakken": [["x-a", "x-b"]] }
+    } });
+    fs::write(&path, serde_json::to_vec(&school).unwrap()).unwrap();
+    let group = |year: &str, id: &str, vak: &str, students: &[&str]| {
+        let dir = data.join(year).join("groups");
+        fs::create_dir_all(&dir).unwrap();
+        let g = serde_json::json!({ "id": id, "name": id, "subject": "wi", "vak": vak,
+            "jaarlaag": "4", "schoolsoort": ["Vwo"], "student_ids": students });
+        fs::write(
+            dir.join(format!("{id}.json")),
+            serde_json::to_vec(&g).unwrap(),
+        )
+        .unwrap();
+    };
+    const TEXT: &str = "1 leerling volgt in 2025-2026 beide vakken";
+    // An earlier year does not count.
+    group("2024-2025", "ga", "x-a", &["1"]);
+    group("2024-2025", "gb", "x-b", &["1"]);
+    group("2025-2026", "ga", "x-a", &["1", "2"]);
+    group("2025-2026", "gb", "x-b", &["3"]);
+    let report = check(&data).unwrap();
+    assert!(!has(
+        &report,
+        IssueKind::Shape,
+        "school.json",
+        "gecombineerd"
+    ));
+    group("2025-2026", "gb", "x-b", &["2", "3"]);
+    let report = check(&data).unwrap();
+    assert!(
+        has(&report, IssueKind::Shape, "school.json", TEXT),
+        "{:#?}",
+        report.issues
+    );
+}
