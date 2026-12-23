@@ -80,7 +80,7 @@ export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slic
 export const examYear = (year: string): number => Number(year.slice(5)) || 0;
 
 /** Whether the vak has an exam in that year or later (M3 decision 33). */
-export const isCurrent = (v: CatalogusVak, year: number): boolean =>
+const isCurrent = (v: CatalogusVak, year: number): boolean =>
   v.laatsteExamenjaar === null || v.laatsteExamenjaar >= year;
 
 /** The key of the school's vak that has this code (the key itself, or its code in the table). */
@@ -107,10 +107,6 @@ const range = (from: number, to: number): string[] =>
 /** The last jaarlaag of a schoolsoort (as the core's `last_jaarlaag`). */
 export const lastJaarlaag = (schoolsoort: string): number =>
   schoolsoort === 'Havo' ? 5 : schoolsoort.startsWith('Vmbo') ? 4 : 6;
-
-/** The jaarlagen that the schoolsoorten have together. */
-export const jaarlagenOf = (schoolsoorten: readonly string[]): string[] =>
-  range(1, Math.max(0, ...schoolsoorten.map(lastJaarlaag)));
 
 /** The schoolsoorten of the school that the row has a code for. */
 export const offeredSoorten = (v: CatalogusVak, schoolsoorten: readonly string[]): string[] =>

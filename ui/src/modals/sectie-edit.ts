@@ -18,7 +18,7 @@ const EMOJI = [
 ];
 
 /** The school with a new sectie; its key is a free slug of the name. */
-export function addSectie(school: School, naam: string, emoji: string): School {
+function addSectie(school: School, naam: string, emoji: string): School {
   const key = freeKey(slug(naam), (k) => k in (school.secties ?? {}));
   const sectie = {
     naam,
