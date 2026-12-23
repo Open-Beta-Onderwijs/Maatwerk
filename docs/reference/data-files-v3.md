@@ -325,7 +325,8 @@ berichten-gelezen/<id>.json   { gelezen: { <thread-id>: <time> } }   (0.47; was 
   folder; step 53, review 48 m3, quirk B35). Before 0.47 every colleague's read state came along with the user files (review 48 n7); the
   own file ends that.
 - **Rights** (`maatwerk_core::berichten`, decision 100): an exam thread is read and written by the
-  teachers of a linked group (vak, jaarlaag and a shared schoolsoort of an exam of the family),
+  teachers of a linked group (one of the `groepen` of an exam of the family; an exam without them:
+  its vak, jaarlaag and a shared schoolsoort),
   the voorzitter and secretaris of the vak and the admin; an opdracht thread by the active
   teachers of its vak and the admin; a rubric thread by the active teachers of the rubric's
   `subject` and the admin (user, 2026-12-07); in all by a colleague tagged in a message that is

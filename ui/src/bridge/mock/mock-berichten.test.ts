@@ -14,7 +14,7 @@ const OP1 = 'opdracht_opdracht_1';
 const MARK = '\uFFFC';
 
 /** As the core tests: A (3a), B (4a) and voorzitter V of nat, C of bio, the admin (`adminVak`). */
-function rig(adminVak = 'nat'): MockApi {
+function rig(adminVak = 'nat', more: Record<string, unknown> = {}): MockApi {
   const files: MockSeed['files'] = {};
   const put = (rel: string, v: unknown) => (files[rel] = { text: JSON.stringify(v) });
   for (const [id, isAdmin, vak] of [
@@ -69,6 +69,7 @@ function rig(adminVak = 'nat'): MockApi {
     naam: 'Eenheden',
     vakken: ['nat'],
   });
+  for (const [rel, v] of Object.entries(more)) put(rel, v);
   return new MockApi({ files, dirs: [] });
 }
 
@@ -99,6 +100,32 @@ describe('mock berichten', () => {
     await api.loginGast('nat');
     await expect(api.berichtenThread(T1)).rejects.toMatchObject({ code: 'forbidden' });
     expect(await api.berichtenThreads()).toEqual([]);
+  });
+
+  it("the exam's groups decide who reads its thread (review M3.4 M1)", async () => {
+    const group = (id: string, soort: string, docent: string) => ({
+      [`${Y}/groups/${id}.json`]: {
+        id,
+        subject: 'nat',
+        jaarlaag: '3',
+        schoolsoort: [soort],
+        docenten: [docent],
+      },
+    });
+    const groups = { ...group('3b', 'Havo', 'gebr-b'), ...group('3g', 'Gymnasium', 'gebr-v') };
+    const linked = async (groepen?: string[]) => {
+      const e = { subject: 'nat', jaarlaag: '3', schoolsoort: ['Havo'], groepen };
+      const api = rig('nat', {
+        ...groups,
+        [`${Y}/exams/t1.json`]: { ...e, id: 't1', title: 'H1' },
+        [`${Y}/exams/t1h.json`]: { ...e, id: 't1h', title: 'H1', parent_id: 't1' },
+      });
+      await as(api, 'admin');
+      return (await api.berichtenThread(T1)).linked;
+    };
+    expect(await linked()).toEqual(['gebr-a', 'gebr-b']);
+    // 3b is unticked; 3g takes the exam though the exam's own schoolsoort is Havo.
+    expect(await linked(['3a', '3g'])).toEqual(['gebr-a', 'gebr-v']);
   });
 
   it('the admin reads every opdracht thread, also of another vak (user, 2026-12-05)', async () => {

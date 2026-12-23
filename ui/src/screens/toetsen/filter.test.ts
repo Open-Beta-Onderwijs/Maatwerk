@@ -70,18 +70,23 @@ describe('Toetsen filters (review 1.0 m50)', () => {
     expect(ids(filterExams(list, { ...base, periodes: new Set(['geen']) }))).toEqual(['n']);
   });
 
-  it("eigen: a group of the teacher with the exam's jaarlaag and a shared schoolsoort", () => {
+  it('eigen: a group of the teacher takes the exam (M3 decision 47)', () => {
     const list = [
       exam('ok', { jaarlaag: 3, schoolsoort: ['Havo'] }),
       exam('jl', { jaarlaag: 4, schoolsoort: ['Havo'] }),
       exam('ss', { jaarlaag: 3, schoolsoort: ['Vwo'] }),
+      // It names no schoolsoort: every group of its jaarlaag takes it.
       exam('none', { jaarlaag: 3, schoolsoort: [] }),
+      // Review M3.4 m5: its groepen decide.
+      exam('unticked', { groepen: ['g2'] }),
+      exam('ticked', { schoolsoort: ['Vwo'], groepen: ['g1'] }),
     ];
     const groups = [
-      { docenten: ['t1'], jaarlaag: '3', schoolsoort: ['Havo'] },
-      { docenten: ['t2'], jaarlaag: 4, schoolsoort: ['Havo', 'Vwo'] },
+      { id: 'g1', docenten: ['t1'], jaarlaag: '3', schoolsoort: ['Havo'] },
+      { id: 'g2', docenten: ['t2'], jaarlaag: 4, schoolsoort: ['Havo', 'Vwo'] },
     ];
-    expect(ids(filterExams(list, { ...base, eigen: { userId: 't1', groups } }))).toEqual(['ok']);
+    const own = { ...base, eigen: { userId: 't1', groups } };
+    expect(ids(filterExams(list, own))).toEqual(['ok', 'none', 'ticked']);
     expect(ids(filterExams(list, { ...base, eigen: { userId: 't3', groups } }))).toEqual([]);
   });
 

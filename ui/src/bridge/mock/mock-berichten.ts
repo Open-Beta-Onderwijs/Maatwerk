@@ -7,7 +7,13 @@
 
 import { bestuurOf } from '../../domain/rights';
 import { backendError } from '../errors';
-import { sectieOf, type VakSchool } from '../../domain/vakken';
+import {
+  sectieOf,
+  takesExam,
+  type TakerExam,
+  type TakerGroup,
+  type VakSchool,
+} from '../../domain/vakken';
 import { versionName } from '../../domain/versies';
 import type { Message, MessageInput, Tag, TagKind, ThreadSummary, ThreadView } from '../bindings';
 import { examNumber, type AttemptFields } from '../../domain/exam-info';
@@ -149,15 +155,8 @@ function examTarget(files: BerichtenFiles, t: { year: string; exam: string }): T
   for (const { data } of files.dir(`${t.year}/groups`)) {
     const group = obj(data);
     if (text(group.subject).toLowerCase() !== vak.toLowerCase()) continue;
-    const soorten = strList(group.schoolsoort);
-    const matches = family.some((e) => {
-      const examSoorten = strList(e.schoolsoort);
-      return (
-        text(e.jaarlaag) === text(group.jaarlaag) &&
-        (examSoorten.length === 0 || soorten.some((s) => examSoorten.includes(s)))
-      );
-    });
-    if (matches) for (const d of strList(group.docenten)) linked.add(d);
+    if (family.some((e) => takesExam(group as unknown as TakerGroup, e as TakerExam)))
+      for (const d of strList(group.docenten)) linked.add(d);
   }
   return {
     vak,

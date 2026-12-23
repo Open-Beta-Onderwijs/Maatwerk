@@ -5,14 +5,18 @@
 // always passes that filter.
 
 import { matchesPeriode } from '../../shell/filter-labels';
-import { examVakken, passesVakFilter, type VakFilter } from '../../domain/vakken';
+import {
+  examVakken,
+  passesVakFilter,
+  takesExam,
+  type TakerGroup,
+  type VakFilter,
+} from '../../domain/vakken';
 import type { Exam } from '../../domain/types';
 import { periodeNr } from './cards';
 
-interface ExamGroup {
+interface ExamGroup extends TakerGroup {
   docenten?: string[];
-  jaarlaag?: unknown;
-  schoolsoort?: string[];
 }
 
 export interface ExamFilters {
@@ -23,7 +27,7 @@ export interface ExamFilters {
   periodes: ReadonlySet<string>;
   /**
    * "Eigen": the teacher and the groups of the year; an exam shows when one of the teacher's
-   * groups has its jaarlaag and shares a schoolsoort. Null for all.
+   * groups takes it (M3 decision 47). Null for all.
    */
   eigen: { userId: string; groups: readonly ExamGroup[] } | null;
 }
@@ -46,13 +50,7 @@ export function filterExams<T extends Exam>(list: readonly T[], f: ExamFilters):
 
   if (f.eigen) {
     const own = groupsOf(f.eigen.groups, f.eigen.userId);
-    exams = exams.filter((e) =>
-      own.some(
-        (g) =>
-          String(g.jaarlaag) === String(e.jaarlaag) &&
-          (g.schoolsoort ?? []).some((ss) => (e.schoolsoort ?? []).includes(ss)),
-      ),
-    );
+    exams = exams.filter((e) => own.some((g) => takesExam(g, e)));
   }
 
   const byId = new Map(exams.map((e) => [e.id, e]));

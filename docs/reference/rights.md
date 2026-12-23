@@ -64,7 +64,8 @@ berichten by their thread's exam, opdracht or rubric.
    chips on the Observaties tab) comes from `observatie_usage`: per observatie only the scope of
    each linked test and rubric (jaarlaag, schoolsoorten, sectie, vakken), no titles, ids
    or students; never another vak's exams or rubrics themselves (**new**, decision 217).
-4. `berichten::access::may_read`: the teachers linked to the thread's exam, opdracht or rubric,
+4. `berichten::access::may_read`: the teachers linked to the thread's exam (a group of theirs takes
+   it: its `groepen`, M3 decision 47), opdracht or rubric,
    who was tagged, the bestuur of the vak, the admin. Never through the generic file commands.
 5. Snapshot names and the newest intact copy of a file; restoring is a write (below). Also what the
    migration to 1.3 did, from its state file (`migration_report`: the numbers and notices, M3
@@ -113,8 +114,9 @@ Before a login nothing is written, except the PIN flows (first PIN, recovery cod
 file restore on the start-up error screen.
 
 7. The score lock (decisions 78-79): the student is in a group of the vak whose `docenten` name
-   the teacher, and that group takes the exam (its `groepen`, M3 decision 47). An exam edit's own consequences stay open to every teacher of the vak (dropping
-   removed observaties, clearing a deleted exam, a PO projectgroep change; ADR-0006 amendment).
+   the teacher, and that group takes the exam (its `groepen`, M3 decision 47). An exam edit's own
+   consequences stay open to every teacher of the vak (dropping removed observaties, clearing a
+   deleted exam, a PO projectgroep change; ADR-0006 amendment).
 8. Decision 219: a docent or bestuur of one of the observatie's vakken changes it but keeps their
    own vak in `subjects`; deleting needs an observatie of the vak alone (a shared one: remove the
    own vak, or the admin deletes it). The gast's "Kopieer naar" shares through its own command,
