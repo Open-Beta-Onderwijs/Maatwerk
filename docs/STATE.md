@@ -22,12 +22,17 @@ from the CI of #29, which ran on the same code.
 - [x] a. Category headings.
 - [x] b. Leerlingen per group.
 - [x] c. Verzamelkaarten over combinations.
-- [ ] Stop 1: the numbers. The note is ready (`docs/notes/M3.6-numbers.md`) and waits for the user.
-- [ ] Stop 2: the look (catalogue before/after).
+- [ ] Stop 1: the numbers. The note is ready (`docs/notes/M3.6-numbers.md`); **not yet approved**.
+- [ ] Stop 2: the look (catalogue before/after); **not yet approved**.
 - [ ] d. `/step-finish`, and alongside the review the check for tests that no longer test anything because
-      the 1.3 data model does not allow their premise (user, 2026-12-24; `PLAN.md` M3.6 d).
+      the 1.3 data model does not allow their premise, with the fixes (user, 2026-12-24; `PLAN.md` M3.6 d).
+      None noted so far; nobody has looked for them yet.
 
-**Next action:** the user's OK on Stop 1 and the questions below; then Stop 2.
+The step does not wait at Stop 1 or Stop 2 (user, 2026-12-24). The numbers and the catalogue still need
+the user's OK before the merge. Goldens, the data format and new grade functions wait for the user as before.
+
+**Next action:** a new session goes straight on: the Stop 2 catalogue, the review and its fixes, the test
+check with fixes, an exe for the user to test on a copy of the data, then the PR, watched until CI is green.
 
 Gotchas:
 
@@ -42,7 +47,7 @@ Gotchas:
    groups they were made for.
 2. The ARIA snapshots `exam-menu`, `user-menu-teacher` and `user-menu-admin` show the lists with the new
    headings behind their menu. They are not in the plan's list of views, so they are not updated and fail in
-   e2e and CI. Recommendation: update them.
+   e2e and CI; CI cannot get green, nor reach the Rust tests, before they are. Recommendation: update them.
 3. "Leerlingen zonder groep" is long for a vak that not everyone takes (natuurkunde in `school`: 217 of 533
    students). Now also limited to the jaarlagen of the sectie's vakken. Recommendation: leave out a jaarlaag
    in which the sectie has no groups, and start these headings folded for klas 4-6.
