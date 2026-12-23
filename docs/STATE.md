@@ -18,8 +18,26 @@ Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is whe
 
 - [x] The four opening questions are answered (user, 2026-12-23): M3 decisions 90-93.
 - [x] a. Spec: `docs/design/README.md` 4.20.
+- [x] Core: the locks on vakken and secties, and the renumbering after a changed combination
+      (`renumber.rs`, M3 decision 90): list, confirmation, a fresh list when the data changed, "Nummers
+      herstellen" after an interruption.
+- [x] b-h: Instellingen › Vakken, Secties and Combinatievakken / -groepen, groups without a vak, the login,
+      the vak chips per sectie, the RTTI-uitleg per vak.
+- [x] i. 55b.1: no raw error text.
+- [x] Prepared for stop 1: `target/catalogue-M3.3/compare.html` (voor/na) and `target/screens-M3.3/` (light
+      and dark, also the toetsnummers list, which the catalogue lacks).
 
-**Next action:** the sub-tasks b-i, then stop 1.
+**Next action:** stop 1: the user's design check. Then its fixes and `/step-finish` (j).
+
+Small choices to confirm at stop 1 (easy to change):
+
+- Giving a group with students its missing vak asks for confirmation, since it is then fixed.
+- The last chosen vak of the own sectie cannot be turned off in an observatie or opdracht; a sectie with one
+  vak has it chosen in a new opdracht.
+- A vak ticked in the vakcodetabel is removed with ⋮ › Verwijderen, not by unticking it.
+- Extending a combination: remove it first, then make the larger one.
+
+M3 decision 39 (no Schoolsoort filter with one schoolsoort) is left to M3.5, with the filters.
 
 Gotchas:
 
