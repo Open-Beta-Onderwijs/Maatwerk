@@ -249,10 +249,10 @@ test('Opdracht toevoegen met AI: saved, the editor opens and sends the message',
     .getByRole('group', { name: 'Schoolsoort' })
     .getByRole('button', { name: 'Havo' })
     .click();
-  await dlg
-    .getByRole('group', { name: 'Vakken' })
-    .getByRole('button', { name: 'Natuurkunde' })
-    .click();
+  // The one vak of the own sectie is chosen from the start (M3.3).
+  await expect(
+    dlg.getByRole('group', { name: 'Vakken' }).getByRole('button', { name: 'Natuurkunde' }),
+  ).toHaveAttribute('aria-pressed', 'true');
   await dlg.getByRole('group', { name: 'Jaarlagen' }).getByRole('button', { name: '4' }).click();
   const sw = dlg.getByRole('switch', { name: 'Eerste versie laten maken met AI' });
   await sw.click();
