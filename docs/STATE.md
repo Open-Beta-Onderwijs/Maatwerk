@@ -2,31 +2,18 @@
 
 # State
 
-Last updated: 2026-12-23 (M3.4 started)
-Branch: `step/M3.4-toetsen-groepen-nummering` (worktree `C:\Users\Matthias\git\maatwerk-M3.4`)
+Last updated: 2026-12-23 (M3.4: PR open)
+Branch: `step/M3.4-toetsen-groepen-nummering`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
 
-M3.3 is merged (PR #27, 2026-12-23, tag `step-M3.3`): `docs/archive/M3/state/M3.3.md`,
-`docs/reviews/M3.3.md`.
+**Current step:** none. M3.4 (Exams: groups, badge, numbering) is built and reviewed, its PR is open;
+stop 2 waits for the user (question 1). What was done: `docs/archive/M3/state/M3.4.md`; the review:
+`docs/reviews/M3.4.md`.
 
-## Step M3.4: Exams: groups, badge, numbering
-
-Plan: `PLAN.md` section 4, "M3.4" (sub-tasks a-d, size M). Started from the M3.3 branch (user,
-2026-12-23); `origin/main` with the merge of #27 is merged in.
-
-- [x] Start: `npm run knip` in `CLAUDE.md`, the cross-spawn update in the `ROADMAP.md` intake.
-- [x] a. Groepen row.
-- [x] Review M3.3 m3 and n2, answered by the user (M3 decisions 96, 97).
-- [x] b. Only the chosen groups count.
-- [x] c. The badge in two halves.
-- [x] Stop 1 (user, 2026-12-23): the numbers are OK (`docs/notes/M3.4-numbers.md`, M3 decision 98), and
-      so are the choices built on the way (M3 decisions 99, 100).
-- [ ] Stop 2: catalogue before/after in `target/catalogue-M3.4/compare.html`, awaiting the user's OK,
-      which comes before the merge.
-- [ ] d. `/step-finish`.
-
-**Next action:** `/step-finish`; the user asked not to wait for stop 2 first (2026-12-23).
+**Next action:** the user answers the open questions, tries `target\release\maatwerk.exe` on a copy of
+real data (`docs/manual-test.md`, "Setup") and merges the PR. Something wrong: fix it on this branch
+first. Next: the next step of `PLAN.md`, M3.5, with `/next-step` (it tags `step-M3.4`).
 
 Gotchas:
 
@@ -37,4 +24,7 @@ Gotchas:
 
 ## Open questions
 
-1. Stop 2 of M3.4: is the look OK? The user looks at the catalogue before the merge.
+1. Stop 2 of M3.4, before the merge: is the look OK? Open `target/catalogue-M3.4/compare.html`.
+2. Review M3.4 M2: must the class numbers in the rapport (class result per question, top 10/20,
+   histogram) follow the groups of the exam too? Before/after table in `docs/reviews/M3.4.md`;
+   recommended: yes.
