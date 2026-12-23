@@ -90,7 +90,7 @@ test.describe('exam list (spec 4.7)', () => {
     await expect(page.locator('.tcard .tcard-pill--kind').first()).toHaveText(/^(Toets|SE-toets)$/);
   });
 
-  test('cards: three per row per jaarlaag, periode labels, the two lines and the numbers', async ({
+  test('cards: three per row per category, periode labels, the two lines and the numbers', async ({
     page,
   }) => {
     // Three columns need 1000 px of results beside the filter sidebar (step 50, spec 2.1).
@@ -98,7 +98,7 @@ test.describe('exam list (spec 4.7)', () => {
     await login(page);
     await toetsen(page);
     const grid = page.locator('.tgrid').first();
-    await expect(page.locator('.tsection-label').first()).toHaveText(/^Jaarlaag /);
+    await expect(page.locator('#exam-list .cat-title').first()).toHaveText(/^Havo \/ vwo 3$/);
     expect(
       await grid.evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length),
     ).toBe(3);

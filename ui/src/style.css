@@ -274,28 +274,6 @@ body::after {
   opacity: 0.5;
 }
 
-/* ── Section headings ─────────────────────────────────────────────────────── */
-.section-heading-jaarlaag {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent-text);
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  padding: 14px 0 4px;
-  border-bottom: 2px solid var(--accent);
-  margin-bottom: 6px;
-}
-.section-heading-jaarlaag:first-child {
-  padding-top: 0;
-}
-.section-heading-stamklas {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  padding: 8px 0 2px;
-  margin-bottom: 4px;
-}
-
 /* ── Cards ────────────────────────────────────────────────────────────────── */
 .card-list {
   display: flex;
@@ -314,7 +292,7 @@ body::after {
 }
 /* Long student lists (Step 7c): cards out of view skip style, layout and paint;
    `auto` keeps a card's last real height once it has been shown. */
-#student-list > .card {
+#student-list .card {
   content-visibility: auto;
   contain-intrinsic-size: auto 40px;
 }

@@ -18,7 +18,7 @@ import {
   type Shown,
   type VakNumbers,
 } from '../../domain/numbers';
-import { classVak } from '../../domain/cohorts';
+import { classVak } from '../../domain/category-sections';
 import { groupFitsExam } from '../../domain/vakken';
 import { hasData } from '../../domain/has-data';
 import {

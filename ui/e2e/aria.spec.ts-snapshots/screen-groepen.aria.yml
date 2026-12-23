@@ -12,6 +12,7 @@
 - main:
   - heading "Groepen" [level=2]
   - text: 2 groepen
+  - button "Alles inklappen"
   - complementary "Filters":
     - group "Zoek groep":
       - text: ""
@@ -51,7 +52,8 @@
       - text: Klas 5
       - checkbox "Klas 6" [checked]
       - text: Klas 6
-  - text: Jaarlaag 3
+  - heading "Havo / vwo 3, 2 groepen · 8 leerlingen" [level=3]:
+    - button "Havo / vwo 3, 2 groepen · 8 leerlingen" [expanded]: Havo / vwo 3 2 groepen · 8 leerlingen
   - button "Jaarlaag 3"
   - text: alle klassen
   - paragraph: Klassen 3 nat cluster, 3a nat

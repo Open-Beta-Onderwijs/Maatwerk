@@ -3,7 +3,7 @@
 /* Student and group cards (F-07, F-08, F-09; design spec 4.3, 4.4, board 1).
    screens/leerlingen.ts, screens/groepen.ts, screens/cards/. */
 
-/* ── Grids with full-width headings ───────────────────────────────────────── */
+/* ── Grids ────────────────────────────────────────────────────────────────── */
 .card-list.s-cards,
 .card-list.g-cards {
   display: grid;
@@ -17,27 +17,93 @@
   grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
   gap: 12px;
 }
-.s-cards > .section-heading-jaarlaag,
-.s-cards > .section-heading-stamklas,
-.g-cards > .section-heading-jaarlaag {
-  grid-column: 1 / -1;
+
+/* ── Category headings that fold (M3 decisions 42, 73; category-section.ts) ── */
+.cat {
+  margin-top: 18px;
 }
-.s-cards > .section-heading-jaarlaag,
-.g-cards > .section-heading-jaarlaag {
-  margin: 22px 0 0;
-  padding: 0;
-  border: 0;
-  font-size: 12px;
-  letter-spacing: 1px;
+.cat--jaarlaag {
+  margin-top: 34px;
 }
-.s-cards > .section-heading-jaarlaag:first-child,
-.g-cards > .section-heading-jaarlaag:first-child {
+.cat:first-child {
   margin-top: 0;
 }
-.s-cards > .section-heading-stamklas {
-  margin: 4px 0 -2px;
+.cat-head {
+  margin: 0;
+}
+.cat-toggle {
+  width: 100%;
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cat-toggle:focus-visible,
+.fold-all:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cat-chev {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+.cat-toggle[aria-expanded='true'] .cat-chev {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-chev {
+    transition: none;
+  }
+}
+.cat-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.cat-toggle:hover .cat-title {
+  text-decoration: underline;
+}
+.cat-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.cat-body {
+  padding-top: 8px;
+}
+.cat-body[hidden] {
+  display: none;
+}
+.cat-sub {
+  margin: 10px 0 8px;
   font-size: 13px;
+  font-weight: 600;
+}
+.cat-sub:first-child {
+  margin-top: 2px;
+}
+.fold-all {
+  order: 10;
+  flex: none;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--fs-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fold-all:hover {
+  text-decoration: underline;
 }
 
 /* ── Student card (variant C) ─────────────────────────────────────────────── */
@@ -57,7 +123,7 @@
 }
 /* A fixed height: the grades fill in later and must not move the list (the
    scroll position is restored right after a background refresh). */
-#student-list > .card.s-card {
+#student-list .card.s-card {
   contain-intrinsic-size: auto 66px;
 }
 .card.s-card:hover {

@@ -19,7 +19,7 @@ from the CI of #29, which ran on the same code.
 - [x] Combined vakken (M3 decision 109).
 - [x] Rapport by the groups (M3 decision 108).
 - [x] Group name and leeradvies on the rapport (M3 decision 110).
-- [ ] a. Category headings.
+- [x] a. Category headings.
 - [ ] b. Leerlingen per group.
 - [ ] c. Verzamelkaarten over combinations.
 - [ ] Stop 1: the numbers (`docs/notes/M3.6-numbers.md`).

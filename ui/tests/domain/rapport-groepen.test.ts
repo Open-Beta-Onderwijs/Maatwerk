@@ -53,7 +53,7 @@ const recordsOf = (points: Record<string, number>, examId: string) =>
   ) as Record<string, ScoreRecord>;
 
 /** b1-b3 are of klas 2 in the test that says so. */
-let stamklas = (_id: string) => '3a';
+let stamklas: (id: string) => string = () => '3a';
 
 function rapport(e: Exam, groups: Group[], points = POINTS) {
   const records = recordsOf(points, e.id);

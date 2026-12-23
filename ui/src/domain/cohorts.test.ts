@@ -6,9 +6,9 @@ import {
   cohortCardNumbers,
   cohortKey,
   cohortsOf,
-  classVak,
   type CohortGroup,
 } from './cohorts';
+import { classVak } from './category-sections';
 import type { VakNumbers } from './numbers';
 import { statsOfAverages } from './statistics';
 

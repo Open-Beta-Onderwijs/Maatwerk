@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The Toetsen screen as cards (design spec 4.7, F-27, PLAN-2 decisions 41-44, boards 55-56): a
-// section per jaarlaag, three cards per row with the periodes in reading order, and a test with
+// section per category, three cards per row with the periodes in reading order, and a test with
 // resits as a stack whose attempts live in a tray under its row (stack.ts moves them). The
 // numbers are filled in later (toetsen.ts); a card keeps its height meanwhile.
 
@@ -152,7 +152,7 @@ interface Stack {
 }
 
 /**
- * The grid of one jaarlaag: cells in reading order with a "Periode N" label on the first card of
+ * The grid of one category: cells in reading order with a "Periode N" label on the first card of
  * a periode (and a divider to its left when it is not in the first column), and after every row
  * that has a stack a tray holding the attempt cards of the row's stacks.
  */

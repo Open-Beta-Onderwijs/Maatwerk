@@ -18,6 +18,8 @@ import { openStudentCSVImport } from '../modals/leerling-import';
 import { Store } from '../store';
 import { fillStudentGrades, type GradeFill } from './cards/student-grades';
 import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import { sectionHtml, shownOfText, wireSections } from './cards/category-section';
+import { categorySections, countBy, placeKey, studentPlace } from '../domain/category-sections';
 import { fullName, studentJaarlaag, studentsForScreen } from '../domain/ids';
 import { filterStudents, groupedStudentIds, type StudentGroup } from './leerlingen/filter';
 
@@ -123,6 +125,45 @@ function adminRowHtml(s: Student): string {
       </div>`;
 }
 
+/** The cards of one grid (`data-block`), in order. */
+type Block = string[];
+
+/**
+ * A section per jaarlaag and schoolsoort with a grid per stamklas; the cards themselves go to
+ * `blocks`, to be added in slices.
+ */
+function classSections(
+  students: Student[],
+  all: Student[],
+  isAdmin: boolean,
+  view: Parameters<typeof sectionHtml>[1],
+  blocks: Block[],
+): string {
+  const sectie = isAdmin ? null : (Store.getActiveSubject() as string | null);
+  const place = (s: Student) => studentPlace(sectie, studentJaarlaag(s), s.schoolsoort ?? []);
+  const totals = countBy(all, (s) => placeKey(place(s)));
+  return categorySections(students, place)
+    .map((section) => {
+      const classes = new Map<string, Block>();
+      for (const s of section.items) {
+        const stamklas = s.stamklas || '—';
+        if (!classes.has(stamklas)) classes.set(stamklas, []);
+        classes.get(stamklas)!.push(isAdmin ? adminRowHtml(s) : teacherCardHtml(s));
+      }
+      const n = section.items.length;
+      return sectionHtml(section, view, {
+        count: shownOfText(n, totals.get(section.key) ?? n, 'leerling', 'leerlingen'),
+        body: [...classes]
+          .map(
+            ([name, cards]) =>
+              `<h4 class="cat-sub">${esc(name)}</h4><div class="card-list${isAdmin ? '' : ' s-cards'}" data-block="${blocks.push(cards) - 1}"></div>`,
+          )
+          .join(''),
+      });
+    })
+    .join('');
+}
+
 /**
  * Renders the filtered list. `staged`: the first cards now, the rest in idle
  * time; a background refresh passes false, so the whole list is there when
@@ -142,6 +183,7 @@ export function renderStudentList({ staged = true } = {}): void {
     countOfText(students.length, total, 'leerling', 'leerlingen'),
   );
 
+  const view = { tab: 'leerlingen', searching: !!query } as const;
   if (students.length === 0) {
     container.className = 'card-list';
     container.innerHTML = query
@@ -149,33 +191,17 @@ export function renderStudentList({ staged = true } = {}): void {
       : total
         ? emptyByFiltersHtml('leerlingen')
         : '<p class="hint">Geen leerlingen voor dit schooljaar. Voeg leerlingen toe of kies een ander schooljaar.</p>';
+    wireSections(container, view);
     return;
   }
 
   const endDom = perfSpan('leerlingen:dom');
   const isAdmin = Store.isAdminActive() as boolean;
-  // The admin keeps the list; teachers get a grid of cards per class (spec 4.3).
-  container.className = isAdmin ? 'card-list' : 'card-list s-cards';
-  // One HTML part per student (with the headings that start before it).
-  const parts: string[] = [];
-  let lastJl: string | null = null;
-  let lastSk: string | null = null;
-  for (const s of students) {
-    let html = '';
-    const stamklas = s.stamklas || '—';
-    const jl = studentJaarlaag(s) || '—';
-    if (jl !== lastJl) {
-      html += `<div class="section-heading-jaarlaag">Jaarlaag ${esc(jl)}</div>`;
-      lastJl = jl;
-      lastSk = null;
-    }
-    if (stamklas !== lastSk) {
-      html += `<div class="section-heading-stamklas">${esc(stamklas)}</div>`;
-      lastSk = stamklas;
-    }
-    html += isAdmin ? adminRowHtml(s) : teacherCardHtml(s);
-    parts.push(html);
-  }
+  container.className = 'cat-list';
+  const blocks: Block[] = [];
+  const all = Store.getStudentsSync(year) as Student[];
+  container.innerHTML = classSections(students, all, isAdmin, view, blocks);
+  wireSections(container, view);
 
   // One listener for all cards, also those added later (Step 7c).
   const peers = students; // the current filtered list, for the profile's navigation
@@ -201,25 +227,29 @@ export function renderStudentList({ staged = true } = {}): void {
   };
   const grades = isAdmin ? null : fillStudentGrades(container, students, year);
   _grades = grades;
-  const appendParts = (slice: string[]) => {
-    const last = container.lastElementChild;
-    container.insertAdjacentHTML('beforeend', slice.join(''));
-    for (let el = last ? last.nextElementSibling : container.firstElementChild; el;) {
-      if (isAdmin) {
-        const btn = el.querySelector<HTMLButtonElement>('[data-action="del-student"]');
-        if (btn) {
+  const slots = [...container.querySelectorAll<HTMLElement>('[data-block]')];
+  // One part per card, with the grid it goes in.
+  const parts = blocks.flatMap((cards, i) => cards.map((html) => ({ slot: slots[i]!, html })));
+  const appendParts = (slice: typeof parts) => {
+    for (let i = 0; i < slice.length;) {
+      const { slot } = slice[i]!;
+      const from = i;
+      while (slice[i]?.slot === slot) i++;
+      const last = slot.lastElementChild;
+      const html = slice.slice(from, i).map((p) => p.html);
+      slot.insertAdjacentHTML('beforeend', html.join(''));
+      for (let el = last ? last.nextElementSibling : slot.firstElementChild; el;) {
+        if (isAdmin) {
+          const btn = el.querySelector<HTMLButtonElement>('[data-action="del-student"]')!;
           deleteButtons.set(btn.dataset.id!, btn);
           applyBlock(btn.dataset.id!);
-        }
-      } else if (el instanceof HTMLElement && el.dataset.action === 'profile') {
-        grades?.show(el);
+        } else if (el instanceof HTMLElement) grades?.show(el);
+        el = el.nextElementSibling;
       }
-      el = el.nextElementSibling;
     }
   };
 
   // The first cards at once, the rest in idle time (a long list paints within budget).
-  container.innerHTML = '';
   const first = staged ? FIRST_CARDS : parts.length;
   appendParts(parts.slice(0, first));
   endDom();

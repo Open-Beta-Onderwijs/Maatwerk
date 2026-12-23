@@ -9,7 +9,8 @@
 import { isUpperSchool, type GroupCardNumbers } from './cards';
 import { numbersInVak, type VakNumbers } from './numbers';
 import { inSentence, showsVak } from './categories';
-import { vakNaam, vakSchool, vakkenInJaarlaag, vakkenOf } from './vakken';
+import { classVak } from './category-sections';
+import { vakNaam, vakSchool, vakkenOf } from './vakken';
 import { SCHOOLSOORTEN } from './schoolsoort';
 import { histogramOfAverages, statsOfAverages } from './statistics';
 
@@ -50,16 +51,6 @@ function soorten(g: CohortGroup): string[] {
   );
 }
 
-/**
- * The vak of a class: its own, `unknown` when it has none and the sectie has several in its
- * jaarlaag (decision 174, M3 decision 63), else the only one there, or null.
- */
-export function classVak(g: CohortGroup): string | null {
-  if (g.vak) return g.vak;
-  const vakken = vakkenInJaarlaag(g.subject, g.jaarlaag);
-  return vakken.length > 1 ? 'unknown' : (vakken[0]?.[0] ?? null);
-}
-
 /** The cohort key of a class, or null for an unknown vak (no verzamelkaart). */
 export function cohortKey(g: CohortGroup): string | null {
   const vak = classVak(g);
@@ -75,7 +66,8 @@ function orderKey(g: CohortGroup): [string, number, string] {
   return [g.subject ?? '', vRank, soorten(g).join(',')];
 }
 
-function compareGroups(a: CohortGroup, b: CohortGroup): number {
+/** The order of groups: jaarlaag, sectie, vak, schoolsoort, name. */
+export function compareGroups(a: CohortGroup, b: CohortGroup): number {
   const ka = orderKey(a);
   const kb = orderKey(b);
   const soortRank = (key: string) => {

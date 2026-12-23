@@ -260,6 +260,13 @@ One component, replacing every existing button style (including the PIN buttons)
   disabled with "Eigen leerlingen". "Eigen …" is a chip here and goes with Wis filters. Jaarlaag stays checkboxes, shared by all tabs. On Toetsen
   **Soort resultaat** (above Eigen) has the colour of each kind and replaces the legend. The other
   tabs keep step 50.
+- **M3.6 (board 131 D; M3 decisions 42, 63, 73):** on Leerlingen, Groepen and Toetsen (also the
+  admin's) the cards stand under a heading per category: "Vwo & gymnasium 4 wiskunde A & wiskunde
+  C", 11 px capitals in accent text with a chevron and the counts in muted 12 px. Order: jaarlaag,
+  schoolsoort, vak, an unknown vak last; 34 px above the first heading of a jaarlaag, 18 px above
+  the others. A click folds the section; "Alles inklappen" / "Alles uitklappen" stands after the
+  count in the title row. What is folded is remembered per user and tab on this PC; a search shows
+  every section open. The admin's Groepen over all secties names the vak in every heading.
 
 ### 3.3 Modal (R-02, V-08, V-09, V-10)
 

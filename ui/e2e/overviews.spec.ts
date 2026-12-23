@@ -116,7 +116,7 @@ test.describe('jaarlaag overview (step 53b, boards 102, 103)', () => {
   test('the verzamelkaart comes first and opens the overview per class', async ({ page }) => {
     await login(page);
     await screen(page, 'groepen');
-    const cards = page.locator('#group-list > .card');
+    const cards = page.locator('#group-list .card');
     await expect(cards.first()).toHaveClass(/g-card--cohort/);
     const card = cards.first();
     await expect(card.locator('.g-card__open')).toHaveText('Jaarlaag 3');
