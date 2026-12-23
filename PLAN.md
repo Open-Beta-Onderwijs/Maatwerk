@@ -134,15 +134,15 @@ Planned in Claude desktop on 2026-12-20/21; intake check in Claude Code on 2026-
 decisions 57-81: the draft M3.1/M3.2 re-split, the draft M3.5 split, the demo stays
 wiskunde-only).
 
-| Step | Title                                                | Size | Status      |
-| ---- | ---------------------------------------------------- | ---- | ----------- |
-| M3.1 | Vak model, catalogue and migration planner (core)    | L    | done        |
-| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done        |
-| M3.3 | Instellingen and login for vakken and secties        | L    | in progress |
-| M3.4 | Exams: groups, badge, numbering                      | M    | planned     |
-| M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | planned     |
-| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | planned     |
-| M3.7 | Demo, README shots, CI and release 1.3.0             | M    | planned     |
+| Step | Title                                                | Size | Status  |
+| ---- | ---------------------------------------------------- | ---- | ------- |
+| M3.1 | Vak model, catalogue and migration planner (core)    | L    | done    |
+| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done    |
+| M3.3 | Instellingen and login for vakken and secties        | L    | done    |
+| M3.4 | Exams: groups, badge, numbering                      | M    | planned |
+| M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | planned |
+| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | planned |
+| M3.7 | Demo, README shots, CI and release 1.3.0             | M    | planned |
 
 ## 4. Steps
 
@@ -357,7 +357,7 @@ combinations; login with many secties; vak chips per sectie in the modals; the r
 - **Stop 1**, **done** (2026-12-23, user; M3 decision 95): catalogue before/after of the touched
   views for the user's design check.
 - **Trend rule** (after stop 1; M3 decision 94): the last exam by periode, then toetsnummer.
-- **j. Finish:** `/step-finish`.
+- **j. Finish**, **done** (2026-12-23): `/step-finish`, review `docs/reviews/M3.3.md`.
 
 **Views touched:** login, Instellingen (Vakken, Secties, Combinatievakken / -groepen,
 RTTI-uitleg), the gebruiker, groep-edit, observatie and opdracht modals. Numbers: only which exam the

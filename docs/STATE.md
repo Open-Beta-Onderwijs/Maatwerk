@@ -2,47 +2,24 @@
 
 # State
 
-Last updated: 2026-12-23 (M3.3 in progress)
+Last updated: 2026-12-23 (M3.3: PR open)
 Branch: `step/M3.3-instellingen-vakken-secties`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
 
-**Current step:** M3.3 (Instellingen and login for vakken and secties). Plan: `PLAN.md` section 4,
-"M3.3" (sub-tasks a-j, size L).
+**Current step:** none. M3.3 (Instellingen and login for vakken and secties) is done, its PR is open.
+What was done: `docs/archive/M3/state/M3.3.md`; the review: `docs/reviews/M3.3.md`.
 
-- [x] Start (2026-12-23): PR #26 is merged (`eb766f88`, tagged `step-M3.2`); stops 2 and 3 of M3.2 are
-      OK. Branched from `main`; the baseline gate is green.
-- [x] Follow-ups of M3.2 (M3 decisions 87-89): the notices with their number on the done screen and in
-      the list, also later in Instellingen › Snapshots; the text without the rapport; the vakken on an
-      opdracht card end in a count.
+**Next action:** the user tries `target\release\maatwerk.exe` on a copy of real data
+(`docs/manual-test.md`, "Setup") and merges the PR. Something wrong: fix it on this branch first.
+After the merge: `/next-step` for the next step of `PLAN.md`, M3.4 (it tags `step-M3.3`).
 
-- [x] The four opening questions are answered (user, 2026-12-23): M3 decisions 90-93.
-- [x] a. Spec: `docs/design/README.md` 4.20.
-- [x] Core: the locks on vakken and secties, and the renumbering after a changed combination
-      (`renumber.rs`, M3 decision 90): list, confirmation, a fresh list when the data changed, "Nummers
-      herstellen" after an interruption.
-- [x] b-h: Instellingen › Vakken, Secties and Combinatievakken / -groepen, groups without a vak, the login,
-      the vak chips per sectie, the RTTI-uitleg per vak.
-- [x] i. 55b.1: no raw error text.
-- [x] Prepared for stop 1: `target/catalogue-M3.3/compare.html` (voor/na) and `target/screens-M3.3/` (light
-      and dark, also the toetsnummers list, which the catalogue lacks).
+At the start of M3.4 (user, 2026-12-23), before its sub-tasks:
 
-- [x] Stop 1 (user, 2026-12-23): the design, the visible differences from the mocks and the choices
-      below are OK (M3 decision 95). The badges of exams of other school years can show the new
-      letters: put to the user as well, no objection.
-- [x] The trend rule (user, 2026-12-23, M3 decision 94): `trend.rs`, `docs/notes/M3.3-numbers.md`.
-
-**Next action:** `/step-finish` (j): review, triage, gate, PR.
-
-The choices of stop 1:
-
-- Giving a group with students its missing vak asks for confirmation, since it is then fixed.
-- The last chosen vak of the own sectie cannot be turned off in an observatie or opdracht; a sectie with one
-  vak has it chosen in a new opdracht.
-- A vak ticked in the vakcodetabel is removed with ⋮ › Verwijderen, not by unticking it.
-- Extending a combination: remove it first, then make the larger one.
-
-M3 decision 39 (no Schoolsoort filter with one schoolsoort) is left to M3.5, with the filters.
+1. Add `npm run knip` to the command list in `CLAUDE.md`, so that the local gate matches CI.
+2. Put the `cross-spawn` update on the `ROADMAP.md` intake: development-only, 7.0.0-7.1.0,
+   GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; a fix is available through
+   `npm audit fix`.
 
 Gotchas:
 
@@ -50,9 +27,9 @@ Gotchas:
   `config.json`; `ROADMAP.md` intake "Flaky watcher test on macOS"). On PR #25 a rerun passed.
 - On this PC the full Rust tests in the background were stopped once for low memory: run them per
   package with `-j 3`.
-- The mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie under "Meer
-  tonen"; the beroepsgerichte vakken belong there too (M3 decision 33).
 
 ## Open questions
 
-None.
+1. Review M3.3 m3: what should happen to the RTTI-uitleg of an own vak whose code changes or that is
+   removed (`ROADMAP.md` intake)?
+2. Review M3.3 n2: must Groep bewerken ask for the missing vak on every save (`ROADMAP.md` intake)?
