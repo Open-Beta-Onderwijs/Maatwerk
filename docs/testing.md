@@ -156,11 +156,17 @@ engine or Playwright does:
 ## Fixtures
 
 `tools/fixtures/` is a seeded generator in the current data format; nothing in it is real.
-`tiny` = 1 class (70 files); `school` = 4 subjects and Klassieke talen, 6 jaarlagen x 4 classes
-(klas 6 only vwo, 2 classes), 551 students, 2 school years (~5200 files, never committed), with one
-of each of these in the current year (`schoolCases`): a student who changed group, a student without
-a group (`901101`), a toets for only some of its groups (`HV5A02`), a group made after the toetsen
-(`2e nat`) and a student of klas 4 who follows natuurkunde with klas 5; `demo` = the public demo's made-up wiskunde sectie
+`tiny` = 1 class (70 files); `school` = a whole school (`school.mjs`): five secties, 533 students,
+two school years (~3900 files, never committed). It has klas 1-3 per class (havo, havo/vwo, vwo,
+gymnasium) and klas 4-6 per vak, a combination of its own per sectie, and planned toetsen without
+scores in periode 3 of the current year. Its odd cases, one of each: a student who changed group
+(`5h wisa1`), a student without a group (`901101`), a toets for only some of its groups (`HV5A02`), a
+group made after the toetsen (`2e nat`), a student of klas 4 who follows natuurkunde with klas 5
+(`5h nat1`), a student who stayed down a year, one who went from vwo to havo, a student in both
+vakken of a combination (last year, `5v wisa1` and `5v wisc1`), cluster groups (`6 nat cluster`, and
+`6 wi cluster` without a vak), an empty toets, one with a single student, a diagnostic one, one with
+only a total, a PO, weging 0, n-term 0 and 2,5, three wrongly typed scores (`HV303`), an inhaaltoets
+with other questions and a link to a deleted opdracht. `demo` = the public demo's made-up wiskunde sectie
 (`demo.mjs`, `demo-content.mjs`; PLAN.md M1.1): six school years up to 2026-2027, about 850
 students a year who keep their id while moving through the classes, about 5900 files, checked by
 `demo.test.mjs`. `manifest.json` pins a SHA-256 over the generated

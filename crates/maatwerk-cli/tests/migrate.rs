@@ -105,7 +105,7 @@ fn school_has_a_plan_with_its_combinations() {
 #[test]
 fn school_is_refused_for_an_exam_of_a_b_c_and_d() {
     let (code, text) = dry_run("school", &["bio", "schk", "wi"], |data| {
-        let file = data.join("2025-2026/exams/wi-5-toets-h2-2025-2026.json");
+        let file = data.join("2025-2026/exams/wi-4-ac-toets-h2-2025-2026.json");
         let mut exam: serde_json::Value =
             serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
         exam.as_object_mut().unwrap().remove("subcategory");

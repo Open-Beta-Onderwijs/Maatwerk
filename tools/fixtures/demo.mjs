@@ -143,7 +143,7 @@ function binomial(r, n, p) {
   for (let i = 0; i < n; i++) if (r.next() < p) k++;
   return k;
 }
-function shuffle(r, arr) {
+export function shuffle(r, arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(r.next() * (i + 1));
@@ -156,7 +156,7 @@ function shuffle(r, arr) {
  * The generator's own grade estimate (n-term rule without its bounds, PO 10 × points / max):
  * steers the moves only, never written (see the file comment).
  */
-function gradeEstimate(exam, scores) {
+export function gradeEstimate(exam, scores) {
   if (exam.kind === 'po') {
     const max = RUBRIC.categories.reduce((s, c) => s + c.max, 0);
     const pts = RUBRIC.categories.reduce((s, c) => s + (scores[c.id] ?? 0), 0);
@@ -225,7 +225,7 @@ function assignDocenten(groups, y) {
 
 const ABILITY_MEAN = { H: -0.55, HV: 0, V: 0.45, G: 0.85 };
 
-function newStudent(ctx, level, jl, { abilityMean, wis } = {}) {
+export function newStudent(ctx, level, jl, { abilityMean, wis } = {}) {
   const { r } = ctx;
   const x = r.next();
   const geslacht = x < 0.01 ? 'X' : x < 0.505 ? 'V' : 'M';
@@ -458,7 +458,7 @@ function instroom(ctx) {
 
 // ── Pass 3: exams and scores ────────────────────────────────────────────────────────────────────
 
-function makeQuestions(r, count) {
+export function makeQuestions(r, count) {
   const shares = [
     ['R', 0.25],
     ['T1', 0.35],
@@ -647,7 +647,7 @@ function resit(parent, attempt, y) {
  */
 const own = (s) => s.ability - (s.jl <= 3 ? 0.65 * ABILITY_MEAN[s.level] : 0);
 
-function scoreToets(r, s, exam) {
+export function scoreToets(r, s, exam) {
   const scores = {};
   for (const q of exam.questions) {
     const x = 1.15 * (own(s) + s.rtti[q.rtti] - RTTI_DIFF[q.rtti] - q.diff - exam.difficulty) + 1.0;

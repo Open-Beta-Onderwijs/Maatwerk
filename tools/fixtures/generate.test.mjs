@@ -44,15 +44,57 @@ test('`school`: every toets has its own file, and the cases of a school year are
         JSON.parse(fs.readFileSync(path.join(dir, `2025-2026/scores/${sectie}/${id}.json`), 'utf8'))
           .scores,
       );
-    for (const jl of ['1', '2', '3', '4', '5', '6'])
-      assert.equal(exams.filter((e) => e.subject === 'bio' && e.jaarlaag === jl).length, 4);
+    // Natuurkunde starts in klas 2 and scheikunde in klas 3; no toets overwrote another one.
+    const jaarlagen = (sectie) =>
+      [...new Set(exams.filter((e) => e.subject === sectie).map((e) => e.jaarlaag))].sort();
+    assert.deepEqual(jaarlagen('wi'), ['1', '2', '3', '4', '5', '6']);
+    assert.deepEqual(jaarlagen('nat'), ['2', '3', '4', '5', '6']);
+    assert.deepEqual(jaarlagen('schk'), ['3', '4', '5', '6']);
     assert.ok(!students.some((s) => s.jaarlaag === '6' && s.schoolsoort.includes('Havo')));
 
-    const changed = named('5b wisa')
-      .student_ids.map(student)
-      .filter((s) => s.stamklas === '5d');
+    // Points above the maximum, or no number: only the three typed on purpose.
+    const typed = [];
+    const outside = [];
+    for (const sectie of ['nat', 'bio', 'schk', 'wi', 'kt'])
+      for (const s of students) {
+        const file = path.join(dir, `2025-2026/scores/${sectie}/${s.id}.json`);
+        if (!fs.existsSync(file)) continue;
+        for (const [id, points] of Object.entries(
+          JSON.parse(fs.readFileSync(file, 'utf8')).scores,
+        )) {
+          const exam = exams.find((e) => e.id === id);
+          assert.ok(exam, id);
+          if (!exam.groepen.some((g) => groups.find((x) => x.id === g).student_ids.includes(s.id)))
+            outside.push(`${sectie}-${exam.jaarlaag}`);
+          for (const q of exam.questions) {
+            const v = points[q.id];
+            if (v !== undefined && v !== 'N' && !(typeof v === 'number' && v <= q.max_points))
+              typed.push(v);
+          }
+        }
+      }
+    assert.equal(typed.length, 3);
+    // Only who changed group (wiskunde B) and the eight of `2e nat`.
+    assert.deepEqual([...new Set(outside)].sort(), ['nat-2', 'wi-5']);
+
+    // Everyone was one klas lower last year, but for klas 1 and one who stayed down a year.
+    const before = new Map(
+      JSON.parse(
+        fs.readFileSync(path.join(dir, '2024-2025/students-2024-2025.json'), 'utf8'),
+      ).students.map((s) => [s.id, s]),
+    );
+    const known = students.filter((s) => before.has(s.id));
+    assert.equal(known.length, students.filter((s) => s.jaarlaag !== '1').length - 1);
+    assert.ok(known.every((s) => s.achternaam === before.get(s.id).achternaam));
+    assert.equal(known.filter((s) => s.jaarlaag === before.get(s.id).jaarlaag).length, 1);
+
+    // The named cases (docs/testing.md).
+    const wisB = named('5h wisb1').student_ids;
+    const changed = named('5h wisa1').student_ids.filter((id) =>
+      scores('wi', id).some((e) => e.startsWith('wi-5-b-')),
+    );
     assert.equal(changed.length, 1);
-    assert.ok(scores('wi', changed[0].id).every((id) => id === 'wi-5-toets-h2-2025-2026'));
+    assert.ok(!wisB.includes(changed[0]));
 
     const nowhere = students.filter((s) => !groups.some((g) => g.student_ids.includes(s.id)));
     assert.deepEqual(
@@ -60,19 +102,38 @@ test('`school`: every toets has its own file, and the cases of a school year are
       [['901101', '2']],
     );
 
-    const some = exams.find((e) => e.id === 'wi-5-toets-h3-2025-2026');
-    assert.deepEqual(some.groepen, [named('5a wisa').id, named('5b wisa').id]);
+    const some = exams.find((e) => e.id === 'wi-5-ac-toets-h2-2025-2026');
+    assert.ok(some.groepen.every((id) => id.includes('wisa')));
     assert.equal(some.volgnummer, 502);
 
     assert.equal(named('2e nat').student_ids.length, 8);
     assert.ok(!exams.some((e) => e.groepen.includes(named('2e nat').id)));
 
-    const early = named('5b nat')
+    const early = named('5h nat1')
       .student_ids.map(student)
       .filter((s) => s.jaarlaag === '4');
     assert.equal(early.length, 1);
-    assert.equal(scores('nat', early[0].id).length, 4);
+    assert.ok(scores('nat', early[0].id).length >= 2);
     assert.ok(scores('nat', early[0].id).every((id) => id.startsWith('nat-5-')));
+
+    // Resits have the category and number of their original, and students.
+    const resits = exams.filter((e) => e.parent_id);
+    assert.equal(resits.length, 6);
+    for (const e of resits) {
+      const original = exams.find((x) => x.id === e.parent_id);
+      assert.deepEqual(
+        [e.jaarlaag, e.volgnummer, e.groepen],
+        [original.jaarlaag, original.volgnummer, original.groepen],
+      );
+      assert.ok(
+        students.some(
+          (s) =>
+            fs.existsSync(path.join(dir, `2025-2026/scores/${e.subject}/${s.id}.json`)) &&
+            scores(e.subject, s.id).includes(e.id),
+        ),
+        e.id,
+      );
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
