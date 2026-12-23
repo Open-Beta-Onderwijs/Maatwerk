@@ -52,11 +52,14 @@ const recordsOf = (points: Record<string, number>, examId: string) =>
     Object.entries(points).map(([id, p]) => [id, { scores: { [examId]: { q: p } } }]),
   ) as Record<string, ScoreRecord>;
 
+/** b1-b3 are of klas 2 in the test that says so. */
+let stamklas = (_id: string) => '3a';
+
 function rapport(e: Exam, groups: Group[], points = POINTS) {
   const records = recordsOf(points, e.id);
   const { studentData, examInfo } = buildRapportData({
     exam: e,
-    students: IDS.map((id) => ({ id, voornaam: 'A', achternaam: id, stamklas: '3a' })),
+    students: IDS.map((id) => ({ id, voornaam: 'A', achternaam: id, stamklas: stamklas(id) })),
     groups,
     recordOf: (s) => records[s.id],
     observaties: [],
@@ -74,7 +77,7 @@ function cardGrades(e: Exam, groups: Group[], points = POINTS): number[] {
       years: () => [YEAR],
       read: (rel) =>
         rel.endsWith(`students-${YEAR}.json`)
-          ? { students: IDS.map((id) => ({ id, stamklas: '3a' })) }
+          ? { students: IDS.map((id) => ({ id, stamklas: stamklas(id) })) }
           : null,
       readAll: (dir) =>
         dir.includes('/scores/')
@@ -181,6 +184,29 @@ describe('M3 decision 102: the class results in the rapport follow the groups of
     });
     expect(examInfo.grade_bins).toEqual(rapportBins(A.map(() => 6)));
     expect(studentData.find((s) => s.student_nr === 'b1')!.vragen[0]!.class_avg).toBeNull();
+  });
+
+  // M3 decision 108: one vak in a higher year.
+  it('a student of another jaarlaag in a chosen group gets a rapport and counts', () => {
+    const groups = [group('a', A), group('b', B)];
+    const own = rapport(exam(), groups).of.get('b1')!;
+    stamklas = (id) => (id.startsWith('b') ? '2c' : '3a');
+    try {
+      const of = expectAsCard(exam(), groups, IDS);
+      expect([...of.keys()].sort()).toEqual([...IDS].sort());
+      // Their own numbers and the class results of the group, as for anyone else in it.
+      expect(of.get('b1')).toEqual(own);
+      expect(of.get('b1')).toMatchObject({ group: '3b', grade: '10,0', score: 10 });
+      // Without groepen: the groups that match the exam, so these two.
+      const all = exam();
+      delete all.groepen;
+      expectAsCard(all, groups, IDS);
+      // In no chosen group: no rapport, unless the student is of the jaarlaag.
+      const some = expectAsCard(exam({ groepen: ['a'] }), groups, A);
+      expect([...some.keys()].sort()).toEqual([...A].sort());
+    } finally {
+      stamklas = () => '3a';
+    }
   });
 
   it('a herkansing counts the students of its own groups', () => {

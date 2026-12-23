@@ -309,7 +309,8 @@ Filled in as the user answers (2026-11-08).
     their own averages, trend and SE, not in the exam's numbers. The crate's calculations are
     unchanged; only the list of grades is shorter (`vakken::items::exam_takers`).
     The class results in the rapport (class result per question, top 10/20, histogram) count the same
-    students, of those with a rapport (M3 decision 102): a student of another jaarlaag in a chosen
-    group has none, so counts on the card but not here (review M3.5 M1, open). A student outside the groups keeps their
-    rapport and gets no top 10/20 line. When nobody in the groups has a score, the class result
-    per question is "—". Before/after: `docs/notes/M3.5-rapport-numbers.md`.
+    students (M3 decision 102), also one whose own jaarlaag is not the exam's (one vak in a higher
+    year): that student has a rapport for the exam too (M3 decision 108). A student of the jaarlaag
+    outside the groups keeps their rapport and gets no top 10/20 line. When nobody in the groups has a
+    score, the class result per question is "—". Before/after: `docs/notes/M3.5-rapport-numbers.md` and
+    `docs/notes/M3.6-numbers.md`.
