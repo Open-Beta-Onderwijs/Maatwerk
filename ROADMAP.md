@@ -125,9 +125,10 @@ items are candidates for a milestone's planning chat (marked).
   it, and the check under the commit lock). Measure on a large folder; act if it shows.
 - **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
   they name different school years.
-- **M3.4 M2 (question for the user):** the class numbers in the rapport (class result per question, top
-  10/20, histogram) count every student of the jaarlaag with a score; the card and the overview count
-  only the exam's groups. Before/after table: `docs/reviews/M3.4.md`. Recommended: follow the groups.
+- **M3.4 M2 (decided by the user, 2026-12-23: M3 decision 102; after stop 1 of M3.5):** the class numbers
+  in the rapport (class result per question, "beste 10%/20%", histogram) count every student of the
+  jaarlaag with a score; they will count only those of the exam's groups, as the card and the overview
+  do. Before/after table for the user first (start: `docs/reviews/M3.4.md`), then the goldens.
 - **Flaky watcher test on macOS (M1 close-out):**
   `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
   CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
