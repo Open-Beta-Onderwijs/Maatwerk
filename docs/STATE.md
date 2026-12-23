@@ -18,7 +18,7 @@ from the CI of #29, which ran on the same code.
 - [x] `school` fixture (M3 decision 106).
 - [x] Combined vakken (M3 decision 109).
 - [x] Rapport by the groups (M3 decision 108).
-- [ ] Group name and leeradvies on the rapport (M3 decision 110).
+- [x] Group name and leeradvies on the rapport (M3 decision 110).
 - [ ] a. Category headings.
 - [ ] b. Leerlingen per group.
 - [ ] c. Verzamelkaarten over combinations.

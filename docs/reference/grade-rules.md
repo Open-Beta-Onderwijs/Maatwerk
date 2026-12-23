@@ -203,7 +203,8 @@ Filled in as the user answers (2026-11-08).
     the student reads; an I row when the test has I questions (B11).
 16. **Ranking (T9):** the same students, text "beste 10%" and "beste 20%"; comment corrected to 10.
 17. **Group of a student (B19, B31):** among groups with the exam's vak, jaarlaag and an overlapping
-    schoolsoort, the first by name; if none, the first of all groups by name. **Summary (B14):**
+    schoolsoort, the first by name; if none, the first of all groups by name. The rapport looks among the
+    groups of the exam first (M3 decision 110). **Summary (B14):**
     every attempt is read with its own questions.
 18. **Unknown RTTI tag (B28):** the question counts in the grade, in no RTTI category; a warning in
     Gegevenscontrole; the data is not rewritten.

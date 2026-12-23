@@ -8,6 +8,7 @@
 
 import {
   examTakers,
+  takesExam,
   examVakken,
   sectieKeys,
   sectieNaam,
@@ -344,6 +345,10 @@ export interface RapportInput {
  * students of the exam's groups, as its card and overview do (M3 decisions 47, 102, 108). A student
  * of the jaarlaag outside the groups has a rapport with their own numbers and those class results,
  * without a ranking line.
+ *
+ * The group name, and with it the order and the leeradvies of an exam of several vakken, is that of
+ * the student's group among the exam's; for a student in none of those, of all their groups (M3
+ * decision 110).
  */
 export function buildRapportData({
   exam,
@@ -356,6 +361,8 @@ export function buildRapportData({
 }: RapportInput) {
   const examId = exam.id;
   const takers = examTakers(exam, groups);
+  const chosen = groups.filter((g) => takesExam(g, exam));
+  const has = (g: Group, s: Student) => g.student_ids.some((id) => String(id) === String(s.id));
   const reported = exam?.jaarlaag
     ? students.filter(
         (s) => studentJaarlaag(s) === String(exam.jaarlaag) || takers?.has(String(s.id)),
@@ -375,7 +382,8 @@ export function buildRapportData({
         override,
         rec?.po?.[examId],
       );
-      const groupId = studentGroup(s.id, exam, groups);
+      const own = chosen.some((g) => has(g, s)) ? chosen : groups;
+      const groupId = studentGroup(s.id, exam, own);
       const group = groups.find((g) => g.id === groupId);
       const obsIds = rec?.observations?.[examId] ?? [];
       const obs = obsIds
@@ -387,7 +395,9 @@ export function buildRapportData({
           uitleg: o.uitleg,
           leeradvies: (o.leeradvies as string | undefined) ?? '',
         }));
-      const vak = studentAdviesVak(String(s.id), exam, groups, groupId);
+      const vak =
+        studentAdviesVak(String(s.id), exam, own, groupId) ??
+        studentAdviesVak(String(s.id), exam, groups, groupId);
       return {
         student: s,
         advies: (vak && adviesByVak[vak]) || adviesData,
