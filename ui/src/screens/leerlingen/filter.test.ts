@@ -52,6 +52,19 @@ describe('Leerlingen filters (review 1.0 m50)', () => {
     expect(ids(filterStudents(list, { ...base, jaarlagen: new Set(['4']) }))).toEqual(['2']);
   });
 
+  it('jaarlaag: from the stamklas when the student has none, as the headings do (review M3.5 m3)', () => {
+    const none = { stamklas: '', jaarlaag: '' };
+    const list = [
+      student('1', { stamklas: '4a', jaarlaag: undefined }),
+      student('2', { stamklas: '1b', jaarlaag: '' }),
+      student('3', none),
+    ];
+    expect(ids(filterStudents(list, base))).toEqual(['1', '2', '3']);
+    expect(ids(filterStudents(list, { ...base, jaarlagen: new Set(['4']) }))).toEqual(['1']);
+    const vak = { sectie: 'wi', on: new Set(['x-wisob']) };
+    expect(ids(filterStudents(list, { ...base, vak }))).toEqual(['2', '3']);
+  });
+
   it('vak: the jaarlagen in which a vak that is on is taught', () => {
     const list = [1, 2, 3, 4, 5, 6].map((j) => student(String(j), { jaarlaag: j }));
     const on = (...vakken: string[]) => ({ ...base, vak: { sectie: 'wi', on: new Set(vakken) } });

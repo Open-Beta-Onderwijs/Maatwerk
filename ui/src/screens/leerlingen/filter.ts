@@ -3,7 +3,8 @@
 // The Leerlingen filters and search, pure (review 1.0 m50: they were inline in the screen; now
 // beside observaties/filter.ts and opdrachten/filter.ts, and tested).
 
-import { fullName } from '../../domain/ids';
+import { fullName, studentJaarlaag } from '../../domain/ids';
+import { KLAS_OPTIONS } from '../../shell/filter-labels';
 import {
   passesSoortFilter,
   passesVakFilter,
@@ -53,9 +54,15 @@ export function filterStudents<T extends StudentFields>(
   list: readonly T[],
   f: StudentFilters,
 ): T[] {
+  // The jaarlaag of the headings (from the stamklas when the student has none); a student without
+  // either shows while every jaarlaag is on (review M3.5 m3).
+  const everyJaarlaag = KLAS_OPTIONS.every((o) => f.jaarlagen.has(o.key));
+  const inJaarlaag = (s: T) => {
+    const jaarlaag = studentJaarlaag(s);
+    return jaarlaag ? f.jaarlagen.has(jaarlaag) : everyJaarlaag;
+  };
   let students = list.filter(
-    (s) =>
-      passesSoortFilter(s.schoolsoort, f.schoolsoort) && f.jaarlagen.has(String(s.jaarlaag ?? '')),
+    (s) => passesSoortFilter(s.schoolsoort, f.schoolsoort) && inJaarlaag(s),
   );
 
   if (f.vak) {
@@ -66,8 +73,10 @@ export function filterStudents<T extends StudentFields>(
         passesVakFilter({ vakken: g.vak ? [g.vak] : [], jaarlagen: [g.jaarlaag] }, vak),
       ),
     );
+    const taught = (jaarlaag: string) =>
+      passesVakFilter({ jaarlagen: jaarlaag ? [jaarlaag] : [] }, vak);
     students = students.filter((s) =>
-      grouped.has(s.id) ? inVak.has(s.id) : passesVakFilter({ jaarlagen: [s.jaarlaag] }, vak),
+      grouped.has(s.id) ? inVak.has(s.id) : taught(studentJaarlaag(s)),
     );
   }
 

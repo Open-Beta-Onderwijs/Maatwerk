@@ -3,7 +3,7 @@
 // The filter sidebar's DOM (step 50, spec `step-50-filters.md` 2.2-2.4, 4): the groups as
 // `fieldset`/`legend` with native checkboxes and radios, "Alles · Niets", the Observatie search
 // box, and the chip row with "Wis filters". It only draws and reports; the state and what a
-// change does live in shell/filter-bar.ts, the rules in shell/filter-model.ts. A redraw keeps the
+// change does live in shell/filter-state.ts, the rules in shell/filter-model.ts. A redraw keeps the
 // focused control, the search text and the scroll positions.
 
 import { el } from '../utils/dom';
@@ -152,7 +152,7 @@ function singleGroup(g: SingleGroup, h: SidebarHandlers): HTMLFieldSetElement {
   return fs;
 }
 
-/** The checkbox under a radio, disabled while another option is chosen; the title says why. */
+/** The checkbox under a radio, disabled while another option is chosen; title and description say why. */
 function subRow(g: SingleGroup, sub: SubOption, h: SidebarHandlers): HTMLLabelElement {
   const r = optionRow('checkbox', `fs-${g.id}`, sub, sub.checked);
   const input = r.querySelector('input')!;
@@ -160,6 +160,13 @@ function subRow(g: SingleGroup, sub: SubOption, h: SidebarHandlers): HTMLLabelEl
   input.disabled = g.value !== sub.under;
   r.classList.toggle('fs-opt--disabled', input.disabled);
   r.title = input.disabled ? sub.disabledTitle : sub.title;
+  if (input.disabled) {
+    const why = el('span', '', sub.disabledTitle);
+    why.id = `fs-why-${sub.key}`;
+    why.hidden = true;
+    input.setAttribute('aria-describedby', why.id);
+    r.append(why);
+  }
   input.addEventListener('change', () => h.toggleSub(g.id, input.checked));
   return r;
 }

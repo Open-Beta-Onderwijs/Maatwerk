@@ -340,8 +340,10 @@ export interface RapportInput {
  * overwritten grade (B10, decisions 4 and 6), sorted by group, then achternaam.
  *
  * The class results (the average per question, the ranking lines, the histogram) count only the
- * students of the exam's groups, as its card and overview do (M3 decisions 47, 102). A student
- * outside them has a rapport with their own numbers and those class results, without a ranking line.
+ * students of the exam's groups, as its card and overview do (M3 decisions 47, 102), but only those
+ * of the exam's jaarlaag: a student of another jaarlaag in a chosen group counts on the card and not
+ * here (review M3.5 M1, `ROADMAP.md` intake). A student outside the groups has a rapport with their
+ * own numbers and those class results, without a ranking line.
  */
 export function buildRapportData({
   exam,

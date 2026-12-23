@@ -135,6 +135,7 @@ describe('renderFilterGroups', () => {
     ]);
     const box = () => host().querySelector<HTMLInputElement>('input[type="checkbox"]')!;
     expect(box().disabled).toBe(false);
+    expect(box().hasAttribute('aria-describedby')).toBe(false);
     box().focus();
     box().click();
     expect(h.toggleSub).toHaveBeenCalledWith('eigen', false);
@@ -143,6 +144,10 @@ describe('renderFilterGroups', () => {
     renderFilterGroups(host(), [{ ...eigen, value: 'eigen', sub } as FilterGroup], h);
     expect(box().disabled).toBe(true);
     expect(box().closest('label')!.title).toBe('Alleen bij Alle leerlingen');
+    // For a screen reader too (review M3.5 n2).
+    const why = document.getElementById(box().getAttribute('aria-describedby') ?? '');
+    expect(why?.textContent).toBe('Alleen bij Alle leerlingen');
+    expect(why?.hidden).toBe(true);
   });
 
   it('a colour block is decoration: the label names the option', () => {

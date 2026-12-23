@@ -25,7 +25,7 @@ import {
 import type { TabGroups } from './filter-tabs';
 import type { ScreenName } from './nav';
 
-/** The filter state the groups show (`filter-bar.ts` owns it). */
+/** The filter state the groups show (`filter-state.ts` owns it). */
 interface GroupState {
   adminSubject: string | null;
   schoolsoorten: ReadonlySet<string>;

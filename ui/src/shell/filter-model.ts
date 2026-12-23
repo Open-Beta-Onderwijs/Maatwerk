@@ -2,7 +2,7 @@
 
 // The pure part of the filter sidebar (step 50, spec `step-50-filters.md` 2.3, 2.4): which groups
 // a tab shows, in which order, the chips of the active filters and what removing a chip does. No
-// DOM, so it has unit tests (filter-model.test.ts). The state itself lives in filter-bar.ts.
+// DOM, so it has unit tests (filter-model.test.ts). The state itself lives in filter-state.ts.
 
 import type { ScreenName } from './nav';
 
