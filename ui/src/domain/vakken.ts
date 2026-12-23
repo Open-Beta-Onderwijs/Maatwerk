@@ -5,8 +5,8 @@
 // `maatwerk_core::vakken`. The functions read the school the Store has loaded (`setVakSources`);
 // the mock backend passes its own.
 
-import type { CategorieSchool } from './categories';
-import type { Combinaties, Group, Vak } from './types';
+import { categorie, type Categorie, type CategorieSchool } from './categories';
+import type { Combinaties, Exam, Group, Vak } from './types';
 
 /** One sectie of `school.json`, as far as the UI reads it. */
 interface Sectie {
@@ -131,6 +131,25 @@ export interface VakkenFields {
 /** The vak keys of an exam; empty: every group of the sectie counts. */
 export function examVakken(exam: VakkenFields | null | undefined): string[] {
   return (exam?.vakken ?? []).filter((v): v is string => typeof v === 'string' && v !== '');
+}
+
+/** What names the category of an exam. */
+export type CategorieFields = Pick<
+  Exam,
+  'subject' | 'vakken' | 'jaarlaag' | 'schoolsoort' | 'groepen'
+>;
+
+/**
+ * The category of an exam (M3 decisions 41, 47): that of its groups, else of its own schoolsoorten.
+ * Its number counts in it and its badge shows it, so both ask here.
+ */
+export function examCategorie(e: CategorieFields, school = vakSchool()): Categorie {
+  const groups = groupsWithIds(e.groepen ?? []);
+  return categorie(school, e.subject ?? '', {
+    jaarlaag: String(e.jaarlaag ?? ''),
+    schoolsoorten: (groups[0]?.schoolsoort as string[] | undefined) ?? e.schoolsoort ?? [],
+    vakken: examVakken(e),
+  });
 }
 
 /**

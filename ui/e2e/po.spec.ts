@@ -417,6 +417,30 @@ test.describe('a PO on the Toetsen screen', () => {
     expect(errors).toEqual([]);
   });
 
+  test('PO bewerken: another schoolsoort gives the next number there, and says so (review M3.2 m4)', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await seedFiles(page, await poSeed(page, { po: true }));
+    await login(page);
+    await toetsen(page);
+    await menu(page, PO_ID, 'PO bewerken');
+    const e = dlg(page);
+    await expect(e.locator('.vak-note')).toBeHidden();
+    await e.locator('.ss-btn[data-ss="Vwo"]').click();
+    await expect(e.locator('.vak-note')).toHaveText(
+      'Het toetsnummer verandert bij het opslaan van HV309 in H301.',
+    );
+    await e.locator('#po-save').click();
+    await expect(page.locator('.dlg')).toHaveCount(0);
+    const po = await readMockJson<{ volgnummer: number }>(page, `${YEAR}/exams/${PO_ID}.json`);
+    expect(po.volgnummer).toBe(301);
+    await expect(
+      page.locator(`[data-exam-card="${PO_ID}"]`).locator('.test-badge--se-po'),
+    ).toHaveText('H301');
+    expect(errors).toEqual([]);
+  });
+
   test('Projectgroepen: a removal that fails is offered again, the groups stay saved (review 1.0 M9)', async ({
     page,
   }) => {

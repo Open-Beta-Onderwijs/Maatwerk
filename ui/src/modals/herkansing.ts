@@ -252,7 +252,12 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
       const wegingSeEl = el.querySelector<HTMLElement>('#f-sum-weging-se')!;
       wireKindBoxes({ pta: ptaBtn, diag: diagBtn, weging: wegingEl, wegingSe: wegingSeEl });
       wirePeriode(el);
-      const vakControls = vakField ? wireVakField(el, withVak, outsideFamily) : null;
+      const vakControls = vakField
+        ? wireVakField(el, withVak, {
+            others: outsideFamily,
+            groups: Store.getGroupsSync(year),
+          })
+        : null;
       // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3).
       const initial = formSnapshot(el);
       guardModalClose(() => formSnapshot(el) !== initial, null, d);
@@ -281,10 +286,14 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
                 toast(VAK_MISSING, 'error');
                 return;
               }
-              // The attempts share the original's vakken and number (decision 188).
+              // The attempts share the original's vakken, number and groups (decision 188).
               // Only a change renumbers: an attempt keeps its own number otherwise (review 53d m4).
-              shared = { ...shared, vakken: chosen };
-              if (!sameVakken(withVak, shared)) shared.volgnummer = vakControls.volgnummer();
+              shared = {
+                ...shared,
+                ...(sameVakken(withVak, { vakken: chosen })
+                  ? { vakken: chosen }
+                  : vakControls.change()),
+              };
               const next = { ...withVak, ...shared } as Exam;
               if (!isPo(parent)) {
                 widenObs = await askMissingVakken(next, parent.obs_ids ?? []);

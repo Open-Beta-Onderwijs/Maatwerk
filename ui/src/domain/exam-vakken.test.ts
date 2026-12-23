@@ -2,10 +2,10 @@
 
 // Decision 188, M3 decision 58: a test or PO for several vakken of its sectie.
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { loadAdviesByVak } from '../services/rapport';
 import { examNumber } from './exam-info';
-import { nextVolgnummer } from './ids';
+import { groupVakAfterEdit, nextVolgnummer } from './ids';
 import { obsLockedValues } from './obs-locks';
 import { opdrachtMatchesExam } from './opdrachten';
 import {
@@ -17,7 +17,14 @@ import {
 } from './rapport';
 import { renumberFor } from './renumber';
 import type { Exam, Group, Opdracht } from './types';
-import { examVakken, fitsExamVakken, groupFitsExam, missingVakken, sameVakken } from './vakken';
+import {
+  examVakken,
+  fitsExamVakken,
+  groupFitsExam,
+  missingVakken,
+  sameVakken,
+  setVakSources,
+} from './vakken';
 
 const [A, B, C, D] = ['1024', '1025', '1026', '1027'] as const;
 const wi = (id: string, volgnummer: number, vakken: string[], jaarlaag = '5'): Exam => ({
@@ -64,20 +71,116 @@ describe('groups, numbers and badges', () => {
   it('renumbers on a change of the vakken', () => {
     const b3 = wi('b3', 503, [B]);
     const others = [wi('a1', 501, [A]), wi('c2', 502, [C]), wi('b1', 501, [B])];
-    expect(renumberFor(b3, [C, A], others)).toEqual({
+    expect(renumberFor(b3, { vakken: [C, A] }, others, [])).toEqual({
+      vakken: [A, C],
       volgnummer: 503,
       before: 'VG5B03',
       after: 'VG5AC03',
     });
-    expect(renumberFor(b3, [D], others)).toEqual({
+    expect(renumberFor(b3, { vakken: [D] }, others, [])).toEqual({
+      vakken: [D],
       volgnummer: 501,
       before: 'VG5B03',
       after: 'VG5D01',
     });
     // Unchanged vakken keep the number.
-    expect(renumberFor(b3, [B], others).volgnummer).toBe(503);
+    expect(renumberFor(b3, { vakken: [B] }, others, []).volgnummer).toBe(503);
     // A new exam has no number yet: the Store gives it one when saving.
-    expect(renumberFor({ ...b3, volgnummer: undefined }, [C], others).volgnummer).toBe(undefined);
+    const fresh = { ...b3, volgnummer: undefined };
+    expect(renumberFor(fresh, { vakken: [C] }, others, []).volgnummer).toBe(undefined);
+  });
+
+  it('keeps the number within the category: A becomes A & C', () => {
+    const a1 = wi('a1', 501, [A]);
+    const r = renumberFor(a1, { vakken: [A, C] }, [wi('c2', 502, [C])], []);
+    expect(r).toMatchObject({ volgnummer: 501, before: 'VG5A01', after: 'VG5AC01' });
+  });
+});
+
+describe('an exam with its groups (review M3.2)', () => {
+  const group = (id: string, vak: string | undefined, soort: string, jaarlaag = '5'): Group =>
+    ({
+      id,
+      name: id,
+      vak,
+      subject: 'wi',
+      jaarlaag,
+      schoolsoort: [soort],
+      student_ids: [],
+    }) as Group;
+  const groups = [
+    group('va', A, 'Vwo'),
+    group('vb', B, 'Vwo'),
+    group('vc', C, 'Vwo'),
+    group('gc', C, 'Gymnasium'),
+    group('ha', A, 'Havo'),
+    group('hb', B, 'Havo'),
+    group('v6a', A, 'Vwo', '6'),
+  ];
+  const useGroups = (list: Group[]) =>
+    setVakSources({
+      groups: (ids) =>
+        list
+          .filter((g) => ids.includes(g.id))
+          .map((g) => ({ ...g, schoolsoort: g.schoolsoort as string[] })),
+    });
+  afterEach(() => useGroups([]));
+
+  it('is numbered in the category of its groups, as its badge (M2)', () => {
+    useGroups(groups);
+    const taken: Exam = { ...wi('hv', 501, [B]), schoolsoort: ['Havo', 'Vwo'], groepen: ['vb'] };
+    expect(examNumber(taken)).toBe('VG5B01');
+    expect(nextVolgnummer([taken], wi('', 0, [B]))).toBe(502);
+    expect(nextVolgnummer([taken], { ...wi('', 0, [B]), schoolsoort: ['Havo', 'Vwo'] })).toBe(501);
+  });
+
+  it('takes the groups of a vak that is added, and drops those of one that goes (M3)', () => {
+    useGroups(groups);
+    const a: Exam = { ...wi('t', 503, [A]), groepen: ['va'] };
+    const added = renumberFor(a, { vakken: [A, C] }, [], groups);
+    expect(added).toMatchObject({ groepen: ['va', 'vc', 'gc'], after: 'VG5AC03' });
+    const back: Exam = { ...a, vakken: [A, C], groepen: added.groepen };
+    expect(renumberFor(back, { vakken: [C] }, [], groups).groepen).toEqual(['vc', 'gc']);
+    // Unchanged vakken keep the groups, also when a group was made since (M3 decision 72).
+    expect(renumberFor(a, { vakken: [A] }, [], groups).groepen).toEqual(['va']);
+    // An exam without groups stays without: every matching group counts (M3 decision 78).
+    expect(renumberFor(wi('t', 503, [A]), { vakken: [A, C] }, [], groups).groepen).toBeUndefined();
+  });
+
+  it('a PO in another jaarlaag or schoolsoort gets a new number and groups (m4)', () => {
+    useGroups(groups);
+    const po: Exam = { ...wi('p', 503, [A]), kind: 'po', groepen: ['va'] };
+    const others = [wi('a6', 601, [A], '6'), { ...wi('h1', 501, [A]), schoolsoort: ['Havo'] }];
+    expect(renumberFor(po, { vakken: [A], jaarlaag: '6' }, others, groups)).toMatchObject({
+      volgnummer: 602,
+      groepen: ['v6a'],
+      after: 'VG6A02',
+    });
+    expect(renumberFor(po, { vakken: [A], schoolsoort: ['Havo'] }, others, groups)).toMatchObject({
+      volgnummer: 502,
+      groepen: ['ha'],
+      after: 'H5A02',
+    });
+  });
+});
+
+describe('the vak of an edited group (review M3.2 m5)', () => {
+  const g = { name: '4wisa1', vak: A, subject: 'wi', jaarlaag: '4' };
+  const after = (name: string, group: Pick<Group, 'name' | 'vak' | 'subject' | 'jaarlaag'> = g) =>
+    groupVakAfterEdit(group, { name, subject: 'wi', jaarlaag: '4', schoolsoort: ['Vwo'] });
+
+  it('follows a new name that names another vak', () => {
+    expect(after('4wisb1')).toBe(B);
+  });
+
+  it('stays when the name names none, or the same one as before', () => {
+    expect(after('4 extra')).toBe(A);
+    expect(after('4wisa2', { ...g, vak: B })).toBe(B);
+  });
+
+  it('comes from the name in another jaarlaag', () => {
+    const to = { name: '5wisb1', subject: 'wi', jaarlaag: '5', schoolsoort: ['Vwo'] };
+    expect(groupVakAfterEdit(g, to)).toBe(B);
   });
 });
 

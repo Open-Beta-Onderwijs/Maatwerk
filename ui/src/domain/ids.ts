@@ -4,10 +4,10 @@
 // numbers and `_meta` stamps. Ported from store.js; pinned by
 // tests/golden/logic/ids.json.
 
-import { categorie, categorieKey } from './categories';
-import type { Exam, Meta, Student } from './types';
+import { categorieKey } from './categories';
+import type { Exam, Group, Meta, Student } from './types';
 import { opaqueId } from './v2';
-import { examVakken, vakkenInJaarlaag, vakSchool } from './vakken';
+import { examCategorie, vakkenInJaarlaag, type CategorieFields } from './vakken';
 
 /** School year of `now`: it turns over on 1 August, local time (BR 10). */
 export function currentSchoolYear(now: Date = new Date()): string {
@@ -162,18 +162,24 @@ export function parseGroupName(
   return { jaarlaag, vak: found.length === 1 ? found[0]! : null };
 }
 
-type NumberingFields = Pick<Exam, 'subject' | 'vakken' | 'jaarlaag' | 'schoolsoort'>;
+/**
+ * The vak of a group after Groep bewerken: a new name that names another vak than the old one did
+ * decides; else the group keeps the vak it has (its name need not say it). In another sectie or
+ * jaarlaag the name decides.
+ */
+export function groupVakAfterEdit(
+  group: Pick<Group, 'name' | 'vak' | 'subject' | 'jaarlaag'>,
+  to: { name: string; subject: string; jaarlaag: string; schoolsoort: readonly string[] },
+): string | null {
+  const named = (name: string) => parseGroupName(name, to.subject, to.schoolsoort).vak;
+  const next = named(to.name);
+  if (group.subject !== to.subject || String(group.jaarlaag) !== to.jaarlaag) return next;
+  if (next && next !== named(group.name)) return next;
+  return group.vak ?? next;
+}
 
 /** The category an exam is numbered in (M3 decision 41). */
-function numberingKey(e: NumberingFields): string {
-  return categorieKey(
-    categorie(vakSchool(), e.subject ?? '', {
-      jaarlaag: String(e.jaarlaag ?? ''),
-      schoolsoorten: e.schoolsoort ?? [],
-      vakken: examVakken(e),
-    }),
-  );
-}
+export const numberingKey = (e: CategorieFields): string => categorieKey(examCategorie(e));
 
 /**
  * Sequence number for a new exam: jaarlaag * 100 + (highest existing sequence of its category mod
@@ -181,8 +187,8 @@ function numberingKey(e: NumberingFields): string {
  * share a stored number (`H401`, `V401`). Overflows above 99 exams per category (quirk B27).
  */
 export function nextVolgnummer(
-  existing: (NumberingFields & Pick<Exam, 'volgnummer'>)[],
-  exam: NumberingFields,
+  existing: readonly (CategorieFields & Pick<Exam, 'volgnummer'>)[],
+  exam: CategorieFields,
 ): number | undefined {
   const jl = parseInt(String(exam.jaarlaag), 10);
   if (isNaN(jl)) return undefined;

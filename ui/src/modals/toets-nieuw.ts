@@ -161,9 +161,13 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       // The vak was filled in by the jaarlaag, not picked: the other jaarlagen stay open.
       let vakFromJaarlaag = false;
       const vakControls = vakField
-        ? wireVakField(el, { id: '', subject: sectie } as Exam, [], () => {
-            vakFromJaarlaag = false;
-            follow();
+        ? wireVakField(el, { id: '', subject: sectie } as Exam, {
+            others: [],
+            groups: [],
+            onChange: () => {
+              vakFromJaarlaag = false;
+              follow();
+            },
           })
         : null;
       el.querySelectorAll<HTMLElement>('.ss-btn').forEach((btn) =>

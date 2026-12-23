@@ -1,35 +1,105 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Decision 188, M3 decision 41: a test or PO that moves to another category (its vakken change)
-// gets the next free number there; the dialog says so first.
+// Decision 188, M3 decision 41: a test or PO that moves to another category (its vakken change, or
+// the jaarlaag or schoolsoort of a PO without scores) gets the next free number there; the dialog
+// says so first. Its groups follow (M3 decision 47).
 
-import { examNumber, type AttemptFields } from './exam-info';
-import { nextVolgnummer } from './ids';
-import type { Exam } from './types';
-import { orderedVakken, sameVakken } from './vakken';
+import { categorie } from './categories';
+import { examNumber } from './exam-info';
+import { nextVolgnummer, numberingKey } from './ids';
+import type { Exam, Group } from './types';
+import {
+  examCategorie,
+  examVakken,
+  groupFitsExam,
+  orderedVakken,
+  sameVakken,
+  vakSchool,
+} from './vakken';
+
+/** What the dialog changes; a field that is not there stays. */
+export interface ScopeChange {
+  vakken: readonly string[];
+  jaarlaag?: string | number;
+  schoolsoort?: readonly string[];
+}
 
 export interface Renumbered {
-  /** The stored number after the change (unchanged when the vakken are). */
+  vakken: string[];
+  /** The groups after the change; not there when the exam names none. */
+  groepen?: string[];
+  /** The stored number after the change (unchanged within a category). */
   volgnummer: number | undefined;
   /** The numbers as shown, before and after; equal when nothing changes. */
   before: string;
   after: string;
 }
 
+const sameSet = (a: readonly unknown[] = [], b: readonly unknown[] = []): boolean =>
+  [...a].sort().join() === [...b].sort().join();
+
+const soortenOf = (g: Group): string[] => (g.schoolsoort as string[] | undefined) ?? [];
+
 /**
- * The number `exam` gets with `vakken`; `others` are the year's exams of the sectie outside its
- * family (the attempts share the original's number). A new exam (no number yet) and unchanged
- * vakken keep theirs.
+ * The groups of `next`, the exam `before` after a change. Another jaarlaag or schoolsoort: every
+ * group that fits. Other vakken: the ones it has that still fit, and those of the added vakken. A
+ * group fits as in the migration: the exam's own category of schoolsoorten, else a shared one.
+ */
+function groepenOf(before: Exam, next: Exam, groups: readonly Group[]): string[] {
+  const moved =
+    String(before.jaarlaag ?? '') !== String(next.jaarlaag ?? '') ||
+    !sameSet(before.schoolsoort, next.schoolsoort);
+  if (!moved && sameVakken(before, next)) return before.groepen ?? [];
+  const inCategory = (soorten: readonly string[]) =>
+    categorie(vakSchool(), next.subject ?? '', {
+      jaarlaag: String(next.jaarlaag ?? ''),
+      schoolsoorten: soorten,
+      vakken: [],
+    }).schoolsoorten;
+  const own = moved ? inCategory(next.schoolsoort ?? []) : examCategorie(before).schoolsoorten;
+  const matching = groups.filter(
+    (g) =>
+      g.subject === next.subject &&
+      String(g.jaarlaag) === String(next.jaarlaag ?? '') &&
+      groupFitsExam(g, next) &&
+      soortenOf(g).some((s) => own.includes(s)),
+  );
+  const exact = matching.filter((g) => sameSet(inCategory(soortenOf(g)), own));
+  const fitting = exact.length ? exact : matching;
+  if (moved) return fitting.map((g) => g.id);
+  const had = examVakken(before);
+  const gone = new Set(groups.filter((g) => !groupFitsExam(g, next)).map((g) => g.id));
+  const kept = (before.groepen ?? []).filter((id) => !gone.has(id));
+  const added = fitting.filter((g) => g.vak && !had.includes(g.vak)).map((g) => g.id);
+  return [...new Set([...kept, ...added])];
+}
+
+/**
+ * What `exam` becomes with `change`; `others` are the year's exams of the sectie outside its
+ * family (the attempts share the original's number), `groups` the year's groups. A new exam (no
+ * number yet) and one that stays in its category keep their number.
  */
 export function renumberFor(
   exam: Exam,
-  vakken: readonly string[],
+  change: ScopeChange,
   others: readonly Exam[],
+  groups: readonly Group[],
 ): Renumbered {
-  const next: Exam = { ...exam, vakken: orderedVakken(vakken, exam.subject) };
-  const before = examNumber(exam as AttemptFields);
-  if (exam.volgnummer == null || sameVakken(exam, next))
-    return { volgnummer: exam.volgnummer, before, after: examNumber(next as AttemptFields) };
-  const volgnummer = nextVolgnummer([...others], next) ?? exam.volgnummer;
-  return { volgnummer, before, after: examNumber({ ...next, volgnummer } as AttemptFields) };
+  const vakken = orderedVakken(change.vakken, exam.subject);
+  const next: Exam = {
+    ...exam,
+    vakken,
+    jaarlaag: change.jaarlaag ?? exam.jaarlaag,
+    schoolsoort: change.schoolsoort ? [...change.schoolsoort] : exam.schoolsoort,
+  };
+  if (exam.groepen) next.groepen = groepenOf(exam, next, groups);
+  if (exam.volgnummer != null && numberingKey(exam) !== numberingKey(next))
+    next.volgnummer = nextVolgnummer(others, next) ?? exam.volgnummer;
+  return {
+    vakken,
+    ...(next.groepen ? { groepen: next.groepen } : {}),
+    volgnummer: next.volgnummer,
+    before: examNumber(exam),
+    after: examNumber(next),
+  };
 }

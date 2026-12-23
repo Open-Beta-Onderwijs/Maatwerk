@@ -17,7 +17,6 @@ export interface PoScope {
   subject?: string;
   schoolsoort?: readonly string[];
   jaarlaag?: string | number | null;
-  /** Wiskunde: several, each with its groups (decision 188). */
   /** Only the groups of these vakken take it (`groupFitsExam`). */
   vakken?: readonly string[] | null;
 }

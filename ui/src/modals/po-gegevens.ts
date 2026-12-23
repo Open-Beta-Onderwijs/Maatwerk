@@ -36,11 +36,12 @@ import {
 import { showProjectgroepen } from './po-groepen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { makeExamId } from '../domain/ids';
-import { onlyVak, sectieNaam } from '../domain/vakken';
+import { sectieNaam } from '../domain/vakken';
 import {
   followScope,
   openVakFieldHtml,
   sectieHasVakField,
+  VAK_NOTE,
   VAK_MISSING,
   wireVakField,
 } from './vak-field';
@@ -105,7 +106,7 @@ function formHtml(d: PoDraft, year: string, locks: Locks): string {
           }).join('')}
         </div>
       </div>
-      ${sectieHasVakField(d.subject) ? openVakFieldHtml(d, lockAll ? LOCKED_TITLE : null) : ''}
+      ${sectieHasVakField(d.subject) ? openVakFieldHtml(d, lockAll ? LOCKED_TITLE : null) : VAK_NOTE}
     </div>
     <div class="exam-new-grid">
       <div class="exam-new-jp">
@@ -224,19 +225,28 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
       refresh();
     }),
   );
-  // An existing PO renumbers when its vakken change (decision 188): the field says so first.
+  // An existing PO renumbers when it moves to another category (decision 188): the note says so
+  // first.
   const others = Store.getExamsSync(year, subject).filter(
     (e) => e.id !== base.id && e.parent_id !== base.id,
   );
-  const vakControls =
-    sectieHasVakField(subject) && !locks.family ? wireVakField(el, base, others) : null;
+  const formScope = () => {
+    const { jaarlaag, schoolsoort } = scopeOf(el, subject);
+    return { jaarlaag: jaarlaag == null ? null : String(jaarlaag), schoolsoort: schoolsoort ?? [] };
+  };
+  const vakControls = locks.family
+    ? null
+    : wireVakField(
+        el,
+        { ...base, subject },
+        { others, groups: Store.getGroupsSync(year), scope: formScope },
+      );
   const follow = () => {
-    const scope = scopeOf(el, subject);
-    if (vakControls)
-      followScope(el, subject, {
-        jaarlaag: scope.jaarlaag == null ? null : String(scope.jaarlaag),
-        schoolsoorten: scope.schoolsoort ?? [],
-      });
+    if (!vakControls) return;
+    const { jaarlaag, schoolsoort } = formScope();
+    if (sectieHasVakField(subject))
+      followScope(el, subject, { jaarlaag, schoolsoorten: schoolsoort });
+    vakControls.update();
   };
   follow();
   const jlBtns = el.querySelectorAll<HTMLButtonElement>('.jl-btn:not(:disabled)');
@@ -269,8 +279,7 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
         toast('Selecteer een jaarlaag.', 'error');
         return null;
       }
-      const vakken = vakControls ? vakControls.read() : onlyVak(subject, scope.jaarlaag);
-      if (vakControls && !vakken.length) {
+      if (sectieHasVakField(subject) && vakControls && !vakControls.read().length) {
         toast(VAK_MISSING, 'error');
         return null;
       }
@@ -281,8 +290,7 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
       if (locks.family) return { ...base, rubric_id: rubricId };
       return {
         ...base,
-        ...(vakken.length ? { vakken } : {}),
-        volgnummer: vakControls ? vakControls.volgnummer() : base.volgnummer,
+        ...vakControls?.change(),
         title,
         jaarlaag: scope.jaarlaag ?? undefined,
         schoolsoort: [...(scope.schoolsoort ?? [])],

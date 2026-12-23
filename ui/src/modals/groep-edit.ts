@@ -11,6 +11,7 @@ import {
   compareStudents,
   fullName,
   makeGroupId,
+  groupVakAfterEdit,
   parseGroupName,
   studentJaarlaag,
 } from '../domain/ids';
@@ -411,9 +412,9 @@ export async function openGroupModal(id: string | null): Promise<void> {
       return;
     }
     const several = vakkenInJaarlaag(subject, jaarlaag);
-    // A group keeps the vak it has: its name need not say it.
-    const kept = isEdit && group.subject === subject && String(group.jaarlaag) === jaarlaag;
-    const vak = (kept ? group.vak : null) ?? parseGroupName(name, subject, schoolsoort).vak;
+    const vak = isEdit
+      ? groupVakAfterEdit(group, { name, subject, jaarlaag, schoolsoort })
+      : parseGroupName(name, subject, schoolsoort).vak;
     if (several.length > 1 && !vak) {
       const names = several.map(([, v]) => v.csv?.at(-1) ?? v.naam).join(', ');
       toast(`Kan het vak niet afleiden uit de naam. Zet het in de naam: ${names}.`, 'error');

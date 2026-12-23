@@ -291,7 +291,12 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
 
       wireSpinners(el);
       const vakControls =
-        vakField && !lockTopFields ? wireVakField(el, withVak, outsideFamily) : null;
+        vakField && !lockTopFields
+          ? wireVakField(el, withVak, {
+              others: outsideFamily,
+              groups: Store.getGroupsSync(toetsYear),
+            })
+          : null;
       const ptaBtn = el.querySelector<HTMLElement>('#f-epta-btn')!;
       const diagBtn = el.querySelector<HTMLElement>('#f-ediag-btn')!;
       const wegingEl = el.querySelector<HTMLElement>('#f-eweging2')!;
@@ -480,12 +485,11 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
               ...top,
             };
             if (vakControls) {
-              const chosen = vakControls.read();
-              if (!chosen.length) {
+              if (!vakControls.read().length) {
                 toast(VAK_MISSING, 'error');
                 return;
               }
-              original = { ...original, vakken: chosen, volgnummer: vakControls.volgnummer() };
+              original = { ...original, ...vakControls.change() };
             }
             // Decision 188: linked observaties get the test's missing vakken, after asking;
             // written once the exam is saved (review 1.0 m10).

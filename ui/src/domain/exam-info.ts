@@ -5,13 +5,13 @@
 // percentages (design spec 4.7, 4.11), and how the original's observaties reach
 // its attempts (F-12).
 
-import { categorie, categorieBadge } from './categories';
+import { categorieBadge } from './categories';
 import { formatNTerm, formatNumber } from './format';
 import { calcResults, type RttiCategory } from './grades';
 import { rapportTotals } from './statistics';
 import { groupCountText, isPo } from './po';
 import type { Exam, Question } from './types';
-import { examVakken, groupsWithIds, vakSchool } from './vakken';
+import { examCategorie, examVakken, groupsWithIds, vakSchool } from './vakken';
 
 const RTTI: readonly RttiCategory[] = ['R', 'T1', 'T2', 'I'];
 
@@ -97,13 +97,8 @@ function badgeText(e: AttemptFields, suffix?: string): string {
   const sectie = e.subject ?? '';
   const groups = groupsWithIds(e.groepen ?? []);
   const vakken = examVakken(e);
-  const category = categorie(school, sectie, {
-    jaarlaag: String(e.jaarlaag ?? ''),
-    schoolsoorten: (groups[0]?.schoolsoort as string[] | undefined) ?? e.schoolsoort ?? [],
-    vakken,
-  });
   const own = vakken.filter((v) => groups.some((g) => g.vak === v));
-  return categorieBadge(school, sectie, category, {
+  return categorieBadge(school, sectie, examCategorie(e, school), {
     vakken: own.length ? own : vakken,
     volgnummer: e.volgnummer,
     suffix,

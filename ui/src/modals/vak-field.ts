@@ -7,12 +7,14 @@
 // vak whose students have scores.
 
 import { esc } from '../components/dialog';
-import { renumberFor } from '../domain/renumber';
-import type { Exam } from '../domain/types';
-import { examVakken, vakkenOf, vakSchool, vakTaught } from '../domain/vakken';
+import { renumberFor, type Renumbered, type ScopeChange } from '../domain/renumber';
+import type { Exam, Group } from '../domain/types';
+import { examVakken, onlyVak, vakkenOf, vakSchool, vakTaught } from '../domain/vakken';
 
 const VAK_TITLE =
   'Eén of meer. Een vak met scores van zijn leerlingen kan niet meer worden verwijderd.';
+/** Where the dialog says that the number changes. */
+export const VAK_NOTE = '<p class="vak-note" aria-live="polite" hidden></p>';
 export const VAK_MISSING = 'Selecteer minstens één vak.';
 
 type VakExam = Pick<Exam, 'subject' | 'vakken' | 'jaarlaag' | 'schoolsoort'>;
@@ -48,7 +50,7 @@ function fieldHtml(keys: readonly string[], chosen: readonly string[], locked: s
       <div class="u-flex-none u-mb-0 form-group vak-field" title="${esc(locked ?? VAK_TITLE)}">
         <label>Vak</label>
         <div class="btn-toggle-group">${buttons.join('')}</div>
-        <p class="vak-note" aria-live="polite" hidden></p>
+        ${VAK_NOTE}
       </div>`;
 }
 
@@ -67,10 +69,24 @@ export function openVakFieldHtml(exam: VakExam, locked: string | null = null): s
 }
 
 export interface VakControls {
-  /** The chosen vak keys, in the order of the sectie. */
+  /** The chosen vak keys, in the order of the sectie; without a field the sectie's only vak. */
   read(): string[];
-  /** The number after the change (`renumberFor`). */
-  volgnummer(): number | undefined;
+  /** The vakken, number and groups after the change (`renumberFor`), to put over the exam. */
+  change(): Pick<Exam, 'vakken' | 'volgnummer' | 'groepen'>;
+  /** Shows the new number after a change outside the field. */
+  update(): void;
+}
+
+/** What {@link wireVakField} needs besides the exam. */
+export interface VakFieldOptions {
+  /** The year's exams of the sectie outside the family, for the new number. */
+  others: readonly Exam[];
+  /** The year's groups. */
+  groups: readonly Group[];
+  /** The jaarlaag and schoolsoort of a form that can change them. */
+  scope?: () => { jaarlaag: string | null; schoolsoort: readonly string[] };
+  /** Runs after each click. */
+  onChange?: () => void;
 }
 
 const buttonsOf = (root: ParentNode) => [
@@ -82,27 +98,41 @@ const setOn = (b: HTMLButtonElement, on: boolean) => {
   b.setAttribute('aria-pressed', String(on));
 };
 
-/**
- * Wires the field in `root`. `others`: the year's exams of the sectie outside the family, for the
- * new number. `onChange` runs after each click.
- */
+/** Wires the field in `root`. */
 export function wireVakField(
   root: ParentNode,
   exam: Exam,
-  others: readonly Exam[],
-  onChange?: () => void,
+  { others, groups, scope, onChange }: VakFieldOptions,
 ): VakControls {
   const btns = buttonsOf(root);
   const note = root.querySelector<HTMLElement>('.vak-note');
   const read = () =>
-    btns.filter((b) => b.classList.contains('selected')).map((b) => b.dataset.vak!);
+    btns.length
+      ? btns.filter((b) => b.classList.contains('selected')).map((b) => b.dataset.vak!)
+      : onlyVak(exam.subject, scope?.().jaarlaag ?? exam.jaarlaag);
+  /** Null while the form is not complete. */
+  const renumbered = (): Renumbered | null => {
+    const at = scope?.();
+    const vakken = read();
+    if ((btns.length && !vakken.length) || (at && (!at.jaarlaag || !at.schoolsoort.length)))
+      return null;
+    const change: ScopeChange = { vakken: vakken.length ? vakken : examVakken(exam) };
+    if (at) Object.assign(change, at);
+    return renumberFor(exam, change, others, groups);
+  };
   const update = () => {
     if (!note) return;
-    const r = renumberFor(exam, read(), others);
-    note.hidden = r.before === r.after || !r.before;
+    const r = renumbered();
+    note.hidden = !r || r.before === r.after || !r.before;
     note.textContent = note.hidden
       ? ''
-      : `Het toetsnummer verandert bij het opslaan van ${r.before} in ${r.after}.`;
+      : `Het toetsnummer verandert bij het opslaan van ${r!.before} in ${r!.after}.`;
+  };
+  const change = () => {
+    const r = renumbered();
+    if (!r) return {};
+    const { vakken, groepen, volgnummer } = r;
+    return { ...(vakken.length ? { vakken } : {}), ...(groepen ? { groepen } : {}), volgnummer };
   };
   for (const b of btns)
     b.addEventListener('click', () => {
@@ -111,7 +141,7 @@ export function wireVakField(
       update();
       onChange?.();
     });
-  return { read, volgnummer: () => renumberFor(exam, read(), others).volgnummer };
+  return { read, change, update };
 }
 
 /**
