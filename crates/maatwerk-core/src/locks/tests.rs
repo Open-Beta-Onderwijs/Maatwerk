@@ -921,3 +921,117 @@ fn an_exam_that_moves_leaves_no_group_behind() {
     e["groepen"] = json!(["g4", "weg"]);
     write(&e).unwrap();
 }
+
+// ── Students in both vakken of a combination (M3 decision 109) ─────────────────────────────
+
+fn wi_group(id: &str, vak: Option<&str>, ids: &[&str]) -> serde_json::Value {
+    let mut g = json!({ "id": id, "name": id, "subject": "wi", "jaarlaag": "5",
+        "schoolsoort": ["Vwo"], "student_ids": ids });
+    if let Some(vak) = vak {
+        g["vak"] = json!(vak);
+    }
+    g
+}
+
+fn save_group(s: &Storage, g: &serde_json::Value) -> Result<()> {
+    let path = rel(&format!(
+        "2025-2026/groups/{}.json",
+        g["id"].as_str().unwrap()
+    ));
+    s.write_json(&path, g, Expect::Any).map(|_| ())
+}
+
+/// The school with wiskunde A and C combined, and two students.
+fn combined() -> (tempfile::TempDir, Storage) {
+    let (t, s) = setup();
+    let mut school = crate::vakken::items::tests::school_json();
+    school["secties"]["wi"]["combinaties"] =
+        json!({ "schoolsoorten": [], "vakken": [["1024", "1026"]] });
+    put(&s, "school.json", school);
+    put(
+        &s,
+        STUDENTS,
+        json!({ "students": [
+            { "id": "101", "voornaam": "Jan", "tussenvoegsel": "de", "achternaam": "Vries" },
+            { "id": "102", "voornaam": "Els", "achternaam": "Bos" }] }),
+    );
+    save_group(&s, &wi_group("a1", Some("1024"), &["101"])).unwrap();
+    save_group(&s, &wi_group("c1", Some("1026"), &["102"])).unwrap();
+    (t, s)
+}
+
+#[test]
+fn a_student_does_not_get_both_vakken_of_a_combination() {
+    let (_t, s) = combined();
+    let refused = locked(save_group(
+        &s,
+        &wi_group("c1", Some("1026"), &["102", "101"]),
+    ));
+    assert_eq!(
+        refused,
+        "Wiskunde A en Wiskunde C zijn gecombineerd: een leerling kan niet in groepen van beide \
+         vakken zitten. Dat zou nu gelden voor Jan de Vries (101). Wijzig de groepen, of laat eerst \
+         de combinatie opheffen bij Instellingen › Combinatievakken / -groepen."
+    );
+    // A new group with students, and one that gets its vak.
+    locked(save_group(&s, &wi_group("c2", Some("1026"), &["101"])));
+    save_group(&s, &wi_group("x", None, &["101", "102"])).unwrap();
+    let both = locked(save_group(
+        &s,
+        &wi_group("x", Some("1026"), &["101", "102"]),
+    ));
+    assert!(both.contains("Jan de Vries (101)"), "{both}");
+    assert!(!both.contains("Els"), "{both}");
+    // Another vak is free, and so are A and C without a combination.
+    save_group(&s, &wi_group("b1", Some("1025"), &["101", "102"])).unwrap();
+}
+
+#[test]
+fn vakken_that_are_not_combined_stay_free() {
+    let (_t, s) = setup();
+    let mut school = crate::vakken::items::tests::school_json();
+    school["secties"]["wi"]["combinaties"] = json!({ "schoolsoorten": [], "vakken": [] });
+    put(&s, "school.json", school);
+    save_group(&s, &wi_group("a1", Some("1024"), &["101"])).unwrap();
+    save_group(&s, &wi_group("c1", Some("1026"), &["101"])).unwrap();
+}
+
+/// Data from before the rule: whoever is in both already does not stand in the way.
+#[test]
+fn a_student_who_is_in_both_blocks_nothing_else() {
+    let (_t, s) = combined();
+    unlocked(|| save_group(&s, &wi_group("c1", Some("1026"), &["101", "102"]))).unwrap();
+    // Another student comes in, the student goes to another group of the same vak, and out.
+    save_group(&s, &wi_group("c1", Some("1026"), &["101", "102", "103"])).unwrap();
+    save_group(&s, &wi_group("a2", Some("1024"), &["101"])).unwrap();
+    save_group(&s, &wi_group("a1", Some("1024"), &[])).unwrap();
+    save_group(&s, &wi_group("a2", Some("1024"), &[])).unwrap();
+    // Once out, not in again.
+    locked(save_group(&s, &wi_group("a2", Some("1024"), &["101"])));
+}
+
+/// The other jaarlaag counts apart: a student may take A in one and C in the other.
+#[test]
+fn the_combination_counts_within_one_jaarlaag() {
+    let (_t, s) = combined();
+    let mut g = wi_group("c4", Some("1026"), &["101"]);
+    g["jaarlaag"] = json!(4);
+    save_group(&s, &g).unwrap();
+}
+
+/// A snapshot from before the rule comes back as it was.
+#[test]
+fn a_restored_group_may_have_a_student_in_both() {
+    let (_t, s) = combined();
+    unlocked(|| save_group(&s, &wi_group("c1", Some("1026"), &["101", "102"]))).unwrap();
+    let c1 = rel("2025-2026/groups/c1.json");
+    let now = time::macros::datetime!(2026-10-31 08:15 UTC);
+    let made = crate::snapshots::run_if_due_with(&s, now, "PC-1", &|| true).unwrap();
+    let crate::snapshots::Outcome::Written { name, .. } = made else {
+        panic!("{made:?}")
+    };
+    std::fs::write(s.physical_path(&c1).unwrap(), b"kapot").unwrap();
+    crate::snapshots::restore_file(&s, &name, &c1, None, std::time::SystemTime::now()).unwrap();
+    let back = s.read_json(&c1).unwrap().unwrap();
+    assert_eq!(back["student_ids"], json!(["101", "102"]));
+}

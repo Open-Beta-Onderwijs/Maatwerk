@@ -17,6 +17,37 @@ fn rel(p: &str) -> RelPath {
 
 /// A 1.2 folder: vwo and gymnasium share an exam of wiskunde A; `students` of V4 and G4 have
 /// scores for it.
+/// M3 decision 109 stops neither: a student in both vakken of a combination that the migration
+/// derives, in a folder from before the rule.
+#[test]
+fn a_student_in_both_vakken_of_a_combination_is_migrated() {
+    let (_t, s) = folder();
+    let mut group = read(&s, "2026-2027/groups/V4.json");
+    group["id"] = json!("V4c");
+    group["name"] = json!("V4c");
+    group["subcategory"] = json!("wisc");
+    let mut exam = read(&s, "2026-2027/exams/e1.json");
+    exam["id"] = json!("e3");
+    exam["subcategories"] = json!(["wisa", "wisc"]);
+    exam["volgnummer"] = json!(410);
+    for (path, value) in [
+        ("2026-2027/groups/V4c.json", group),
+        ("2026-2027/exams/e3.json", exam),
+    ] {
+        crate::locks::unlocked(|| s.write_json(&rel(path), &value, Expect::Any)).unwrap();
+    }
+    done(migrate(&s, "PC-1"));
+    let school = read(&s, "school.json");
+    assert_eq!(
+        school["secties"]["wi"]["combinaties"]["vakken"],
+        json!([["1024", "1026"]])
+    );
+    for (id, vak) in [("V4", "1024"), ("V4c", "1026")] {
+        let g = read(&s, &format!("2026-2027/groups/{id}.json"));
+        assert_eq!((&g["vak"], &g["student_ids"]), (&json!(vak), &json!(["1"])));
+    }
+}
+
 fn folder() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let s = open(&tmp);

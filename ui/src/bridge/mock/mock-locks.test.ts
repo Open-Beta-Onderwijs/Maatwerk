@@ -67,6 +67,26 @@ describe('lockGuard: students and groups (2.1, 2.2)', () => {
     expect(lockGuard(f, rel, null)).toMatch(/1 leerling\(en\)/);
     expect(lockGuard(files({ [rel]: { ...g, student_ids: [] } }), rel, null)).toBeNull();
   });
+
+  it('no student gets both vakken of a combination (M3 decision 109)', () => {
+    const g = (vak: string | undefined, ids: string[]) => ({
+      ...{ name: 'g', jaarlaag: '5', schoolsoort: ['Vwo'], subject: 'wi', vak },
+      student_ids: ids,
+    });
+    const [a, c] = [`${Y}/groups/a.json`, `${Y}/groups/c.json`];
+    const students = { students: [{ id: '1', voornaam: 'Jan', achternaam: 'Bos' }] };
+    const all = { ...school, [studentsRel]: students, [a]: g('1024', ['1']), [c]: g('1026', []) };
+    expect(lockGuard(files(all), c, g('1026', ['1']))).toMatch(
+      /^Wiskunde A en Wiskunde C zijn gecombineerd: .* voor Jan Bos \(1\)\. Wijzig de groepen/,
+    );
+    expect(lockGuard(files(all), c, g('1025', ['1']))).toBeNull();
+    const unknown = files({ ...all, [c]: g(undefined, ['1']) });
+    expect(lockGuard(unknown, c, g('1026', ['1']))).toMatch(/zijn gecombineerd/);
+    // In both already: nothing else is refused.
+    const both = files({ ...all, [c]: g('1026', ['1']) });
+    expect(lockGuard(both, c, g('1026', ['1', '2']))).toBeNull();
+    expect(lockGuard(both, a, g('1024', []))).toBeNull();
+  });
 });
 
 describe('lockGuard: exams (2.3, 2.4)', () => {

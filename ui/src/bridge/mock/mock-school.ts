@@ -9,6 +9,7 @@ import {
   categorieBadge,
   categorieHeading,
   categorieKey,
+  vakkenCombined,
   type Categorie,
   type CategorieItem,
 } from '../../domain/categories';
@@ -21,9 +22,11 @@ import {
   type SchoolUsage,
   type VakCatalogue,
 } from '../../domain/vak-catalogue';
+import { namesText, newInBoth, type LeerlingGroep } from '../../domain/combined-vakken';
+import { currentSchoolYear } from '../../domain/ids';
 import { SCHOOLSOORTEN } from '../../domain/schoolsoort';
 import { examVakken, sectieOf, vakNaam, type VakSchool } from '../../domain/vakken';
-import type { LockFiles } from './mock-locks';
+import { studentLabel, type LockFiles } from './mock-locks';
 import bijlage from '../../../../crates/maatwerk-core/assets/vakcodes/bijlage-vi.json';
 import paren from '../../../../crates/maatwerk-core/assets/vakcodes/niet-combineerbaar.json';
 
@@ -239,7 +242,31 @@ function schoolProblem(files: LockFiles, old: VakSchool, now: VakSchool): string
         `van deze combinatie samen gemaakt: de combinatie kan niet worden opgeheven.`
       );
   }
-  return null;
+  return combinedProblem(files, old, now, years);
+}
+
+/** As the core's `locks::combined::problem` (M3 decision 109). */
+function combinedProblem(
+  files: LockFiles,
+  old: VakSchool,
+  now: VakSchool,
+  years: Year[],
+): string | null {
+  const year = years.find((y) => y.name === currentSchoolYear());
+  const groups = (year?.groups ?? []) as LeerlingGroep[];
+  const both = newInBoth(now, [], groups).find(({ vakken: [a, b] }) => {
+    const sectie = sectieOf(a, now) ?? '';
+    return !vakkenCombined(old, sectie, a, b);
+  });
+  if (!year || !both) return null;
+  const file = files.json(`${year.name}/students-${year.name}.json`);
+  const names = namesText(both.students.map((s) => studentLabel(file, s)));
+  const [a, b] = both.vakken.map((v) => vakNaam(v, now));
+  return (
+    `${a} en ${b} kunnen niet worden gecombineerd: ${names} ` +
+    `${both.students.length === 1 ? 'volgt' : 'volgen'} in ${year.name} beide vakken. ` +
+    'Wijzig eerst de groepen.'
+  );
 }
 
 // ── New numbers (`maatwerk_core::renumber`, M3 decision 90) ────────────────

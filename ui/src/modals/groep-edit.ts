@@ -5,7 +5,8 @@
 // the same vak and jaarlaag, so a student moves between groups in one save.
 
 import { sectieKeys, sectieNaam, vakkenInJaarlaag, vakNaam, vakTaught } from '../domain/vakken';
-import { confirmDialog } from '../components/dialog';
+import { alertDialog, confirmDialog } from '../components/dialog';
+import { inBothText, leavingFirst, newInBoth } from '../domain/combined-vakken';
 import { membershipChanges, removeWithDataText, removedWithData } from '../domain/group-membership';
 import {
   compareStudents,
@@ -16,7 +17,7 @@ import {
   studentJaarlaag,
 } from '../domain/ids';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
-import type { Group, Student } from '../domain/types';
+import type { Group, Student, StudentId } from '../domain/types';
 import { renderGroepen } from '../screens/groepen';
 import {
   closeModal,
@@ -491,6 +492,18 @@ export async function openGroupModal(id: string | null): Promise<void> {
       toast('Selecteer een vak.', 'error');
       return;
     }
+    const { before, after } = groupsAsTicked(el, groupsInJaarlaag, { ...group, vak });
+    const both = isEdit ? newInBoth(Store.getSchoolSync(), before, after)[0] : undefined;
+    if (both) {
+      const label = (sid: string) => {
+        const st = allStudents.find((s) => String(s.id) === sid);
+        return st ? `${fullName(st)} (${sid})` : `Leerling ${sid}`;
+      };
+      await alertDialog(inBothText(Store.getSchoolSync(), both, label), {
+        title: 'Leerling in twee gecombineerde vakken',
+      });
+      return;
+    }
     if (vakUnknown && vak && !voorzitter) {
       const ok = await confirmDialog(
         `${group.name} krijgt het vak ${vakNaam(vak)}. Zolang er leerlingen in de groep zitten, kun je dat daarna niet meer wijzigen.`,
@@ -506,7 +519,16 @@ export async function openGroupModal(id: string | null): Promise<void> {
         : ['vak'];
 
     if (isEdit) {
-      const saved = await saveMembership(el, year, group, editable, schoolsoort, docenten, fields);
+      const saved = await saveMembership(
+        el,
+        year,
+        group,
+        after,
+        editable,
+        schoolsoort,
+        docenten,
+        fields,
+      );
       if (!saved) return;
     } else {
       await Store.upsertGroup(
@@ -521,6 +543,29 @@ export async function openGroupModal(id: string | null): Promise<void> {
 }
 
 /**
+ * The groups of the vak and jaarlaag as the table was drawn and as it is ticked now; `edited` has
+ * the vak that is chosen for it.
+ */
+function groupsAsTicked(
+  el: HTMLElement,
+  groups: readonly Group[],
+  edited: Group,
+): { before: Group[]; after: Group[] } {
+  const boxes = [...el.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]')];
+  const as = (g: Group, on: (cb: HTMLInputElement) => boolean): Group => {
+    const own = boxes.filter((cb) => cb.dataset.groupId === g.id);
+    const drawn = new Set(own.map((cb) => cb.dataset.studentId));
+    const ticked = own.filter(on).map((cb) => cb.dataset.studentId as StudentId);
+    // Who is in the group and not in the table (no longer in the year) stays.
+    return { ...g, student_ids: [...g.student_ids.filter((s) => !drawn.has(s)), ...ticked] };
+  };
+  return {
+    before: groups.map((g) => as(g, (cb) => cb.defaultChecked)),
+    after: groups.map((g) => as(g.id === edited.id ? edited : g, (cb) => cb.checked)),
+  };
+}
+
+/**
  * Saves the edited group and the membership of the groups of its vak and jaarlaag: only what
  * the teacher changed, as a delta on the groups as they are on disk now (decision 225), so a
  * colleague's change since the dialog opened stays. A refusal half-way undoes the groups already
@@ -531,6 +576,7 @@ async function saveMembership(
   el: HTMLElement,
   year: string,
   group: Group,
+  after: readonly Group[],
   editable: readonly GroupField[],
   schoolsoort: string[],
   docenten: string[],
@@ -575,9 +621,10 @@ async function saveMembership(
   for (const key of editable) {
     if (String(group[key] ?? '') !== String(fields[key] ?? '')) own[key] = fields[key];
   }
-  const deltas: GroupDelta[] = changes;
+  const deltas: GroupDelta[] = leavingFirst(Store.getSchoolSync(), after, changes);
   if (Object.keys(own).length) {
-    const target = deltas.find((d) => d.id === group.id);
+    // A vak that is filled in goes last: who leaves for it has left by then.
+    const target = own.vak ? undefined : deltas.find((d) => d.id === group.id);
     if (target) target.fields = own;
     else deltas.push({ id: group.id, fields: own });
   }

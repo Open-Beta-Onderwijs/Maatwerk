@@ -343,6 +343,9 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
       school year keeps its numbers.
 - [ ] **M-ADM-6** Groepen: the bar "Van … groepen is het vak onbekend" opens Groep bewerken; after a vak is
       chosen the group is gone from the bar.
+- [ ] **M-ADM-7** Combine wiskunde A and C, then tick a student of an A group in a C group (Groep bewerken):
+      a notice names the student and both vakken, and nothing is saved. Untick A as well: it saves. A
+      groepsindeling CSV with such a student lists and skips them and imports the rest.
 
 ## Accounts, roles, snapshots (Step 7b: M-PIN, M-VZ, M-SNAP)
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
+import { currentSchoolYear } from '../../domain/ids';
 import type { VakSchool } from '../../domain/vakken';
 import { TEST_SCHOOL } from '../../../tests/test-school';
 import type { LockFiles } from './mock-locks';
@@ -112,6 +113,27 @@ describe('guardSchool', () => {
     const f = files({ [`2024-2025/exams/v.json`]: exam('v', 'Vwo', 401) });
     expect(guardSchool(f, school(combined))).toMatch(/bevestig eerst de lijst/);
     expect(guardSchool(files({}), school(combined))).toBeNull();
+  });
+
+  it('does not combine vakken that a student takes both of this year (M3 decision 109)', () => {
+    const group = (id: string, vak: string) => ({
+      ...{ id, subject: 'wi', vak, jaarlaag: '5', schoolsoort: ['Vwo'], student_ids: ['7'] },
+    });
+    const now = currentSchoolYear();
+    const inYear = (year: string) => ({
+      ...files({
+        [`${year}/groups/a.json`]: group('a', '1024'),
+        [`${year}/groups/c.json`]: group('c', '1026'),
+      }),
+      years: () => [year],
+    });
+    const both = school((s) => {
+      s.secties!.wi!.combinaties = { schoolsoorten: [], vakken: [['1024', '1026']] };
+    });
+    expect(guardSchool(inYear(now), both)).toBe(
+      `Wiskunde A en Wiskunde C kunnen niet worden gecombineerd: Leerling 7 volgt in ${now} beide vakken. Wijzig eerst de groepen.`,
+    );
+    expect(guardSchool(inYear('2020-2021'), both)).toBeNull();
   });
 });
 

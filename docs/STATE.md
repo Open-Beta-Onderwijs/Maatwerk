@@ -2,14 +2,30 @@
 
 # State
 
-Last updated: 2026-12-23 (M3.5: step finish)
-Branch: `step/M3.5-kop-en-filters`
+Last updated: 2026-12-23 (M3.6: extra sub-tasks)
+Branch: `step/M3.6-categorieen`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where). The finished steps
 of M3: `docs/archive/M3/state/`.
 
-**Next:** the user merges the PR of M3.5. Then the next step of `PLAN.md`, M3.6; `/next-step` tags
-`step-M3.5` first.
+## Step M3.6 (2026-12-23): Categories, Leerlingen per group and verzamelkaarten
+
+Plan: `PLAN.md` section 4, "M3.6" (size L). Started from `main` after the merge of #29; tag `step-M3.5`.
+
+Baseline: lint, typecheck and `npm test` run here. The rest (fmt, clippy, cargo test, e2e) is taken over
+from the CI of #29, which ran on the same code.
+
+- [x] `school` fixture (M3 decision 106).
+- [x] Combined vakken (M3 decision 109).
+- [ ] Rapport by the groups (M3 decision 108).
+- [ ] Group name and leeradvies on the rapport (M3 decision 110).
+- [ ] a. Category headings.
+- [ ] b. Leerlingen per group.
+- [ ] c. Verzamelkaarten over combinations.
+- [ ] Stop 1: the numbers (`docs/notes/M3.6-numbers.md`).
+- [ ] Stop 2: the look. Then d.
+
+**Next action:** the first open box.
 
 Gotchas:
 
@@ -20,10 +36,5 @@ Gotchas:
 
 ## Open questions
 
-1 and 2 are from the review of M3.5 (`docs/reviews/M3.5.md`, `ROADMAP.md` intake); neither blocks the merge.
-
-1. **M1, numbers:** should a student of another jaarlaag in a chosen group count in the class results of the
-   rapport, as on the card? Recommended: yes, after a before/after table.
-2. **m1:** may the rapport take the group name, and with it the leeradvies of an exam of several vakken, from
-   the exam's own groups first? Recommended: yes.
-3. (User, 2026-12-23, being considered) A separate look at the sample data of the `school` and `demo` fixtures.
+1. (User, saved for M3.7) What looked wrong in the groups of `demo`? All 756 toetsen there have exactly the
+   groups they were made for.
