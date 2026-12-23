@@ -243,6 +243,7 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
 
 - [ ] **M-CARD-1** Leerlingen as a teacher on a copy of real data: cards per class; the year
       average, "laatste" and the trend arrow match the profile (Cijferverloop) of a few students;
+      "laatste" is the highest toetsnummer in the last periode with a grade;
       years 4-6 alternate "laatste" and "SE" in step on all cards (and show both with Windows
       animations off). A long list scrolls smoothly; the grades fill in without the list moving.
 - [ ] **M-CARD-2** Groepen: mean ± SD and % onvoldoende match the group overview's GEMIDDELDE

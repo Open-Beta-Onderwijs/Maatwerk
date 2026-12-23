@@ -110,6 +110,8 @@ decisions: next number, date, "user" or "Claude (tell the user)".
 | 91  | (2026-12-23, M3.3 question 2) **Changing a vak from the vakcodetabel:** ⋮ › Bewerken in Instellingen › Vakken, in the dialog of Eigen vak, with name and code locked                                                                                                                                                                                                                                                                                                                                                                                                                                           | user                   |
 | 92  | (2026-12-23, M3.3 question 3) **Only an empty sectie can be removed:** no vakken, no docenten and no score files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | user                   |
 | 93  | (2026-12-23, M3.3 question 4) **Groups without a vak:** a bar above the admin's Groepen list with the number of groups; it opens Groep bewerken                                                                                                                                                                                                                                                                                                                                                                                                                                                                | user                   |
+| 94  | (2026-12-23) **The trend's last exam** is the highest toetsnummer in the last periode with a grade, so an exam of an earlier periode that is added later does not become the last one. New toetsnummers can still change the last exam within one periode: accepted. The rule and its edge cases: `docs/reference/grade-rules.md` decision 34; numbers: `docs/notes/M3.3-numbers.md`                                                                                                                                                                                                                           | user                   |
+| 95  | (2026-12-23, M3.3 stop 1) **The design and four choices are OK:** a group with students getting its missing vak asks for confirmation; the last chosen vak of the own sectie cannot be turned off in an observatie or opdracht, and a sectie with one vak has it chosen in a new opdracht; a standard vak is removed with ⋮ › Verwijderen; extending a combination means removing it and making the larger one                                                                                                                                                                                                 | user                   |
 
 ## 2. Working rules
 
@@ -319,7 +321,7 @@ of those only.
 combinations; login with many secties; vak chips per sectie in the modals; the raw error texts
 (55b.1).
 
-**Decisions:** M3 decisions 33, 35, 37, 39, 43, 48, 51-53, 57, 61, 63, 69-71, 87-93.
+**Decisions:** M3 decisions 33, 35, 37, 39, 43, 48, 51-53, 57, 61, 63, 69-71, 87-95.
 
 **Sub-tasks:**
 
@@ -352,11 +354,14 @@ combinations; login with many secties; vak chips per sectie in the modals; the r
   `e.message` in `components/settings-menu.ts`, `components/berichten/thread.ts`,
   `components/preview-panel/cache.ts`, `screens/instellingen/form.ts`,
   `utils/csv-example.ts`, the editor's status line and `pdf-viewer.ts`. A failing test first.
-- **Stop 1:** catalogue before/after of the touched views for the user's design check.
+- **Stop 1**, **done** (2026-12-23, user; M3 decision 95): catalogue before/after of the touched
+  views for the user's design check.
+- **Trend rule** (after stop 1; M3 decision 94): the last exam by periode, then toetsnummer.
 - **j. Finish:** `/step-finish`.
 
 **Views touched:** login, Instellingen (Vakken, Secties, Combinatievakken / -groepen,
-RTTI-uitleg), the gebruiker, groep-edit, observatie and opdracht modals. Numbers unchanged.
+RTTI-uitleg), the gebruiker, groep-edit, observatie and opdracht modals. Numbers: only which exam the
+trend takes as the last (M3 decision 94).
 
 **Size:** L.
 

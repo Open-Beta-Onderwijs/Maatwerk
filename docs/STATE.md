@@ -27,9 +27,14 @@ Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is whe
 - [x] Prepared for stop 1: `target/catalogue-M3.3/compare.html` (voor/na) and `target/screens-M3.3/` (light
       and dark, also the toetsnummers list, which the catalogue lacks).
 
-**Next action:** stop 1: the user's design check. Then its fixes and `/step-finish` (j).
+- [x] Stop 1 (user, 2026-12-23): the design, the visible differences from the mocks and the choices
+      below are OK (M3 decision 95). The badges of exams of other school years can show the new
+      letters: put to the user as well, no objection.
+- [x] The trend rule (user, 2026-12-23, M3 decision 94): `trend.rs`, `docs/notes/M3.3-numbers.md`.
 
-Small choices to confirm at stop 1 (easy to change):
+**Next action:** `/step-finish` (j): review, triage, gate, PR.
+
+The choices of stop 1:
 
 - Giving a group with students its missing vak asks for confirmation, since it is then fixed.
 - The last chosen vak of the own sectie cannot be turned off in an observatie or opdracht; a sectie with one

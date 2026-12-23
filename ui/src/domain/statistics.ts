@@ -246,7 +246,8 @@ export interface Trend {
 }
 
 /**
- * The trend arrow of one student in one year (decision 13): the last grade against the year
+ * The trend arrow of one student in one year (decision 13): the last grade (the highest
+ * volgnummer in the last periode with a grade, M3 decision 94) against the year
  * average as shown under `fmt`, the school's format for it (PLAN-2 decision 221; default
  * afronden 1).
  */

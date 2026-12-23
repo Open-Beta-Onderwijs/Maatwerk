@@ -159,7 +159,8 @@ decision 221):
 | `< −1,0`       | sterk omlaag | 50°      | `#D92D20` / `#FF6B5E` |
 
 Boundaries: `|d| < 0,5` is level; `0,5 ≤ |d| ≤ 1,0` is slight. `aria-label="Trend: <level>"`.
-Which grades count as "last" and "average" is ROADMAP decision 7.9.
+"Last" is the highest toetsnummer in the last periode with a grade (`docs/reference/grade-rules.md`,
+decision 34); "average" is the year average.
 
 ### 2.5 Test types (V-11)
 
