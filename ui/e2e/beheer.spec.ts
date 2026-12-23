@@ -644,6 +644,9 @@ test('Instellingen › RTTI uitleg: the admin picks the vak in the pane (step 45
   // A change asks first when there is unsaved text.
   await page.locator('textarea[data-uitleg="R"]').fill('Biologie-uitleg');
   await vak.locator('.csel-trigger').click();
+  // A sectie with several vakken is named with each (M3 decision 69).
+  await expect(vak.locator('.csel-option[data-value="1024"]')).toHaveText('Wiskunde · Wiskunde A');
+  await expect(vak.locator('.csel-option[data-value="1028"]')).toHaveText('Scheikunde');
   await vak.locator('.csel-option[data-value="x-wisob"]').click();
   const ask = page.getByRole('alertdialog', { name: 'Wijzigingen opslaan?' });
   await ask.getByRole('button', { name: 'Niet opslaan' }).click();

@@ -2,15 +2,15 @@
 
 // Instellingen › RTTI uitleg (step 45, decision 96; a modal opened from Toetsen until then): the
 // RTTI uitleg and leeradvies texts per vak and jaarlaag (`templates/rtti/`, C11, M3 decision 69). The
-// admin picks a vak in the pane; a sectievoorzitter or -secretaris one of their sectie. The core refuses everyone
-// else's write (`rights::check_rtti_write`).
+// admin picks a vak of any sectie; a sectievoorzitter or -secretaris one of their own. The core
+// refuses everyone else's write (`rights::check_rtti_write`).
 
 import { userMessage } from '../../bridge/errors';
 import { confirmDialog } from '../../components/dialog';
 import { CustomSelect } from '../../custom-select';
 import { GRADE_BAR } from '../../domain/grade-colors';
 import { defaultTabData, rttiExplFilePath, type AdviesData } from '../../domain/rapport';
-import { allVakken, sectieOf, vakkenOf, vakSchool } from '../../domain/vakken';
+import { allVakken, sectieNaam, sectieOf, vakkenOf, vakSchool } from '../../domain/vakken';
 import { rttiLabel } from '../../domain/rtti-names';
 import { saveChangesDialog } from '../../components/dialog';
 import type { SettingsContext, SettingsPage } from '../../components/settings-menu';
@@ -281,6 +281,12 @@ export interface RttiUitlegOptions {
   sectie?: string;
 }
 
+/** The admin's label of a vak: with its sectie in front when that has several (M3 decision 69). */
+function labelMetSectie(key: string, naam: string): string {
+  const sectie = sectieOf(key);
+  return sectie && vakkenOf(sectie).length > 1 ? `${sectieNaam(sectie)} · ${naam}` : naam;
+}
+
 /** Renders the RTTI uitleg item into `body`. */
 export async function renderRttiUitleg(
   body: HTMLElement,
@@ -290,7 +296,9 @@ export async function renderRttiUitleg(
   const active = Store.getActiveSubject() as string | null;
   const choices: [string, string][] = sectie
     ? vakkenOf(sectie).map(([key, v]) => [key, v.naam])
-    : allVakken().filter(([key]) => (vakSchool().vakken?.[key]?.jaarlagen ?? []).length);
+    : allVakken()
+        .filter(([key]) => (vakSchool().vakken?.[key]?.jaarlagen ?? []).length)
+        .map(([key, naam]) => [key, labelMetSectie(key, naam)]);
   let vak = (choices.find(([key]) => sectieOf(key) === active) ?? choices[0])?.[0] ?? '';
   if (!buildTabs(vak).length) {
     body.replaceChildren(el('p', 'hint', 'Er zijn nog geen vakken.'));

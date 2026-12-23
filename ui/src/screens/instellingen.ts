@@ -198,7 +198,7 @@ export async function renderInstellingen(
       };
     };
 
-  /** Vakken and Secties show each other's changes. */
+  /** The pages that show the vakken and secties follow each other's changes. */
   const version = () => store.generation();
   const items: SettingsItem[] = [
     {
@@ -244,6 +244,7 @@ export async function renderInstellingen(
       group: 'School',
       label: 'RTTI-uitleg',
       intro: INTRO.rtti,
+      version,
       render: (b, ctx) => renderRttiUitleg(b, ctx),
     },
     {
