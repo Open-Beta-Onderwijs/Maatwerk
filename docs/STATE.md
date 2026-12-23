@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-23 (M3.5: stop 1 approved)
+Last updated: 2026-12-23 (M3.5: numbers approved, step finish)
 Branch: `step/M3.5-kop-en-filters`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
@@ -10,8 +10,8 @@ Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is whe
 ## Step M3.5: Header and filters on Leerlingen, Groepen and Toetsen
 
 Plan: `PLAN.md` section 4, "M3.5" (sub-tasks a-d, size M). Branched from the M3.4 branch (`79a50d8c`)
-without waiting for PR #28 (user, 2026-12-23): `main` is merged in once #28 is merged, and
-`step-M3.4` is tagged then.
+without waiting for PR #28 (user, 2026-12-23). #28 is merged: `step-M3.4` is tagged on `fd8f7f7f` and
+`origin/main` is merged in.
 
 - [x] Start: baseline lint, typecheck, links, knip, SPDX, `npm test` and the e2e tests (Chromium) green; the
       Rust checks are taken over from the gate of M3.4 (the same commit).
@@ -22,28 +22,19 @@ without waiting for PR #28 (user, 2026-12-23): `main` is merged in once #28 is m
       `<userData>/session.json` (M3 decision 73).
 - [x] **Stop 1:** approved by the user (2026-12-23, M3 decisions 103, 104): the design, the choices built on
       the way and re-recording three ARIA snapshots.
-- [ ] The class results in the rapport follow the groups of the exam (M3 decision 102): built and
-      committed locally, **not pushed**, awaiting the user's OK on the before/after table in
-      `docs/notes/M3.5-rapport-numbers.md` (examples: `target\rapport-M3.5\`). No golden differs.
+- [x] The class results in the rapport follow the groups of the exam (M3 decision 102). Numbers approved by
+      the user (2026-12-23, M3 decision 105): `docs/notes/M3.5-rapport-numbers.md`. No golden differs.
 - [ ] d. `/step-finish`.
 
-**Next action:** the user's approval of the rapport's before/after table (question 1 below). Then
-`/step-finish` for M3.5: it re-records the three snapshots; its PR comes after #28 is merged.
+**Next action:** `/step-finish`: e2e, review, triage, gate, exe, PR.
 
 Gotchas:
 
-- Three ARIA snapshots are red until `/step-finish` re-records them (approved, M3 decision 103; only these):
-  `exam-menu`, `user-menu-teacher`, `user-menu-admin`.
-  `npx playwright test aria --project=chromium -g "exam-menu|user-menu" --update-snapshots=changed`
 - The macOS CI job may get no runner, or fail on `driver_reports_external_writes_but_not_own_writes`
   (`ROADMAP.md` intake "Flaky watcher test on macOS").
 - On this PC the full Rust tests in the background were stopped once for low memory: run them per
   package with `-j 3`.
-- `target\release\maatwerk.exe` is the M3.4 build that the user may still try: no `build:exe`, no
-  `cargo clean` until PR #28 is merged.
 
 ## Open questions
 
-1. The class results in the rapport: are the numbers in `docs/notes/M3.5-rapport-numbers.md` OK? With it:
-   a student outside the groups gets no "beste 10%/20%" line (built so).
-2. The "beste 10%/20%" rule with ties (same note, options A-C). Recommended: A, leave it as it is.
+None. The tie rule of the "beste 10%/20%" lines stays (user, 2026-12-23, M3 decision 105).
