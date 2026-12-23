@@ -151,8 +151,7 @@ items are candidates for a milestone's planning chat (marked).
 - **`u-*` utilities cleanup:** consolidate the `!important` one-declaration utilities into
   component classes.
 - **Review 1.0 n62:** 144 Rust lines and about 320 TS lines over 100 columns.
-- **53 m7:** files over ~500 lines: `shell/filter-bar.ts` (~610) and the others named in the
-  review. **53 m8 rest:** search match rules untested. **53 n4:** the search redraw timer runs
+- **53 m7:** files over ~500 lines, named in the review. **53 m8 rest:** search match rules untested. **53 n4:** the search redraw timer runs
   after leaving the tab.
 - **53b m1:** Uitloggen over the editor waits up to 30 s for it to close. **53b m3:** the
   jaarlaag overview does not notice its cohort changing shape. **53b m6:** any score file that
