@@ -133,10 +133,8 @@ items are candidates for a milestone's planning chat (marked).
 - **M3.5 M1 and m1 (done in M3.6; M3 decisions 108, 110):** the class results in the rapport follow the
   exam's groups, whatever the student's own jaarlaag, and such a student gets a rapport; the group name and
   the leeradvies come from the exam's own groups first.
-- **Demo groups (user, 2026-12-23, asked in M3.7):** what looked wrong in the demo's groups. All 756
-  toetsen of `demo` have exactly the groups they were made for, but 1.2 showed every group that shared one
-  schoolsoort: HV1C also in the havo and the vwo toetsen. 1.3 no longer does. The question to the user is
-  in `docs/STATE.md`.
+- **Demo groups (user, 2026-12-23; answered in M3.7, M3 decision 118):** the groups were right; 1.2 showed every
+  group that shared one schoolsoort, 1.3 no longer does.
 - **Badge cut off in Scores invoeren (M3.7):** in a window of about 1000 pixels wide (the smallest is 900) a
   longer badge such as HV101 is partly behind the "?" button.
 - **Flaky watcher test on macOS (M1 close-out):**

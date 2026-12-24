@@ -15,8 +15,10 @@ Plan: `PLAN.md` section 4, "M3.7" (size M). Started from `main` at `86705b01`.
 Baseline: fmt, lint, typecheck, links, knip and SPDX run here. Clippy, the Rust tests, `npm test`, e2e and the
 policy checks are taken over from the CI of PR #30, which passed on the same files.
 
-- [ ] **Opening question** (below, 1). Nothing in the demo or its fixture is changed before the answer.
-- [ ] a. Demo check (only looked at so far).
+- [x] Opening question: answered on 2026-12-24 (M3 decision 118).
+- [ ] g. The changes from the answer: [ ] shared filters (113), [ ] lower results (114), [ ] observaties (115),
+      [ ] Havo filter (116), [ ] logo and watermark (117), [ ] groups test, B to A, resits (118).
+- [ ] a. Demo check, on the final demo data.
 - [ ] b. Renders again.
 - [ ] c. README shots again; Stop 1.
 - [x] d. CI: a `v*` tag takes the packages of the green `main` run of its commit, else it builds
@@ -26,7 +28,7 @@ policy checks are taken over from the CI of PR #30, which passed on the same fil
       M3.1-M3.6. Left: the date in `ui/src/changelog/wat-is-nieuw.md` (now 22 december).
 - [ ] f. `/step-finish`.
 
-**Next action:** wait for the answer to question 1, then a, b and c.
+**Next action:** g, in the order above; then a, b, c and Stop 1.
 
 Gotchas:
 
@@ -39,14 +41,4 @@ Gotchas:
 
 ## Open questions
 
-1. What looked wrong in the groups of `demo` (user, 2026-12-21)? Pictures: `target/screens-M3.7/` (not in git).
-   All 756 toetsen have exactly the groups they were made for. Most likely:
-   - **(a, recommended: change nothing)** It was 1.2. There Scores invoeren showed every group sharing one
-     schoolsoort: HV1C also in the toetsen of havo 1 and of vwo/gymnasium 1, and all havo and vwo classes in
-     the toets of HV1C. Since M3.2/M3.4 a toets shows only its own groups.
-   - (b) HV1C and HV2C should make the havo or the vwo toetsen instead of their own (M1 decision 38). Then
-     the 12 `HV` toetsen a year go, or the schoolsoorten are combined.
-   - (c) Vwo and gymnasium should be apart in klas 4-6 (groups `V4…` and `G4…`, or their own toetsen).
-     Changes M1 decisions 31 and 36, the combination and all `VG` toetsen.
-2. Two more proposals for `demo`, with question 1: one student who goes from wiskunde B to A during the year,
-   and no resits without students (21 of 78). Neither is built.
+None.
