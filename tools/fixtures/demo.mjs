@@ -325,6 +325,34 @@ function placeBovenbouw(year, s) {
   } else s.nr = null;
 }
 
+/**
+ * M3 decision 118: the weakest wiskunde B student of H4 goes to wiskunde A after period 1 of the
+ * current year. The groups are those of now (A); the toetsen of period 1 were still of B.
+ */
+const SWITCH_PERIOD = 2;
+function switchToA(year) {
+  const inB = year.groups.find((g) => g.name === 'H4wisb3');
+  const s = year.students
+    .filter((o) => inB.student_ids.includes(o.id))
+    .reduce((a, b) => (b.ability < a.ability ? b : a));
+  const inA = year.groups
+    .filter((g) => g.side === 'H' && g.jl === 4 && g.wis === 'A')
+    .reduce((a, b) => (b.student_ids.length < a.student_ids.length ? b : a));
+  inB.student_ids = inB.student_ids.filter((id) => id !== s.id);
+  inA.student_ids = [...inA.student_ids, s.id].sort((a, b) => Number(a) - Number(b));
+  s.wis = 'A';
+  s.nr = inA.nr;
+  year.switched = { id: s.id, from: inB.name, to: inA.name };
+}
+
+/** The students of a group when an exam was taken: before the switch, the switcher was in B. */
+function membersAt(year, g, exam) {
+  const { id, from, to } = year.switched ?? {};
+  if (!id || Number(exam.periode) >= SWITCH_PERIOD) return g.student_ids;
+  if (g.name === to) return g.student_ids.filter((x) => x !== id);
+  return g.name === from ? [...g.student_ids, id] : g.student_ids;
+}
+
 /** The stamklas a student has in a year. */
 function stamklas(s) {
   return `${s.level}${s.jl}${s.letter}`;
@@ -673,7 +701,7 @@ function lessons(year, exam) {
   const all = meanAbility(year, groups);
   const out = new Map();
   for (const g of groups)
-    for (const id of g.student_ids) out.set(id, 0.5 * (meanAbility(year, [g]) - all));
+    for (const id of membersAt(year, g, exam)) out.set(id, 0.5 * (meanAbility(year, [g]) - all));
   return out;
 }
 
@@ -754,7 +782,7 @@ function scoreYear(ctx, y, exams) {
   };
   const byId = new Map(year.students.map((s) => [s.id, s]));
   const takersOf = (exam) => {
-    const ids = new Set(year.groups.filter(exam._groups).flatMap((g) => g.student_ids));
+    const ids = new Set(year.groups.filter(exam._groups).flatMap((g) => membersAt(year, g, exam)));
     return [...ids].sort((a, b) => Number(a) - Number(b)).map((id) => byId.get(id));
   };
   const scored = (exam) => y < CURRENT || Number(exam.periode) <= CURRENT_LAST_PERIOD;
@@ -830,14 +858,16 @@ function scoreYear(ctx, y, exams) {
   }
 
   // Resits (decision 34: a few per year): inhaal of toets 3 in each onderbouw jaarlaag for the
-  // students who missed it; herkansing of T2 in the exam years (H5, VG6) for some below 5,5.
+  // students who missed it; herkansing of T2 in the exam years (H5, VG6) for some below 5,5. One
+  // that nobody has to make is not planned (M3 decision 118).
   const resits = [];
   for (const parent of exams.filter((e) => e.kind === 'toets' && scored(e))) {
     const jl = Number(parent.jaarlaag);
-    if (jl <= 3 && parent._toets === 3) {
+    const missed = absent.get(parent.id) ?? [];
+    if (jl <= 3 && parent._toets === 3 && missed.length) {
       const e = resit(parent, 3, y);
       resits.push(e);
-      for (const id of absent.get(parent.id) ?? []) {
+      for (const id of missed) {
         const s = byId.get(id);
         const scores = scoreToets(r, s, e);
         rec(id).scores[e.id] = scores;
@@ -845,11 +875,14 @@ function scoreYear(ctx, y, exams) {
       }
     }
     if (parent._toets === 2 && (jl === 6 || (jl === 5 && parent.schoolsoort.includes('Havo')))) {
+      const again = takersOf(parent).filter((s) => {
+        const first = (grades.get(s.id) ?? []).find((g) => g.exam === parent);
+        return first && first.grade < 5.5 && r.chance(0.6);
+      });
+      if (!again.length) continue;
       const e = resit(parent, 2, y);
       resits.push(e);
-      for (const s of takersOf(parent)) {
-        const first = (grades.get(s.id) ?? []).find((g) => g.exam === parent);
-        if (!first || first.grade >= 5.5 || !r.chance(0.6)) continue;
+      for (const s of again) {
         const scores = scoreToets(r, { ...s, ability: s.ability + 0.3 }, e);
         rec(s.id).scores[e.id] = scores;
         addGrade(s.id, e, gradeEstimate(e, scores));
@@ -910,6 +943,7 @@ export function buildDemo() {
     ctx.year = year;
     year.students = students;
     placeAll(r, year);
+    if (year.y === CURRENT) switchToA(year);
     year.snapshot = year.students.map((s) => ({
       id: s.id,
       voornaam: s.voornaam,

@@ -208,8 +208,7 @@ test('the current year is scored up to period 2; later exams are planned but emp
   for (const e of year.exams) {
     const has = scored.has(e.id);
     if (Number(e.periode) > 2) assert.ok(!has, `${e.id} periode ${e.periode} has scores`);
-    // A resit nobody needed stays empty.
-    else if (!e.parent_id) assert.ok(has, `${e.id} periode ${e.periode} has no scores`);
+    else assert.ok(has, `${e.id} periode ${e.periode} has no scores`);
   }
 });
 
@@ -306,6 +305,58 @@ test('onderbouw exams per schoolsoort kind: havo, havo/vwo (klas 1-2), vwo with 
         );
     }
   }
+});
+
+test('every toets has only groups that take it, with scores in each (M3 decision 118)', () => {
+  const key = (s) => [...s].sort().join('+');
+  // Vwo and gymnasium take their toetsen together; a havo/vwo class has its own.
+  const VG = ['Vwo', 'Gymnasium'];
+  const taken = (soorten) => (key(soorten) === 'Havo' || soorten.length > 1 ? soorten : VG);
+  for (const year of DEMO_YEARS) {
+    const groups = groupFiles(year);
+    const exams = fs
+      .readdirSync(path.join(root, year, 'exams'))
+      .map((f) => read(`${year}/exams/${f}`));
+    const scored = new Map();
+    for (const f of fs.readdirSync(path.join(root, year, 'scores/wi'))) {
+      const rec = read(`${year}/scores/wi/${f}`);
+      for (const id of Object.keys(rec.scores))
+        scored.set(id, (scored.get(id) ?? new Set()).add(rec.student_id));
+    }
+    for (const e of exams) {
+      // Not a havo group on a havo/vwo toets or the other way round, and none left out.
+      const takers = groups.filter(
+        (g) =>
+          g.jaarlaag === e.jaarlaag &&
+          e.vakken.includes(g.vak) &&
+          key(taken(g.schoolsoort)) === key(e.schoolsoort),
+      );
+      assert.deepEqual([...e.groepen].sort(), takers.map((g) => g.id).sort(), `${year} ${e.id}`);
+      if (year === DEMO_YEARS.at(-1) && Number(e.periode) > 2) continue;
+      const made = scored.get(e.id);
+      assert.ok(made?.size, `${year} ${e.id}: no scores`);
+      // A resit is for some students; every other toets has scores in each of its groups.
+      if (!e.parent_id)
+        for (const g of takers)
+          assert.ok(
+            g.student_ids.some((id) => made.has(id)),
+            `${year} ${e.id}: ${g.name} is empty`,
+          );
+    }
+  }
+});
+
+test('one havo 4 student goes from wiskunde B to A during the current year (M3 decision 118)', () => {
+  const year = model.years.at(-1);
+  const { id, from, to } = year.switched;
+  const group = (name) => year.groups.find((g) => g.name === name);
+  assert.ok(!group(from).student_ids.includes(id) && group(to).student_ids.includes(id));
+  const exams = new Map(year.exams.map((e) => [e.id, e]));
+  const made = Object.keys(year.records.get(id).scores).map((e) => exams.get(e));
+  assert.ok(made.some((e) => e.vakken[0] === '1025' && e.periode === '1'));
+  assert.ok(made.some((e) => e.vakken[0] === '1024' && e.periode === '2'));
+  assert.ok(made.every((e) => e.vakken[0] === (e.periode === '1' ? '1025' : '1024')));
+  assert.equal(model.years.filter((y) => y.switched).length, 1);
 });
 
 test('Berichten: a read thread and an unread one on exams of the docent (decision 39)', () => {
