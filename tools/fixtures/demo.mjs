@@ -121,8 +121,14 @@ const TRACKS = {
   VD: { side: 'VG', wis: ['D'] },
 };
 
-/** How hard a bovenbouw track's exams are (logit): havo below vwo, B and D above A/C. */
-const trackDifficulty = (code) => ({ HA: -0.55, HB: -0.05, VAC: 0.45, VB: 0.95, VD: 0.95 })[code];
+/**
+ * How hard the exams are for the students who take them (logit above their mean ability, M3
+ * decision 114): a teacher pitches an exam at the class, and wiskunde gives many onvoldoendes. The
+ * group averages come out between about 5,3 and 6,7.
+ */
+const PITCH = { OB: 0.68, HA: 0.66, HB: 0.7, VAC: 0.66, VB: 0.74, VD: 0.64 };
+/** A project gives better grades than a toets. */
+const PITCH_PO = 0.12;
 
 const RTTI = ['R', 'T1', 'T2', 'I'];
 /** How much harder each RTTI category is (logit shift). */
@@ -218,6 +224,16 @@ function assignDocenten(groups, y) {
     const d = order[0][0];
     load.set(d.id, load.get(d.id) + 1);
     g.docenten = [d.id];
+  }
+  if (y !== CURRENT) return;
+  // The demo starts at Havo: its docent gets havo classes, also of the first toets of the list, so
+  // Scores invoeren opens with a group they may fill in (M3 decision 116).
+  for (const pair of [
+    ['H1Awi', 'H4wisb3'],
+    ['H3Bwi', 'V3Cwi'],
+  ]) {
+    const [a, b] = pair.map((name) => groups.find((g) => g.name === name));
+    [a.docenten, b.docenten] = [b.docenten, a.docenten];
   }
 }
 
@@ -319,6 +335,34 @@ function placeBovenbouw(year, s) {
   } else s.nr = null;
 }
 
+/**
+ * M3 decision 118: the weakest wiskunde B student of H4 goes to wiskunde A after period 1 of the
+ * current year. The groups are those of now (A); the toetsen of period 1 were still of B.
+ */
+const SWITCH_PERIOD = 2;
+function switchToA(year) {
+  const inB = year.groups.find((g) => g.name === 'H4wisb3');
+  const s = year.students
+    .filter((o) => inB.student_ids.includes(o.id))
+    .reduce((a, b) => (b.ability < a.ability ? b : a));
+  const inA = year.groups
+    .filter((g) => g.side === 'H' && g.jl === 4 && g.wis === 'A')
+    .reduce((a, b) => (b.student_ids.length < a.student_ids.length ? b : a));
+  inB.student_ids = inB.student_ids.filter((id) => id !== s.id);
+  inA.student_ids = [...inA.student_ids, s.id].sort((a, b) => Number(a) - Number(b));
+  s.wis = 'A';
+  s.nr = inA.nr;
+  year.switched = { id: s.id, from: inB.name, to: inA.name };
+}
+
+/** The students of a group when an exam was taken: before the switch, the switcher was in B. */
+function membersAt(year, g, exam) {
+  const { id, from, to } = year.switched ?? {};
+  if (!id || Number(exam.periode) >= SWITCH_PERIOD) return g.student_ids;
+  if (g.name === to) return g.student_ids.filter((x) => x !== id);
+  return g.name === from ? [...g.student_ids, id] : g.student_ids;
+}
+
 /** The stamklas a student has in a year. */
 function stamklas(s) {
   return `${s.level}${s.jl}${s.letter}`;
@@ -393,21 +437,22 @@ function decideMove(ctx, s, avg, hvVwo) {
   const { r } = ctx;
   const last = s.jl === LAST_JL[s.level === 'HV' ? 'H' : s.level];
   if (last) {
-    if (avg < 5 && !s.lastRepeat && r.chance(0.3)) return 'repeat';
-    if (s.level === 'H' && avg >= 7.8 && ctx.havoVwo < 3 && r.chance(0.1)) return 'havo-vwo';
+    if (avg < 4.3 && !s.lastRepeat && r.chance(0.3)) return 'repeat';
+    if (s.level === 'H' && avg >= 7.5 && ctx.havoVwo < 3 && r.chance(0.1)) return 'havo-vwo';
     return 'diploma';
   }
-  // About 3% repeat, mostly in klas 3 and 4 and mostly with low grades (other vakken count too).
-  if (!s.lastRepeat && avg < 7.2) {
+  // About 3% repeat, mostly in klas 3 and 4 and mostly with low grades (other vakken count too). A 5
+  // for wiskunde is no reason to repeat (M3 decision 114).
+  if (!s.lastRepeat && avg < 6.5) {
     const base = s.jl === 3 || s.jl === 4 ? 0.05 : 0.02;
-    if (r.chance(avg < 5.5 ? base * 3 : avg < 6.3 ? base * 1.5 : base * 0.6)) return 'repeat';
+    if (r.chance(avg < 4.3 ? base * 3 : avg < 5 ? base * 1.5 : base * 0.6)) return 'repeat';
   }
   const leave = s.jl === 3 ? 0.04 : s.jl >= 4 ? 0.015 : 0.005;
   if (r.chance(leave)) return 'leave';
   if (s.level === 'HV' && s.jl === 2) return hvVwo ? 'hv-vwo' : 'hv-havo';
-  if (s.level === 'H' && s.jl <= 2 && avg >= 8 && ctx.havoVwo < 3 && r.chance(0.12))
+  if (s.level === 'H' && s.jl <= 2 && avg >= 7.8 && ctx.havoVwo < 3 && r.chance(0.12))
     return 'havo-vwo';
-  if ((s.level === 'V' || s.level === 'G') && avg < 4.8 && r.chance(0.5)) return 'vwo-havo';
+  if ((s.level === 'V' || s.level === 'G') && avg < 4 && r.chance(0.22)) return 'vwo-havo';
   if (s.level === 'G' && s.jl <= 4 && r.chance(0.025)) return 'gym-vwo';
   return 'up';
 }
@@ -485,13 +530,22 @@ export function makeQuestions(r, count) {
   }));
 }
 
-/** Observaties offered on an exam: those of its vakken and jaarlaag. */
-function examObs(vakken, jl) {
-  return OBSERVATIES.filter(
+/**
+ * Observaties offered on an exam, of its vakken and jaarlaag: those of its topic first, then the
+ * general ones; the one for good work stays in (M3 decision 115).
+ */
+const OBS_PER_EXAM = 8;
+function examObs(vakken, jl, topic) {
+  const fits = OBSERVATIES.filter(
     (o) =>
       o.subjects.some((v) => vakken.includes(v)) &&
-      (o.jaarlagen.length === 0 || o.jaarlagen.includes(String(jl))),
-  ).map((o) => o.id);
+      (o.jaarlagen.length === 0 || o.jaarlagen.includes(String(jl))) &&
+      (!o.topics || o.topics.includes(topic)) &&
+      !o.not?.includes(topic),
+  );
+  const first = fits.filter((o) => o.topics || o.weak === 0);
+  const general = fits.filter((o) => !first.includes(o));
+  return [...first, ...general].slice(0, OBS_PER_EXAM).map((o) => o.id);
 }
 
 function examOpdrachten(opdrachten, obsIds, vakken, jl) {
@@ -542,7 +596,7 @@ function yearExams(ctx, y, opdrachten) {
     const topics = ONDERBOUW_TOPICS[jl];
     for (const kind of obKinds(jl))
       topics.forEach((topic, k) => {
-        const obs = examObs([WIS_OB], jl);
+        const obs = examObs([WIS_OB], jl, topic);
         const e = base(`${jl}-${kind.key}-t${k + 1}`, `${jl}.${k + 1} ${topic}`, jl, {
           schoolsoort: kind.soort,
           vakken: [WIS_OB],
@@ -552,8 +606,8 @@ function yearExams(ctx, y, opdrachten) {
           type: 'regular',
           structureMode: 'roman',
           questions: makeQuestions(r, r.int(10, 14)),
-          obs_ids: obs.slice(0, 5),
-          difficulty: 0.1 + gauss(r, 0, 0.2),
+          obs_ids: obs,
+          difficulty: PITCH.OB + gauss(r, 0, 0.16),
           _toets: k + 1,
           _groups: (g) => g.kind === 'class' && g.jl === jl && kind.levels.includes(g.level),
         });
@@ -568,8 +622,8 @@ function yearExams(ctx, y, opdrachten) {
       const vakken = track.wis.map((w) => WIS_VAK[w]);
       const _groups = (g) =>
         g.kind === 'bb' && g.side === track.side && g.jl === jl && track.wis.includes(g.wis);
-      const obs = examObs(vakken, jl);
       topics.slice(0, 4).forEach((topic, k) => {
+        const obs = examObs(vakken, jl, topic);
         exams.push(
           base(`${prefix}${jl}-${code.slice(1)}-t${k + 1}`, `T${k + 1} ${topic}`, jl, {
             schoolsoort: track.side === 'H' ? SOORT.H : VG,
@@ -581,8 +635,8 @@ function yearExams(ctx, y, opdrachten) {
             type: 'pta',
             structureMode: 'roman',
             questions: makeQuestions(r, r.int(12, 16)),
-            obs_ids: obs.slice(0, 5),
-            difficulty: gauss(r, 0, 0.2) + trackDifficulty(code),
+            obs_ids: obs,
+            difficulty: PITCH[code] + gauss(r, 0, 0.16),
             _toets: k + 1,
             _groups,
           }),
@@ -601,13 +655,14 @@ function yearExams(ctx, y, opdrachten) {
           questions: [],
           obs_ids: [],
           projectgroepen: [],
-          difficulty: trackDifficulty(code),
+          difficulty: PITCH_PO,
           _groups,
         }),
       );
     }
   }
   for (const e of exams) {
+    e.difficulty += meanAbility(ctx.year, ctx.year.groups.filter(e._groups));
     const ops = examOpdrachten(opdrachten, e.obs_ids, e.vakken, e.jaarlaag);
     if (Object.keys(ops).length) e.opdrachten = ops;
     if (Number(e.jaarlaag) <= 3 && e._toets === 1) {
@@ -640,6 +695,26 @@ function resit(parent, attempt, y) {
   return e;
 }
 
+/** The mean ability of the students of `groups`. */
+function meanAbility(year, groups) {
+  const ids = new Set(groups.flatMap((g) => g.student_ids));
+  const members = year.students.filter((s) => ids.has(s.id));
+  return members.reduce((a, s) => a + own(s), 0) / Math.max(1, members.length);
+}
+
+/**
+ * Per student what the lessons take off the difference between the groups of an exam: a weaker
+ * group gets more help with it, so the group averages stay closer together than chance puts them.
+ */
+function lessons(year, exam) {
+  const groups = year.groups.filter(exam._groups);
+  const all = meanAbility(year, groups);
+  const out = new Map();
+  for (const g of groups)
+    for (const id of membersAt(year, g, exam)) out.set(id, 0.5 * (meanAbility(year, [g]) - all));
+  return out;
+}
+
 /**
  * The ability that counts on an exam. Onderbouw exams are made for the schoolsoort (havo,
  * havo/vwo, vwo with gymnasium) and the lessons are pitched to the class, so most of the level
@@ -661,23 +736,43 @@ export function scoreToets(r, s, exam) {
   return scores;
 }
 
-function pickObs(r, s, exam, grade) {
-  if (!exam.obs_ids.length) return null;
-  const p = grade < 5.5 ? 0.65 : grade < 7 ? 0.3 : 0.07;
-  if (!r.chance(p)) return null;
-  const pool = OBSERVATIES.filter((o) => exam.obs_ids.includes(o.id));
-  const weight = (o) => o.weak * (o.id === s.habit ? 4 : 1);
-  const pickOne = (list) => {
-    const total = list.reduce((a, o) => a + weight(o), 0);
-    let x = r.next() * total;
-    for (const o of list) if ((x -= weight(o)) <= 0) return o;
-    return list[list.length - 1];
-  };
-  const first = pickOne(pool);
-  const out = [first.id];
-  if (grade < 5 && pool.length > 1 && r.chance(0.5)) {
-    const second = pickOne(pool.filter((o) => o !== first));
-    out.push(second.id);
+/** How often a student gets observaties: [below 5,5, below 7, else] and the most at once. */
+const OBS_CHANCE = {
+  // In the onderbouw most of the stof is new, so there is more to note (M3 decision 115).
+  onderbouw: { chance: [0.95, 0.75, 0.4], most: 3 },
+  bovenbouw: { chance: [0.75, 0.4, 0.12], most: 2 },
+};
+
+/** Per RTTI category the share of its points that the student lost. */
+function lostPerRtti(exam, scores) {
+  const out = Object.fromEntries(RTTI.map((t) => [t, 0]));
+  for (const t of RTTI) {
+    const qs = exam.questions.filter((q) => q.rtti === t);
+    const max = qs.reduce((a, q) => a + q.max_points, 0);
+    const got = qs.reduce((a, q) => a + (Number(scores[q.id]) || 0), 0);
+    if (max) out[t] = 1 - got / max;
+  }
+  return out;
+}
+
+/** The observaties of a student on an exam: those of its topic and of the points they lost. */
+function pickObs(r, s, exam, grade, scores) {
+  const { chance, most } = OBS_CHANCE[s.jl <= 3 ? 'onderbouw' : 'bovenbouw'];
+  if (!r.chance(chance[grade < 5.5 ? 0 : grade < 7 ? 1 : 2])) return null;
+  const offered = OBSERVATIES.filter((o) => exam.obs_ids.includes(o.id));
+  const good = offered.find((o) => o.weak === 0);
+  if (good && grade >= 7.5 && r.chance(0.6)) return [good.id];
+  const lost = lostPerRtti(exam, scores);
+  const weight = (o) =>
+    o.weak * (0.15 + lost[o.rtti]) * (o.topics ? 2.2 : 1) * (o.id === s.habit ? 3 : 1);
+  let pool = offered.filter((o) => o.weak > 0);
+  const n = grade < 5.5 ? r.int(most - 1, most) : grade < 7 ? r.int(1, most - 1) : 1;
+  const out = [];
+  while (out.length < n && pool.length) {
+    let x = r.next() * pool.reduce((a, o) => a + weight(o), 0);
+    const o = pool.find((c) => (x -= weight(c)) <= 0) ?? pool.at(-1);
+    out.push(o.id);
+    pool = pool.filter((c) => c !== o);
   }
   return out.sort();
 }
@@ -697,7 +792,7 @@ function scoreYear(ctx, y, exams) {
   };
   const byId = new Map(year.students.map((s) => [s.id, s]));
   const takersOf = (exam) => {
-    const ids = new Set(year.groups.filter(exam._groups).flatMap((g) => g.student_ids));
+    const ids = new Set(year.groups.filter(exam._groups).flatMap((g) => membersAt(year, g, exam)));
     return [...ids].sort((a, b) => Number(a) - Number(b)).map((id) => byId.get(id));
   };
   const scored = (exam) => y < CURRENT || Number(exam.periode) <= CURRENT_LAST_PERIOD;
@@ -755,16 +850,17 @@ function scoreYear(ctx, y, exams) {
     }
     if (!scored(exam)) continue;
     const away = [];
+    const taught = lessons(year, exam);
     for (const s of takers) {
       if (r.chance(0.03)) {
         away.push(s.id);
         continue;
       }
-      const scores = scoreToets(r, s, exam);
+      const scores = scoreToets(r, { ...s, ability: s.ability - taught.get(s.id) }, exam);
       const grade = gradeEstimate(exam, scores);
       const record = rec(s.id);
       record.scores[exam.id] = scores;
-      const obs = pickObs(r, s, exam, grade);
+      const obs = pickObs(r, s, exam, grade, scores);
       if (obs) record.observations[exam.id] = obs;
       addGrade(s.id, exam, grade);
     }
@@ -772,14 +868,16 @@ function scoreYear(ctx, y, exams) {
   }
 
   // Resits (decision 34: a few per year): inhaal of toets 3 in each onderbouw jaarlaag for the
-  // students who missed it; herkansing of T2 in the exam years (H5, VG6) for some below 5,5.
+  // students who missed it; herkansing of T2 in the exam years (H5, VG6) for some below 5,5. One
+  // that nobody has to make is not planned (M3 decision 118).
   const resits = [];
   for (const parent of exams.filter((e) => e.kind === 'toets' && scored(e))) {
     const jl = Number(parent.jaarlaag);
-    if (jl <= 3 && parent._toets === 3) {
+    const missed = absent.get(parent.id) ?? [];
+    if (jl <= 3 && parent._toets === 3 && missed.length) {
       const e = resit(parent, 3, y);
       resits.push(e);
-      for (const id of absent.get(parent.id) ?? []) {
+      for (const id of missed) {
         const s = byId.get(id);
         const scores = scoreToets(r, s, e);
         rec(id).scores[e.id] = scores;
@@ -787,11 +885,14 @@ function scoreYear(ctx, y, exams) {
       }
     }
     if (parent._toets === 2 && (jl === 6 || (jl === 5 && parent.schoolsoort.includes('Havo')))) {
+      const again = takersOf(parent).filter((s) => {
+        const first = (grades.get(s.id) ?? []).find((g) => g.exam === parent);
+        return first && first.grade < 5.5 && r.chance(0.6);
+      });
+      if (!again.length) continue;
       const e = resit(parent, 2, y);
       resits.push(e);
-      for (const s of takersOf(parent)) {
-        const first = (grades.get(s.id) ?? []).find((g) => g.exam === parent);
-        if (!first || first.grade >= 5.5 || !r.chance(0.6)) continue;
+      for (const s of again) {
         const scores = scoreToets(r, { ...s, ability: s.ability + 0.3 }, e);
         rec(s.id).scores[e.id] = scores;
         addGrade(s.id, e, gradeEstimate(e, scores));
@@ -852,6 +953,7 @@ export function buildDemo() {
     ctx.year = year;
     year.students = students;
     placeAll(r, year);
+    if (year.y === CURRENT) switchToA(year);
     year.snapshot = year.students.map((s) => ({
       id: s.id,
       voornaam: s.voornaam,
@@ -1147,12 +1249,21 @@ export function generateDemo(root) {
     naam: 'Demoschool',
     ondertitel: 'Fictieve school met verzonnen gegevens',
     schoolsoort: SCHOOLSOORTEN,
+    logo: 'afbeeldingen/school-logo.svg',
+    watermerk: 'afbeeldingen/school-watermerk.svg',
     minAppVersion: '1.3.0',
     ...school,
   });
+  // Our own drawings (M3 decision 117); the rapport and the app make the black watermark light.
+  for (const name of ['logo', 'watermerk'])
+    copyFile(
+      root,
+      path.join(HERE, `assets/demo-school-${name}.svg`),
+      `afbeeldingen/school-${name}.svg`,
+    );
   const by = DOCENTEN[0].id;
   for (const o of [...OBSERVATIES, ...PO_OBSERVATIES]) {
-    const { weak, ...rest } = o;
+    const { weak, rtti, topics, not, ...rest } = o;
     writeJson(root, `observaties/${o.id}.json`, { ...rest, _meta: meta(t0(0), by) });
   }
   writeJson(root, `rubrics/${RUBRIC.id}.json`, { ...RUBRIC, _meta: meta(t0(0), by) });

@@ -76,10 +76,14 @@ are filled in. Review them at every release and whenever someone joins or leaves
 
 ## 1. Release notes and version
 
+There is no separate release PR (M3 decision 30): the version and the notes are the last sub-task of
+the milestone's last step, and the tag goes on that step's merge commit.
+
 The version lives in two places, kept equal:
 
 - `Cargo.toml` `[workspace.package] version` (app, core, CLI; the exe reports it in "Over
-  Maatwerk" and in `problem_info`);
+  Maatwerk" and in `problem_info`). The build label in "Over Maatwerk" is this version and the
+  commit, `v1.3.0-86705b01` (`ui/vite.config.ts`);
 - `ui/package.json` `version`.
 
 Then `npm install` (updates `package-lock.json`), `npm run bindings` if commands changed, and
@@ -88,7 +92,8 @@ Then `npm install` (updates `package-lock.json`), `npm run bindings` if commands
 Write `docs/release-notes/X.Y.Z.md`: short Dutch notes for teachers (what changed in the
 milestone, anything they must do; the SignPath line once Windows is signed). CI puts this file
 in the draft release, and the tag build fails without it. Commit both as
-`chore(release): vX.Y.Z` on the milestone's last step branch (or a `release/X.Y.Z` branch).
+`chore(release): vX.Y.Z` on the milestone's last step branch. A fix `1.x.y` between milestones does the
+same on its own step branch.
 
 ## 2. Gate
 
@@ -101,16 +106,32 @@ notes promise (`docs/manual-test.md`).
 
 1. PR into `main`; CI green (the required check `CI result`); the user merges with a merge
    commit.
-2. Tag the merge commit: `git tag -a vX.Y.Z -m "Maatwerk X.Y.Z"` and `git push origin vX.Y.Z`
+2. Wait until the CI run of `main` on that merge commit is **green**: its packages become the
+   release. When a job failed or got no runner, "Re-run failed jobs" on that run is enough.
+   Merge nothing else before the tag: a newer push to `main` cancels a run that is still going.
+   `node tools/release-packages.mjs vX.Y.Z <merge sha> Open-Beta-Onderwijs/Maatwerk` says beforehand
+   whether the tag will take them (read-only; needs `gh`).
+3. Tag the merge commit: `git tag -a vX.Y.Z -m "Maatwerk X.Y.Z"` and `git push origin vX.Y.Z`
    (version tags are pushed only when the user says so).
-3. CI runs on the tag (`.github/workflows/ci.yml`, `tags: ['v*']`): the three OS jobs build,
-   test and upload their artifacts, then the job **Draft release** creates a **draft** GitHub
+4. CI runs on the tag (`.github/workflows/ci.yml`, `tags: ['v*']`). The job **Packages of the main
+   run** (`tools/release-packages.mjs`, M3 decision 75) first checks that the tag is the version in
+   `Cargo.toml`, and fails when it is not. Then it looks for the CI run of the push to `main` on exactly
+   this commit:
+   - **fully green, with its three packages:** the OS jobs are skipped and the release takes those
+     packages;
+   - **anything else** (no such run, still running, a red or cancelled job, a package that is gone):
+     the three OS jobs build and test in the tag's run, and the notice on the run says why;
+   - **signing secrets are set** ("Code signing" below): always the second way, because signing happens
+     in the tag's run.
+
+   Packages of a run are kept for 90 days, the repository's setting and GitHub's maximum here.
+   Then the job **Draft release** checks the checksums and creates a **draft** GitHub
    release for the tag (title `Maatwerk X.Y.Z`, notes from `docs/release-notes/X.Y.Z.md`, a
    pre-release for `-rc` versions) with these files:
 
    | File                                                         | From                                                               |
    | ------------------------------------------------------------ | ------------------------------------------------------------------ |
-   | `maatwerk.exe`, `maatwerk.exe.sha256`                        | Windows job (`maatwerk-windows-x64`); build string `git describe`  |
+   | `maatwerk.exe`, `maatwerk.exe.sha256`                        | Windows job (`maatwerk-windows-x64`)                               |
    | `Maatwerk-macos-universal.dmg` and `.zip`                    | macOS job (`maatwerk-macos-universal`), universal (`x86_64 arm64`) |
    | `Maatwerk-linux-x86_64.AppImage`, `maatwerk-linux-amd64.deb` | Linux job (`maatwerk-linux-x86_64`), Ubuntu 24.04: glibc 2.39+     |
    | `SHA256SUMS-macos.txt`, `SHA256SUMS-linux.txt`               | the two jobs' `SHA256SUMS.txt`, renamed                            |
@@ -122,8 +143,9 @@ notes promise (`docs/manual-test.md`).
    ("Code signing" below), the Windows exe likewise.
 
 What CI runs when (decision 253): a push to a `step/**` branch runs the policy job and the
-Windows job without packaging; a PR, `main` and a `v*` tag run the policy job and all three OS
-jobs with packaging. A change that touches only documentation (`docs/` except the folders the
+Windows job without packaging; a PR and `main` run the policy job and all three OS jobs with
+packaging; a `v*` tag runs the policy job, and the OS jobs only when there are no packages to take
+(item 4 above). A change that touches only documentation (`docs/` except the folders the
 app or tests read, and top-level Markdown) skips the build jobs; the job "Changes and docs"
 (SPDX, Prettier, links) always runs, and "CI result" sums up the rest for branch protection.
 
@@ -134,8 +156,9 @@ The draft is visible only to maintainers until it is published.
 1. Download the files from the draft; check the checksums:
    `(Get-FileHash maatwerk.exe -Algorithm SHA256).Hash.ToLower()` equals the first word of
    `maatwerk.exe.sha256`; on Linux `sha256sum -c SHA256SUMS-linux.txt`.
+   Also check that `CI result` of the tag run is green: the draft does not wait for the policy job.
 2. Start it once on a copy of the data (`MAATWERK_DATA_DIR`), check "Over Maatwerk" shows the
-   version and build.
+   version and build (`vX.Y.Z-<commit>`, the commit of the tag).
    On a Mac: open the `.dmg`, drag the app to Applications, allow it once (`docs/install.md` "macOS"),
    check "Over Maatwerk" the same way. On Linux: install the `.deb` or start the AppImage
    (`docs/install.md` "Linux"), the same check.

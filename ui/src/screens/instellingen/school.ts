@@ -161,7 +161,7 @@ export async function renderSchool(
     'logo',
     'Logo',
     logoUrl,
-    'Op de rapporten. PNG, JPG, GIF, SVG of WebP.',
+    'Alleen hier te zien, niet op de rapporten. PNG, JPG, GIF, SVG of WebP.',
     LOGO_TYPES,
     LOGO_ACCEPT,
   );
@@ -169,7 +169,8 @@ export async function renderSchool(
     'watermerk',
     'Watermerk',
     watermerkUrl,
-    'Rechtsonder in de app; in het donkere thema omgekeerd.',
+    'Rechtsonder in de app, op de rapporten en op een afgedrukte rubric; in het donkere thema ' +
+      'van de app omgekeerd.',
     WATERMERK_TYPES,
     'image/svg+xml,.svg',
   );

@@ -128,6 +128,15 @@ decisions: next number, date, "user" or "Claude (tell the user)".
 | 109 | (2026-12-23, M3.6) **No student is in groups of both vakken of a combination** in one jaarlaag, as two vakken that a student takes both of are not combined (M3 decision 61). Core refuses both; who is in both already blocks nothing else, nor do the migration and a restored snapshot. The CSV import skips and lists these students and imports the rest                                                                                                                                                                                                                                                                                                                                                                             | user                   |
 | 110 | (2026-12-23, M3.6; review M3.5 m1) **The group name on the rapport, and with it the leeradvies, come from the exam's own groups first**; for a student in none of them it stays as it was                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | user                   |
 | 111 | (2026-12-24, M3.6, user) **The ARIA snapshots `exam-menu`, `user-menu-teacher` and `user-menu-admin` are re-recorded in M3.6**, as in M3 decision 103: they show the lists with the category headings behind their menu. Only these three; the numbers and the catalogue of M3.6 are a separate OK                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 112 | (2026-12-24, M3.6, user) **M3.6 is approved with the merge of PR #30:** the numbers (`docs/notes/M3.6-numbers.md`), the catalogue, and the provisional choices, listed as open questions 2-4 of `docs/STATE.md` at that merge: "Leerlingen zonder groep" shorter, and folded in klas 4-6; search and folding on the list tabs; the order of admin Groepen; the class on generated opdrachten by the rule of M3 decision 110                                                                                                                                                                                                                                                                                                               | user                   |
+| 113 | (2026-12-24, M3.7, user) **Filters stay selected between the tabs:** Schoolsoort, Vak, Jaarlaag and Eigen are one choice for Leerlingen, Groepen and Toetsen, still remembered per user, and Wis filters clears it for all three. Soort resultaat, Periode and "Leerlingen zonder groep" stay with their own tab, folded headings too. Replaces "per tab" in M3 decisions 44, 73 and 104                                                                                                                                                                                                                                                                                                                                                  | user                   |
+| 114 | (2026-12-24, M3.7, user) **Demo, lower results:** no group average above about 6,5 to 6,8, in any year; onvoldoendes are common, and passing the year with a 5 for wiskunde is normal                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | user                   |
+| 115 | (2026-12-24, M3.7, user) **Demo, more observaties,** above all in the onderbouw, where students learn something new; the example rapport shows them                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | user                   |
+| 116 | (2026-12-24, M3.7, user) **Only the demo starts with the filter Havo on;** the app itself starts at "Alle"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | user                   |
+| 117 | (2026-12-24, M3.7, user) **The demo's school gets a simple logo and watermark,** our own drawing; the watermark in black and white, made light by the template                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | user                   |
+| 118 | (2026-12-24, M3.7, user) **The groups of `demo` are right** (the opening question of M3.7): the worry was havo/vwo toetsen that showed up empty for havo groups and the other way round, which was 1.2; a test keeps it so. Also in `demo`: one student who goes from wiskunde B to A during the year, and no resits without students                                                                                                                                                                                                                                                                                                                                                                                                     | user                   |
+| 119 | (2026-12-24, M3.7, user) **Stop 1 of M3.7 is approved in full:** the demo (group averages, with a single toets up to 7,4; the observaties, about 72% of the onderbouw results), the logo and the watermark, the shared filters, and the README shots                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | user                   |
+| 120 | (2026-12-24, M3.7, user) **The text in Instellingen › School says where the logo and the watermark really are** (1.3.0; option A): the logo only on that page, the watermark in the app, on the rapporten and on a printed rubric. No template changes; the logo on the rapport or the watermark on opdrachten is a later choice (`ROADMAP.md` intake "Logo and watermark")                                                                                                                                                                                                                                                                                                                                                               | user                   |
 
 ## 2. Working rules
 
@@ -150,15 +159,15 @@ Planned in Claude desktop on 2026-12-20/21; intake check in Claude Code on 2026-
 decisions 57-81: the draft M3.1/M3.2 re-split, the draft M3.5 split, the demo stays
 wiskunde-only).
 
-| Step | Title                                                | Size | Status  |
-| ---- | ---------------------------------------------------- | ---- | ------- |
-| M3.1 | Vak model, catalogue and migration planner (core)    | L    | done    |
-| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done    |
-| M3.3 | Instellingen and login for vakken and secties        | L    | done    |
-| M3.4 | Exams: groups, badge, numbering                      | M    | done    |
-| M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | done    |
-| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | done    |
-| M3.7 | Demo, README shots, CI and release 1.3.0             | M    | planned |
+| Step | Title                                                | Size | Status |
+| ---- | ---------------------------------------------------- | ---- | ------ |
+| M3.1 | Vak model, catalogue and migration planner (core)    | L    | done   |
+| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done   |
+| M3.3 | Instellingen and login for vakken and secties        | L    | done   |
+| M3.4 | Exams: groups, badge, numbering                      | M    | done   |
+| M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | done   |
+| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | done   |
+| M3.7 | Demo, README shots, CI and release 1.3.0             | M    | done   |
 
 ## 4. Steps
 
@@ -485,7 +494,7 @@ admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.
 
 **Goal:** the demo and the README show 1.3; the release needs fewer CI runs; 1.3.0.
 
-**Decisions:** M3 decisions 30, 50, 55, 75, 76.
+**Decisions:** M3 decisions 30, 50, 55, 75, 76, 113-120.
 
 **Sub-tasks:**
 
@@ -497,6 +506,11 @@ admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.
   with the user, and fix `tools/fixtures/demo.mjs` (and `demo.test.mjs`) as agreed. M3.2e wrote
   the groups per exam mechanically (all matching groups); this is where the demo's content is
   checked.
+  **Answered on 2026-12-24** (M3 decision 118): the groups are right; the changes below came with it.
+- **g. Changes from the answer, a commit each:** the filters shared by the three list tabs (113); the
+  demo's lower results (114), more observaties (115), Havo filter at the start (116), logo and watermark
+  (117); the test on the groups, the student from wiskunde B to A and no resits without students (118).
+  They come before a, b and c, which use the final demo data.
 - **a. Demo check:** the demo (1.3 format since M3.2) shows the combinations, groups per exam,
   headings, filters and badges; the role picker stays wiskunde-only (M3 decision 76).
 - **b. Renders again:** `npm run demo:renders` (`rapport.pdf`, `opdrachten-genereren.pdf`, the
@@ -508,15 +522,17 @@ admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.
   and checked green), and builds as today with them; the build label from the Cargo version
   (`ui/vite.config.ts`); `docs/release.md` and `docs/process/milestone-closeout.md`: no release
   PR, the version bump is the last sub-task, the tag goes on the merge commit.
-- **Stop 1:** the README shots for the user's check.
+- **Stop 1**, **done** (2026-12-24, user; M3 decision 119): the demo and the README shots.
+- **Text of the logo and the watermark** (after stop 1; M3 decision 120).
 - **Stop 2:** the user's manual check of 1.3 on a copy of real data (`.claude/rules/data-format.md`
   item 5) and the manual tests of `docs/manual-test.md` for the migration.
 - **e. Release (last sub-task):** version 1.3.0 (`Cargo.toml`, `ui/package.json`,
   `npm install`), release notes `docs/release-notes/1.3.0.md` (the migration, the backup
   snapshot, older apps refuse the folder).
-- **f. Finish:** `/step-finish`; after the merge the tag `v1.3.0` on the merge commit (the user)
+- **f. Finish**, **done** (2026-12-24): `/step-finish`, review `docs/reviews/M3.7.md`; after the merge the tag `v1.3.0` on the merge commit (the user)
   and `/milestone-closeout`.
 
-**Views touched:** none new (demo build only).
+**Views touched:** Leerlingen, Groepen and Toetsen (the shared filters); Instellingen › School (two
+texts and the line under the title); the rest is the demo build only.
 
 **Size:** M.

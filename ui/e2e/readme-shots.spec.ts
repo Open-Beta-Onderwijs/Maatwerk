@@ -94,7 +94,7 @@ test('README screenshots', async ({ page }) => {
   await expect(page.frameLocator('.rapport-pdf-frame').locator('canvas').first()).toBeVisible({
     timeout: 120_000,
   });
-  // A student with an observatie and room to grow (G1Fwi, two pages each): Amira de Jong.
+  // A student with two observaties and room to grow (H1Awi, two pages each): Sofie van den Heuvel.
   const pdf = page.frameLocator('.rapport-pdf-frame');
   const pageBox = pdf.locator('#page-num');
   await pageBox.fill(String(RAPPORT_PAGE));

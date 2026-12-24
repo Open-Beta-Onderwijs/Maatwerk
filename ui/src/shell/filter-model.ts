@@ -14,7 +14,7 @@ export interface ModelOption {
   swatch?: string;
 }
 
-/** The tabs of M3 decision 44: Schoolsoort, Vak and Eigen as radios, each tab with its own choice. */
+/** The tabs with Schoolsoort, Vak and Eigen as radios, one choice for the three (M3 decisions 44, 113). */
 export const LIST_TABS = ['leerlingen', 'groepen', 'toetsen'] as const;
 export type ListTab = (typeof LIST_TABS)[number];
 export const isListTab = (screen: string | null): screen is ListTab =>

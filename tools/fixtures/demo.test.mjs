@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
+import { BOVENBOUW_TOPICS, DOCENTEN, OBSERVATIES, ONDERBOUW_TOPICS } from './demo-content.mjs';
 import { DEMO_YEARS, buildDemo, generateDemo } from './demo.mjs';
 
 const model = buildDemo();
@@ -207,8 +208,7 @@ test('the current year is scored up to period 2; later exams are planned but emp
   for (const e of year.exams) {
     const has = scored.has(e.id);
     if (Number(e.periode) > 2) assert.ok(!has, `${e.id} periode ${e.periode} has scores`);
-    // A resit nobody needed stays empty.
-    else if (!e.parent_id) assert.ok(has, `${e.id} periode ${e.periode} has no scores`);
+    else assert.ok(has, `${e.id} periode ${e.periode} has no scores`);
   }
 });
 
@@ -240,6 +240,51 @@ test('every exam has its groups, its vakken, its number and a resit only of a sc
   }
 });
 
+test('observaties fit the toets, and the onderbouw has the most (M3 decision 115)', () => {
+  const byId = new Map(OBSERVATIES.map((o) => [o.id, o]));
+  const known = new Set(
+    [ONDERBOUW_TOPICS, ...Object.values(BOVENBOUW_TOPICS)].flatMap((t) => Object.values(t).flat()),
+  );
+  for (const o of OBSERVATIES)
+    for (const topic of [...(o.topics ?? []), ...(o.not ?? [])])
+      assert.ok(known.has(topic), `${o.id}: no toets has the topic ${topic}`);
+  // `1.3 Verhoudingen`, `T2 Statistiek — HERKANSING`: the topic only.
+  const topicOf = (e) => e.title.replace(/^\S+ /, '').replace(/ — [A-Z]+$/, '');
+  const rate = (y, upper) => {
+    let results = 0;
+    let withObs = 0;
+    const year = model.years[y];
+    const exams = new Map(year.exams.map((e) => [e.id, e]));
+    for (const rec of year.records.values())
+      for (const id of Object.keys(rec.scores)) {
+        const e = exams.get(id);
+        const obs = rec.observations[id] ?? [];
+        if (e.kind !== 'toets' || Number(e.jaarlaag) >= 4 !== upper) continue;
+        results++;
+        if (obs.length) withObs++;
+        assert.ok(obs.length <= 3, `${id}: ${obs.length} observaties`);
+        for (const o of obs) assert.ok(e.obs_ids.includes(o), `${id} has ${o}, not offered`);
+      }
+    return withObs / results;
+  };
+  for (const [y, year] of model.years.entries()) {
+    assert.ok(rate(y, false) > 0.6, `${year.name}: ${rate(y, false)} in the onderbouw`);
+    assert.ok(rate(y, false) > rate(y, true) + 0.15, year.name);
+    for (const e of year.exams.filter((x) => x.kind === 'toets')) {
+      const offered = e.obs_ids.map((id) => byId.get(id));
+      for (const o of offered) {
+        assert.ok(!o.jaarlagen.length || o.jaarlagen.includes(e.jaarlaag), `${e.id} ${o.id}`);
+        assert.ok(!o.topics || o.topics.includes(topicOf(e)), `${e.id} ${o.id}`);
+      }
+      if (Number(e.jaarlaag) <= 3)
+        assert.ok(
+          offered.some((o) => o.topics),
+          `${e.id}: none of its topic`,
+        );
+    }
+  }
+});
+
 test('onderbouw exams per schoolsoort kind: havo, havo/vwo (klas 1-2), vwo with gymnasium (decision 38)', () => {
   const key = (s) => [...s].sort().join('+');
   for (const year of model.years) {
@@ -265,6 +310,82 @@ test('onderbouw exams per schoolsoort kind: havo, havo/vwo (klas 1-2), vwo with 
         );
     }
   }
+});
+
+test('the school has a logo, and a watermark in full black for the template to lighten (M3 decision 117)', () => {
+  const school = read('school.json');
+  const svg = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+  for (const rel of [school.logo, school.watermerk]) {
+    assert.match(svg(rel), /<svg [^>]*viewBox=/);
+    // Our own drawing: no text (fonts), no picture and nothing from elsewhere.
+    assert.doesNotMatch(svg(rel), /<text|<image|href=/);
+  }
+  const colours = new Set(svg(school.watermerk).match(/#[0-9a-f]{3,6}/gi));
+  assert.deepEqual([...colours], ['#000000']);
+});
+
+test('every toets has only groups that take it, with scores in each (M3 decision 118)', () => {
+  const key = (s) => [...s].sort().join('+');
+  // Vwo and gymnasium take their toetsen together; a havo/vwo class has its own.
+  const VG = ['Vwo', 'Gymnasium'];
+  const taken = (soorten) => (key(soorten) === 'Havo' || soorten.length > 1 ? soorten : VG);
+  for (const year of DEMO_YEARS) {
+    const groups = groupFiles(year);
+    const exams = fs
+      .readdirSync(path.join(root, year, 'exams'))
+      .map((f) => read(`${year}/exams/${f}`));
+    const scored = new Map();
+    for (const f of fs.readdirSync(path.join(root, year, 'scores/wi'))) {
+      const rec = read(`${year}/scores/wi/${f}`);
+      for (const id of Object.keys(rec.scores))
+        scored.set(id, (scored.get(id) ?? new Set()).add(rec.student_id));
+    }
+    for (const e of exams) {
+      // Not a havo group on a havo/vwo toets or the other way round, and none left out.
+      const takers = groups.filter(
+        (g) =>
+          g.jaarlaag === e.jaarlaag &&
+          e.vakken.includes(g.vak) &&
+          key(taken(g.schoolsoort)) === key(e.schoolsoort),
+      );
+      assert.deepEqual([...e.groepen].sort(), takers.map((g) => g.id).sort(), `${year} ${e.id}`);
+      if (year === DEMO_YEARS.at(-1) && Number(e.periode) > 2) continue;
+      const made = scored.get(e.id);
+      assert.ok(made?.size, `${year} ${e.id}: no scores`);
+      // A resit is for some students; every other toets has scores in each of its groups.
+      if (!e.parent_id)
+        for (const g of takers)
+          assert.ok(
+            g.student_ids.some((id) => made.has(id)),
+            `${year} ${e.id}: ${g.name} is empty`,
+          );
+    }
+  }
+});
+
+test('one havo 4 student goes from wiskunde B to A during the current year (M3 decision 118)', () => {
+  const year = model.years.at(-1);
+  const { id, from, to } = year.switched;
+  const group = (name) => year.groups.find((g) => g.name === name);
+  assert.ok(!group(from).student_ids.includes(id) && group(to).student_ids.includes(id));
+  const exams = new Map(year.exams.map((e) => [e.id, e]));
+  const made = Object.keys(year.records.get(id).scores).map((e) => exams.get(e));
+  assert.ok(made.some((e) => e.vakken[0] === '1025' && e.periode === '1'));
+  assert.ok(made.some((e) => e.vakken[0] === '1024' && e.periode === '2'));
+  assert.ok(made.every((e) => e.vakken[0] === (e.periode === '1' ? '1025' : '1024')));
+  assert.equal(model.years.filter((y) => y.switched).length, 1);
+});
+
+test('every docent teaches the schoolsoorten of their groups; the demo docent has klas 1 havo', () => {
+  const docent = (id) => DOCENTEN.find((d) => d.id === id);
+  for (const year of model.years)
+    for (const g of year.groups)
+      assert.ok(
+        docent(g.docenten[0]).schoolsoort.some((s) => g.schoolsoort.includes(s)),
+        `${year.name} ${g.name}`,
+      );
+  const h1a = model.years.at(-1).groups.find((g) => g.name === 'H1Awi');
+  assert.equal(docent(h1a.docenten[0]).rol, 'docent');
 });
 
 test('Berichten: a read thread and an unread one on exams of the docent (decision 39)', () => {

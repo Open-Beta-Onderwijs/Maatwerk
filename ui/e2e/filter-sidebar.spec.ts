@@ -66,13 +66,18 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   ).toBeFocused();
   await expect(filterOption(page, 'schoolsoort', 'Alle')).toBeChecked();
 
-  // Jaarlaag is kept on another tab, Eigen is of each tab (M3 decision 44).
+  // Eigen, Schoolsoort and Jaarlaag are kept on another tab, Soort resultaat is of Toetsen (M3
+  // decision 113).
   await filterOption(page, 'eigen', 'Eigen toetsen').check();
-  await expect(chips(page)).toHaveText(['Eigen toetsen', 'Jaarlaag: 5 van 6']);
+  await filterOption(page, 'soort', 'Diagnostisch').uncheck();
+  await expect(chips(page)).toHaveText([
+    'Soort resultaat: 4 van 5',
+    'Eigen toetsen',
+    'Jaarlaag: 5 van 6',
+  ]);
   await screenTab(page, 'leerlingen');
-  await expect(chips(page)).toHaveText(['Jaarlaag: 5 van 6']);
-  await expect(filterOption(page, 'eigen', 'Alle leerlingen')).toBeChecked();
-  await filterOption(page, 'eigen', 'Eigen leerlingen').check();
+  await expect(chips(page)).toHaveText(['Eigen leerlingen', 'Jaarlaag: 5 van 6']);
+  await expect(filterOption(page, 'eigen', 'Eigen leerlingen')).toBeChecked();
   // The count says how many the filters leave, the empty state offers Wis filters (spec 2.4).
   const leerlingenCount = page.locator('#filter-row-leerlingen .filter-count');
   await expect(leerlingenCount).toHaveText(/^\d+ leerlingen?$/);
@@ -85,6 +90,10 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   await expect(chips(page)).toHaveCount(0);
   await expect(filterOption(page, 'jaarlaag', 'Klas 1')).toBeChecked();
   await expect(filterOption(page, 'eigen', 'Alle leerlingen')).toBeChecked();
+  // For the other tabs too; what only Toetsen has stays.
+  await screenTab(page, 'toetsen');
+  await expect(chips(page)).toHaveText(['Soort resultaat: 4 van 5']);
+  await expect(filterOption(page, 'eigen', 'Alle toetsen')).toBeChecked();
   expect(errors).toEqual([]);
 });
 
@@ -309,8 +318,9 @@ test('the header is one row, also with chips; narrow it holds the search', async
     await expect(bar.locator(l)).toBeInViewport({ ratio: 1 });
 });
 
-// M3 decision 44: each tab its own Schoolsoort, Vak and Eigen, remembered for the next login.
-test('the radios: by keyboard, per tab, and back after a login', async ({ page }) => {
+// M3 decisions 44 and 113: one Schoolsoort, Vak and Eigen for the three tabs, remembered for the next
+// login.
+test('the radios: by keyboard, kept between the tabs, and back after a login', async ({ page }) => {
   const errors = watchErrors(page);
   await login(page);
   await screenTab(page, 'groepen');
@@ -329,8 +339,11 @@ test('the radios: by keyboard, per tab, and back after a login', async ({ page }
   await page.keyboard.press('ArrowDown');
   await expect(soort.getByRole('radio', { name: 'Vwo', exact: true })).toBeChecked();
   await expect(chips(page)).toHaveText(['Vwo']);
-  await screenTab(page, 'toetsen');
-  await expect(filterOption(page, 'schoolsoort', 'Alle')).toBeChecked();
+  for (const tab of ['toetsen', 'leerlingen']) {
+    await screenTab(page, tab);
+    await expect(filterOption(page, 'schoolsoort', 'Vwo')).toBeChecked();
+    await expect(chips(page)).toHaveText(['Vwo']);
+  }
   await logout(page);
   // Not `login`: a reload empties the mock.
   await chooseVak(page, 'nat');

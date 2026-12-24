@@ -3,15 +3,26 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
-## 1.3.0 (22 december 2026)
+## 1.3.0 (24 december 2026)
 
 - Vakken hebben nu hun **wettelijke vakcode**. Bij de eerste start werkt Maatwerk de gegevensmap
   één keer bij; er staat eerst een back-up in de map `snapshots`.
 - Toetsen krijgen een **nieuw nummer per categorie**, bijvoorbeeld HV301. Na het bijwerken toont
   Maatwerk een lijst met de oude en nieuwe nummers, en meldingen om na te kijken. De beheerder
   vindt die later terug in Instellingen › Snapshots.
-- Bij Leerlingen, Groepen en Toetsen kies je **één schoolsoort of vak**, of "Alle". Maatwerk
-  onthoudt je keuze per tabblad. Bij Toetsen filter je ook op soort resultaat.
+- Bij Leerlingen, Groepen en Toetsen kies je **één schoolsoort of vak**, of "Alle". Die
+  keuze geldt voor alle drie de tabbladen en Maatwerk onthoudt haar. Bij Toetsen filter je ook op
+  soort resultaat.
+- De kaarten staan daar onder **kopjes** per leerjaar, schoolsoort en vak. Klik op een kopje om het
+  in te klappen. Bij Leerlingen staat elke leerling onder de eigen groepen.
+- Bij een toets of PO kies je **welke groepen** hem maken. Alleen die groepen staan in Scores
+  invoeren en tellen mee in de cijfers van de toets en in het rapport. Een gemiddelde van een toets
+  kan daardoor iets veranderen; de cijfers van leerlingen per toets veranderen niet.
+- Volgt een leerling twee vakken van je sectie, dan toont Leerlingen nu een **gemiddelde per vak**.
+  De trendpijl kijkt naar het hoogste toetsnummer in de laatste periode met een cijfer, en kan
+  daardoor bij enkele leerlingen anders zijn.
+- In Instellingen stelt de beheerder de **vakken en secties** in. Welke schoolsoorten of vakken
+  samen onder één kopje staan, kiezen de beheerder, de voorzitter en de secretaris.
 - De gegevensmap opent daarna alleen nog met Maatwerk 1.3 of nieuwer. Zorg dat **iedereen** de
   nieuwe versie gebruikt.
 

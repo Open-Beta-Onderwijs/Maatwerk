@@ -84,7 +84,8 @@ describe('serialised work per path', () => {
         jaarlagen: [],
         vakken: [],
         eigenOnly: true,
-        tabs: { toetsen: { schoolsoort: 'Vwo+Gymnasium', eigen: false } },
+        lijsten: { schoolsoort: 'Vwo+Gymnasium', vak: '', eigen: false },
+        tabs: { toetsen: { soorten: ['po'] } },
       }),
     ]);
     expect(file).toMatchObject({
@@ -94,7 +95,8 @@ describe('serialised work per path', () => {
         jan: {
           schoolsoorten: ['havo'],
           eigenOnly: true,
-          tabs: { toetsen: { schoolsoort: 'Vwo+Gymnasium', eigen: false } },
+          lijsten: { schoolsoort: 'Vwo+Gymnasium', vak: '', eigen: false },
+          tabs: { toetsen: { soorten: ['po'] } },
         },
       },
     });

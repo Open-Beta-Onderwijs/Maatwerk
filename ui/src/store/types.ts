@@ -75,13 +75,17 @@ export interface LocalSession {
   [key: string]: unknown;
 }
 
-/** The saved filters that a list tab keeps for itself (M3 decisions 44, 73); '': "Alle". */
-export interface SavedTab {
+/** The saved filters that the list tabs share (M3 decision 113); '': "Alle". */
+export interface SavedLists {
   /** Schoolsoorten of the chosen option, joined by `+`. */
-  schoolsoort?: string;
+  schoolsoort: string;
   /** Vak keys of the chosen option, joined by `+`. */
-  vak?: string;
-  eigen?: boolean;
+  vak: string;
+  eigen: boolean;
+}
+
+/** What a list tab keeps for itself (M3 decisions 73, 113). */
+export interface SavedTab {
   /** Leerlingen: students without a group show too. */
   zonderGroep?: boolean;
   /** Toetsen: the kinds of Soort resultaat that are on; missing: all. */
@@ -99,7 +103,8 @@ export interface FilterState {
   /** Of a sectie with several vakken: the vak keys that are on. */
   vakken?: string[];
   eigenOnly: boolean;
-  /** Since 1.3: `leerlingen`, `groepen`, `toetsen`. */
+  /** Since 1.3: what `leerlingen`, `groepen` and `toetsen` share, and what each has for itself. */
+  lijsten?: SavedLists;
   tabs?: Partial<Record<string, SavedTab>>;
 }
 

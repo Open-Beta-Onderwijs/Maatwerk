@@ -58,6 +58,8 @@ observaties en een leeradvies per RTTI-categorie, als PDF om mee te geven of te 
   praktische opdrachten, en cijfers volgens de afspraken van je school (n-term, weging,
   afronding).
 - **Analyses** per toets, groep, jaarlaag en leerling, ook over de jaren heen.
+- **Vakken en secties:** elk vak met zijn wettelijke vakcode, eigen vakken voor de onderbouw, en
+  schoolsoorten of vakken die samen toetsen maken, zoals vwo en gymnasium of wiskunde A en C.
 - **Observaties en opdrachten:** herbruikbare observaties, een eigen opdrachtenbank met een
   editor en live voorbeeld, en opdrachten op maat voor de hele groep tegelijk.
 - **Samen in één sectie:** docenten, sectievoorzitter en -secretaris, elk met eigen rechten en
@@ -81,7 +83,7 @@ observaties en een leeradvies per RTTI-categorie, als PDF om mee te geven of te 
 
 ## Installeren
 
-Maatwerk werkt met één gedeelde map voor de hele sectie, die op de computer van elke docent
+Maatwerk werkt met één gedeelde map voor alle secties die meedoen, die op de computer van elke docent
 gesynchroniseerd is, bijvoorbeeld een map in Microsoft Teams of SharePoint. Zo zet je die map
 op je computer:
 
@@ -96,7 +98,7 @@ op je computer:
 5. Open de map en start Maatwerk met het programma in die map (Windows). Op een Mac kies je
    de map bij de eerste start van Maatwerk.
 
-De beheerder van de sectie zet het programma één keer in de map. Download de nieuwste versie
+De beheerder zet het programma één keer in de map. Download de nieuwste versie
 bij
 [Releases](https://github.com/Open-Beta-Onderwijs/Maatwerk/releases/latest):
 

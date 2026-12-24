@@ -16,13 +16,18 @@ import { mockFixtures } from './vite/mock-fixtures.ts';
 // so a user can find the matching source (AGPL section 6).
 const cargoToml = readFileSync(new URL('../Cargo.toml', import.meta.url), 'utf8');
 const version = /^version = "([^"]+)"/m.exec(cargoToml)?.[1] ?? 'onbekend';
-let build = 'onbekend';
+// `v1.3.0-86705b01`: the version and the commit, not the last tag. A release takes the packages of
+// the `main` run, which is built before the tag exists (M3 decision 75).
+let build = `v${version}`;
 try {
-  build = execFileSync('git', ['describe', '--tags', '--match', 'v*', '--always', '--dirty'], {
-    encoding: 'utf8',
-  }).trim();
+  const commit = execFileSync(
+    'git',
+    ['describe', '--always', '--dirty', '--abbrev=8', '--exclude', '*'],
+    { encoding: 'utf8' },
+  ).trim();
+  build += `-${commit}`;
 } catch {
-  // Not a git checkout (e.g. a source archive): keep "onbekend".
+  // Not a git checkout (e.g. a source archive): the version only.
 }
 
 // Tauri expects a fixed dev port; see src-tauri/tauri.conf.json (devUrl).

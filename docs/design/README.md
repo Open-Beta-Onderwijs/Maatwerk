@@ -254,7 +254,8 @@ One component, replacing every existing button style (including the PIN buttons)
 - **M3.5 (boards 131 D, 133; M3 decisions 39, 44, 45):** on Leerlingen, Groepen and Toetsen the
   title stands above the filter column, with one row beside it: chips, Wis filters, the count and
   the buttons ("+ PO", "+ Toets"; the full text is the title and the accessible name).
-  Schoolsoort, Vak and Eigen are radios with "Alle" on top, remembered per user and tab;
+  Schoolsoort, Vak and Eigen are radios with "Alle" on top, one choice for the three tabs, remembered
+  per user (M3 decision 113);
   a combination is one option, soorten of a mixed group another ("Havo / vwo"), and a group with
   one option is hidden. "Leerlingen zonder groep" is a checkbox indented under "Alle leerlingen",
   disabled with "Eigen leerlingen". "Eigen …" is a chip here and goes with Wis filters. Jaarlaag stays checkboxes, shared by all tabs. On Toetsen

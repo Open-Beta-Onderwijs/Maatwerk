@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- The logo of the demo's made-up school, drawn for Maatwerk: a D with a flight of steps and a ball on the way up. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="22" fill="#17616b"/>
+  <path fill="#ffffff" d="M24 17H48A33 33 0 0 1 48 83H24Z"/>
+  <path fill="#17616b" d="M34 72V60H45V48H56V36H67V72Z"/>
+  <circle cx="49" cy="39.5" r="5.5" fill="#f0a030"/>
+</svg>

@@ -23,7 +23,7 @@
     - button "Editor en AI"
   - region "School":
     - heading "School" [level=3]
-    - paragraph: Naam, schoolsoorten en huisstijl. Ze staan op de rapporten en in de app.
+    - paragraph: Naam, schoolsoorten, logo en watermerk van de school.
     - heading "Gegevens" [level=4]
     - text: Naam
     - textbox "Naam": Synthetische School
@@ -44,7 +44,7 @@
     - text: Logo
     - img "Logo"
     - button "Logo wijzigen…"
-    - text: Op de rapporten. PNG, JPG, GIF, SVG of WebP. Watermerk
+    - text: Alleen hier te zien, niet op de rapporten. PNG, JPG, GIF, SVG of WebP. Watermerk
     - img "Watermerk"
     - button "Watermerk wijzigen…"
-    - text: Rechtsonder in de app; in het donkere thema omgekeerd.
+    - text: Rechtsonder in de app, op de rapporten en op een afgedrukte rubric; in het donkere thema van de app omgekeerd.
