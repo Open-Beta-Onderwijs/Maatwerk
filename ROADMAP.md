@@ -68,8 +68,8 @@ starting points.
 Open items with their phase 2 ids. Sources: the "After 1.0" and "User requests" lists of
 `docs/archive/phase-2/backlog.md` (curated in step 55), the reviews of steps 53, 53b and 1.0,
 and the old roadmap (`docs/archive/phase-2/ROADMAP.md` section 4). The intake chat triages them
-into milestones. M2 close-out triage (user, 2026-12-21): everything stays open for later, two
-items are candidates for a milestone's planning chat (marked).
+into milestones. M3 close-out triage (user, 2026-12-24): the four items marked _maintenance_ go into
+a small maintenance step before M5; everything else stays open for later.
 
 ### Features and requests
 
@@ -89,7 +89,7 @@ items are candidates for a milestone's planning chat (marked).
   optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
   it; the two quick-xml advisories ignored in `deny.toml` (decision 214); cross-spawn 7.0.6
   (dev-only, via eslint; see the next item). _Candidate for a small maintenance step._
-- **cross-spawn update (M3.3, user 2026-12-23):** development-only, 7.0.0-7.1.0 has
+- _Maintenance step before M5._ **cross-spawn update (M3.3, user 2026-12-23):** development-only, 7.0.0-7.1.0 has
   GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; a fix is available through
   `npm audit fix`.
 - **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
@@ -111,14 +111,11 @@ items are candidates for a milestone's planning chat (marked).
   it, and the check under the commit lock). Measure on a large folder; act if it shows.
 - **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
   they name different school years.
-- **Logo and watermark (M3.7, M3 decision 120):** the school's logo is shown only in Instellingen › School, on no
-  rapport; the watermark is in the app, on the rapport and the rubric PDF, not on opdrachten. Since 1.3.0 the text
-  there says so. Later choice: the logo on the rapport, the watermark on opdrachten (a template change, new goldens).
-- **M3.7 n1:** the job "Draft release" does not wait for the policy job, so a tag run with a red licence or advisory
+- _Maintenance step before M5._ **M3.7 n1:** the job "Draft release" does not wait for the policy job, so a tag run with a red licence or advisory
   check still makes a draft (`CI result` is red then). Adding `policy` to its `needs` closes it.
-- **Badge cut off in Scores invoeren (M3.7):** in a window of about 1000 pixels wide (the smallest is 900) a
+- _Maintenance step before M5._ **Badge cut off in Scores invoeren (M3.7):** in a window of about 1000 pixels wide (the smallest is 900) a
   longer badge such as HV101 is partly behind the "?" button.
-- **Flaky watcher test on macOS (M1 close-out):**
+- _Maintenance step before M5._ **Flaky watcher test on macOS (M1 close-out):**
   `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
   CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
   macOS (FSEvents) is the likely cause.
@@ -157,6 +154,8 @@ Closed by step 56: the pixel-baseline items (decision 241 replaces them with ARI
 Closed by M2.1: 56 m6 (the live procedures are in `docs/admin-procedures.md`).
 Closed by M3: 55b.1 (raw error text in the UI), fewer CI runs per release (first used by the tag
 `v1.3.0`), M3.4 M2 and M3.5 M1 and m1 (the class results in the rapport), the demo groups.
+Dropped at the M3 close-out (user, 2026-12-24): the logo on the rapport and the watermark on
+opdrachten; they stay where they are (M3 decision 120).
 
 ## Decision log
 
