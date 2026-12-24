@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-24 (M3.7: start, d and the checks that do not need the demo)
+Last updated: 2026-12-24 (M3.7: at Stop 1)
 Branch: `step/M3.7-demo-ci-release`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where). The finished steps
@@ -16,11 +16,12 @@ Baseline: fmt, lint, typecheck, links, knip and SPDX run here. Clippy, the Rust 
 policy checks are taken over from the CI of PR #30, which passed on the same files.
 
 - [x] Opening question: answered on 2026-12-24 (M3 decision 118).
-- [ ] g. The changes from the answer: [ ] shared filters (113), [ ] lower results (114), [ ] observaties (115),
-      [ ] Havo filter (116), [ ] logo and watermark (117), [ ] groups test, B to A, resits (118).
-- [ ] a. Demo check, on the final demo data.
-- [ ] b. Renders again.
-- [ ] c. README shots again; Stop 1.
+- [x] g. The changes from the answer: shared filters (113), lower results (114), observaties (115), Havo
+      filter (116), logo and watermark (117), groups test, B to A, resits (118).
+- [x] a. Demo check, on the final demo data.
+- [x] b. Renders again.
+- [x] c. README shots again.
+- [ ] Stop 1: the user looks at the demo and the README shots.
 - [x] d. CI: a `v*` tag takes the packages of the green `main` run of its commit, else it builds
       (`tools/release-packages.mjs`, job `packages`); the build label is the version and the commit.
 - [ ] Stop 2: the user's manual check; the short list is in `docs/manual-test.md`, "Migration to 1.3".
@@ -28,7 +29,7 @@ policy checks are taken over from the CI of PR #30, which passed on the same fil
       M3.1-M3.6. Left: the date in `ui/src/changelog/wat-is-nieuw.md` (now 22 december).
 - [ ] f. `/step-finish`.
 
-**Next action:** g, in the order above; then a, b, c and Stop 1.
+**Next action:** Stop 1. After it: Stop 2 (the user's check on a copy of real data), then e and f.
 
 Gotchas:
 
@@ -41,4 +42,6 @@ Gotchas:
 
 ## Open questions
 
-None.
+- The school's logo is shown only in Instellingen › School, although the text there says "Op de rapporten", and
+  opdrachten have no watermark. Leave it, correct the text, or put them there (a template change, with new
+  goldens)? `ROADMAP.md` intake "Logo and watermark".
