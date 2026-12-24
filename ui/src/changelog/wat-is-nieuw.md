@@ -17,7 +17,10 @@ Eén sectie per versie, nieuwste bovenaan.
   in te klappen. Bij Leerlingen staat elke leerling onder de eigen groepen.
 - Bij een toets of PO kies je **welke groepen** hem maken. Alleen die groepen staan in Scores
   invoeren en tellen mee in de cijfers van de toets en in het rapport. Een gemiddelde van een toets
-  kan daardoor iets veranderen; de cijfers van leerlingen veranderen niet.
+  kan daardoor iets veranderen; de cijfers van leerlingen per toets veranderen niet.
+- Volgt een leerling twee vakken van je sectie, dan toont Leerlingen nu een **gemiddelde per vak**.
+  De trendpijl kijkt naar het hoogste toetsnummer in de laatste periode met een cijfer, en kan
+  daardoor bij enkele leerlingen anders zijn.
 - In Instellingen stelt de beheerder de **vakken en secties** in. Welke schoolsoorten of vakken
   samen onder één kopje staan, kiezen de beheerder, de voorzitter en de secretaris.
 - De gegevensmap opent daarna alleen nog met Maatwerk 1.3 of nieuwer. Zorg dat **iedereen** de
