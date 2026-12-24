@@ -135,8 +135,9 @@ items are candidates for a milestone's planning chat (marked).
   the leeradvies come from the exam's own groups first.
 - **Demo groups (user, 2026-12-23; answered in M3.7, M3 decision 118):** the groups were right; 1.2 showed every
   group that shared one schoolsoort, 1.3 no longer does.
-- **Logo and watermark (M3.7):** the school's logo is on no rapport, although Instellingen › School says "Op de
-  rapporten"; it is shown only there. The watermark is on the rapport and the rubric PDF, not on opdrachten.
+- **Logo and watermark (M3.7, M3 decision 120):** the school's logo is shown only in Instellingen › School, on no
+  rapport; the watermark is in the app, on the rapport and the rubric PDF, not on opdrachten. Since 1.3.0 the text
+  there says so. Later choice: the logo on the rapport, the watermark on opdrachten (a template change, new goldens).
 - **Badge cut off in Scores invoeren (M3.7):** in a window of about 1000 pixels wide (the smallest is 900) a
   longer badge such as HV101 is partly behind the "?" button.
 - **Flaky watcher test on macOS (M1 close-out):**

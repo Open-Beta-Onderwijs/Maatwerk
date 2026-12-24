@@ -135,6 +135,8 @@ decisions: next number, date, "user" or "Claude (tell the user)".
 | 116 | (2026-12-24, M3.7, user) **Only the demo starts with the filter Havo on;** the app itself starts at "Alle"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | user                   |
 | 117 | (2026-12-24, M3.7, user) **The demo's school gets a simple logo and watermark,** our own drawing; the watermark in black and white, made light by the template                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | user                   |
 | 118 | (2026-12-24, M3.7, user) **The groups of `demo` are right** (the opening question of M3.7): the worry was havo/vwo toetsen that showed up empty for havo groups and the other way round, which was 1.2; a test keeps it so. Also in `demo`: one student who goes from wiskunde B to A during the year, and no resits without students                                                                                                                                                                                                                                                                                                                                                                                                     | user                   |
+| 119 | (2026-12-24, M3.7, user) **Stop 1 of M3.7 is approved in full:** the demo (group averages, with a single toets up to 7,4; the observaties, about 72% of the onderbouw results), the logo and the watermark, the shared filters, and the README shots                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | user                   |
+| 120 | (2026-12-24, M3.7, user) **The text in Instellingen › School says where the logo and the watermark really are** (1.3.0; option A): the logo only on that page, the watermark in the app, on the rapporten and on a printed rubric. No template changes; the logo on the rapport or the watermark on opdrachten is a later choice (`ROADMAP.md` intake "Logo and watermark")                                                                                                                                                                                                                                                                                                                                                               | user                   |
 
 ## 2. Working rules
 
@@ -492,7 +494,7 @@ admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.
 
 **Goal:** the demo and the README show 1.3; the release needs fewer CI runs; 1.3.0.
 
-**Decisions:** M3 decisions 30, 50, 55, 75, 76, 113-118.
+**Decisions:** M3 decisions 30, 50, 55, 75, 76, 113-120.
 
 **Sub-tasks:**
 
@@ -520,7 +522,8 @@ admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.
   and checked green), and builds as today with them; the build label from the Cargo version
   (`ui/vite.config.ts`); `docs/release.md` and `docs/process/milestone-closeout.md`: no release
   PR, the version bump is the last sub-task, the tag goes on the merge commit.
-- **Stop 1:** the README shots for the user's check.
+- **Stop 1**, **done** (2026-12-24, user; M3 decision 119): the demo and the README shots.
+- **Text of the logo and the watermark** (after stop 1; M3 decision 120).
 - **Stop 2:** the user's manual check of 1.3 on a copy of real data (`.claude/rules/data-format.md`
   item 5) and the manual tests of `docs/manual-test.md` for the migration.
 - **e. Release (last sub-task):** version 1.3.0 (`Cargo.toml`, `ui/package.json`,
@@ -529,6 +532,7 @@ admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.
 - **f. Finish:** `/step-finish`; after the merge the tag `v1.3.0` on the merge commit (the user)
   and `/milestone-closeout`.
 
-**Views touched:** Leerlingen, Groepen and Toetsen (the shared filters); the rest is the demo build only.
+**Views touched:** Leerlingen, Groepen and Toetsen (the shared filters); Instellingen › School (two
+texts and the line under the title); the rest is the demo build only.
 
 **Size:** M.

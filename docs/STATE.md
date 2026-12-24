@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-24 (M3.7: at Stop 1)
+Last updated: 2026-12-24 (M3.7: Stop 1 approved; step-finish)
 Branch: `step/M3.7-demo-ci-release`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where). The finished steps
@@ -21,15 +21,17 @@ policy checks are taken over from the CI of PR #30, which passed on the same fil
 - [x] a. Demo check, on the final demo data.
 - [x] b. Renders again.
 - [x] c. README shots again.
-- [ ] Stop 1: the user looks at the demo and the README shots.
+- [x] Stop 1: approved in full by the user on 2026-12-24 (M3 decision 119).
+- [x] The text of the logo and the watermark in Instellingen › School (user, 2026-12-24; M3 decision 120).
 - [x] d. CI: a `v*` tag takes the packages of the green `main` run of its commit, else it builds
       (`tools/release-packages.mjs`, job `packages`); the build label is the version and the commit.
-- [ ] Stop 2: the user's manual check; the short list is in `docs/manual-test.md`, "Migration to 1.3".
-- [ ] e. Release: 1.3.0 is in every place since M3.2, and the notes and "Nieuw in deze versie" cover
-      M3.1-M3.6. Left: the date in `ui/src/changelog/wat-is-nieuw.md` (now 22 december).
+- [ ] Stop 2, **not done**: the user's manual check on a copy of real data, before the merge; the short
+      list is in `docs/manual-test.md`, "Migration to 1.3".
+- [x] e. Release: 1.3.0 in every place, the notes and "Nieuw in deze versie" cover M3. The release date is
+      24 december 2026, in `ui/src/changelog/wat-is-nieuw.md` only: change it there if the release is later.
 - [ ] f. `/step-finish`.
 
-**Next action:** Stop 1. After it: Stop 2 (the user's check on a copy of real data), then e and f.
+**Next action:** f, `/step-finish`. Then Stop 2, the merge, the tag `v1.3.0` and `/milestone-closeout`.
 
 Gotchas:
 
@@ -42,6 +44,4 @@ Gotchas:
 
 ## Open questions
 
-- The school's logo is shown only in Instellingen › School, although the text there says "Op de rapporten", and
-  opdrachten have no watermark. Leave it, correct the text, or put them there (a template change, with new
-  goldens)? `ROADMAP.md` intake "Logo and watermark".
+None.
