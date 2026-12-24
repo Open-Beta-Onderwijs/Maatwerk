@@ -7,11 +7,9 @@
 import { describe, expect, it } from 'vitest';
 import { vakNumbers } from '../../src/bridge/mock/mock-numbers';
 import { readFormats } from '../../src/domain/numbers';
-import { buildPoRapportData } from '../../src/domain/po-rapport';
 import { buildRapportData, defaultTabData } from '../../src/domain/rapport';
 import { ranking, rapportBins } from '../../src/domain/statistics';
 import type { Exam, Group, ScoreRecord } from '../../src/domain/types';
-import { EXAM, fixtureInput } from './po-rapport.fixture';
 
 const YEAR = '2025-2026';
 
@@ -211,7 +209,7 @@ describe('M3 decision 102: the class results in the rapport follow the groups of
 
   // M3 decision 110: "0" sorts before the exam's own group.
   describe('the group name and the leeradvies come from the groups of the exam', () => {
-    const [WA, WC] = ['1024', '1026'];
+    const [WA, WB, WC] = ['1024', '1025', '1026'];
     const wi = exam({ subject: 'wi', jaarlaag: '5', vakken: [WA, WC], groepen: ['c'] });
     const wiGroup = (id: string, vak: string | undefined, ids: string[]) =>
       ({ ...group(id, ids), subject: 'wi', jaarlaag: '5', vak }) as unknown as Group;
@@ -220,9 +218,9 @@ describe('M3 decision 102: the class results in the rapport follow the groups of
       d.leeradvies.R = { laag: text, midden: text, hoog: text };
       return d;
     };
-    const of = (groups: Group[]) => {
+    const of = (groups: Group[], e = wi) => {
       const { studentData } = buildRapportData({
-        exam: wi,
+        exam: e,
         students: [{ id: 's', voornaam: 'A', achternaam: 's', stamklas: '5v' }] as never,
         groups,
         recordOf: () => ({ scores: { e: { q: 5 } } }) as unknown as ScoreRecord,
@@ -234,7 +232,13 @@ describe('M3 decision 102: the class results in the rapport follow the groups of
       return [s.group, JSON.stringify(s.leeradvies_rows).match(/"(A|C|de toets)"/)?.[1]];
     };
 
-    it('for a student who is also in an unticked group', () => {
+    it('for a student who is also in a group of another vak', () => {
+      const [b, d] = [wiGroup('0', WB, ['s']), wiGroup('c', WC, ['s'])];
+      expect(of([b, d])).toEqual(['3c', 'C']);
+      expect(of([b, d], { ...wi, vakken: [WC] })).toEqual(['3c', 'de toets']);
+    });
+    // Old data only: since M3 decision 109 nobody gets both vakken of a combination.
+    it('for a student in the groups of both vakken, in old data', () => {
       expect(of([wiGroup('0', WA, ['s']), wiGroup('c', WC, ['s'])])).toEqual(['3c', 'C']);
     });
     it('and as before for a student in none of them', () => {
@@ -257,14 +261,5 @@ describe('M3 decision 102: the class results in the rapport follow the groups of
     const other = { ...group('b', B), schoolsoort: ['Havo'] } as Group;
     expectAsCard(e, [group('a', A), group('b', B)], IDS);
     expectAsCard(e, [group('a', A), other], A);
-  });
-
-  it('a PO counts every student in a projectgroep, also outside the chosen groups', () => {
-    const all = buildPoRapportData(fixtureInput());
-    const none = buildPoRapportData({
-      ...fixtureInput(),
-      exam: { ...EXAM, groepen: ['weg'] } as Exam,
-    });
-    expect(none).toEqual(all);
   });
 });

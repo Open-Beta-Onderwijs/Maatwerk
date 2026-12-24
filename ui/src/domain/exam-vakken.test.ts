@@ -227,6 +227,7 @@ describe('leeradvies per student', () => {
   it("uses the student's own group's vak, the decision-17 group first", () => {
     expect(studentAdviesVak('s1', ac, groups, 'ga')).toBe(A);
     expect(studentAdviesVak('s2', ac, groups, null)).toBe(C);
+    // s3 is in both vakken of the combination: old data only, since M3 decision 109.
     expect(studentAdviesVak('s3', ac, groups, 'gc')).toBe(C);
     expect(studentAdviesVak('s9', ac, groups, null)).toBe(null);
     expect(studentAdviesVak('s1', wi('a', 501, [A]), groups, 'ga')).toBe(null);

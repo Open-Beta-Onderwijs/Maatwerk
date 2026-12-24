@@ -118,11 +118,11 @@ test('Opdracht bewerken: the vak chips wrap, so every name can be read (M3.2)', 
   await login(page);
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
   await page.locator('#btn-add-opdracht').click();
-  const cut = await page
-    .locator('#op-vak-group .chip-btn')
-    .evaluateAll((els) =>
-      els.filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent),
-    );
+  const chips = page.locator('#op-vak-group .chip-btn');
+  expect(await chips.count()).toBeGreaterThan(1);
+  const cut = await chips.evaluateAll((els) =>
+    els.filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent),
+  );
   expect(cut).toEqual([]);
 });
 

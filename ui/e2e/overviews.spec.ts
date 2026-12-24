@@ -92,10 +92,16 @@ test.describe('group overview (board 45)', () => {
     });
     await expect(head).toHaveCount(1);
     const col = await head.evaluate((th) => (th as HTMLTableCellElement).cellIndex);
-    await d.locator(`.gl-table tbody tr:first-child td:nth-child(${col + 1})`).hover();
-    await expect(page.locator('.ov-tip')).toContainText(
-      /Praktische opdracht · projectgroep|Niet ingedeeld in een projectgroep/,
-    );
+    // 900001 is in projectgroep Valtoren of the seed and has a grade.
+    const cell = d
+      .locator('.gl-table tbody tr', { has: page.locator('[data-id="900001"]') })
+      .locator(`td:nth-child(${col + 1})`);
+    await expect(cell).toHaveText(/\d,\d/);
+    const grade = (await cell.locator('.ov-pill').innerText()).trim();
+    await cell.hover();
+    const tip = page.locator('.ov-tip');
+    await expect(tip.locator('.ov-tip__head')).toHaveText(new RegExp(`: ${grade}$`));
+    await expect(tip).toContainText('Praktische opdracht · projectgroep Valtoren');
   });
 });
 

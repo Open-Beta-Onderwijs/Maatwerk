@@ -93,9 +93,9 @@ describe('groupOverwrites (D34)', () => {
 
   it('leaves out new groups and groups that do not change', () => {
     const fresh = group({ id: 'nieuw-2025-2026', name: 'nieuw' });
-    // Number vs string jaarlaag, missing vs empty subcategory: no change.
-    const same = group({ jaarlaag: 3, subcategory: undefined });
-    expect(groupOverwrites([group({ subcategory: '' })], [fresh, same])).toEqual([]);
+    // Number vs string jaarlaag, missing vs empty vak: no change.
+    const same = group({ jaarlaag: 3, vak: undefined });
+    expect(groupOverwrites([group({ vak: null } as never)], [fresh, same])).toEqual([]);
   });
 });
 
