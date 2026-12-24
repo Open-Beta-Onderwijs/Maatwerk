@@ -27,7 +27,9 @@
    `docs/reviews/<step>.md`, blockers and majors fixed, the STATE section moves to
    `docs/archive/M<n>/state/`, PR opened. CI is the required check.
 6. **Merge**: the user merges the PR on GitHub (merge commit). The next `/next-step` first
-   tags that merge commit `step-M<n>.<k>` and pushes the tag, if it is missing.
+   tags that merge commit `step-M<n>.<k>` and pushes the tag, if it is missing (the last step of
+   a milestone: `/milestone-closeout`). With the PR still open, the user may choose to continue
+   from its branch.
 7. **Release** at the end of the milestone: `1.<n>.0` (`docs/release.md`); fixes `1.<n>.y`.
 8. **Close-out**: `/milestone-closeout` (`milestone-closeout.md`).
 

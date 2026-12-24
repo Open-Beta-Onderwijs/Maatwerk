@@ -16,6 +16,10 @@ OK (`PLAN.md` section 2). Work in the scratchpad; nothing here is committed exce
    `tools/numbers-golden.mjs` does the same).
 2. Two debug CLIs (PowerShell): `git worktree add <scratch>/main origin/main`, then
    `cargo build -p maatwerk-cli` there and in the repo. Remove the worktree at the end.
+   Check that the "before" is a real one: its commit does not hold the change yet (a step that
+   started from an open PR, or a change already merged, needs an older commit than `origin/main`).
+   Repair a fixture before the comparison, never between the two sides, and use the same sealed
+   fixtures for both. Large differences: look at the test data first.
 3. For each sealed fixture, school year and vak in it, run both:
    `maatwerk-cli numbers <sealed> --year <year> --vak <vak>`, save the JSON per side.
 4. Compare: a table per screen and group with the rows that differ (student or exam, field,

@@ -92,6 +92,11 @@ tags, force pushes, publishing a release); re-blessing goldens; a STOP gate in t
 - Run `npm test` and `cargo test` one after the other: together, Vitest fails under load
   without a failing test. A `vite preview` left running (the demo on :1430) blocks
   `npm run test:e2e` from starting (`vite:command-lock`): stop it first.
+- Low memory: the full Rust tests in the background were stopped once on this PC. Run them per
+  package, `cargo test -p <package> -j 3`.
+- The macOS CI job may get no runner, or fail on the watcher test
+  `driver_reports_external_writes_but_not_own_writes`: re-run only the failed jobs, at most once
+  per half hour, and check first whether the user already did.
 - PowerShell 5.1: no `2>&1` on native programs (cargo, npm, npx, node): it turns stderr into
   errors and fails a passing run (hook). Drop it, or `cmd /c "<command> 2>&1" | Select-String …`.
 - PowerShell 5.1 `Get-Content`/`Set-Content`/`Out-File` re-encode files (mojibake, BOM). Never

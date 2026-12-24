@@ -22,6 +22,11 @@ How the suites fit together: `docs/testing.md`.
   commit message. The `reference` fields in golden files are history: leave them.
 - ARIA snapshots (`ui/e2e`, `.aria.yml`): update them for the views the step changes only; a
   diff in another view is a regression to fix, not to re-record. Mask dates and versions.
+- An approval covers what was shown. A golden or snapshot that changed further after the user's
+  OK needs a new OK, with the new diff.
+- After a change of the data model or a rule, check that the premises of the existing tests can
+  still occur: a test whose set-up is no longer possible, or that compares a field that is gone,
+  cannot fail. See a rewritten test fail against broken code before you trust it.
 - Visual review is the user's: `/design-round` and the catalogue before/after go to the
   scratchpad, nothing is committed.
 - e2e runs on the mock build (`npm run test:e2e`), Chromium and WebKit; WebKit on Windows has

@@ -16,9 +16,14 @@ The flow is in `docs/process/README.md`; the rules in `PLAN.md` section 2.
 2. `git status` (must be clean; else stop and ask), `git fetch origin --tags`.
 3. The previous step: if its PR is merged and the tag `step-M<n>.<k>` is missing, tag the merge
    commit on `origin/main` (`git tag -a step-M<n>.<k> -m "…" <merge-sha>`) and push that tag.
-   If its PR is still open, stop and say so.
+   The first step of a milestone: do the same for the close-out PR of the previous one, with the
+   tag `closeout-M<n>`.
+   If the previous PR is still open, say so and ask: wait for the merge, or continue from its
+   branch? Never decide this yourself.
 4. Branch: `git switch main && git pull --ff-only`, then `git switch -c step/M<n>.<k>-<slug>`
-   (or switch to it if it exists and matches STATE).
+   (or switch to it if it exists and matches STATE). When the user chose to continue from an open
+   PR: branch from that PR's branch and write that in STATE. After its merge, tag the merge commit
+   and merge `origin/main` into the new branch (no rebase).
 5. Baseline gate on the fresh branch, as in `CLAUDE.md` "Commands" (cargo from PowerShell):
    fmt, clippy, cargo test, lint, typecheck, `npm test`. Report anything red before starting.
 6. STATE: write the step's section (title, branch, plan reference, empty done list, **Next
