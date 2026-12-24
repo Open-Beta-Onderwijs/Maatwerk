@@ -11,6 +11,8 @@ user where this file says **Stop**. Step 56 was the first run, adapted for the c
 - The milestone's release is tagged (`v1.<n>.0`) and published; `main` is green on CI. The tag is on
   the merge commit of the milestone's last step, which holds the version bump and the release notes:
   there is no separate release PR (`docs/release.md`, M3 decision 30).
+- The last step's merge commit also has its tag `step-M<n>.<k>`: no `/next-step` follows to set it,
+  so set and push it here. Check that the previous `closeout-M<n-1>` exists too.
 - No open step: `docs/STATE.md` says "Current step: none". Otherwise **stop**.
 
 ## 2. Archive
@@ -65,6 +67,6 @@ Then fix links (`npm run links`) in a separate commit and add a row to `docs/arc
 
 ## 8. Finish
 
-- Full gate, `npm run links`. PR `chore/M<n>-closeout` -> `main`; the user merges; tag
-  `closeout-M<n>`.
+- Full gate, `npm run links`. PR `chore/M<n>-closeout` -> `main`; the user merges. The tag
+  `closeout-M<n>` goes on the merge commit; the first `/next-step` of the next milestone sets it.
 - Report: what moved, the lessons applied, the size check, anything the user must do.

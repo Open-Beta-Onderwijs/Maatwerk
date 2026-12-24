@@ -26,6 +26,8 @@ disable-model-invocation: true
 5. **Push and PR**: `git push -u origin <branch>`, then `gh pr create --base main` with a title
    `<step>: <title>` and a body: summary (what changed and why), how to try it, the review
    link, ARIA snapshot changes and which views, anything the user must check. End the body
-   with the attribution line.
-6. Wait for CI on the PR (`gh pr checks --watch`). Then stop and report: PR link, CI result,
+   with the attribution line. When `gh pr` is refused, use REST:
+   `gh api repos/<owner>/<repo>/pulls -f title=… -f head=<branch> -f base=main -F body=@<file>`.
+6. Wait for CI on the PR (`gh pr checks --watch`; with REST
+   `gh api repos/<owner>/<repo>/commits/<sha>/check-runs`). Then stop and report: PR link, CI result,
    review summary, what the user should look at. The user merges; the next `/next-step` tags.

@@ -27,7 +27,9 @@
    `docs/reviews/<step>.md`, blockers and majors fixed, the STATE section moves to
    `docs/archive/M<n>/state/`, PR opened. CI is the required check.
 6. **Merge**: the user merges the PR on GitHub (merge commit). The next `/next-step` first
-   tags that merge commit `step-M<n>.<k>` and pushes the tag, if it is missing.
+   tags that merge commit `step-M<n>.<k>` and pushes the tag, if it is missing (the last step of
+   a milestone: `/milestone-closeout`). With the PR still open, the user may choose to continue
+   from its branch.
 7. **Release** at the end of the milestone: `1.<n>.0` (`docs/release.md`); fixes `1.<n>.y`.
 8. **Close-out**: `/milestone-closeout` (`milestone-closeout.md`).
 
@@ -41,6 +43,7 @@
 | `/numbers-diff`       | before/after table of grade and rapport numbers on the fixtures                   |
 | `/design-round`       | turn a design round into a step section                                           |
 | `/milestone-closeout` | the close-out procedure, with stops                                               |
+| `/remote-session`     | orchestrator with subagents, from a distance (`remote-session.md`)                |
 | `reviewer` (agent)    | fresh-context review of a step, writes the review file, fixes nothing             |
 
 Rules per part of the tree: `.claude/rules/`. Hooks (`.claude/settings.json`) run Prettier,

@@ -34,6 +34,9 @@ it, and do not edit, commit or push. Say in the finding whether a run confirmed 
 
 1. **Correctness**: error paths; empty, missing and corrupt files; Windows paths, non-ASCII
    names, long paths, locked files; what the step section asked for and what is missing.
+   **A changed rule has many readers**: search for every place that applies it (core, the mock,
+   the UI's cards, overviews and filters, the rapport, Berichten, the docs) and check that each
+   one follows (several majors in M3).
 2. **Grade rules**: every grade, average, SD, percentage and rapport number comes from
    `maatwerk-grades` (`.claude/rules/grades.md`); the UI and core only format it. A number
    computed elsewhere, or a changed number without `/numbers-diff` and the user's OK, is a
