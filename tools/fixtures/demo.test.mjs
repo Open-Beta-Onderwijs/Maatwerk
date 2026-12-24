@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
+import { OBSERVATIES } from './demo-content.mjs';
 import { DEMO_YEARS, buildDemo, generateDemo } from './demo.mjs';
 
 const model = buildDemo();
@@ -236,6 +237,46 @@ test('every exam has its groups, its vakken, its number and a resit only of a sc
         const members = e.projectgroepen.flatMap((p) => p.student_ids);
         assert.equal(new Set(members).size, members.length, `${e.id}: a student in two groups`);
       }
+    }
+  }
+});
+
+test('observaties fit the toets, and the onderbouw has the most (M3 decision 115)', () => {
+  const byId = new Map(OBSERVATIES.map((o) => [o.id, o]));
+  const rate = (y, upper) => {
+    let results = 0;
+    let withObs = 0;
+    const year = model.years[y];
+    const exams = new Map(year.exams.map((e) => [e.id, e]));
+    for (const rec of year.records.values())
+      for (const id of Object.keys(rec.scores)) {
+        const e = exams.get(id);
+        const obs = rec.observations[id] ?? [];
+        if (e.kind !== 'toets' || Number(e.jaarlaag) >= 4 !== upper) continue;
+        results++;
+        if (obs.length) withObs++;
+        assert.ok(obs.length <= 3, `${id}: ${obs.length} observaties`);
+        for (const o of obs) assert.ok(e.obs_ids.includes(o), `${id} has ${o}, not offered`);
+      }
+    return withObs / results;
+  };
+  for (const [y, year] of model.years.entries()) {
+    assert.ok(rate(y, false) > 0.6, `${year.name}: ${rate(y, false)} in the onderbouw`);
+    assert.ok(rate(y, false) > rate(y, true) + 0.15, year.name);
+    for (const e of year.exams.filter((x) => x.kind === 'toets')) {
+      const offered = e.obs_ids.map((id) => byId.get(id));
+      for (const o of offered) {
+        assert.ok(!o.jaarlagen.length || o.jaarlagen.includes(e.jaarlaag), `${e.id} ${o.id}`);
+        assert.ok(
+          !o.topics || o.topics.some((topic) => e.title.includes(topic)),
+          `${e.id} ${o.id}`,
+        );
+      }
+      if (Number(e.jaarlaag) <= 3)
+        assert.ok(
+          offered.some((o) => o.topics),
+          `${e.id}: none of its topic`,
+        );
     }
   }
 });

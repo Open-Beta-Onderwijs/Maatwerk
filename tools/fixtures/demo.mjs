@@ -126,7 +126,7 @@ const TRACKS = {
  * decision 114): a teacher pitches an exam at the class, and wiskunde gives many onvoldoendes. The
  * group averages come out between about 5,3 and 6,7.
  */
-const PITCH = { OB: 0.68, HA: 0.66, HB: 0.7, VAC: 0.66, VB: 0.7, VD: 0.64 };
+const PITCH = { OB: 0.68, HA: 0.66, HB: 0.7, VAC: 0.66, VB: 0.74, VD: 0.64 };
 /** A project gives better grades than a toets. */
 const PITCH_PO = 0.12;
 
@@ -492,13 +492,22 @@ export function makeQuestions(r, count) {
   }));
 }
 
-/** Observaties offered on an exam: those of its vakken and jaarlaag. */
-function examObs(vakken, jl) {
-  return OBSERVATIES.filter(
+/**
+ * Observaties offered on an exam, of its vakken and jaarlaag: those of its topic first, then the
+ * general ones; the one for good work stays in (M3 decision 115).
+ */
+const OBS_PER_EXAM = 8;
+function examObs(vakken, jl, topic) {
+  const fits = OBSERVATIES.filter(
     (o) =>
       o.subjects.some((v) => vakken.includes(v)) &&
-      (o.jaarlagen.length === 0 || o.jaarlagen.includes(String(jl))),
-  ).map((o) => o.id);
+      (o.jaarlagen.length === 0 || o.jaarlagen.includes(String(jl))) &&
+      (!o.topics || o.topics.includes(topic)) &&
+      !o.not?.includes(topic),
+  );
+  const first = fits.filter((o) => o.topics || o.weak === 0);
+  const general = fits.filter((o) => !first.includes(o));
+  return [...first, ...general].slice(0, OBS_PER_EXAM).map((o) => o.id);
 }
 
 function examOpdrachten(opdrachten, obsIds, vakken, jl) {
@@ -549,7 +558,7 @@ function yearExams(ctx, y, opdrachten) {
     const topics = ONDERBOUW_TOPICS[jl];
     for (const kind of obKinds(jl))
       topics.forEach((topic, k) => {
-        const obs = examObs([WIS_OB], jl);
+        const obs = examObs([WIS_OB], jl, topic);
         const e = base(`${jl}-${kind.key}-t${k + 1}`, `${jl}.${k + 1} ${topic}`, jl, {
           schoolsoort: kind.soort,
           vakken: [WIS_OB],
@@ -559,7 +568,7 @@ function yearExams(ctx, y, opdrachten) {
           type: 'regular',
           structureMode: 'roman',
           questions: makeQuestions(r, r.int(10, 14)),
-          obs_ids: obs.slice(0, 5),
+          obs_ids: obs,
           difficulty: PITCH.OB + gauss(r, 0, 0.16),
           _toets: k + 1,
           _groups: (g) => g.kind === 'class' && g.jl === jl && kind.levels.includes(g.level),
@@ -575,8 +584,8 @@ function yearExams(ctx, y, opdrachten) {
       const vakken = track.wis.map((w) => WIS_VAK[w]);
       const _groups = (g) =>
         g.kind === 'bb' && g.side === track.side && g.jl === jl && track.wis.includes(g.wis);
-      const obs = examObs(vakken, jl);
       topics.slice(0, 4).forEach((topic, k) => {
+        const obs = examObs(vakken, jl, topic);
         exams.push(
           base(`${prefix}${jl}-${code.slice(1)}-t${k + 1}`, `T${k + 1} ${topic}`, jl, {
             schoolsoort: track.side === 'H' ? SOORT.H : VG,
@@ -588,7 +597,7 @@ function yearExams(ctx, y, opdrachten) {
             type: 'pta',
             structureMode: 'roman',
             questions: makeQuestions(r, r.int(12, 16)),
-            obs_ids: obs.slice(0, 5),
+            obs_ids: obs,
             difficulty: PITCH[code] + gauss(r, 0, 0.16),
             _toets: k + 1,
             _groups,
@@ -689,23 +698,43 @@ export function scoreToets(r, s, exam) {
   return scores;
 }
 
-function pickObs(r, s, exam, grade) {
-  if (!exam.obs_ids.length) return null;
-  const p = grade < 5.5 ? 0.65 : grade < 7 ? 0.3 : 0.07;
-  if (!r.chance(p)) return null;
-  const pool = OBSERVATIES.filter((o) => exam.obs_ids.includes(o.id));
-  const weight = (o) => o.weak * (o.id === s.habit ? 4 : 1);
-  const pickOne = (list) => {
-    const total = list.reduce((a, o) => a + weight(o), 0);
-    let x = r.next() * total;
-    for (const o of list) if ((x -= weight(o)) <= 0) return o;
-    return list[list.length - 1];
-  };
-  const first = pickOne(pool);
-  const out = [first.id];
-  if (grade < 5 && pool.length > 1 && r.chance(0.5)) {
-    const second = pickOne(pool.filter((o) => o !== first));
-    out.push(second.id);
+/** How often a student gets observaties: [below 5,5, below 7, else] and the most at once. */
+const OBS_CHANCE = {
+  // In the onderbouw most of the stof is new, so there is more to note (M3 decision 115).
+  onderbouw: { chance: [0.95, 0.75, 0.4], most: 3 },
+  bovenbouw: { chance: [0.75, 0.4, 0.12], most: 2 },
+};
+
+/** Per RTTI category the share of its points that the student lost. */
+function lostPerRtti(exam, scores) {
+  const out = Object.fromEntries(RTTI.map((t) => [t, 0]));
+  for (const t of RTTI) {
+    const qs = exam.questions.filter((q) => q.rtti === t);
+    const max = qs.reduce((a, q) => a + q.max_points, 0);
+    const got = qs.reduce((a, q) => a + (Number(scores[q.id]) || 0), 0);
+    if (max) out[t] = 1 - got / max;
+  }
+  return out;
+}
+
+/** The observaties of a student on an exam: those of its topic and of the points they lost. */
+function pickObs(r, s, exam, grade, scores) {
+  const { chance, most } = OBS_CHANCE[s.jl <= 3 ? 'onderbouw' : 'bovenbouw'];
+  if (!r.chance(chance[grade < 5.5 ? 0 : grade < 7 ? 1 : 2])) return null;
+  const offered = OBSERVATIES.filter((o) => exam.obs_ids.includes(o.id));
+  const good = offered.find((o) => o.weak === 0);
+  if (good && grade >= 7.5 && r.chance(0.6)) return [good.id];
+  const lost = lostPerRtti(exam, scores);
+  const weight = (o) =>
+    o.weak * (0.15 + lost[o.rtti]) * (o.topics ? 2.2 : 1) * (o.id === s.habit ? 3 : 1);
+  let pool = offered.filter((o) => o.weak > 0);
+  const n = grade < 5.5 ? r.int(most - 1, most) : grade < 7 ? r.int(1, most - 1) : 1;
+  const out = [];
+  while (out.length < n && pool.length) {
+    let x = r.next() * pool.reduce((a, o) => a + weight(o), 0);
+    const o = pool.find((c) => (x -= weight(c)) <= 0) ?? pool.at(-1);
+    out.push(o.id);
+    pool = pool.filter((c) => c !== o);
   }
   return out.sort();
 }
@@ -793,7 +822,7 @@ function scoreYear(ctx, y, exams) {
       const grade = gradeEstimate(exam, scores);
       const record = rec(s.id);
       record.scores[exam.id] = scores;
-      const obs = pickObs(r, s, exam, grade);
+      const obs = pickObs(r, s, exam, grade, scores);
       if (obs) record.observations[exam.id] = obs;
       addGrade(s.id, exam, grade);
     }
@@ -1181,7 +1210,7 @@ export function generateDemo(root) {
   });
   const by = DOCENTEN[0].id;
   for (const o of [...OBSERVATIES, ...PO_OBSERVATIES]) {
-    const { weak, ...rest } = o;
+    const { weak, rtti, topics, not, ...rest } = o;
     writeJson(root, `observaties/${o.id}.json`, { ...rest, _meta: meta(t0(0), by) });
   }
   writeJson(root, `rubrics/${RUBRIC.id}.json`, { ...RUBRIC, _meta: meta(t0(0), by) });
