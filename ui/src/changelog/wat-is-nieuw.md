@@ -12,6 +12,13 @@ Eén sectie per versie, nieuwste bovenaan.
   vindt die later terug in Instellingen › Snapshots.
 - Bij Leerlingen, Groepen en Toetsen kies je **één schoolsoort of vak**, of "Alle". Maatwerk
   onthoudt je keuze per tabblad. Bij Toetsen filter je ook op soort resultaat.
+- De kaarten staan daar onder **kopjes** per leerjaar, schoolsoort en vak. Klik op een kopje om het
+  in te klappen. Bij Leerlingen staat elke leerling onder de eigen groepen.
+- Bij een toets of PO kies je **welke groepen** hem maken. Alleen die groepen staan in Scores
+  invoeren en tellen mee in de cijfers van de toets en in het rapport. Een gemiddelde van een toets
+  kan daardoor iets veranderen; de cijfers van leerlingen veranderen niet.
+- In Instellingen stelt de beheerder de **vakken en secties** in. Welke schoolsoorten of vakken
+  samen onder één kopje staan, kiezen de beheerder, de voorzitter en de secretaris.
 - De gegevensmap opent daarna alleen nog met Maatwerk 1.3 of nieuwer. Zorg dat **iedereen** de
   nieuwe versie gebruikt.
 

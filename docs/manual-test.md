@@ -27,6 +27,10 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
 
 Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
 
+**Short list for the release of 1.3.0** (the rest of this section and of the file only when
+something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6; M-GRP-4; M-TOE-2,
+3, 5, 7 and 11. With a second PC also M-MIG13-5.
+
 - [ ] **M-MIG13-1** Start 1.3: the screen "Maatwerk 1.3 werkt de gegevensmap bij" with five steps
       (the first takes about a minute), then "De gegevensmap is bijgewerkt" with the counts, the
       number of notices with the notices below it, and the list of old and new toetsnummers.
@@ -113,6 +117,10 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
       (a sectie with several) and "Eigen" on one tab; the other tabs keep their own choice, and
       after closing and starting Maatwerk they are all back. "Leerlingen zonder groep" is grey
       with "Eigen leerlingen".
+- [ ] **M-LEER-6** Category headings (1.3) on Leerlingen, Groepen and Toetsen: order and names fit the
+      school; fold one, "Alles inklappen", close and start again: they are as you left them. A student
+      with two groups of the sectie stands under both, each card with the average of that vak;
+      "Leerlingen zonder groep" at the bottom lists nobody who should not be there.
 
 ## Groepen (M-GRP)
 
@@ -120,6 +128,8 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
       "Groep verwijderen".
 - [ ] **M-GRP-2** Group name opens its students: "Alles"/"Niets", toggling membership saves.
 - [ ] **M-GRP-3** Group CSV and group assignment CSV import ("Importeren") with a real file.
+- [ ] **M-GRP-4** Verzamelkaart (1.3) of a combination (vwo & gymnasium, wiskunde A & C): it names all
+      its classes and counts every student once.
 
 ## Toetsen (M-TOE)
 
@@ -151,6 +161,10 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
       first, and the attempt follows (also the overview).
 - [ ] **M-TOE-10** (0.11) Overzicht openen on a test with attempts: a student who only made the
       resit shows the observaties ticked on that resit (B-05).
+- [ ] **M-TOE-11** Groepen per toets (1.3): Toets bewerken of a few old toetsen ticks the groups that took
+      it, and Scores invoeren shows only those; a group with scores is locked. A new toets ticks every
+      group of its schoolsoort, jaarlaag and vak; untick one and it is not in Scores invoeren. A new
+      rapport of an old toets has the same grades as in 1.2 and names the right group.
 
 ## Observaties (M-OBS)
 
