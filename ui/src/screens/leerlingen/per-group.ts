@@ -50,15 +50,19 @@ export interface PerGroup<S> {
 
 /**
  * Whether a student in no group is missing one: the sectie teaches a vak on one of their
- * schoolsoorten in their jaarlaag (M3 decision 107: no havo students for klassieke talen).
+ * schoolsoorten in their jaarlaag (M3 decision 107: no havo students for klassieke talen), and has
+ * groups in that jaarlaag (`jaarlagen`; empty: it has none at all yet, so nobody is left out).
  */
-function couldHaveGroup(sectie: string, s: StudentFields): boolean {
+function couldHaveGroup(sectie: string, s: StudentFields, jaarlagen: ReadonlySet<string>): boolean {
   const vakken = vakkenOf(sectie);
-  return (
-    !vakken.length ||
-    vakken.some(([, vak]) => vakTaught(vak, studentJaarlaag(s), s.schoolsoort ?? []))
-  );
+  const jaarlaag = studentJaarlaag(s);
+  if (jaarlaag && jaarlagen.size && !jaarlagen.has(jaarlaag)) return false;
+  return !vakken.length || vakken.some(([, vak]) => vakTaught(vak, jaarlaag, s.schoolsoort ?? []));
 }
+
+/** Not everyone takes a vak in klas 4-6: the students without a group there start folded. */
+export const zonderStartsFolded = (students: readonly StudentFields[]): boolean =>
+  Number(students[0] && studentJaarlaag(students[0])) >= 4;
 
 /** The students of the sectie per group; `students` in the order of the shared file. */
 export function studentsPerGroup<S extends StudentFields>(
@@ -102,7 +106,10 @@ export function studentsPerGroup<S extends StudentFields>(
     .filter((b) => b.cards.length);
 
   const grouped = groupedStudentIds(f.groups);
-  const without = students.filter((s) => !grouped.has(s.id) && couldHaveGroup(sectie, s));
+  const jaarlagen = new Set(f.groups.map((g) => String(g.jaarlaag ?? '')).filter(Boolean));
+  const without = students.filter(
+    (s) => !grouped.has(s.id) && couldHaveGroup(sectie, s, jaarlagen),
+  );
   return {
     groups: categorySections(blocks, (b) => groupPlace(b.group)),
     zonder: categorySections(studentsForScreen(filterStudents(without, f)), (s) =>

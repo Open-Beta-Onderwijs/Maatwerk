@@ -49,8 +49,10 @@ Gotchas:
    headings behind their menu. They are not in the plan's list of views, so they are not updated and fail in
    e2e and CI; CI cannot get green, nor reach the Rust tests, before they are. Recommendation: update them.
 3. "Leerlingen zonder groep" is long for a vak that not everyone takes (natuurkunde in `school`: 217 of 533
-   students). Now also limited to the jaarlagen of the sectie's vakken. Recommendation: leave out a jaarlaag
-   in which the sectie has no groups, and start these headings folded for klas 4-6.
+   students). Limited to the jaarlagen of the sectie's vakken. **Built provisionally, awaits the user:** a
+   jaarlaag in which the sectie has no groups is left out (not when it has no groups at all yet), and these
+   headings start folded in klas 4-6. An opened one stays open (`uitgeklapt` next to `ingeklapt` in
+   `session.json`); "Alles inklappen" does not count them as folded.
 4. Provisional, to confirm at Stop 2:
    - a search opens every heading, and folding during a search is not remembered; "Wis filters" keeps folding;
    - the search on Leerlingen also finds the name of a group;

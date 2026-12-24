@@ -145,6 +145,44 @@ test('Leerlingen: a card per group, and who has no group at the end in orange', 
   expect(errors).toEqual([]);
 });
 
+test('Leerlingen zonder groep: folded in klas 4, open again once opened, none in klas 5', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  const path = `${YEAR}/students-${YEAR}.json`;
+  type File = { students: Record<string, unknown>[] };
+  const file = (await withMock(page, (m, p) => m.readJson(p), path)) as File;
+  const extra = [4, 5].map((j) => ({
+    ...{ id: `90010${j}`, voornaam: 'Zonder', achternaam: `Groep${j}` },
+    ...{ stamklas: `${j}h`, jaarlaag: String(j), schoolsoort: ['Havo'] },
+  }));
+  await seedFiles(page, {
+    [path]: { ...file, students: [...file.students, ...extra] },
+    [`${YEAR}/groups/g4.json`]: {
+      ...{ id: 'g4', name: '4h nat', subject: 'nat', vak: 'nat', jaarlaag: '4' },
+      ...{ schoolsoort: ['Havo'], docenten: [TEACHER], student_ids: [], _meta: { rev: 1 } },
+    },
+  });
+  await login(page);
+  await tab(page, 'leerlingen');
+  const head = page.locator('#student-list .cat--zonder .cat-toggle');
+  await expect(head).toHaveText(/^Havo 4 · leerlingen zonder groep/);
+  await expect(head).toHaveAttribute('aria-expanded', 'false');
+  const card = page.locator('.s-card[data-id="900104"]');
+  await expect(card).toBeHidden();
+  // The first click on the button folds the rest, it does not open this one.
+  await expect(foldAll(page, 'leerlingen')).toHaveText('Alles inklappen');
+  await page.locator('#student-search').fill('Groep4');
+  await expect(card).toBeVisible();
+  await page.locator('#student-search').fill('');
+  await head.click();
+  await expect(card).toBeVisible();
+  await loginAgain(page, TEACHER);
+  await tab(page, 'leerlingen');
+  await expect(card).toBeVisible();
+});
+
 test('Toetsen: an open stack is laid out when its section unfolds', async ({ page }) => {
   await login(page);
   await tab(page, 'toetsen');

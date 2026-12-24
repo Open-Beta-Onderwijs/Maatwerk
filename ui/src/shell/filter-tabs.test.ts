@@ -140,8 +140,8 @@ describe('the choices', () => {
   });
 
   it('folded headings are per tab, back at the next login, and no filter to clear', async () => {
-    foldInTab('toetsen', ['wi|4|Havo|a', 'wi|5|Havo|a'], true);
-    foldInTab('toetsen', ['wi|5|Havo|a'], false);
+    for (const key of ['wi|4|Havo|a', 'wi|5|Havo|a']) foldInTab('toetsen', key, true);
+    foldInTab('toetsen', 'wi|5|Havo|a', false);
     f.resetFiltersToAll('toetsen');
     f.persistFilters();
     const last = saves.at(-1) as { tabs: Record<string, { ingeklapt?: string[] }> };
@@ -157,6 +157,24 @@ describe('the choices', () => {
     saved.value = { tabs: { toetsen: { ingeklapt: 'x' }, groepen: { ingeklapt: [1, 'a'] } } };
     await f.loadFilters(teacher, 'wi');
     expect(isFolded('groepen', 'a')).toBe(true);
+  });
+
+  it('a heading that starts folded: what is kept is that it was opened', async () => {
+    type Saved = { tabs: { leerlingen: { ingeklapt?: string[]; uitgeklapt?: string[] } } };
+    expect(isFolded('leerlingen', 'z', true)).toBe(true);
+    foldInTab('leerlingen', 'z', false, true);
+    f.persistFilters();
+    saved.value = saves.at(-1) as Saved;
+    expect((saved.value as Saved).tabs.leerlingen).toMatchObject({ uitgeklapt: ['z'] });
+    f.forgetFilters();
+    expect(isFolded('leerlingen', 'z', true)).toBe(true);
+    await f.loadFilters(teacher, 'wi');
+    expect(isFolded('leerlingen', 'z', true)).toBe(false);
+    foldInTab('leerlingen', 'z', true, true);
+    f.persistFilters();
+    const { leerlingen } = (saves.at(-1) as Saved).tabs;
+    expect(leerlingen).not.toHaveProperty('uitgeklapt');
+    expect(leerlingen).not.toHaveProperty('ingeklapt');
   });
 
   it('the × of a chip puts its radio on "Alle", "Met een groep" the checkbox on', () => {

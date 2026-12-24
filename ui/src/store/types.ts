@@ -88,6 +88,8 @@ export interface SavedTab {
   soorten?: string[];
   /** The folded category headings (`placeKey`); missing: none. */
   ingeklapt?: string[];
+  /** The headings that start folded and are open; missing: none. */
+  uitgeklapt?: string[];
 }
 
 /** The saved filter bar of one teacher. */

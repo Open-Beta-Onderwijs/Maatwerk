@@ -38,7 +38,13 @@ import {
   type StudentFilters,
   type StudentGroup,
 } from './leerlingen/filter';
-import { grids, studentsPerGroup, walkFrom, type ScreenGroup } from './leerlingen/per-group';
+import {
+  grids,
+  studentsPerGroup,
+  walkFrom,
+  zonderStartsFolded,
+  type ScreenGroup,
+} from './leerlingen/per-group';
 
 interface Student {
   id: string;
@@ -214,6 +220,7 @@ function drawPerGroup(year: string, query: string, view: SectionsView): Drawn {
             }),
           ),
         className: ' cat--zonder',
+        startsFolded: zonderStartsFolded(section.items),
       },
     );
   });

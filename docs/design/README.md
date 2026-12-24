@@ -271,7 +271,8 @@ One component, replacing every existing button style (including the PIN buttons)
   sectie, under "<group> <docent> · <n> leerlingen" (13 px bold, the rest 12 px muted). A student in
   two groups has a card in each, with the numbers of that vak and a grey pill "ook <group>". At the
   end, in amber, per jaarlaag and schoolsoort: "<category> · leerlingen zonder groep", with where to
-  place them; those cards name the stamklas. The admin keeps the list per stamklas.
+  place them; those cards name the stamklas. In klas 4-6 these headings start folded; a jaarlaag where
+  the sectie has no groups is left out, unless it has none at all. The admin keeps the list per stamklas.
 - **M3.6, verzamelkaart:** one per category, first in its section, with the heading as its title; the
   overview it opens has that title and no schoolsoort pill. A test of the other vak of a combination
   is an empty cell for a student.

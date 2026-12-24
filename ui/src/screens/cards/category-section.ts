@@ -29,15 +29,23 @@ export function shownOfText(n: number, total: number, one: string, many: string)
   return n < total ? `${n} van ${countText(total, one, many)}` : countText(total, one, many);
 }
 
+interface SectionParts {
+  count: string;
+  body: string;
+  className?: string;
+  /** Folded until the user opens it. */
+  startsFolded?: boolean;
+}
+
 /** One section: the heading with `count` and the cards in `body`. */
 export function sectionHtml(
   s: Pick<CategorySection<unknown>, 'key' | 'heading' | 'newJaarlaag'>,
   { tab, searching }: SectionsView,
-  { count, body, className = '' }: { count: string; body: string; className?: string },
+  { count, body, className = '', startsFolded = false }: SectionParts,
 ): string {
-  const open = searching || !isFolded(tab, s.key);
+  const open = searching || !isFolded(tab, s.key, startsFolded);
   return `
-    <section class="cat${s.newJaarlaag ? ' cat--jaarlaag' : ''}${className}" data-cat="${esc(s.key)}">
+    <section class="cat${s.newJaarlaag ? ' cat--jaarlaag' : ''}${className}" data-cat="${esc(s.key)}"${startsFolded ? ' data-starts-folded' : ''}>
       <h3 class="cat-head"><button type="button" class="cat-toggle" aria-label="${esc(`${s.heading}, ${count}`)}" aria-expanded="${open}">${CHEVRON}<span class="cat-title">${esc(s.heading)}</span> <span class="cat-count">${esc(count)}</span></button></h3>
       <div class="cat-body"${open ? '' : ' hidden'}>${body}</div>
     </section>`;
@@ -48,6 +56,7 @@ const sections = (container: HTMLElement) => [
 ];
 const isOpen = (section: HTMLElement) =>
   section.querySelector('.cat-toggle')?.getAttribute('aria-expanded') === 'true';
+const startsFolded = (section: HTMLElement) => section.hasAttribute('data-starts-folded');
 
 function setOpen(
   container: HTMLElement,
@@ -62,15 +71,14 @@ function setOpen(
   drawFoldAll(container, view);
   if (open) view.onUnfold?.();
   if (view.searching) return;
-  foldInTab(
-    view.tab,
-    list.map((s) => s.dataset.cat!),
-    !open,
-  );
+  for (const s of list) foldInTab(view.tab, s.dataset.cat!, !open, startsFolded(s));
   persistFilters();
 }
 
-/** "Alles inklappen", or "Alles uitklappen" once something is folded; hidden without sections. */
+/**
+ * "Alles inklappen", or "Alles uitklappen" once something is folded (what starts folded aside, or
+ * the first click would unfold it); hidden without sections.
+ */
 function drawFoldAll(container: HTMLElement, view: SectionsView): void {
   const row = document.getElementById(`filter-row-${view.tab}`);
   if (!row) return;
@@ -80,7 +88,8 @@ function drawFoldAll(container: HTMLElement, view: SectionsView): void {
     row.append(button);
   }
   const list = sections(container);
-  const open = list.every(isOpen);
+  const usual = list.filter((s) => !startsFolded(s));
+  const open = (usual.length ? usual : list).every(isOpen);
   button.hidden = !list.length;
   button.textContent = open ? 'Alles inklappen' : 'Alles uitklappen';
   button.onclick = () => setOpen(container, view, sections(container), !open);

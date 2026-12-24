@@ -49,14 +49,17 @@ const noneFolded = (): Record<ListTab, Set<string>> => ({
   toetsen: new Set(),
 });
 let folded = noneFolded();
+/** Per tab: the headings that start folded and were opened. */
+let opened = noneFolded();
 
-export const isFolded = (tab: ListTab, key: string): boolean => folded[tab].has(key);
+export const isFolded = (tab: ListTab, key: string, startsFolded = false): boolean =>
+  startsFolded ? !opened[tab].has(key) : folded[tab].has(key);
 
-export function foldInTab(tab: ListTab, keys: readonly string[], fold: boolean): void {
-  for (const key of keys) {
-    if (fold) folded[tab].add(key);
-    else folded[tab].delete(key);
-  }
+/** Only what differs from how the heading starts is kept. */
+export function foldInTab(tab: ListTab, key: string, fold: boolean, startsFolded = false): void {
+  const differs = (startsFolded ? opened : folded)[tab];
+  if (fold !== startsFolded) differs.add(key);
+  else differs.delete(key);
 }
 
 export function chooseInTab(tab: ListTab, change: Partial<TabState>): void {
@@ -129,6 +132,7 @@ export function savedTabs(): Partial<Record<ListTab, SavedTab>> {
           ...(tab === 'leerlingen' ? { zonderGroep: c.zonderGroep } : {}),
           ...(tab === 'toetsen' && !all ? { soorten: [...c.soorten] } : {}),
           ...(folded[tab].size ? { ingeklapt: [...folded[tab]] } : {}),
+          ...(opened[tab].size ? { uitgeklapt: [...opened[tab]] } : {}),
         },
       ];
     }),
@@ -143,6 +147,7 @@ export function savedTabs(): Partial<Record<ListTab, SavedTab>> {
 export function loadTabs(saved: FilterState | null): void {
   mixes = { leerlingen: [], groepen: [], toetsen: [] };
   folded = noneFolded();
+  opened = noneFolded();
   const tabs: unknown = saved?.tabs;
   if (!tabs || typeof tabs !== 'object') {
     chosen = freshTabs(saved?.eigenOnly === true);
@@ -150,11 +155,13 @@ export function loadTabs(saved: FilterState | null): void {
   }
   chosen = freshTabs();
   const text = (v: unknown) => (typeof v === 'string' ? v : '');
+  const keys = (v: unknown) =>
+    new Set(Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string') : []);
   for (const tab of LIST_TABS) {
     const s = (tabs as Partial<Record<ListTab, SavedTab | null>>)[tab];
     if (!s || typeof s !== 'object') continue;
-    if (Array.isArray(s.ingeklapt))
-      folded[tab] = new Set(s.ingeklapt.filter((k): k is string => typeof k === 'string'));
+    folded[tab] = keys(s.ingeklapt);
+    opened[tab] = keys(s.uitgeklapt);
     const list = Array.isArray(s.soorten) ? s.soorten : null;
     const kept = ALL_KINDS.filter((k) => list?.includes(k));
     chosen[tab] = {

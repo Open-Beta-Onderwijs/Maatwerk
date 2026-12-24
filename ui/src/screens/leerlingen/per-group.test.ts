@@ -4,7 +4,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { useTestSchool } from '../../../tests/test-school';
 import { setVakSources } from '../../domain/vakken';
 import type { StudentFields, StudentFilters } from './filter';
-import { grids, studentsPerGroup, walkFrom, type ScreenGroup } from './per-group';
+import {
+  grids,
+  studentsPerGroup,
+  walkFrom,
+  zonderStartsFolded,
+  type ScreenGroup,
+} from './per-group';
 
 beforeAll(useTestSchool);
 
@@ -132,6 +138,23 @@ describe('Leerlingen per group (M3 decision 46)', () => {
     expect(drawn(none, students, 'kt')).toEqual(['zonder Klas 2 [4]', 'zonder Gymnasium 3 [3]']);
     expect(drawn({ ...none, zonderGroep: false }, students, 'kt')).toEqual([]);
     useTestSchool();
+  });
+
+  it('zonder groep: not in a jaarlaag without groups, unless there is no group at all', () => {
+    const students = [...STUDENTS, student('5', 5), { ...student('6', 4), jaarlaag: undefined }];
+    const zonder = (groups: ScreenGroup[]) =>
+      drawn({ groups }, students).filter((x) => x.startsWith('zonder'));
+    expect(zonder(GROUPS)).toEqual(['zonder Havo 4 [3; 6]', 'zonder Vwo & gymnasium 4 [4]']);
+    expect(zonder([])).toContain('zonder Havo 5 [5]');
+  });
+
+  it('zonder groep starts folded in klas 4-6', () => {
+    expect([1, 3, 4, 6].map((j) => zonderStartsFolded([student('1', j)]))).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
   });
 
   it('a group without a vak: the numbers of every exam; without a jaarlaag it still shows', () => {
