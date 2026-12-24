@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { DOCENTEN, OBSERVATIES } from './demo-content.mjs';
+import { BOVENBOUW_TOPICS, DOCENTEN, OBSERVATIES, ONDERBOUW_TOPICS } from './demo-content.mjs';
 import { DEMO_YEARS, buildDemo, generateDemo } from './demo.mjs';
 
 const model = buildDemo();
@@ -242,6 +242,14 @@ test('every exam has its groups, its vakken, its number and a resit only of a sc
 
 test('observaties fit the toets, and the onderbouw has the most (M3 decision 115)', () => {
   const byId = new Map(OBSERVATIES.map((o) => [o.id, o]));
+  const known = new Set(
+    [ONDERBOUW_TOPICS, ...Object.values(BOVENBOUW_TOPICS)].flatMap((t) => Object.values(t).flat()),
+  );
+  for (const o of OBSERVATIES)
+    for (const topic of [...(o.topics ?? []), ...(o.not ?? [])])
+      assert.ok(known.has(topic), `${o.id}: no toets has the topic ${topic}`);
+  // `1.3 Verhoudingen`, `T2 Statistiek — HERKANSING`: the topic only.
+  const topicOf = (e) => e.title.replace(/^\S+ /, '').replace(/ — [A-Z]+$/, '');
   const rate = (y, upper) => {
     let results = 0;
     let withObs = 0;
@@ -266,10 +274,7 @@ test('observaties fit the toets, and the onderbouw has the most (M3 decision 115
       const offered = e.obs_ids.map((id) => byId.get(id));
       for (const o of offered) {
         assert.ok(!o.jaarlagen.length || o.jaarlagen.includes(e.jaarlaag), `${e.id} ${o.id}`);
-        assert.ok(
-          !o.topics || o.topics.some((topic) => e.title.includes(topic)),
-          `${e.id} ${o.id}`,
-        );
+        assert.ok(!o.topics || o.topics.includes(topicOf(e)), `${e.id} ${o.id}`);
       }
       if (Number(e.jaarlaag) <= 3)
         assert.ok(
