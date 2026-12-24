@@ -121,8 +121,14 @@ const TRACKS = {
   VD: { side: 'VG', wis: ['D'] },
 };
 
-/** How hard a bovenbouw track's exams are (logit): havo below vwo, B and D above A/C. */
-const trackDifficulty = (code) => ({ HA: -0.55, HB: -0.05, VAC: 0.45, VB: 0.95, VD: 0.95 })[code];
+/**
+ * How hard the exams are for the students who take them (logit above their mean ability, M3
+ * decision 114): a teacher pitches an exam at the class, and wiskunde gives many onvoldoendes. The
+ * group averages come out between about 5,3 and 6,7.
+ */
+const PITCH = { OB: 0.68, HA: 0.66, HB: 0.7, VAC: 0.66, VB: 0.7, VD: 0.64 };
+/** A project gives better grades than a toets. */
+const PITCH_PO = 0.12;
 
 const RTTI = ['R', 'T1', 'T2', 'I'];
 /** How much harder each RTTI category is (logit shift). */
@@ -393,21 +399,22 @@ function decideMove(ctx, s, avg, hvVwo) {
   const { r } = ctx;
   const last = s.jl === LAST_JL[s.level === 'HV' ? 'H' : s.level];
   if (last) {
-    if (avg < 5 && !s.lastRepeat && r.chance(0.3)) return 'repeat';
-    if (s.level === 'H' && avg >= 7.8 && ctx.havoVwo < 3 && r.chance(0.1)) return 'havo-vwo';
+    if (avg < 4.3 && !s.lastRepeat && r.chance(0.3)) return 'repeat';
+    if (s.level === 'H' && avg >= 7.5 && ctx.havoVwo < 3 && r.chance(0.1)) return 'havo-vwo';
     return 'diploma';
   }
-  // About 3% repeat, mostly in klas 3 and 4 and mostly with low grades (other vakken count too).
-  if (!s.lastRepeat && avg < 7.2) {
+  // About 3% repeat, mostly in klas 3 and 4 and mostly with low grades (other vakken count too). A 5
+  // for wiskunde is no reason to repeat (M3 decision 114).
+  if (!s.lastRepeat && avg < 6.5) {
     const base = s.jl === 3 || s.jl === 4 ? 0.05 : 0.02;
-    if (r.chance(avg < 5.5 ? base * 3 : avg < 6.3 ? base * 1.5 : base * 0.6)) return 'repeat';
+    if (r.chance(avg < 4.3 ? base * 3 : avg < 5 ? base * 1.5 : base * 0.6)) return 'repeat';
   }
   const leave = s.jl === 3 ? 0.04 : s.jl >= 4 ? 0.015 : 0.005;
   if (r.chance(leave)) return 'leave';
   if (s.level === 'HV' && s.jl === 2) return hvVwo ? 'hv-vwo' : 'hv-havo';
-  if (s.level === 'H' && s.jl <= 2 && avg >= 8 && ctx.havoVwo < 3 && r.chance(0.12))
+  if (s.level === 'H' && s.jl <= 2 && avg >= 7.8 && ctx.havoVwo < 3 && r.chance(0.12))
     return 'havo-vwo';
-  if ((s.level === 'V' || s.level === 'G') && avg < 4.8 && r.chance(0.5)) return 'vwo-havo';
+  if ((s.level === 'V' || s.level === 'G') && avg < 4 && r.chance(0.22)) return 'vwo-havo';
   if (s.level === 'G' && s.jl <= 4 && r.chance(0.025)) return 'gym-vwo';
   return 'up';
 }
@@ -553,7 +560,7 @@ function yearExams(ctx, y, opdrachten) {
           structureMode: 'roman',
           questions: makeQuestions(r, r.int(10, 14)),
           obs_ids: obs.slice(0, 5),
-          difficulty: 0.1 + gauss(r, 0, 0.2),
+          difficulty: PITCH.OB + gauss(r, 0, 0.16),
           _toets: k + 1,
           _groups: (g) => g.kind === 'class' && g.jl === jl && kind.levels.includes(g.level),
         });
@@ -582,7 +589,7 @@ function yearExams(ctx, y, opdrachten) {
             structureMode: 'roman',
             questions: makeQuestions(r, r.int(12, 16)),
             obs_ids: obs.slice(0, 5),
-            difficulty: gauss(r, 0, 0.2) + trackDifficulty(code),
+            difficulty: PITCH[code] + gauss(r, 0, 0.16),
             _toets: k + 1,
             _groups,
           }),
@@ -601,13 +608,14 @@ function yearExams(ctx, y, opdrachten) {
           questions: [],
           obs_ids: [],
           projectgroepen: [],
-          difficulty: trackDifficulty(code),
+          difficulty: PITCH_PO,
           _groups,
         }),
       );
     }
   }
   for (const e of exams) {
+    e.difficulty += meanAbility(ctx.year, ctx.year.groups.filter(e._groups));
     const ops = examOpdrachten(opdrachten, e.obs_ids, e.vakken, e.jaarlaag);
     if (Object.keys(ops).length) e.opdrachten = ops;
     if (Number(e.jaarlaag) <= 3 && e._toets === 1) {
@@ -638,6 +646,26 @@ function resit(parent, attempt, y) {
   delete e.opdrachten;
   delete e.opdrachtenCijfer;
   return e;
+}
+
+/** The mean ability of the students of `groups`. */
+function meanAbility(year, groups) {
+  const ids = new Set(groups.flatMap((g) => g.student_ids));
+  const members = year.students.filter((s) => ids.has(s.id));
+  return members.reduce((a, s) => a + own(s), 0) / Math.max(1, members.length);
+}
+
+/**
+ * Per student what the lessons take off the difference between the groups of an exam: a weaker
+ * group gets more help with it, so the group averages stay closer together than chance puts them.
+ */
+function lessons(year, exam) {
+  const groups = year.groups.filter(exam._groups);
+  const all = meanAbility(year, groups);
+  const out = new Map();
+  for (const g of groups)
+    for (const id of g.student_ids) out.set(id, 0.5 * (meanAbility(year, [g]) - all));
+  return out;
 }
 
 /**
@@ -755,12 +783,13 @@ function scoreYear(ctx, y, exams) {
     }
     if (!scored(exam)) continue;
     const away = [];
+    const taught = lessons(year, exam);
     for (const s of takers) {
       if (r.chance(0.03)) {
         away.push(s.id);
         continue;
       }
-      const scores = scoreToets(r, s, exam);
+      const scores = scoreToets(r, { ...s, ability: s.ability - taught.get(s.id) }, exam);
       const grade = gradeEstimate(exam, scores);
       const record = rec(s.id);
       record.scores[exam.id] = scores;
