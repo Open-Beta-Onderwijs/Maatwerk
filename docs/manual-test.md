@@ -145,7 +145,7 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       and history as in the old app.
 - [ ] **M-TOE-5** "Rapport genereren" on a real class: the PDF viewer shows every page; zoom,
       zoom list, Ctrl+scroll, previous/next page. Compare a few pages with the old app's rapport
-      (logo, watermark, emoji medals, leeradvies text). Edit the RTTI uitleg/leeradvies texts
+      (watermark, emoji medals, leeradvies text). Edit the RTTI uitleg/leeradvies texts
       ("Kopiëren naar…", "Opslaan"); unsaved changes ask "Blijven bewerken"/"Toch sluiten".
 - [ ] **M-TOE-6** "Afdrukken" in the rapport viewer: a copy appears in
       `rapporten\<schooljaar>\` **next to** `data\` (C18) named `<YYYY-MM-DD HHmm> Rapport <vak> <groep> <toets>.pdf`
@@ -240,7 +240,7 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       observaties with Leeradvies; Algemene observaties last. No category is split over two
       pages. A projectgroep of one: "Je hebt …", no projectgroep line.
 - [ ] **M-POR-4** Afdrukken: duplex, every student starts on an odd page (an empty page pads);
-      the footer counts the student's own pages; logo and watermark as on the toets rapport.
+      the footer counts the student's own pages; the watermark as on the toets rapport.
       The copy in `rapporten\<schooljaar>\` is named `… Rapport nat <klas> <PO>.pdf`.
 
 ## Splash and login (M-LOG, 0.17)
@@ -343,7 +343,7 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       Editing a user who has a PIN keeps the PIN (log in as that user afterwards).
 - [ ] **M-ADM-2** School: edit naam/ondertitel/motto, schoolsoort buttons, logo (PNG/JPG/SVG)
       and watermark (SVG). A `.bmp` logo gets "Bestandstype .bmp wordt niet ondersteund". The
-      rapport (M-TOE-5) shows the new logo and watermark.
+      rapport (M-TOE-5) shows the new watermark; the logo shows only on this page.
 
 - [ ] **M-ADM-3** Instellingen › Vakken: "+ Uit vakcodetabel…" (search, both tabs, "Meer tonen"), "+ Eigen
       vak…", ⋮ › Bewerken and Verwijderen; a vak in use cannot be removed.

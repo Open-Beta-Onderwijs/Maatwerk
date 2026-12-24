@@ -84,7 +84,7 @@ test('Instellingen: the admin menu, grouped, one page at a time, remembered (ste
   expect(Math.abs(paneBox.y - navBox.y)).toBeLessThan(40);
   // Every page: a title and its grey line; no Opslaan until something changes (decision 171).
   await expect(page.locator('.settings-menu__pane:visible .settings-menu__intro')).toContainText(
-    'Naam, schoolsoorten en huisstijl',
+    'Naam, schoolsoorten, logo en watermerk',
   );
   await expect(page.locator('#settings-save')).toBeHidden();
   await nav.locator('[aria-current="page"]').focus();
@@ -110,9 +110,13 @@ test('School: logo and watermark with their buttons', async ({ page }) => {
   await adminSettings(page, 'school');
   await expect(page.getByRole('button', { name: 'Logo wijzigen…' })).toBeVisible();
   const pane = page.locator('.settings-menu__pane[data-item="school"]');
-  await expect(pane).toContainText('Op de rapporten. PNG, JPG, GIF, SVG of WebP.');
+  await expect(pane).toContainText(
+    'Alleen hier te zien, niet op de rapporten. PNG, JPG, GIF, SVG of WebP.',
+  );
   await expect(page.getByRole('button', { name: 'Watermerk wijzigen…' })).toBeVisible();
-  await expect(pane).toContainText('Rechtsonder in de app');
+  await expect(pane).toContainText(
+    'Rechtsonder in de app, op de rapporten en op een afgedrukte rubric',
+  );
 });
 
 test('Instellingen save bar: a change shows it and the dot; Annuleren drops it; leaving asks (decision 171)', async ({
