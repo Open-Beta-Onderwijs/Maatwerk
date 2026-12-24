@@ -3,7 +3,7 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
-## 1.3.0 (22 december 2026)
+## 1.3.0 (24 december 2026)
 
 - Vakken hebben nu hun **wettelijke vakcode**. Bij de eerste start werkt Maatwerk de gegevensmap
   één keer bij; er staat eerst een back-up in de map `snapshots`.
