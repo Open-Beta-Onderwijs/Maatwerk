@@ -79,7 +79,8 @@ number, date, "user" or "Claude (tell the user)".
 
 M5 is planned in its own chat in Claude desktop, from the scope in `ROADMAP.md` ("M5 Eindtermen and
 Doorlopende leerlijn"). That chat fills the step sections from M5.2 on (goal, decisions, sub-tasks,
-stops, size), the status table and the version. M5.1 can start before it.
+stops, size), the status table and the version. Its input, with the open questions:
+`docs/notes/M5-planning-input.md`. M5.1 runs beside it, on the same branch.
 
 ### M5.1 Maintenance
 
