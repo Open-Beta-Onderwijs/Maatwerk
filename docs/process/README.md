@@ -41,6 +41,7 @@
 | `/numbers-diff`       | before/after table of grade and rapport numbers on the fixtures                   |
 | `/design-round`       | turn a design round into a step section                                           |
 | `/milestone-closeout` | the close-out procedure, with stops                                               |
+| `/remote-session`     | orchestrator with subagents, from a distance (`remote-session.md`)                |
 | `reviewer` (agent)    | fresh-context review of a step, writes the review file, fixes nothing             |
 
 Rules per part of the tree: `.claude/rules/`. Hooks (`.claude/settings.json`) run Prettier,
