@@ -307,6 +307,18 @@ test('onderbouw exams per schoolsoort kind: havo, havo/vwo (klas 1-2), vwo with 
   }
 });
 
+test('the school has a logo, and a watermark in full black for the template to lighten (M3 decision 117)', () => {
+  const school = read('school.json');
+  const svg = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+  for (const rel of [school.logo, school.watermerk]) {
+    assert.match(svg(rel), /<svg [^>]*viewBox=/);
+    // Our own drawing: no text (fonts), no picture and nothing from elsewhere.
+    assert.doesNotMatch(svg(rel), /<text|<image|href=/);
+  }
+  const colours = new Set(svg(school.watermerk).match(/#[0-9a-f]{3,6}/gi));
+  assert.deepEqual([...colours], ['#000000']);
+});
+
 test('every toets has only groups that take it, with scores in each (M3 decision 118)', () => {
   const key = (s) => [...s].sort().join('+');
   // Vwo and gymnasium take their toetsen together; a havo/vwo class has its own.

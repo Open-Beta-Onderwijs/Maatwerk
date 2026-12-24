@@ -1239,9 +1239,18 @@ export function generateDemo(root) {
     naam: 'Demoschool',
     ondertitel: 'Fictieve school met verzonnen gegevens',
     schoolsoort: SCHOOLSOORTEN,
+    logo: 'afbeeldingen/school-logo.svg',
+    watermerk: 'afbeeldingen/school-watermerk.svg',
     minAppVersion: '1.3.0',
     ...school,
   });
+  // Our own drawings (M3 decision 117); the rapport and the app make the black watermark light.
+  for (const name of ['logo', 'watermerk'])
+    copyFile(
+      root,
+      path.join(HERE, `assets/demo-school-${name}.svg`),
+      `afbeeldingen/school-${name}.svg`,
+    );
   const by = DOCENTEN[0].id;
   for (const o of [...OBSERVATIES, ...PO_OBSERVATIES]) {
     const { weak, rtti, topics, not, ...rest } = o;
