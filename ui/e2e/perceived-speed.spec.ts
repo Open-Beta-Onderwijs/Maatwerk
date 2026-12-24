@@ -112,6 +112,29 @@ test('a long student list renders completely and every card works', async ({ pag
   expect(errors).toEqual([]);
 });
 
+// Review M3.6 m3: the cards of a folded section took the first batch.
+test('the first cards go to the open sections', async ({ page }) => {
+  const many = await seedManyStudents(page);
+  const extra = many.students.slice(0, 150).map((s) => s.id);
+  await seedFiles(page, {
+    [STUDENTS]: many,
+    [`${YEAR}/groups/g2.json`]: {
+      ...{ id: 'g2', name: '2 nat', subject: 'nat', vak: 'nat', jaarlaag: '2' },
+      ...{ schoolsoort: ['Havo'], docenten: [], student_ids: extra, _meta: { rev: 1 } },
+    },
+  });
+  await login(page);
+  await screen(page, 'leerlingen');
+  await expect(page.locator('#student-list .card')).toHaveCount(150 + 8 + IN_TWO_GROUPS);
+  await page.locator('#student-list .cat-toggle').first().click();
+  // Idle time never comes: only the first batch is drawn.
+  await page.evaluate(() => (window.requestIdleCallback = () => 0));
+  await page.locator('#student-search').fill('niemand');
+  await expect(page.locator('#student-list .card')).toHaveCount(0);
+  await page.locator('#student-search').fill('');
+  await expect(page.locator('#student-list .card:visible')).toHaveCount(8 + IN_TWO_GROUPS);
+});
+
 test('admin: Verwijderen is blocked for students with scores, also in late cards', async ({
   page,
 }) => {

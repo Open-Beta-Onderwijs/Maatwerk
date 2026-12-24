@@ -126,11 +126,41 @@ export interface MembershipDelta {
   remove: string[];
 }
 
+/** A write of Groep bewerken: students and, for the edited group, the fields that changed. */
+interface GroupWrite extends MembershipDelta {
+  fields?: Partial<Group>;
+}
+
+/**
+ * The writes of Groep bewerken in an order the core accepts: {@link leavingFirst}, with the changed
+ * `fields` of the edited group `id` in the write of its students. A new vak comes with its students
+ * in one write (a group with students keeps its vak), and last: who leaves for it has left by then.
+ */
+export function groupWrites(
+  school: VakSchool,
+  groups: Parameters<typeof leavingFirst>[1],
+  changes: readonly MembershipDelta[],
+  id: string,
+  fields: Partial<Group>,
+): GroupWrite[] {
+  if (!Object.keys(fields).length) return leavingFirst(school, groups, changes);
+  const none: MembershipDelta = { id, add: [], remove: [] };
+  if (fields.vak) {
+    const others = changes.filter((c) => c.id !== id);
+    const own = changes.find((c) => c.id === id) ?? none;
+    return [...leavingFirst(school, groups, others), { ...own, fields }];
+  }
+  const writes: GroupWrite[] = leavingFirst(school, groups, changes);
+  const at = writes.findIndex((w) => w.id === id);
+  if (at < 0) return [...writes, { ...none, fields }];
+  return writes.map((w, i) => (i === at ? { ...w, fields } : w));
+}
+
 /**
  * The changes of Groep bewerken in an order the core accepts: a student who goes from one vak of a
  * combination to the other leaves the old group first. `groups` are the groups as they will be.
  */
-export function leavingFirst(
+function leavingFirst(
   school: VakSchool,
   groups: readonly (LeerlingGroep & Pick<Group, 'id'>)[],
   changes: readonly MembershipDelta[],

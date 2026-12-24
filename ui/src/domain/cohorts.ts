@@ -80,8 +80,14 @@ export function compareGroups(a: CohortGroup, b: CohortGroup): number {
   );
 }
 
-/** The cohorts of two or more classes among `all` (every class of the year), by key. */
-export function cohortsOf<G extends CohortGroup>(all: readonly G[]): Map<string, Cohort<G>> {
+/**
+ * The cohorts of two or more classes among `all` (every class of the year), by key. The title is the
+ * heading of the category, `everySectie` as for its section ({@link placeHeading}).
+ */
+export function cohortsOf<G extends CohortGroup>(
+  all: readonly G[],
+  { everySectie = false } = {},
+): Map<string, Cohort<G>> {
   const byKey = new Map<string, G[]>();
   for (const g of all) {
     const key = cohortKey(g);
@@ -98,7 +104,7 @@ export function cohortsOf<G extends CohortGroup>(all: readonly G[]): Map<string,
       jaarlaag: String(g0.jaarlaag ?? ''),
       subject: g0.subject ?? '',
       groups,
-      title: placeHeading(groupPlace(g0)),
+      title: placeHeading(groupPlace(g0), everySectie),
       studentIds: [...new Set(groups.flatMap((g) => g.student_ids.map(String)))],
     });
   }

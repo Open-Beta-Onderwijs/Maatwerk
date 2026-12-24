@@ -213,6 +213,8 @@ verzamelkaart, and a student would be on it twice.
 - Two vakken are not combined while a student of the current school year takes both.
 - A student who is in both already (older data) blocks no other change. The migration and a restored
   snapshot do not look at the rule. `validate-data` warns about them.
+- A write that lets no student in reads no other file for this rule. One that does is refused while
+  `school.json` or a group file of the year cannot be read.
 
 ## 3. Summary of gaps
 

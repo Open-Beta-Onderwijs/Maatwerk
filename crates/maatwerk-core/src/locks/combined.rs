@@ -28,10 +28,21 @@ pub(super) fn guard_group(
     let Some(vak) = group_vak(new) else {
         return Ok(());
     };
-    if group_students(new).is_empty() {
+    // Who was in the group with the same vak, sectie and jaarlaag gets no other vak by this write.
+    let same = |key| super::same(old.and_then(|o| o.get(key)), new.get(key));
+    let was: Vec<String> = match old {
+        Some(old) if ["vak", "subject", "jaarlaag"].into_iter().all(same) => group_students(old),
+        _ => Vec::new(),
+    };
+    if group_students(new).iter().all(|s| was.contains(s)) {
         return Ok(());
     }
-    let school = SchoolVakken::of(storage);
+    // Not `SchoolVakken::of`: a file that cannot be read would lift the rule.
+    let school = RelPath::parse("school.json")
+        .and_then(|rel| storage.read_json(&rel))
+        .map_err(|e| unreadable("school.json", &e))?
+        .map(|school| SchoolVakken::read(&school))
+        .unwrap_or_default();
     let subject = text(new, "subject").to_lowercase();
     let Some(set) = school
         .secties

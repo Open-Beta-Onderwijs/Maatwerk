@@ -6,7 +6,7 @@
 
 import { sectieKeys, sectieNaam, vakkenInJaarlaag, vakNaam, vakTaught } from '../domain/vakken';
 import { alertDialog, confirmDialog } from '../components/dialog';
-import { inBothText, leavingFirst, newInBoth } from '../domain/combined-vakken';
+import { groupWrites, inBothText, newInBoth } from '../domain/combined-vakken';
 import { membershipChanges, removeWithDataText, removedWithData } from '../domain/group-membership';
 import {
   compareStudents,
@@ -29,7 +29,7 @@ import {
 } from '../shell/modals';
 import { toast } from '../shell/toast';
 import { groupsYear } from '../shell/year-selects';
-import { Store, type GroupDelta, type User } from '../store';
+import { Store, type User } from '../store';
 import { changedByName } from '../sync';
 import { esc } from '../utils/html';
 
@@ -519,16 +519,10 @@ export async function openGroupModal(id: string | null): Promise<void> {
         : ['vak'];
 
     if (isEdit) {
-      const saved = await saveMembership(
-        el,
-        year,
-        group,
-        after,
-        editable,
-        schoolsoort,
-        docenten,
-        fields,
-      );
+      const saved = await saveMembership(el, {
+        ...{ year, group, after, editable },
+        fields: { ...fields, schoolsoort, docenten },
+      });
       if (!saved) return;
     } else {
       await Store.upsertGroup(
@@ -574,14 +568,21 @@ function groupsAsTicked(
  */
 async function saveMembership(
   el: HTMLElement,
-  year: string,
-  group: Group,
-  after: readonly Group[],
-  editable: readonly GroupField[],
-  schoolsoort: string[],
-  docenten: string[],
-  fields: { name: string; jaarlaag: string; subject: string; vak: string | undefined },
+  edit: {
+    year: string;
+    group: Group;
+    /** The groups as they will be. */
+    after: readonly Group[];
+    /** Which of the fixed fields may change. */
+    editable: readonly GroupField[];
+    fields: Record<'name' | 'jaarlaag' | 'subject', string> & {
+      vak: string | undefined;
+      schoolsoort: string[];
+      docenten: string[];
+    };
+  },
 ): Promise<boolean> {
+  const { year, group, after, editable, fields } = edit;
   // A box as drawn at open is its `checked` attribute (`defaultChecked`).
   const changes = membershipChanges(
     [...el.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]')].map((cb) => ({
@@ -615,19 +616,13 @@ async function saveMembership(
 
   // The edited group's own fields: only those changed since the dialog opened.
   const own: Partial<Group> = {};
-  if (!sameList((group.schoolsoort as string[] | undefined) ?? [], schoolsoort))
-    own.schoolsoort = schoolsoort;
-  if (!sameList(group.docenten ?? [], docenten)) own.docenten = docenten;
+  if (!sameList((group.schoolsoort as string[] | undefined) ?? [], fields.schoolsoort))
+    own.schoolsoort = fields.schoolsoort;
+  if (!sameList(group.docenten ?? [], fields.docenten)) own.docenten = fields.docenten;
   for (const key of editable) {
     if (String(group[key] ?? '') !== String(fields[key] ?? '')) own[key] = fields[key];
   }
-  const deltas: GroupDelta[] = leavingFirst(Store.getSchoolSync(), after, changes);
-  if (Object.keys(own).length) {
-    // A vak that is filled in goes last: who leaves for it has left by then.
-    const target = own.vak ? undefined : deltas.find((d) => d.id === group.id);
-    if (target) target.fields = own;
-    else deltas.push({ id: group.id, fields: own });
-  }
+  const deltas = groupWrites(Store.getSchoolSync(), after, changes, group.id, own);
   if (deltas.length) await Store.saveGroupDeltas(year, deltas);
   return true;
 }

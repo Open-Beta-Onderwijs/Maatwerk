@@ -444,7 +444,8 @@ test('Docent: Toetsen', { tag: '@toetsen' }, async ({ page }) => {
     const d = dialog(page);
     for (const sel of [
       '.ss-btn:not([disabled])',
-      '.jl-btn:not([disabled])',
+      // Natuurkunde has no groups in klas 1.
+      '.jl-btn:not([disabled]):text-is("2")',
       '.per-btn:not([disabled])',
     ]) {
       const b = d.locator(sel).filter({ visible: true }).first();

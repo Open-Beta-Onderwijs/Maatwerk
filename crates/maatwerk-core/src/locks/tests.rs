@@ -1010,6 +1010,31 @@ fn a_student_who_is_in_both_blocks_nothing_else() {
     locked(save_group(&s, &wi_group("a2", Some("1024"), &["101"])));
 }
 
+/// Review M3.6 m2: what lets no student in needs no other file, and what does fails closed.
+#[test]
+fn the_combination_rule_reads_other_files_only_for_who_comes_in() {
+    let (_t, s) = combined();
+    let broken = |path: &str| {
+        std::fs::write(s.physical_path(&rel(path)).unwrap(), b"kapot").unwrap();
+    };
+    broken("2025-2026/groups/a1.json");
+    let mut c1 = wi_group("c1", Some("1026"), &["102"]);
+    c1["docenten"] = json!(["t1"]);
+    save_group(&s, &c1).unwrap();
+    let refused = locked(save_group(
+        &s,
+        &wi_group("c1", Some("1026"), &["102", "101"]),
+    ));
+    assert!(refused.contains("a1.json is onleesbaar"), "{refused}");
+    broken("school.json");
+    let refused = locked(save_group(
+        &s,
+        &wi_group("c1", Some("1026"), &["102", "101"]),
+    ));
+    assert!(refused.contains("school.json is onleesbaar"), "{refused}");
+    save_group(&s, &wi_group("c1", Some("1026"), &[])).unwrap();
+}
+
 /// The other jaarlaag counts apart: a student may take A in one and C in the other.
 #[test]
 fn the_combination_counts_within_one_jaarlaag() {

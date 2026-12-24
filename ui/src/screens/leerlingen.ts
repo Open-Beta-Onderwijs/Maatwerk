@@ -367,7 +367,10 @@ export function renderStudentList({ staged = true } = {}): void {
     }
   };
 
-  // The first cards at once, the rest in idle time (a long list paints within budget).
+  // The first cards at once, the rest in idle time (a long list paints within budget), those in
+  // folded sections last.
+  const folded = new Set(slots.filter((s) => s.closest<HTMLElement>('.cat-body')?.hidden));
+  parts.sort((a, b) => Number(folded.has(a.slot)) - Number(folded.has(b.slot)));
   const first = staged ? FIRST_CARDS : parts.length;
   appendParts(parts.slice(0, first));
   endDom();

@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { TEST_SCHOOL } from '../../tests/test-school';
-import { inBothText, leavingFirst, newInBoth, splitInBoth } from './combined-vakken';
+import { groupWrites, inBothText, newInBoth, splitInBoth } from './combined-vakken';
 import type { Group } from './types';
 
 // The test school combines wiskunde A (1024) and C (1026).
@@ -46,14 +46,14 @@ describe('splitInBoth (the CSV import)', () => {
   });
 });
 
-describe('leavingFirst (Groep bewerken)', () => {
+describe('groupWrites (Groep bewerken)', () => {
   it('a student who changes vak within a combination leaves the old group first', () => {
     const after = [group('a', '1024', ['2']), group('c', '1026', ['1'])];
     const changes = [
       { id: 'a', add: ['2'], remove: ['1'] },
       { id: 'c', add: ['1'], remove: ['2'] },
     ];
-    expect(leavingFirst(TEST_SCHOOL, after, changes)).toEqual([
+    expect(groupWrites(TEST_SCHOOL, after, changes, 'a', {})).toEqual([
       { id: 'a', add: [], remove: ['1'] },
       { id: 'c', add: [], remove: ['2'] },
       { id: 'a', add: ['2'], remove: [] },
@@ -66,6 +66,27 @@ describe('leavingFirst (Groep bewerken)', () => {
       { id: 'a', add: [], remove: ['1'] },
     ];
     const after = [group('a2', '1024', ['1']), group('a', '1024', [])];
-    expect(leavingFirst(TEST_SCHOOL, after, changes)).toEqual(changes);
+    expect(groupWrites(TEST_SCHOOL, after, changes, 'a', {})).toEqual(changes);
+    // Other fields go with the students of the group, in its place.
+    const fields = { docenten: ['t1'] };
+    expect(groupWrites(TEST_SCHOOL, after, changes, 'a2', fields)).toEqual([
+      { ...changes[0], fields },
+      changes[1],
+    ]);
+    expect(groupWrites(TEST_SCHOOL, after, [], 'a', fields)).toEqual([
+      { id: 'a', add: [], remove: [], fields },
+    ]);
+  });
+  it('a new vak and the students of the group are one write, the last (review M3.6 M1)', () => {
+    // An empty group becomes wiskunde C; student 1 comes from wiskunde A.
+    const after = [group('n', '1026', ['1', '3']), group('a', '1024', [])];
+    const changes = [
+      { id: 'n', add: ['1', '3'], remove: [] },
+      { id: 'a', add: [], remove: ['1'] },
+    ];
+    expect(groupWrites(TEST_SCHOOL, after, changes, 'n', { vak: '1026' })).toEqual([
+      { id: 'a', add: [], remove: ['1'] },
+      { id: 'n', add: ['1', '3'], remove: [], fields: { vak: '1026' } },
+    ]);
   });
 });

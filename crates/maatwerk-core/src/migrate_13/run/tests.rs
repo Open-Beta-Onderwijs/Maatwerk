@@ -15,8 +15,6 @@ fn rel(p: &str) -> RelPath {
     RelPath::parse(p).unwrap()
 }
 
-/// A 1.2 folder: vwo and gymnasium share an exam of wiskunde A; `students` of V4 and G4 have
-/// scores for it.
 /// M3 decision 109 stops neither: a student in both vakken of a combination that the migration
 /// derives, in a folder from before the rule.
 #[test]
@@ -48,6 +46,8 @@ fn a_student_in_both_vakken_of_a_combination_is_migrated() {
     }
 }
 
+/// A 1.2 folder: vwo and gymnasium share an exam of wiskunde A; `students` of V4 and G4 have
+/// scores for it.
 fn folder() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let s = open(&tmp);

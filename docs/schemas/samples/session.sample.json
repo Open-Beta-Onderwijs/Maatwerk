@@ -9,7 +9,13 @@
       "tabs": {
         "leerlingen": { "schoolsoort": "", "vak": "", "eigen": true, "zonderGroep": false },
         "groepen": { "schoolsoort": "Vwo+Gymnasium", "vak": "", "eigen": false },
-        "toetsen": { "schoolsoort": "", "vak": "", "eigen": false, "soorten": ["toets", "se"] }
+        "toetsen": {
+          "schoolsoort": "",
+          "vak": "",
+          "eigen": false,
+          "soorten": ["toets", "se"],
+          "ingeklapt": ["nat|3|Havo+Vwo|"]
+        }
       }
     }
   }

@@ -262,10 +262,10 @@ export async function renderGroepenForYear(year: string): Promise<void> {
   container.className = 'cat-list';
   const all = Store.getGroupsSync(year) as Group[];
   // Cohorts over every class of the year, not only the filtered ones (decision 161).
-  const cohorts = cohortsOf(all);
+  const everySectie = !!Store.isAdminActive() && !getAdminSubjectFilter();
+  const cohorts = cohortsOf(all, { everySectie });
   const shownCohorts: Cohort<Group>[] = [];
   const totals = countBy(all, (g) => placeKey(groupPlace(g)));
-  const everySectie = !!Store.isAdminActive() && !getAdminSubjectFilter();
   container.innerHTML = categorySections(groups, groupPlace, { everySectie })
     .map((section) => {
       const cards = arrangeCards(section.items, cohorts).map((item) => {

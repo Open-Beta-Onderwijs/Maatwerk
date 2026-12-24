@@ -62,7 +62,7 @@
       - text: Klas 6
   - heading "Havo / vwo 3 natuurkunde, 2 groepen · 8 leerlingen" [level=3]:
     - button "Havo / vwo 3 natuurkunde, 2 groepen · 8 leerlingen" [expanded]: Havo / vwo 3 natuurkunde 2 groepen · 8 leerlingen
-  - button "Havo / vwo 3" [disabled]
+  - button "Havo / vwo 3 natuurkunde" [disabled]
   - text: alle klassen
   - paragraph: Klassen 3 nat cluster, 3a nat
   - img "Verdeling van de rapportcijfers"

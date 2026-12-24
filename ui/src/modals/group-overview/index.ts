@@ -150,8 +150,9 @@ export async function openJaarlaagOverview(
   prefetched?: GroupData,
 ): Promise<void> {
   // The classes as they are now (a reopen after a change finds the cohort again by its key).
-  const now = cohortsOf(Store.getGroupsSync(year) as SchoolGroup[]).get(cohort.key);
-  if (!now) return;
+  const found = cohortsOf(Store.getGroupsSync(year) as SchoolGroup[]).get(cohort.key);
+  if (!found) return;
+  const now = { ...found, title: cohort.title };
   const all = Store.getStudentsSync(year) as Student[];
   const seen = new Set<string>();
   const students = now.groups.flatMap((g) =>

@@ -99,6 +99,9 @@ describe('cohorts (decisions 161, 173, 174; M3 decision 49)', () => {
   it('wiskunde onderbouw has one vak: one card for the jaarlaag', () => {
     const all = [g('2wi1', 2, { subject: 'wi', vak: 'x-wisob' }), g('2wi2', 2, { subject: 'wi' })];
     expect(names(arrangeCards(all, cohortsOf(all)))).toEqual(['[Havo / vwo 2]', '2wi1', '2wi2']);
+    // The admin over all secties: the vak too, as in the heading (review M3.6 m1).
+    const [cohort] = cohortsOf(all, { everySectie: true }).values();
+    expect(cohort!.title).toBe('Havo / vwo 2 wiskunde onderbouw');
   });
 
   it('a combination is one cohort: schoolsoort, vak, name', () => {

@@ -18,7 +18,10 @@ const members = async (page: Page, id: string) =>
   (await readMockJson<{ student_ids: string[] }>(page, rel(id))).student_ids;
 
 /** Wiskunde A and C combined, a group of each in klas 5; returns three students. */
-async function setup(page: Page): Promise<[string, string, string]> {
+async function setup(
+  page: Page,
+  extra: Record<string, unknown> = {},
+): Promise<[string, string, string]> {
   await page.goto('/');
   await expect(page.locator('.subject-card').first()).toBeVisible();
   const { students } = await readMockJson<{ students: { id: string }[] }>(
@@ -37,6 +40,7 @@ async function setup(page: Page): Promise<[string, string, string]> {
     ...(await schoolWithVakken(page, 'wi', [['1024', '1026']])),
     ...group('ga', '5v wisa1', '1024', [s1]),
     ...group('gc', '5v wisc1', '1026', [s2]),
+    ...extra,
   });
   await login(page, 'nat', 'admin');
   await page.locator('.nav-btn[data-screen="groepen"]').click();
@@ -68,6 +72,35 @@ test('Groep bewerken: not in both vakken, and from one to the other', async ({ p
   await expect(edit).toHaveCount(0);
   expect(await members(page, 'ga')).toEqual([]);
   expect(await members(page, 'gc')).toContain(s1);
+  expect(errors).toEqual([]);
+});
+
+// Review M3.6 M1: the students and the new vak were two writes, and the lock refused the second.
+test('Groep bewerken: another vak and new students in one save, for an empty group', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const ge = { id: 'ge', name: '5v wis2', subject: 'wi', vak: '1024', jaarlaag: '5' };
+  const [s1, , s3] = await setup(page, {
+    [rel('ge')]: { ...ge, schoolsoort: ['Vwo'], docenten: [], student_ids: [], _meta: { rev: 1 } },
+  });
+  await cardMenu(page.locator('[data-group-card="ge"]'), 'Bewerken');
+  const edit = page.getByRole('dialog', { name: 'Groep bewerken' });
+  await edit.locator('.vak-g-btn[data-vak="1026"]').click();
+  await edit.locator('#f-g-jl-filter').click();
+  const box = (student: string, group: string) =>
+    edit.locator(`input[data-student-id="${student}"][data-group-id="${group}"]`);
+  // One student is new, one comes from the other vak of the combination.
+  await box(s3, 'ge').check();
+  await box(s1, 'ga').uncheck();
+  await box(s1, 'ge').check();
+  await edit.getByRole('button', { name: 'Opslaan' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Doorgaan' }).click();
+  await expect(edit).toHaveCount(0);
+  const saved = await readMockJson<{ vak: string; student_ids: string[] }>(page, rel('ge'));
+  expect(saved.vak).toBe('1026');
+  expect([...saved.student_ids].sort()).toEqual([s1, s3].sort());
+  expect(await members(page, 'ga')).toEqual([]);
   expect(errors).toEqual([]);
 });
 
