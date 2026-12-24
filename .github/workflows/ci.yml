@@ -3,7 +3,8 @@ name: CI
 
 on:
   # Step branches: policy and Windows only, no packaging. PRs, main and version tags: the three
-  # OS jobs and packaging (decision 253). A version tag also creates a draft release.
+  # OS jobs and packaging (decision 253). A version tag also creates a draft release; it takes the
+  # packages of the green main run of its commit when there is one (job `packages`).
   push:
     branches: [main, 'step/**']
     tags: ['v*']
@@ -81,6 +82,31 @@ jobs:
       - name: Relative links in live Markdown
         run: npm run links
 
+  # A version tag: the green main run of the same commit whose packages the release can take, so
+  # the three OS jobs need not run again (M3 decisions 30, 75). None, or signing secrets: `run_id`
+  # is empty and this run builds, as main does. Fails when the tag is not the version in Cargo.toml.
+  packages:
+    name: Packages of the main run
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run_id: ${{ steps.find.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Look up the main run
+        id: find
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED: ${{ secrets.SIGNPATH_API_TOKEN != '' || secrets.APPLE_CERTIFICATE != '' }}
+        run: node tools/release-packages.mjs "$GITHUB_REF_NAME" "$GITHUB_SHA"
+
   policy:
     name: Licences, SPDX, layering
     needs: changes
@@ -135,8 +161,12 @@ jobs:
 
   windows:
     name: Build and test (Windows)
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+    needs: [changes, packages]
+    # `packages` runs on a version tag only; skipped, it must not skip this job.
+    if: >-
+      ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.code == 'true'
+      && contains(fromJSON('["success", "skipped"]'), needs.packages.result)
+      && needs.packages.outputs.run_id == '' }}
     runs-on: windows-latest
     # actions: read lets SignPath fetch the unsigned exe artifact (code signing, docs/release.md).
     permissions:
@@ -269,8 +299,12 @@ jobs:
   # version tag with the Apple secrets is Developer ID signed and notarised instead.
   macos:
     name: Build and test (macOS)
-    needs: changes
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.full == 'true'
+    needs: [changes, packages]
+    # `packages` runs on a version tag only; skipped, it must not skip this job.
+    if: >-
+      ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.code == 'true'
+      && needs.changes.outputs.full == 'true' && contains(fromJSON('["success", "skipped"]'), needs.packages.result)
+      && needs.packages.outputs.run_id == '' }}
     runs-on: macos-latest
     env:
       # Whether the master key secret is there (a boolean, never the key): packages upload only then.
@@ -369,8 +403,12 @@ jobs:
   # they need glibc 2.39+ (Ubuntu 24.04, Mint 22, Debian 13 or newer).
   linux:
     name: Build and test (Linux)
-    needs: changes
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.full == 'true'
+    needs: [changes, packages]
+    # `packages` runs on a version tag only; skipped, it must not skip this job.
+    if: >-
+      ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.code == 'true'
+      && needs.changes.outputs.full == 'true' && contains(fromJSON('["success", "skipped"]'), needs.packages.result)
+      && needs.packages.outputs.run_id == '' }}
     runs-on: ubuntu-24.04
     env:
       # Whether the master key secret is there (a boolean, never the key): packages upload only then.
@@ -441,20 +479,37 @@ jobs:
         run: find target -path '*release*' -iname '*maatwerk*' -prune -exec rm -rf {} +
 
   # A version tag: a draft GitHub release with the three platforms' files and the notes from
-  # docs/release-notes/<version>.md (decision 253). The user checks and publishes it.
+  # docs/release-notes/<version>.md (decision 253). The user checks and publishes it. The files are
+  # those of the main run that `packages` found, else those of this run.
   release:
     name: Draft release
-    needs: [windows, macos, linux]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [changes, packages, windows, macos, linux]
+    if: >-
+      ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v')
+      && needs.changes.result == 'success' && needs.packages.result == 'success'
+      && (needs.packages.outputs.run_id != '' || (needs.windows.result == 'success'
+      && needs.macos.result == 'success' && needs.linux.result == 'success')) }}
     runs-on: ubuntu-latest
+    # actions: read is for the artifacts of the main run.
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Packages of this run
+        if: needs.packages.outputs.run_id == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: maatwerk-*
           path: artifacts
+      - name: Packages of the main run
+        if: needs.packages.outputs.run_id != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: maatwerk-*
+          path: artifacts
+          run-id: ${{ needs.packages.outputs.run_id }}
+          github-token: ${{ github.token }}
       - name: Create the draft release
         shell: bash
         env:
@@ -476,6 +531,7 @@ jobs:
           cp "$a"/maatwerk-linux-x86_64/SHA256SUMS.txt release/SHA256SUMS-linux.txt
           cp "$a"/maatwerk-windows-x64/LICENSE "$a"/maatwerk-windows-x64/THIRD_PARTY_NOTICES.txt release/
           ls -l release
+          (cd release && sha256sum --check --strict maatwerk.exe.sha256 SHA256SUMS-macos.txt SHA256SUMS-linux.txt)
           pre=()
           [[ "$ver" == *-* ]] && pre=(--prerelease)
           # The notes file is in Dutch for teachers; the title is the version.
@@ -483,12 +539,13 @@ jobs:
             "${pre[@]}" --title "Maatwerk $ver" --notes-file "$notes" release/*
 
   # The one required check for main (decision 252): green when every job that ran passed and
-  # the skipped ones were skipped on purpose (docs-only, step-branch push, no tag).
+  # the skipped ones were skipped on purpose (docs-only, step-branch push, no tag, or a tag that
+  # takes the packages of the main run).
   result:
     # Only a full run (PR, main, tag) reports as `CI result`: a step push runs on the same
     # commit as its PR and must not satisfy the required check before macOS and Linux report.
     name: ${{ needs.changes.outputs.full == 'true' && 'CI result' || 'CI result (step push)' }}
-    needs: [changes, policy, windows, macos, linux]
+    needs: [changes, packages, policy, windows, macos, linux]
     if: always()
     runs-on: ubuntu-latest
     steps:
