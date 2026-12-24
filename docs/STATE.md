@@ -2,31 +2,24 @@
 
 # State
 
-Last updated: 2026-12-24 (M3.7 finished, its PR open; Stop 2 not done)
-Branch: `step/M3.7-demo-ci-release`
+Last updated: 2026-12-24 (M3 close-out, at the stop of section 3)
+Branch: `chore/M3-closeout`
 
-Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where). The finished steps
-of M3: `docs/archive/M3/state/`.
+Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where).
 
-Current step: none. M3.7 was the last step of M3 (`docs/archive/M3/state/M3.7.md`).
+Current step: none. M3 is released: 1.3.0 on 2026-12-24, tag `v1.3.0` on `75785f03`. Stop 2 of M3.7 (the check
+of 1.3 on a copy of real data) is done (user, 2026-12-24); the archived STATE of M3.7 still says "not done".
 
-**Next actions,** in this order:
+The M3 close-out (`docs/process/milestone-closeout.md`):
 
-1. **Stop 2 of M3.7, not done:** the user checks 1.3 on a copy of real data, before the merge. The short list is
-   in `docs/manual-test.md`, "Migration to 1.3".
-2. The user merges the PR of M3.7 with a merge commit.
-3. The release of 1.3.0: a green `main` run on that commit, the tag `v1.3.0`, the draft, publishing
-   (`docs/release.md`, sections 3 and 4). The release date is 24 december 2026, in
-   `ui/src/changelog/wat-is-nieuw.md` only: on another day, change it there before the merge.
-4. `/milestone-closeout`.
+- [x] 1. Precondition. [x] 2. Archive; the branch `docs/remote-session` is merged in.
+- [ ] 3. Backlog: done items are out of the intake. **Stop:** the user goes through the open ones.
+- [ ] 4. Lessons, with "Learned in M3" of `docs/process/remote-session.md` and the friction scan.
+- [ ] 5. Size check. 6. Next milestone (M5). 7. GitHub. 8. Gate and PR.
 
-Gotchas:
-
-- The macOS CI job may get no runner, or fail on `driver_reports_external_writes_but_not_own_writes`
-  (`ROADMAP.md` intake "Flaky watcher test on macOS"): before the tag, re-run the failed job of the `main` run,
-  or the tag builds everything itself.
-- The first real test of the tag run is the tag `v1.3.0` itself.
+**Next action:** the user's answer on the intake, then section 4.
 
 ## Open questions
 
-- Should the draft release wait for the policy job (`ROADMAP.md` intake, M3.7 n1)? Not needed for 1.3.0.
+- Should the draft release wait for the policy job (`ROADMAP.md` intake, M3.7 n1)?
+- The tags `step-M3.7` and `closeout-M2` do not exist yet: set them?
