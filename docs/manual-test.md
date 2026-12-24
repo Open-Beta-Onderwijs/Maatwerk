@@ -114,8 +114,8 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-LEER-4** Student name opens the profile: tabs "Cijferverloop" and "Analyse", year
       buttons, "Onderbouw"/"Bovenbouw", "Examendossier". Charts look as in the old app.
 - [ ] **M-LEER-5** Filters (1.3) on Leerlingen, Groepen and Toetsen: pick a Schoolsoort, a Vak
-      (a sectie with several) and "Eigen" on one tab; the other tabs keep their own choice, and
-      after closing and starting Maatwerk they are all back. "Leerlingen zonder groep" is grey
+      (a sectie with several), a Jaarlaag and "Eigen" on one tab; the other two have the same choice,
+      and it is back after closing and starting Maatwerk. "Wis filters" clears it on all three. "Leerlingen zonder groep" is grey
       with "Eigen leerlingen".
 - [ ] **M-LEER-6** Category headings (1.3) on Leerlingen, Groepen and Toetsen: order and names fit the
       school; fold one, "Alles inklappen", close and start again: they are as you left them. A student

@@ -6,13 +6,10 @@
       "schoolsoorten": ["Havo"],
       "jaarlagen": ["3"],
       "eigenOnly": true,
+      "lijsten": { "schoolsoort": "Vwo+Gymnasium", "vak": "", "eigen": false },
       "tabs": {
-        "leerlingen": { "schoolsoort": "", "vak": "", "eigen": true, "zonderGroep": false },
-        "groepen": { "schoolsoort": "Vwo+Gymnasium", "vak": "", "eigen": false },
+        "leerlingen": { "zonderGroep": false },
         "toetsen": {
-          "schoolsoort": "",
-          "vak": "",
-          "eigen": false,
           "soorten": ["toets", "se"],
           "ingeklapt": ["nat|3|Havo+Vwo|"]
         }

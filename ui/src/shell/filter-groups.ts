@@ -39,7 +39,7 @@ interface GroupState {
   toetstype: 'alle' | 'toets' | 'po';
 }
 
-/** The choices of one list tab (M3 decision 44), as they hold now. */
+/** The choices on a list tab, as they hold now: Schoolsoort, Vak and Eigen are of the three tabs. */
 export interface TabState {
   /** Keys of `soortChoices` and `vakFilterChoices`; '': "Alle". */
   schoolsoort: string;

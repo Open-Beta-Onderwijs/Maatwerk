@@ -211,6 +211,7 @@ export interface FilterInput {
   jaarlagen: Iterable<string>;
   vakken?: Iterable<string>;
   eigenOnly: boolean;
+  lijsten?: FilterState['lijsten'];
   tabs?: FilterState['tabs'];
 }
 
@@ -221,6 +222,7 @@ export function saveFilterState(userId: string, state: FilterInput): Promise<voi
     jaarlagen: [...state.jaarlagen],
     ...(state.vakken ? { vakken: [...state.vakken] } : {}),
     eigenOnly: state.eigenOnly,
+    ...(state.lijsten ? { lijsten: state.lijsten } : {}),
     ...(state.tabs ? { tabs: state.tabs } : {}),
   };
   return updateSession((existing) => ({

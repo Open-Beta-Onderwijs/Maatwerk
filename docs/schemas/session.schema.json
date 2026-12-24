@@ -38,15 +38,22 @@
           "eigenOnly": {
             "type": "boolean"
           },
+          "lijsten": {
+            "description": "Since 1.3: what Leerlingen, Groepen and Toetsen share; '' is \"Alle\". Keys joined by '+'.",
+            "type": "object",
+            "required": ["schoolsoort", "vak", "eigen"],
+            "properties": {
+              "schoolsoort": { "type": "string" },
+              "vak": { "type": "string" },
+              "eigen": { "type": "boolean" }
+            }
+          },
           "tabs": {
-            "description": "Since 1.3: what Leerlingen, Groepen and Toetsen each keep; '' is \"Alle\". Keys joined by '+'.",
+            "description": "Since 1.3: what Leerlingen, Groepen and Toetsen each keep for themselves.",
             "type": "object",
             "additionalProperties": {
               "type": "object",
               "properties": {
-                "schoolsoort": { "type": "string" },
-                "vak": { "type": "string" },
-                "eigen": { "type": "boolean" },
                 "zonderGroep": { "type": "boolean" },
                 "soorten": {
                   "type": "array",

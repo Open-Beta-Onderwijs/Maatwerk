@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The filters of Leerlingen, Groepen and Toetsen (M3 decisions 39, 44, 73): their options, what is
-// remembered per user and tab, and saved choices that no longer exist.
+// The filters of Leerlingen, Groepen and Toetsen (M3 decisions 39, 44, 73, 113): their options, what
+// the tabs share, what is remembered per user, and saved choices that no longer exist.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTestSchool } from '../../tests/test-school';
@@ -109,7 +109,7 @@ describe('the options', () => {
 });
 
 describe('the choices', () => {
-  it('are per tab, saved, and back at the next login', async () => {
+  it('hold on every list tab, are saved, and back at the next login', async () => {
     f.chooseFilter('schoolsoort', 'Vwo+Gymnasium', 'toetsen');
     f.chooseFilter('subvak', 'a+c', 'toetsen');
     f.chooseFilter('eigen', 'eigen', 'groepen');
@@ -123,20 +123,68 @@ describe('the choices', () => {
     expect(toetsen.schoolsoort).toEqual({ sectie: 'wi', key: 'Vwo+Gymnasium' });
     expect([...toetsen.vak!.on]).toEqual(['a', 'c']);
     expect([...toetsen.soorten]).toEqual(['toets', 'se', 'diagnostic']);
-    expect(toetsen.eigen).toBe(false);
-    expect(f.getTabFilter('groepen')).toMatchObject({ schoolsoort: null, vak: null, eigen: true });
+    for (const tab of ['leerlingen', 'groepen'] as const) {
+      const { schoolsoort, vak, eigen } = f.getTabFilter(tab);
+      expect({ schoolsoort, vak, eigen }).toEqual({
+        ...{ schoolsoort: toetsen.schoolsoort, vak: toetsen.vak, eigen: true },
+      });
+    }
+    // Of one tab only: they stay there.
     expect(f.getTabFilter('leerlingen').zonderGroep).toBe(false);
+    expect(f.getTabFilter('groepen').soorten.size).toBe(5);
+    const last = saves.at(-1) as { lijsten: object; tabs: Record<string, object> };
+    expect(last.lijsten).toEqual({ schoolsoort: 'Vwo+Gymnasium', vak: 'a+c', eigen: true });
+    for (const tab of Object.values(last.tabs)) expect(tab).not.toHaveProperty('schoolsoort');
   });
 
-  it('"Wis filters" clears its own tab only; Jaarlaag is shared', () => {
+  it('"Wis filters" clears what the tabs share, and of the rest only its own tab', () => {
     f.chooseFilter('schoolsoort', 'Havo', 'toetsen');
-    f.chooseFilter('schoolsoort', 'Havo', 'groepen');
+    f.chooseFilter('subvak', 'b', 'leerlingen');
     f.chooseFilter('eigen', 'eigen', 'groepen');
     f.setFilterOptions('jaarlaag', ['1'], false);
+    f.setFilterOptions('soort', ['po'], false);
+    f.setFilterOptions('periode', ['1'], false);
+    f.setZonderGroep(false);
     f.resetFiltersToAll('groepen');
-    expect(f.getTabFilter('groepen')).toMatchObject({ schoolsoort: null, eigen: false });
-    expect(f.getTabFilter('toetsen').schoolsoort!.key).toBe('Havo');
+    for (const tab of ['leerlingen', 'groepen', 'toetsen'] as const)
+      expect(f.getTabFilter(tab)).toMatchObject({ schoolsoort: null, vak: null, eigen: false });
     expect(f.getJaarlagFilter().size).toBe(6);
+    expect(f.getTabFilter('toetsen').soorten.size).toBe(4);
+    expect(f.getPeriodeFilter().size).toBe(5);
+    expect(f.getTabFilter('leerlingen').zonderGroep).toBe(false);
+    f.resetFiltersToAll('toetsen');
+    f.resetFiltersToAll('leerlingen');
+    expect(f.getTabFilter('toetsen').soorten.size).toBe(5);
+    expect(f.getPeriodeFilter().size).toBe(6);
+    expect(f.getTabFilter('leerlingen').zonderGroep).toBe(true);
+  });
+
+  it('a mix that a tab does not have reads as "Alle" there, and holds where it is', () => {
+    storeTabSoorten('groepen', [['Havo', 'Vwo']]);
+    f.chooseFilter('schoolsoort', 'Havo+Vwo', 'groepen');
+    expect(f.getTabFilter('groepen').schoolsoort!.key).toBe('Havo+Vwo');
+    // Not an empty list without a chip that says why.
+    expect(f.getTabFilter('toetsen').schoolsoort).toBeNull();
+    expect(group('schoolsoort', 'toetsen')!.value).toBe('');
+    f.chooseFilter('subvak', 'b', 'toetsen');
+    expect(f.getTabFilter('groepen').schoolsoort!.key).toBe('Havo+Vwo');
+    storeTabSoorten('toetsen', [['Vwo', 'Havo']]);
+    expect(f.getTabFilter('toetsen').schoolsoort!.key).toBe('Havo+Vwo');
+  });
+
+  it('the admin: the Sectie and its Vak are of Groepen, the Schoolsoort of all tabs', async () => {
+    await f.loadFilters({ id: 'admin', isAdmin: true } as never, null);
+    f.chooseFilter('vak', 'wi', 'groepen');
+    f.chooseFilter('subvak', 'b', 'groepen');
+    f.chooseFilter('schoolsoort', 'Havo', 'groepen');
+    expect(f.getTabFilter('leerlingen')).toMatchObject({ vak: null, eigen: false });
+    expect(f.getTabFilter('leerlingen').schoolsoort).toEqual({ sectie: null, key: 'Havo' });
+    // Leerlingen shows no Sectie: its "Wis filters" leaves it.
+    f.resetFiltersToAll('leerlingen');
+    expect(f.getAdminSubjectFilter()).toBe('wi');
+    expect(f.getTabFilter('groepen')).toMatchObject({ schoolsoort: null, vak: null });
+    f.resetFiltersToAll('groepen');
+    expect(f.getAdminSubjectFilter()).toBeNull();
   });
 
   it('folded headings are per tab, back at the next login, and no filter to clear', async () => {
@@ -201,9 +249,31 @@ describe('saved filters that do not fit any more', () => {
     expect([...f.getVakFilter()!.on]).toEqual(['b']);
   });
 
+  it('a file of a test version of 1.3, with a choice per tab: kept where the tabs agree', async () => {
+    const tab = (schoolsoort: string, vak: string, eigen: boolean) => ({ schoolsoort, vak, eigen });
+    const load = async (leerlingen: object, groepen: object, toetsen: object) => {
+      const tabs = { leerlingen, groepen, toetsen };
+      saved.value = { schoolsoorten: [], jaarlagen: ['4'], eigenOnly: true, tabs };
+      await f.loadFilters(teacher, 'wi');
+      return f.getTabFilter('groepen');
+    };
+    const same = tab('Havo', 'b', true);
+    const kept = await load(same, same, same);
+    expect(kept).toMatchObject({ schoolsoort: { key: 'Havo' }, eigen: true });
+    expect([...kept.vak!.on]).toEqual(['b']);
+    // They differ: "Alle", so that no tab hides what it showed.
+    expect(
+      await load(tab('Havo', '', true), tab('', 'b', false), tab('Havo', '', true)),
+    ).toMatchObject({ schoolsoort: null, vak: null, eigen: false });
+    // What is of one tab stays as it was.
+    await load({ ...same, zonderGroep: false }, same, { ...same, soorten: ['po'] });
+    expect(f.getTabFilter('leerlingen').zonderGroep).toBe(false);
+    expect([...f.getTabFilter('toetsen').soorten]).toEqual(['po']);
+  });
+
   it('a vak, schoolsoort or combination that is gone reads as "Alle", also in the radio', async () => {
-    const tab = { schoolsoort: 'Vwo+Gymnasium', vak: 'a+c' };
-    saved.value = { schoolsoorten: [], jaarlagen: ['4'], eigenOnly: false, tabs: { toetsen: tab } };
+    const lijsten = { schoolsoort: 'Vwo+Gymnasium', vak: 'a+c', eigen: false };
+    saved.value = { schoolsoorten: [], jaarlagen: ['4'], eigenOnly: false, lijsten };
     await f.loadFilters(teacher, 'wi');
     expect(f.getTabFilter('toetsen').vak).not.toBeNull();
     setVakSources({ school: () => school({ combinaties: { schoolsoorten: [], vakken: [] } }) });
@@ -224,7 +294,8 @@ describe('saved filters that do not fit any more', () => {
       { toetsen: { schoolsoort: ['Havo'], vak: 7, eigen: 'ja', soorten: 'po' } },
       { toetsen: { soorten: ['proefwerk'] } },
     ]) {
-      saved.value = { schoolsoorten: ['Havo'], jaarlagen: ['4'], eigenOnly: false, tabs };
+      const lijsten = tabs && typeof tabs === 'object' ? { schoolsoort: 7, vak: null } : tabs;
+      saved.value = { schoolsoorten: ['Havo'], jaarlagen: ['4'], eigenOnly: false, lijsten, tabs };
       await f.loadFilters(teacher, 'wi');
       const t = f.getTabFilter('toetsen');
       expect(t).toMatchObject({ schoolsoort: null, vak: null, eigen: false, zonderGroep: true });

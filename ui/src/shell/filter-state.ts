@@ -6,8 +6,8 @@
 // login loads, a change stores and "Wis filters" resets. No DOM and no redraw: filter-bar.ts calls
 // these and draws. Schoolsoort, jaarlaag, vak and eigen are kept per user on this PC
 // (Store.saveFilterState); the admin's vak, the observaties and the vak scope reset at login, the
-// toetstype at logout. Leerlingen, Groepen and Toetsen each have their own Schoolsoort, Vak, Eigen
-// and Soort resultaat (filter-tabs.ts); the other tabs share theirs, and all share Jaarlaag.
+// toetstype at logout. Leerlingen, Groepen and Toetsen share a Schoolsoort, Vak and Eigen
+// (filter-tabs.ts, M3 decision 113); the other tabs share theirs, and all share Jaarlaag.
 
 import { Store, type User } from '../store';
 import {
@@ -33,9 +33,11 @@ import {
 } from './filter-model';
 import {
   chooseInTab,
+  chooseShared,
   clearTab,
   forgetTabs,
   loadTabs,
+  savedLists,
   savedTabs,
   type TabFilter,
   tabFilter,
@@ -91,7 +93,7 @@ export function getVakFilter(): VakFilter | null {
 const tabSectie = (tab: ListTab): string | null =>
   role.isAdmin && tab !== 'groepen' ? null : vakSectie;
 
-/** The filters Leerlingen, Groepen and Toetsen keep for themselves (M3 decision 44). */
+/** The filters of Leerlingen, Groepen or Toetsen (M3 decisions 44, 113). */
 export function getTabFilter(tab: ListTab): TabFilter {
   return tabFilter(tab, tabSectie(tab), !role.isAdmin && !role.gast);
 }
@@ -173,6 +175,7 @@ export function persistFilters(): void {
         ? { vakken: savedVakken }
         : {}),
     eigenOnly: state.eigenOnly,
+    lijsten: savedLists(),
     tabs: savedTabs(),
   });
 }
@@ -187,7 +190,7 @@ function setVakSectie(sectie: string | null): void {
 function setAdminSubject(subject: string | null): void {
   state.adminSubject = subject;
   setVakSectie(subject);
-  chooseInTab('groepen', { vak: '' });
+  chooseShared({ vak: '' });
 }
 
 function selectionOf(id: MultiGroupId): Set<string> {
@@ -237,9 +240,9 @@ export function setZonderGroep(on: boolean): void {
 
 /** Picks the option of a radio group on `screen`. */
 export function chooseFilter(id: SingleGroupId, value: string, screen: ScreenName | null): void {
-  if (isListTab(screen) && id === 'schoolsoort') chooseInTab(screen, { schoolsoort: value });
-  else if (isListTab(screen) && id === 'subvak') chooseInTab(screen, { vak: value });
-  else if (isListTab(screen) && id === 'eigen') chooseInTab(screen, { eigen: value === 'eigen' });
+  if (isListTab(screen) && id === 'schoolsoort') chooseShared({ schoolsoort: value });
+  else if (isListTab(screen) && id === 'subvak') chooseShared({ vak: value });
+  else if (isListTab(screen) && id === 'eigen') chooseShared({ eigen: value === 'eigen' });
   else if (id === 'vak') setAdminSubject(value || null);
   else if (id === 'vakscope') {
     state.alleVakken = value === 'alle';
@@ -264,7 +267,8 @@ export function removeFilterChip(chip: Chip, screen: ScreenName | null): void {
 
 /**
  * "Wis filters" (decision 144): every option on, Vak and Toetstype to their default. On a list tab
- * only what that tab shows, so it leaves the choices of the others (M3 decision 44).
+ * what the three share, and what only that tab shows: it leaves the Soort resultaat, Periode,
+ * "Leerlingen zonder groep" and the admin's Sectie of the others (M3 decision 113).
  */
 export function resetFiltersToAll(screen: ScreenName | null): void {
   if (isListTab(screen)) {
