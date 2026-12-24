@@ -82,16 +82,6 @@ items are candidates for a milestone's planning chat (marked).
 
 ### Platform, release and dependencies
 
-- **Fewer CI runs per release (built in M3.7, M3 decisions 30, 75; the first real use is the tag of
-  1.3.0):** releasing 1.2 took five
-  full three-OS runs (about 40 minutes each) of which only two tested a new tree. (1) No
-  `release/1.x.0` PR: the version bump and release notes are the last sub-task of the
-  milestone's last step, and the tag goes on its merge commit (`docs/release.md`, the close-out
-  doc). (2) A `v*` tag builds nothing when a green `main` run exists for the same commit: the
-  build jobs skip and `Draft release` downloads that run's packages (check that the `main` run
-  uploads packages built with the master key). A one-step milestone then needs two full runs,
-  not five. Not done: skipping the `main` run after a merge, because it keeps the caches warm
-  that every PR restores.
 - **X-03 Tauri 3** once 3.0 and its plugins are stable.
 - **X-11 rest: installer and updater**, and signing itself once the user has the certificates
   (CI is signing-ready since 55a).
@@ -111,11 +101,6 @@ items are candidates for a milestone's planning chat (marked).
 
 ### Robustness and performance
 
-- **Raw error text in the UI (55b.1, taken into M3.3, M3 decision 71):** these places can show `e.message` as is; use the Dutch
-  `userMessage(error)` (`bridge/errors.ts`): `components/settings-menu.ts`,
-  `components/berichten/thread.ts`, `components/preview-panel/cache.ts`,
-  `screens/instellingen/form.ts`, `utils/csv-example.ts`, the editor's status line and
-  `pdf-viewer.ts`.
 - **54a n6:** Gegevenscontrole does not mention a `berichten-gelezen/<id>.json` whose gebruiker
   was removed (an orphan read-state file).
 - **8b "jumps after an error":** preview clicks and cursor sync do nothing while the last compile
@@ -126,15 +111,6 @@ items are candidates for a milestone's planning chat (marked).
   it, and the check under the commit lock). Measure on a large folder; act if it shows.
 - **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
   they name different school years.
-- **M3.4 M2 (done in M3.5; M3 decisions 102, 105):** the class numbers
-  in the rapport (class result per question, "beste 10%/20%", histogram) counted every student of the
-  jaarlaag with a score; since M3.5 only those of the exam's groups, as the card and the overview do.
-  Numbers approved by the user on 2026-12-23: `docs/notes/M3.5-rapport-numbers.md`.
-- **M3.5 M1 and m1 (done in M3.6; M3 decisions 108, 110):** the class results in the rapport follow the
-  exam's groups, whatever the student's own jaarlaag, and such a student gets a rapport; the group name and
-  the leeradvies come from the exam's own groups first.
-- **Demo groups (user, 2026-12-23; answered in M3.7, M3 decision 118):** the groups were right; 1.2 showed every
-  group that shared one schoolsoort, 1.3 no longer does.
 - **Logo and watermark (M3.7, M3 decision 120):** the school's logo is shown only in Instellingen › School, on no
   rapport; the watermark is in the app, on the rapport and the rubric PDF, not on opdrachten. Since 1.3.0 the text
   there says so. Later choice: the logo on the rapport, the watermark on opdrachten (a template change, new goldens).
@@ -179,6 +155,8 @@ items are candidates for a milestone's planning chat (marked).
 
 Closed by step 56: the pixel-baseline items (decision 241 replaces them with ARIA snapshots).
 Closed by M2.1: 56 m6 (the live procedures are in `docs/admin-procedures.md`).
+Closed by M3: 55b.1 (raw error text in the UI), fewer CI runs per release (first used by the tag
+`v1.3.0`), M3.4 M2 and M3.5 M1 and m1 (the class results in the rapport), the demo groups.
 
 ## Decision log
 
