@@ -2,43 +2,51 @@
 
 # State
 
-Last updated: 2026-12-24 (M3.6: step finish)
-Branch: `step/M3.6-categorieen`
+Last updated: 2026-12-24 (M3.7: start, d and the checks that do not need the demo)
+Branch: `step/M3.7-demo-ci-release`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where). The finished steps
-of M3: `docs/archive/M3/state/`.
+of M3: `docs/archive/M3/state/`. M3.6 is merged (PR #30, tag `step-M3.6`) and approved (M3 decision 112).
 
-**Next:** the next step of `PLAN.md`, M3.7, after the user has merged the PR of M3.6; `/next-step` tags
-`step-M3.6` first. Before the merge the user looks at the numbers (`docs/notes/M3.6-numbers.md`) and the
-catalogue (`target/catalogue-M3.6/compare.html`, not in git): **neither is approved yet**. Re-recording three
-ARIA snapshots is (user, 2026-12-24, M3 decision 111).
+## Step M3.7 (2026-12-24): Demo, README shots, CI and release 1.3.0
+
+Plan: `PLAN.md` section 4, "M3.7" (size M). Started from `main` at `86705b01`.
+
+Baseline: fmt, lint, typecheck, links, knip and SPDX run here. Clippy, the Rust tests, `npm test`, e2e and the
+policy checks are taken over from the CI of PR #30, which passed on the same files.
+
+- [ ] **Opening question** (below, 1). Nothing in the demo or its fixture is changed before the answer.
+- [ ] a. Demo check (only looked at so far).
+- [ ] b. Renders again.
+- [ ] c. README shots again; Stop 1.
+- [x] d. CI: a `v*` tag takes the packages of the green `main` run of its commit, else it builds
+      (`tools/release-packages.mjs`, job `packages`); the build label is the version and the commit.
+- [ ] Stop 2: the user's manual check; the short list is in `docs/manual-test.md`, "Migration to 1.3".
+- [ ] e. Release: 1.3.0 is in every place since M3.2, and the notes and "Nieuw in deze versie" cover
+      M3.1-M3.6. Left: the date in `ui/src/changelog/wat-is-nieuw.md` (now 22 december).
+- [ ] f. `/step-finish`.
+
+**Next action:** wait for the answer to question 1, then a, b and c.
 
 Gotchas:
 
 - The macOS CI job may get no runner, or fail on `driver_reports_external_writes_but_not_own_writes`
-  (`ROADMAP.md` intake "Flaky watcher test on macOS").
+  (`ROADMAP.md` intake "Flaky watcher test on macOS"). Three `main` runs of M3 ended red that way: before the
+  tag `v1.3.0`, re-run the failed job, or the tag builds everything itself.
+- The first real test of the tag run is the tag `v1.3.0` itself.
 - On this PC the full Rust tests in the background were stopped once for low memory: run them per
   package with `-j 3`.
 
 ## Open questions
 
-2, 3 and 4 are built in M3.6 and wait for the user before the merge.
-
-1. (User, saved for M3.7) What looked wrong in the groups of `demo`? All 756 toetsen there have exactly the
-   groups they were made for.
-2. "Leerlingen zonder groep" is long for a vak that not everyone takes (natuurkunde in `school`: 217 of 533
-   students). Limited to the jaarlagen of the sectie's vakken. **Built provisionally, awaits the user:** a
-   jaarlaag in which the sectie has no groups is left out (not when it has no groups at all yet), and these
-   headings start folded in klas 4-6. An opened one stays open (`uitgeklapt` next to `ingeklapt` in
-   `session.json`); "Alles inklappen" does not count them as folded.
-3. Provisional, to confirm with the catalogue:
-   - a search opens every heading, and folding during a search is not remembered; "Wis filters" keeps folding;
-   - the search on Leerlingen also finds the name of a group;
-   - Vorige/Volgende in the profile walk through the students as shown, from the clicked card;
-   - a student in both vakken of a combination (old data) counts in the first class; a toets of the other vak
-     has an empty cell in the overview;
-   - admin Groepen over all secties: jaarlaag, schoolsoort, sectie, vak, and the vak always in the heading;
-   - the students counted in a heading are those of the groups shown (the mock counts all).
-4. **Built provisionally, awaits the user:** the class of generated opdrachten is one of the exam's groups
-   first, the rule of M3 decision 110. It shows in the list, the order and the file name, and in the heading of
-   each opdracht. No golden changed.
+1. What looked wrong in the groups of `demo` (user, 2026-12-21)? Pictures: `target/screens-M3.7/` (not in git).
+   All 756 toetsen have exactly the groups they were made for. Most likely:
+   - **(a, recommended: change nothing)** It was 1.2. There Scores invoeren showed every group sharing one
+     schoolsoort: HV1C also in the toetsen of havo 1 and of vwo/gymnasium 1, and all havo and vwo classes in
+     the toets of HV1C. Since M3.2/M3.4 a toets shows only its own groups.
+   - (b) HV1C and HV2C should make the havo or the vwo toetsen instead of their own (M1 decision 38). Then
+     the 12 `HV` toetsen a year go, or the schoolsoorten are combined.
+   - (c) Vwo and gymnasium should be apart in klas 4-6 (groups `V4…` and `G4…`, or their own toetsen).
+     Changes M1 decisions 31 and 36, the combination and all `VG` toetsen.
+2. Two more proposals for `demo`, with question 1: one student who goes from wiskunde B to A during the year,
+   and no resits without students (21 of 78). Neither is built.
