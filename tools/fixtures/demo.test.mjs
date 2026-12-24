@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { OBSERVATIES } from './demo-content.mjs';
+import { DOCENTEN, OBSERVATIES } from './demo-content.mjs';
 import { DEMO_YEARS, buildDemo, generateDemo } from './demo.mjs';
 
 const model = buildDemo();
@@ -369,6 +369,18 @@ test('one havo 4 student goes from wiskunde B to A during the current year (M3 d
   assert.ok(made.some((e) => e.vakken[0] === '1024' && e.periode === '2'));
   assert.ok(made.every((e) => e.vakken[0] === (e.periode === '1' ? '1025' : '1024')));
   assert.equal(model.years.filter((y) => y.switched).length, 1);
+});
+
+test('every docent teaches the schoolsoorten of their groups; the demo docent has klas 1 havo', () => {
+  const docent = (id) => DOCENTEN.find((d) => d.id === id);
+  for (const year of model.years)
+    for (const g of year.groups)
+      assert.ok(
+        docent(g.docenten[0]).schoolsoort.some((s) => g.schoolsoort.includes(s)),
+        `${year.name} ${g.name}`,
+      );
+  const h1a = model.years.at(-1).groups.find((g) => g.name === 'H1Awi');
+  assert.equal(docent(h1a.docenten[0]).rol, 'docent');
 });
 
 test('Berichten: a read thread and an unread one on exams of the docent (decision 39)', () => {

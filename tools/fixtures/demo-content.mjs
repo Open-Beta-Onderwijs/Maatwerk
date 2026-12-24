@@ -1233,6 +1233,43 @@ export const OPDRACHTEN = [
     ],
   },
   {
+    naam: 'Uitdaging: patronen onderzoeken',
+    vakken: ['x-wisob'],
+    jaarlagen: [],
+    obs: ['obs-demo-netjes'],
+    beschrijving: 'Voor wie de stof beheerst: een patroon zoeken en uitleggen waarom het klopt.',
+    uitleg:
+      '  Je beheerst de stof van de toets. Zoek hier zelf een patroon en leg uit waarom het *altijd* klopt.\n\n  #voorbeeld_blok(name: [Oneven getallen])[$1 + 3 = 4$ en $1 + 3 + 5 = 9$: de uitkomsten zijn kwadraten.]',
+    opgaven: [
+      [
+        'Oneven getallen',
+        [
+          [1, 'Bereken $1 + 3 + 5 + 7 + 9$.', '$25$'],
+          [
+            2,
+            'Wat is de som van de eerste 20 oneven getallen? Leg uit hoe je dat weet.',
+            '$20^2 = 400$',
+          ],
+        ],
+      ],
+      [
+        'Drie op een rij',
+        [
+          [
+            1,
+            'Tel drie opeenvolgende getallen op, bijvoorbeeld $4 + 5 + 6$. Doe dat voor drie rijtjes.',
+            'Bijvoorbeeld $15$, $24$ en $33$',
+          ],
+          [
+            3,
+            'De uitkomst is steeds een drievoud. Waarom?',
+            'De som is drie keer het middelste getal',
+          ],
+        ],
+      ],
+    ],
+  },
+  {
     naam: 'Exponentiële groei',
     vakken: ['1024', '1025', '1026'],
     jaarlagen: ['4', '5'],

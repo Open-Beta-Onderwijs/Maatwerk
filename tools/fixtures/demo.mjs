@@ -225,6 +225,16 @@ function assignDocenten(groups, y) {
     load.set(d.id, load.get(d.id) + 1);
     g.docenten = [d.id];
   }
+  if (y !== CURRENT) return;
+  // The demo starts at Havo: its docent gets havo classes, also of the first toets of the list, so
+  // Scores invoeren opens with a group they may fill in (M3 decision 116).
+  for (const pair of [
+    ['H1Awi', 'H4wisb3'],
+    ['H3Bwi', 'V3Cwi'],
+  ]) {
+    const [a, b] = pair.map((name) => groups.find((g) => g.name === name));
+    [a.docenten, b.docenten] = [b.docenten, a.docenten];
+  }
 }
 
 // ── Pass 2: students ────────────────────────────────────────────────────────────────────────────

@@ -70,8 +70,10 @@ async function record(page: Page, students: number, jobs: number): Promise<void>
         return r;
       };
       const rapport = mm.renderRapportPdf;
-      mm.renderRapportPdf = async (id: string, all: unknown[], info: unknown) => {
-        const r = await rapport(id, all.slice(0, students), info);
+      mm.renderRapportPdf = async (id: string, all: Any[], info: unknown) => {
+        // The first students with something to show: two observaties or more (M3 decision 115).
+        const several = all.filter((s) => (s.observaties as unknown[]).length > 1);
+        const r = await rapport(id, several.slice(0, students), info);
         rec.pdf.rapport = b64(r.pdfPath);
         return r;
       };
