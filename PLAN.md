@@ -159,15 +159,15 @@ Planned in Claude desktop on 2026-12-20/21; intake check in Claude Code on 2026-
 decisions 57-81: the draft M3.1/M3.2 re-split, the draft M3.5 split, the demo stays
 wiskunde-only).
 
-| Step | Title                                                | Size | Status  |
-| ---- | ---------------------------------------------------- | ---- | ------- |
-| M3.1 | Vak model, catalogue and migration planner (core)    | L    | done    |
-| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done    |
-| M3.3 | Instellingen and login for vakken and secties        | L    | done    |
-| M3.4 | Exams: groups, badge, numbering                      | M    | done    |
-| M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | done    |
-| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | done    |
-| M3.7 | Demo, README shots, CI and release 1.3.0             | M    | started |
+| Step | Title                                                | Size | Status |
+| ---- | ---------------------------------------------------- | ---- | ------ |
+| M3.1 | Vak model, catalogue and migration planner (core)    | L    | done   |
+| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done   |
+| M3.3 | Instellingen and login for vakken and secties        | L    | done   |
+| M3.4 | Exams: groups, badge, numbering                      | M    | done   |
+| M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | done   |
+| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | done   |
+| M3.7 | Demo, README shots, CI and release 1.3.0             | M    | done   |
 
 ## 4. Steps
 
@@ -529,7 +529,7 @@ admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.
 - **e. Release (last sub-task):** version 1.3.0 (`Cargo.toml`, `ui/package.json`,
   `npm install`), release notes `docs/release-notes/1.3.0.md` (the migration, the backup
   snapshot, older apps refuse the folder).
-- **f. Finish:** `/step-finish`; after the merge the tag `v1.3.0` on the merge commit (the user)
+- **f. Finish**, **done** (2026-12-24): `/step-finish`, review `docs/reviews/M3.7.md`; after the merge the tag `v1.3.0` on the merge commit (the user)
   and `/milestone-closeout`.
 
 **Views touched:** Leerlingen, Groepen and Toetsen (the shared filters); Instellingen › School (two

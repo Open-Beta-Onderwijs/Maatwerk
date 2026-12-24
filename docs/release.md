@@ -108,6 +108,7 @@ notes promise (`docs/manual-test.md`).
    commit.
 2. Wait until the CI run of `main` on that merge commit is **green**: its packages become the
    release. When a job failed or got no runner, "Re-run failed jobs" on that run is enough.
+   Merge nothing else before the tag: a newer push to `main` cancels a run that is still going.
    `node tools/release-packages.mjs vX.Y.Z <merge sha> Open-Beta-Onderwijs/Maatwerk` says beforehand
    whether the tag will take them (read-only; needs `gh`).
 3. Tag the merge commit: `git tag -a vX.Y.Z -m "Maatwerk X.Y.Z"` and `git push origin vX.Y.Z`
@@ -155,6 +156,7 @@ The draft is visible only to maintainers until it is published.
 1. Download the files from the draft; check the checksums:
    `(Get-FileHash maatwerk.exe -Algorithm SHA256).Hash.ToLower()` equals the first word of
    `maatwerk.exe.sha256`; on Linux `sha256sum -c SHA256SUMS-linux.txt`.
+   Also check that `CI result` of the tag run is green: the draft does not wait for the policy job.
 2. Start it once on a copy of the data (`MAATWERK_DATA_DIR`), check "Over Maatwerk" shows the
    version and build (`vX.Y.Z-<commit>`, the commit of the tag).
    On a Mac: open the `.dmg`, drag the app to Applications, allow it once (`docs/install.md` "macOS"),

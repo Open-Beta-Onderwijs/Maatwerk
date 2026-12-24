@@ -138,6 +138,8 @@ items are candidates for a milestone's planning chat (marked).
 - **Logo and watermark (M3.7, M3 decision 120):** the school's logo is shown only in Instellingen › School, on no
   rapport; the watermark is in the app, on the rapport and the rubric PDF, not on opdrachten. Since 1.3.0 the text
   there says so. Later choice: the logo on the rapport, the watermark on opdrachten (a template change, new goldens).
+- **M3.7 n1:** the job "Draft release" does not wait for the policy job, so a tag run with a red licence or advisory
+  check still makes a draft (`CI result` is red then). Adding `policy` to its `needs` closes it.
 - **Badge cut off in Scores invoeren (M3.7):** in a window of about 1000 pixels wide (the smallest is 900) a
   longer badge such as HV101 is partly behind the "?" button.
 - **Flaky watcher test on macOS (M1 close-out):**
