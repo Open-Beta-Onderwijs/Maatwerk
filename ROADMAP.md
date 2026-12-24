@@ -14,9 +14,9 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | --------- | ------- | --------------------------------------------- | ------------------------------------------------------ |
 | M1        | 1.1     | README and demo                               | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`) |
 | M2        | 1.2     | Second admin login                            | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`) |
-| M3        | 1.3     | Vakken (with the layout of M4)                | current: planned and checked 2026-12-21, M3.1 done     |
+| M3        | 1.3     | Vakken (with the layout of M4)                | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`) |
 | M4        | -       | Layout of Leerlingen, Groepen and Toetsen     | merged into M3 (2026-12-20, M3 decision 31)            |
-| M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | to plan                                                |
+| M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | current: M5.1 (maintenance) planned, the rest to plan  |
 | M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                                                |
 | M7        | 1.7     | Exam composer                                 | to plan                                                |
 | M8        | 1.8     | Exam versions, answer sheets and scan grading | to plan                                                |
@@ -36,7 +36,7 @@ starting points.
   with A, B, C and D). M4, M5 and M6 build on this vak model. The user also looks at (noted
   2026-12-19, from the M1 demo): the Leerlingen card of a student with several subcategories
   (for example `wisb` and `wisd`), exam volgnummers, and the sorting of groups in a vak with
-  subcategories. Planned 2026-12-20/21 (`PLAN.md` M3 decisions 31-56, intake check 57-81, steps M3.1-M3.7): vakcodes from Bijlage VI,
+  subcategories. Planned 2026-12-20/21 (`docs/archive/M3/PLAN.md` decisions 31-81, steps M3.1-M3.7): vakcodes from Bijlage VI,
   secties with vakken, combinations set per sectie, categories on Leerlingen, Groepen and Toetsen,
   groups per exam; includes M4.
 - **M4 Layout of Leerlingen, Groepen and Toetsen (1.4):** today everything sorts by jaarlaag
@@ -68,8 +68,8 @@ starting points.
 Open items with their phase 2 ids. Sources: the "After 1.0" and "User requests" lists of
 `docs/archive/phase-2/backlog.md` (curated in step 55), the reviews of steps 53, 53b and 1.0,
 and the old roadmap (`docs/archive/phase-2/ROADMAP.md` section 4). The intake chat triages them
-into milestones. M3 close-out triage (user, 2026-12-24): the four items marked _maintenance_ go into
-a small maintenance step before M5; everything else stays open for later.
+into milestones. M3 close-out triage (user, 2026-12-24): the four items marked _Step M5.1_ go into
+that maintenance step; everything else stays open for later.
 
 ### Features and requests
 
@@ -89,7 +89,7 @@ a small maintenance step before M5; everything else stays open for later.
   optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
   it; the two quick-xml advisories ignored in `deny.toml` (decision 214); cross-spawn 7.0.6
   (dev-only, via eslint; see the next item). _Candidate for a small maintenance step._
-- _Maintenance step before M5._ **cross-spawn update (M3.3, user 2026-12-23):** development-only, 7.0.0-7.1.0 has
+- _Step M5.1._ **cross-spawn update (M3.3, user 2026-12-23):** development-only, 7.0.0-7.1.0 has
   GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; a fix is available through
   `npm audit fix`.
 - **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
@@ -111,11 +111,11 @@ a small maintenance step before M5; everything else stays open for later.
   it, and the check under the commit lock). Measure on a large folder; act if it shows.
 - **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
   they name different school years.
-- _Maintenance step before M5._ **M3.7 n1:** the job "Draft release" does not wait for the policy job, so a tag run with a red licence or advisory
+- _Step M5.1._ **M3.7 n1:** the job "Draft release" does not wait for the policy job, so a tag run with a red licence or advisory
   check still makes a draft (`CI result` is red then). Adding `policy` to its `needs` closes it.
-- _Maintenance step before M5._ **Badge cut off in Scores invoeren (M3.7):** in a window of about 1000 pixels wide (the smallest is 900) a
+- _Step M5.1._ **Badge cut off in Scores invoeren (M3.7):** in a window of about 1000 pixels wide (the smallest is 900) a
   longer badge such as HV101 is partly behind the "?" button.
-- _Maintenance step before M5._ **Flaky watcher test on macOS (M1 close-out):**
+- _Step M5.1._ **Flaky watcher test on macOS (M1 close-out):**
   `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
   CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
   macOS (FSEvents) is the likely cause.
