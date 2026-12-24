@@ -263,13 +263,31 @@ fn versie_toevoegen_refuses_after_z_a_gast_and_no_session() {
     opdracht(&s, "op-z", json!({ "versie": "Z", "versieGroep": "op-z" }));
     let err = add_version(&s, Some(&nat()), "op-z", at(0)).unwrap_err();
     assert!(err.to_string().contains("Versie Z"), "{err}");
+    // On an opdracht with room for a next letter: only the session is refused.
+    opdracht(&s, "op-a", json!({ "versie": "A", "versieGroep": "op-a" }));
+    put(
+        &s,
+        "school.json",
+        json!({ "naam": "S", "secties": { "nat": { "gast": true } } }),
+    );
+    let folders = || s.list_dir(&rel("opdrachten"), true).unwrap();
+    let before = folders();
     let gast = Session {
         user_id: crate::rights::gast_id("nat"),
         role: Role::Gast("nat".into()),
     };
-    assert!(add_version(&s, Some(&gast), "op-z", at(0)).is_err());
-    assert!(add_version(&s, None, "op-z", at(0)).is_err());
+    // The rights come first, also where the letters are full.
+    for id in ["op-a", "op-z"] {
+        let err = add_version(&s, Some(&gast), id, at(0));
+        assert!(matches!(err, Err(Error::GuestReadOnly)), "{id}: {err:?}");
+        let err = add_version(&s, None, id, at(0)).unwrap_err();
+        assert!(err.to_string().contains("Niet ingelogd"), "{id}: {err}");
+    }
     assert!(add_version(&s, Some(&nat()), "../x", at(0)).is_err());
+    assert_eq!(folders(), before);
+    // The same opdracht does take a next letter from its own teacher.
+    let b = add_version(&s, Some(&nat()), "op-a", at(0)).unwrap();
+    assert_eq!(b.opdracht["versie"], "B");
 }
 
 #[test]

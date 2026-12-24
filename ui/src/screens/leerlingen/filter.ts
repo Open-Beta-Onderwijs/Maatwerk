@@ -23,9 +23,6 @@ export interface StudentFields {
 }
 
 export interface StudentGroup {
-  vak?: string;
-  jaarlaag?: string | number;
-  docenten?: string[];
   student_ids?: string[];
 }
 
@@ -34,70 +31,50 @@ export interface StudentFilters {
   schoolsoort: SoortFilter | null;
   /** Jaarlagen 1-6. */
   jaarlagen: ReadonlySet<string>;
-  /**
-   * A student passes with a group of that vak; one without a group when the vak is taught in their
-   * jaarlaag. Null: "Alle".
-   */
+  /** Null: "Alle". */
   vak: VakFilter | null;
-  /** The groups of the sectie in the year. */
-  groups: readonly StudentGroup[];
-  /** "Eigen": the teacher; a student shows when one of the teacher's groups has the student. */
+  /** "Eigen": the teacher whose groups show. */
   eigenUser: string | null;
-  /** Students in none of `groups` show too. */
+  /** Students in no group show too (not with Eigen). */
   zonderGroep: boolean;
   /** The search text, trimmed and lower case; empty for none. */
   query: string;
 }
 
-/** The students the filters, the eigen choice and the search leave, in list order. */
+/**
+ * The students in no group (or, for the admin, all of them) that the filters and the search leave, in
+ * list order. A student in a group goes by the group (per-group.ts); here a vak passes when it is
+ * taught in the jaarlaag.
+ */
 export function filterStudents<T extends StudentFields>(
   list: readonly T[],
   f: StudentFilters,
 ): T[] {
-  // The jaarlaag of the headings (from the stamklas when the student has none); a student without
-  // either shows while every jaarlaag is on (review M3.5 m3).
-  const everyJaarlaag = KLAS_OPTIONS.every((o) => f.jaarlagen.has(o.key));
-  const inJaarlaag = (s: T) => {
+  if (f.eigenUser || !f.zonderGroep) return [];
+  return list.filter((s) => {
+    // The jaarlaag of the headings (from the stamklas when the student has none).
     const jaarlaag = studentJaarlaag(s);
-    return jaarlaag ? f.jaarlagen.has(jaarlaag) : everyJaarlaag;
-  };
-  let students = list.filter(
-    (s) => passesSoortFilter(s.schoolsoort, f.schoolsoort) && inJaarlaag(s),
+    return (
+      passesSoortFilter(s.schoolsoort, f.schoolsoort) &&
+      passesJaarlagen(jaarlaag, f.jaarlagen) &&
+      passesVakFilter({ jaarlagen: jaarlaag ? [jaarlaag] : [] }, f.vak) &&
+      matchesStudent(s, f.query)
+    );
+  });
+}
+
+/** An item without a jaarlaag shows while every jaarlaag is on (review M3.5 m3). */
+export function passesJaarlagen(jaarlaag: string, on: ReadonlySet<string>): boolean {
+  return jaarlaag ? on.has(jaarlaag) : KLAS_OPTIONS.every((o) => on.has(o.key));
+}
+
+/** Whether the search text is in the name, number or stamklas of the student. */
+export function matchesStudent(s: StudentFields, q: string): boolean {
+  return (
+    fullName(s).toLowerCase().includes(q) ||
+    String(s.id).includes(q) ||
+    (s.stamklas ?? '').toLowerCase().includes(q)
   );
-
-  if (f.vak) {
-    const { vak } = f;
-    const grouped = groupedStudentIds(f.groups);
-    const inVak = groupedStudentIds(
-      f.groups.filter((g) =>
-        passesVakFilter({ vakken: g.vak ? [g.vak] : [], jaarlagen: [g.jaarlaag] }, vak),
-      ),
-    );
-    const taught = (jaarlaag: string) =>
-      passesVakFilter({ jaarlagen: jaarlaag ? [jaarlaag] : [] }, vak);
-    students = students.filter((s) =>
-      grouped.has(s.id) ? inVak.has(s.id) : taught(studentJaarlaag(s)),
-    );
-  }
-
-  const user = f.eigenUser;
-  if (user || !f.zonderGroep) {
-    const shown = groupedStudentIds(
-      user ? f.groups.filter((g) => (g.docenten ?? []).includes(user)) : f.groups,
-    );
-    students = students.filter((s) => shown.has(s.id));
-  }
-
-  const q = f.query;
-  if (q) {
-    students = students.filter(
-      (s) =>
-        fullName(s).toLowerCase().includes(q) ||
-        String(s.id).includes(q) ||
-        (s.stamklas ?? '').toLowerCase().includes(q),
-    );
-  }
-  return students;
 }
 
 /** The ids of the students in at least one of `groups` (one set, not a scan per student). */

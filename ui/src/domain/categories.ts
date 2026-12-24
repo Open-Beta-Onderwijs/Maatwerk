@@ -88,10 +88,18 @@ export function categorieKey(c: Categorie): string {
 const soortenLabel = (c: Categorie): string =>
   c.schoolsoorten.map((s, i) => (i ? s.toLowerCase() : s)).join(c.samen ? ' & ' : ' / ');
 
-/** The Dutch heading: "Vwo & gymnasium 4 wiskunde A & wiskunde C", "Havo / vwo 1". */
-export function categorieHeading(school: CategorieSchool, sectie: string, c: Categorie): string {
+/**
+ * The Dutch heading: "Vwo & gymnasium 4 wiskunde A & wiskunde C", "Havo / vwo 1". `withVak`: name
+ * the vak, by default only when the sectie has several in the jaarlaag.
+ */
+export function categorieHeading(
+  school: CategorieSchool,
+  sectie: string,
+  c: Categorie,
+  withVak = showsVak(school, sectie, c.jaarlaag),
+): string {
   const head = `${soortenLabel(c) || 'Klas'} ${c.jaarlaag}`;
-  if (!showsVak(school, sectie, c.jaarlaag)) return head;
+  if (!withVak) return head;
   const names = c.vakken.map((k) => {
     const vak = school.vakken?.[k];
     return vak ? inSentence(vak.naam) : k;

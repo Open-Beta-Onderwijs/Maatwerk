@@ -18,7 +18,8 @@ import {
   type Shown,
   type VakNumbers,
 } from '../../domain/numbers';
-import { classVak } from '../../domain/cohorts';
+import { classVak } from '../../domain/category-sections';
+import { classOfStudents } from '../../domain/cohorts';
 import { groupFitsExam } from '../../domain/vakken';
 import { hasData } from '../../domain/has-data';
 import {
@@ -104,7 +105,10 @@ export interface ModelInput {
    * formats. Without them (unit tests) the year average is the crate's at afronden 1, no SE.
    */
   numbers?: VakNumbers | null;
-  /** The classes of a cohort (the jaarlaag overview); absent: the group itself. */
+  /**
+   * The classes of a cohort (the jaarlaag overview), of one vak or of the vakken of a combination;
+   * absent: the group itself. A student counts in the first class that has them.
+   */
   classes?: readonly Group[];
 }
 
@@ -120,8 +124,9 @@ function periodeOf(e: Exam): string {
 
 /**
  * The columns: originals of the jaarlaag with a volgnummer, by volgnummer, resits attached. A
- * class shows only the tests of its vak (user, 2026-12-10). A test that none of the `classes` takes
- * (M3 decision 47) is left out, unless a student here has data for it.
+ * class shows only the tests of its vak (user, 2026-12-10), a cohort those of its classes. A test
+ * that none of the `classes` takes (M3 decision 47) is left out, unless a student here has data
+ * for it.
  */
 export function columnsOf(
   group: Group,
@@ -138,7 +143,7 @@ export function columnsOf(
     );
   const exams = yearExams
     .filter((e) => String(e.jaarlaag) === String(group.jaarlaag ?? '') && e.volgnummer)
-    .filter((e) => groupFitsExam(group, e))
+    .filter((e) => classes.some((g) => groupFitsExam(g, e)))
     .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));
   const originals = exams.filter((e) => !e.parent_id);
   const cols = originals.flatMap((original) => {
@@ -220,17 +225,19 @@ export function buildGroupModel({
 }: ModelInput): GroupModel {
   const formats = numbers?.formats ?? { r: DEFAULT_FORMAT, se: DEFAULT_FORMAT };
   const columns = columnsOf(group, yearExams, classes, records);
-  // The averages of a class are over the tests of its vak only (user, 2026-12-10).
-  const vak = classVak(group);
-  const ownExams = yearExams.filter((e) => groupFitsExam(group, e));
+  const classOf = classOfStudents(classes ?? [group]);
   const rows = students.map((student) => {
     const rec = records.get(String(student.id)) ?? null;
-    const n = numbers ? numbersInVak(numbers, String(student.id), vak) : undefined;
+    // The averages are over the tests of the vak of the student's class only (user, 2026-12-10);
+    // a test of the other vak of a combination stays empty, also with a score from before.
+    const own = classOf.get(String(student.id)) ?? group;
+    const ownExams = yearExams.filter((e) => groupFitsExam(own, e));
+    const n = numbers ? numbersInVak(numbers, String(student.id), classVak(own)) : undefined;
     const year = numbers ? (n?.average ?? null) : shownOf(yearAverage(ownExams, rec), formats.r);
     const se = n?.se ?? null;
     return {
       student,
-      cells: columns.map((c) => cellOf(c, student, rec)),
+      cells: columns.map((c) => cellOf(c, student, groupFitsExam(own, c.original) ? rec : null)),
       yearAvg: year?.raw ?? null,
       seAvg: se?.raw ?? null,
       year,

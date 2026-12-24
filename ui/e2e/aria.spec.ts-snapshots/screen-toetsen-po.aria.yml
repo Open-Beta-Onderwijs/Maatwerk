@@ -12,6 +12,7 @@
 - main:
   - heading "Toetsen" [level=2]
   - text: 7 toetsen
+  - button "Alles inklappen"
   - button "PO toevoegen": + PO
   - button "Toets toevoegen": + Toets
   - complementary "Filters":
@@ -83,7 +84,8 @@
       - text: Periode 5
       - checkbox "Zonder periode" [checked]
       - text: Zonder periode
-  - heading "Jaarlaag 3" [level=3]
+  - heading "Havo / vwo 3, 7 toetsen · 3 groepen" [level=3]:
+    - button "Havo / vwo 3, 7 toetsen · 3 groepen" [expanded]: Havo / vwo 3 7 toetsen · 3 groepen
   - text: Periode 1
   - article:
     - text: HV301

@@ -6,8 +6,9 @@
 // every write again (`vakken::model::problems`, `locks::school`).
 
 import { categorie, categorieBadge } from './categories';
+import { takersOfBoth, type LeerlingGroep } from './combined-vakken';
 import { SCHOOLSOORTEN } from './schoolsoort';
-import type { Combinaties, Group, Vak } from './types';
+import type { Combinaties, Vak } from './types';
 import { sectieOf, vakkenOf, type VakSchool } from './vakken';
 
 /** A vak of Bijlage VI, as `vak_catalogue` returns it (`VakRow` in core). */
@@ -311,26 +312,12 @@ function withoutVak(c: Partial<Combinaties> | undefined, vak: string): Combinati
 
 // ── Combinations ───────────────────────────────────────────────────────────
 
-/** The groups of a sectie, as the check on the current year reads them. */
-export type LeerlingGroep = Pick<Group, 'subject' | 'vak' | 'jaarlaag' | 'student_ids'>;
-
 /**
  * The pairs of vakken (`a|b`, both orders) that some student of these groups takes both of, in a
  * jaarlaag they share (M3 decision 61; the core's `students_take_both`).
  */
 export function beideGevolgd(groups: readonly LeerlingGroep[], sectie: string): Set<string> {
-  const vakken = new Map<string, Set<string>>();
-  for (const g of groups) {
-    if (g.subject?.toLowerCase() !== sectie.toLowerCase() || !g.vak) continue;
-    for (const s of g.student_ids ?? []) {
-      const at = `${g.jaarlaag ?? ''}|${s}`;
-      vakken.set(at, (vakken.get(at) ?? new Set()).add(g.vak));
-    }
-  }
-  const out = new Set<string>();
-  for (const set of vakken.values())
-    for (const a of set) for (const b of set) if (a !== b) out.add(`${a}|${b}`);
-  return out;
+  return new Set(takersOfBoth(groups, sectie).keys());
 }
 
 export interface CombiContext {

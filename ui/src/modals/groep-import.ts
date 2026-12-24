@@ -5,6 +5,7 @@
 
 import { userMessage } from '../bridge/errors';
 import { confirmDialog } from '../components/dialog';
+import { splitInBoth } from '../domain/combined-vakken';
 import { decodeCsv, parseCSV } from '../domain/csv';
 import { candidateName } from '../domain/csv-import';
 import { sectieNaam, vakNaam } from '../domain/vakken';
@@ -286,10 +287,27 @@ export async function openGroupCSVImport(): Promise<void> {
   });
 }
 
+/** The links that are left out: the student would be in both vakken of a combination. */
+function refusedHtml(refused: ReturnType<typeof splitInBoth>['refused'], year: string): string {
+  if (!refused.length) return '';
+  const students = Store.getStudentsSync(year);
+  const groups = Store.getGroupsSync(year, null);
+  const lines = refused.map(({ assignment: { groupId, studentId }, vakken }) => {
+    const student = students.find((s) => s.id === studentId);
+    const group = groups.find((g) => g.id === groupId);
+    const [a, b] = vakken.map((v) => vakNaam(v));
+    return `<li>${esc(`${student ? fullName(student) : 'Leerling'} (${studentId}) in ${group?.name ?? groupId}: zit dan in ${a} en ${b}`)}</li>`;
+  });
+  return `
+    <p class="csv-note csv-note--invalid">${refused.length === 1 ? '1 koppeling wordt' : `${refused.length} koppelingen worden`} overgeslagen: een leerling kan niet in groepen van twee gecombineerde vakken zitten. Wijzig eerst de groepen, of laat de combinatie opheffen bij Instellingen › Combinatievakken / -groepen.</p>
+    <ul class="csv-list" data-testid="csv-refused">${lines.join('')}</ul>`;
+}
+
 export async function openGroupAssignmentCSVImport(): Promise<void> {
   const year = await chooseYear();
   if (!year) return;
   let assignments: ReturnType<typeof assignmentsFromCsvRows>['assignments'] = [];
+  let refused = 0;
 
   openImportModal({
     title: 'Groepsindeling importeren',
@@ -309,20 +327,25 @@ export async function openGroupAssignmentCSVImport(): Promise<void> {
       );
       for (const message of result.skipped) toast(message, 'error');
       assignments = result.assignments;
+      const groups = Store.getGroupsSync(year, null);
+      const split = splitInBoth(Store.getSchoolSync(), groups, assignments);
       const html =
-        assignments.length === 0
+        split.fit.length === 0
           ? '<p class="hint">Geen geldige koppelingen gevonden.</p>'
-          : `<p class="u-my-8-4"><strong>${assignments.length}</strong> koppelingen klaar om te importeren.</p>`;
-      return { html, ok: assignments.length > 0 };
+          : `<p class="u-my-8-4"><strong>${split.fit.length}</strong> ${split.fit.length === 1 ? 'koppeling' : 'koppelingen'} klaar om te importeren.</p>`;
+      return { html: html + refusedHtml(split.refused, year), ok: split.fit.length > 0 };
     },
     run: async () => {
+      const allGroups = await Store.getGroups(year, null);
+      // Again, on the groups as they are now.
+      const split = splitInBoth(Store.getSchoolSync(), allGroups, assignments);
+      refused = split.refused.length;
       const byGroup = new Map<string, Set<string>>();
-      for (const { groupId, studentId } of assignments) {
+      for (const { groupId, studentId } of split.fit) {
         let set = byGroup.get(groupId);
         if (!set) byGroup.set(groupId, (set = new Set()));
         set.add(studentId);
       }
-      const allGroups = await Store.getGroups(year, null);
       for (const [groupId, studentIds] of byGroup) {
         const group = allGroups.find((g) => g.id === groupId);
         if (!group) continue;
@@ -331,6 +354,8 @@ export async function openGroupAssignmentCSVImport(): Promise<void> {
       }
       return true;
     },
-    done: () => `Groepsindelingen geïmporteerd voor ${year}.`,
+    done: () =>
+      `Groepsindelingen geïmporteerd voor ${year}.` +
+      (refused ? ` ${refused === 1 ? '1 koppeling' : `${refused} koppelingen`} overgeslagen.` : ''),
   });
 }

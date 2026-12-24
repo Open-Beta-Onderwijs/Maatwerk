@@ -13,7 +13,8 @@ test('a student card shows bars, the year average with the trend and the last gr
 }) => {
   await login(page);
   await screen(page, 'leerlingen');
-  const card = page.locator('.s-card', { hasText: 'Sem van den Dekker' });
+  // In two groups of the sectie (3 nat cluster, 3a nat): a card in each (M3 decision 46).
+  const card = page.locator('.s-card', { hasText: 'Sem van den Dekker' }).last();
   await expect(card.locator('.s-card__avg-value')).toHaveText('7,7');
   await expect(card.locator('.trend-arrow')).toHaveAttribute('aria-label', 'Trend: sterk omlaag');
   await expect(card.locator('.s-card__small')).toHaveText('laatste 5,4');
@@ -54,7 +55,8 @@ test('an upper-school card alternates "laatste" with the SE average', async ({ p
   await seedFiles(page, files);
   await login(page);
   await screen(page, 'leerlingen');
-  const card = page.locator('.s-card', { hasText: 'Sem van den Dekker' });
+  // In two groups of the sectie (3 nat cluster, 3a nat): a card in each (M3 decision 46).
+  const card = page.locator('.s-card', { hasText: 'Sem van den Dekker' }).last();
   await expect(card.locator('.s-card__swap-a')).toHaveText('laatste 5,4');
   await expect(card.locator('.s-card__swap-b')).toHaveText(/^SE \d+,\d$/);
   await expect(card.locator('.s-card__swap')).toHaveAttribute('title', /^Laatste 5,4 · SE \d+,\d/);
@@ -75,8 +77,8 @@ test('a search keeps the numbers on the cards (computed once per data change)', 
   );
   await page.locator('#student-search').fill('Sem');
   // At once from the cache: no blank card, no new reads.
-  await expect(page.locator('.s-card')).toHaveCount(1);
-  await expect(page.locator('.s-card__avg-value')).toHaveText('7,7');
+  await expect(page.locator('.s-card')).toHaveCount(2); // in both groups
+  await expect(page.locator('.s-card__avg-value')).toHaveText(['7,7', '7,7']);
   const reads = await page.evaluate(
     (n) =>
       (window as unknown as { __maatwerkMock: { calls: unknown[][] } }).__maatwerkMock.calls

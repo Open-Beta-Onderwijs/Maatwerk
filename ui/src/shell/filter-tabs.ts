@@ -4,7 +4,8 @@
 // 73): Schoolsoort, Vak and Eigen as radios, "Leerlingen zonder groep" and Soort resultaat. What
 // was chosen is kept apart from what holds: a choice whose option is gone (another year, a changed
 // combination, a vak that was removed) reads as "Alle", which the radio then shows, and comes back
-// with its option. No DOM; filter-state.ts loads and stores it.
+// with its option. The folded category headings are kept with them; "Wis filters" leaves those.
+// No DOM; filter-state.ts loads and stores it.
 
 import type { FilterState, SavedTab } from '../store/types';
 import { TEST_KINDS, type TestKind } from '../domain/test-type';
@@ -40,6 +41,26 @@ const freshTabs = (eigen = false): Record<ListTab, TabState> => ({
 let chosen = freshTabs();
 /** Per tab: the combinations of schoolsoorten that its own items have ("Havo / vwo"). */
 let mixes: Record<ListTab, string[][]> = { leerlingen: [], groepen: [], toetsen: [] };
+
+/** Per tab: the keys of the folded category headings. */
+const noneFolded = (): Record<ListTab, Set<string>> => ({
+  leerlingen: new Set(),
+  groepen: new Set(),
+  toetsen: new Set(),
+});
+let folded = noneFolded();
+/** Per tab: the headings that start folded and were opened. */
+let opened = noneFolded();
+
+export const isFolded = (tab: ListTab, key: string, startsFolded = false): boolean =>
+  startsFolded ? !opened[tab].has(key) : folded[tab].has(key);
+
+/** Only what differs from how the heading starts is kept. */
+export function foldInTab(tab: ListTab, key: string, fold: boolean, startsFolded = false): void {
+  const differs = (startsFolded ? opened : folded)[tab];
+  if (fold !== startsFolded) differs.add(key);
+  else differs.delete(key);
+}
 
 export function chooseInTab(tab: ListTab, change: Partial<TabState>): void {
   chosen[tab] = { ...chosen[tab], ...change };
@@ -110,6 +131,8 @@ export function savedTabs(): Partial<Record<ListTab, SavedTab>> {
           eigen: c.eigen,
           ...(tab === 'leerlingen' ? { zonderGroep: c.zonderGroep } : {}),
           ...(tab === 'toetsen' && !all ? { soorten: [...c.soorten] } : {}),
+          ...(folded[tab].size ? { ingeklapt: [...folded[tab]] } : {}),
+          ...(opened[tab].size ? { uitgeklapt: [...opened[tab]] } : {}),
         },
       ];
     }),
@@ -123,6 +146,8 @@ export function savedTabs(): Partial<Record<ListTab, SavedTab>> {
  */
 export function loadTabs(saved: FilterState | null): void {
   mixes = { leerlingen: [], groepen: [], toetsen: [] };
+  folded = noneFolded();
+  opened = noneFolded();
   const tabs: unknown = saved?.tabs;
   if (!tabs || typeof tabs !== 'object') {
     chosen = freshTabs(saved?.eigenOnly === true);
@@ -130,9 +155,13 @@ export function loadTabs(saved: FilterState | null): void {
   }
   chosen = freshTabs();
   const text = (v: unknown) => (typeof v === 'string' ? v : '');
+  const keys = (v: unknown) =>
+    new Set(Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string') : []);
   for (const tab of LIST_TABS) {
     const s = (tabs as Partial<Record<ListTab, SavedTab | null>>)[tab];
     if (!s || typeof s !== 'object') continue;
+    folded[tab] = keys(s.ingeklapt);
+    opened[tab] = keys(s.uitgeklapt);
     const list = Array.isArray(s.soorten) ? s.soorten : null;
     const kept = ALL_KINDS.filter((k) => list?.includes(k));
     chosen[tab] = {

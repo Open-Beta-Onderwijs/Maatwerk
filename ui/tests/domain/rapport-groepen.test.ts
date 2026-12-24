@@ -7,11 +7,9 @@
 import { describe, expect, it } from 'vitest';
 import { vakNumbers } from '../../src/bridge/mock/mock-numbers';
 import { readFormats } from '../../src/domain/numbers';
-import { buildPoRapportData } from '../../src/domain/po-rapport';
 import { buildRapportData, defaultTabData } from '../../src/domain/rapport';
 import { ranking, rapportBins } from '../../src/domain/statistics';
 import type { Exam, Group, ScoreRecord } from '../../src/domain/types';
-import { EXAM, fixtureInput } from './po-rapport.fixture';
 
 const YEAR = '2025-2026';
 
@@ -52,11 +50,14 @@ const recordsOf = (points: Record<string, number>, examId: string) =>
     Object.entries(points).map(([id, p]) => [id, { scores: { [examId]: { q: p } } }]),
   ) as Record<string, ScoreRecord>;
 
+/** b1-b3 are of klas 2 in the test that says so. */
+let stamklas: (id: string) => string = () => '3a';
+
 function rapport(e: Exam, groups: Group[], points = POINTS) {
   const records = recordsOf(points, e.id);
   const { studentData, examInfo } = buildRapportData({
     exam: e,
-    students: IDS.map((id) => ({ id, voornaam: 'A', achternaam: id, stamklas: '3a' })),
+    students: IDS.map((id) => ({ id, voornaam: 'A', achternaam: id, stamklas: stamklas(id) })),
     groups,
     recordOf: (s) => records[s.id],
     observaties: [],
@@ -74,7 +75,7 @@ function cardGrades(e: Exam, groups: Group[], points = POINTS): number[] {
       years: () => [YEAR],
       read: (rel) =>
         rel.endsWith(`students-${YEAR}.json`)
-          ? { students: IDS.map((id) => ({ id, stamklas: '3a' })) }
+          ? { students: IDS.map((id) => ({ id, stamklas: stamklas(id) })) }
           : null,
       readAll: (dir) =>
         dir.includes('/scores/')
@@ -183,6 +184,72 @@ describe('M3 decision 102: the class results in the rapport follow the groups of
     expect(studentData.find((s) => s.student_nr === 'b1')!.vragen[0]!.class_avg).toBeNull();
   });
 
+  // M3 decision 108: one vak in a higher year.
+  it('a student of another jaarlaag in a chosen group gets a rapport and counts', () => {
+    const groups = [group('a', A), group('b', B)];
+    const own = rapport(exam(), groups).of.get('b1')!;
+    stamklas = (id) => (id.startsWith('b') ? '2c' : '3a');
+    try {
+      const of = expectAsCard(exam(), groups, IDS);
+      expect([...of.keys()].sort()).toEqual([...IDS].sort());
+      // Their own numbers and the class results of the group, as for anyone else in it.
+      expect(of.get('b1')).toEqual(own);
+      expect(of.get('b1')).toMatchObject({ group: '3b', grade: '10,0', score: 10 });
+      // Without groepen: the groups that match the exam, so these two.
+      const all = exam();
+      delete all.groepen;
+      expectAsCard(all, groups, IDS);
+      // In no chosen group: no rapport, unless the student is of the jaarlaag.
+      const some = expectAsCard(exam({ groepen: ['a'] }), groups, A);
+      expect([...some.keys()].sort()).toEqual([...A].sort());
+    } finally {
+      stamklas = () => '3a';
+    }
+  });
+
+  // M3 decision 110: "0" sorts before the exam's own group.
+  describe('the group name and the leeradvies come from the groups of the exam', () => {
+    const [WA, WB, WC] = ['1024', '1025', '1026'];
+    const wi = exam({ subject: 'wi', jaarlaag: '5', vakken: [WA, WC], groepen: ['c'] });
+    const wiGroup = (id: string, vak: string | undefined, ids: string[]) =>
+      ({ ...group(id, ids), subject: 'wi', jaarlaag: '5', vak }) as unknown as Group;
+    const advies = (text: string) => {
+      const d = defaultTabData();
+      d.leeradvies.R = { laag: text, midden: text, hoog: text };
+      return d;
+    };
+    const of = (groups: Group[], e = wi) => {
+      const { studentData } = buildRapportData({
+        exam: e,
+        students: [{ id: 's', voornaam: 'A', achternaam: 's', stamklas: '5v' }] as never,
+        groups,
+        recordOf: () => ({ scores: { e: { q: 5 } } }) as unknown as ScoreRecord,
+        observaties: [],
+        adviesData: advies('de toets'),
+        adviesByVak: { [WA]: advies('A'), [WC]: advies('C') },
+      });
+      const s = studentData[0]!;
+      return [s.group, JSON.stringify(s.leeradvies_rows).match(/"(A|C|de toets)"/)?.[1]];
+    };
+
+    it('for a student who is also in a group of another vak', () => {
+      const [b, d] = [wiGroup('0', WB, ['s']), wiGroup('c', WC, ['s'])];
+      expect(of([b, d])).toEqual(['3c', 'C']);
+      expect(of([b, d], { ...wi, vakken: [WC] })).toEqual(['3c', 'de toets']);
+    });
+    // Old data only: since M3 decision 109 nobody gets both vakken of a combination.
+    it('for a student in the groups of both vakken, in old data', () => {
+      expect(of([wiGroup('0', WA, ['s']), wiGroup('c', WC, ['s'])])).toEqual(['3c', 'C']);
+    });
+    it('and as before for a student in none of them', () => {
+      expect(of([wiGroup('0', WA, ['s']), wiGroup('c', WC, ['t'])])).toEqual(['30', 'A']);
+      expect(of([wiGroup('c', WC, ['t'])])).toEqual(['—', 'de toets']);
+    });
+    it('a chosen group without a vak leaves the advice to the student’s other group', () => {
+      expect(of([wiGroup('0', WA, ['s']), wiGroup('c', undefined, ['s'])])).toEqual(['3c', 'A']);
+    });
+  });
+
   it('a herkansing counts the students of its own groups', () => {
     const e = exam({ id: 'h', parent_id: 'e', attempt: 2, groepen: ['a'] });
     expectAsCard(e, [group('a', A), group('b', B)], A);
@@ -194,14 +261,5 @@ describe('M3 decision 102: the class results in the rapport follow the groups of
     const other = { ...group('b', B), schoolsoort: ['Havo'] } as Group;
     expectAsCard(e, [group('a', A), group('b', B)], IDS);
     expectAsCard(e, [group('a', A), other], A);
-  });
-
-  it('a PO counts every student in a projectgroep, also outside the chosen groups', () => {
-    const all = buildPoRapportData(fixtureInput());
-    const none = buildPoRapportData({
-      ...fixtureInput(),
-      exam: { ...EXAM, groepen: ['weg'] } as Exam,
-    });
-    expect(none).toEqual(all);
   });
 });

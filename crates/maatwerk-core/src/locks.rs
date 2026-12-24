@@ -17,6 +17,7 @@ use crate::vakken::items::{exam_categorie, exam_vakken, group_vak, names_groups,
 use crate::vakken::model::{SchoolVakken, item_problems};
 use crate::{Error, Result};
 
+mod combined;
 pub mod school;
 pub mod usage;
 
@@ -340,15 +341,23 @@ fn same(a: Option<&Value>, b: Option<&Value>) -> bool {
     }
 }
 
-/// 2.2: a group with students keeps its name, jaarlaag, schoolsoort and vak, and is not deleted.
+/// 2.2: a group with students keeps its name, jaarlaag, schoolsoort and vak, and is not deleted. No
+/// student gets both vakken of a combination ([`combined`]).
 fn guard_group(storage: &Storage, rel: &RelPath, new: Option<&Value>) -> Result<()> {
-    let Some(old) = storage
+    let old = storage
         .read_json(rel)
-        .map_err(|e| unreadable(rel.as_str(), &e))?
-    else {
-        return Ok(());
-    };
-    let members = group_students(&old).len();
+        .map_err(|e| unreadable(rel.as_str(), &e))?;
+    if let Some(old) = &old {
+        guard_group_fields(rel, old, new)?;
+    }
+    match new {
+        Some(new) => combined::guard_group(storage, rel, old.as_ref(), new),
+        None => Ok(()),
+    }
+}
+
+fn guard_group_fields(rel: &RelPath, old: &Value, new: Option<&Value>) -> Result<()> {
+    let members = group_students(old).len();
     if members == 0 {
         return Ok(());
     }
@@ -367,7 +376,7 @@ fn guard_group(storage: &Storage, rel: &RelPath, new: Option<&Value>) -> Result<
         .iter()
         .filter(|(key, _)| !same(old.get(*key), new.get(*key)))
         // An unknown vak may be filled in (M3 decision 63).
-        .filter(|(key, _)| *key != "vak" || group_vak(&old).is_some())
+        .filter(|(key, _)| *key != "vak" || group_vak(old).is_some())
         .map(|(_, label)| *label)
         .collect();
     if changed.is_empty() {

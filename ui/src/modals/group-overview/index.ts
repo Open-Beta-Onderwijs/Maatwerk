@@ -150,8 +150,9 @@ export async function openJaarlaagOverview(
   prefetched?: GroupData,
 ): Promise<void> {
   // The classes as they are now (a reopen after a change finds the cohort again by its key).
-  const now = cohortsOf(Store.getGroupsSync(year) as SchoolGroup[]).get(cohort.key);
-  if (!now) return;
+  const found = cohortsOf(Store.getGroupsSync(year) as SchoolGroup[]).get(cohort.key);
+  if (!found) return;
+  const now = { ...found, title: cohort.title };
   const all = Store.getStudentsSync(year) as Student[];
   const seen = new Set<string>();
   const students = now.groups.flatMap((g) =>
@@ -270,7 +271,8 @@ async function openOverview(
   const dialog = openModal({
     key: cohort ? 'jaarlaag-overview' : 'group-overview',
     title: group.name,
-    badge: (cohort ? cohort.schoolsoort : (group.schoolsoort ?? [])).join(', ') || undefined,
+    // A cohort's title names its schoolsoorten.
+    badge: cohort ? undefined : (group.schoolsoort ?? []).join(', ') || undefined,
     subtitle: subtitle(),
     size: 'xl',
     fixedHeight: true,

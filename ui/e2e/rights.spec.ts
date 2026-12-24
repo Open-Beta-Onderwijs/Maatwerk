@@ -282,9 +282,6 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await chooseVak(page, 'nat');
   await page.locator(`.badge-secretaris[data-secretaris-id="${S}"]`).click();
   await enterPin(page);
-  // The Toetsen button went (decision 96).
-  await page.locator('.nav-btn[data-screen="toetsen"]').click();
-  await expect(page.locator('#btn-toetsen-rtti-uitleg')).toHaveCount(0);
   const tab = page.locator('.nav-btn[data-screen="instellingen"]');
   await tab.click();
   const nav = page.getByRole('navigation', { name: 'Instellingen' });

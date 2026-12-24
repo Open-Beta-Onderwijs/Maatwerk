@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// SCREEN: Groepen. Group cards side by side per jaarlaag, shaped like the exam
+// SCREEN: Groepen. Group cards side by side per category, shaped like the exam
 // cards (F-09, F-35, step 46): name with the schoolsoort pill and the actions on
 // top; the first names (two lines at most) with the distribution of the
 // averages top right; "<docent> · <n> leerlingen" with the mean ± SD and %
@@ -32,7 +32,9 @@ import { arrangeCards, cohortCardNumbers, cohortsOf, type Cohort } from '../doma
 import { groupDistHtml, groupStatsHtml } from './cards/card-html';
 import { startSwapClock } from './cards/swap-clock';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
-import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import { countOfText, countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import { sectionHtml, shownOfText, wireSections } from './cards/category-section';
+import { categorySections, countBy, groupPlace, placeKey } from '../domain/category-sections';
 import { skelLine } from '../components/skeleton';
 import { filterGroups } from './groepen/filter';
 
@@ -244,6 +246,7 @@ export async function renderGroepenForYear(year: string): Promise<void> {
   const total = (Store.getGroupsSync(year) as Group[]).length;
   setFilterCount('filter-row-groepen', countOfText(groups.length, total, 'groep', 'groepen'));
 
+  const view = { tab: 'groepen', searching: !!query } as const;
   if (groups.length === 0) {
     container.className = 'card-list';
     container.innerHTML =
@@ -252,29 +255,33 @@ export async function renderGroepenForYear(year: string): Promise<void> {
         : total
           ? emptyByFiltersHtml('groepen')
           : `<p class="hint">Geen groepen voor ${esc(year)}.</p>`;
+    wireSections(container, view);
     return;
   }
 
-  container.className = 'card-list g-cards';
+  container.className = 'cat-list';
+  const all = Store.getGroupsSync(year) as Group[];
   // Cohorts over every class of the year, not only the filtered ones (decision 161).
-  const cohorts = cohortsOf(Store.getGroupsSync(year) as Group[]);
-  const items = arrangeCards(groups, cohorts);
-  let html = '';
-  let lastJl: string | null = null;
-  for (const item of items) {
-    const g = item.kind === 'group' ? item.group : item.cohort.groups[0]!;
-    const jl = String(g.jaarlaag ?? '—');
-    if (jl !== lastJl) {
-      html += `<div class="section-heading-jaarlaag">Jaarlaag ${esc(jl)}</div>`;
-      lastJl = jl;
-    }
-    html +=
-      item.kind === 'group'
-        ? groupCardHtml(item.group, students, users)
-        : cohortCardHtml(item.cohort);
-  }
-  const shownCohorts = items.flatMap((i) => (i.kind === 'cohort' ? [i.cohort] : []));
-  container.innerHTML = html;
+  const everySectie = !!Store.isAdminActive() && !getAdminSubjectFilter();
+  const cohorts = cohortsOf(all, { everySectie });
+  const shownCohorts: Cohort<Group>[] = [];
+  const totals = countBy(all, (g) => placeKey(groupPlace(g)));
+  container.innerHTML = categorySections(groups, groupPlace, { everySectie })
+    .map((section) => {
+      const cards = arrangeCards(section.items, cohorts).map((item) => {
+        if (item.kind === 'group') return groupCardHtml(item.group, students, users);
+        shownCohorts.push(item.cohort);
+        return cohortCardHtml(item.cohort);
+      });
+      const n = section.items.length;
+      const leerlingen = new Set(section.items.flatMap((g) => g.student_ids.map(String))).size;
+      return sectionHtml(section, view, {
+        count: `${shownOfText(n, totals.get(section.key) ?? n, 'groep', 'groepen')} · ${countText(leerlingen, 'leerling', 'leerlingen')}`,
+        body: `<div class="card-list g-cards">${cards.join('')}</div>`,
+      });
+    })
+    .join('');
+  wireSections(container, view);
   container.onclick = (e) => {
     const target = e.target as HTMLElement;
     // The distribution and the numbers sit above the name's card-wide click area (they carry

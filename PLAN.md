@@ -122,6 +122,12 @@ decisions: next number, date, "user" or "Claude (tell the user)".
 | 103 | (2026-12-23, M3.5 stop 1) **The look of the header and the filters is OK** (catalogue before/after). The ARIA snapshots `exam-menu`, `user-menu-teacher` and `user-menu-admin` are re-recorded for it; only those three                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | user                   |
 | 104 | (2026-12-23, M3.5 stop 1) **Header and filters, the choices built on the way are OK:** "Eigen toetsen" (groepen, leerlingen) is a chip and goes with Wis filters (replaces decision 144 of 1.0); Jaarlaag stays shared by all tabs, and Schoolsoort, Vak, Eigen and Soort resultaat are per tab, Wis filters clearing its own tab and Jaarlaag; after the update Schoolsoort and Vak start at "Alle" and Eigen is taken over from 1.2; a "Havo / vwo" group is a choice of its own; Vak on Leerlingen goes by the vak of the student's groups, without groups by the jaarlaag; "Alle" also shows groups and students without a schoolsoort; the admin's group "Vak" on Groepen is called "Sectie"; Periode stays at the bottom on Toetsen | user                   |
 | 105 | (2026-12-23) **The rapport numbers of M3 decision 102 are OK** as in `docs/notes/M3.5-rapport-numbers.md`, including no "beste 10%/20%" line for a student outside the chosen groups. **The tie rule of the "beste 10%/20%" lines stays** (step 19 decision 16, `docs/reference/typst-contract.md`): students with the same grade share the place of the first of them (option A in the note)                                                                                                                                                                                                                                                                                                                                             | user                   |
+| 106 | (2026-12-23, M3.6) **The `school` fixture is repaired in M3.6**, in a fuller version that looks like a real school (with `demo` as the example); klas 6 loses its havo students. `demo` waits for M3.7. All of it synthetic, fixed seed, about as large as before                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | user                   |
+| 107 | (2026-12-23, M3.6) **"Leerlingen zonder groep" lists only students of a schoolsoort that the sectie teaches** (adds to M3 decision 46)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | user                   |
+| 108 | (2026-12-23, M3.6; review M3.5 M1) **The rapport goes by the groups of the exam:** a student in a chosen group counts in the class results whatever their own jaarlaag, as on the card and in the overview (a real case: one vak in a higher year). **That student gets a rapport for the exam too.** Changes numbers: `docs/notes/M3.6-numbers.md`                                                                                                                                                                                                                                                                                                                                                                                       | user                   |
+| 109 | (2026-12-23, M3.6) **No student is in groups of both vakken of a combination** in one jaarlaag, as two vakken that a student takes both of are not combined (M3 decision 61). Core refuses both; who is in both already blocks nothing else, nor do the migration and a restored snapshot. The CSV import skips and lists these students and imports the rest                                                                                                                                                                                                                                                                                                                                                                             | user                   |
+| 110 | (2026-12-23, M3.6; review M3.5 m1) **The group name on the rapport, and with it the leeradvies, come from the exam's own groups first**; for a student in none of them it stays as it was                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | user                   |
+| 111 | (2026-12-24, M3.6, user) **The ARIA snapshots `exam-menu`, `user-menu-teacher` and `user-menu-admin` are re-recorded in M3.6**, as in M3 decision 103: they show the lists with the category headings behind their menu. Only these three; the numbers and the catalogue of M3.6 are a separate OK                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## 2. Working rules
 
@@ -151,7 +157,7 @@ wiskunde-only).
 | M3.3 | Instellingen and login for vakken and secties        | L    | done    |
 | M3.4 | Exams: groups, badge, numbering                      | M    | done    |
 | M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | done    |
-| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | planned |
+| M3.6 | Categories, Leerlingen per group and verzamelkaarten | L    | done    |
 | M3.7 | Demo, README shots, CI and release 1.3.0             | M    | planned |
 
 ## 4. Steps
@@ -437,10 +443,17 @@ admin-groepen, admin-leerlingen. Numbers unchanged.
 **Goal:** the folding category headings on the three tabs, Leerlingen per group with a card per
 vak, verzamelkaarten over combined groups.
 
-**Decisions:** M3 decisions 42, 46, 49, 53, 61, 63, 73.
+**Decisions:** M3 decisions 42, 46, 49, 53, 61, 63, 73, 106-110.
 
-**Sub-tasks:**
+**Sub-tasks** (the four before a: user, 2026-12-23, a commit each):
 
+- **`school` fixture** (M3 decision 106): every toets on disk, a structure like a real school, the odd
+  cases few and named.
+- **Combined vakken** (M3 decision 109): a lock on groups and on combinations in core, Groep bewerken,
+  the import and the mock.
+- **Rapport by the groups** (M3 decision 108): class results, and a rapport for a student of another
+  jaarlaag.
+- **Group name and leeradvies on the rapport** (M3 decision 110).
 - **a. Category headings** on Groepen, Toetsen and Leerlingen (admin views too): order
   jaarlaag, schoolsoort, vak, name; the labels of M3.1d; fold with counts, remembered (M3
   decision 73); "Alles inklappen" in the header; the "Vak onbekend" heading (M3 decision 63).
@@ -453,10 +466,15 @@ vak, verzamelkaarten over combined groups.
   vak; `statsOfAverages` and `histogramOfAverages` over each student's own vak average (no new
   grade function); the jaarlaag overview modal (`group-overview/index.ts`, `model.ts`) keyed by
   category.
-- **Stop 1:** `/numbers-diff` (student cards per vak, verzamelkaarten over combinations) and the
-  user's OK.
+- **Stop 1:** `/numbers-diff` (rapport, student cards per vak, verzamelkaarten over combinations) and
+  the user's OK.
 - **Stop 2:** catalogue before/after.
-- **d. Finish:** `/step-finish`.
+- **d. Finish:** `/step-finish`. Alongside the review a check of the tests (user, 2026-12-24): which
+  ones no longer test anything, because the stricter 1.3 data model does not allow their premise any
+  more? List them (file, test name, why the premise cannot happen) and fix them.
+- The step does not wait at the two stops (user, 2026-12-24): after Stop 1 it goes on with the
+  catalogue, the finish, an exe for the user to test and the PR. The user approves the numbers and the
+  catalogue before the merge.
 
 **Views touched:** screen-leerlingen, screen-groepen, screen-toetsen(-po), admin-groepen,
 admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.

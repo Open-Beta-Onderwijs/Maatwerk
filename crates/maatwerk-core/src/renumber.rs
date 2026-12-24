@@ -125,7 +125,7 @@ fn bad(message: impl Into<String>) -> Error {
 }
 
 /// The school year of `now`: it turns over on 1 August (`currentSchoolYear` in the UI).
-fn school_year(now: SystemTime) -> String {
+pub(crate) fn school_year(now: SystemTime) -> String {
     let now = time::OffsetDateTime::from(now);
     let from = now.year() - i32::from(u8::from(now.month()) < 8);
     format!("{from}-{}", from + 1)
@@ -182,7 +182,7 @@ fn draft(
     let new = match school {
         Some(school) => {
             let new = SchoolVakken::read(school);
-            if let Some(message) = problem(storage, &old, &new, &years)? {
+            if let Some(message) = problem(storage, &old, &new, &years, &current)? {
                 return Err(Error::EditLocked {
                     path: rel.to_string(),
                     message,

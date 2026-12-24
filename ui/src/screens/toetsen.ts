@@ -14,7 +14,7 @@ import {
 import { resitsOf } from '../domain/attempts';
 import { attemptLabel, examNumber } from '../domain/exam-info';
 import { gradeTextColor } from '../domain/grade-colors';
-import type { Exam, Observatie } from '../domain/types';
+import type { Exam, Group, Observatie } from '../domain/types';
 import { examCategorie } from '../domain/vakken';
 import { applyStyleData } from '../utils/style-data';
 import { openExamOverviewModal } from '../modals/exam-overview';
@@ -35,7 +35,21 @@ import {
 } from './toetsen/card-model';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
-import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import { countOfText, countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import {
+  sectionHtml,
+  shownOfText,
+  unfoldAround,
+  wireSections,
+  type SectionsView,
+} from './cards/category-section';
+import {
+  categorySections,
+  countBy,
+  examPlace,
+  groupPlace,
+  placeKey,
+} from '../domain/category-sections';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { COLUMNS, gridHtml, miniHistHtml, type CardKind } from './toetsen/cards';
 import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
@@ -134,6 +148,7 @@ export function revealAttempt(year: string, examId: string): void {
     `.tgrid-cell--stack[data-stack="${CSS.escape(root.id)}"]`,
   );
   if (!cell) return;
+  unfoldAround(container, cell);
   openStack(container, root.id);
   cell.scrollIntoView({ block: 'nearest' });
 }
@@ -272,22 +287,32 @@ window.matchMedia?.(NARROW).addEventListener?.('change', () => {
     void renderToetsenList();
 });
 
-/** Sections per jaarlaag: label and grid. */
-function listHtml(exams: Exam[], attemptsOf: (e: Exam) => Exam[]): string {
+/** A section per category: heading, counts and grid. `all`: every exam of the year. */
+function listHtml(
+  exams: Exam[],
+  all: Exam[],
+  attemptsOf: (e: Exam) => Exam[],
+  view: SectionsView,
+): string {
   const columns = gridColumns();
   columnsDrawn = columns;
-  const originals = exams.filter((e) => !e.parent_id);
-  const byJl = new Map<string, Exam[]>();
-  for (const e of originals) {
-    const jl = String(e.jaarlaag ?? '—');
-    if (!byJl.has(jl)) byJl.set(jl, []);
-    byJl.get(jl)!.push(e);
-  }
-  return [...byJl]
-    .map(
-      ([jl, list]) =>
-        `<section class="tsection"><h3 class="tsection-label">Jaarlaag ${esc(jl)}</h3>${gridHtml(list, attemptsOf, columns)}</section>`,
-    )
+  const originals = (list: Exam[]) => list.filter((e) => !e.parent_id);
+  const totals = countBy(originals(all), (e) => placeKey(examPlace(e)));
+  const groups = countBy(Store.getGroupsSync(currentYear()) as Group[], (g) =>
+    placeKey(groupPlace(g)),
+  );
+  return categorySections(originals(exams), examPlace)
+    .map((section) => {
+      const n = section.items.length;
+      const g = groups.get(section.key) ?? 0;
+      return sectionHtml(section, view, {
+        count: [
+          shownOfText(n, totals.get(section.key) ?? n, 'toets', 'toetsen'),
+          ...(g ? [countText(g, 'groep', 'groepen')] : []),
+        ].join(' · '),
+        body: gridHtml(section.items, attemptsOf, columns),
+      });
+    })
     .join('');
 }
 
@@ -330,6 +355,12 @@ export async function renderToetsenList() {
     countOfText(originals(exams), originals(all), 'toets', 'toetsen'),
   );
 
+  const view = {
+    tab: 'toetsen',
+    searching: !!query,
+    // A folded section has no size: its stacks are laid out when it opens.
+    onUnfold: () => initStacks(container),
+  } as const;
   if (exams.length === 0) {
     container.innerHTML =
       query && unsearched.length
@@ -337,10 +368,12 @@ export async function renderToetsenList() {
         : all.length
           ? emptyByFiltersHtml('toetsen')
           : `<p class="hint">Geen toetsen voor ${esc(year)}.</p>`;
+    wireSections(container, view);
     return;
   }
 
-  container.innerHTML = listHtml(exams, attemptsOf);
+  container.innerHTML = listHtml(exams, all, attemptsOf, view);
+  wireSections(container, view);
   applyStyleData(container);
   initStacks(container);
   void fillExamPresence();

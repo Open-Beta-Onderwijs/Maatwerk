@@ -11,6 +11,7 @@
 - main:
   - heading "Leerlingen" [level=2]
   - text: 8 leerlingen
+  - button "Alles inklappen"
   - button "↑ CSV importeren"
   - button "Leerling toevoegen"
   - complementary "Filters":
@@ -46,7 +47,10 @@
       - text: Klas 5
       - checkbox "Klas 6" [checked]
       - text: Klas 6
-  - text: /Jaarlaag 3 3a D'Angelo O'Neill · \d+/
+  - heading "Havo / vwo 3, 8 leerlingen" [level=3]:
+    - button "Havo / vwo 3, 8 leerlingen" [expanded]: Havo / vwo 3 8 leerlingen
+  - heading "3a" [level=4]
+  - text: /D'Angelo O'Neill · \d+/
   - button "Leerling bewerken"
   - button "Leerling verwijderen" [disabled]
   - text: /Marie-Claire 't Hart · \d+/

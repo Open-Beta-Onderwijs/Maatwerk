@@ -7,10 +7,11 @@
 // only turns them into what the card draws.
 
 import { formatGrade } from './format';
-import type { Formats, StudentNumbers } from './numbers';
+import { numbersInVak, type StudentNumbers, type VakNumbers } from './numbers';
 import type { AverageFormat, Histogram, Stats, Trend } from './statistics';
 import type { Exam } from './types';
 import { examNumber } from './exam-info';
+import { groupFitsExam } from './vakken';
 
 /** One bar of a student card: one test (its best attempt), in volgnummer order. */
 interface CardBar {
@@ -39,31 +40,41 @@ export interface StudentCard {
   se: ShownAverage | null;
 }
 
-/** The card of one student from `VakNumbers.students[id]`; `exams` names the bars. */
+/**
+ * The card of one student in a group of `vak`: the bars and numbers over that vak's exams, as
+ * `numbersInVak` (M3 decision 46); null: over every exam of the sectie. `exams` names the bars.
+ */
 export function studentCard(
-  n: StudentNumbers | undefined,
+  numbers: VakNumbers,
+  studentId: string,
+  vak: string | null,
   exams: readonly Exam[],
-  formats: Formats,
 ): StudentCard {
+  const { formats } = numbers;
+  const n = numbers.students[studentId];
   if (!n) return { bars: [], average: null, last: null, trend: null, se: null };
   const byId = new Map(exams.map((e) => [e.id, e]));
-  const bars = n.bars.map((b) => {
-    const exam = byId.get(b.examId);
-    const nr = exam?.volgnummer != null ? `${examNumber(exam)} · ` : '';
-    return {
-      grade: b.grade,
-      title: `${nr}${exam?.title ?? ''}: ${formatGrade(b.grade)}`,
-      diagnostic: b.diagnostic,
-    };
-  });
+  const own = numbersInVak(numbers, studentId, vak);
+  const fits = (id: string) => groupFitsExam({ vak }, byId.get(id));
+  const bars = n.bars
+    .filter((b) => fits(b.examId))
+    .map((b) => {
+      const exam = byId.get(b.examId);
+      const nr = exam?.volgnummer != null ? `${examNumber(exam)} · ` : '';
+      return {
+        grade: b.grade,
+        title: `${nr}${exam?.title ?? ''}: ${formatGrade(b.grade)}`,
+        diagnostic: b.diagnostic,
+      };
+    });
   const shown = (s: StudentNumbers['average'], fmt: AverageFormat): ShownAverage | null =>
     s ? { value: s.shown, fails: s.fails, fmt } : null;
   return {
     bars,
-    average: shown(n.average, formats.r),
-    last: n.trend?.last ?? null,
-    trend: n.trend,
-    se: n.upper ? shown(n.se, formats.se) : null,
+    average: shown(own?.average ?? null, formats.r),
+    last: own?.trend?.last ?? null,
+    trend: own?.trend ?? null,
+    se: n.upper ? shown(own?.se ?? null, formats.se) : null,
   };
 }
 

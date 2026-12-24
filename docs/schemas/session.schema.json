@@ -53,6 +53,20 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "ingeklapt": {
+                  "description": "The folded category headings.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "uitgeklapt": {
+                  "description": "The headings that start folded (leerlingen zonder groep, klas 4-6) and are open.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               }
             }

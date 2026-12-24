@@ -447,7 +447,6 @@ test.describe('a PO on the Toetsen screen', () => {
     await menu(page, PO_ID, 'PO bewerken');
     const e = dlg(page);
     await expect(e.locator('.dlg-title')).toHaveText('PO bewerken');
-    await expect(e.locator('#po-rubric-host')).toHaveClass(/csel--disabled|csel/);
     await expect(e.locator('#po-rubric-host .csel-trigger')).toBeDisabled();
     // Jaarlaag and schoolsoort too (edit-locks.md decision 8); the name stays free.
     for (const b of await e.locator('.jl-btn, .ss-btn').all()) await expect(b).toBeDisabled();

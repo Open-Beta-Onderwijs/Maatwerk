@@ -136,3 +136,25 @@ describe('C8: student ids compare as strings', () => {
     expect(res.students[0]!.group?.id).toBe('g');
   });
 });
+
+describe('the class of the student is one of the exam (rule of M3 decision 110)', () => {
+  it('a chosen group before an unticked one; without a chosen one it stays as it was', async () => {
+    const { assignOpdrachten } = await import('../../src/domain/opdrachten');
+    const group = (id: string, student_ids: string[]) => ({
+      ...{ id, name: `3${id}`, subject: 'nat', jaarlaag: '3', student_ids },
+    });
+    const { students } = assignOpdrachten({
+      exam: { id: 'e', questions: [], obs_ids: ['o1'], jaarlaag: '3', groepen: ['b'] } as Exam,
+      students: ['1', '2'].map((id) => ({ id, achternaam: id })),
+      recordOf: () => ({ observations: { e: ['o1'] } }),
+      observaties: [{ id: 'o1' }],
+      opdrachten: [{ id: 'op' }],
+      groups: [group('a', ['1', '2']), group('b', ['1'])],
+      coupling: { o1: ['op'] },
+    });
+    expect(students.map((s) => [s.student.id, s.group?.id])).toEqual([
+      ['2', 'a'],
+      ['1', 'b'],
+    ]);
+  });
+});

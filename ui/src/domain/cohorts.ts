@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The verzamelkaart of Groepen (step 53b, decisions 161, 173, 174): the classes of one jaarlaag,
-// sectie, vak and schoolsoort form a cohort; a cohort of two or
-// more classes gets a card first in its run of classes and opens the jaarlaag overview. The
-// cohort always counts every class of the year, not only the filtered ones. Pure: the grade
-// numbers of the card come from the crate (`cohortCardNumbers`).
+// The verzamelkaart of Groepen (step 53b, decision 161; M3 decisions 49, 53, 61): the classes of one
+// category (jaarlaag, schoolsoorten and vakken, joined by the combinations of the sectie) form a
+// cohort; a cohort of two or more classes gets a card first in its section and opens the jaarlaag
+// overview. The cohort always counts every class of the year, not only the filtered ones, and every
+// student once, with the average in the vak of their own class. Pure: the grade numbers of the card
+// come from the crate (`cohortCardNumbers`).
 
 import { isUpperSchool, type GroupCardNumbers } from './cards';
 import { numbersInVak, type VakNumbers } from './numbers';
-import { inSentence, showsVak } from './categories';
-import { vakNaam, vakSchool, vakkenInJaarlaag, vakkenOf } from './vakken';
+import { classVak, groupPlace, placeHeading, placeKey } from './category-sections';
+import { vakkenOf } from './vakken';
 import { SCHOOLSOORTEN } from './schoolsoort';
 import { histogramOfAverages, statsOfAverages } from './statistics';
 
@@ -24,16 +25,13 @@ export interface CohortGroup {
 }
 
 export interface Cohort<G extends CohortGroup = CohortGroup> {
+  /** `placeKey` of the category. */
   key: string;
   jaarlaag: string;
   subject: string;
-  /** The classes' schoolsoorten, in display order ("Havo, Vwo" for a combined class). */
-  schoolsoort: string[];
-  /** The vak key of the classes; null when the sectie has no vakken (yet). */
-  vak: string | null;
-  /** Every class of the cohort, by name. */
+  /** Every class of the cohort, in the order of the cards. */
   groups: G[];
-  /** "Jaarlaag 1", "4 wiskunde A"; " · Havo" when the jaarlaag has more than one schoolsoort. */
+  /** The heading of the category: "Vwo & gymnasium 4 wiskunde A & wiskunde C". */
   title: string;
   /** Distinct students of all classes. */
   studentIds: string[];
@@ -50,36 +48,23 @@ function soorten(g: CohortGroup): string[] {
   );
 }
 
-/**
- * The vak of a class: its own, `unknown` when it has none and the sectie has several in its
- * jaarlaag (decision 174, M3 decision 63), else the only one there, or null.
- */
-export function classVak(g: CohortGroup): string | null {
-  if (g.vak) return g.vak;
-  const vakken = vakkenInJaarlaag(g.subject, g.jaarlaag);
-  return vakken.length > 1 ? 'unknown' : (vakken[0]?.[0] ?? null);
-}
-
 /** The cohort key of a class, or null for an unknown vak (no verzamelkaart). */
 export function cohortKey(g: CohortGroup): string | null {
-  const vak = classVak(g);
-  if (vak === 'unknown') return null;
-  return [String(g.jaarlaag ?? ''), g.subject ?? '', vak ?? '', soorten(g).join(',')].join('|');
+  return classVak(g) === 'unknown' ? null : placeKey(groupPlace(g));
 }
 
-/** Sort rank of a class within its jaarlaag: sectie, vak in its order then unknown, schoolsoort, name. */
-function orderKey(g: CohortGroup): [string, number, string] {
+/** Rank of the vak in the order of its sectie; an unknown one last. */
+function vakRank(g: CohortGroup): number {
   const v = classVak(g);
   const order = vakkenOf(g.subject).map(([key]) => key);
-  const vRank = v === null ? 0 : order.includes(v) ? order.indexOf(v) + 1 : order.length + 1;
-  return [g.subject ?? '', vRank, soorten(g).join(',')];
+  return v === null ? 0 : order.includes(v) ? order.indexOf(v) + 1 : order.length + 1;
 }
 
-function compareGroups(a: CohortGroup, b: CohortGroup): number {
-  const ka = orderKey(a);
-  const kb = orderKey(b);
-  const soortRank = (key: string) => {
-    const first = key.split(',')[0] ?? '';
+/** The order of groups: jaarlaag, sectie, schoolsoort, vak, name (M3 decision 42). */
+export function compareGroups(a: CohortGroup, b: CohortGroup): number {
+  const sa = soorten(a);
+  const sb = soorten(b);
+  const soortRank = (first = '') => {
     const i = (SCHOOLSOORTEN as readonly string[]).indexOf(first);
     return i < 0 ? SCHOOLSOORTEN.length : i;
   };
@@ -87,52 +72,56 @@ function compareGroups(a: CohortGroup, b: CohortGroup): number {
     String(a.jaarlaag ?? '').localeCompare(String(b.jaarlaag ?? ''), 'nl', {
       numeric: true,
     }) ||
-    ka[0].localeCompare(kb[0], 'nl') ||
-    ka[1] - kb[1] ||
-    soortRank(ka[2]) - soortRank(kb[2]) ||
-    ka[2].localeCompare(kb[2], 'nl') ||
+    (a.subject ?? '').localeCompare(b.subject ?? '', 'nl') ||
+    soortRank(sa[0]) - soortRank(sb[0]) ||
+    sa.join().localeCompare(sb.join(), 'nl') ||
+    vakRank(a) - vakRank(b) ||
     a.name.localeCompare(b.name, 'nl', { numeric: true })
   );
 }
 
-/** The cohorts of two or more classes among `all` (every class of the year), by key. */
-export function cohortsOf<G extends CohortGroup>(all: readonly G[]): Map<string, Cohort<G>> {
+/**
+ * The cohorts of two or more classes among `all` (every class of the year), by key. The title is the
+ * heading of the category, `everySectie` as for its section ({@link placeHeading}).
+ */
+export function cohortsOf<G extends CohortGroup>(
+  all: readonly G[],
+  { everySectie = false } = {},
+): Map<string, Cohort<G>> {
   const byKey = new Map<string, G[]>();
   for (const g of all) {
     const key = cohortKey(g);
     if (key === null) continue;
     byKey.set(key, [...(byKey.get(key) ?? []), g]);
   }
-  // Per jaarlaag and vak: the schoolsoort keys, to tell cohorts apart in the title.
-  const soortKeys = new Map<string, Set<string>>();
-  for (const g of all) {
-    const jl = `${String(g.jaarlaag ?? '')}|${g.subject ?? ''}`;
-    soortKeys.set(jl, (soortKeys.get(jl) ?? new Set()).add(soorten(g).join(',')));
-  }
   const out = new Map<string, Cohort<G>>();
-  for (const [key, groups] of byKey) {
-    if (groups.length < 2) continue;
+  for (const [key, classes] of byKey) {
+    if (classes.length < 2) continue;
+    const groups = classes.sort(compareGroups);
     const g0 = groups[0]!;
-    const jaarlaag = String(g0.jaarlaag ?? '');
-    const vak = classVak(g0);
-    const schoolsoort = soorten(g0);
-    const base =
-      vak && showsVak(vakSchool(), g0.subject ?? '', jaarlaag)
-        ? `${jaarlaag} ${inSentence(vakNaam(vak))}`
-        : `Jaarlaag ${jaarlaag}`;
-    const mixed = (soortKeys.get(`${jaarlaag}|${g0.subject ?? ''}`)?.size ?? 0) > 1;
-    const title = mixed && schoolsoort.length ? `${base} · ${schoolsoort.join(', ')}` : base;
     out.set(key, {
       key,
-      jaarlaag,
+      jaarlaag: String(g0.jaarlaag ?? ''),
       subject: g0.subject ?? '',
-      schoolsoort,
-      vak,
-      groups: [...groups].sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true })),
-      title,
+      groups,
+      title: placeHeading(groupPlace(g0), everySectie),
       studentIds: [...new Set(groups.flatMap((g) => g.student_ids.map(String)))],
     });
   }
+  return out;
+}
+
+/**
+ * The class each student counts in: the first of `classes` that has them. Two vakken of a
+ * combination do not go together (M3 decision 109); where older data still has a student in both,
+ * they count once, in the first class.
+ */
+export function classOfStudents<G extends Pick<CohortGroup, 'student_ids'>>(
+  classes: readonly G[],
+): Map<string, G> {
+  const out = new Map<string, G>();
+  for (const g of classes)
+    for (const id of g.student_ids) if (!out.has(String(id))) out.set(String(id), g);
   return out;
 }
 
@@ -140,7 +129,7 @@ export type CardItem<G extends CohortGroup> =
   { kind: 'cohort'; cohort: Cohort<G> } | { kind: 'group'; group: G };
 
 /**
- * The cards in order: the shown classes sorted per jaarlaag (sectie, vak, schoolsoort, name),
+ * The cards in order: the shown classes sorted per jaarlaag (sectie, schoolsoort, vak, name),
  * each cohort's card before the first of its shown classes. A cohort none of whose classes is
  * shown (filtered out) gets no card.
  */
@@ -163,17 +152,18 @@ export function arrangeCards<G extends CohortGroup>(
 }
 
 /**
- * The card's numbers (decisions 21, 92, 161): mean, SD, % onvoldoende and the distribution of
- * the shown year averages of all the cohort's students together, by the crate's
- * `statsOfAverages` and `histogramOfAverages` (as the core does per group). Upper school: the SE
- * averages too.
+ * The card's numbers (decisions 21, 92, 161; M3 decision 53): mean, SD, % onvoldoende and the
+ * distribution of the shown year averages of the cohort's students together, each over the vak of
+ * their own class, by the crate's `statsOfAverages` and `histogramOfAverages` (as the core does per
+ * group). Upper school: the SE averages too.
  */
 export function cohortCardNumbers(cohort: Cohort, numbers: VakNumbers): GroupCardNumbers {
+  const own = [...classOfStudents(cohort.groups)];
   const upper =
     isUpperSchool(cohort.jaarlaag) || cohort.groups.some((g) => numbers.groups[g.id]?.upper);
   const raws = (pick: 'average' | 'se') =>
-    cohort.studentIds
-      .map((id) => numbersInVak(numbers, id, cohort.vak)?.[pick]?.raw ?? null)
+    own
+      .map(([id, g]) => numbersInVak(numbers, id, classVak(g))?.[pick]?.raw ?? null)
       .filter((x): x is number => x !== null);
   const of = (pick: 'average' | 'se', fmt: VakNumbers['formats']['r']) => {
     const xs = raws(pick);

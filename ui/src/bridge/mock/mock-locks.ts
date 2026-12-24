@@ -8,6 +8,7 @@
 // have their own tests) and the fail-closed paths of unreadable files.
 
 import { examCategorie, guardSchool, spans } from './mock-school';
+import { inBothText, newInBoth, type LeerlingGroep } from '../../domain/combined-vakken';
 import { hasData } from '../../domain/has-data';
 import { isTotalExam } from '../../domain/total-exam';
 import { obsLockedValues, type ObsLinkScopes } from '../../domain/obs-locks';
@@ -78,7 +79,7 @@ function attemptsOf(files: LockFiles, year: string, root: string): string[] {
 }
 
 /** As the core's `student_label`: "Jan de Vries (123)", else "Leerling 123" (review 41 n7). */
-function studentLabel(file: unknown, id: string): string {
+export function studentLabel(file: unknown, id: string): string {
   const rec = obj(list(obj(file).students).find((s) => String(obj(s).id) === id));
   const name = ['voornaam', 'tussenvoegsel', 'achternaam']
     .map((k) => rec[k])
@@ -116,6 +117,26 @@ const GROUP_FIELDS: [string, string][] = [
 ];
 
 function guardGroup(files: LockFiles, rel: string, next: unknown): string | null {
+  return guardGroupFields(files, rel, next) ?? (next === null ? null : guardBoth(files, rel, next));
+}
+
+/** As the core's `locks::combined::guard_group` (M3 decision 109). */
+function guardBoth(files: LockFiles, rel: string, next: unknown): string | null {
+  const [year, , file] = rel.split('/');
+  const id = file!.replace(/\.json$/, '');
+  const others = files
+    .dir(`${year}/groups`)
+    .filter(({ name }) => name.replace(/\.json$/, '') !== id);
+  const groups = others.map(({ data }) => obj(data) as LeerlingGroep);
+  const school = schoolOf(files);
+  const old = obj(files.json(rel)) as LeerlingGroep;
+  const both = newInBoth(school, [...groups, old], [...groups, obj(next) as LeerlingGroep])[0];
+  if (!both) return null;
+  const students = files.json(`${year}/students-${year}.json`);
+  return inBothText(school, both, (s) => studentLabel(students, s));
+}
+
+function guardGroupFields(files: LockFiles, rel: string, next: unknown): string | null {
   const old = files.json(rel);
   if (old === null) return null;
   const members = ids(obj(old).student_ids).length;

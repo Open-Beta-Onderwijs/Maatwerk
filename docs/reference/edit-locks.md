@@ -201,6 +201,21 @@ loose.
 - `groepen` is a family field: the attempts of a family have the groups of the original. A new
   herkansing takes them as they are, also a deleted group or one that no longer fits.
 
+### 2.10 Students in both vakken of a combination (1.3, M3.6)
+
+`locks::combined` (M3 decision 109), by the rule of `students_take_both`: combined vakken share a
+verzamelkaart, and a student would be on it twice.
+
+- A write of a group that puts a student in groups of both vakken, in one jaarlaag of that school
+  year, is refused: a student who comes in, a new group, a group that gets its vak. Groep bewerken
+  says so before it saves and stays open; a student who changes vak leaves the old group first. The
+  import of a groepsindeling skips and lists these students and imports the rest.
+- Two vakken are not combined while a student of the current school year takes both.
+- A student who is in both already (older data) blocks no other change. The migration and a restored
+  snapshot do not look at the rule. `validate-data` warns about them.
+- A write that lets no student in reads no other file for this rule. One that does is refused while
+  `school.json` or a group file of the year cannot be read.
+
 ## 3. Summary of gaps
 
 UI-only locks that the core does not enforce (a second UI path, an import, the mock, a bug or a

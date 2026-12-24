@@ -69,7 +69,7 @@ test('vakcodes: an unknown layout is refused', () => {
   assert.throws(() => parseRegeling(regeling(header + VMBO), { xmlUrl: 'x' }), /header changed/);
   const heading = VMBO.replace('beroepsgerichte vakken vmbo', 'nieuwe vakken');
   assert.throws(() => parseRegeling(regeling(HAVO_VWO + heading), { xmlUrl: 'x' }), /heading/);
-  const codes = HAVO_VWO.replace("'1121', '1121'", "'1121', '1122'").replace(
+  const codes = HAVO_VWO.replace(
     '<entry colname="col5"><al>1121</al>',
     '<entry colname="col5"><al>1122</al>',
   );

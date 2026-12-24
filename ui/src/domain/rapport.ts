@@ -9,6 +9,7 @@
 import {
   examTakers,
   examVakken,
+  namingGroups,
   sectieKeys,
   sectieNaam,
   vakkenInJaarlaag,
@@ -336,14 +337,18 @@ export interface RapportInput {
 
 /**
  * The students and exam info passed to renderRapportPdf (typst-contract.md
- * 2.1). Students of the exam's jaarlaag (by stamklas) with any entry, `N` included, or an
- * overwritten grade (B10, decisions 4 and 6), sorted by group, then achternaam.
+ * 2.1). Students of the exam's jaarlaag (by stamklas) and of its groups with any entry, `N`
+ * included, or an overwritten grade (B10, decisions 4 and 6), sorted by group, then achternaam. A
+ * student in a chosen group may be of another jaarlaag: one vak in a higher year (M3 decision 108).
  *
  * The class results (the average per question, the ranking lines, the histogram) count only the
- * students of the exam's groups, as its card and overview do (M3 decisions 47, 102), but only those
- * of the exam's jaarlaag: a student of another jaarlaag in a chosen group counts on the card and not
- * here (review M3.5 M1, `ROADMAP.md` intake). A student outside the groups has a rapport with their
- * own numbers and those class results, without a ranking line.
+ * students of the exam's groups, as its card and overview do (M3 decisions 47, 102, 108). A student
+ * of the jaarlaag outside the groups has a rapport with their own numbers and those class results,
+ * without a ranking line.
+ *
+ * The group name, and with it the order and the leeradvies of an exam of several vakken, is that of
+ * the student's group among the exam's; for a student in none of those, of all their groups (M3
+ * decision 110).
  */
 export function buildRapportData({
   exam,
@@ -355,11 +360,14 @@ export function buildRapportData({
   adviesByVak = {},
 }: RapportInput) {
   const examId = exam.id;
-  const inJaarlaag = exam?.jaarlaag
-    ? students.filter((s) => studentJaarlaag(s) === String(exam.jaarlaag))
+  const takers = examTakers(exam, groups);
+  const reported = exam?.jaarlaag
+    ? students.filter(
+        (s) => studentJaarlaag(s) === String(exam.jaarlaag) || takers?.has(String(s.id)),
+      )
     : students;
 
-  const entries = inJaarlaag
+  const entries = reported
     .map((s) => {
       const rec = recordOf(s);
       const questionScores = rec?.scores?.[examId] ?? {};
@@ -372,7 +380,8 @@ export function buildRapportData({
         override,
         rec?.po?.[examId],
       );
-      const groupId = studentGroup(s.id, exam, groups);
+      const own = namingGroups(s.id, exam, groups);
+      const groupId = studentGroup(s.id, exam, own);
       const group = groups.find((g) => g.id === groupId);
       const obsIds = rec?.observations?.[examId] ?? [];
       const obs = obsIds
@@ -384,7 +393,9 @@ export function buildRapportData({
           uitleg: o.uitleg,
           leeradvies: (o.leeradvies as string | undefined) ?? '',
         }));
-      const vak = studentAdviesVak(String(s.id), exam, groups, groupId);
+      const vak =
+        studentAdviesVak(String(s.id), exam, own, groupId) ??
+        studentAdviesVak(String(s.id), exam, groups, groupId);
       return {
         student: s,
         advies: (vak && adviesByVak[vak]) || adviesData,
@@ -406,7 +417,6 @@ export function buildRapportData({
       compareStudents(a.student, b.student),
   );
 
-  const takers = examTakers(exam, groups);
   const counts = (e: (typeof entries)[number]) => takers?.has(String(e.student.id)) ?? true;
   const counted = entries.filter(counts);
   const allQuestionScores = counted.filter((e) => e.hasScores).map((e) => e.questionScores);

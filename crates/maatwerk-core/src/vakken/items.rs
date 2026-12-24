@@ -3,7 +3,7 @@
 //! The vak of a group and the vakken of an exam, observatie or opdracht (M3 decisions 58, 59),
 //! and the sectie they belong to.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use serde_json::Value;
 
@@ -29,9 +29,14 @@ pub(crate) fn group_fits(vak: Option<&str>, vakken: &[String]) -> bool {
     vakken.is_empty() || vak.is_none_or(|v| vakken.iter().any(|x| x == v))
 }
 
-/// How many students take both `a` and `b` of `sectie` in one jaarlaag of these groups: combined,
-/// they would be on the verzamelkaart twice (M3 decision 61; the UI's `beideGevolgd`).
-pub(crate) fn students_take_both(groups: &[&Value], sectie: &str, a: &str, b: &str) -> usize {
+/// Who takes both `a` and `b` of `sectie` in one jaarlaag of these groups, as `(jaarlaag, student)`:
+/// combined, they would be on the verzamelkaart twice (M3 decision 61; the UI's `beideGevolgd`).
+pub(crate) fn takers_of_both(
+    groups: &[&Value],
+    sectie: &str,
+    a: &str,
+    b: &str,
+) -> BTreeSet<(String, String)> {
     let mut taken: BTreeMap<(String, String), [bool; 2]> = BTreeMap::new();
     for g in groups {
         let vak = group_vak(g);
@@ -49,7 +54,16 @@ pub(crate) fn students_take_both(groups: &[&Value], sectie: &str, a: &str, b: &s
             taken.entry((jaarlaag.clone(), s)).or_default()[i] = true;
         }
     }
-    taken.values().filter(|t| t[0] && t[1]).count()
+    taken
+        .into_iter()
+        .filter(|(_, t)| t[0] && t[1])
+        .map(|(key, _)| key)
+        .collect()
+}
+
+/// How many students [`takers_of_both`] finds.
+pub(crate) fn students_take_both(groups: &[&Value], sectie: &str, a: &str, b: &str) -> usize {
+    takers_of_both(groups, sectie, a, b).len()
 }
 
 /// The sectie and category of an exam (M3 decisions 41, 47): that of its groups, else of its own

@@ -12,6 +12,7 @@
 - main:
   - heading "Leerlingen" [level=2]
   - text: 8 leerlingen
+  - button "Alles inklappen"
   - complementary "Filters":
     - group "Zoek leerling":
       - text: ""
@@ -53,8 +54,26 @@
       - text: Klas 5
       - checkbox "Klas 6" [checked]
       - text: Klas 6
-  - text: Jaarlaag 3 3a
-  - 'button /D''Angelo O''Neill \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
+  - heading "Havo / vwo 3, 2 groepen · 8 leerlingen" [level=3]:
+    - button "Havo / vwo 3, 2 groepen · 8 leerlingen" [expanded]: Havo / vwo 3 2 groepen · 8 leerlingen
+  - heading "3 nat cluster Geen docent · 3 leerlingen" [level=4]
+  - 'button /D''Angelo O''Neill ook 3a nat \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: sterk omlaag"'
+    - text: ""
+  - 'button /Sem van den Dekker ook 3a nat \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: sterk omlaag"'
+    - text: ""
+  - 'button /Lars ''t Vos ook 3a nat \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: licht omhoog \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: licht omhoog"'
+    - text: ""
+  - heading "3a nat Docent van Natuur · 8 leerlingen" [level=4]
+  - 'button /D''Angelo O''Neill ook 3 nat cluster \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
     - text: ""
     - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
     - 'img "Trend: sterk omlaag"'
@@ -69,7 +88,7 @@
     - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
     - 'img "Trend: sterk omlaag"'
     - text: ""
-  - 'button /Sem van den Dekker \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
+  - 'button /Sem van den Dekker ook 3 nat cluster \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
     - text: ""
     - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
     - 'img "Trend: sterk omlaag"'
@@ -84,7 +103,7 @@
     - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
     - 'img "Trend: sterk omhoog"'
     - text: ""
-  - 'button /Lars ''t Vos \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: licht omhoog \d+,\d+ laatste \d+,\d+/':
+  - 'button /Lars ''t Vos ook 3 nat cluster \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: licht omhoog \d+,\d+ laatste \d+,\d+/':
     - text: ""
     - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
     - 'img "Trend: licht omhoog"'

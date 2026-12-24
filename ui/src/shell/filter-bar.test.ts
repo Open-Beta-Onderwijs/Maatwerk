@@ -23,6 +23,7 @@ vi.mock('./nav', () => ({
 }));
 
 const bar = await import('./filter-bar');
+const state = await import('./filter-state');
 
 const wiTeacher = { id: 't-wi', isAdmin: false } as never;
 
@@ -59,10 +60,16 @@ describe('filter-bar state (review 50 B1)', () => {
 
   it('the admin\'s "Wis filters" sets the Vak back to every vak', async () => {
     await bar.initFilterBar({ id: 'admin', isAdmin: true } as never, null);
-    bar.groupsFor('groepen', true); // the admin has the Vak group
-    bar.clearFilters();
-    expect(bar.getAdminSubjectFilter()).toBeNull();
-    expect(bar.getJaarlagFilter().size).toBe(6);
+    // Groepen is a list tab and clears its own choices; the other screens clear them all.
+    for (const clear of [bar.clearFilters, () => state.resetFiltersToAll('groepen')]) {
+      state.chooseFilter('vak', 'nat', 'groepen');
+      state.setFilterOptions('jaarlaag', ['3'], false);
+      expect(bar.getAdminSubjectFilter()).toBe('nat');
+      expect(bar.getJaarlagFilter().size).toBe(5);
+      clear();
+      expect(bar.getAdminSubjectFilter()).toBeNull();
+      expect(bar.getJaarlagFilter().size).toBe(6);
+    }
   });
 });
 
@@ -98,9 +105,23 @@ describe('filter-bar login, clear and logout (spec 2.4, review 50 m7)', () => {
     expect(saves.at(-1)).toMatchObject({ schoolsoorten: ['Havo', 'Vwo'], eigenOnly: true });
   });
 
-  it('a logout clears the observatie choice and the vak scope for the next user', async () => {
+  it("a logout clears the observatie choice, the vak scope and the admin's Vak", async () => {
     await bar.initFilterBar(natTeacher, 'nat');
+    state.chooseFilter('vakscope', 'alle', 'opdrachten');
+    state.chooseFilter('toetstype', 'po', 'observaties');
+    state.chooseFilter('vak', 'nat', 'groepen');
+    bar.setObservatieFilterOptions([
+      { id: 'o1', naam: 'Eenheden' },
+      { id: 'o2', naam: 'Krachten' },
+    ] as never);
+    state.setFilterOptions('observatie', ['o1'], false);
+    expect([...bar.getObservatieFilter()!]).toEqual(['__zonder__', 'o2']);
+    expect(bar.getAlleVakken()).toBe(true);
+    expect(bar.getToetstypeFilter()).toBe('po');
+    expect(bar.getAdminSubjectFilter()).toBe('nat');
+
     bar.resetFilterBar();
+    expect(bar.getAdminSubjectFilter()).toBeNull();
     expect(bar.getObservatieFilter()).toBeNull();
     expect(bar.getAlleVakken()).toBe(false);
     expect(bar.getToetstypeFilter()).toBe('alle');

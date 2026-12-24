@@ -92,10 +92,16 @@ test.describe('group overview (board 45)', () => {
     });
     await expect(head).toHaveCount(1);
     const col = await head.evaluate((th) => (th as HTMLTableCellElement).cellIndex);
-    await d.locator(`.gl-table tbody tr:first-child td:nth-child(${col + 1})`).hover();
-    await expect(page.locator('.ov-tip')).toContainText(
-      /Praktische opdracht · projectgroep|Niet ingedeeld in een projectgroep/,
-    );
+    // 900001 is in projectgroep Valtoren of the seed and has a grade.
+    const cell = d
+      .locator('.gl-table tbody tr', { has: page.locator('[data-id="900001"]') })
+      .locator(`td:nth-child(${col + 1})`);
+    await expect(cell).toHaveText(/\d,\d/);
+    const grade = (await cell.locator('.ov-pill').innerText()).trim();
+    await cell.hover();
+    const tip = page.locator('.ov-tip');
+    await expect(tip.locator('.ov-tip__head')).toHaveText(new RegExp(`: ${grade}$`));
+    await expect(tip).toContainText('Praktische opdracht · projectgroep Valtoren');
   });
 });
 
@@ -116,10 +122,10 @@ test.describe('jaarlaag overview (step 53b, boards 102, 103)', () => {
   test('the verzamelkaart comes first and opens the overview per class', async ({ page }) => {
     await login(page);
     await screen(page, 'groepen');
-    const cards = page.locator('#group-list > .card');
+    const cards = page.locator('#group-list .card');
     await expect(cards.first()).toHaveClass(/g-card--cohort/);
     const card = cards.first();
-    await expect(card.locator('.g-card__open')).toHaveText('Jaarlaag 3');
+    await expect(card.locator('.g-card__open')).toHaveText('Havo / vwo 3');
     await expect(card).toContainText('alle klassen');
     await expect(card).toContainText('8 leerlingen · 2 klassen');
     // The numbers of all students together (crate), not "nog geen cijfers".
@@ -129,7 +135,7 @@ test.describe('jaarlaag overview (step 53b, boards 102, 103)', () => {
 
     await card.click();
     const d = page.locator('.dlg').last();
-    await expect(d.locator('.dlg-title')).toHaveText('Jaarlaag 3');
+    await expect(d.locator('.dlg-title')).toHaveText('Havo / vwo 3');
     // All classes together after the count, as on the card; each class in its row (user,
     // 2026-12-11).
     await expect(d.locator('.dlg-subtitle')).toHaveText(/ · 8 leerlingen · (.+)$/);

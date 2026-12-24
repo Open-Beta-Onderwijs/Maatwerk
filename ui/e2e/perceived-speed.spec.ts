@@ -76,6 +76,9 @@ async function loadApp(page: Page): Promise<void> {
   await expect(page.locator('.subject-card').first()).toBeVisible();
 }
 
+/** The members of `3 nat cluster` are in `3a nat` too: a teacher sees a card in each. */
+const IN_TWO_GROUPS = 3;
+
 // More students than the first batch of cards (60): the rest arrive in idle time.
 async function seedManyStudents(page: Page): Promise<StudentsFile> {
   await loadApp(page);
@@ -98,7 +101,7 @@ test('a long student list renders completely and every card works', async ({ pag
   await login(page);
   await screen(page, 'leerlingen');
   const cards = page.locator('#student-list .card');
-  await expect(cards).toHaveCount(many.students.length);
+  await expect(cards).toHaveCount(many.students.length + IN_TWO_GROUPS);
   // A teacher's card is the profile button itself (F-07).
   const last = page.locator('#student-list [data-action="profile"]').last();
   // Playwright's scrolling on WebKit does not reach into a `content-visibility: auto` card;
@@ -107,6 +110,29 @@ test('a long student list renders completely and every card works', async ({ pag
   await last.click();
   await expect(page.locator('.dlg-backdrop')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+// Review M3.6 m3: the cards of a folded section took the first batch.
+test('the first cards go to the open sections', async ({ page }) => {
+  const many = await seedManyStudents(page);
+  const extra = many.students.slice(0, 150).map((s) => s.id);
+  await seedFiles(page, {
+    [STUDENTS]: many,
+    [`${YEAR}/groups/g2.json`]: {
+      ...{ id: 'g2', name: '2 nat', subject: 'nat', vak: 'nat', jaarlaag: '2' },
+      ...{ schoolsoort: ['Havo'], docenten: [], student_ids: extra, _meta: { rev: 1 } },
+    },
+  });
+  await login(page);
+  await screen(page, 'leerlingen');
+  await expect(page.locator('#student-list .card')).toHaveCount(150 + 8 + IN_TWO_GROUPS);
+  await page.locator('#student-list .cat-toggle').first().click();
+  // Idle time never comes: only the first batch is drawn.
+  await page.evaluate(() => (window.requestIdleCallback = () => 0));
+  await page.locator('#student-search').fill('niemand');
+  await expect(page.locator('#student-list .card')).toHaveCount(0);
+  await page.locator('#student-search').fill('');
+  await expect(page.locator('#student-list .card:visible')).toHaveCount(8 + IN_TWO_GROUPS);
 });
 
 test('admin: Verwijderen is blocked for students with scores, also in late cards', async ({
@@ -361,7 +387,9 @@ test('review 7c M1: a background refresh of a long list keeps the scroll positio
   const many = await seedManyStudents(page);
   await login(page);
   await screen(page, 'leerlingen');
-  await expect(page.locator('#student-list .card')).toHaveCount(many.students.length);
+  await expect(page.locator('#student-list .card')).toHaveCount(
+    many.students.length + IN_TWO_GROUPS,
+  );
   const scroller = () => page.evaluate(() => document.getElementById('scroller')!.scrollTop);
   await page.evaluate(() => document.getElementById('scroller')!.scrollTo(0, 3000));
   const before = await scroller();

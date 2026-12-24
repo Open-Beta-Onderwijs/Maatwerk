@@ -19,7 +19,7 @@ vi.mock('../store', () => ({
   },
 }));
 const f = await import('./filter-state');
-const { storeTabSoorten } = await import('./filter-tabs');
+const { foldInTab, isFolded, storeTabSoorten } = await import('./filter-tabs');
 
 const vak = (naam: string, schoolsoorten: string[]) => ({
   naam,
@@ -137,6 +137,44 @@ describe('the choices', () => {
     expect(f.getTabFilter('groepen')).toMatchObject({ schoolsoort: null, eigen: false });
     expect(f.getTabFilter('toetsen').schoolsoort!.key).toBe('Havo');
     expect(f.getJaarlagFilter().size).toBe(6);
+  });
+
+  it('folded headings are per tab, back at the next login, and no filter to clear', async () => {
+    for (const key of ['wi|4|Havo|a', 'wi|5|Havo|a']) foldInTab('toetsen', key, true);
+    foldInTab('toetsen', 'wi|5|Havo|a', false);
+    f.resetFiltersToAll('toetsen');
+    f.persistFilters();
+    const last = saves.at(-1) as { tabs: Record<string, { ingeklapt?: string[] }> };
+    expect(last.tabs.toetsen!.ingeklapt).toEqual(['wi|4|Havo|a']);
+    expect(last.tabs.groepen).not.toHaveProperty('ingeklapt');
+
+    f.forgetFilters();
+    expect(isFolded('toetsen', 'wi|4|Havo|a')).toBe(false);
+    saved.value = last;
+    await f.loadFilters(teacher, 'wi');
+    expect(isFolded('toetsen', 'wi|4|Havo|a')).toBe(true);
+    expect(isFolded('groepen', 'wi|4|Havo|a')).toBe(false);
+    saved.value = { tabs: { toetsen: { ingeklapt: 'x' }, groepen: { ingeklapt: [1, 'a'] } } };
+    await f.loadFilters(teacher, 'wi');
+    expect(isFolded('groepen', 'a')).toBe(true);
+  });
+
+  it('a heading that starts folded: what is kept is that it was opened', async () => {
+    type Saved = { tabs: { leerlingen: { ingeklapt?: string[]; uitgeklapt?: string[] } } };
+    expect(isFolded('leerlingen', 'z', true)).toBe(true);
+    foldInTab('leerlingen', 'z', false, true);
+    f.persistFilters();
+    saved.value = saves.at(-1) as Saved;
+    expect((saved.value as Saved).tabs.leerlingen).toMatchObject({ uitgeklapt: ['z'] });
+    f.forgetFilters();
+    expect(isFolded('leerlingen', 'z', true)).toBe(true);
+    await f.loadFilters(teacher, 'wi');
+    expect(isFolded('leerlingen', 'z', true)).toBe(false);
+    foldInTab('leerlingen', 'z', true, true);
+    f.persistFilters();
+    const { leerlingen } = (saves.at(-1) as Saved).tabs;
+    expect(leerlingen).not.toHaveProperty('uitgeklapt');
+    expect(leerlingen).not.toHaveProperty('ingeklapt');
   });
 
   it('the × of a chip puts its radio on "Alle", "Met een groep" the checkbox on', () => {

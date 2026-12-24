@@ -243,7 +243,8 @@ pub(super) fn guard_school(storage: &Storage, rel: &RelPath, new: &Value) -> Res
         return Ok(());
     }
     let years = years(storage)?;
-    if let Some(message) = problem(storage, &old, &new, &years)? {
+    let current = crate::renumber::school_year(std::time::SystemTime::now());
+    if let Some(message) = problem(storage, &old, &new, &years, &current)? {
         return Err(refuse(rel, message));
     }
     let moved = |y: &Year| {
@@ -280,17 +281,24 @@ pub(crate) fn renumbering<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     f()
 }
 
-/// Why the vakken and secties may not go from `old` to `new`, in Dutch.
+/// Why the vakken and secties may not go from `old` to `new`, in Dutch. `current`: the school year
+/// of today, whose groups decide whether two vakken can be combined.
 pub(crate) fn problem(
     storage: &Storage,
     old: &SchoolVakken,
     new: &SchoolVakken,
     years: &[Year],
+    current: &str,
 ) -> Result<Option<String>> {
     let usage = usage(storage, years)?;
-    Ok(vak_moved(old, new, &usage)
+    let found = vak_moved(old, new, &usage)
         .or_else(|| sectie_removed(old, new, &usage))
-        .or_else(|| exam_split(old, new, years)))
+        .or_else(|| exam_split(old, new, years));
+    if found.is_some() {
+        return Ok(found);
+    }
+    let year = years.iter().find(|y| y.name == current);
+    super::combined::problem(storage, old, new, year)
 }
 
 /// The sectie and category of an exam: its numbers count within these. Another order of the vakken
@@ -702,6 +710,39 @@ mod tests {
             assert!(text.contains("samen gemaakt"), "{field}: {text}");
             assert!(text.contains("Toets e"), "{text}");
         }
+    }
+
+    /// The check of the picker, in core (M3 decision 109): on the groups of the current school year.
+    #[test]
+    fn vakken_that_a_student_takes_both_of_are_not_combined() {
+        let (_t, s, school) = start();
+        let mut combined = school.clone();
+        combined["secties"]["wi"]["combinaties"]["vakken"] = json!([["1024", "1025"]]);
+        let current = crate::renumber::school_year(std::time::SystemTime::now());
+        let group = |id: &str, vak: &str| {
+            json!({ "id": id, "subject": "wi", "vak": vak, "jaarlaag": "5",
+                    "schoolsoort": ["Vwo"], "student_ids": ["101"] })
+        };
+        // An earlier year does not count.
+        for (id, vak) in [("a", "1024"), ("b", "1025")] {
+            put(&s, &format!("2020-2021/groups/{id}.json"), group(id, vak));
+        }
+        write(&s, &combined).unwrap();
+        write(&s, &school).unwrap();
+        for (id, vak) in [("a", "1024"), ("b", "1025")] {
+            put(&s, &format!("{current}/groups/{id}.json"), group(id, vak));
+        }
+        assert_eq!(
+            locked(write(&s, &combined)),
+            format!(
+                "Wiskunde A en Wiskunde B kunnen niet worden gecombineerd: Leerling 101 volgt in \
+                 {current} beide vakken. Wijzig eerst de groepen."
+            )
+        );
+        // One that is there already, from before the rule, stands in the way of nothing else.
+        crate::locks::unlocked(|| write(&s, &combined)).unwrap();
+        combined["vakken"]["1024"]["letter"] = json!("Q");
+        write(&s, &combined).unwrap();
     }
 
     #[test]

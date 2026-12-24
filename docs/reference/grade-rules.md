@@ -203,7 +203,8 @@ Filled in as the user answers (2026-11-08).
     the student reads; an I row when the test has I questions (B11).
 16. **Ranking (T9):** the same students, text "beste 10%" and "beste 20%"; comment corrected to 10.
 17. **Group of a student (B19, B31):** among groups with the exam's vak, jaarlaag and an overlapping
-    schoolsoort, the first by name; if none, the first of all groups by name. **Summary (B14):**
+    schoolsoort, the first by name; if none, the first of all groups by name. The rapport looks among the
+    groups of the exam first (M3 decision 110). **Summary (B14):**
     every attempt is read with its own questions.
 18. **Unknown RTTI tag (B28):** the question counts in the grade, in no RTTI category; a warning in
     Gegevenscontrole; the data is not rewritten.
@@ -224,7 +225,11 @@ Filled in as the user answers (2026-11-08).
     leaving empty out (decision 4); the class average still skips it (decision 15).
 25. **The year's tests (found in review, M4):** every screen and the CLI use all tests of that vak
     and school year that the student has a grade for, so one student has one year average. The
-    group overview's columns still show only the group's jaarlaag.
+    group overview's columns still show only the group's jaarlaag. Of a sectie with several vakken,
+    a student card stands under a group and takes the tests of that group's vak only, as the group
+    card does (M3 decision 46): wiskunde B 7,5 and wiskunde D 6,2 are two cards, not one 6,9.
+    A verzamelkaart over a combination (wiskunde A and C) takes each student once, with the average
+    in the vak of their own class (M3 decision 53).
 26. **Average points (found in review, m5):** the grid's average Totaal counts only rows with a
     grade, as the exam card does.
 27. **A diagnostic test in the RTTI Gem. (user, 2026-11-09, review 20 m4):** a student's year Gem. in
@@ -309,7 +314,8 @@ Filled in as the user answers (2026-11-08).
     their own averages, trend and SE, not in the exam's numbers. The crate's calculations are
     unchanged; only the list of grades is shorter (`vakken::items::exam_takers`).
     The class results in the rapport (class result per question, top 10/20, histogram) count the same
-    students, of those with a rapport (M3 decision 102): a student of another jaarlaag in a chosen
-    group has none, so counts on the card but not here (review M3.5 M1, open). A student outside the groups keeps their
-    rapport and gets no top 10/20 line. When nobody in the groups has a score, the class result
-    per question is "—". Before/after: `docs/notes/M3.5-rapport-numbers.md`.
+    students (M3 decision 102), also one whose own jaarlaag is not the exam's (one vak in a higher
+    year): that student has a rapport for the exam too (M3 decision 108). A student of the jaarlaag
+    outside the groups keeps their rapport and gets no top 10/20 line. When nobody in the groups has a
+    score, the class result per question is "—". Before/after: `docs/notes/M3.5-rapport-numbers.md` and
+    `docs/notes/M3.6-numbers.md`.

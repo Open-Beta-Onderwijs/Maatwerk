@@ -272,7 +272,11 @@ export const VIEWS: View[] = [
     user: 'teacher',
     target: 'modal',
     open: async (p) => {
-      await click('leerlingen', '[data-action="profile"]')(p);
+      // In the class, not the cluster above it: Volgende follows the group (M3 decision 46).
+      await click(
+        'leerlingen',
+        '.cat-sub:has-text("3a nat") + .s-cards [data-action="profile"]',
+      )(p);
       await p.locator(`.dlg [data-tab="${tab}"]`).click();
     },
   })),
