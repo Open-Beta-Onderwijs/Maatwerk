@@ -755,6 +755,206 @@
           "onderwerpen": []
         }
       }
+    },
+    "wiskunde-c-vwo": {
+      "onderdelen": {
+        "A1": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 3,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 11,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 6,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-c-vwo-001",
+              "naam": "Rekenregels voor machten en wortels",
+              "items": [1]
+            },
+            {
+              "id": "wiskunde-c-vwo-002",
+              "naam": "Verhoudingen, procenten en breuken",
+              "items": [2, 5]
+            },
+            {
+              "id": "wiskunde-c-vwo-003",
+              "naam": "Haakjes wegwerken en herleiden",
+              "items": [3, 4]
+            },
+            { "id": "wiskunde-c-vwo-004", "naam": "Grootheden en eenheden", "items": [6] }
+          ]
+        },
+        "B2": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-005", "naam": "Permutaties en combinaties", "items": [1, 3] },
+            { "id": "wiskunde-c-vwo-006", "naam": "Driehoek van Pascal", "items": [1, 2] },
+            {
+              "id": "wiskunde-c-vwo-007",
+              "naam": "Boom-, wegendiagram en rooster",
+              "items": [2, 5]
+            },
+            { "id": "wiskunde-c-vwo-008", "naam": "Telproblemen oplossen", "items": [4, 6, 7] }
+          ]
+        },
+        "C": {
+          "items": 17,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-c-vwo-009",
+              "naam": "Tabel, grafiek, formule en tekst",
+              "items": [1, 13]
+            },
+            { "id": "wiskunde-c-vwo-010", "naam": "Lineaire verbanden", "items": [2, 3, 5, 14] },
+            { "id": "wiskunde-c-vwo-011", "naam": "Kwadratische verbanden", "items": [2, 3, 14] },
+            { "id": "wiskunde-c-vwo-012", "naam": "Machtsverbanden", "items": [2, 3, 14] },
+            {
+              "id": "wiskunde-c-vwo-013",
+              "naam": "Recht en omgekeerd evenredig",
+              "items": [4, 14]
+            },
+            {
+              "id": "wiskunde-c-vwo-014",
+              "naam": "Exponentiële verbanden",
+              "items": [2, 3, 5, 10, 14]
+            },
+            { "id": "wiskunde-c-vwo-015", "naam": "Groeifactor en groeipercentage", "items": [11] },
+            {
+              "id": "wiskunde-c-vwo-016",
+              "naam": "Halverings- en verdubbelingstijd",
+              "items": [12]
+            },
+            { "id": "wiskunde-c-vwo-017", "naam": "Logaritmische verbanden", "items": [2, 3, 14] },
+            { "id": "wiskunde-c-vwo-018", "naam": "Logaritmische schaalverdeling", "items": [9] },
+            { "id": "wiskunde-c-vwo-019", "naam": "Periodieke verschijnselen", "items": [7] },
+            { "id": "wiskunde-c-vwo-020", "naam": "Interpoleren en extrapoleren", "items": [8] },
+            { "id": "wiskunde-c-vwo-021", "naam": "Variabele vrijmaken", "items": [6] },
+            { "id": "wiskunde-c-vwo-022", "naam": "Verbanden combineren", "items": [15] },
+            { "id": "wiskunde-c-vwo-023", "naam": "Trends beschrijven", "items": [16] },
+            { "id": "wiskunde-c-vwo-024", "naam": "Vergelijkingen en ongelijkheden", "items": [17] }
+          ]
+        },
+        "D": {
+          "items": 9,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-c-vwo-025",
+              "naam": "Stijgen, dalen en veranderingsgedrag",
+              "items": [1, 4, 7]
+            },
+            { "id": "wiskunde-c-vwo-026", "naam": "Gemiddelde verandering", "items": [2, 8] },
+            { "id": "wiskunde-c-vwo-027", "naam": "Helling in een punt", "items": [3, 9] },
+            { "id": "wiskunde-c-vwo-028", "naam": "Directe formule van een rij", "items": [5, 6] },
+            {
+              "id": "wiskunde-c-vwo-029",
+              "naam": "Recursieve formule van een rij",
+              "items": [5, 6]
+            }
+          ]
+        },
+        "E1": {
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-030", "naam": "Onderzoeksvraag en onderzoeksplan" }
+          ]
+        },
+        "E2": {
+          "onderwerpen": [{ "id": "wiskunde-c-vwo-031", "naam": "Tabellen en diagrammen" }]
+        },
+        "E3": {
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-032", "naam": "Centrummaten" },
+            { "id": "wiskunde-c-vwo-033", "naam": "Spreidingsmaten" }
+          ]
+        },
+        "E4": {
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-034", "naam": "Kansen met een diagram" },
+            { "id": "wiskunde-c-vwo-035", "naam": "Kansen met combinatoriek" },
+            { "id": "wiskunde-c-vwo-036", "naam": "Kansregels" },
+            { "id": "wiskunde-c-vwo-037", "naam": "Simuleren van kansen" }
+          ]
+        },
+        "E5": {
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-038", "naam": "Soorten kansverdelingen" },
+            { "id": "wiskunde-c-vwo-039", "naam": "Verwachtingswaarde en standaardafwijking" }
+          ]
+        },
+        "E6": {
+          "onderwerpen": [{ "id": "wiskunde-c-vwo-040", "naam": "Grote datasets met ICT" }]
+        },
+        "F": {
+          "items": 8,
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-041", "naam": "Opbouw van een redenering", "items": [1] },
+            { "id": "wiskunde-c-vwo-042", "naam": "Als-danredeneringen", "items": [2] },
+            { "id": "wiskunde-c-vwo-043", "naam": "Nodige en voldoende voorwaarden", "items": [4] },
+            { "id": "wiskunde-c-vwo-044", "naam": "Redeneringen controleren", "items": [5] },
+            { "id": "wiskunde-c-vwo-045", "naam": "Voorbeelden en tegenvoorbeelden", "items": [6] },
+            { "id": "wiskunde-c-vwo-046", "naam": "Contradicties en paradoxen", "items": [7] },
+            { "id": "wiskunde-c-vwo-047", "naam": "Venn-diagrammen", "items": [3, 8] },
+            { "id": "wiskunde-c-vwo-048", "naam": "Logische symbolen", "items": [8] }
+          ]
+        },
+        "G": {
+          "items": 12,
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-049", "naam": "Aanzichten", "items": [1, 8] },
+            {
+              "id": "wiskunde-c-vwo-050",
+              "naam": "Eén- en tweepuntsperspectief",
+              "items": [2, 12]
+            },
+            {
+              "id": "wiskunde-c-vwo-051",
+              "naam": "Midden in een perspectieftekening",
+              "items": [3]
+            },
+            { "id": "wiskunde-c-vwo-052", "naam": "Perspectief controleren", "items": [9] },
+            { "id": "wiskunde-c-vwo-053", "naam": "Oppervlakte", "items": [4, 10] },
+            { "id": "wiskunde-c-vwo-054", "naam": "Inhoud", "items": [5, 10] },
+            {
+              "id": "wiskunde-c-vwo-055",
+              "naam": "Vergroten van oppervlakte en inhoud",
+              "items": [6, 11]
+            },
+            { "id": "wiskunde-c-vwo-056", "naam": "Gelijkvormigheid en symmetrie", "items": [7] },
+            { "id": "wiskunde-c-vwo-057", "naam": "Gulden snede", "items": [7] }
+          ]
+        },
+        "H": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
     }
   }
 }
