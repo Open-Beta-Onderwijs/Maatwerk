@@ -257,7 +257,8 @@ thread_local! {
 }
 
 /// Runs `f`, whose writes of a list start from `blik` instead of reading everything under the
-/// commit lock; gives the look back as the guard last brought it up to date.
+/// commit lock; gives the look back as the guard last brought it up to date. The write has to run on
+/// this thread: on another one the guard finds no look and reads everything again, right but slower.
 pub(crate) fn met_blik<T>(blik: Blik, f: impl FnOnce() -> T) -> (T, Blik) {
     struct Leeg;
     impl Drop for Leeg {
