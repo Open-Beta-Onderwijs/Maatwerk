@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.3 started; decisions up to 88)
+Last updated: 2026-12-25 (M5.3 started; decisions up to 89)
 Branch: `step/M5.3-onderwerpen`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -26,10 +26,8 @@ syllabus, nor a name derived from it, in a commit.
 
 ## Open questions
 
-1. M5.2: the review changed content of the catalogue after the user's approval; the law text settles each change. The list
-   is in `docs/notes/M5.2-catalogue.md`, "Changed after the approval". Recommendation: agree.
-2. M5.3: the 39 corrections of the 18 vwo programmes. Recommendation: approve.
-3. M5.3: the same errors in havo (Nederlands, Engels, Frans, Duits, maatschappijleer, kunst (algemeen), lichamelijke
+1. M5.3: the 39 corrections of the 18 vwo programmes. Recommendation: approve.
+2. M5.3: the same errors in havo (Nederlands, Engels, Frans, Duits, maatschappijleer, kunst (algemeen), lichamelijke
    opvoeding) are not corrected, because the havo was not compared. Recommendation: correct these too, now.
-4. M5.3: informatica has a choice of keuzethema's (G-R) that the catalogue does not mark (`keuze`). Recommendation: mark
+3. M5.3: informatica has a choice of keuzethema's (G-R) that the catalogue does not mark (`keuze`). Recommendation: mark
    them, havo and vwo.

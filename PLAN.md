@@ -106,6 +106,7 @@ number, date, "user" or "Claude (tell the user)".
 | 86  | (2026-12-25, Stop 1 of M5.2) **The vakcode table** (`tools/eindtermen/tabel.mjs`) is approved with its doubtful cases as built: languages on 1001-1009 only, beeldende vorming 0417-0422, maatschappijkunde 1127, Fries vmbo for all leerwegen, wiskunde vmbo 0153 up to and including 2029                                                                                                                    | user                                                   |
 | 87  | (2026-12-25, Stop 1 of M5.2) **The eindterm texts of the other havo and vwo vakken** are compared with the law text in the yearly update (M5.3 d), not in M5.2                                                                                                                                                                                                                                                 | user                                                   |
 | 88  | (2026-12-25) **The eindterm texts of 18 more vwo programmes are compared in full with the law text** at the start of M5.3 (its first sub-task lists them): those the user teaches at a gymnasium, vwo only, without bedrijfseconomie. Narrows decision 87; the other havo and vwo programmes stay for the yearly update                                                                                        | user                                                   |
+| 89  | (2026-12-25) **The changes to the M5.2 catalogue after its approval** (Stop 1, decision 84) are approved: the list "Changed after the approval" in `docs/notes/M5.2-catalogue.md`, 165 corrections as in `1805da9b`. The corrections of the 18 vwo programmes (decision 88) are not part of this                                                                                                               | user                                                   |
 
 ## 2. Working rules
 
@@ -210,7 +211,7 @@ examenprogramma ship with the app as one checked JSON file, made by a script tha
 **Goal:** short, concrete onderwerpen for wiskunde and natuurkunde (havo, vwo) from the syllabi, and a written
 procedure to renew them every year.
 
-**Decisions:** 39-41, 87, 88.
+**Decisions:** 39-41, 87-89.
 
 **Sub-tasks:**
 
