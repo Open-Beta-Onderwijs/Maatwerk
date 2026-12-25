@@ -633,3 +633,28 @@ fn require_admin_checks_the_login_role_and_refuses_with_forbidden() {
         .unwrap();
     assert_eq!(auth.require_admin(&s).unwrap_err().code(), "forbidden");
 }
+
+/// An app older than `minAppVersion` is read-only, but a teacher still logs in; a PIN is not changed.
+#[test]
+fn a_too_old_app_still_logs_in() {
+    let (_t, mut s) = setup();
+    let mut u = user(&s, "gebr-1");
+    u[PIN_FIELD] = json!(hash_secret("12345").unwrap());
+    s.write_json(&user_path("gebr-1").unwrap(), &u, Expect::Any)
+        .unwrap();
+    let school = crate::paths::RelPath::parse("school.json").unwrap();
+    s.write_json(&school, &json!({ "minAppVersion": "1.5.0" }), Expect::Any)
+        .unwrap();
+    s.set_app_version("1.3.0");
+
+    let auth = Auth::new();
+    let now = Instant::now();
+    assert_eq!(
+        auth.verify_pin(&s, "gebr-1", "12345", now).unwrap(),
+        Check::Ok
+    );
+    let err = auth
+        .change_pin(&s, "12345", "54321", now, SystemTime::now())
+        .unwrap_err();
+    assert_eq!(err.code(), "read_only");
+}

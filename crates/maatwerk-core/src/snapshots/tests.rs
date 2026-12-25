@@ -795,3 +795,70 @@ fn a_snapshot_from_before_047_is_not_restored_from() {
     let err = restore_file(&s, "2026-10-30 0800.zip", &g, None, SystemTime::now()).unwrap_err();
     assert!(matches!(err, Error::NotFound { .. }), "{err}");
 }
+
+/// What an app does that is older than `minAppVersion` with files of a newer one (M5.4): it reads a
+/// field and a folder it does not know, changes nothing, makes no snapshot and restores none.
+#[test]
+fn a_too_old_app_leaves_what_a_newer_app_wrote() {
+    let (_tmp, mut s) = setup();
+    s.set_app_version("1.3.0");
+    let file = rel("opdrachten/op-1/opdracht.json");
+    let unknown = rel("later/x.json");
+    let school = |min: &str| format!(r#"{{"naam":"Testschool","minAppVersion":"{min}"}}"#);
+    put(&s, "school.json", school("1.3.0").as_bytes());
+    put(
+        &s,
+        file.as_str(),
+        br#"{"id":"op-1","naam":"Een","_meta":{"rev":1}}"#,
+    );
+    let Outcome::Written { name, .. } =
+        run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap()
+    else {
+        panic!("a snapshot while the app may write");
+    };
+
+    // A newer app on another PC writes a new field and a new folder, and raises the minimum.
+    let newer = br#"{"id":"op-1","naam":"Twee","later":["a"],"_meta":{"rev":2}}"#;
+    put(&s, file.as_str(), newer);
+    put(&s, unknown.as_str(), br#"{"id":"x"}"#);
+    put(&s, "school.json", school("1.5.0").as_bytes());
+
+    let raw = |p: &RelPath| fs::read(s.physical_path(p).unwrap()).unwrap();
+    let before = (raw(&file), raw(&unknown), raw(&rel("school.json")));
+    assert_eq!(
+        s.read_json(&file).unwrap().unwrap()["later"],
+        json!(["a"]),
+        "reading goes on"
+    );
+
+    let code = |e: Error| e.code().to_owned();
+    let without = json!({ "id": "op-1", "naam": "Drie" });
+    let hash = s.read_json_versioned(&file).unwrap().unwrap().hash;
+    for expect in [Expect::Any, Expect::Hash(&hash)] {
+        let e = s.write_json(&file, &without, expect).unwrap_err();
+        assert_eq!(code(e), "read_only");
+    }
+    assert_eq!(code(s.delete(&file).unwrap_err()), "read_only");
+    assert_eq!(code(s.delete(&unknown).unwrap_err()), "read_only");
+    let e = restore_file(&s, &name, &file, Some("admin"), SystemTime::now()).unwrap_err();
+    assert_eq!(code(e), "read_only");
+    // Else the old minimum, and with it writing, would come back.
+    let e = restore_file(
+        &s,
+        &name,
+        &rel("school.json"),
+        Some("admin"),
+        SystemTime::now(),
+    )
+    .unwrap_err();
+    assert_eq!(code(e), "read_only");
+    let e = run_if_due(&s, datetime!(2026-12-30 08:00 UTC), "PC-1").unwrap_err();
+    assert_eq!(code(e), "read_only");
+    assert_eq!(names(&s), [name]);
+
+    assert_eq!(
+        (raw(&file), raw(&unknown), raw(&rel("school.json"))),
+        before,
+        "every file as the newer app wrote it"
+    );
+}
