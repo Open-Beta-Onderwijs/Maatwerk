@@ -54,7 +54,7 @@ export const BRON = {
     bwb: 'BWBR0022061',
     versie: '2026-10-01',
     omvang:
-      'CE/SE and the lists of domeinen, subdomeinen and exameneenheden of every programme; the eindterm texts in full only of wiskunde and natuurkunde (havo, vwo), roughly in the vmbo, and not of the other havo and vwo programmes.',
+      'CE/SE and the lists of domeinen, subdomeinen and exameneenheden of every programme; the eindterm texts in full only of wiskunde and natuurkunde (havo, vwo) and, for vwo, of Nederlands, Engels, Frans, Duits, Latijn, Grieks, scheikunde, biologie, informatica, geschiedenis, aardrijkskunde, economie, maatschappijleer, filosofie, CKV, kunst (algemeen), kunst (beeldende vormgeving) and lichamelijke opvoeding; roughly in the vmbo, and not of the other havo and vwo programmes.',
   },
 };
 

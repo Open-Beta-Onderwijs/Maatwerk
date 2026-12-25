@@ -15,13 +15,21 @@ Plan: `PLAN.md`, section M5.3. The branch starts from `1805da9b`, the head of `s
 is still open (user, 2026-12-25). After its merge: the merge commit gets the tag `step-M5.2`, and `origin/main` is merged
 into this branch, no rebase. No new baseline gate: the full gate was green on `1805da9b` the same day.
 
-**Done:** nothing yet.
+**Done:**
 
-**Next action:** the law text of the 18 vwo programmes (decision 88), first sub-task. At the same time the research for
-Stop 0, the copyright of the syllabi. Until the user answers Stop 0: no sub-task a, and no content of a syllabus, nor a
-name derived from it, in a commit.
+- [x] The law text of the 18 vwo programmes (decision 88): 531 eindtermen compared in both directions, CE/SE read again. 39
+      corrections (204 in all), **provisional: not approved by the user yet**. List: `docs/notes/M5.2-catalogue.md`, "The 18 vwo
+      programmes of M5.3".
+
+**Next action:** Stop 0, the copyright of the syllabi: the user answers. Until then: no sub-task a, and no content of a
+syllabus, nor a name derived from it, in a commit.
 
 ## Open questions
 
 1. M5.2: the review changed content of the catalogue after the user's approval; the law text settles each change. The list
    is in `docs/notes/M5.2-catalogue.md`, "Changed after the approval". Recommendation: agree.
+2. M5.3: the 39 corrections of the 18 vwo programmes. Recommendation: approve.
+3. M5.3: the same errors in havo (Nederlands, Engels, Frans, Duits, maatschappijleer, kunst (algemeen), lichamelijke
+   opvoeding) are not corrected, because the havo was not compared. Recommendation: correct these too, now.
+4. M5.3: informatica has a choice of keuzethema's (G-R) that the catalogue does not mark (`keuze`). Recommendation: mark
+   them, havo and vwo.

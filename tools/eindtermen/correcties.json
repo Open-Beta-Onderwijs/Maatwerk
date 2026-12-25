@@ -27,6 +27,24 @@
     "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A en domein D voor zover het analyseren en beoordelen betreft\""
   },
   {
+    "programma": "nederlands-vwo",
+    "waar": "D 6b",
+    "id": "d4a0eafc-a4c2-4d84-ab70-cf920849a1a2",
+    "veld": "tekst",
+    "van": "De kandidaat kan beoordelen.",
+    "naar": "De kandidaat kan een betoog beoordelen.",
+    "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, eindterm 6: \"De kandidaat kan een betoog: analyseren; beoordelen; zelf opzetten en presenteren, schriftelijk en mondeling\""
+  },
+  {
+    "programma": "nederlands-vwo",
+    "waar": "D 6c",
+    "id": "57253af7-5686-4433-ab52-5ef10663df41",
+    "veld": "tekst",
+    "van": "De kandidaat kan zelf opzetten en presenteren, schriftelijk en mondeling.",
+    "naar": "De kandidaat kan een betoog zelf opzetten en presenteren, schriftelijk en mondeling.",
+    "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, eindterm 6: \"De kandidaat kan een betoog: analyseren; beoordelen; zelf opzetten en presenteren, schriftelijk en mondeling\""
+  },
+  {
     "programma": "nederlands-vmbo",
     "waar": "K3",
     "id": "db51e46c-2a16-41f8-a5c0-893ed3d207d8",
@@ -64,6 +82,15 @@
     "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
   },
   {
+    "programma": "engels-vwo",
+    "waar": "D1 5c",
+    "id": "0152858c-ce5b-420f-9aec-d97d3a43b485",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
     "programma": "engels-vmbo",
     "waar": "K3",
     "id": "79a51e9c-30a6-4c87-8ea5-f66b8a17c76e",
@@ -91,6 +118,15 @@
     "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
   },
   {
+    "programma": "frans-vwo",
+    "waar": "D1 5c",
+    "id": "bece86c7-e188-421c-b1b7-44b5c035e209",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
     "programma": "frans-vmbo",
     "waar": "K3",
     "id": "9827d61d-9881-4647-943c-aaf3ef656984",
@@ -116,6 +152,15 @@
     "van": null,
     "naar": "SE",
     "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "duits-vwo",
+    "waar": "D1 5c",
+    "id": "92d9330b-f62a-43de-8cf5-9c9ca8501c7b",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
   },
   {
     "programma": "duits-vmbo",
@@ -299,6 +344,51 @@
     "van": "CE",
     "naar": "CE+SE",
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "latijn-vwo",
+    "waar": "A1 1a",
+    "id": "510f747c-ba96-418c-8457-37294c930056",
+    "veld": "tekst",
+    "van": "De kandidaat kan zijn begrip van Latijnse en klassieke, vertaalde teksten demonstreren door een ongezien passage te vertalen.",
+    "naar": "De kandidaat kan zijn begrip van Latijnse en klassieke, vertaalde teksten demonstreren door een ongeziene passage te vertalen.",
+    "basis": "Bijlage 1, examenprogramma Latijnse taal en cultuur (LTC) vwo, eindterm 1: \"een ongeziene passage te vertalen\""
+  },
+  {
+    "programma": "latijn-vwo",
+    "waar": "A1 1b",
+    "id": "19b6457e-23e1-49c8-a67e-905417fea01b",
+    "veld": "tekst",
+    "van": "De kandidaat kan zijn begrip van Latijnse en klassieke, vertaalde teksten demonstreren door een passage te analyseren en interpreteren vanuit taalkundig, letterkundig en cultuurhistorisch perspectief.",
+    "naar": "De kandidaat kan zijn begrip van Latijnse en klassieke, vertaalde teksten demonstreren door een passage te analyseren en interpreteren vanuit taalkundig, letterkundig en/of cultuurhistorisch perspectief.",
+    "basis": "Bijlage 1, examenprogramma Latijnse taal en cultuur (LTC) vwo, eindterm 1: \"vanuit taalkundig, letterkundig en/of cultuurhistorisch perspectief\" (Grieks has \"en\")"
+  },
+  {
+    "programma": "latijn-vwo",
+    "waar": "A2 2b",
+    "id": "bf4ea9ed-55c8-49d2-8bc0-5a4ae062e67c",
+    "veld": "tekst",
+    "van": "De kandidaat kan antieke cultuuruitingen onderzoeken en zijn bevinden formuleren.",
+    "naar": "De kandidaat kan antieke cultuuruitingen onderzoeken en zijn bevindingen formuleren.",
+    "basis": "Bijlage 1, examenprogramma Latijnse taal en cultuur (LTC) vwo, eindterm 2: \"antieke cultuuruitingen onderzoeken en zijn bevindingen formuleren\""
+  },
+  {
+    "programma": "grieks-vwo",
+    "waar": "A1 1a",
+    "id": "364985a4-5916-419c-8017-2e3c728477ef",
+    "veld": "tekst",
+    "van": "De kandidaat kan zijn begrip van Griekse en klassieke, vertaalde teksten demonstreren door een ongezien passage te vertalen.",
+    "naar": "De kandidaat kan zijn begrip van Griekse en klassieke, vertaalde teksten demonstreren door een ongeziene passage te vertalen.",
+    "basis": "Bijlage 1, examenprogramma Griekse taal en cultuur (GTC) vwo, eindterm 1: \"een ongeziene passage te vertalen\""
+  },
+  {
+    "programma": "grieks-vwo",
+    "waar": "A2 2b",
+    "id": "879142d0-1f26-428a-a9bf-2c536f91b9d8",
+    "veld": "tekst",
+    "van": "De kandidaat kan antieke cultuuruitingen onderzoeken en zijn bevinden formuleren.",
+    "naar": "De kandidaat kan antieke cultuuruitingen onderzoeken en zijn bevindingen formuleren.",
+    "basis": "Bijlage 1, examenprogramma Griekse taal en cultuur (GTC) vwo, eindterm 2: \"antieke cultuuruitingen onderzoeken en zijn bevindingen formuleren\""
   },
   {
     "programma": "wiskunde-a-havo",
@@ -560,6 +650,15 @@
     "basis": "Bijlage 2, 2.14 natuur- en scheikunde I, NASK1/K/6: no CE for BB"
   },
   {
+    "programma": "scheikunde-vwo",
+    "waar": "C6 25",
+    "id": "f7c0ab03-1ab9-47cb-b9e2-aaeb31b8f992",
+    "veld": "tekst",
+    "van": "De kandidaat kan berekeningen maken over energieomzettingen en energieuitwisseling bij chemische processen en hieruit conclusies trekken en voorstellen formuleren.",
+    "naar": "De kandidaat kan berekeningen maken over energieomzettingen en energie-uitwisseling bij chemische processen en hieruit conclusies trekken en voorstellen formuleren.",
+    "basis": "Bijlage 1, examenprogramma scheikunde vwo, eindterm 25: \"energieomzettingen en energie-uitwisseling\""
+  },
+  {
     "programma": "biologie-havo",
     "waar": "B B7",
     "id": "00fe0e42-2348-4079-a2fd-ec19f43bb81c",
@@ -567,6 +666,42 @@
     "van": "CE+SE",
     "naar": "SE",
     "basis": "Bijlage 1, examenprogramma biologie havo, the centraal examen is on B2, B3, B4, B5, B8, C1, D4, E4, F1 and F2"
+  },
+  {
+    "programma": "biologie-vwo",
+    "waar": "B8 24",
+    "id": "70030ce7-bd9b-475f-993b-5f97d82cd172",
+    "veld": "tekst",
+    "van": "De kandidaat kan met behulp van de concepten energiestroom, kringloop, dynamiek en evenwicht ten minste in contexten op het gebied van duurzaamheid verklaren op welke wijze ecosystemen zichzelf reguleren; de kandidaat kan beargumenteren welke effecten op kunnen treden als zelfregulatie van ecosystemen en het systeem Aarde wordt verstoord, en kan beargumenteren met welke maatregelen de mens zelfregulatie van ecosystemen en het systeem Aarde kan beïnvloeden.\"",
+    "naar": "De kandidaat kan met behulp van de concepten energiestroom, kringloop, dynamiek en evenwicht ten minste in contexten op het gebied van duurzaamheid verklaren op welke wijze ecosystemen zichzelf reguleren; de kandidaat kan beargumenteren welke effecten op kunnen treden als zelfregulatie van ecosystemen en het systeem Aarde wordt verstoord, en kan beargumenteren met welke maatregelen de mens zelfregulatie van ecosystemen en het systeem Aarde kan beïnvloeden.",
+    "basis": "Bijlage 1, examenprogramma biologie vwo, eindterm 24: \"kan beïnvloeden.\", without a quotation mark"
+  },
+  {
+    "programma": "biologie-vwo",
+    "waar": "D5 32",
+    "id": "cf8c343a-4ce7-4c94-ab85-3ce881cb7c7a",
+    "veld": "tekst",
+    "van": "De kandidaat kan met behulp van de concepten voedselrelatie en interactie met (a)biotische factoren ten minste in contexten op het gebied van duurzaamheid en voedselproductie benoemen welke relaties tussen populaties en ecosystemen bestaan en beargumenteren op welke wijze vraagstukken die daar betrekking op hebben, kunnen worden benaderd.\"",
+    "naar": "De kandidaat kan met behulp van de concepten voedselrelatie en interactie met (a)biotische factoren ten minste in contexten op het gebied van duurzaamheid en voedselproductie benoemen welke relaties tussen populaties en ecosystemen bestaan en beargumenteren op welke wijze vraagstukken die daar betrekking op hebben, kunnen worden benaderd.",
+    "basis": "Bijlage 1, examenprogramma biologie vwo, eindterm 32: \"kunnen worden benaderd.\", without a quotation mark"
+  },
+  {
+    "programma": "biologie-vwo",
+    "waar": "E3 35",
+    "id": "b7f06a18-15b5-4111-ab38-30e7fc6aac01",
+    "veld": "tekst",
+    "van": "De kandidaat kan met behulp van de concepten voortplanting en erfelijke eigenschap ten minste in contexten op het gebied van energie, gezondheid en voedselproductie verklaren op welke wijze eigenschappen worden overgedragen en benoemen op welke wijze de reproductie van eukaryoten en prokaryoten verloopt.\"",
+    "naar": "De kandidaat kan met behulp van de concepten voortplanting en erfelijke eigenschap ten minste in contexten op het gebied van energie, gezondheid en voedselproductie verklaren op welke wijze eigenschappen worden overgedragen en benoemen op welke wijze de reproductie van eukaryoten en prokaryoten verloopt.",
+    "basis": "Bijlage 1, examenprogramma biologie vwo, eindterm 35: \"prokaryoten verloopt.\", without a quotation mark"
+  },
+  {
+    "programma": "biologie-vwo",
+    "waar": "F4 39",
+    "id": "1b669e05-0e0d-4522-921a-89bcc97aca06",
+    "veld": "tekst",
+    "van": "De kandidaat kan met behulp van het concept ontstaan van het leven ten minste in contexten op het gebied van wereldbeeld benoemen met behulp van welke theorie het voorkomen van leven op Aarde wordt verklaard.\"",
+    "naar": "De kandidaat kan met behulp van het concept ontstaan van het leven ten minste in contexten op het gebied van wereldbeeld benoemen met behulp van welke theorie het voorkomen van leven op Aarde wordt verklaard.",
+    "basis": "Bijlage 1, examenprogramma biologie vwo, eindterm 39: \"wordt verklaard.\", without a quotation mark"
   },
   {
     "programma": "biologie-vmbo",
@@ -823,6 +958,15 @@
     "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
   },
   {
+    "programma": "informatica-vwo",
+    "waar": "A5 5",
+    "id": "525a4a3b-5b9a-423e-960a-35c631c69a06",
+    "veld": "tekst",
+    "van": "De kanditaat kan in contexten vraagstellingen analyseren, gebruik makend van relevante begrippen en theorie, vertalen in een vakspecifiek onderzoek, dat onderzoek uitvoeren, en uit de onderzoeksresultaten conclusies trekken. De kandidaat maakt daarbij gebruik van consistente redeneringen.",
+    "naar": "De kandidaat kan in contexten vraagstellingen analyseren, gebruik makend van relevante begrippen en theorie, vertalen in een vakspecifiek onderzoek, dat onderzoek uitvoeren, en uit de onderzoeksresultaten conclusies trekken. De kandidaat maakt daarbij gebruik van consistente redeneringen.",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, eindterm 5: \"De kandidaat kan\""
+  },
+  {
     "programma": "informatietechnologie-vmbo",
     "waar": "2 14",
     "id": "e541d37b-c514-45fc-b426-5ddd1cbc9d70",
@@ -839,6 +983,15 @@
     "van": null,
     "naar": "SE",
     "basis": "Bijlage 1, examenprogramma aardrijkskunde vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "aardrijkskunde-vwo",
+    "waar": "C1 5a",
+    "id": "c098057e-c3b2-4f91-bb2b-2177ec2ae4b8",
+    "veld": "tekst",
+    "van": "De kandidaat kan met betrekking tot de aarde als natuurlijk systeem de aarde als een uniek natuurlijk systeem beschrijven en deze kennis toepassen bij het analyseren van veranderingen aan het aardoppervlak op verschillende ruimte- en tijdschalen;de aarde als een uniek natuurlijk systeem beschrijven en deze kennis toepassen bij het analyseren van veranderingen aan het aardoppervlak op verschillende ruimte- en tijdschalen.",
+    "naar": "De kandidaat kan met betrekking tot de aarde als natuurlijk systeem de aarde als een uniek natuurlijk systeem beschrijven en deze kennis toepassen bij het analyseren van veranderingen aan het aardoppervlak op verschillende ruimte- en tijdschalen.",
+    "basis": "Bijlage 1, examenprogramma aardrijkskunde vwo, eindterm 5: \"de aarde als een uniek natuurlijk systeem beschrijven [...] ruimte- en tijdschalen\", once"
   },
   {
     "programma": "aardrijkskunde-vmbo",
@@ -1120,6 +1273,15 @@
     "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
   },
   {
+    "programma": "geschiedenis-vwo",
+    "waar": "C 9a",
+    "id": "93105db2-b6d3-403e-83cc-c15fb9db671d",
+    "veld": "tekst",
+    "van": "De kandidaat kan aan de hand van twee / vijf (voor profiel cultuur en maatschappij) / vier (voor profiel economie en maatschappij) nader omschreven concrete thema's met gebruikmaking van de eindtermen uit domein A een beargumenteerd antwoord geven op inhoudelijke vragen over het betreffende thema.",
+    "naar": "De kandidaat kan aan de hand van vijf (voor het profiel cultuur en maatschappij) / vier (voor de overige profielen) nader omschreven concrete thema's met gebruikmaking van de eindtermen uit domein A een beargumenteerd antwoord geven op inhoudelijke vragen over het betreffende thema.",
+    "basis": "Bijlage 1, examenprogramma geschiedenis vwo, eindterm 9: \"aan de hand vijf (voor het profiel cultuur en maatschappij) / vier (voor de overige profielen) nader omschreven concrete thema's\"; \"van\" is missing in the law"
+  },
+  {
     "programma": "geschiedenis-vmbo",
     "waar": "K3",
     "id": "7f26dbf8-ab12-4079-966e-5e6a128bf1ba",
@@ -1273,6 +1435,15 @@
     "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/V/7: no CE"
   },
   {
+    "programma": "economie-vwo",
+    "waar": "I 9b",
+    "id": "27da1419-7ee6-4e5e-ad78-15f07b790852",
+    "veld": "weg",
+    "van": "Markten laten zich niet gemakkelijk reguleren mede door toedoen van rigiditeiten",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma economie havo/vwo, domein I: one eindterm, \"De kandidaat kan in contexten analyseren [...] Markten laten zich niet gemakkelijk reguleren mede door toedoen van rigiditeiten\"; eindterm 9 of the dataset already ends with this sentence"
+  },
+  {
     "programma": "economie-vmbo",
     "waar": "K3",
     "id": "e3349af8-3e12-4965-b332-7f5b454dbee6",
@@ -1325,6 +1496,42 @@
     "van": "Grondrechten die horen bij pluriforme samenleving",
     "naar": "Grondrechten die horen bij de pluriforme samenleving",
     "basis": "Bijlage 1, examenprogramma maatschappijleer vwo, subdomein E2"
+  },
+  {
+    "programma": "maatschappijleer-vwo",
+    "waar": "C1 6a",
+    "id": "b5d6a326-a342-40e5-ae2e-06fe8d39241e",
+    "veld": "tekst",
+    "van": "De kandidaat kan voorbeelden van politieke rechten die inwoners van Lederland hebben, herleiden tot artikelen in de Grondwet;",
+    "naar": "De kandidaat kan voorbeelden van politieke rechten die inwoners van Nederland hebben, herleiden tot artikelen in de Grondwet;",
+    "basis": "Bijlage 1, examenprogramma maatschappijleer vwo, eindterm 6: \"politieke rechten die inwoners van Nederland hebben\""
+  },
+  {
+    "programma": "maatschappijleer-vwo",
+    "waar": "C1 6b",
+    "id": "55dedc15-817e-444e-b77c-2b31a9599bd1",
+    "veld": "tekst",
+    "van": "De kandidaat kan de waarden noemen die aan de democratie ten grondslag liggen;",
+    "naar": "De kandidaat kan de waarden noemen die aan democratie ten grondslag liggen;",
+    "basis": "Bijlage 1, examenprogramma maatschappijleer vwo, eindterm 6: \"de waarden noemen die aan democratie ten grondslag liggen\""
+  },
+  {
+    "programma": "maatschappijleer-vwo",
+    "waar": "D3 11b",
+    "id": "04561a48-692a-4011-8deb-aa04b98960f3",
+    "veld": "tekst",
+    "van": "De kandidaat kan het proces beschrijven van een mogelijk terugtredende rol van de verzorgingsstaat en de wisselwerking die zich daarbij voordoet tussen politiek n samenleving;",
+    "naar": "De kandidaat kan het proces beschrijven van een mogelijk terugtredende rol van de verzorgingsstaat en de wisselwerking die zich daarbij voordoet tussen politiek en samenleving;",
+    "basis": "Bijlage 1, examenprogramma maatschappijleer vwo, eindterm 11: \"tussen politiek en samenleving\""
+  },
+  {
+    "programma": "maatschappijleer-vwo",
+    "waar": "E2 14a",
+    "id": "5ae3f253-8473-466e-b714-f895e07f2d18",
+    "veld": "tekst",
+    "van": "De kandidaat kan voorbeelden van grondrechten die horen bij pluriforme samenleving, herleiden tot artikelen in de Grondwet;",
+    "naar": "De kandidaat kan voorbeelden van grondrechten die horen bij de pluriforme samenleving, herleiden tot artikelen in de Grondwet;",
+    "basis": "Bijlage 1, examenprogramma maatschappijleer vwo, eindterm 14: \"grondrechten die horen bij de pluriforme samenleving\""
   },
   {
     "programma": "maatschappijwetenschappen-havo",
@@ -1408,6 +1615,114 @@
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
   },
   {
+    "programma": "filosofie-vwo",
+    "waar": "E1 12",
+    "id": "835eb209-797f-47d9-b48c-2ee0c50f6980",
+    "veld": "tekst",
+    "van": "De kandidaat kan een aantal centrale begrippen en toonaangevende visies uit de wetenschap",
+    "naar": "De kandidaat kan een aantal centrale begrippen en toonaangevende visies uit de wetenschapsfilosofie herkennen, uitleggen en in een filosofische context toepassen en evalueren.",
+    "basis": "Bijlage 1, examenprogramma filosofie vwo, eindterm 12: \"uit de wetenschapsfilosofie herkennen, uitleggen en in een filosofische context toepassen en evalueren\""
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4a",
+    "id": "dab47391-592a-499b-ae35-fcc6e571eb7b",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen feit en fictie.",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen feit en fictie.",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4b",
+    "id": "f9e5dabd-afab-40e8-9fa6-71f3d89309ec",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen schoonheid en lelijkheid;",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen schoonheid en lelijkheid;",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4c",
+    "id": "510eccf7-137d-48a9-9c19-bfecc12816e1",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen autonoom en toegepast;",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen autonoom en toegepast;",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4d",
+    "id": "80195b6e-bbb4-4e01-bf20-a9b3e95daae0",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen ambachtelijk en industrieel;",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen ambachtelijk en industrieel;",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4e",
+    "id": "72819d11-2e41-4f3e-8529-9c8c0cf767db",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen amusement en engagement;",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen amusement en engagement;",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4f",
+    "id": "8b478bb6-42eb-43dc-956e-74bf7f008b00",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen digitaal en analoog;",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen digitaal en analoog;",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4g",
+    "id": "fe055c94-a744-433b-9861-cd243f86fcc4",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen individueel en coöperatief;",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen individueel en coöperatief;",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4h",
+    "id": "ac066a4c-08b5-4ae8-a128-f479b380211a",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen traditie en innovatie;",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen traditie en innovatie;",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4i",
+    "id": "4308c8f9-3e26-4391-9e34-6ce8eaea06a6",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen herkenning en vervreemding;",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen herkenning en vervreemding;",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4j",
+    "id": "1091eac4-7118-4f0d-8278-b850270b2f10",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen monodisciplinair, multidisciplinair, interdisciplinair;",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen monodisciplinair, multidisciplinair, interdisciplinair;",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
+    "programma": "ckv-vwo",
+    "waar": "B 4k",
+    "id": "5a3c2f79-d790-4c83-9646-81b7449afba9",
+    "veld": "tekst",
+    "van": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen lokaal en globaal.",
+    "naar": "De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen lokaal en globaal.",
+    "basis": "Bijlage 1, examenprogramma culturele en kunstzinnige vorming havo/vwo, eindterm 4: \"Vwo: [...] uitingen in tenminste vier kunstdisciplines\"; three is havo"
+  },
+  {
     "programma": "kunst-algemeen-havo",
     "waar": "A 1d",
     "id": "6216c8f8-8056-48b5-a8f2-60a4c99a23c4",
@@ -1424,6 +1739,15 @@
     "van": "Kunst en relligie, levensbeschouwing",
     "naar": "Kunst en religie, levensbeschouwing",
     "basis": "Bijlage 1, examenprogramma kunst (algemeen) havo/vwo, subdomein B1"
+  },
+  {
+    "programma": "kunst-algemeen-vwo",
+    "waar": "B2 4",
+    "id": "19657a9f-fb5a-448c-9d0d-3014158690cb",
+    "veld": "weg",
+    "van": "De kandidaat kan kan aangeven welke invloed opdrachtgevers en politieke ideeën hebben op de rol en de inhoud van kunst en op de positie van de kunstenaar.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma kunst (algemeen) havo/vwo, subdomein B2 has only eindterm 3; eindterm 4 is of subdomein B3, where the dataset has it too"
   },
   {
     "programma": "kunst-beeldende-vormgeving-havo",
@@ -1460,6 +1784,15 @@
     "van": null,
     "naar": "SE",
     "basis": "Bijlage 1, examenprogramma kunst (beeldende vormgeving) vwo, the schoolexamen is on the domeinen A, B and C"
+  },
+  {
+    "programma": "kunst-beeldende-vormgeving-vwo",
+    "waar": "B 4",
+    "id": "70b8b408-3df4-41e1-a66a-68950b93cbdb",
+    "veld": "tekst",
+    "van": "De kandidaat kan probleemstellingen met betrekking tot zowel autonome als toegepaste beeldende kunst en vormgeving onderzoeken en de daaruit ontwikkelde ideeën in een beeldende verwerking uitvoeren, daarbij beeldende middelen aanwenden in een doelgericht werkproces en het werk zo presenteren dat de beschouwe inzicht krijgt in het werkproces.",
+    "naar": "De kandidaat kan probleemstellingen met betrekking tot zowel autonome als toegepaste beeldende kunst en vormgeving onderzoeken en de daaruit ontwikkelde ideeën in een beeldende verwerking uitvoeren, daarbij beeldende middelen aanwenden in een doelgericht werkproces en het werk zo presenteren dat de beschouwer inzicht krijgt in het werkproces.",
+    "basis": "Bijlage 1, examenprogramma kunst (beeldende vormgeving) vwo, eindterm 4: \"dat de beschouwer inzicht krijgt\""
   },
   {
     "programma": "kunst-muziek-vwo",
@@ -1559,5 +1892,23 @@
     "van": "CE",
     "naar": "CE+SE",
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "lichamelijke-opvoeding-vwo",
+    "waar": "B 2c",
+    "id": "28d16e27-6743-4304-a3af-5d92fb75316b",
+    "veld": "tekst",
+    "van": "De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal twee door de kandidaat te kiezen bewegingsactiviteiten uit een door de school gedaan aanbod voor de activiteitengebieden turnen, atletiek, bewegen op muziek e zelfverdediging.",
+    "naar": "De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal twee door de kandidaat te kiezen bewegingsactiviteiten uit een door de school gedaan aanbod voor de activiteitengebieden turnen, atletiek, bewegen op muziek en zelfverdediging.",
+    "basis": "Bijlage 1, examenprogramma lichamelijke opvoeding havo/vwo, eindterm 2: \"bewegen op muziek en zelfverdediging\""
+  },
+  {
+    "programma": "lichamelijke-opvoeding-vwo",
+    "waar": "C 3b",
+    "id": "2205ba62-c53e-4e7f-a983-0e89888e13b2",
+    "veld": "tekst",
+    "van": "De kanidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.",
+    "naar": "De kandidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.",
+    "basis": "Bijlage 1, examenprogramma lichamelijke opvoeding havo/vwo, eindterm 3: \"De kandidaat kan (samen met anderen)\""
   }
 ]

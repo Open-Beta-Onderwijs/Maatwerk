@@ -311,6 +311,30 @@ describe('the shipped file', () => {
       [],
     );
   });
+
+  it('has the text of the law in the 18 vwo programmes compared in M5.3 (M5 decision 88)', () => {
+    const teksten = (id, sub, code) =>
+      all(programmas.find((p) => p.id === id))
+        .filter((n) => n.code === sub)
+        .flatMap((n) => n.eindtermen)
+        .filter((e) => e.code.replace(/[a-z]$/, '') === code)
+        .map((e) => e.tekst);
+
+    // The havo has three kunstdisciplines, the vwo four.
+    const aantal = (id) => teksten(id, 'B', '4').map((t) => t.match(/tenminste (\w+)/)[1]);
+    assert.deepEqual(aantal('ckv-vwo'), Array(11).fill('vier'));
+    assert.deepEqual(aantal('ckv-havo'), Array(11).fill('drie'));
+
+    assert.deepEqual(teksten('kunst-algemeen-vwo', 'B2', '4'), []);
+    assert.equal(teksten('kunst-algemeen-vwo', 'B3', '4').length, 1);
+    assert.match(teksten('filosofie-vwo', 'E1', '12')[0], /wetenschapsfilosofie herkennen/);
+    assert.match(teksten('geschiedenis-vwo', 'C', '9')[0], /hand van vijf \(voor het profiel/);
+    assert.match(teksten('latijn-vwo', 'A1', '1')[1], /letterkundig en\/of cultuurhistorisch/);
+    assert.match(teksten('grieks-vwo', 'A1', '1')[1], /letterkundig en cultuurhistorisch/);
+    for (const t of teksten('nederlands-vwo', 'D', '6')) assert.match(t, /kan een betoog/);
+    assert.equal(teksten('aardrijkskunde-vwo', 'C1', '5')[0].split('uniek natuurlijk').length, 2);
+    assert.equal(teksten('economie-vwo', 'I', '9').length, 1);
+  });
 });
 
 describe('the tables', () => {
