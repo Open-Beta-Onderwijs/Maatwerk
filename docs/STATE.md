@@ -27,7 +27,6 @@ not started. CI of that PR is watched and failed jobs are rerun. The user looks 
   a gast has none. e2e: `ui/e2e/eindtermen.spec.ts`.
 - The top bar: a step between "no wordmark" and "icons only" with the tabs closer together, so a docent keeps all
   seven names at 960 px.
-
 - ARIA snapshots, CSP walkthrough and catalogue section `eindtermen` (`ui/e2e/eindtermen-seed.ts`); design spec 4.21.
 
 ### Next action

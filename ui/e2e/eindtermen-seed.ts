@@ -7,7 +7,7 @@
 
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
-import type { EindtermenLijst } from '../src/domain/eindtermen';
+import type { EindtermenLijst, Leerlijn } from '../src/domain/eindtermen';
 import { chooseVak, enterPin, openSettings, readMockJson, TEACHER, withRoles } from './helpers';
 
 // Read from disk: the mock answers only after a login.
@@ -48,17 +48,24 @@ export async function eindtermenSeed(
       .slice(-2)
       .map((s) => s.id),
   );
+  // The `school` fixture has a list that its toetsen link to: that stays (the mock refuses else).
+  const lijst = 'eindtermen/1023_havo.json';
+  const plan = 'leerlijn/1023_havo_natuurkunde-havo.json';
+  const eerder = await readMockJson<EindtermenLijst | null>(page, lijst);
+  const eerderPlan = await readMockJson<Leerlijn | null>(page, plan);
+  const al = new Set(eerder?.onderwerpen.map((o) => o.naam));
   const teller = new Map<string, number>();
   const mee = suggesties.filter((s) => {
     const n = teller.get(s.onder) ?? 0;
     teller.set(s.onder, n + 1);
-    return n < 4 && !nieuw.has(s.id);
+    return n < 4 && !nieuw.has(s.id) && !al.has(s.naam);
   });
   const havo: EindtermenLijst = {
     id: '1023_havo',
     vak: '1023',
     schoolsoorten: ['Havo'],
     domeinen: [
+      ...(eerder?.domeinen ?? []),
       {
         id: 'dom-1',
         naam: 'Rekenen en meten',
@@ -70,6 +77,7 @@ export async function eindtermenSeed(
       { id: 'dom-2', naam: 'Practicum' },
     ],
     onderwerpen: [
+      ...(eerder?.onderwerpen ?? []),
       ...mee.map((s, i) => ({ id: `ow-${i + 1}`, onder: s.onder, naam: s.naam, bron: s.id })),
       { id: 'ow-e1', onder: c1, naam: 'Remproef op het schoolplein' },
       { id: 'ow-e2', onder: 'sub-1', naam: 'Voorvoegsels', bereidtVoorOp: [c1] },
@@ -85,13 +93,14 @@ export async function eindtermenSeed(
     _meta: META,
   };
   return {
-    'eindtermen/1023_havo.json': havo,
-    'leerlijn/1023_havo_natuurkunde-havo.json': {
+    [lijst]: havo,
+    [plan]: {
       id: '1023_havo_natuurkunde-havo',
       vak: '1023',
       schoolsoorten: ['Havo'],
       programma: 'natuurkunde-havo',
       hoofdstukken: [
+        ...(eerderPlan?.hoofdstukken ?? []),
         { id: 'hs-1', naam: 'H2 Beweging', jaarlaag: '4', periodes: [1, 2], items: ['ow-e1'] },
       ],
       _meta: META,

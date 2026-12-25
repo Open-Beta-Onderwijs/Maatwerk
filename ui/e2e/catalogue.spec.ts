@@ -1082,7 +1082,10 @@ test('Admin: Vakken en secties', { tag: '@instellingen' }, async ({ page }) => {
 
 test('Eindtermen', { tag: '@eindtermen' }, async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
-  await seedFiles(page, await eindtermenSeed(page));
+  // Once: a second time it would add to the list it made.
+  const files = await eindtermenSeed(page);
+  const school = files['school.json'] as Record<string, unknown>;
+  await seedFiles(page, files);
   await step(page, 'docent', async () => {
     await loginAs(page);
     await screen(page, 'instellingen');
@@ -1101,7 +1104,8 @@ test('Eindtermen', { tag: '@eindtermen' }, async ({ page }) => {
   });
   for (const { naam, min, open } of VENSTERS)
     await step(page, naam, async () => {
-      await seedFiles(page, await eindtermenSeed(page, min));
+      if (min)
+        await seedFiles(page, { ...files, 'school.json': { ...school, minAppVersion: min } });
       await openEindtermen(page);
       await open(page);
       await dialog(page).waitFor();
