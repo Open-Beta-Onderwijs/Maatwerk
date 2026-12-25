@@ -4,6 +4,7 @@
 // view (`vakken::catalogue::Catalogue::view`). Same rules and Dutch texts; the core is the source and
 // its tests are the spec. Not mirrored: the fail-closed paths of unreadable files.
 
+import type { Leerlijn } from '../../domain/eindtermen';
 import {
   categorie,
   categorieBadge,
@@ -96,14 +97,26 @@ const hasText = (v: unknown): boolean =>
   typeof v === 'string' ? !!v.trim() : Object.values(obj(v)).some(hasText);
 
 export function schoolUsage(files: LockFiles): SchoolUsage {
-  const out: SchoolUsage = { vakken: {}, secties: {} };
+  const out: SchoolUsage = { vakken: {}, secties: {}, periodes: {} };
   const vak = (k: string) =>
-    (out.vakken[k] ??= { groepen: 0, toetsen: 0, observaties: 0, opdrachten: 0, uitleg: [] });
+    (out.vakken[k] ??= {
+      groepen: 0,
+      toetsen: 0,
+      observaties: 0,
+      opdrachten: 0,
+      uitleg: [],
+      onderwerpen: 0,
+      hoofdstukken: 0,
+    });
+  const periode = (p: unknown) => (out.periodes[String(p)] ??= { toetsen: 0, hoofdstukken: 0 });
   const sectie = (k: string) =>
     (out.secties[k.toLowerCase()] ??= { gebruikers: 0, scores: 0, items: 0 });
   for (const year of yearsOf(files)) {
     for (const g of year.groups) if (text(g.vak)) vak(text(g.vak)).groepen++;
-    for (const e of year.exams) for (const v of new Set(texts(e.vakken))) vak(v).toetsen++;
+    for (const e of year.exams) {
+      for (const v of new Set(texts(e.vakken))) vak(v).toetsen++;
+      if (Number(e.periode)) periode(e.periode).toetsen++;
+    }
     for (const i of [...year.groups, ...year.exams]) sectie(text(i.subject)).items++;
     for (const s of files.folders(`${year.name}/scores`))
       sectie(s).scores += files.dir(`${year.name}/scores/${s}`).length;
@@ -116,6 +129,15 @@ export function schoolUsage(files: LockFiles): SchoolUsage {
     const [, key, jaarlaag] = /^(x-.*)_([^_]*)\.json$/.exec(name) ?? [];
     const { uitleg, leeradvies } = obj(data);
     if (key && (hasText(uitleg) || hasText(leeradvies))) vak(key).uitleg.push(jaarlaag!);
+  }
+  const vakOf = (name: string) => vak(name.slice(0, name.indexOf('_')));
+  const count = (list: unknown) => (Array.isArray(list) ? list.length : 0);
+  for (const { name, data } of files.dir('eindtermen'))
+    vakOf(name).onderwerpen += count(obj(data).onderwerpen) + count(obj(data).domeinen);
+  for (const { name, data } of files.dir('leerlijn')) {
+    const { hoofdstukken } = obj(data) as unknown as Leerlijn;
+    vakOf(name).hoofdstukken += hoofdstukken.length;
+    for (const h of hoofdstukken) periode(Math.max(...h.periodes)).hoofdstukken++;
   }
   for (const { data } of files.dir('rubrics')) sectie(text(obj(data).subject)).items++;
   for (const { data } of files.dir('gebruikers'))
@@ -208,6 +230,12 @@ function schoolProblem(files: LockFiles, old: VakSchool, now: VakSchool): string
     const was = sectieOf(key, old);
     if (!removed && (!was || sectieOf(key, now) === was)) continue;
     const u = usage.vakken[key];
+    if (removed && u && u.onderwerpen + u.hoofdstukken > 0 && !inGebruik(u))
+      return (
+        `${vakNaam(key, old)} heeft eindtermen of een doorlopende leerlijn van de sectie. De code ` +
+        'kan daarom niet wijzigen en het vak kan niet worden verwijderd. Naar een andere sectie ' +
+        'kan wel.'
+      );
     if (!inGebruik(u)) {
       if (!removed || !u?.uitleg.length) continue;
       return (

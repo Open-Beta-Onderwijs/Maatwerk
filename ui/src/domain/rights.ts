@@ -417,7 +417,7 @@ const withoutCombinaties = (v: unknown, sectie: string): string => {
   const secties = isObj(school.secties) ? school.secties : {};
   const own = secties[sectie];
   if (!isObj(own)) return sortedJson(school);
-  const rest = without(own, ['combinaties', 'combinatiesBevestigd']);
+  const rest = without(own, ['combinaties', 'combinatiesBevestigd', 'onderwerpTelling']);
   return sortedJson({ ...school, secties: { ...secties, [sectie]: rest } });
 };
 

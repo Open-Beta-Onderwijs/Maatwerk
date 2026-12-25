@@ -44,12 +44,17 @@ export interface VakGebruik {
   opdrachten: number;
   /** The jaarlagen an own vak has RTTI-uitleg for (M3 decision 96). */
   uitleg: string[];
+  /** Its onderwerpen with own domeinen, and hoofdstukken of its leerlijnen (M5 decision 113). */
+  onderwerpen: number;
+  hoofdstukken: number;
 }
 
 /** `school_usage`: what uses each vak and sectie. */
 export interface SchoolUsage {
   vakken: Partial<Record<string, VakGebruik>>;
   secties: Partial<Record<string, { gebruikers: number; scores: number; items: number }>>;
+  /** Per periode: what stays above the number when that is lowered (M5 decision 49). */
+  periodes: Partial<Record<string, { toetsen: number; hoofdstukken: number }>>;
 }
 
 /** An exam or resit that gets another number (`renumber::Row` in core). */
@@ -190,8 +195,20 @@ export function gebruikText(u: VakGebruik | undefined): string {
 export const inGebruik = (u: VakGebruik | undefined): boolean =>
   !!u && u.groepen + u.toetsen + u.observaties + u.opdrachten > 0;
 
-/** Why an own vak with an RTTI-uitleg keeps its code and stays (M3 decision 96), or null. */
-export const uitlegSlot = (u: VakGebruik | undefined, vak: Vak | undefined): string | null =>
+/** The longest code of a new own vak, with `x-`: the names of its files have to fit (1.5). */
+export const MAX_EIGEN_CODE = 40;
+
+/**
+ * Why a vak that is not in use keeps its code and stays, or null: an RTTI-uitleg (M3 decision 96),
+ * or onderwerpen and hoofdstukken (M5 decision 113).
+ */
+export const codeSlot = (u: VakGebruik | undefined, vak: Vak | undefined): string | null =>
+  uitlegSlot(u, vak) ??
+  (u && u.onderwerpen + u.hoofdstukken > 0
+    ? 'Het vak heeft eindtermen of een doorlopende leerlijn van de sectie.'
+    : null);
+
+const uitlegSlot = (u: VakGebruik | undefined, vak: Vak | undefined): string | null =>
   u?.uitleg.length
     ? `Het vak heeft nog RTTI-uitleg (klas ${u.uitleg.join(', ')}). ${uitlegLeeg(u.uitleg, vak)}`
     : null;

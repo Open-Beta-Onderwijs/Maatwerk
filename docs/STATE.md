@@ -15,10 +15,13 @@ None.
 
 ## M5.4 Data model, rights and periodes (core)
 
-Plan: `PLAN.md`, section M5.4. The branch starts from `130fc28b`, the head of `step/M5.3-onderwerpen`, whose PR #35 is
-still open: the user wants M5.4 to start without waiting for the merge (2026-12-25). After the merge: tag the merge commit
-`step-M5.3` and merge `origin/main` into this branch, no rebase. No new baseline gate: the full gate was green on
-`130fc28b` the same day.
+Plan: `PLAN.md`, section M5.4. The branch started from `130fc28b`, the head of M5.3. PR #35 (M5.3) is merged by the user as
+`880740ef` and tagged `step-M5.3`; `origin/main` is merged into this branch (no rebase, no file changed). No new baseline
+gate: the full gate was green on `130fc28b` the same day.
+
+**After this step** (user, 2026-12-25): once the PR of M5.4 is open, M5.5 starts straight away from
+`step/M5.4-data-model`, without waiting for the merge. After the merge: tag the merge commit `step-M5.4` and merge
+`origin/main` into the M5.5 branch, no rebase.
 
 **Stop 1 is answered** (user, 2026-12-25, "All approved"): the format, the 11 choices and the two open questions of M5.3 are
 decisions 104-117. Anything beyond `docs/reference/data-files-v3.md`, "Eindtermen en leerlijn (1.5)", is a new question.
@@ -28,6 +31,12 @@ decisions 104-117. Anything beyond `docs/reference/data-files-v3.md`, "Eindterme
 - [x] Sub-task a: the format. Two tests that pin what a too old app does (`snapshots/tests.rs`, `auth/tests.rs`).
 - [x] The answers in `PLAN.md`; the open points for M5.5-M5.10 stand in their sections there.
 - [x] Decision 116 (A-havo 23 is "Extremen") and decision 115 (`docs/process/yearly-update.md`).
+- [x] The version is 1.5.0 (decision 76), no release and no tag.
+- [x] Sub-tasks b and c in core: `crates/maatwerk-core/src/eindtermen/`, the raise in `rubrics::guard_write`, the restore in
+      `snapshots.rs`, `validate/eindtermen.rs`, `locks/school.rs`, the schemas, the fixture `school`. In the UI: the types
+      (`ui/src/domain/eindtermen.ts`), the longest code of an own vak, the lock on a vak with a list.
 
-**Next action:** the version to 1.5.0 (decision 76), then sub-tasks b, c and d with the work list in
-`docs/notes/M5.4-plan.md`.
+**Next action:** sub-task d: the six commands (`eindtermen_catalogus`, `eindtermen_lijst`, `leerlijn_lijst`,
+`eindtermen_gebruik`, `eindtermen_wijzig`, `onderwerp_namen`) in `src-tauri` on top of `eindtermen::wijzig`, their rows in
+`tests/rights/session-commands.json`, the bindings, the mock with its rights, `rights.md`, `edit-locks.md`. The rights in core
+(`kind_of`, `check_json_write`, `check_school_write`) and their tests are done. Then the full checks. No /step-finish.

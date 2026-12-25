@@ -109,6 +109,26 @@ describe('guardSchool', () => {
     expect(guardSchool(full, elsewhere)).toBeNull();
   });
 
+  it('keeps a vak with onderwerpen or a leerlijn under its code (M5 decision 113)', () => {
+    const f = files({
+      'eindtermen/1024_vwo.json': { onderwerpen: [{ id: 'ow-1' }], domeinen: [] },
+      'leerlijn/1024_vwo_x.json': { hoofdstukken: [{ id: 'hs-1', periodes: [3, 4] }] },
+    });
+    const elsewhere = school((s) => {
+      s.secties!.wi!.vakken = s.secties!.wi!.vakken!.filter((v) => v !== '1024');
+      s.secties!.leeg!.vakken = ['1024'];
+    });
+    expect(guardSchool(f, elsewhere)).toBeNull();
+    const gone = school((s) => {
+      delete s.vakken!['1024'];
+      s.secties!.wi!.vakken = s.secties!.wi!.vakken!.filter((v) => v !== '1024');
+    });
+    expect(guardSchool(f, gone)).toMatch(/doorlopende leerlijn .*Naar een andere sectie kan wel/);
+    const used = schoolUsage(f);
+    expect(used.vakken['1024']).toMatchObject({ onderwerpen: 1, hoofdstukken: 1 });
+    expect(used.periodes).toEqual({ 4: { toetsen: 0, hoofdstukken: 1 } });
+  });
+
   it('refuses a direct write that moves an exam to another category', () => {
     const f = files({ [`2024-2025/exams/v.json`]: exam('v', 'Vwo', 401) });
     expect(guardSchool(f, school(combined))).toMatch(/bevestig eerst de lijst/);

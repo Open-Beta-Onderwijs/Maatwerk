@@ -137,9 +137,13 @@ describe('texts and keys', () => {
     ]);
     expect(freeKey('nat', (k) => k === 'nat' || k === 'nat-2')).toBe('nat-3');
     expect(gebruikText(undefined)).toBe('nog niet gebruikt');
-    expect(
-      gebruikText({ groepen: 1, toetsen: 2, observaties: 0, opdrachten: 0, uitleg: ['1'] }),
-    ).toBe('1 groep · 2 toetsen');
+    const geen = {
+      ...{ groepen: 0, toetsen: 0, observaties: 0, opdrachten: 0, uitleg: [] },
+      ...{ onderwerpen: 0, hoofdstukken: 0 },
+    };
+    expect(gebruikText({ ...geen, groepen: 1, toetsen: 2, uitleg: ['1'] })).toBe(
+      '1 groep · 2 toetsen',
+    );
     expect(jaarlagenText(['4', '5', '6'])).toBe('klas 4-6');
     expect(jaarlagenText(['1', '3'])).toBe('klas 1, 3');
     expect(codesText('x-wis', school.vakken['x-wis'])).toBe('x-wis');
