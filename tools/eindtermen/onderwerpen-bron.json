@@ -1295,6 +1295,125 @@
           "onderwerpen": []
         }
       }
+    },
+    "wiskunde-d-vwo": {
+      "onderdelen": {
+        "A1": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "onderwerpen": [{ "id": "wiskunde-d-vwo-001", "naam": "Permutaties en combinaties" }]
+        },
+        "B2": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-002", "naam": "Kansmodellen" },
+            { "id": "wiskunde-d-vwo-003", "naam": "Som-, complement- en productregel" },
+            { "id": "wiskunde-d-vwo-004", "naam": "Onafhankelijke gebeurtenissen" },
+            { "id": "wiskunde-d-vwo-005", "naam": "Voorwaardelijke kansen" },
+            { "id": "wiskunde-d-vwo-006", "naam": "Verwachtingswaarde" }
+          ]
+        },
+        "B3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-007", "naam": "Verwachtingswaarde en variantie" },
+            { "id": "wiskunde-d-vwo-008", "naam": "Rekenregels voor toevalsvariabelen" }
+          ]
+        },
+        "B4": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-009", "naam": "Binomiale verdeling" },
+            { "id": "wiskunde-d-vwo-010", "naam": "Normale verdeling" },
+            { "id": "wiskunde-d-vwo-011", "naam": "Grenswaarden berekenen" }
+          ]
+        },
+        "B5": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-012", "naam": "Hypothesen opstellen" },
+            { "id": "wiskunde-d-vwo-013", "naam": "Eenzijdig en tweezijdig toetsen" },
+            { "id": "wiskunde-d-vwo-014", "naam": "Toetsen met de binomiale verdeling" },
+            { "id": "wiskunde-d-vwo-015", "naam": "Toetsen met de normale verdeling" }
+          ]
+        },
+        "B6": {
+          "onderwerpen": [{ "id": "wiskunde-d-vwo-016", "naam": "Correlatie en regressie" }]
+        },
+        "B7": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "C1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-017", "naam": "Recurrente betrekkingen" },
+            { "id": "wiskunde-d-vwo-018", "naam": "Webgrafieken" },
+            { "id": "wiskunde-d-vwo-019", "naam": "Stationair, convergent en divergent" }
+          ]
+        },
+        "C2": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-020", "naam": "Differentiaalvergelijkingen" },
+            { "id": "wiskunde-d-vwo-021", "naam": "Eigenschappen van oplossingen" },
+            { "id": "wiskunde-d-vwo-022", "naam": "Differentiaalvergelijking exact oplossen" }
+          ]
+        },
+        "C3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-023", "naam": "Modelleren met dynamische systemen" }
+          ]
+        },
+        "D1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-024", "naam": "Meetkundig bewijzen" },
+            { "id": "wiskunde-d-vwo-025", "naam": "Algebraïsch bewijzen" }
+          ]
+        },
+        "D2": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-026", "naam": "Parabool, ellips en hyperbool" },
+            { "id": "wiskunde-d-vwo-027", "naam": "Eigenschappen van kegelsneden bewijzen" }
+          ]
+        },
+        "D3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-028", "naam": "Rekenen met coördinaten" },
+            { "id": "wiskunde-d-vwo-029", "naam": "Afstanden en hoeken in de ruimte" },
+            { "id": "wiskunde-d-vwo-030", "naam": "Inproduct" },
+            { "id": "wiskunde-d-vwo-031", "naam": "Uitproduct en normaalvector" }
+          ]
+        },
+        "D4": {
+          "onderwerpen": [{ "id": "wiskunde-d-vwo-032", "naam": "Meetkunde met ICT" }]
+        },
+        "E1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-033", "naam": "Rekenen met complexe getallen" },
+            { "id": "wiskunde-d-vwo-034", "naam": "Argument en absolute waarde" },
+            { "id": "wiskunde-d-vwo-035", "naam": "Stelling van De Moivre" },
+            { "id": "wiskunde-d-vwo-036", "naam": "Formule van Euler" },
+            { "id": "wiskunde-d-vwo-037", "naam": "Complexe getallen en meetkunde" }
+          ]
+        },
+        "E2": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "F": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "G": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
     }
   }
 }
