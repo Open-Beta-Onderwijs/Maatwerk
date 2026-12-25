@@ -296,7 +296,18 @@ pub(crate) fn guard_write(
                 updated_by: None,
             });
         }
-        ensure_min_app_version(storage, min)?;
+        if raises(storage, min)? {
+            // The raise cannot be undone: what the commit refuses under its lock is asked before it
+            // too (review M5.4 M1). The commit checks again.
+            if expect != Expect::Unreadable
+                && let Err(e @ Error::Tampered { .. }) = storage.read_bytes(rel)
+            {
+                return Err(e);
+            }
+            guard_under_lock(storage, rel, value, expect)?;
+            crate::locks::guard_write(storage, rel, value)?;
+            ensure_min_app_version(storage, min)?;
+        }
     }
     Ok(())
 }
@@ -439,6 +450,16 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
         "Deze rubric is in gebruik bij {} en kan niet verwijderd worden",
         pos_text(&pos, subject)
     )))
+}
+
+/// Whether [`ensure_min_app_version`] would write now.
+fn raises(storage: &Storage, min: &str) -> Result<bool> {
+    let school = storage.read_json(&RelPath::parse("school.json")?)?;
+    Ok(match school {
+        Some(Value::Object(school)) => app_version::below(&school, min),
+        // Missing: it says so in the log.
+        school => school.is_none(),
+    })
 }
 
 /// Raises `school.json` `minAppVersion` to `min` when it is absent, empty or lower. A missing

@@ -243,6 +243,40 @@ fn a_write_that_loses_to_a_colleague_raises_nothing() {
     assert_eq!(min_version(&s), "1.3.0");
 }
 
+/// Review M5.4 M1: the raise cannot be undone, so every refusal comes before it.
+#[test]
+fn a_save_that_is_refused_raises_nothing() {
+    let (_t, s) = setup();
+    let path = "2026-2027/exams/e1.json";
+    let mut e = exam("e1", json!({}));
+    let mut second = e["questions"][0].clone();
+    second["id"] = "q2".into();
+    e["questions"].as_array_mut().unwrap().push(second);
+    put(&s, path, e.clone());
+    put(
+        &s,
+        "2026-2027/scores/wi/101.json",
+        json!({ "student_id": "101", "scores": { "e1": { "q1": 1, "q2": 1 } } }),
+    );
+    let mut new = e;
+    new["questions"].as_array_mut().unwrap().pop();
+    new["questions"][0]["onderwerpen"] = json!([C2]);
+    let err = s.write_json(&rel(path), &new, Expect::Any).unwrap_err();
+    assert_eq!(err.code(), "edit_locked");
+    assert_eq!(min_version(&s), "1.3.0");
+    // An encrypted file that does not open is read-only until it is restored.
+    let path = "opdrachten/o1/opdracht.json";
+    put(&s, path, opdracht("o1", "1025", json!([])));
+    let physical = s.physical_path(&rel(path)).unwrap();
+    let mut bytes = std::fs::read(&physical).unwrap();
+    bytes[40] ^= 1;
+    std::fs::write(&physical, bytes).unwrap();
+    let new = opdracht("o1", "1025", json!([C2]));
+    let err = s.write_json(&rel(path), &new, Expect::Any).unwrap_err();
+    assert_eq!(err.code(), "tampered");
+    assert_eq!(min_version(&s), "1.3.0");
+}
+
 /// With 1.5 on a folder of 1.3: reading and saving what 1.3 also has writes only that.
 #[test]
 fn an_ordinary_save_writes_nothing_new_and_raises_nothing() {
