@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.3 started; decisions up to 89)
+Last updated: 2026-12-25 (M5.3 started; decisions up to 96)
 Branch: `step/M5.3-onderwerpen`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -18,16 +18,18 @@ into this branch, no rebase. No new baseline gate: the full gate was green on `1
 **Done:**
 
 - [x] The law text of the 18 vwo programmes (decision 88): 531 eindtermen compared in both directions, CE/SE read again. 39
-      corrections (204 in all), **provisional: not approved by the user yet**. List: `docs/notes/M5.2-catalogue.md`, "The 18 vwo
+      corrections (204 in all), approved (decision 93). List: `docs/notes/M5.2-catalogue.md`, "The 18 vwo
       programmes of M5.3".
 
-**Next action:** Stop 0, the copyright of the syllabi: the user answers. Until then: no sub-task a, and no content of a
-syllabus, nor a name derived from it, in a commit.
+- [x] Stop 0 answered (2026-12-25): decisions 90-96.
+
+**In progress:** corrections of decisions 94 and 95.
+
+**Next action:** sub-tasks a to d, then Stop 1: the user reviews the names (`docs/notes/M5.3-onderwerpen.md`). No
+`/step-finish` and no PR before that.
+
+**Gotcha:** no syllabus text in a commit, also not reworded (decision 90). The PDFs are in the scratchpad.
 
 ## Open questions
 
-1. M5.3: the 39 corrections of the 18 vwo programmes. Recommendation: approve.
-2. M5.3: the same errors in havo (Nederlands, Engels, Frans, Duits, maatschappijleer, kunst (algemeen), lichamelijke
-   opvoeding) are not corrected, because the havo was not compared. Recommendation: correct these too, now.
-3. M5.3: informatica has a choice of keuzethema's (G-R) that the catalogue does not mark (`keuze`). Recommendation: mark
-   them, havo and vwo.
+None.
