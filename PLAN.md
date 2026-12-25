@@ -95,6 +95,11 @@ number, date, "user" or "Claude (tell the user)".
 | 75  | (2026-12-25, intake check) **A student with several schoolsoorten** sees the results of the lists of all of them, a copied onderwerp once; with one schoolsoort only that list. In "Alle jaren" each exam follows the schoolsoort of its own school year. Adds to decision 46                                                                                                                                  | user                                                   |
 | 76  | (2026-12-25, intake check) **The app version becomes 1.5.0 in M5.4,** before the first write that raises `minAppVersion` to 1.5.0; a 1.3.0 build would lock itself out (M3.2 did the same). The release itself stays in M5.11                                                                                                                                                                                  | Claude (tell the user)                                 |
 | 77  | (2026-12-25, intake check) **A gast reads** the lists and the leerlijn of the sectie, as the other data of the sectie, and has no Instellingen tab                                                                                                                                                                                                                                                             | Claude (tell the user)                                 |
+| 78  | (2026-12-25, Stop 0 of M5.2) **SLO's dataset is used under CC BY 4.0,** as a separate data file under its own licence, not relabelled AGPL. The code around it stays AGPL. SLO is not asked to confirm the licence first                                                                                                                                                                                       | user                                                   |
+| 79  | (2026-12-25, Stop 0 of M5.2) **The attribution** stands in Over Maatwerk (Dutch), in `THIRD_PARTY_LICENSES.md` and in the generated `THIRD_PARTY_NOTICES.txt`: source, licence, that Maatwerk selected, converted and corrected the data, and that SLO is not involved. `deny.toml` does not change                                                                                                            | user                                                   |
+| 80  | (2026-12-25, Stop 0 of M5.2) **The check is against the law text,** the Regeling examenprogramma's voortgezet onderwijs (BWBR0022061, version 2026-10-01, XML), not the PDFs on examenblad.nl                                                                                                                                                                                                                  | user                                                   |
+| 81  | (2026-12-25, Stop 0 of M5.2) **The new wiskunde vmbo** (vakcode 1156, Staatscourant 2026, 33642) stays out of M5.2. It is the first catalogue update afterwards and must ship before August 2027 (`ROADMAP.md`, intake)                                                                                                                                                                                        | user                                                   |
+| 82  | (2026-12-25, Stop 0 of M5.2) **Vakken that SLO's dataset lacks** (praktijkgericht, beroepsgericht, elementaire talen and so on) stay out of the catalogue and are listed in `docs/notes/M5.2-catalogue.md`                                                                                                                                                                                                     | user                                                   |
 
 ## 2. Working rules
 
@@ -168,21 +173,19 @@ with folded categories, before and after.
 **Goal:** the domeinen, subdomeinen and eindtermen of every vak of the vakcodetabel that has an
 examenprogramma ship with the app as one checked JSON file, made by a script that can run again.
 
-**Decisions:** 36, 40, 42, 43, 74.
+**Decisions:** 36, 40, 42, 43, 74, 78-82.
 
 **Sub-tasks:**
 
-- **Stop 0 (licence), before anything is committed:** data.overheid.nl lists SLO's examenprogramma's as
-  CC BY 4.0; `package.json` in `github.com/slonl/curriculum-examenprogramma` says MIT. Find out what
-  holds for the data, propose the attribution (Over Maatwerk, `THIRD_PARTY_LICENSES.md`), and ask the
-  user. Fallback: the law text itself, as for the vakcodes (M3 decision 60).
+- **Stop 0 (licence): answered 2026-12-25** (decisions 78-82): SLO's data under CC BY 4.0 with the approved
+  attribution. The attribution lands in the same commit as the data.
 - **a. Generator** `tools/eindtermen/examenprogramma.mjs`: reads a pinned commit of the dataset (107
   programmes; four files, 1.7 MB) and writes `crates/maatwerk-core/assets/eindtermen/programmas.json`:
   per programme the vakcodes, schoolsoorten, source, date, first and last examenjaar; per item a permanent
   id (SLO's), code (`C2`), name, eindterm text, CE/SE. Codes and names normalised ("Subdomein C3." and
   "Subdomein C3:"). Vakcodes through a hand-made table from SLO title to vakcode. Test with a fixture.
-- **b. Check against the current text:** most programmes say "versie 2020". Compare with the examenprogramma's
-  on examenblad.nl for the wiskunde and natuurkunde ones in full, the others on their list of domeinen; a list of
+- **b. Check against the current text:** most programmes say "versie 2020". Compare with the law text
+  (decision 80): the wiskunde and natuurkunde ones (havo, vwo) in full, the others on their list of domeinen; a list of
   differences and vakken without a programme in `docs/notes/M5.2-catalogue.md`. Corrections go in a patch file
   that the generator applies.
 - **c. Core:** `maatwerk-core::eindtermen::catalogue` (`include_str!`, as `vakken::catalogue`), lookup by vak

@@ -76,6 +76,10 @@ that maintenance step; everything else stays open for later.
 
 ### Features and requests
 
+- **New wiskunde vmbo in the catalogue (user, 2026-12-25; M5 decision 81):** vakcode 1156, Staatscourant
+  2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
+  **must ship before August 2027**. SLO keeps the new programmes in `slonl/curriculum-fo`, in another
+  format than the current ones, so the generator needs a second reader.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need

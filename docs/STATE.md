@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.2 started, waiting at Stop 0)
+Last updated: 2026-12-25 (M5.2: Stop 0 answered)
 Branch: `step/M5.2-examenprogramma`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -24,10 +24,11 @@ Done:
 - [x] Start: baseline green on `8a400b16` (fmt, clippy, cargo test per package, lint, typecheck,
       `npm test`).
 
-**Next action:** Stop 0. Nothing from the dataset, no generator output and no attribution text goes into
-the repo before the user has answered it. Then sub-task a.
+- [x] Stop 0 answered (user, 2026-12-25): decisions 78-82 in `PLAN.md`; the new wiskunde vmbo is in the
+      intake of `ROADMAP.md`.
+
+**Next action:** sub-task a, the generator and its data file, with the attribution in the same commit.
 
 ## Open questions
 
-1. Stop 0 (licence): under which terms the examenprogramma's ship, from which source (SLO's dataset or
-   the law text), and with which attribution. Not answered yet.
+None yet.
