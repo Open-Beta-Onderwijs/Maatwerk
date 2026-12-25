@@ -202,6 +202,30 @@ fn removing_says_what_happened() {
     assert_eq!(get(&s, LIJST)["onderwerpen"].as_array().unwrap().len(), 2);
 }
 
+/// M5 decision 119: not "Nieuw" again, but it can be loaded by hand.
+#[test]
+fn a_deleted_suggestion_stays_away_until_it_is_loaded_again() {
+    let (_t, s) = setup();
+    put(&s, LIJST, lijst_json());
+    let v = vraag("1025", "Vwo");
+    let bron = "wiskunde-b-vwo-044";
+    let id = "ow-ketting".into();
+    let w = bestuur();
+    let nieuw = |stand: &LijstStand| {
+        let badge = Melding::Nieuw { id: bron.into() };
+        stand.meldingen.contains(&badge)
+    };
+    // Another suggestion of the programme is in the list, so there are badges at all.
+    doe(&s, Some(&w), &v, laad_actie(&["wiskunde-b-vwo-001"])).unwrap();
+    let (stand, removed) = doe(&s, Some(&w), &v, Actie::Verwijder { id }).unwrap();
+    assert_eq!((removed, nieuw(&stand)), (Some(Verwijderd::Weg), false));
+    let (stand, _) = doe(&s, Some(&w), &v, laad_actie(&[bron])).unwrap();
+    let data = stand.data.unwrap();
+    let list = data["onderwerpen"].as_array().unwrap();
+    assert_eq!(list.iter().filter(|o| o["bron"] == bron).count(), 1);
+    assert!(data["afgehandeld"].get(bron).is_none());
+}
+
 /// The unknown fields of a later version survive a change by this one.
 #[test]
 fn a_change_keeps_unknown_fields() {
