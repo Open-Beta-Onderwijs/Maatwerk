@@ -1,1 +1,1464 @@
-[]
+[
+  {
+    "programma": "nederlands-vwo",
+    "waar": "F",
+    "id": "35f3b379-3280-4f0b-a0cc-526289f2602d",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "nederlands-vmbo",
+    "waar": "K3",
+    "id": "db51e46c-2a16-41f8-a5c0-893ed3d207d8",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "fries-vmbo",
+    "waar": "K3",
+    "id": "c66bc5d7-91ef-4523-9bb6-0ff92a2f144f",
+    "veld": "examen",
+    "van": {
+      "bb": "SE",
+      "kb": "SE",
+      "gl": "CE",
+      "tl": "CE"
+    },
+    "naar": {
+      "bb": "SE",
+      "kb": "SE",
+      "gl": "CE+SE",
+      "tl": "CE+SE"
+    },
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "engels-vwo",
+    "waar": "F",
+    "id": "6b0f7930-b74b-4974-a003-3d6c2ef01956",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "engels-vmbo",
+    "waar": "K3",
+    "id": "79a51e9c-30a6-4c87-8ea5-f66b8a17c76e",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "frans-havo",
+    "waar": "F",
+    "id": "14d79f53-a3cd-4deb-8be3-8002bc21d647",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "frans-vwo",
+    "waar": "F",
+    "id": "437b4a6d-d22b-4214-b14b-0ecb6d4fe7a4",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "frans-vmbo",
+    "waar": "K3",
+    "id": "9827d61d-9881-4647-943c-aaf3ef656984",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "duits-havo",
+    "waar": "F",
+    "id": "ec09b254-a8bc-437d-ae26-67308e6dc600",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "duits-vwo",
+    "waar": "F",
+    "id": "825dd3a5-beff-4d90-8c5f-e6aa55ec9ff7",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "duits-vmbo",
+    "waar": "K3",
+    "id": "78501b14-b391-4043-9c0d-bef12c65fb1d",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "spaans-vwo",
+    "waar": "E E2",
+    "id": "ed3b2d0f-5c29-4219-afe7-36a159c01594",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "spaans-vwo",
+    "waar": "E E3",
+    "id": "a4c93ee7-109b-46fb-b7fb-c1879e3ade33",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "spaans-vmbo",
+    "waar": "K3",
+    "id": "0eadc684-2502-4039-9786-ac965be3e902",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "spaans-vmbo",
+    "waar": "K7",
+    "id": null,
+    "veld": "nieuw",
+    "van": null,
+    "naar": {
+      "id": "1214580d-ab20-49a5-9974-f25fa8c4b092",
+      "code": "K7",
+      "naam": "Schrijfvaardigheid",
+      "examen": "CE",
+      "eindtermen": [
+        {
+          "id": "01ae596d-fa48-4d1f-a760-09297a1988ee",
+          "code": "7a",
+          "tekst": "De kandidaat kan (persoonlijke) gegevens verstrekken.",
+          "examen": "CE"
+        },
+        {
+          "id": "b8aa40e0-1e0f-4aeb-8df1-3ad226e195fe",
+          "code": "7b",
+          "tekst": "De kandidaat kan een kort bedankje, groet of goede wensen schriftelijk overbrengen.",
+          "examen": "CE"
+        },
+        {
+          "id": "ab26c0f6-65b0-4a2d-8bde-2e58a687b483",
+          "code": "7c",
+          "tekst": "De kandidaat kan een briefje schrijven om informatie te vragen of te geven, om verzoeken of voorstellen te doen of daarop te reageren, om gevoelens te uiten en ernaar te vragen.",
+          "examen": "CE"
+        },
+        {
+          "id": "adc6973e-468a-43ef-8964-b7ec8f1096bb",
+          "code": "7d",
+          "tekst": "De kandidaat kan op eenvoudig niveau briefconventies gebruiken.",
+          "examen": "CE"
+        }
+      ]
+    },
+    "basis": "Bijlage 2, 2.5 Spaanse taal, MVT/K/7 Schrijfvaardigheid (CE for BB, KB and GL/TL)"
+  },
+  {
+    "programma": "italiaans-havo",
+    "waar": "F",
+    "id": "2296b252-410c-4344-8484-ec543b46570d",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "italiaans-havo",
+    "waar": "A",
+    "id": "570352c8-86d8-4d8a-9270-052b71ee8f99",
+    "veld": "examen",
+    "van": null,
+    "naar": "CE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "italiaans-havo",
+    "waar": "D D1 5d",
+    "id": "5b6d9d46-b6fc-465b-ab08-2768c4011c34",
+    "veld": "weg",
+    "van": "De kandidaat kan een verslag schrijven.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"een verslag schrijven. Voor havo: geldt alleen voor Engelse en Turkse taal en literatuur\""
+  },
+  {
+    "programma": "italiaans-vwo",
+    "waar": "A",
+    "id": "77043c42-2941-4ecf-9e83-b66258f36301",
+    "veld": "examen",
+    "van": null,
+    "naar": "CE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "italiaans-vwo",
+    "waar": "D D1",
+    "id": "6fe5cca0-712e-4107-b4c9-3a3dc378135b",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "russisch-vwo",
+    "waar": "E E2",
+    "id": "f3605d5b-48c2-4997-b5ca-58b646e09d02",
+    "veld": "nieuw",
+    "van": null,
+    "naar": {
+      "id": "00281ef7-c13d-4f0e-82a2-0c7fd6f974b1",
+      "code": "E2",
+      "naam": "Literaire begrippen",
+      "examen": "SE",
+      "eindtermen": [
+        {
+          "id": "53c52045-32a2-46c9-acbe-aa38c62e648d",
+          "code": "8",
+          "tekst": "De kandidaat kan literaire tekstsoorten herkennen en onderscheiden, en literaire begrippen hanteren in de interpretatie van literaire teksten.",
+          "examen": "SE"
+        }
+      ]
+    },
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, subdomein E2: Literaire begrippen (alleen vwo), eindterm 8"
+  },
+  {
+    "programma": "russisch-vwo",
+    "waar": "E E3",
+    "id": "f3605d5b-48c2-4997-b5ca-58b646e09d02",
+    "veld": "nieuw",
+    "van": null,
+    "naar": {
+      "id": "37e6d707-45af-4bf0-b31f-c444dda5d096",
+      "code": "E3",
+      "naam": "Literatuurgeschiedenis",
+      "examen": "SE",
+      "eindtermen": [
+        {
+          "id": "57a4d7b9-3393-46d7-8f5e-0e60e470fed9",
+          "code": "9",
+          "tekst": "De kandidaat kan een overzicht geven van de hoofdlijnen van de literatuurgeschiedenis en de gelezen literaire werken plaatsen in dit historisch perspectief.",
+          "examen": "SE"
+        }
+      ]
+    },
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, subdomein E3: Literatuurgeschiedenis (alleen vwo), eindterm 9"
+  },
+  {
+    "programma": "turks-vmbo",
+    "waar": "K3",
+    "id": "b2774710-be1b-4d02-a4ba-e3009f66e34d",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "arabisch-vmbo",
+    "waar": "K3",
+    "id": "cc43f6a5-5a45-4d79-ab3b-e509d700b41b",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "wiskunde-a-havo",
+    "waar": "C C4",
+    "id": "81e63818-9f65-4194-b2df-574b8ad2a865",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 1, examenprogramma wiskunde A havo, the centraal examen is on domein C, B1, B2 and E1-E4; the schoolexamen on A, D, B3 and E5"
+  },
+  {
+    "programma": "wiskunde-a-havo",
+    "waar": "C C5",
+    "id": "9ba3bdb4-49aa-4fd4-ae3a-cc8b4099b849",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 1, examenprogramma wiskunde A havo, the centraal examen is on domein C, B1, B2 and E1-E4; the schoolexamen on A, D, B3 and E5"
+  },
+  {
+    "programma": "wiskunde-a-havo",
+    "waar": "E E1",
+    "id": "2839ae47-fa30-43fb-99e1-141067b0b436",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 1, examenprogramma wiskunde A havo, the centraal examen is on domein C, B1, B2 and E1-E4; the schoolexamen on A, D, B3 and E5"
+  },
+  {
+    "programma": "wiskunde-b-havo",
+    "waar": "A A3 3",
+    "id": "96960ff9-b60b-4cd2-b577-6a84bdfe3442",
+    "veld": "tekst",
+    "van": "De kandidaat beheerst de bij het examenprogramma passende wiskundige denkactiviteiten, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "basis": "Bijlage 1, examenprogramma wiskunde B havo, eindterm 3: \"passende wiskundige vaardigheden, waaronder modelleren\""
+  },
+  {
+    "programma": "wiskunde-b-havo",
+    "waar": "B B3 6",
+    "id": "2a624210-b7ac-472a-aed5-f38a77884ea4",
+    "veld": "tekst",
+    "van": "De kandidaat kan verbanden tussen de twee grootheden a en b van de vorm a = c . bd herkennen, toepassen en bijbehorende grafieken tekenen, vanuit de beschrijving van een dergelijk verband een formule opstellen, de evenredigheidsconstante bepalen en kan rekenen met en redeneren over verbanden van deze vorm en het effect van schaalvergroting.",
+    "naar": "De kandidaat kan verbanden tussen de twee grootheden a en b van de vorm a = c · b^d herkennen, toepassen en bijbehorende grafieken tekenen, vanuit de beschrijving van een dergelijk verband een formule opstellen, de evenredigheidsconstante bepalen en kan rekenen met en redeneren over verbanden van deze vorm en het effect van schaalvergroting.",
+    "basis": "Bijlage 1, examenprogramma wiskunde B havo, eindterm 6: d is an exponent"
+  },
+  {
+    "programma": "wiskunde-b-vwo",
+    "waar": "A A3 3",
+    "id": "1bfbbdd6-6e72-4f3d-9089-df70841d07d8",
+    "veld": "tekst",
+    "van": "De kandidaat beheerst de bij het examenprogramma passende wiskundige denkactiviteiten, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "basis": "Bijlage 1, examenprogramma wiskunde B vwo, eindterm 3: \"passende wiskundige vaardigheden, waaronder modelleren\""
+  },
+  {
+    "programma": "wiskunde-d-havo",
+    "waar": "A A3 3",
+    "id": "5b1dd35a-adbd-4393-a2fa-5228e1040ac0",
+    "veld": "tekst",
+    "van": "De kandidaat beheerst de bij het examenprogramma passende wiskundige denkactiviteiten − te weten modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen − en kan daarbij ICT functioneel gebruiken.",
+    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "basis": "Bijlage 1, examenprogramma wiskunde D havo, eindterm 3: \"passende wiskundige vaardigheden, waaronder modelleren\""
+  },
+  {
+    "programma": "wiskunde-d-havo",
+    "waar": "A A2 2",
+    "id": "aa074dba-9855-4d06-ac74-fde5e331101d",
+    "veld": "tekst",
+    "van": "De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar het oorspronkelijke probleem terugvertalen.",
+    "naar": "De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar de betrokken context terugvertalen.",
+    "basis": "Bijlage 1, examenprogramma wiskunde D havo, eindterm 2: \"het resultaat naar de betrokken context terugvertalen\""
+  },
+  {
+    "programma": "wiskunde-d-vwo",
+    "waar": "A A3 3",
+    "id": "a5ef86bc-143c-4dab-9c3d-5d40a68dbe7b",
+    "veld": "tekst",
+    "van": "De kandidaat beheerst de bij het examenprogramma passende wiskundige denkactiviteiten − te weten modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen − en kan daarbij ICT functioneel gebruiken.",
+    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "basis": "Bijlage 1, examenprogramma wiskunde D vwo, eindterm 3: \"passende wiskundige vaardigheden, waaronder modelleren\""
+  },
+  {
+    "programma": "wiskunde-d-vwo",
+    "waar": "G",
+    "id": "ddf07b07-9629-4bbe-9a6f-ae2943825095",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma wiskunde D vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "wiskunde-vmbo",
+    "waar": "K3 3a",
+    "id": "288fcc9b-1e28-4d42-9f1c-2a831a3ee742",
+    "veld": "soorten",
+    "van": ["bb"],
+    "naar": ["bb", "kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.13 wiskunde, WI/K/3: X for BB, KB and GL/TL"
+  },
+  {
+    "programma": "wiskunde-vmbo",
+    "waar": "K3 3b",
+    "id": "b1449475-3715-4c87-be77-f39bc7dc54f2",
+    "veld": "soorten",
+    "van": ["bb"],
+    "naar": ["bb", "kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.13 wiskunde, WI/K/3: X for BB, KB and GL/TL"
+  },
+  {
+    "programma": "wiskunde-vmbo",
+    "waar": "K3 3c",
+    "id": "007deded-700b-439c-bbb3-4bebb5c8dbe8",
+    "veld": "soorten",
+    "van": ["bb"],
+    "naar": ["bb", "kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.13 wiskunde, WI/K/3: X for BB, KB and GL/TL"
+  },
+  {
+    "programma": "wiskunde-vmbo",
+    "waar": "K5 7a",
+    "id": "d15d0990-832b-42c6-b649-d9fbecabf50b",
+    "veld": "soorten",
+    "van": ["bb"],
+    "naar": ["bb", "kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.13 wiskunde, WI/K/5: one eindterm, X for BB, KB and GL/TL"
+  },
+  {
+    "programma": "wiskunde-vmbo",
+    "waar": "V1 12b",
+    "id": "649b200b-c6af-4c96-a914-87943161c5f0",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 2, 2.13 wiskunde, WI/V/1: CE"
+  },
+  {
+    "programma": "natuurkunde-havo",
+    "waar": "A A11 11",
+    "id": "5435780d-e422-4c91-8f64-13c8b837e6ea",
+    "veld": "tekst",
+    "van": "De kandidaat kan op een verantwoorde wijze omgaan met voor de natuurkunde relevante materialen, instrumenten, apparaten en ICTtoepassingen.",
+    "naar": "De kandidaat kan op een verantwoorde wijze omgaan met voor de natuurkunde relevante materialen, instrumenten, apparaten en ICT-toepassingen.",
+    "basis": "Bijlage 1, examenprogramma natuurkunde havo, eindterm 11"
+  },
+  {
+    "programma": "natuurkunde-havo",
+    "waar": "C C1 119",
+    "id": "ede4b623-c26a-4064-9353-ecca58eafbb8",
+    "veld": "code",
+    "van": "119",
+    "naar": "19",
+    "basis": "Bijlage 1, examenprogramma natuurkunde havo, subdomein C1, eindterm 19"
+  },
+  {
+    "programma": "natuurkunde-vwo",
+    "waar": "A A5 5",
+    "id": "6f85f5b6-c873-47cc-ab81-4d914f45fa77",
+    "veld": "tekst",
+    "van": "De kandidaat kan in contexten instructies voor onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten. De kandidaat maakt daarbij gebruik van consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden.",
+    "naar": "De kandidaat kan in contexten vraagstellingen analyseren, gebruik makend van relevante begrippen en theorie, vertalen in een vakspecifiek onderzoek, dat onderzoek uitvoeren, en uit de onderzoeksresultaten conclusies trekken. De kandidaat maakt daarbij gebruik van consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden.",
+    "basis": "Bijlage 1, examenprogramma natuurkunde vwo, eindterm 5 (the dataset has the havo text)"
+  },
+  {
+    "programma": "natuurkunde-vwo",
+    "waar": "A A8 8",
+    "id": "2e07254c-1572-426b-875d-472737ae5f0f",
+    "veld": "tekst",
+    "van": "De kandidaat kan in contexten een voor de natuurwetenschappen relevant instrumentarium hanteren, waar nodig met aandacht voor risico’s en veiligheid; daarbij gaat het om instrumenten voor dataverzameling en –bewerking, vaktaal, vakconventies, symbolen, formuletaal en rekenkundige bewerkingen.",
+    "naar": "De kandidaat kan in contexten een voor de natuurwetenschappen relevant instrumentarium hanteren, waar nodig met aandacht voor risico’s en veiligheid; daarbij gaat het om instrumenten voor dataverzameling en -bewerking, vaktaal, vakconventies, symbolen, formuletaal en rekenkundige bewerkingen.",
+    "basis": "Bijlage 1, examenprogramma natuurkunde vwo, eindterm 8"
+  },
+  {
+    "programma": "natuurkunde-vwo",
+    "waar": "A A11 11",
+    "id": "a9cf31ae-32d9-4253-bfe3-600b1ba3a5c4",
+    "veld": "tekst",
+    "van": "De kandidaat kan op een verantwoorde wijze omgaan met voor de natuurkunde relevante materialen, instrumenten, apparaten en ICTtoepassingen.",
+    "naar": "De kandidaat kan op een verantwoorde wijze omgaan met voor de natuurkunde relevante materialen, instrumenten, apparaten en ICT-toepassingen.",
+    "basis": "Bijlage 1, examenprogramma natuurkunde vwo, eindterm 11"
+  },
+  {
+    "programma": "nask1-vmbo",
+    "waar": "K3 3e",
+    "id": "a9249ab7-2084-44ba-9a33-c80749fe6fc5",
+    "veld": "soorten",
+    "van": ["bb", "kb", "gl", "tl"],
+    "naar": ["bb"],
+    "basis": "Bijlage 2, 2.14 natuur- en scheikunde I, NASK1/K/3: one text for BB and one for KB and GL/TL (4e)"
+  },
+  {
+    "programma": "nask1-vmbo",
+    "waar": "K6",
+    "id": "ee32cf4a-c9d1-47a6-88d1-bfa626206588",
+    "veld": "examen",
+    "van": {
+      "bb": "CE+SE",
+      "kb": "CE",
+      "gl": "CE",
+      "tl": "CE"
+    },
+    "naar": {
+      "bb": "SE"
+    },
+    "basis": "Bijlage 2, 2.14 natuur- en scheikunde I, NASK1/K/6: no CE for BB"
+  },
+  {
+    "programma": "biologie-havo",
+    "waar": "B B7",
+    "id": "00fe0e42-2348-4079-a2fd-ec19f43bb81c",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma biologie havo, the centraal examen is on B2, B3, B4, B5, B8, C1, D4, E4, F1 and F2"
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "K3",
+    "id": "7b50e251-ffaa-49d6-9082-edef5b3c4f2a",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "K6 9a",
+    "id": "2344554c-e24c-4075-8e29-c25296f10e3f",
+    "veld": "soorten",
+    "van": ["tl"],
+    "naar": ["kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.16 biologie, BI/K/6: X for KB and GL/TL"
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "K6 9b",
+    "id": "425568d0-a039-4061-8bae-3265ccca0c8b",
+    "veld": "tekst",
+    "van": "De kandidaat kan de relaties noemen en toelichten die ze onderling en met hun omgeving hebben.",
+    "naar": "De kandidaat kan de relaties noemen die ze onderling en met hun omgeving hebben.",
+    "basis": "Bijlage 2, 2.16 biologie, BI/K/6: \"de relaties noemen die ze onderling en met hun omgeving hebben\""
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "K8 11a",
+    "id": "a8d9573a-acb5-47cb-86e1-436491f2aa00",
+    "veld": "soorten",
+    "van": ["bb", "kb", "gl", "tl"],
+    "naar": ["bb"],
+    "basis": "Bijlage 2, 2.16 biologie, BI/K/8: one text for BB and one for KB and GL/TL (12a)"
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "K8 12a",
+    "id": "41603af4-9551-4cdb-9da7-194fd9304133",
+    "veld": "tekst",
+    "van": "De kandiddaat kan delen die van belang zijn voor stevigheid en beweging noemen.",
+    "naar": "De kandidaat kan delen die van belang zijn voor stevigheid en beweging noemen.",
+    "basis": "Bijlage 2, 2.16 biologie, BI/K/8"
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "K11 16a",
+    "id": "29c4f689-8212-4c0a-a112-225f57586bea",
+    "veld": "soorten",
+    "van": ["tl"],
+    "naar": ["kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.16 biologie, BI/K/11: X for KB and GL/TL"
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "K12 18",
+    "id": "eb04b92a-3d66-4e0e-9de3-e86946e17061",
+    "veld": "soorten",
+    "van": ["tl"],
+    "naar": ["kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.16 biologie, BI/K/12: X for KB and GL/TL"
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "K13 19",
+    "id": "8053a999-28b3-4adb-8164-9b93177f63bc",
+    "veld": "soorten",
+    "van": ["gl", "tl"],
+    "naar": ["kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.16 biologie, BI/K/13: X for KB and GL/TL"
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "K13 19",
+    "id": "8053a999-28b3-4adb-8164-9b93177f63bc",
+    "veld": "examen",
+    "van": "CE",
+    "naar": {
+      "kb": "SE"
+    },
+    "basis": "Bijlage 2, 2.16 biologie, BI/K/13: CE for GL/TL only"
+  },
+  {
+    "programma": "biologie-vmbo",
+    "waar": "V3",
+    "id": "bc68cda8-f7c5-41d3-9c5f-f0f6f0504aa8",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.16 biologie, BI/V/3: no CE"
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "A",
+    "id": "167d9388-a21b-4365-bcc2-691fdf6270af",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "B",
+    "id": "f10329d0-7f11-41cb-92d6-8f298a3d9148",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "C",
+    "id": "716340b8-0998-4b75-b6fe-ceb52fcc57d7",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "D",
+    "id": "4415a917-36cd-4e39-b8de-229029d1bd1f",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "E",
+    "id": "db8f9ac2-fd61-45bc-84b0-cbcbc58e1d4d",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "F",
+    "id": "408c8ff3-8988-4463-a51d-068ad1d6442e",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "G",
+    "id": "7738d401-12d7-4073-845b-8b1d347c7a54",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "H",
+    "id": "b4fbae24-5049-4449-bfca-04bf4f1b81fd",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "I",
+    "id": "270fd109-962b-44d7-bde4-f7bb185df7c1",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "J",
+    "id": "253c5ec8-dbf7-4cb0-9a30-c84414a9737e",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "K",
+    "id": "f7f8aaef-7fb7-46d1-9d19-746bb7fffd9e",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "L",
+    "id": "8222a7f3-c901-4ad7-ae6e-a6b81b591404",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "M",
+    "id": "8f2a5702-9dc1-4b75-a80b-806b2c9639e8",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "N",
+    "id": "45678f59-6f37-4450-a14e-c863cdedbace",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "O",
+    "id": "94f73258-1170-428a-bd45-46b780e342ca",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "P",
+    "id": "6d68a9ab-08ac-4612-9b05-28e24c6daa4c",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "Q",
+    "id": "878b20fb-0ad3-4908-b3b6-ba58e38d632d",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "R",
+    "id": "5ebe26d7-44a5-4ffa-94fc-7290b4c011aa",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "informatietechnologie-vmbo",
+    "waar": "2 14",
+    "id": "e541d37b-c514-45fc-b426-5ddd1cbc9d70",
+    "veld": "tekst",
+    "van": "De kandidaat kan een kritische instelling tot eigen belang manifesteren",
+    "naar": "De kandidaat kan zijn eigen belangen afwegen tegen het belang van een groep, organisatie of het algemeen belang.",
+    "basis": "Bijlage 2, 2.63 informatietechnologie, IT/2, twelfth eindterm"
+  },
+  {
+    "programma": "aardrijkskunde-vwo",
+    "waar": "F",
+    "id": "f72384f9-4893-43cd-83a7-27733bdfe282",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma aardrijkskunde vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "K4 5 (kb/gl/tl)",
+    "id": "6de9b38f-bf64-4a82-b0bb-260d767c0340",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde, the eindtermen of the centraal examen: 5, 6, 11, 12, 17 and 18 (the school may also test them in the schoolexamen)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "K4 6 (bb)",
+    "id": "74812d84-8450-49d0-a53c-94ea869a7c5c",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde, the eindtermen of the centraal examen: 5, 6, 11, 12, 17 and 18 (the school may also test them in the schoolexamen)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "K8 17 (bb)",
+    "id": "35c01a1f-1ad2-48da-98fa-8ba88d76c639",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde, the eindtermen of the centraal examen: 5, 6, 11, 12, 17 and 18 (the school may also test them in the schoolexamen)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "K8 17 (kb/gl/tl)",
+    "id": "d84f39b5-25fc-438c-a6a2-bae2149ba9f4",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde, the eindtermen of the centraal examen: 5, 6, 11, 12, 17 and 18 (the school may also test them in the schoolexamen)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "K8 18 (bb/kb/gl/tl)",
+    "id": "c9ce0bba-e9ae-4f72-b85c-a92408a7f4c6",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde, the eindtermen of the centraal examen: 5, 6, 11, 12, 17 and 18 (the school may also test them in the schoolexamen)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "V2",
+    "id": "42b0e381-69fb-41c2-a993-5528fe1ad3e6",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde: \"De overige eindtermen worden in het schoolexamen (SE) getoetst\" (eindterm 23)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "V4",
+    "id": "0bb5df5c-5cdd-4253-91f5-cff3c33f3b0e",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde: \"De overige eindtermen worden in het schoolexamen (SE) getoetst\" (eindterm 25)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "V6",
+    "id": "dd648e89-2094-4f49-b198-93d7b7a18ce5",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde: \"De overige eindtermen worden in het schoolexamen (SE) getoetst\" (eindterm 27)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "V7",
+    "id": "5e6a04d6-24e1-42df-bcb0-c020e10570f0",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde: \"De overige eindtermen worden in het schoolexamen (SE) getoetst\" (eindterm 28)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "V8",
+    "id": "a799f47c-149a-4775-b80a-ce7426f586d6",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.17 aardrijkskunde: \"De overige eindtermen worden in het schoolexamen (SE) getoetst\" (eindterm 29)"
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "A 2 (tijdvak 5)",
+    "id": "4f8a67ce-3dc2-452d-8f0e-af7b741c79d4",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, \"Het schoolexamen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "A 2 (tijdvak 6)",
+    "id": "0c18a384-35e8-4bb2-b2b6-5b0047263b27",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, \"Het schoolexamen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "A 2 (tijdvak 7)",
+    "id": "1b245ead-dd5e-43e2-9928-ed92d74d7652",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, \"Het schoolexamen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "A 2 (tijdvak 8)",
+    "id": "fb58b1eb-a11f-4dc6-a659-032dc5f3d585",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, \"Het schoolexamen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "A 2 (tijdvak 9)",
+    "id": "25c32c6c-d57d-4548-be24-e050bf72c6e4",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, \"Het schoolexamen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "A 2 (tijdvak 10)",
+    "id": "ee12f279-791a-400a-b44e-20e42be51eea",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, \"Het schoolexamen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 1, item 6",
+    "id": "58402de2-04b8-48c7-a3f5-13aee0b8b27f",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 2, item 7",
+    "id": "be36b0c3-30d1-422b-8491-a43c117b859d",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 2, item 8",
+    "id": "ad317b69-eb3f-4ff0-91f0-56bf5d0f2150",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 2, item 9",
+    "id": "123199d1-9618-4675-ad08-3d232f34f3d1",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 2, item 10",
+    "id": "dc49bd79-3626-40df-8359-a409be5ee0f5",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 2, item 11",
+    "id": "05bc1180-d66b-4152-b5d5-97ce7646c9f1",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 3, item 12",
+    "id": "ef8f4ce0-9d4e-4899-acc8-2df63b0fd58b",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 3, item 13",
+    "id": "855f787b-f350-4c3f-aaa8-50571237431c",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 3, item 14",
+    "id": "825c7793-70dc-4a2e-8223-61ec6b5f90b8",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 3, item 15",
+    "id": "3520bc1a-7392-4da5-889e-4fbe0d175bbe",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 4, item 16",
+    "id": "443aba6f-0cf1-4a3f-ba47-4978356e6232",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 4, item 17",
+    "id": "96110720-5a47-471e-b1d2-23a00b57803e",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 4, item 18",
+    "id": "f25b7096-d0c6-47b8-8394-ba11397200c2",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 4, item 19",
+    "id": "c9b23901-0131-48d5-92f9-7cd8ad38a3aa",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-havo",
+    "waar": "B tijdvak 4, item 20",
+    "id": "4c93a2cc-b2f6-4df0-81e6-90d56d530e32",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma geschiedenis havo, the centraal examen is on tijdvakken 5-10, the schoolexamen on \"domein B de tijdvakken 1 t/m 4\""
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K3",
+    "id": "7f26dbf8-ab12-4079-966e-5e6a128bf1ba",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K3 3a",
+    "id": "07cacebf-6e91-4f87-9d37-061641303c63",
+    "veld": "soorten",
+    "van": ["tl"],
+    "naar": ["bb", "kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/K/3: X for BB, KB and GL/TL"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K5 7",
+    "id": "6d30ca18-0bf9-4b46-b8c6-c2c6fb3024a0",
+    "veld": "soorten",
+    "van": ["tl"],
+    "naar": ["kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/K/5: X for KB and GL/TL"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K10 17",
+    "id": "770b6825-c597-4fd4-a3c8-879380cd3add",
+    "veld": "soorten",
+    "van": ["tl"],
+    "naar": ["kb", "gl", "tl"],
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/K/10: X for KB and GL/TL"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K4",
+    "id": "714f8ac9-9d18-4128-a296-8ddd65949131",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/K/4: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K6",
+    "id": "88ffb1cf-9f70-4996-a3e0-592ea001ca03",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/K/6: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K7",
+    "id": "a9cdbee9-1de8-416d-8a8c-b5b3396c9f40",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/K/7: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K8",
+    "id": "ab531ebe-be2e-4392-a10b-7142f2606dd7",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/K/8: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K9",
+    "id": "cb156201-8593-419a-bffb-f6ce3186111f",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/K/9: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "K11",
+    "id": "e4a85a10-70ac-4fee-9238-fb2e27437bdf",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/K/11: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "V1",
+    "id": "2f6610e3-640b-4afd-b750-1b120f36279a",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/V/1: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "V2",
+    "id": "eada8280-5976-44ed-8446-26a2b7c0bf90",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/V/2: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "V3",
+    "id": "2da73ebc-2d04-4215-a4a5-d66afd1b22f3",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/V/3: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "V4",
+    "id": "d789aa5d-3ee5-4dc1-8936-6b92ecc37392",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/V/4: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "V5",
+    "id": "39b3b6cc-05a0-41a3-81df-17206f9fca4f",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/V/5: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "V6",
+    "id": "0356b2f1-9e27-4c0f-a844-dff65a3e64a4",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/V/6: no CE"
+  },
+  {
+    "programma": "geschiedenis-vmbo",
+    "waar": "V7",
+    "id": "0cece58c-383e-4a70-8c6d-1f610ff5e917",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 2, 2.18 geschiedenis en staatsinrichting, GS/V/7: no CE"
+  },
+  {
+    "programma": "economie-vmbo",
+    "waar": "K3",
+    "id": "e3349af8-3e12-4965-b332-7f5b454dbee6",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "bedrijfseconomie-havo",
+    "waar": "B B1",
+    "id": "98fced27-cedc-4caa-8092-508152d92321",
+    "veld": "naam",
+    "van": "Persoonlijke financiële redzaamheid",
+    "naar": "Persoonlijke financiële zelfredzaamheid",
+    "basis": "Bijlage 1, examenprogramma bedrijfseconomie havo, subdomein B1"
+  },
+  {
+    "programma": "bedrijfseconomie-vwo",
+    "waar": "B B1",
+    "id": "87460ab1-f236-4c92-847f-37f44312afe3",
+    "veld": "naam",
+    "van": "Persoonlijke financiële redzaamheid",
+    "naar": "Persoonlijke financiële zelfredzaamheid",
+    "basis": "Bijlage 1, examenprogramma bedrijfseconomie vwo, subdomein B1"
+  },
+  {
+    "programma": "maatschappijleer-vwo",
+    "waar": "E E2",
+    "id": "9c665a4a-643c-4d1d-a0cc-4396d1e45ae2",
+    "veld": "naam",
+    "van": "Grondrechten die horen bij pluriforme samenleving",
+    "naar": "Grondrechten die horen bij de pluriforme samenleving",
+    "basis": "Bijlage 1, examenprogramma maatschappijleer vwo, subdomein E2"
+  },
+  {
+    "programma": "maatschappijwetenschappen-havo",
+    "waar": "C C3",
+    "id": "1e0e5135-b3d9-47ba-88e5-10cabc1fd008",
+    "veld": "naam",
+    "van": "Maatschappelijke en politieke conflecten en samenwerking",
+    "naar": "Maatschappelijke en politieke conflicten en samenwerking",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen havo, subdomein C3"
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "A A3",
+    "id": "a217234d-5de7-480f-aeef-c37eabc9d50f",
+    "veld": "naam",
+    "van": "Benaderingswijzen",
+    "naar": "Onderzoeksvaardigheden",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, subdomein A3"
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "C",
+    "id": "1257e273-c256-48aa-ab44-01fb3f876522",
+    "veld": "naam",
+    "van": "Verhoudingen (binnen een specifieke context)",
+    "naar": "Verhouding (binnen een specifieke context)",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, domein C"
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "B B4",
+    "id": "164002c3-b903-4f64-ad75-3383ebf6d8fb",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, \"Het schoolexamen heeft betrekking op de (sub)domeinen B4 en B5, F, en G, in combinatie met domein A\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "D",
+    "id": "b56151d3-fc6c-4cfe-8ad7-e0236cb659a5",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, \"Het centraal examen heeft betrekking op de (sub)domeinen B1, B2 en B3, C, D en E, in combinatie met domein A\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "E",
+    "id": "a6b88dc8-6635-4c80-94ba-f80e83c7ccb0",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "CE",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, \"Het centraal examen heeft betrekking op de (sub)domeinen B1, B2 en B3, C, D en E, in combinatie met domein A\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "F",
+    "id": "b6671828-2258-4558-8765-d03171c39f22",
+    "veld": "examen",
+    "van": "CE+SE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, \"Het schoolexamen heeft betrekking op de (sub)domeinen B4 en B5, F, en G, in combinatie met domein A\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "H",
+    "id": "4d72ae4f-91f4-4f7c-89ff-c544a03327de",
+    "veld": "weg",
+    "van": "Ontwikkelingssamenwerking",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo: the programme has domeinen A to G only"
+  },
+  {
+    "programma": "maatschappijkunde-vmbo",
+    "waar": "K3",
+    "id": "e98f2bd8-d68c-4029-b7fc-b875d3e722a2",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "kunst-algemeen-vwo",
+    "waar": "B B1",
+    "id": "f2c4a0c6-84b7-439a-9e28-e993816d7d55",
+    "veld": "naam",
+    "van": "Kunst en relligie, levensbeschouwing",
+    "naar": "Kunst en religie, levensbeschouwing",
+    "basis": "Bijlage 1, examenprogramma kunst (algemeen) havo/vwo, subdomein B1"
+  },
+  {
+    "programma": "kunst-beeldende-vormgeving-havo",
+    "waar": "C",
+    "id": "d2704a46-359f-496a-8132-6d3958aeb416",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma kunst (beeldende vormgeving) havo, the schoolexamen is on the domeinen A, B and C"
+  },
+  {
+    "programma": "kunst-beeldende-vormgeving-vwo",
+    "waar": "A",
+    "id": "89769514-a6d6-4605-825d-8ea4ff3bb712",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma kunst (beeldende vormgeving) vwo, the schoolexamen is on the domeinen A, B and C"
+  },
+  {
+    "programma": "kunst-beeldende-vormgeving-vwo",
+    "waar": "B",
+    "id": "541af3a4-85b3-437f-becf-9756f9a07d56",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma kunst (beeldende vormgeving) vwo, the schoolexamen is on the domeinen A, B and C"
+  },
+  {
+    "programma": "kunst-beeldende-vormgeving-vwo",
+    "waar": "C",
+    "id": "2bd1d16a-a01a-4e25-88b6-60b1c75d8c7c",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma kunst (beeldende vormgeving) vwo, the schoolexamen is on the domeinen A, B and C"
+  },
+  {
+    "programma": "kunst-muziek-vwo",
+    "waar": "C",
+    "id": "281e83d1-edd5-4e92-b912-a73a9aa51e5e",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma kunst (muziek) vwo, the schoolexamen is on the domeinen A, B and C"
+  },
+  {
+    "programma": "kunst-dans-havo",
+    "waar": "C",
+    "id": "f0e5e465-14fe-4ed2-a37e-ffa3d4a351c0",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma kunst (dans) havo, the schoolexamen is on the domeinen A, B and C"
+  },
+  {
+    "programma": "muziek-havo",
+    "waar": "A A3",
+    "id": "5b3f4a65-4648-4ac7-ad66-20b0cd667737",
+    "veld": "examen",
+    "van": "SE",
+    "naar": "CE",
+    "basis": "Bijlage 1, examenprogramma muziek havo, \"Het centraal examen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "muziek-havo",
+    "waar": "C",
+    "id": "c46efd08-0cca-4222-af81-013c14750d40",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma muziek havo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "muziek-vwo",
+    "waar": "A",
+    "id": "09190dad-e85a-4301-9414-dbe9567f7c2b",
+    "veld": "examen",
+    "van": null,
+    "naar": "CE",
+    "basis": "Bijlage 1, examenprogramma muziek vwo, \"Het centraal examen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "muziek-vwo",
+    "waar": "B",
+    "id": "0ab9fc8e-9580-4c08-bb6a-84b1249e03e2",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma muziek vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "muziek-vwo",
+    "waar": "C",
+    "id": "e5911a6f-59e7-4d31-8343-d1f6e656405f",
+    "veld": "examen",
+    "van": null,
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma muziek vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "muziek-vmbo",
+    "waar": "K3",
+    "id": "ca29ac70-a519-46e9-8771-c0993aa42585",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "beeldende-vorming-vmbo",
+    "waar": "K3",
+    "id": "4d1dedae-2d2f-42f8-8449-2c0d92366359",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "drama-vmbo",
+    "waar": "K3",
+    "id": "d34f6307-e646-48a4-83b2-2b2bfef88860",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "dans-vmbo",
+    "waar": "K3",
+    "id": "ef0d707e-175b-42db-a607-9ce9db443a5b",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "CE+SE",
+    "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  }
+]

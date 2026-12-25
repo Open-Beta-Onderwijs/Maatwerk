@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.2: sub-task a)
+Last updated: 2026-12-25 (M5.2: sub-task b)
 Branch: `step/M5.2-examenprogramma`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -27,12 +27,18 @@ Done:
 - [x] Stop 0 answered (user, 2026-12-25): decisions 78-82 in `PLAN.md`; the new wiskunde vmbo is in the
       intake of `ROADMAP.md`.
 - [x] a. Generator `tools/eindtermen/examenprogramma.mjs` with its tables (`tabel.mjs`), patch file
-      (`correcties.json`, still empty) and fixture tests; `assets/eindtermen/programmas.json`: 105
+      (`correcties.json`) and fixture tests; `assets/eindtermen/programmas.json`: 105
       programmes. The credit stands in Over Maatwerk, `THIRD_PARTY_LICENSES.md`, the notices and the
       licence rule.
+- [x] b. Check against the law text: 154 corrections in `correcties.json`, each with its basis; method,
+      differences, doubtful vakcodes and vakken without a programme in `docs/notes/M5.2-catalogue.md`.
 
-**Next action:** sub-task b, the corrections and `docs/notes/M5.2-catalogue.md`.
+**Next action:** sub-task c, `maatwerk-core::eindtermen::catalogue`.
+
+Provisional, for Stop 1: the corrections, the vakcode table, `vanaf`/`tm` only from Bijlage VI, our own
+programme ids, the formula of wiskunde B havo B3 as `a = c · b^d`.
 
 ## Open questions
 
-None yet.
+1. Filosofie: are the subdomeinen after the first (B2, B3 and so on) CE, as the dataset says? The law leaves
+   it open. Recommendation: keep the dataset's value.
