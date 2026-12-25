@@ -26,6 +26,7 @@ import {
   live,
   neemVoorstel,
   onder,
+  plekNaam,
   schuifEigen,
   schuifOnderwerp,
   voegOnderwerpToe,
@@ -58,10 +59,16 @@ export interface Kaarten extends EindtermenPagina {
   erbijTekst: string;
   teken(): void;
   focus(f: string): boolean;
-  straks(f: string): void;
+  /** The focus to the first of these that is there, unless the user went on elsewhere. */
+  verder(...fs: string[]): void;
   gebruik(): Promise<EindtermenGebruik>;
   bovenbouw(): Promise<VakBladen[]>;
-  doe(knop: HTMLButtonElement, change: (l: EindtermenLijst) => void, done?: string): void;
+  doe(
+    knop: HTMLButtonElement,
+    change: (l: EindtermenLijst) => void,
+    done: string,
+    ...daarna: string[]
+  ): void;
   /** Says it to a screen reader only. */
   zeg(text: string): void;
 }
@@ -145,7 +152,8 @@ function wijzig(p: Kaarten, o: Onderwerp, veld: OnderwerpVeld): void {
 async function weg(p: Kaarten, id: string, naam: string, daarna: string): Promise<void> {
   try {
     if (!(await verwijder(p, () => p.gebruik(), id, naam))) return p.terug();
-    p.focus(daarna);
+    // An onderwerp without a place has no "+ Onderwerp".
+    if (!p.focus(daarna)) p.focus('eigen-domein');
     const archief = [
       ...p.lijst.onderwerpen,
       ...p.lijst.domeinen.flatMap((d) => [d, ...(d.subdomeinen ?? [])]),
@@ -219,7 +227,7 @@ function chip(p: Kaarten, b: Blad | null, o: Onderwerp): HTMLElement {
 }
 
 /** A suggestion that is not in the list yet (bestuur only). */
-function voorstel(p: Kaarten, s: Suggestie): HTMLElement {
+function voorstel(p: Kaarten, s: Suggestie, volgende: Suggestie | undefined): HTMLElement {
   const knop = h(
     'button',
     {
@@ -230,10 +238,16 @@ function voorstel(p: Kaarten, s: Suggestie): HTMLElement {
     },
     'Toevoegen',
   );
-  knop.addEventListener('click', () => {
-    p.straks(`plus:${s.onder}`);
-    p.doe(knop, (l) => neemVoorstel(l, s), `"${s.naam}" toegevoegd.`);
-  });
+  knop.addEventListener('click', () =>
+    p.doe(
+      knop,
+      (l) => neemVoorstel(l, s),
+      `"${s.naam}" toegevoegd.`,
+      ...(volgende ? [`nieuw:${volgende.id}`] : []),
+      `plus:${s.onder}`,
+      'erbij',
+    ),
+  );
   return h(
     'li',
     { class: 'et-chip et-chip--nieuw' },
@@ -293,12 +307,14 @@ function erbij(p: Kaarten, b: Blad): HTMLElement {
     }
     bezig = true;
     try {
-      const text = p.erbijTekst;
+      // Empty at once: the next name can be typed while this one is saved.
       p.erbijTekst = '';
+      veld.value = '';
       if (await p.bewaar(change)) p.zeg(`"${naam}" toegevoegd.`);
-      else p.erbijTekst = text;
+      else if (p.erbij === b.id && !p.erbijTekst) p.erbijTekst = naam;
+      else toast(`"${naam}" is niet toegevoegd.`, 'error');
       p.teken();
-      p.focus('erbij');
+      p.verder('erbij');
     } finally {
       bezig = false;
     }
@@ -369,7 +385,7 @@ function gebruikPaneel(p: Kaarten, b: Blad | null, o: Onderwerp): HTMLElement {
         const namen = bereidt.map((id) => {
           for (const v of vakken) {
             const x = v.bladen.find((y) => y.id === id);
-            if (x) return `${v.vak}, ${bladNaam(x)}`;
+            if (x) return `${v.vak}, ${plekNaam(x)}`;
           }
           return 'een onderdeel dat deze versie niet kent';
         });
@@ -440,7 +456,7 @@ function chips(p: Kaarten, b: Blad | null, list: readonly Onderwerp[]): HTMLElem
             'ul',
             { class: 'et-chips', 'aria-label': `Onderwerpen van ${plek}` },
             ...list.map((o) => chip(p, b, o)),
-            ...nieuw.map((s) => voorstel(p, s)),
+            ...nieuw.map((s, i) => voorstel(p, s, nieuw[i + 1] ?? nieuw[i - 1])),
             p.mag && b && erbij(p, b),
           ),
         ]

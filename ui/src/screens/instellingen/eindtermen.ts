@@ -16,7 +16,7 @@ import type {
   EindtermenVraag,
   LijstStand,
 } from '../../domain/eindtermen';
-import { bladen, lijstVan, live, programmaBladen } from '../../domain/eindtermen-lijst';
+import { bladen, catalogusBladen, lijstVan, live } from '../../domain/eindtermen-lijst';
 import { currentSchoolYear } from '../../domain/ids';
 import { SCHOOLSOORTEN } from '../../domain/schoolsoort';
 import type { Vak } from '../../domain/types';
@@ -86,6 +86,7 @@ function segment(
   opties: readonly (readonly [value: string, label: string])[],
   nu: string,
   kies: (value: string) => void,
+  laadt: () => boolean,
 ): HTMLElement {
   return h(
     'div',
@@ -98,7 +99,8 @@ function segment(
           class: 'segmented__opt',
           'aria-pressed': String(value === nu),
           'data-f': `${naam}:${value}`,
-          onclick: () => value !== nu && kies(value),
+          // Also back to what is shown, while another choice still loads.
+          onclick: () => (value !== nu || laadt()) && kies(value),
         },
         label,
       ),
@@ -108,6 +110,8 @@ function segment(
 
 /** Ends the previous page's subscription in the same pane. */
 const eind = new WeakMap<HTMLElement, () => void>();
+/** The newest render of a pane; an older one that is still loading draws nothing. */
+const beurt = new WeakMap<HTMLElement, symbol>();
 
 /** Renders the page; `own` is the sectie of the login, null for the admin (who picks one). */
 export async function renderEindtermen(
@@ -116,7 +120,9 @@ export async function renderEindtermen(
   own: string | null,
   wijzigt: boolean,
 ): Promise<void> {
-  eind.get(body)?.();
+  const deze = Symbol();
+  beurt.set(body, deze);
+  const nieuwste = () => beurt.get(body) === deze;
   // From before the first read: what a colleague saves while the page loads counts too.
   let p: Pagina | null = null;
   const gewijzigd = new Set<string>();
@@ -129,7 +135,16 @@ export async function renderEindtermen(
     off();
     p?.stop();
   };
-  eind.set(body, stop);
+  /** Before the first drawing: until then the page that was there goes on, and is told of changes. */
+  const neemOver = (): boolean => {
+    if (!nieuwste()) {
+      off();
+      return false;
+    }
+    eind.get(body)?.();
+    eind.set(body, stop);
+    return true;
+  };
 
   const school = (await Store.loadSchool()) ?? {};
   const secties = sectieKeys(school);
@@ -140,10 +155,13 @@ export async function renderEindtermen(
   const soorten = vak !== undefined && vakData ? await laadSoorten(api, vak, vakData) : [];
   const soort = soorten.find((s) => s.soorten.includes(gekozen.soort)) ?? soorten[0];
 
-  const opnieuw = (focus?: string) =>
-    renderEindtermen(body, api, own, wijzigt).then(() => {
-      if (focus) zoek(focus)?.focus();
+  const opnieuw = (focus?: string) => {
+    const klaar = renderEindtermen(body, api, own, wijzigt);
+    const mijn = beurt.get(body);
+    return klaar.then(() => {
+      if (focus && beurt.get(body) === mijn) zoek(focus)?.focus();
     }, reportSave);
+  };
   const zoek = (f: string) =>
     [...body.querySelectorAll<HTMLElement>('[data-f]')].find((x) => x.dataset.f === f);
 
@@ -177,6 +195,7 @@ export async function renderEindtermen(
           gekozen.vak = value;
           void opnieuw(`Vak:${value}`);
         },
+        () => !nieuwste(),
       ),
     soort &&
       segment(
@@ -187,11 +206,15 @@ export async function renderEindtermen(
           gekozen.soort = value;
           void opnieuw(`Schoolsoort:${value}`);
         },
+        () => !nieuwste(),
       ),
     !mag && h('span', { class: 'et-pil et-lezen' }, 'Alleen lezen'),
   );
 
-  const melding = (text: string) => body.replaceChildren(kop, h('p', { class: 'et-leeg' }, text));
+  const toon = (el: HTMLElement) => {
+    if (neemOver()) body.replaceChildren(kop, el);
+  };
+  const melding = (text: string) => toon(h('p', { class: 'et-leeg' }, text));
   if (vak === undefined || !vakData)
     return melding('Deze sectie heeft nog geen vakken. De beheerder regelt dat onder Secties.');
   if (!soort)
@@ -199,8 +222,7 @@ export async function renderEindtermen(
       `${vakData.naam} heeft nog geen schoolsoorten. De beheerder regelt dat onder Vakken.`,
     );
   if (!soort.stand)
-    return body.replaceChildren(
-      kop,
+    return toon(
       h(
         'div',
         { class: 'inst-notice', role: 'alert' },
@@ -220,13 +242,15 @@ export async function renderEindtermen(
     schoolsoort: soort.soorten[0]!,
     schooljaar: currentSchoolYear(),
   };
+  const catalogus = await api.eindtermenCatalogus(vraag);
+  if (!neemOver()) return;
   p = new Pagina(
     body,
     api,
     kop,
     { school, sectie, vraag, vakNaam: vakData.naam, soortNaam: klein(soortNaam(soort.soorten)) },
     mag,
-    await api.eindtermenCatalogus(vraag),
+    catalogus,
     soort.stand,
     opnieuw,
   );
@@ -259,6 +283,8 @@ class Pagina implements Kaarten {
   private wie: string | null = null;
   /** `data-f` of the control that opened the window. */
   private van = '';
+  /** Another page has taken the pane: a save that ends now draws nothing here. */
+  private gestopt = false;
 
   constructor(
     private readonly body: HTMLElement,
@@ -286,6 +312,7 @@ class Pagina implements Kaarten {
   };
 
   stop(): void {
+    this.gestopt = true;
     this.body.removeEventListener('click', this.onthoud, true);
   }
 
@@ -301,15 +328,18 @@ class Pagina implements Kaarten {
   /** At first: the own domeinen, and the first domein of the programme that has something. */
   private eersteOpen(): string[] {
     const used = new Set(live(this.lijst.onderwerpen).map((o) => o.onder));
-    const vast = this.catalogus.programmas.flatMap((x) => programmaBladen(x.domeinen));
+    const vast = catalogusBladen(this.catalogus);
     const eerste = vast.find((b) => used.has(b.id)) ?? vast[0];
     return [...(eerste ? [eerste.domein.id] : []), ...live(this.lijst.domeinen).map((d) => d.id)];
   }
 
   teken(): void {
+    if (this.gestopt) return;
     if (!this.body.isConnected && this.body.childElementCount) return;
     const focus = document.activeElement;
     const f = focus instanceof HTMLElement && this.body.contains(focus) ? focus.dataset.f : null;
+    const veld = focus instanceof HTMLInputElement && f === 'erbij' ? focus : null;
+    const cursor = veld && ([veld.selectionStart, veld.selectionEnd] as const);
     const tekst = this.mag ? meldingTekst(this, klein(this.welke.vakNaam)) : null;
     this.body.replaceChildren(
       this.kop,
@@ -338,26 +368,35 @@ class Pagina implements Kaarten {
       this.stil,
     );
     if (f) this.focus(f);
+    // Who types while a save ends goes on where the cursor was.
+    const nu = document.activeElement;
+    if (cursor && nu instanceof HTMLInputElement && nu.value === veld.value)
+      nu.setSelectionRange(...cursor);
   }
 
   focus(f: string): boolean {
+    if (this.gestopt) return false;
     const el = [...this.body.querySelectorAll<HTMLElement>('[data-f]')].find(
       (x) => x.dataset.f === f,
     );
     el?.focus();
+    if (el instanceof HTMLInputElement) el.setSelectionRange(el.value.length, el.value.length);
     return !!el;
   }
 
+  /** The focus to the first of `fs` that is there, unless the user went on elsewhere on the page. */
+  verder(...fs: string[]): void {
+    const nu = document.activeElement;
+    if (nu instanceof HTMLElement && this.body.contains(nu) && !nu.matches(':disabled')) return;
+    fs.some((f) => this.focus(f));
+  }
+
   terug = (): void => {
+    if (this.gestopt) return;
     const now = document.activeElement;
     if (now && now !== document.body && now.isConnected && !this.body.contains(now)) return;
     if (!this.focus(this.van)) this.body.querySelector<HTMLElement>('[data-f]')?.focus();
   };
-
-  /** The next focus is `f` (what had it is about to go). */
-  straks(f: string): void {
-    this.van = f;
-  }
 
   private meldingBalk(tekst: string): HTMLElement {
     const knop = cardButton('Wijzigingen bekijken');
@@ -368,7 +407,7 @@ class Pagina implements Kaarten {
 
   private collegaBalk(wie: string): HTMLElement {
     const knop = cardButton('Opnieuw laden');
-    knop.addEventListener('click', () => void this.opnieuw());
+    knop.addEventListener('click', () => void this.herlaad());
     const naam = wie.charAt(0).toUpperCase() + wie.slice(1);
     return h(
       'div',
@@ -376,6 +415,17 @@ class Pagina implements Kaarten {
       h('span', {}, `${naam} heeft deze lijst intussen gewijzigd.`),
       knop,
     );
+  }
+
+  /** "Opnieuw laden": the newest list, with what is typed and open still there. */
+  private async herlaad(): Promise<void> {
+    try {
+      await this.ververs();
+    } catch {
+      return this.opnieuw(); // which says why
+    }
+    this.verder('erbij', 'klap', 'eigen-domein');
+    this.zeg('De nieuwste lijst staat er.');
   }
 
   collega(wie: string): void {
@@ -478,14 +528,15 @@ class Pagina implements Kaarten {
         .filter(([, v]) => v.schoolsoorten.includes(this.vraag.schoolsoort))
         .map(async ([vak, v]) => {
           const c = await this.api.eindtermenCatalogus({ ...this.vraag, vak });
-          return { vak: v.naam, bladen: c.programmas.flatMap((x) => programmaBladen(x.domeinen)) };
+          return { vak: v.naam, bladen: catalogusBladen(c) };
         }),
     ).then((all) => all.filter((x) => x.bladen.length)));
   }
 
   /** After a save, or one that was refused: the newest list. */
   async ververs(): Promise<void> {
-    this.zet(await this.api.eindtermenLijst(this.vraag));
+    const stand = await this.api.eindtermenLijst(this.vraag);
+    this.zet(stand);
     this.klaar();
   }
 
@@ -505,12 +556,24 @@ class Pagina implements Kaarten {
 
   async bewaar(change: (l: EindtermenLijst) => void, done?: string): Promise<boolean> {
     if (!(await magOpslaan())) return false;
+    let data: EindtermenLijst;
     try {
-      await Store.updateEindtermen(this.stand, change);
-      await this.ververs();
+      data = await Store.updateEindtermen(this.stand, change);
     } catch (e) {
       await this.mislukt(e);
       return false;
+    }
+    try {
+      await this.ververs();
+    } catch (e) {
+      // It was saved: show that, and do not let it be tried again.
+      this.zet({ ...this.stand, data });
+      this.klaar();
+      toast(
+        `Opgeslagen, maar de lijst kan nu niet opnieuw worden gelezen. ${userMessage(e)}`,
+        'error',
+      );
+      return true;
     }
     if (done) toast(done, 'success');
     return true;
@@ -535,8 +598,15 @@ class Pagina implements Kaarten {
     this.stil.textContent = text;
   }
 
-  /** A save from a button on the page itself, once per click. */
-  doe(knop: HTMLButtonElement, change: (l: EindtermenLijst) => void, done?: string): void {
-    void runSave(knop, () => this.bewaar(change, done));
+  /** A save from a button on the page itself, once per click; then the focus to it or `daarna`. */
+  doe(
+    knop: HTMLButtonElement,
+    change: (l: EindtermenLijst) => void,
+    done: string,
+    ...daarna: string[]
+  ): void {
+    void runSave(knop, () => this.bewaar(change, done)).then(() =>
+      this.verder(knop.dataset.f ?? '', ...daarna),
+    );
   }
 }

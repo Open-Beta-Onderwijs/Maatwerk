@@ -762,6 +762,222 @@ test('a refused save says why and leaves the list as it is', async ({ page }) =>
   await expect(chip(page, 'Komt er niet')).toHaveCount(0);
 });
 
+// ── A slow or failing save, and a page that is left (review M5.5) ────────────────────────────
+
+/** Holds the saves of a list until `los()`. */
+async function houdVast(page: Page): Promise<{ los: () => Promise<void> }> {
+  await withMock(page, (m) => {
+    const w = window as unknown as { __los: () => void };
+    const wacht = new Promise<void>((r) => (w.__los = r));
+    const real = m.writeJson.bind(m);
+    m.writeJson = async (...a) => {
+      if (String(a[0]).startsWith('eindtermen/')) await wacht;
+      return real(...a);
+    };
+  });
+  return { los: () => page.evaluate(() => (window as unknown as { __los: () => void }).__los()) };
+}
+
+/** Opens the page with every suggestion handled but the first two of C1; C1 is open. */
+async function metTweeNieuw(page: Page): Promise<[een: string, twee: string]> {
+  const p = await voorzitter(page);
+  const all = await withMock(page, async (m) => {
+    const c = await m.eindtermenCatalogus({
+      vak: '1023',
+      schoolsoort: 'Havo',
+      schooljaar: '2026-2027',
+    });
+    return c.programmas[0]!.suggesties.map(({ id, onder, naam }) => ({ id, onder, naam }));
+  });
+  const [een, twee] = all.filter((s) => s.onder === C1);
+  const rest = all.filter((s) => s !== een && s !== twee);
+  await withMock(page, (m, [rel, d]) => m.externalWrite(rel as string, d as never), [
+    HAVO,
+    lijst({ afgehandeld: Object.fromEntries(rest.map((s) => [s.id, { nieuw: true }])) }),
+  ] as const);
+  await p.getByRole('button', { name: 'Opnieuw laden' }).click();
+  await expect(p.getByText('2 nieuwe voorstellen')).toBeVisible();
+  const open = domein(page, 'C').getByRole('button').first();
+  if ((await open.getAttribute('aria-expanded')) !== 'true') await open.click();
+  return [een!.naam, twee!.naam];
+}
+
+test('a save that ends after another schoolsoort was chosen leaves that one on screen', async ({
+  page,
+}) => {
+  await seed(page);
+  const [een] = await metTweeNieuw(page);
+  const p = paneel(page);
+  const { los } = await houdVast(page);
+  await p.getByRole('button', { name: `${een} toevoegen` }).click();
+  const vwo = p.getByRole('button', { name: /^Vwo/ });
+  await vwo.click();
+  await expect(vwo).toHaveAttribute('aria-pressed', 'true');
+  await los();
+  // The message comes after the redraw.
+  await expect(toast(page)).toHaveText(`"${een}" toegevoegd.`);
+  await expect(vwo).toHaveAttribute('aria-pressed', 'true');
+  expect((await stored(page)).onderwerpen.map((o) => o.naam)).toEqual([een]);
+});
+
+test('two quick choices of a vak: the last one stays, also when the first loads later', async ({
+  page,
+}) => {
+  await seed(page);
+  await login(page, 'nat', 'admin');
+  await openSettings(page, 'eindtermen');
+  const p = paneel(page);
+  await p.getByLabel('Sectie').selectOption({ label: 'Wiskunde' });
+  const vak = (naam: string) => p.getByRole('button', { name: naam, exact: true });
+  await vak('Wiskunde B').click();
+  await expect(vak('Wiskunde B')).toHaveAttribute('aria-pressed', 'true');
+  // Wiskunde A stays away until `__los`.
+  await withMock(page, (m) => {
+    const w = window as unknown as { __los: () => void; __klaar?: boolean };
+    const wacht = new Promise<void>((r) => (w.__los = r));
+    const real = m.eindtermenCatalogus.bind(m);
+    m.eindtermenCatalogus = async (v) => {
+      m.eindtermenCatalogus = real;
+      await wacht;
+      const c = await real(v);
+      setTimeout(() => (w.__klaar = true), 50);
+      return c;
+    };
+  });
+  await vak('Wiskunde A').click();
+  await page.waitForFunction(() => {
+    const m = (window as unknown as { __maatwerkMock: object }).__maatwerkMock;
+    return (
+      m && !String((m as { eindtermenCatalogus: unknown }).eindtermenCatalogus).includes('wacht')
+    );
+  });
+  // Meanwhile the page is still that of wiskunde B, and works.
+  await p.getByRole('button', { name: 'Alles openklappen' }).click();
+  await expect(p.getByRole('button', { name: 'Alles dichtklappen' })).toBeVisible();
+  await vak('Wiskunde onderbouw').click();
+  await expect(p).toContainText('Geen examenprogramma');
+  await page.evaluate(() => (window as unknown as { __los: () => void }).__los());
+  await page.waitForFunction(() => (window as unknown as { __klaar?: boolean }).__klaar);
+  await expect(vak('Wiskunde onderbouw')).toHaveAttribute('aria-pressed', 'true');
+  await expect(p).toContainText('Geen examenprogramma');
+});
+
+test('who types on while a save runs keeps the text and the cursor', async ({ page }) => {
+  await seed(page, { [HAVO]: GEVULD });
+  await voorzitter(page);
+  await plek(page, C1)
+    .getByRole('button', { name: /^Onderwerp toevoegen/ })
+    .click();
+  const { los } = await houdVast(page);
+  await page.keyboard.type('Eerste');
+  await page.keyboard.press('Enter');
+  const veld = plek(page, C1).getByLabel(/^Nieuw onderwerp/);
+  await expect(veld).toHaveValue('');
+  await page.keyboard.type('Twe');
+  await los();
+  await expect(chip(page, 'Eerste')).toBeVisible();
+  await page.keyboard.type('ede');
+  await expect(veld).toHaveValue('Tweede');
+  await page.keyboard.press('Enter');
+  await expect(chip(page, 'Tweede')).toBeVisible();
+});
+
+test('a refused save does not write over what was typed since', async ({ page }) => {
+  await seed(page, { [HAVO]: GEVULD });
+  await voorzitter(page);
+  await plek(page, C1)
+    .getByRole('button', { name: /^Onderwerp toevoegen/ })
+    .click();
+  const { los } = await houdVast(page);
+  await withMock(page, (m) => m.fail('writeJson', 'eindtermen/'));
+  await page.keyboard.type('Eerste');
+  await page.keyboard.press('Enter');
+  const veld = plek(page, C1).getByLabel(/^Nieuw onderwerp/);
+  await expect(veld).toHaveValue('');
+  await page.keyboard.type('Tweede');
+  await los();
+  await expect(toast(page)).toHaveText('"Eerste" is niet toegevoegd.');
+  await expect(veld).toHaveValue('Tweede');
+});
+
+test('after "Toevoegen" the focus goes to the next suggestion, then to "+ Onderwerp"', async ({
+  page,
+}) => {
+  await seed(page);
+  const [een, twee] = await metTweeNieuw(page);
+  const p = paneel(page);
+  await p.getByRole('button', { name: `${een} toevoegen` }).press('Enter');
+  await expect(p.getByRole('button', { name: `${twee} toevoegen` })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(plek(page, C1).getByRole('button', { name: /^Onderwerp toevoegen/ })).toBeFocused();
+});
+
+test('"Opnieuw laden" keeps what is typed, and the focus', async ({ page }) => {
+  await seed(page, { [HAVO]: GEVULD });
+  const p = await voorzitter(page);
+  await plek(page, C1)
+    .getByRole('button', { name: /^Onderwerp toevoegen/ })
+    .click();
+  await page.keyboard.type('Half getypt');
+  await withMock(page, (m, [rel, d]) => m.externalWrite(rel as string, d as never), [
+    HAVO,
+    lijst({ onderwerpen: GEVULD.onderwerpen.slice(1) }),
+  ] as const);
+  await p.getByRole('button', { name: 'Opnieuw laden' }).click();
+  await expect(chip(page, 'Vrije val')).toHaveCount(0);
+  const veld = plek(page, C1).getByLabel(/^Nieuw onderwerp/);
+  await expect(veld).toHaveValue('Half getypt');
+  await expect(veld).toBeFocused();
+});
+
+test('a save that succeeded is not called refused when the list cannot be read again', async ({
+  page,
+}) => {
+  await seed(page, { [HAVO]: GEVULD });
+  await voorzitter(page);
+  await plek(page, C1)
+    .getByRole('button', { name: /^Onderwerp toevoegen/ })
+    .click();
+  await withMock(page, (m) => {
+    m.eindtermenLijst = () => Promise.reject(new Error('EBUSY: resource busy or locked'));
+  });
+  await page.keyboard.type('Wel opgeslagen');
+  await page.keyboard.press('Enter');
+  await expect(toast(page)).toContainText('Opgeslagen, maar');
+  await expect(chip(page, 'Wel opgeslagen')).toBeVisible();
+  await expect(plek(page, C1).getByLabel(/^Nieuw onderwerp/)).toHaveValue('');
+  expect((await stored(page)).onderwerpen.map((o) => o.naam)).toContain('Wel opgeslagen');
+});
+
+test('what a colleague saves while the page loads is on it', async ({ page }) => {
+  await seed(page, { [HAVO]: GEVULD });
+  const p = await voorzitter(page);
+  await p.getByRole('button', { name: /^Vwo/ }).click();
+  await expect(p.getByRole('button', { name: /^Vwo/ })).toHaveAttribute('aria-pressed', 'true');
+  // The catalogue is asked for after the lists were read: the change comes in between.
+  await withMock(
+    page,
+    (m, [rel, d]) => {
+      const w = window as unknown as { __los: () => void };
+      const wacht = new Promise<void>((r) => (w.__los = r));
+      const real = m.eindtermenCatalogus.bind(m);
+      m.eindtermenCatalogus = async (v) => {
+        m.eindtermenCatalogus = real;
+        m.externalWrite(rel as string, d as never);
+        await wacht;
+        return real(v);
+      };
+    },
+    [HAVO, lijst({ onderwerpen: [{ id: 'ow-9', onder: C2, naam: 'Van de collega' }] })] as const,
+  );
+  const gezien = page.waitForEvent('console', (m) => m.text().startsWith('[sync]'));
+  await p.getByRole('button', { name: 'Havo', exact: true }).click();
+  await gezien;
+  await page.evaluate(() => (window as unknown as { __los: () => void }).__los());
+  await expect(chip(page, 'Van de collega')).toBeVisible();
+  await expect(p.locator('#et-collega')).toHaveCount(0);
+});
+
 // ── Size and keyboard ─────────────────────────────────────────────────────────────────────────
 
 test('90 onderwerpen with long names fit in a narrow window, without scrolling sideways', async ({
