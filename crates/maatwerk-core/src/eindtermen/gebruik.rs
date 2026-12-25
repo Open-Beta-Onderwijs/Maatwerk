@@ -205,8 +205,9 @@ fn opdrachten(storage: &Storage) -> (Vec<Value>, bool) {
     (out, all)
 }
 
-/// Whether the folder holds something that 1.3 does not know (M5 decision 107).
-pub(crate) fn needs_1_5(storage: &Storage) -> Result<bool> {
+/// Whether the folder holds something that 1.3 does not know (M5 decision 107). `onleesbaar`: what
+/// an exam or opdracht that cannot be read counts as.
+pub(crate) fn needs_1_5(storage: &Storage, onleesbaar: bool) -> Result<bool> {
     for dir in [LIJST_DIR, LEERLIJN_DIR] {
         let files = storage.list_dir(&RelPath::parse(dir)?, false)?;
         if files.iter().any(|f| f.ends_with(".json")) {
@@ -214,15 +215,16 @@ pub(crate) fn needs_1_5(storage: &Storage) -> Result<bool> {
         }
     }
     for year in storage.try_list_years()? {
-        let exams = storage.read_all_json(&RelPath::parse(&format!("{year}/exams"))?)?;
-        if exams.iter().any(super::bestand::exam_needs_1_5) {
+        let dir = RelPath::parse(&format!("{year}/exams"))?;
+        let (exams, skipped) = storage.read_all_json_counted(&dir)?;
+        if exams.iter().any(|(_, e)| super::bestand::exam_needs_1_5(e))
+            || (onleesbaar && skipped > 0)
+        {
             return Ok(true);
         }
     }
-    Ok(opdrachten(storage)
-        .0
-        .iter()
-        .any(super::bestand::has_onderwerpen))
+    let (opdrachten, all) = opdrachten(storage);
+    Ok(opdrachten.iter().any(super::bestand::has_onderwerpen) || (onleesbaar && !all))
 }
 
 /// What happened to what was removed.
@@ -300,22 +302,40 @@ fn verwijder_onderwerp(lijst: &mut Lijst, id: &str, houdt: &impl Fn(&str) -> boo
 /// Under the commit lock, before a write of a list: an id in use does not disappear from it (it is
 /// archived). Restoring from a snapshot is free of it, as of every edit lock.
 pub(crate) fn guard_lijst(storage: &Storage, rel: &RelPath, new: &Value) -> Result<Option<String>> {
-    let old = storage.read_json(rel)?;
-    let (Some(Ok(old)), Ok(new)) = (old.as_ref().map(Lijst::read), Lijst::read(new)) else {
+    let Some(old) = storage.read_json(rel)? else {
         return Ok(None);
     };
-    let left: BTreeSet<&str> = new.ids().collect();
-    let gone: Vec<&str> = old.ids().filter(|id| !left.contains(id)).collect();
+    let left: BTreeSet<&str> = namen_van(new).into_iter().map(|(id, _)| id).collect();
+    let mut gone = namen_van(&old);
+    gone.retain(|(id, _)| !left.contains(id));
     if gone.is_empty() {
         return Ok(None);
     }
     let used = gebruik(storage)?;
-    Ok(gone.into_iter().find(|id| used.houdt(id)).map(|id| {
+    let kept = gone.into_iter().find(|(id, _)| used.houdt(id));
+    Ok(kept.map(|(id, naam)| {
         format!(
             "\"{}\" is in gebruik en kan alleen naar het archief. Open de lijst opnieuw.",
-            old.naam_van(id).unwrap_or(id)
+            naam.unwrap_or(id)
         )
     }))
+}
+
+/// The ids that a list gives out, with their names; of the JSON itself, so a list with a field of
+/// another shape has its ids too.
+fn namen_van(lijst: &Value) -> Vec<(&str, Option<&str>)> {
+    fn items<'a>(v: &'a Value, key: &str) -> impl Iterator<Item = &'a Value> {
+        v.get(key).and_then(Value::as_array).into_iter().flatten()
+    }
+    let domeinen = items(lijst, "domeinen");
+    domeinen
+        .flat_map(|d| std::iter::once(d).chain(items(d, "subdomeinen")))
+        .chain(items(lijst, "onderwerpen"))
+        .filter_map(|x| {
+            let text = |key: &str| x.get(key).and_then(Value::as_str);
+            Some((text("id")?, text("naam")))
+        })
+        .collect()
 }
 
 /// Per vak: how many onderwerpen and own domeinen its lists hold, archived ones too, and how many

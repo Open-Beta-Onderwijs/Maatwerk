@@ -572,6 +572,62 @@ fn restoring_an_older_school_keeps_the_highest_version() {
     assert_eq!(restore(&s), "1.5.0");
 }
 
+/// Review M5.4 m2: with `school.json` damaged as well, a file that does not open may hold what 1.3
+/// does not know. While `school.json` can be read, its version is the answer.
+#[test]
+fn a_file_that_does_not_open_keeps_the_version_up() {
+    use crate::eindtermen::testdata::opdracht;
+    let g = rel("school.json");
+    let path = rel("opdrachten/o1/opdracht.json");
+    let damage = |s: &Storage, rel: &RelPath| {
+        let physical = s.physical_path(rel).unwrap();
+        let mut bytes = fs::read(&physical).unwrap();
+        bytes[40] ^= 1;
+        fs::write(&physical, bytes).unwrap();
+    };
+    for (school_damaged, expected) in [(true, "1.5.0"), (false, "1.3.0")] {
+        let (_t, s) = setup();
+        let old = json!({ "naam": "Oud", "minAppVersion": "1.3.0" });
+        s.write_json(&g, &old, Expect::Any).unwrap();
+        run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap();
+        let links = if school_damaged {
+            json!(["ow-1"])
+        } else {
+            json!([])
+        };
+        s.write_json(&path, &opdracht("o1", "1025", links), Expect::Any)
+            .unwrap();
+        damage(&s, &path);
+        if school_damaged {
+            damage(&s, &g);
+        } else {
+            put(&s, "school.json", old.to_string().as_bytes());
+        }
+        let at = SystemTime::now();
+        restore_file(&s, "2026-10-30 0800.zip", &g, Some("admin"), at).unwrap();
+        assert_eq!(s.read_json(&g).unwrap().unwrap()["minAppVersion"], expected);
+    }
+}
+
+/// Review M5.4 m1: a damaged list comes back as it was, an old problem included.
+#[test]
+fn a_damaged_list_with_an_old_problem_can_be_restored() {
+    use crate::eindtermen::testdata::{LIJST, lijst_json};
+    let (_t, s) = setup();
+    let mut l = lijst_json();
+    l["onderwerpen"][0]["onder"] = "sub-weg".into();
+    put(&s, LIJST, l.to_string().as_bytes());
+    run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap();
+    let physical = s.physical_path(&rel(LIJST)).unwrap();
+    let mut bytes = fs::read(&physical).unwrap();
+    bytes[40] ^= 1;
+    fs::write(&physical, bytes).unwrap();
+    let at = SystemTime::now();
+    restore_file(&s, "2026-10-30 0800.zip", &rel(LIJST), Some("admin"), at).unwrap();
+    let back = s.read_json(&rel(LIJST)).unwrap().unwrap();
+    assert_eq!(back["onderwerpen"], l["onderwerpen"]);
+}
+
 #[test]
 fn a_snapshot_dated_far_ahead_does_not_block_new_ones() {
     let (_t, s) = setup();

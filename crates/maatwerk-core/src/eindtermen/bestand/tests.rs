@@ -243,6 +243,18 @@ fn a_write_that_loses_to_a_colleague_raises_nothing() {
     assert_eq!(min_version(&s), "1.3.0");
 }
 
+/// Review M5.4 m4.
+#[test]
+fn an_onderwerp_is_not_under_an_onderwerp() {
+    let (_t, s) = setup();
+    for onder in ["ow-raak", "ow-ketting"] {
+        let mut l = lijst_json();
+        l["onderwerpen"][1]["onder"] = onder.into();
+        let err = s.write_json(&rel(LIJST), &l, Expect::Any).unwrap_err();
+        assert_eq!(err.code(), "invalid_argument", "{onder}");
+    }
+}
+
 /// Review M5.4 M1: the raise cannot be undone, so every refusal comes before it.
 #[test]
 fn a_save_that_is_refused_raises_nothing() {

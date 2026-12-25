@@ -95,6 +95,17 @@ fn unknown_and_archived_items_are_not_drawn_and_do_not_count() {
     assert_eq!(row, [("hs-0".to_owned(), C.to_owned(), false)]);
 }
 
+/// Review M5.4 m4: it ended the app.
+#[test]
+fn an_onderwerp_under_itself_is_not_drawn() {
+    let mut l = lijst();
+    l.onderwerpen[0].onder = "ow-ketting".into();
+    l.onderwerpen[1].onder = "ow-merk".into();
+    let p = plan(&[("4", 1, &["ow-ketting", "ow-raak", "ow-merk"])]);
+    let row = places(&l, &p);
+    assert_eq!(row, [("hs-0".to_owned(), "ow-merk".to_owned(), false)]);
+}
+
 #[test]
 fn not_planned_yet_goes_by_onderwerp_and_else_by_subdomein() {
     let l = lijst();

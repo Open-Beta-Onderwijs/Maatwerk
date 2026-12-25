@@ -148,6 +148,22 @@ fn a_write_never_drops_an_id_in_use() {
     .unwrap();
 }
 
+/// Review M5.4 m3: a list with one bad field still guards the ids it has.
+#[test]
+fn a_list_with_another_shape_keeps_its_ids_in_use() {
+    let (_t, s) = filled();
+    let mut odd = lijst_json();
+    odd["onderwerpen"][0]["naam"] = 5.into();
+    let sealed = s.codec().seal(&rel(LIJST), odd.to_string().as_bytes());
+    std::fs::write(s.physical_path(&rel(LIJST)).unwrap(), sealed.unwrap()).unwrap();
+    let mut empty = lijst_json();
+    empty["onderwerpen"] = json!([]);
+    let err = s.write_json(&rel(LIJST), &empty, Expect::Any).unwrap_err();
+    assert_eq!(err.code(), "edit_locked");
+    // Repairing the field is free.
+    put(&s, LIJST, lijst_json());
+}
+
 #[test]
 fn onderwerpen_and_hoofdstukken_per_vak() {
     let (_t, s) = filled();

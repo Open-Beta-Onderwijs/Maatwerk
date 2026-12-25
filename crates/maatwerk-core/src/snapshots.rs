@@ -684,6 +684,8 @@ const KEPT_USER_FIELDS: [&str; 2] = [crate::auth::PIN_FIELD, crate::auth::RECOVE
 fn with_highest_min_version(storage: &Storage, mut value: Value) -> Result<Value> {
     let rel = RelPath::parse("school.json")?;
     let mut known: Vec<Value> = storage.read_json(&rel).ok().flatten().into_iter().collect();
+    // Without a version on disk, a file that does not open may be what raised it.
+    let lost = !(known.iter()).any(|v| v.get(app_version::MIN_APP_VERSION_FIELD).is_some());
     for s in list(storage)? {
         known.extend(read_entry(storage, &s.name, &rel).ok().flatten());
     }
@@ -692,7 +694,7 @@ fn with_highest_min_version(storage: &Storage, mut value: Value) -> Result<Value
         .filter_map(|v| v.get(app_version::MIN_APP_VERSION_FIELD)?.as_str())
         .map(|v| v.trim().to_owned())
         .collect();
-    if crate::eindtermen::gebruik::needs_1_5(storage)? {
+    if crate::eindtermen::gebruik::needs_1_5(storage, lost)? {
         versions.push(crate::eindtermen::bestand::MIN_APP_VERSION.into());
     }
     let highest = (versions.into_iter())

@@ -378,12 +378,14 @@ function houders(k: Kennis, l: EindtermenLijst, id: string): string[] {
 }
 
 function zichtbaar(k: Kennis, l: EindtermenLijst, id: string): boolean {
+  const domein = (x: string): boolean => {
+    const d = eigenItems(l).find((y) => y.id === x);
+    if (!d) return k.items.has(x);
+    const ouder = ouderVan(l, x);
+    return !d.archief && !l.domeinen.some((y) => y.id === ouder && y.archief);
+  };
   const o = l.onderwerpen.find((x) => x.id === id);
-  if (o) return !o.archief && zichtbaar(k, l, o.onder);
-  const d = eigenItems(l).find((x) => x.id === id);
-  if (!d) return k.items.has(id);
-  const ouder = ouderVan(l, id);
-  return !d.archief && (ouder === undefined || zichtbaar(k, l, ouder));
+  return o ? !o.archief && domein(o.onder) : domein(id);
 }
 
 function plaatsen(k: Kennis, l: EindtermenLijst, plan: Leerlijn): LeerlijnStand['plaatsen'] {

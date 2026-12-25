@@ -149,6 +149,10 @@ pub(crate) fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     f()
 }
 
+pub(crate) fn is_unlocked() -> bool {
+    UNLOCKED.with(std::cell::Cell::get)
+}
+
 fn refuse(rel: &RelPath, message: String) -> Error {
     Error::EditLocked {
         path: rel.to_string(),
@@ -190,7 +194,7 @@ fn kind(rel: &str) -> Kind<'_> {
 
 /// Runs under the commit lock, before a JSON write (`Storage::write_json`).
 pub(crate) fn guard_write(storage: &Storage, rel: &RelPath, new: &Value) -> Result<()> {
-    if UNLOCKED.with(std::cell::Cell::get) {
+    if is_unlocked() {
         return Ok(());
     }
     crate::auth::admins::guard_write(storage, rel, new)?;
@@ -210,7 +214,7 @@ pub(crate) fn guard_write(storage: &Storage, rel: &RelPath, new: &Value) -> Resu
 
 /// Runs under the commit lock, before a delete (`Storage::delete`).
 pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
-    if UNLOCKED.with(std::cell::Cell::get) {
+    if is_unlocked() {
         return Ok(());
     }
     crate::auth::admins::guard_delete(storage, rel)?;

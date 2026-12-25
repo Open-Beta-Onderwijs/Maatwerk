@@ -40,13 +40,22 @@ fn houders<'a>(lijst: &'a Lijst, id: &'a str) -> Vec<&'a str> {
 
 /// Whether an item can be drawn: known, and not archived (nor what holds it).
 fn zichtbaar(lijst: &Lijst, id: &str) -> bool {
-    if let Some(o) = lijst.onderwerpen.iter().find(|o| o.id == id) {
-        return !o.archief && zichtbaar(lijst, &o.onder);
+    // Only a domein or subdomein holds something, so an onderwerp under itself ends here.
+    let domein = |id: &str| match lijst.eigen_items().find(|d| d.id == id) {
+        Some(d) => {
+            let ouder = lijst.ouder_van(id);
+            !d.archief
+                && !lijst
+                    .domeinen
+                    .iter()
+                    .any(|d| ouder == Some(&d.id) && d.archief)
+        }
+        None => items().contains_key(id),
+    };
+    match lijst.onderwerpen.iter().find(|o| o.id == id) {
+        Some(o) => !o.archief && domein(&o.onder),
+        None => domein(id),
     }
-    if let Some(d) = lijst.eigen_items().find(|d| d.id == id) {
-        return !d.archief && lijst.ouder_van(id).is_none_or(|p| zichtbaar(lijst, p));
-    }
-    items().contains_key(id)
 }
 
 /// The items of the plan in the order of jaarlaag, first periode and place. An item is a

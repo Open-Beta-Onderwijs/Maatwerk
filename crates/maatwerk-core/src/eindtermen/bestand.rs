@@ -495,7 +495,12 @@ pub fn lijst_problems(naam: &LijstNaam, lijst: &Lijst) -> Vec<String> {
     doubles(lijst.ids(), &mut out);
     for o in &lijst.onderwerpen {
         let Some(own) = lijst.eigen_items().find(|d| d.id == o.onder) else {
-            if o.onder.starts_with("dom-") || o.onder.starts_with("sub-") {
+            if lijst.onderwerpen.iter().any(|x| x.id == o.onder) {
+                out.push(format!(
+                    "Onderwerp {} staat onder {}, dat zelf een onderwerp is",
+                    o.id, o.onder
+                ));
+            } else if o.onder.starts_with("dom-") || o.onder.starts_with("sub-") {
                 out.push(format!(
                     "Onderwerp {} staat onder {}, dat niet bestaat",
                     o.id, o.onder
@@ -589,12 +594,13 @@ pub(crate) fn problems(rel: &str, value: &Value) -> Option<Vec<String>> {
 }
 
 /// Before a write: whether `rel` is one of these files (it then raises `minAppVersion`), and a
-/// refusal of content with a problem that is not in the file already.
+/// refusal of content with a problem that is not in the file already. A restore from a snapshot is
+/// free of that refusal, as of the edit locks: the file may not open, and then nothing is known.
 pub(crate) fn check_write(storage: &Storage, rel: &RelPath, value: &Value) -> Result<bool> {
     let Some(found) = problems(rel.as_str(), value) else {
         return Ok(false);
     };
-    if found.is_empty() {
+    if found.is_empty() || crate::locks::is_unlocked() {
         return Ok(true);
     }
     let known = storage
