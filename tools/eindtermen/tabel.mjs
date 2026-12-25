@@ -171,3 +171,20 @@ export const DOMEINCODES = {
   'IT/6': '6',
   'IT/7': '7',
 };
+
+/**
+ * Ids that left programmas.json on purpose, with the reason. The generator stops at any other id
+ * of the shipped file that is gone (review M5.2 m5), as a school may have linked to it. The list
+ * starts with the ones after the M5.2 catalogue; no version with these ids was released.
+ */
+export const VERDWENEN = {
+  '27da1419-7ee6-4e5e-ad78-15f07b790852': 'economie-vwo I 9b: part of 9 (M5 decision 93)',
+  '19657a9f-fb5a-448c-9d0d-3014158690cb':
+    'kunst-algemeen-vwo B2 4: a duplicate of B3 4 (M5 decision 93)',
+  '036517fa-4862-4f53-a23f-db587d4f98b5': 'fries-havo A 1e: not in the law (M5 decision 94)',
+  'dc4d27a5-bf22-4aa9-925c-de65fc9a0fb2': 'fries-vwo A 1e: not in the law (M5 decision 94)',
+  '18f5a453-4fb1-46d7-a061-26f8027a6eca': 'anw-havo A1 2: a duplicate (M5 decision 94)',
+  '29481f58-b58f-4d5e-91da-9ce7c5503ad3': 'anw-havo A3 4: a duplicate (M5 decision 94)',
+  '5ce89771-39ad-470f-a8b2-6e3e64ad5d92': 'anw-havo A3 5: a duplicate (M5 decision 94)',
+  '9afa9aad-022a-4f98-9400-1818cc4d8c85': 'anw-havo C2 13: a duplicate (M5 decision 94)',
+};

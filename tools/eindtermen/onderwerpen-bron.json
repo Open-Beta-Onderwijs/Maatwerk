@@ -1,0 +1,2148 @@
+{
+  "syllabi": [2027, 2028],
+  "verwijderd": {
+    "wiskunde-a-vwo-051": "replaced by \"Binomiale verdeling\" and \"Normale verdeling\" before it shipped (M5 decision 98)",
+    "wiskunde-c-vwo-038": "replaced by \"Binomiale verdeling\" and \"Normale verdeling\" before it shipped (M5 decision 98)"
+  },
+  "programmas": {
+    "wiskunde-a-havo": {
+      "onderdelen": {
+        "A1": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 11,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 6,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-001",
+              "naam": "Rekenregels voor machten en wortels",
+              "items": [1]
+            },
+            {
+              "id": "wiskunde-a-havo-002",
+              "naam": "Verhoudingen, breuken en afronden",
+              "items": [2, 6]
+            },
+            { "id": "wiskunde-a-havo-003", "naam": "Rekenen met procenten", "items": [5] },
+            { "id": "wiskunde-a-havo-004", "naam": "Haakjes wegwerken", "items": [3] },
+            { "id": "wiskunde-a-havo-005", "naam": "Absoluut en relatief", "items": [4] }
+          ]
+        },
+        "B2": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-006", "naam": "Rekenen met variabelen", "items": [1, 3] },
+            {
+              "id": "wiskunde-a-havo-007",
+              "naam": "Verhoudingen en procenten met variabelen",
+              "items": [2]
+            },
+            { "id": "wiskunde-a-havo-008", "naam": "Grootheden en eenheden", "items": [4] }
+          ]
+        },
+        "B3": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-009", "naam": "Boom-, wegendiagram en rooster" },
+            { "id": "wiskunde-a-havo-010", "naam": "Permutaties en combinaties" },
+            { "id": "wiskunde-a-havo-011", "naam": "Telproblemen oplossen" }
+          ]
+        },
+        "C1": {
+          "items": 8,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-012",
+              "naam": "Tabellen aflezen en vergelijken",
+              "items": [1, 2, 3, 4]
+            },
+            {
+              "id": "wiskunde-a-havo-013",
+              "naam": "Tabel, grafiek, formule en tekst",
+              "items": [5, 6, 7]
+            },
+            { "id": "wiskunde-a-havo-014", "naam": "Recht en omgekeerd evenredig", "items": [8] }
+          ]
+        },
+        "C2": {
+          "items": 15,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-015",
+              "naam": "Grafieken tekenen en schetsen",
+              "items": [1, 7, 8]
+            },
+            {
+              "id": "wiskunde-a-havo-016",
+              "naam": "Parameters van een verband berekenen",
+              "items": [2]
+            },
+            { "id": "wiskunde-a-havo-017", "naam": "Logaritmische schaalverdeling", "items": [3] },
+            {
+              "id": "wiskunde-a-havo-018",
+              "naam": "Grafieken aflezen en vergelijken",
+              "items": [4, 5, 6, 9]
+            },
+            { "id": "wiskunde-a-havo-019", "naam": "Snijpunten van twee grafieken", "items": [10] },
+            {
+              "id": "wiskunde-a-havo-020",
+              "naam": "Vergelijking opstellen bij een situatie",
+              "items": [11]
+            },
+            {
+              "id": "wiskunde-a-havo-021",
+              "naam": "Vergelijkingen en ongelijkheden",
+              "items": [12, 14]
+            },
+            { "id": "wiskunde-a-havo-022", "naam": "Gebieden tussen grafieken", "items": [13] },
+            {
+              "id": "wiskunde-a-havo-023",
+              "naam": "Maximum en minimum van een formule",
+              "items": [15]
+            }
+          ]
+        },
+        "C3": {
+          "items": 4,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-024",
+              "naam": "Waarden berekenen met een formule",
+              "items": [1]
+            },
+            { "id": "wiskunde-a-havo-025", "naam": "Formules combineren", "items": [2, 4] },
+            {
+              "id": "wiskunde-a-havo-026",
+              "naam": "Formule opstellen bij een situatie",
+              "items": [3]
+            }
+          ]
+        },
+        "C4": {
+          "items": 8,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-027", "naam": "Lineaire formule opstellen", "items": [1, 3] },
+            { "id": "wiskunde-a-havo-028", "naam": "Lineaire formule herschrijven", "items": [2] },
+            { "id": "wiskunde-a-havo-029", "naam": "Lineaire grafieken", "items": [4] },
+            { "id": "wiskunde-a-havo-030", "naam": "Interpoleren en extrapoleren", "items": [5] },
+            {
+              "id": "wiskunde-a-havo-031",
+              "naam": "Lineaire vergelijkingen en ongelijkheden",
+              "items": [6]
+            },
+            { "id": "wiskunde-a-havo-032", "naam": "Snijpunt van twee lijnen", "items": [7] },
+            {
+              "id": "wiskunde-a-havo-033",
+              "naam": "Gebieden bij lineaire ongelijkheden",
+              "items": [8]
+            }
+          ]
+        },
+        "C5": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-034", "naam": "Exponentiële groei herkennen", "items": [1] },
+            { "id": "wiskunde-a-havo-035", "naam": "Groeifactor en groeipercentage", "items": [2] },
+            {
+              "id": "wiskunde-a-havo-036",
+              "naam": "Halverings- en verdubbelingstijd",
+              "items": [2]
+            },
+            {
+              "id": "wiskunde-a-havo-037",
+              "naam": "Exponentiële formules en grafieken",
+              "items": [3, 4]
+            }
+          ]
+        },
+        "D": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-038", "naam": "Stijgen, dalen en veranderingsgedrag" },
+            { "id": "wiskunde-a-havo-039", "naam": "Maximum en minimum van een grafiek" },
+            { "id": "wiskunde-a-havo-040", "naam": "Gemiddelde verandering" },
+            { "id": "wiskunde-a-havo-041", "naam": "Helling in een punt" },
+            { "id": "wiskunde-a-havo-042", "naam": "Toenamediagrammen" }
+          ]
+        },
+        "E1": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-043", "naam": "Onderzoeksopzet beoordelen", "items": [1] },
+            { "id": "wiskunde-a-havo-044", "naam": "Steekproeven", "items": [3] },
+            { "id": "wiskunde-a-havo-045", "naam": "Soorten variabelen", "items": [5] },
+            {
+              "id": "wiskunde-a-havo-046",
+              "naam": "Diagrammen en tabellen beoordelen",
+              "items": [2, 6, 7]
+            },
+            {
+              "id": "wiskunde-a-havo-047",
+              "naam": "Centrum en spreiding interpreteren",
+              "items": [4]
+            }
+          ]
+        },
+        "E2": {
+          "items": 5,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-048",
+              "naam": "Diagram of tabel kiezen en maken",
+              "items": [1, 2]
+            },
+            { "id": "wiskunde-a-havo-049", "naam": "Centrummaten", "items": [3, 5] },
+            { "id": "wiskunde-a-havo-050", "naam": "Spreidingsmaten", "items": [3, 5] },
+            { "id": "wiskunde-a-havo-051", "naam": "Kruistabel en puntenwolk", "items": [4] }
+          ]
+        },
+        "E3": {
+          "items": 3,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-052", "naam": "Vormen van verdelingen", "items": [1] },
+            {
+              "id": "wiskunde-a-havo-053",
+              "naam": "Normale verdeling en vuistregels",
+              "items": [2]
+            },
+            { "id": "wiskunde-a-havo-054", "naam": "Steekproefomvang", "items": [3] }
+          ]
+        },
+        "E4": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-055", "naam": "Groepen vergelijken", "items": [1, 2] },
+            { "id": "wiskunde-a-havo-056", "naam": "Betrouwbaarheidsintervallen", "items": [3] },
+            { "id": "wiskunde-a-havo-057", "naam": "Samenhang tussen variabelen", "items": [4, 6] },
+            { "id": "wiskunde-a-havo-058", "naam": "Samenhang en oorzaak", "items": [5] },
+            {
+              "id": "wiskunde-a-havo-059",
+              "naam": "Statistische conclusies beoordelen",
+              "items": [7]
+            }
+          ]
+        },
+        "E5": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-060", "naam": "Grote datasets met ICT" },
+            { "id": "wiskunde-a-havo-061", "naam": "Empirische cyclus" }
+          ]
+        }
+      }
+    },
+    "wiskunde-a-vwo": {
+      "onderdelen": {
+        "A1": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 11,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 6,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-vwo-001",
+              "naam": "Rekenregels voor machten en wortels",
+              "items": [1]
+            },
+            {
+              "id": "wiskunde-a-vwo-002",
+              "naam": "Verhoudingen, procenten en breuken",
+              "items": [2, 5]
+            },
+            {
+              "id": "wiskunde-a-vwo-003",
+              "naam": "Haakjes wegwerken en herleiden",
+              "items": [3, 4]
+            },
+            { "id": "wiskunde-a-vwo-004", "naam": "Grootheden en eenheden", "items": [6] }
+          ]
+        },
+        "B2": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-005", "naam": "Permutaties en combinaties", "items": [1, 3] },
+            { "id": "wiskunde-a-vwo-006", "naam": "Boom-, wegendiagram en rooster", "items": [2] },
+            { "id": "wiskunde-a-vwo-007", "naam": "Telproblemen oplossen", "items": [4, 5] }
+          ]
+        },
+        "C1": {
+          "items": 2,
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-008", "naam": "Lineaire functies", "items": [1] },
+            {
+              "id": "wiskunde-a-vwo-009",
+              "naam": "Kwadratische functies en parabolen",
+              "items": [1]
+            },
+            { "id": "wiskunde-a-vwo-010", "naam": "Machtsfuncties", "items": [1] },
+            { "id": "wiskunde-a-vwo-011", "naam": "Exponentiële functies", "items": [1] },
+            { "id": "wiskunde-a-vwo-012", "naam": "Logaritmische functies", "items": [1] },
+            { "id": "wiskunde-a-vwo-013", "naam": "Sinusfuncties", "items": [1] },
+            { "id": "wiskunde-a-vwo-014", "naam": "Tabel, grafiek, formule en tekst", "items": [2] }
+          ]
+        },
+        "C2": {
+          "items": 13,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-vwo-015",
+              "naam": "Waarden berekenen met een formule",
+              "items": [1]
+            },
+            { "id": "wiskunde-a-vwo-016", "naam": "Formules herleiden", "items": [2] },
+            { "id": "wiskunde-a-vwo-017", "naam": "Rekenregels voor logaritmen", "items": [3] },
+            {
+              "id": "wiskunde-a-vwo-018",
+              "naam": "Formule opstellen bij een situatie",
+              "items": [4]
+            },
+            {
+              "id": "wiskunde-a-vwo-019",
+              "naam": "Grafieken verschuiven en herschalen",
+              "items": [5]
+            },
+            { "id": "wiskunde-a-vwo-020", "naam": "Recht en omgekeerd evenredig", "items": [6] },
+            {
+              "id": "wiskunde-a-vwo-021",
+              "naam": "Vergelijking opstellen bij een situatie",
+              "items": [7]
+            },
+            { "id": "wiskunde-a-vwo-022", "naam": "Vergelijkingen en ongelijkheden", "items": [8] },
+            { "id": "wiskunde-a-vwo-023", "naam": "Interpoleren en extrapoleren", "items": [9] },
+            { "id": "wiskunde-a-vwo-024", "naam": "Functies combineren", "items": [10, 11] },
+            { "id": "wiskunde-a-vwo-025", "naam": "Logaritmische schaalverdeling", "items": [12] },
+            { "id": "wiskunde-a-vwo-026", "naam": "Formules met meer variabelen", "items": [13] }
+          ]
+        },
+        "D1": {
+          "items": 7,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-vwo-027",
+              "naam": "Rekenkundige en meetkundige rijen",
+              "items": [1]
+            },
+            { "id": "wiskunde-a-vwo-028", "naam": "Directe formule van een rij", "items": [2, 6] },
+            {
+              "id": "wiskunde-a-vwo-029",
+              "naam": "Recursieve formule van een rij",
+              "items": [2, 6, 7]
+            },
+            { "id": "wiskunde-a-vwo-030", "naam": "Som- en verschilrijen", "items": [3, 4, 5] }
+          ]
+        },
+        "D2": {
+          "items": 8,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-vwo-031",
+              "naam": "Stijgen, dalen en veranderingsgedrag",
+              "items": [1, 6]
+            },
+            { "id": "wiskunde-a-vwo-032", "naam": "Gemiddelde verandering", "items": [5] },
+            { "id": "wiskunde-a-vwo-033", "naam": "Toenamediagrammen", "items": [4] },
+            { "id": "wiskunde-a-vwo-034", "naam": "Helling in een punt", "items": [2, 7] },
+            { "id": "wiskunde-a-vwo-035", "naam": "Hellinggrafieken", "items": [8] },
+            { "id": "wiskunde-a-vwo-036", "naam": "Extremen", "items": [3] }
+          ]
+        },
+        "D3": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-037", "naam": "Afgeleide van standaardfuncties", "items": [1] },
+            { "id": "wiskunde-a-vwo-038", "naam": "Som-, product- en quotiëntregel", "items": [2] },
+            { "id": "wiskunde-a-vwo-039", "naam": "Kettingregel", "items": [3] },
+            {
+              "id": "wiskunde-a-vwo-040",
+              "naam": "Helling en betekenis van de afgeleide",
+              "items": [4, 7]
+            },
+            { "id": "wiskunde-a-vwo-041", "naam": "Extremen met de afgeleide", "items": [5] },
+            { "id": "wiskunde-a-vwo-042", "naam": "Optimaliseren", "items": [6] }
+          ]
+        },
+        "E1": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-043", "naam": "Onderzoeksvraag en onderzoeksplan" }
+          ]
+        },
+        "E2": {
+          "onderwerpen": [{ "id": "wiskunde-a-vwo-044", "naam": "Tabellen en diagrammen" }]
+        },
+        "E3": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-045", "naam": "Centrummaten" },
+            { "id": "wiskunde-a-vwo-046", "naam": "Spreidingsmaten" }
+          ]
+        },
+        "E4": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-047", "naam": "Kansen met een diagram" },
+            { "id": "wiskunde-a-vwo-048", "naam": "Kansen met combinatoriek" },
+            { "id": "wiskunde-a-vwo-049", "naam": "Kansregels" },
+            { "id": "wiskunde-a-vwo-050", "naam": "Simuleren van kansen" }
+          ]
+        },
+        "E5": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-056", "naam": "Binomiale verdeling" },
+            { "id": "wiskunde-a-vwo-057", "naam": "Normale verdeling" },
+            { "id": "wiskunde-a-vwo-052", "naam": "Verwachtingswaarde en standaardafwijking" }
+          ]
+        },
+        "E6": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-053", "naam": "Van steekproef naar populatie" },
+            { "id": "wiskunde-a-vwo-054", "naam": "Betrouwbaarheid" }
+          ]
+        },
+        "E7": {
+          "onderwerpen": [{ "id": "wiskunde-a-vwo-055", "naam": "Grote datasets met ICT" }]
+        },
+        "F": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
+    },
+    "wiskunde-b-havo": {
+      "onderdelen": {
+        "A1": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 3,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 12,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 15,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-001", "naam": "Lineaire functies", "items": [3] },
+            {
+              "id": "wiskunde-b-havo-002",
+              "naam": "Kwadratische functies en parabolen",
+              "items": [2, 3]
+            },
+            {
+              "id": "wiskunde-b-havo-003",
+              "naam": "Machts- en wortelfuncties",
+              "items": [1, 3, 4]
+            },
+            {
+              "id": "wiskunde-b-havo-004",
+              "naam": "Gebroken lineaire functies",
+              "items": [1, 3, 4]
+            },
+            { "id": "wiskunde-b-havo-005", "naam": "Exponentiële functies", "items": [1, 3, 4, 5] },
+            {
+              "id": "wiskunde-b-havo-006",
+              "naam": "Halverings- en verdubbelingstijd",
+              "items": [11]
+            },
+            { "id": "wiskunde-b-havo-007", "naam": "Logaritmische functies", "items": [1, 3, 4] },
+            { "id": "wiskunde-b-havo-008", "naam": "Goniometrische functies", "items": [1, 3, 4] },
+            {
+              "id": "wiskunde-b-havo-009",
+              "naam": "Rekenregels voor machten en logaritmen",
+              "items": [6, 7]
+            },
+            { "id": "wiskunde-b-havo-010", "naam": "Variabele vrijmaken", "items": [6, 7, 15] },
+            {
+              "id": "wiskunde-b-havo-011",
+              "naam": "Transformaties van grafieken",
+              "items": [8, 9]
+            },
+            { "id": "wiskunde-b-havo-012", "naam": "Som- en verschilfuncties", "items": [10] },
+            { "id": "wiskunde-b-havo-013", "naam": "Samengestelde functies", "items": [12, 13] },
+            {
+              "id": "wiskunde-b-havo-014",
+              "naam": "Functievoorschrift bij een situatie",
+              "items": [14]
+            }
+          ]
+        },
+        "B2": {
+          "items": 10,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-havo-015",
+              "naam": "Lineaire en kwadratische vergelijkingen",
+              "items": [1, 2]
+            },
+            {
+              "id": "wiskunde-b-havo-016",
+              "naam": "Machts- en wortelvergelijkingen",
+              "items": [3]
+            },
+            {
+              "id": "wiskunde-b-havo-017",
+              "naam": "Exponentiële en log. vergelijkingen",
+              "items": [4]
+            },
+            { "id": "wiskunde-b-havo-018", "naam": "Snijpunten van twee grafieken", "items": [5] },
+            { "id": "wiskunde-b-havo-019", "naam": "Ongelijkheden", "items": [7, 10] },
+            {
+              "id": "wiskunde-b-havo-020",
+              "naam": "Stelsels van lineaire vergelijkingen",
+              "items": [6]
+            },
+            {
+              "id": "wiskunde-b-havo-021",
+              "naam": "Vergelijking opstellen bij een situatie",
+              "items": [8]
+            },
+            {
+              "id": "wiskunde-b-havo-022",
+              "naam": "Vergelijkingen met een parameter",
+              "items": [9]
+            }
+          ]
+        },
+        "B3": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-023", "naam": "Recht en omgekeerd evenredig", "items": [1] },
+            { "id": "wiskunde-b-havo-024", "naam": "Machtsverbanden", "items": [2] },
+            {
+              "id": "wiskunde-b-havo-025",
+              "naam": "Formule van een machtsverband opstellen",
+              "items": [3, 4]
+            }
+          ]
+        },
+        "B4": {
+          "items": 5,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-havo-026",
+              "naam": "Graden, radialen en exacte waarden",
+              "items": [1, 3]
+            },
+            { "id": "wiskunde-b-havo-027", "naam": "Sinusoïden tekenen", "items": [2] },
+            {
+              "id": "wiskunde-b-havo-028",
+              "naam": "Formule van een sinusoïde opstellen",
+              "items": [4]
+            },
+            { "id": "wiskunde-b-havo-029", "naam": "Goniometrische vergelijkingen", "items": [3] },
+            { "id": "wiskunde-b-havo-030", "naam": "Periodieke verschijnselen", "items": [5] }
+          ]
+        },
+        "C1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-031", "naam": "Stelling van Pythagoras", "items": [2] },
+            { "id": "wiskunde-b-havo-032", "naam": "Gelijkvormigheid", "items": [4] },
+            {
+              "id": "wiskunde-b-havo-033",
+              "naam": "Goniometrie in rechthoekige driehoeken",
+              "items": [1]
+            },
+            { "id": "wiskunde-b-havo-034", "naam": "Sinus- en cosinusregel", "items": [3] },
+            { "id": "wiskunde-b-havo-035", "naam": "Meetkundige problemen oplossen", "items": [5] }
+          ]
+        },
+        "C2": {
+          "items": 11,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-036", "naam": "Vergelijking van een lijn", "items": [1] },
+            { "id": "wiskunde-b-havo-037", "naam": "Loodlijnen", "items": [3] },
+            { "id": "wiskunde-b-havo-038", "naam": "Vergelijking van een cirkel", "items": [1] },
+            {
+              "id": "wiskunde-b-havo-039",
+              "naam": "Middelpunt en straal van een cirkel",
+              "items": [4]
+            },
+            {
+              "id": "wiskunde-b-havo-040",
+              "naam": "Snijpunten van lijnen en cirkels",
+              "items": [6, 9, 11]
+            },
+            { "id": "wiskunde-b-havo-041", "naam": "Stelsels en ligging van lijnen", "items": [7] },
+            { "id": "wiskunde-b-havo-042", "naam": "Hoek tussen twee lijnen", "items": [2] },
+            {
+              "id": "wiskunde-b-havo-043",
+              "naam": "Afstand tussen punt, lijn en cirkel",
+              "items": [8, 10]
+            },
+            { "id": "wiskunde-b-havo-044", "naam": "Raaklijnen aan een cirkel", "items": [5] }
+          ]
+        },
+        "D1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-045", "naam": "Toenamediagrammen", "items": [1, 2] },
+            { "id": "wiskunde-b-havo-046", "naam": "Gemiddelde verandering", "items": [3, 4] },
+            { "id": "wiskunde-b-havo-047", "naam": "Veranderingsgedrag beschrijven", "items": [5] }
+          ]
+        },
+        "D2": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-048", "naam": "Helling in een punt", "items": [1, 2] },
+            { "id": "wiskunde-b-havo-049", "naam": "Hellinggrafieken", "items": [3, 4] },
+            {
+              "id": "wiskunde-b-havo-050",
+              "naam": "Stijgen en dalen met de afgeleide",
+              "items": [5]
+            }
+          ]
+        },
+        "D3": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-051", "naam": "Afgeleide van machtsfuncties", "items": [1] },
+            { "id": "wiskunde-b-havo-052", "naam": "Som- en verschilregel", "items": [2, 5] },
+            { "id": "wiskunde-b-havo-053", "naam": "Kettingregel", "items": [3, 4, 5] }
+          ]
+        },
+        "D4": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-054", "naam": "Raaklijn aan een grafiek", "items": [1, 3] },
+            { "id": "wiskunde-b-havo-055", "naam": "Extremen met de afgeleide", "items": [2] },
+            { "id": "wiskunde-b-havo-056", "naam": "Optimaliseren", "items": [4, 5] }
+          ]
+        }
+      }
+    },
+    "wiskunde-b-vwo": {
+      "onderdelen": {
+        "A1": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 3,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 12,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-001", "naam": "Formules herleiden", "items": [1, 2] },
+            {
+              "id": "wiskunde-b-vwo-002",
+              "naam": "Rekenregels voor machten en logaritmen",
+              "items": [1]
+            },
+            { "id": "wiskunde-b-vwo-003", "naam": "Grafiek tekenen bij een formule", "items": [3] },
+            { "id": "wiskunde-b-vwo-004", "naam": "Formules combineren", "items": [4] },
+            { "id": "wiskunde-b-vwo-005", "naam": "Redeneren met een formule", "items": [5] }
+          ]
+        },
+        "B2": {
+          "items": 6,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-006", "naam": "Lineaire functies", "items": [3] },
+            {
+              "id": "wiskunde-b-vwo-007",
+              "naam": "Kwadratische functies en parabolen",
+              "items": [2, 3]
+            },
+            { "id": "wiskunde-b-vwo-008", "naam": "Machts- en wortelfuncties", "items": [1, 3, 4] },
+            { "id": "wiskunde-b-vwo-009", "naam": "Exponentiële functies", "items": [1, 3, 4, 5] },
+            {
+              "id": "wiskunde-b-vwo-010",
+              "naam": "Halverings- en verdubbelingstijd",
+              "items": [6]
+            },
+            { "id": "wiskunde-b-vwo-011", "naam": "Logaritmische functies", "items": [1, 3, 4] },
+            { "id": "wiskunde-b-vwo-012", "naam": "Goniometrische functies", "items": [1, 3, 4] },
+            { "id": "wiskunde-b-vwo-013", "naam": "Absolute-waardefuncties", "items": [1, 3, 4] }
+          ]
+        },
+        "B3": {
+          "items": 9,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-014",
+              "naam": "Transformaties van grafieken",
+              "items": [1, 2, 3]
+            },
+            {
+              "id": "wiskunde-b-vwo-015",
+              "naam": "Functies optellen en vermenigvuldigen",
+              "items": [4]
+            },
+            { "id": "wiskunde-b-vwo-016", "naam": "Samengestelde functies", "items": [5] },
+            {
+              "id": "wiskunde-b-vwo-017",
+              "naam": "Eigenschappen van functies en grafieken",
+              "items": [6]
+            },
+            { "id": "wiskunde-b-vwo-018", "naam": "Machtsverbanden", "items": [7] },
+            {
+              "id": "wiskunde-b-vwo-019",
+              "naam": "Functievoorschrift bij een situatie",
+              "items": [8]
+            },
+            { "id": "wiskunde-b-vwo-020", "naam": "Functies met een parameter", "items": [9] }
+          ]
+        },
+        "B4": {
+          "items": 4,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-021",
+              "naam": "Formule van de inverse functie",
+              "items": [1, 3]
+            },
+            {
+              "id": "wiskunde-b-vwo-022",
+              "naam": "Grafiek van de inverse functie",
+              "items": [2, 4]
+            }
+          ]
+        },
+        "B5": {
+          "items": 10,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-023",
+              "naam": "Lineaire en kwadratische vergelijkingen",
+              "items": [1, 2]
+            },
+            { "id": "wiskunde-b-vwo-024", "naam": "Machts- en wortelvergelijkingen", "items": [3] },
+            {
+              "id": "wiskunde-b-vwo-025",
+              "naam": "Exponentiële en log. vergelijkingen",
+              "items": [4]
+            },
+            { "id": "wiskunde-b-vwo-026", "naam": "Snijpunten van twee grafieken", "items": [5] },
+            { "id": "wiskunde-b-vwo-027", "naam": "Ongelijkheden", "items": [6, 10] },
+            {
+              "id": "wiskunde-b-vwo-028",
+              "naam": "Stelsels van lineaire vergelijkingen",
+              "items": [7]
+            },
+            {
+              "id": "wiskunde-b-vwo-029",
+              "naam": "Vergelijking opstellen bij een situatie",
+              "items": [8]
+            },
+            { "id": "wiskunde-b-vwo-030", "naam": "Vergelijkingen met een parameter", "items": [9] }
+          ]
+        },
+        "B6": {
+          "items": 3,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-031",
+              "naam": "Horizontale en verticale asymptoten",
+              "items": [1, 2]
+            },
+            { "id": "wiskunde-b-vwo-032", "naam": "Scheve asymptoten", "items": [2] },
+            { "id": "wiskunde-b-vwo-033", "naam": "Limieten en perforaties", "items": [3] }
+          ]
+        },
+        "C1": {
+          "items": 10,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-034", "naam": "Raaklijn aan een grafiek", "items": [1, 9] },
+            { "id": "wiskunde-b-vwo-035", "naam": "Helling in een punt", "items": [2] },
+            {
+              "id": "wiskunde-b-vwo-036",
+              "naam": "Stijgen en dalen met de afgeleide",
+              "items": [3]
+            },
+            { "id": "wiskunde-b-vwo-037", "naam": "Extremen met de afgeleide", "items": [4] },
+            { "id": "wiskunde-b-vwo-038", "naam": "Hellinggrafieken", "items": [5, 6] },
+            {
+              "id": "wiskunde-b-vwo-039",
+              "naam": "Tweede afgeleide en buigpunten",
+              "items": [7, 8]
+            },
+            { "id": "wiskunde-b-vwo-040", "naam": "Optimaliseren", "items": [10] }
+          ]
+        },
+        "C2": {
+          "items": 6,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-041", "naam": "Afgeleide van standaardfuncties", "items": [1] },
+            {
+              "id": "wiskunde-b-vwo-042",
+              "naam": "Afgeleide van e-machten en logaritmen",
+              "items": [2]
+            },
+            {
+              "id": "wiskunde-b-vwo-043",
+              "naam": "Som-, product- en quotiëntregel",
+              "items": [3, 5]
+            },
+            { "id": "wiskunde-b-vwo-044", "naam": "Kettingregel", "items": [3, 4, 6] }
+          ]
+        },
+        "C3": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-045", "naam": "Primitieve functies", "items": [1, 3] },
+            { "id": "wiskunde-b-vwo-046", "naam": "Integralen exact berekenen", "items": [1] },
+            { "id": "wiskunde-b-vwo-047", "naam": "Integralen benaderen met de GR", "items": [2] },
+            { "id": "wiskunde-b-vwo-048", "naam": "Oppervlakte van een vlakdeel", "items": [4] },
+            { "id": "wiskunde-b-vwo-049", "naam": "Inhoud van omwentelingslichamen", "items": [5] },
+            { "id": "wiskunde-b-vwo-050", "naam": "Betekenis van een integraal", "items": [6, 7] }
+          ]
+        },
+        "D": {
+          "items": 14,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-051",
+              "naam": "Graden, radialen en exacte waarden",
+              "items": [1, 6]
+            },
+            { "id": "wiskunde-b-vwo-052", "naam": "Sinusoïden tekenen", "items": [2] },
+            {
+              "id": "wiskunde-b-vwo-053",
+              "naam": "Formule van een sinusoïde opstellen",
+              "items": [3]
+            },
+            {
+              "id": "wiskunde-b-vwo-054",
+              "naam": "Symmetrie en verschuiving van sin en cos",
+              "items": [4, 5]
+            },
+            {
+              "id": "wiskunde-b-vwo-055",
+              "naam": "Goniometrische vergelijkingen",
+              "items": [6, 7, 8, 14]
+            },
+            { "id": "wiskunde-b-vwo-056", "naam": "Goniometrische ongelijkheden", "items": [9] },
+            { "id": "wiskunde-b-vwo-057", "naam": "Periodieke verschijnselen", "items": [10] },
+            { "id": "wiskunde-b-vwo-058", "naam": "Harmonische trillingen", "items": [11] },
+            { "id": "wiskunde-b-vwo-059", "naam": "Goniometrische formules", "items": [12, 13] }
+          ]
+        },
+        "E1": {
+          "items": 8,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-060", "naam": "Stelling van Pythagoras", "items": [1] },
+            { "id": "wiskunde-b-vwo-061", "naam": "Gelijkvormigheid", "items": [2] },
+            {
+              "id": "wiskunde-b-vwo-062",
+              "naam": "Goniometrie in rechthoekige driehoeken",
+              "items": [3]
+            },
+            { "id": "wiskunde-b-vwo-063", "naam": "Sinus- en cosinusregel", "items": [4] },
+            {
+              "id": "wiskunde-b-vwo-064",
+              "naam": "Figuren tekenen en beschrijven",
+              "items": [5, 6]
+            },
+            {
+              "id": "wiskunde-b-vwo-065",
+              "naam": "Stellingen over cirkels en driehoeken",
+              "items": [7]
+            },
+            { "id": "wiskunde-b-vwo-066", "naam": "Meetkundig bewijzen", "items": [7] },
+            { "id": "wiskunde-b-vwo-067", "naam": "Algebraïsch bewijzen", "items": [8] }
+          ]
+        },
+        "E2": {
+          "items": 13,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-068", "naam": "Vergelijking van een lijn", "items": [3] },
+            { "id": "wiskunde-b-vwo-069", "naam": "Vergelijking van een cirkel", "items": [4] },
+            {
+              "id": "wiskunde-b-vwo-070",
+              "naam": "Middelpunt en straal van een cirkel",
+              "items": [5]
+            },
+            { "id": "wiskunde-b-vwo-071", "naam": "Parametervoorstellingen", "items": [3, 4, 6] },
+            {
+              "id": "wiskunde-b-vwo-072",
+              "naam": "Snijpunten van lijnen en cirkels",
+              "items": [7, 9]
+            },
+            { "id": "wiskunde-b-vwo-073", "naam": "Stelsels en ligging van lijnen", "items": [8] },
+            { "id": "wiskunde-b-vwo-074", "naam": "Hoek tussen twee lijnen", "items": [2] },
+            {
+              "id": "wiskunde-b-vwo-075",
+              "naam": "Afstand tussen punt, lijn en cirkel",
+              "items": [1]
+            },
+            { "id": "wiskunde-b-vwo-076", "naam": "Raaklijnen aan een cirkel", "items": [10, 11] },
+            {
+              "id": "wiskunde-b-vwo-077",
+              "naam": "Transformaties van lijnen en cirkels",
+              "items": [12]
+            },
+            {
+              "id": "wiskunde-b-vwo-078",
+              "naam": "Meetkundige problemen met algebra",
+              "items": [13]
+            }
+          ]
+        },
+        "E3": {
+          "items": 9,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-079", "naam": "Rekenen met vectoren", "items": [2, 3] },
+            {
+              "id": "wiskunde-b-vwo-080",
+              "naam": "Vectorvoorstelling van een lijn",
+              "items": [1, 5]
+            },
+            { "id": "wiskunde-b-vwo-081", "naam": "Inproduct, hoeken en afstanden", "items": [4] },
+            { "id": "wiskunde-b-vwo-082", "naam": "Zwaartepunten", "items": [9] },
+            { "id": "wiskunde-b-vwo-083", "naam": "Baan van een bewegend punt", "items": [6] },
+            {
+              "id": "wiskunde-b-vwo-084",
+              "naam": "Snelheid en versnelling langs een baan",
+              "items": [7]
+            },
+            { "id": "wiskunde-b-vwo-085", "naam": "Raaklijn aan een baan", "items": [8] }
+          ]
+        },
+        "E4": {
+          "items": 0,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-086", "naam": "Toepassingen in natuur en techniek" }
+          ]
+        },
+        "F": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
+    },
+    "wiskunde-c-vwo": {
+      "onderdelen": {
+        "A1": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 3,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 11,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 6,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-c-vwo-001",
+              "naam": "Rekenregels voor machten en wortels",
+              "items": [1]
+            },
+            {
+              "id": "wiskunde-c-vwo-002",
+              "naam": "Verhoudingen, procenten en breuken",
+              "items": [2, 5]
+            },
+            {
+              "id": "wiskunde-c-vwo-003",
+              "naam": "Haakjes wegwerken en herleiden",
+              "items": [3, 4]
+            },
+            { "id": "wiskunde-c-vwo-004", "naam": "Grootheden en eenheden", "items": [6] }
+          ]
+        },
+        "B2": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-005", "naam": "Permutaties en combinaties", "items": [1, 3] },
+            { "id": "wiskunde-c-vwo-006", "naam": "Driehoek van Pascal", "items": [1, 2] },
+            {
+              "id": "wiskunde-c-vwo-007",
+              "naam": "Boom-, wegendiagram en rooster",
+              "items": [2, 5]
+            },
+            { "id": "wiskunde-c-vwo-008", "naam": "Telproblemen oplossen", "items": [4, 6, 7] }
+          ]
+        },
+        "C": {
+          "items": 17,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-c-vwo-009",
+              "naam": "Tabel, grafiek, formule en tekst",
+              "items": [1, 13]
+            },
+            { "id": "wiskunde-c-vwo-010", "naam": "Lineaire verbanden", "items": [2, 3, 5, 14] },
+            { "id": "wiskunde-c-vwo-011", "naam": "Kwadratische verbanden", "items": [2, 3, 14] },
+            { "id": "wiskunde-c-vwo-012", "naam": "Machtsverbanden", "items": [2, 3, 14] },
+            {
+              "id": "wiskunde-c-vwo-013",
+              "naam": "Recht en omgekeerd evenredig",
+              "items": [4, 14]
+            },
+            {
+              "id": "wiskunde-c-vwo-014",
+              "naam": "Exponentiële verbanden",
+              "items": [2, 3, 5, 10, 14]
+            },
+            { "id": "wiskunde-c-vwo-015", "naam": "Groeifactor en groeipercentage", "items": [11] },
+            {
+              "id": "wiskunde-c-vwo-016",
+              "naam": "Halverings- en verdubbelingstijd",
+              "items": [12]
+            },
+            { "id": "wiskunde-c-vwo-017", "naam": "Logaritmische verbanden", "items": [2, 3, 14] },
+            { "id": "wiskunde-c-vwo-018", "naam": "Logaritmische schaalverdeling", "items": [9] },
+            { "id": "wiskunde-c-vwo-019", "naam": "Periodieke verschijnselen", "items": [7] },
+            { "id": "wiskunde-c-vwo-020", "naam": "Interpoleren en extrapoleren", "items": [8] },
+            { "id": "wiskunde-c-vwo-021", "naam": "Variabele vrijmaken", "items": [6] },
+            { "id": "wiskunde-c-vwo-022", "naam": "Verbanden combineren", "items": [15] },
+            { "id": "wiskunde-c-vwo-023", "naam": "Trends beschrijven", "items": [16] },
+            { "id": "wiskunde-c-vwo-024", "naam": "Vergelijkingen en ongelijkheden", "items": [17] }
+          ]
+        },
+        "D": {
+          "items": 9,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-c-vwo-025",
+              "naam": "Stijgen, dalen en veranderingsgedrag",
+              "items": [1, 4, 7]
+            },
+            { "id": "wiskunde-c-vwo-026", "naam": "Gemiddelde verandering", "items": [2, 8] },
+            { "id": "wiskunde-c-vwo-027", "naam": "Helling in een punt", "items": [3, 9] },
+            { "id": "wiskunde-c-vwo-028", "naam": "Directe formule van een rij", "items": [5, 6] },
+            {
+              "id": "wiskunde-c-vwo-029",
+              "naam": "Recursieve formule van een rij",
+              "items": [5, 6]
+            }
+          ]
+        },
+        "E1": {
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-030", "naam": "Onderzoeksvraag en onderzoeksplan" }
+          ]
+        },
+        "E2": {
+          "onderwerpen": [{ "id": "wiskunde-c-vwo-031", "naam": "Tabellen en diagrammen" }]
+        },
+        "E3": {
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-032", "naam": "Centrummaten" },
+            { "id": "wiskunde-c-vwo-033", "naam": "Spreidingsmaten" }
+          ]
+        },
+        "E4": {
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-034", "naam": "Kansen met een diagram" },
+            { "id": "wiskunde-c-vwo-035", "naam": "Kansen met combinatoriek" },
+            { "id": "wiskunde-c-vwo-036", "naam": "Kansregels" },
+            { "id": "wiskunde-c-vwo-037", "naam": "Simuleren van kansen" }
+          ]
+        },
+        "E5": {
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-058", "naam": "Binomiale verdeling" },
+            { "id": "wiskunde-c-vwo-059", "naam": "Normale verdeling" },
+            { "id": "wiskunde-c-vwo-039", "naam": "Verwachtingswaarde en standaardafwijking" }
+          ]
+        },
+        "E6": {
+          "onderwerpen": [{ "id": "wiskunde-c-vwo-040", "naam": "Grote datasets met ICT" }]
+        },
+        "F": {
+          "items": 8,
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-041", "naam": "Opbouw van een redenering", "items": [1] },
+            { "id": "wiskunde-c-vwo-042", "naam": "Als-danredeneringen", "items": [2] },
+            { "id": "wiskunde-c-vwo-043", "naam": "Nodige en voldoende voorwaarden", "items": [4] },
+            { "id": "wiskunde-c-vwo-044", "naam": "Redeneringen controleren", "items": [5] },
+            { "id": "wiskunde-c-vwo-045", "naam": "Voorbeelden en tegenvoorbeelden", "items": [6] },
+            { "id": "wiskunde-c-vwo-046", "naam": "Contradicties en paradoxen", "items": [7] },
+            { "id": "wiskunde-c-vwo-047", "naam": "Venn-diagrammen", "items": [3, 8] },
+            { "id": "wiskunde-c-vwo-048", "naam": "Logische symbolen", "items": [8] }
+          ]
+        },
+        "G": {
+          "items": 12,
+          "onderwerpen": [
+            { "id": "wiskunde-c-vwo-049", "naam": "Aanzichten", "items": [1, 8] },
+            {
+              "id": "wiskunde-c-vwo-050",
+              "naam": "Eén- en tweepuntsperspectief",
+              "items": [2, 12]
+            },
+            {
+              "id": "wiskunde-c-vwo-051",
+              "naam": "Midden in een perspectieftekening",
+              "items": [3]
+            },
+            { "id": "wiskunde-c-vwo-052", "naam": "Perspectief controleren", "items": [9] },
+            { "id": "wiskunde-c-vwo-053", "naam": "Oppervlakte", "items": [4, 10] },
+            { "id": "wiskunde-c-vwo-054", "naam": "Inhoud", "items": [5, 10] },
+            {
+              "id": "wiskunde-c-vwo-055",
+              "naam": "Vergroten van oppervlakte en inhoud",
+              "items": [6, 11]
+            },
+            { "id": "wiskunde-c-vwo-056", "naam": "Gelijkvormigheid en symmetrie", "items": [7] },
+            { "id": "wiskunde-c-vwo-057", "naam": "Gulden snede", "items": [7] }
+          ]
+        },
+        "H": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
+    },
+    "wiskunde-d-havo": {
+      "onderdelen": {
+        "A1": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-001", "naam": "Tabellen en diagrammen" },
+            { "id": "wiskunde-d-havo-002", "naam": "Centrummaten" },
+            { "id": "wiskunde-d-havo-003", "naam": "Spreidingsmaten" },
+            { "id": "wiskunde-d-havo-004", "naam": "Correlatie en voorspellen" }
+          ]
+        },
+        "B2": {
+          "onderwerpen": [{ "id": "wiskunde-d-havo-005", "naam": "Permutaties en combinaties" }]
+        },
+        "B3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-006", "naam": "Kansen met een diagram" },
+            { "id": "wiskunde-d-havo-007", "naam": "Kansen met combinatoriek" },
+            { "id": "wiskunde-d-havo-008", "naam": "Kansregels" },
+            { "id": "wiskunde-d-havo-009", "naam": "Simuleren van kansen" }
+          ]
+        },
+        "B4": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-010", "naam": "Binomiale verdeling" },
+            { "id": "wiskunde-d-havo-011", "naam": "Normale verdeling" },
+            { "id": "wiskunde-d-havo-012", "naam": "Verwachtingswaarde en standaardafwijking" }
+          ]
+        },
+        "B5": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-013", "naam": "Hypothesen toetsen" },
+            { "id": "wiskunde-d-havo-014", "naam": "Correlatie en regressie" },
+            { "id": "wiskunde-d-havo-015", "naam": "Statistische software" }
+          ]
+        },
+        "B6": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "C1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-016", "naam": "Oppervlakte" },
+            { "id": "wiskunde-d-havo-017", "naam": "Inhoud" },
+            { "id": "wiskunde-d-havo-018", "naam": "Vergroten van oppervlakte en inhoud" }
+          ]
+        },
+        "C2": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-019", "naam": "Aanzichten" },
+            { "id": "wiskunde-d-havo-020", "naam": "Uitslagen" },
+            { "id": "wiskunde-d-havo-021", "naam": "Doorsneden" }
+          ]
+        },
+        "C3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-022", "naam": "Ligging van punten, lijnen en vlakken" }
+          ]
+        },
+        "C4": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-023", "naam": "Rekenen met coördinaten" },
+            { "id": "wiskunde-d-havo-024", "naam": "Rekenen met vectoren" },
+            { "id": "wiskunde-d-havo-025", "naam": "Inproduct" }
+          ]
+        },
+        "D": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "E": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
+    },
+    "wiskunde-d-vwo": {
+      "onderdelen": {
+        "A1": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "onderwerpen": [{ "id": "wiskunde-d-vwo-001", "naam": "Permutaties en combinaties" }]
+        },
+        "B2": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-002", "naam": "Kansmodellen" },
+            { "id": "wiskunde-d-vwo-003", "naam": "Som-, complement- en productregel" },
+            { "id": "wiskunde-d-vwo-004", "naam": "Onafhankelijke gebeurtenissen" },
+            { "id": "wiskunde-d-vwo-005", "naam": "Voorwaardelijke kansen" },
+            { "id": "wiskunde-d-vwo-006", "naam": "Verwachtingswaarde" }
+          ]
+        },
+        "B3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-007", "naam": "Verwachtingswaarde en variantie" },
+            { "id": "wiskunde-d-vwo-008", "naam": "Rekenregels voor toevalsvariabelen" }
+          ]
+        },
+        "B4": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-009", "naam": "Binomiale verdeling" },
+            { "id": "wiskunde-d-vwo-010", "naam": "Normale verdeling" },
+            { "id": "wiskunde-d-vwo-011", "naam": "Grenswaarden berekenen" }
+          ]
+        },
+        "B5": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-012", "naam": "Hypothesen opstellen" },
+            { "id": "wiskunde-d-vwo-013", "naam": "Eenzijdig en tweezijdig toetsen" },
+            { "id": "wiskunde-d-vwo-014", "naam": "Toetsen met de binomiale verdeling" },
+            { "id": "wiskunde-d-vwo-015", "naam": "Toetsen met de normale verdeling" }
+          ]
+        },
+        "B6": {
+          "onderwerpen": [{ "id": "wiskunde-d-vwo-016", "naam": "Correlatie en regressie" }]
+        },
+        "B7": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "C1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-017", "naam": "Recurrente betrekkingen" },
+            { "id": "wiskunde-d-vwo-018", "naam": "Webgrafieken" },
+            { "id": "wiskunde-d-vwo-019", "naam": "Stationair, convergent en divergent" }
+          ]
+        },
+        "C2": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-020", "naam": "Differentiaalvergelijkingen" },
+            { "id": "wiskunde-d-vwo-021", "naam": "Eigenschappen van oplossingen" },
+            { "id": "wiskunde-d-vwo-022", "naam": "Differentiaalvergelijking exact oplossen" }
+          ]
+        },
+        "C3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-023", "naam": "Modelleren met dynamische systemen" }
+          ]
+        },
+        "D1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-024", "naam": "Meetkundig bewijzen" },
+            { "id": "wiskunde-d-vwo-025", "naam": "Algebraïsch bewijzen" }
+          ]
+        },
+        "D2": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-026", "naam": "Parabool, ellips en hyperbool" },
+            { "id": "wiskunde-d-vwo-027", "naam": "Eigenschappen van kegelsneden bewijzen" }
+          ]
+        },
+        "D3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-028", "naam": "Rekenen met coördinaten" },
+            { "id": "wiskunde-d-vwo-029", "naam": "Afstanden en hoeken in de ruimte" },
+            { "id": "wiskunde-d-vwo-030", "naam": "Inproduct" },
+            { "id": "wiskunde-d-vwo-031", "naam": "Uitproduct en normaalvector" }
+          ]
+        },
+        "D4": {
+          "onderwerpen": [{ "id": "wiskunde-d-vwo-032", "naam": "Meetkunde met ICT" }]
+        },
+        "E1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-vwo-033", "naam": "Rekenen met complexe getallen" },
+            { "id": "wiskunde-d-vwo-034", "naam": "Argument en absolute waarde" },
+            { "id": "wiskunde-d-vwo-035", "naam": "Stelling van De Moivre" },
+            { "id": "wiskunde-d-vwo-036", "naam": "Formule van Euler" },
+            { "id": "wiskunde-d-vwo-037", "naam": "Complexe getallen en meetkunde" }
+          ]
+        },
+        "E2": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "F": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "G": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
+    },
+    "natuurkunde-havo": {
+      "onderdelen": {
+        "A1": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A4": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A5": {
+          "items": 11,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A6": {
+          "items": 10,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A7": {
+          "items": 8,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A8": {
+          "items": 5,
+          "weggelaten": [
+            {
+              "items": [4, 5],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-001", "naam": "Grafieken en diagrammen", "items": [1, 2] },
+            { "id": "natuurkunde-havo-002", "naam": "Significante cijfers", "items": [3] }
+          ]
+        },
+        "A9": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A10": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A11": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A12": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A13": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A14": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A15": {
+          "items": 5,
+          "weggelaten": [
+            {
+              "items": [3, 4, 5],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-havo-003",
+              "naam": "Eenheden omrekenen en afleiden",
+              "items": [2]
+            },
+            {
+              "id": "natuurkunde-havo-004",
+              "naam": "Helling en oppervlakte bij een grafiek",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-005", "naam": "Orde van grootte schatten", "items": [1, 2] }
+          ]
+        },
+        "B1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-006", "naam": "Harmonische trillingen", "items": [1] },
+            {
+              "id": "natuurkunde-havo-007",
+              "naam": "Massa-veersysteem en resonantie",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-008", "naam": "Lopende golven en geluid", "items": [3] },
+            { "id": "natuurkunde-havo-009", "naam": "Staande golven", "items": [4] },
+            { "id": "natuurkunde-havo-010", "naam": "Trillings- en golfdiagrammen", "items": [5] }
+          ]
+        },
+        "B2": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-011", "naam": "Elektromagnetisch spectrum", "items": [1] },
+            { "id": "natuurkunde-havo-012", "naam": "Soorten ioniserende straling", "items": [2] },
+            { "id": "natuurkunde-havo-013", "naam": "Vervalvergelijkingen", "items": [2] },
+            {
+              "id": "natuurkunde-havo-014",
+              "naam": "Activiteit en halveringstijd",
+              "items": [2, 3]
+            },
+            { "id": "natuurkunde-havo-015", "naam": "Halveringsdikte", "items": [3] },
+            { "id": "natuurkunde-havo-016", "naam": "Dosis en stralingsbescherming", "items": [2] },
+            { "id": "natuurkunde-havo-017", "naam": "Röntgenfoto en CT-scan", "items": [4] },
+            { "id": "natuurkunde-havo-018", "naam": "Nucleaire diagnostiek", "items": [4] },
+            { "id": "natuurkunde-havo-019", "naam": "Echografie", "items": [4] }
+          ]
+        },
+        "B3": {
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-020", "naam": "Spiegeling en breking" },
+            { "id": "natuurkunde-havo-021", "naam": "Lenzen en beeldvorming" },
+            { "id": "natuurkunde-havo-022", "naam": "Interferentie van licht" }
+          ]
+        },
+        "C1": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-023", "naam": "Eenparige beweging", "items": [1] },
+            {
+              "id": "natuurkunde-havo-024",
+              "naam": "Versnelde beweging en vrije val",
+              "items": [2]
+            },
+            {
+              "id": "natuurkunde-havo-025",
+              "naam": "Plaats-tijd- en snelheid-tijddiagrammen",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-026", "naam": "Soorten krachten", "items": [3] },
+            {
+              "id": "natuurkunde-havo-027",
+              "naam": "Krachten samenstellen en ontbinden",
+              "items": [3]
+            },
+            { "id": "natuurkunde-havo-028", "naam": "Eerste wet van Newton", "items": [4] },
+            { "id": "natuurkunde-havo-029", "naam": "Tweede wet van Newton", "items": [5] },
+            { "id": "natuurkunde-havo-030", "naam": "Derde wet van Newton", "items": [6] },
+            { "id": "natuurkunde-havo-031", "naam": "Momenten en hefbomen", "items": [7] }
+          ]
+        },
+        "C2": {
+          "items": 3,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-havo-032",
+              "naam": "Arbeid en kinetische energie",
+              "items": [1, 2]
+            },
+            { "id": "natuurkunde-havo-033", "naam": "Vermogen en snelheid", "items": [1] },
+            {
+              "id": "natuurkunde-havo-034",
+              "naam": "Kinetische energie en zwaarte-energie",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-035", "naam": "Energiebehoud", "items": [2] },
+            {
+              "id": "natuurkunde-havo-036",
+              "naam": "Chemische energie en rendement",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-037", "naam": "Warmtepomp", "items": [3] }
+          ]
+        },
+        "D1": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-038", "naam": "Fasen en faseovergangen", "items": [1] },
+            { "id": "natuurkunde-havo-039", "naam": "Warmtetransport en isolatie", "items": [2] },
+            {
+              "id": "natuurkunde-havo-040",
+              "naam": "Temperatuur en absoluut nulpunt",
+              "items": [3]
+            },
+            { "id": "natuurkunde-havo-041", "naam": "Soortelijke warmte", "items": [3] },
+            { "id": "natuurkunde-havo-042", "naam": "Debiet", "items": [4] }
+          ]
+        },
+        "D2": {
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-043", "naam": "Toepassingen van functionele materialen" }
+          ]
+        },
+        "E1": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-044", "naam": "Zonnestelsel en hemelbanen", "items": [1] },
+            { "id": "natuurkunde-havo-045", "naam": "Cirkelbewegingen", "items": [2] },
+            {
+              "id": "natuurkunde-havo-046",
+              "naam": "Gravitatiekracht en valversnelling",
+              "items": [3]
+            },
+            {
+              "id": "natuurkunde-havo-047",
+              "naam": "Banen van planeten en satellieten",
+              "items": [2, 3]
+            },
+            {
+              "id": "natuurkunde-havo-048",
+              "naam": "Ontstaan en bouw van het heelal",
+              "items": [4]
+            },
+            { "id": "natuurkunde-havo-049", "naam": "Afstand en lichtjaar", "items": [4] },
+            { "id": "natuurkunde-havo-050", "naam": "Wet van Wien", "items": [4] }
+          ]
+        },
+        "E2": {
+          "reden": "the law names no content; the school fills it in",
+          "onderwerpen": []
+        },
+        "F": {
+          "reden": "the law names no content; the school fills it in",
+          "onderwerpen": []
+        },
+        "G1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-051", "naam": "Lading, stroom en spanning", "items": [1] },
+            { "id": "natuurkunde-havo-052", "naam": "Soortelijke weerstand", "items": [1] },
+            {
+              "id": "natuurkunde-havo-053",
+              "naam": "Serie- en parallelschakelingen",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-054", "naam": "Componenten in een schakeling", "items": [2] },
+            {
+              "id": "natuurkunde-havo-055",
+              "naam": "Elektrisch vermogen en rendement",
+              "items": [3]
+            },
+            { "id": "natuurkunde-havo-056", "naam": "Elektriciteit opwekken", "items": [4] },
+            {
+              "id": "natuurkunde-havo-057",
+              "naam": "Energiedichtheid en duurzaamheid",
+              "items": [4, 5]
+            },
+            {
+              "id": "natuurkunde-havo-058",
+              "naam": "Elektriciteit opslaan en vervoeren",
+              "items": [5]
+            }
+          ]
+        },
+        "G2": {
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-059", "naam": "Sensoren en verwerkers" },
+            { "id": "natuurkunde-havo-060", "naam": "Meet-, stuur- en regelsystemen" },
+            { "id": "natuurkunde-havo-061", "naam": "Automatisch systeem ontwerpen" }
+          ]
+        },
+        "H": {
+          "items": 2,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-062", "naam": "Technologie en natuurkunde", "items": [1] },
+            {
+              "id": "natuurkunde-havo-063",
+              "naam": "Natuurkundige principes in techniek",
+              "items": [2]
+            }
+          ]
+        },
+        "I1": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        },
+        "I2": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        },
+        "I3": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        }
+      }
+    },
+    "natuurkunde-vwo": {
+      "onderdelen": {
+        "A1": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A4": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A5": {
+          "items": 12,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A6": {
+          "items": 10,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A7": {
+          "items": 9,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A8": {
+          "items": 5,
+          "weggelaten": [
+            {
+              "items": [4, 5],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-001", "naam": "Grafieken en diagrammen", "items": [1, 2] },
+            { "id": "natuurkunde-vwo-002", "naam": "Significante cijfers", "items": [3] }
+          ]
+        },
+        "A9": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A10": {
+          "items": 0,
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A11": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A12": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-003", "naam": "Coördinatentransformatie", "items": [2] }
+          ]
+        },
+        "A13": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A14": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-004", "naam": "Numerieke modellen", "items": [1] }
+          ]
+        },
+        "A15": {
+          "items": 5,
+          "weggelaten": [
+            {
+              "items": [3, 4, 5],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-005", "naam": "Eenheden omrekenen en afleiden", "items": [2] },
+            {
+              "id": "natuurkunde-vwo-006",
+              "naam": "Helling en oppervlakte bij een grafiek",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-007", "naam": "Orde van grootte schatten", "items": [1, 2] }
+          ]
+        },
+        "B1": {
+          "items": 6,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-008", "naam": "Harmonische trillingen", "items": [1] },
+            { "id": "natuurkunde-vwo-009", "naam": "Fase en faseverschil", "items": [1, 3] },
+            {
+              "id": "natuurkunde-vwo-010",
+              "naam": "Massa-veersysteem en resonantie",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-011", "naam": "Lopende golven en geluid", "items": [3] },
+            { "id": "natuurkunde-vwo-012", "naam": "Staande golven", "items": [4] },
+            { "id": "natuurkunde-vwo-013", "naam": "Trillings- en golfdiagrammen", "items": [5] },
+            { "id": "natuurkunde-vwo-014", "naam": "Dopplereffect", "items": [6] }
+          ]
+        },
+        "B2": {
+          "items": 4,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-vwo-015",
+              "naam": "Elektromagnetische straling en fotonen",
+              "items": [1]
+            },
+            { "id": "natuurkunde-vwo-016", "naam": "Soorten ioniserende straling", "items": [2] },
+            { "id": "natuurkunde-vwo-017", "naam": "Kernreacties en verval", "items": [2] },
+            {
+              "id": "natuurkunde-vwo-018",
+              "naam": "Activiteit en halveringstijd",
+              "items": [2, 3]
+            },
+            { "id": "natuurkunde-vwo-019", "naam": "Halveringsdikte", "items": [3] },
+            { "id": "natuurkunde-vwo-020", "naam": "Dosis en stralingsbescherming", "items": [2] },
+            { "id": "natuurkunde-vwo-021", "naam": "Röntgenfoto en CT-scan", "items": [4] },
+            { "id": "natuurkunde-vwo-022", "naam": "MRI-scan", "items": [4] },
+            {
+              "id": "natuurkunde-vwo-023",
+              "naam": "PET-scan en nucleaire diagnostiek",
+              "items": [4]
+            },
+            { "id": "natuurkunde-vwo-024", "naam": "Echografie", "items": [4] }
+          ]
+        },
+        "C1": {
+          "items": 6,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-025", "naam": "Eenparige beweging", "items": [1] },
+            {
+              "id": "natuurkunde-vwo-026",
+              "naam": "Versnelde beweging en vrije val",
+              "items": [2]
+            },
+            {
+              "id": "natuurkunde-vwo-027",
+              "naam": "Plaats-tijd- en snelheid-tijddiagrammen",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-028", "naam": "Soorten krachten", "items": [3] },
+            {
+              "id": "natuurkunde-vwo-029",
+              "naam": "Krachten samenstellen en ontbinden",
+              "items": [3]
+            },
+            { "id": "natuurkunde-vwo-030", "naam": "Eerste wet van Newton", "items": [4] },
+            { "id": "natuurkunde-vwo-031", "naam": "Tweede wet van Newton", "items": [5] },
+            { "id": "natuurkunde-vwo-032", "naam": "Derde wet van Newton", "items": [6] }
+          ]
+        },
+        "C2": {
+          "items": 2,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-vwo-033",
+              "naam": "Arbeid en kinetische energie",
+              "items": [1, 2]
+            },
+            { "id": "natuurkunde-vwo-034", "naam": "Vermogen en snelheid", "items": [1] },
+            {
+              "id": "natuurkunde-vwo-035",
+              "naam": "Kinetische en potentiële energie",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-036", "naam": "Energiebehoud", "items": [2] },
+            { "id": "natuurkunde-vwo-037", "naam": "Chemische energie en rendement", "items": [2] }
+          ]
+        },
+        "C3": {
+          "items": 2,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-038", "naam": "Cirkelbewegingen", "items": [1] },
+            {
+              "id": "natuurkunde-vwo-039",
+              "naam": "Gravitatiekracht en valversnelling",
+              "items": [2]
+            },
+            {
+              "id": "natuurkunde-vwo-040",
+              "naam": "Banen van planeten en satellieten",
+              "items": [1, 2]
+            },
+            { "id": "natuurkunde-vwo-041", "naam": "Gravitatie-energie", "items": [2] },
+            { "id": "natuurkunde-vwo-042", "naam": "Ontsnappingssnelheid", "items": [2] }
+          ]
+        },
+        "D1": {
+          "items": 3,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-043", "naam": "Lading, stroom en spanning", "items": [1] },
+            { "id": "natuurkunde-vwo-044", "naam": "Soortelijke weerstand", "items": [1] },
+            { "id": "natuurkunde-vwo-045", "naam": "Serie- en parallelschakelingen", "items": [2] },
+            { "id": "natuurkunde-vwo-046", "naam": "Componenten in een schakeling", "items": [2] },
+            {
+              "id": "natuurkunde-vwo-047",
+              "naam": "Elektrisch vermogen en rendement",
+              "items": [3]
+            }
+          ]
+        },
+        "D2": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-048", "naam": "Elektrische velden en krachten", "items": [1] },
+            {
+              "id": "natuurkunde-vwo-049",
+              "naam": "Deeltjes versnellen met spanning",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-050", "naam": "Magnetische velden", "items": [3] },
+            { "id": "natuurkunde-vwo-051", "naam": "Lorentzkracht", "items": [4] },
+            { "id": "natuurkunde-vwo-052", "naam": "Magnetische flux en inductie", "items": [5] }
+          ]
+        },
+        "E1": {
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-053", "naam": "Fasen en faseovergangen" },
+            { "id": "natuurkunde-vwo-054", "naam": "Warmtetransport" },
+            { "id": "natuurkunde-vwo-055", "naam": "Soortelijke warmte" },
+            { "id": "natuurkunde-vwo-056", "naam": "Vervorming van materialen" }
+          ]
+        },
+        "E2": {
+          "items": 6,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-vwo-057",
+              "naam": "Energieniveaus en spectraallijnen",
+              "items": [1]
+            },
+            { "id": "natuurkunde-vwo-058", "naam": "Wet van Wien", "items": [4] },
+            {
+              "id": "natuurkunde-vwo-059",
+              "naam": "Wet van Stefan-Boltzmann en intensiteit",
+              "items": [5]
+            },
+            { "id": "natuurkunde-vwo-060", "naam": "Hertzsprung-Russelldiagram", "items": [2] },
+            {
+              "id": "natuurkunde-vwo-061",
+              "naam": "Spectra en roodverschuiving van sterren",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-062", "naam": "Kernfusie in sterren", "items": [3] },
+            {
+              "id": "natuurkunde-vwo-063",
+              "naam": "Elektromagnetisch spectrum en heelal",
+              "items": [6]
+            }
+          ]
+        },
+        "E3": {
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-064", "naam": "Kernreacties en behoudswetten" },
+            { "id": "natuurkunde-vwo-065", "naam": "Massa en energie" },
+            { "id": "natuurkunde-vwo-066", "naam": "Elementaire deeltjes" }
+          ]
+        },
+        "F1": {
+          "items": 5,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-vwo-067",
+              "naam": "Interferentie bij dubbelspleet en tralie",
+              "items": [1]
+            },
+            { "id": "natuurkunde-vwo-068", "naam": "Golf-deeltjedualiteit", "items": [1, 2] },
+            { "id": "natuurkunde-vwo-069", "naam": "Debroglie-golflengte", "items": [2] },
+            { "id": "natuurkunde-vwo-070", "naam": "Deeltje in een energieput", "items": [3] },
+            { "id": "natuurkunde-vwo-071", "naam": "Tunneleffect", "items": [3] },
+            { "id": "natuurkunde-vwo-072", "naam": "Waterstofatoom", "items": [3] },
+            { "id": "natuurkunde-vwo-073", "naam": "Elektronspin en Pauliprincipe", "items": [4] },
+            { "id": "natuurkunde-vwo-074", "naam": "Energiebanden en band gap", "items": [4, 5] },
+            { "id": "natuurkunde-vwo-075", "naam": "Halfgeleiders en zonnecellen", "items": [5] }
+          ]
+        },
+        "F2": {
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-076", "naam": "Lichtsnelheid en gelijktijdigheid" },
+            { "id": "natuurkunde-vwo-077", "naam": "Tijdrek" },
+            { "id": "natuurkunde-vwo-078", "naam": "Lengtekrimp" },
+            { "id": "natuurkunde-vwo-079", "naam": "Referentiestelsels" }
+          ]
+        },
+        "G1": {
+          "reden": "the law names no content; the school fills it in",
+          "onderwerpen": []
+        },
+        "G2": {
+          "reden": "the law names no content; the school fills it in",
+          "onderwerpen": []
+        },
+        "H": {
+          "items": 2,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-080", "naam": "Natuurwetten en behoudswetten", "items": [1] },
+            { "id": "natuurkunde-vwo-081", "naam": "Schaal en orde van grootte", "items": [1] },
+            { "id": "natuurkunde-vwo-082", "naam": "Modellen en hun grenzen", "items": [2] }
+          ]
+        },
+        "I1": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        },
+        "I2": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        },
+        "I3": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        }
+      }
+    }
+  }
+}

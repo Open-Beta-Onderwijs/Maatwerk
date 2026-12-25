@@ -33,6 +33,8 @@
 7. **Release** at the end of the milestone: `1.<n>.0` (`docs/release.md`); fixes `1.<n>.y`.
 8. **Close-out**: `/milestone-closeout` (`milestone-closeout.md`).
 
+Each July the catalogues are renewed (vakcodes, examenprogramma's, onderwerpen): `yearly-update.md`.
+
 ## Skills and agent
 
 | Command               | Does                                                                              |

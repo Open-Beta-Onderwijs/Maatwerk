@@ -6,7 +6,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { NIVEAUS, OUT, bouw, parseTitel, render } from './examenprogramma.mjs';
+import {
+  NIVEAUS,
+  OUT,
+  bouw,
+  controleerIds,
+  idsVan,
+  parseTitel,
+  render,
+} from './examenprogramma.mjs';
 import { EXAMENJAREN, PROGRAMMAS } from './tabel.mjs';
 
 const niveau = (...soorten) =>
@@ -225,6 +233,11 @@ describe('corrections', () => {
     assert.equal(p.domeinen[1].subdomeinen[0].eindtermen[0].tekst, 'De kandidaat kan 9.');
   });
 
+  it('marks a choice', () => {
+    const p = metCorrectie({ id: 'h-a', veld: 'keuze', van: false, naar: true });
+    assert.equal(p.domeinen[0].keuze, true);
+  });
+
   it('removes an item and adds one', () => {
     const weg = metCorrectie({ id: 'h-b2', veld: 'weg', van: 'Leeg', naar: null });
     assert.deepEqual(
@@ -311,6 +324,66 @@ describe('the shipped file', () => {
       [],
     );
   });
+
+  it('has the text of the law in the 18 vwo programmes compared in M5.3 (M5 decision 88)', () => {
+    const teksten = (id, sub, code) =>
+      all(programmas.find((p) => p.id === id))
+        .filter((n) => n.code === sub)
+        .flatMap((n) => n.eindtermen)
+        .filter((e) => e.code.replace(/[a-z]$/, '') === code)
+        .map((e) => e.tekst);
+
+    // The havo has three kunstdisciplines, the vwo four.
+    const aantal = (id) => teksten(id, 'B', '4').map((t) => t.match(/tenminste (\w+)/)[1]);
+    assert.deepEqual(aantal('ckv-vwo'), Array(11).fill('vier'));
+    assert.deepEqual(aantal('ckv-havo'), Array(11).fill('drie'));
+
+    assert.deepEqual(teksten('kunst-algemeen-vwo', 'B2', '4'), []);
+    assert.equal(teksten('kunst-algemeen-vwo', 'B3', '4').length, 1);
+    assert.match(teksten('filosofie-vwo', 'E1', '12')[0], /wetenschapsfilosofie herkennen/);
+    assert.match(teksten('geschiedenis-vwo', 'C', '9')[0], /hand van vijf \(voor het profiel/);
+    assert.match(teksten('latijn-vwo', 'A1', '1')[1], /letterkundig en\/of cultuurhistorisch/);
+    assert.match(teksten('grieks-vwo', 'A1', '1')[1], /letterkundig en cultuurhistorisch/);
+    for (const t of teksten('nederlands-vwo', 'D', '6')) assert.match(t, /kan een betoog/);
+    assert.equal(teksten('aardrijkskunde-vwo', 'C1', '5')[0].split('uniek natuurlijk').length, 2);
+    assert.equal(teksten('economie-vwo', 'I', '9').length, 1);
+  });
+
+  it('has the keuzethemas of informatica as a choice, and no other domein of it', () => {
+    for (const id of ['informatica-havo', 'informatica-vwo']) {
+      const { domeinen } = programmas.find((p) => p.id === id);
+      assert.deepEqual(
+        domeinen.filter((d) => d.keuze).map((d) => d.code),
+        [...'GHIJKLMNOPQR'],
+      );
+    }
+  });
+
+  it('has no eindterm twice in one domein (M5 decision 94)', () => {
+    const twice = [];
+    for (const p of programmas) {
+      for (const d of p.domeinen) {
+        const seen = new Set();
+        for (const n of all(d).filter((x) => x.tekst)) {
+          for (const s of n.soorten ?? p.soorten) {
+            const key = `${s} ${n.code} ${n.tekst}`;
+            if (seen.has(key)) twice.push(`${p.id} ${d.code} ${n.code}`);
+            seen.add(key);
+          }
+        }
+      }
+    }
+    assert.deepEqual(twice, []);
+  });
+
+  it('has none of the typing errors corrected in M5.3', () => {
+    const fout =
+      /kandiaat|kanidaat|kanditaat|Lederland|kan kan|hoofd gedachte|kernconepten|natuurweten$|\bme behulp|"$|\)persoonlijke/;
+    assert.deepEqual(
+      items.filter((n) => fout.test(n.tekst ?? '')).map((n) => n.id),
+      [],
+    );
+  });
 });
 
 describe('the tables', () => {
@@ -363,5 +436,22 @@ describe('the tables', () => {
     }
     // The regeling gives Fries for all leerwegen, Bijlage VI only for gl and tl.
     assert.deepEqual(missing, ['fries-vmbo 1017 bb', 'fries-vmbo 1017 kb']);
+  });
+});
+
+describe('controleerIds', () => {
+  const catalogus = { programmas: bouw(fixture(), TABEL) };
+  const ids = [...idsVan(catalogus)];
+
+  it('sees the ids of every level', () => {
+    for (const id of ['verzinkunde-havo', 'h-b', 'h-b1', 'e-9']) assert.ok(ids.includes(id), id);
+  });
+
+  it('stops when an id of the shipped file is gone, unless it is confirmed', () => {
+    const nieuw = ids.filter((id) => id !== 'e-9');
+    assert.throws(() => controleerIds(ids, nieuw, {}), /1 ids .* gone: e-9\./);
+    assert.doesNotThrow(() => controleerIds(ids, nieuw, { 'e-9': 'a duplicate' }));
+    assert.throws(() => controleerIds(ids, nieuw, { 'e-9': ' ' }), /gone: e-9\./);
+    assert.doesNotThrow(() => controleerIds(ids, [...ids, 'e-new'], {}));
   });
 });

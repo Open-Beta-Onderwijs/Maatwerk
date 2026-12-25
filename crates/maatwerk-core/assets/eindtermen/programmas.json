@@ -1,4 +1,4 @@
-{"bron":{"dataset":"Examenprogramma's","maker":"SLO (Stichting Leerplan Ontwikkeling)","url":"https://github.com/slonl/curriculum-examenprogramma","commit":"a8a6a8fb277ab8ec4685758a469c6dd265ed5189","release":"2026.9","licentie":"CC-BY-4.0","licentieUrl":"https://creativecommons.org/licenses/by/4.0/","bewerking":"Selected, normalised and corrected for Maatwerk by tools/eindtermen/examenprogramma.mjs; SLO is not involved.","controle":{"regeling":"Regeling examenprogramma's voortgezet onderwijs","bwb":"BWBR0022061","versie":"2026-10-01","omvang":"CE/SE and the lists of domeinen, subdomeinen and exameneenheden of every programme; the eindterm texts in full only of wiskunde and natuurkunde (havo, vwo), roughly in the vmbo, and not of the other havo and vwo programmes."}},"programmas":[
+{"bron":{"dataset":"Examenprogramma's","maker":"SLO (Stichting Leerplan Ontwikkeling)","url":"https://github.com/slonl/curriculum-examenprogramma","commit":"a8a6a8fb277ab8ec4685758a469c6dd265ed5189","release":"2026.9","licentie":"CC-BY-4.0","licentieUrl":"https://creativecommons.org/licenses/by/4.0/","bewerking":"Selected, normalised and corrected for Maatwerk by tools/eindtermen/examenprogramma.mjs; SLO is not involved.","controle":{"regeling":"Regeling examenprogramma's voortgezet onderwijs","bwb":"BWBR0022061","versie":"2026-10-01","omvang":"CE/SE and the lists of domeinen, subdomeinen and exameneenheden of every programme; the eindterm texts in full only of wiskunde and natuurkunde (havo, vwo) and, for vwo, of Nederlands, Engels, Frans, Duits, Latijn, Grieks, scheikunde, biologie, informatica, geschiedenis, aardrijkskunde, economie, maatschappijleer, filosofie, CKV, kunst (algemeen), kunst (beeldende vormgeving) and lichamelijke opvoeding; roughly in the vmbo, and not of the other havo and vwo programmes."}},"programmas":[
  {"id":"nederlands-havo","naam":"Nederlandse taal en literatuur havo","slo":"05440365-5453-46c1-8b03-dd5e62da21d1","vakcodes":["1001"],"soorten":["havo"],"ingang":"Vanaf CE 2014","vanaf":null,"tm":null,"domeinen":[
   {"id":"42540fd3-a650-41a4-8a3c-abcf8e2f67d1","code":"A","naam":"Leesvaardigheid","examen":"CE","subdomeinen":[
    {"id":"def4323c-792d-42e2-9b16-d0af97c1f147","code":"A1","naam":"Analyseren en interpreteren","examen":"CE","eindtermen":[
@@ -19,14 +19,14 @@
   {"id":"b58b8e08-06cd-4787-bf6d-84128c60f907","code":"C","naam":"Schrijfvaardigheid","examen":"SE","eindtermen":[
    {"id":"a7d7163d-0ee5-4ce0-a6cd-3a1cda0f818f","code":"5a","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog relevante informatie verzamelen en verwerken.","examen":"SE"},
    {"id":"d2445055-631e-436a-a635-30c92903b36f","code":"5b","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog deze informatie adequaat presenteren met het oog op doel, publiek, tekstsoort en conventies voor geschreven taal","examen":"SE"},
-   {"id":"5327dd26-941e-4ebb-9ac9-693bd041ecee","code":"5c","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog concepten van de tekst reviseren op basis van geleverd commentaar.\"","examen":"SE"}]},
+   {"id":"5327dd26-941e-4ebb-9ac9-693bd041ecee","code":"5c","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog concepten van de tekst reviseren op basis van geleverd commentaar.","examen":"SE"}]},
   {"id":"e0f3adf5-2928-47ce-b7b8-22936405684c","code":"D","naam":"Argumentatieve vaardigheden","examen":"CE+SE","eindtermen":[
    {"id":"9a0a94af-2015-4d99-b8f3-e2b50539b62b","code":"6a","tekst":"De kandidaat kan een betoog analyseren.","examen":"CE"},
-   {"id":"4163b918-433a-413e-a95f-a896fcad4e13","code":"6a","tekst":"De kandidaat kan zelf opzetten en presenteren, schriftelijk en mondeling.","examen":"SE"},
-   {"id":"fbe82614-0c00-4f6b-945e-e678793ec94a","code":"6b","tekst":"De kandidaat kan beoordelen.","examen":"CE"}]},
+   {"id":"4163b918-433a-413e-a95f-a896fcad4e13","code":"6a","tekst":"De kandidaat kan een betoog zelf opzetten en presenteren, schriftelijk en mondeling.","examen":"SE"},
+   {"id":"fbe82614-0c00-4f6b-945e-e678793ec94a","code":"6b","tekst":"De kandidaat kan een betoog beoordelen.","examen":"CE"}]},
   {"id":"4ce887b4-f8c5-4a19-b226-4582f3137c56","code":"E","naam":"Literatuur","examen":"SE","subdomeinen":[
    {"id":"5fb557d1-ff0b-4e65-8ad1-fa9aaa17b099","code":"E1","naam":"Literaire ontwikkeling","examen":"SE","eindtermen":[
-    {"id":"dc918dad-3c9e-4231-8662-11ce757a2892","code":"7","tekst":"De kandidaat kan beargumenteerd verslag uitbrengen van zijn leeservaringen met een aantal door hem geselecteerde literaire werken. Minimaal 8 literarire werken waarvan minimaal 3 voor 1880. De werken zijn oorspronkelijk geschreven in de Nederlandse taal.","examen":"SE"}]},
+    {"id":"dc918dad-3c9e-4231-8662-11ce757a2892","code":"7","tekst":"De kandidaat kan beargumenteerd verslag uitbrengen van zijn leeservaringen met een aantal door hem geselecteerde literaire werken. Minimaal 8 literaire werken waarvan minimaal 3 voor 1880. De werken zijn oorspronkelijk geschreven in de Nederlandse taal.","examen":"SE"}]},
    {"id":"6de971ef-fc90-4c96-af7e-b26069074d21","code":"E2","naam":"Literaire begrippen","examen":"SE","eindtermen":[
     {"id":"9249c938-64f4-475b-9a47-943fc7d0cac6","code":"8","tekst":"De kandidaat kan literaire tekstsoorten herkennen en onderscheiden, en literaire begrippen hanteren in de interpretatie van literaire teksten.","examen":"SE"}]},
    {"id":"c241c1b0-635a-45cf-9508-977c177164a2","code":"E3","naam":"Literatuurgeschiedenis","examen":"SE","eindtermen":[
@@ -55,8 +55,8 @@
    {"id":"adedf3c1-51de-45f7-a647-ac85b02380aa","code":"5c","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog concepten van de tekst reviseren op basis van geleverd commentaar.","examen":"SE"}]},
   {"id":"d413060c-0390-4c46-9482-6e79d7496e4a","code":"D","naam":"Argumentatieve vaardigheden","examen":"CE+SE","eindtermen":[
    {"id":"b11c575b-f07d-46d0-a287-a5d83cbad597","code":"6a","tekst":"De kandidaat kan een betoog analyseren.","examen":"CE"},
-   {"id":"d4a0eafc-a4c2-4d84-ab70-cf920849a1a2","code":"6b","tekst":"De kandidaat kan beoordelen.","examen":"CE"},
-   {"id":"57253af7-5686-4433-ab52-5ef10663df41","code":"6c","tekst":"De kandidaat kan zelf opzetten en presenteren, schriftelijk en mondeling.","examen":"SE"}]},
+   {"id":"d4a0eafc-a4c2-4d84-ab70-cf920849a1a2","code":"6b","tekst":"De kandidaat kan een betoog beoordelen.","examen":"CE"},
+   {"id":"57253af7-5686-4433-ab52-5ef10663df41","code":"6c","tekst":"De kandidaat kan een betoog zelf opzetten en presenteren, schriftelijk en mondeling.","examen":"SE"}]},
   {"id":"4c8fdc16-8515-4895-a638-6cb00282bd24","code":"E","naam":"Literatuur","examen":"SE","subdomeinen":[
    {"id":"1f1f6a1b-01ef-4dbf-bad3-6c79fe3246b9","code":"E1","naam":"Literaire ontwikkeling","examen":"SE","eindtermen":[
     {"id":"2144d4d0-3a6a-4274-9adb-7509e211eb8c","code":"7","tekst":"De kandidaat kan beargumenteerd verslag uitbrengen van zijn leeservaringen met een aantal door hem geselecteerde literaire werken. Minimaal 12 literaire werken waarvan minimaal 3 voor 1880. De werken zijn oorspronkelijk geschreven in de Nederlandse taal.","examen":"SE"}]},
@@ -124,11 +124,10 @@
    {"id":"4ff9e848-e0a5-4892-8df9-65f31df442d2","code":"3","tekst":"De kandidaat kan de vaardigheden uit het kerndeel in samenhang toepassen.","soorten":["gl","tl"],"examen":"SE"}]}]},
  {"id":"fries-havo","naam":"Friese taal en cultuur havo","slo":"c739ba31-de04-454c-ba1b-2d47f3f16bc3","vakcodes":["1017"],"soorten":["havo"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"09c796f0-7570-44cf-8a91-4cbc789eae4e","code":"A","naam":"Leesvaardigheid","examen":"CE","eindtermen":[
-   {"id":"0ce64e48-441c-48a3-9b68-cb549b3a8dbd","code":"1a","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofd gedachte van een tekst(gedeelte) aangeven.","examen":"CE"},
+   {"id":"0ce64e48-441c-48a3-9b68-cb549b3a8dbd","code":"1a","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofdgedachte van een tekst(gedeelte) aangeven.","examen":"CE"},
    {"id":"0158b23b-5945-4c6f-b5eb-48b4b5d73c83","code":"1b","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen relaties tussen delen van een tekst aangeven.","examen":"CE"},
    {"id":"7e8932ba-1aa7-4392-96bc-7563b681582a","code":"1c","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen conclusies trekken met betrekking tot intenties, opvattingen en gevoelens van de auteur.","examen":"CE"},
-   {"id":"0136d6c8-0f39-408c-9940-f35a63ff6bae","code":"1d","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen standpunten en argumenten herkennen en onderscheiden.","examen":"CE"},
-   {"id":"036517fa-4862-4f53-a23f-db587d4f98b5","code":"1e","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofd gedachte van een tekst(gedeelte) aangeven.","examen":"CE"}]},
+   {"id":"0136d6c8-0f39-408c-9940-f35a63ff6bae","code":"1d","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen standpunten en argumenten herkennen en onderscheiden.","examen":"CE"}]},
   {"id":"18f03ee1-f4a9-45ae-ba49-c3f27c862262","code":"B","naam":"Mondelinge taalvaardigheid","examen":"SE","subdomeinen":[
    {"id":"b0b3e448-8265-4aeb-a011-7e334af8cbfd","code":"B1","naam":"Luistervaardigheid","examen":"SE","eindtermen":[
     {"id":"fdc426b0-e9f3-47b9-abc4-861cc7a206c6","code":"2a","tekst":"De kandidaat kan van een in het Fries gesproken betoog of uiteenzetting: de hoofdgedachte van de tekst of tekstgedeelten verwoorden.","examen":"SE"},
@@ -164,11 +163,10 @@
   {"id":"670c0386-dd39-44b6-ab8d-dac59fa729bc","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE"}]},
  {"id":"fries-vwo","naam":"Friese taal en cultuur vwo","slo":"7c5c3a07-769d-4247-a2bd-b8347e3addeb","vakcodes":["1017"],"soorten":["vwo"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"d9aace06-c7ca-409d-b8d6-4d61d66711ee","code":"A","naam":"Leesvaardigheid","examen":"CE","eindtermen":[
-   {"id":"b1213409-271d-47b6-afd8-e69e602eeae4","code":"1a","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofd gedachte van een tekst(gedeelte) aangeven.","examen":"CE"},
+   {"id":"b1213409-271d-47b6-afd8-e69e602eeae4","code":"1a","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofdgedachte van een tekst(gedeelte) aangeven.","examen":"CE"},
    {"id":"700b3ee5-4f97-4074-b059-d37706360d54","code":"1b","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen relaties tussen delen van een tekst aangeven.","examen":"CE"},
    {"id":"8f23030d-deae-4292-af77-032898efda76","code":"1c","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen conclusies trekken met betrekking tot intenties, opvattingen en gevoelens van de auteur.","examen":"CE"},
-   {"id":"fc427101-9824-4ee8-a547-5c4843df4990","code":"1d","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen standpunten en argumenten herkennen en onderscheiden.","examen":"CE"},
-   {"id":"dc4d27a5-bf22-4aa9-925c-de65fc9a0fb2","code":"1e","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofd gedachte van een tekst(gedeelte) aangeven.","examen":"CE"}]},
+   {"id":"fc427101-9824-4ee8-a547-5c4843df4990","code":"1d","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen standpunten en argumenten herkennen en onderscheiden.","examen":"CE"}]},
   {"id":"5b13307a-5d3a-4be6-8db1-757ade8e90f3","code":"B","naam":"Mondelinge taalvaardigheid","examen":"SE","subdomeinen":[
    {"id":"c080e2e9-5d24-4e34-9c1b-6d7396b2df0c","code":"B1","naam":"Luistervaardigheid","examen":"SE","eindtermen":[
     {"id":"43db27de-69ff-4566-b1bf-9c401ccf85a8","code":"2a","tekst":"De kandidaat kan van een in het Fries gesproken betoog of uiteenzetting: de hoofdgedachte van de tekst of tekstgedeelten verwoorden.","examen":"SE"},
@@ -294,7 +292,7 @@
    {"id":"cd4d6337-e4c2-4e62-8e30-74a3e73cc980","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"a6d284ee-3b12-4a16-9335-9a7fb02ad144","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"bd6bfe25-9be0-4de0-ada4-103888d0dec7","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"94a2462a-9482-41e2-96cf-0b842579ce4e","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
+    {"id":"94a2462a-9482-41e2-96cf-0b842579ce4e","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
     {"id":"4365fb27-2311-40ed-a005-15edaec4f341","code":"5d","tekst":"De kandidaat kan een verslag schrijven.","examen":"SE"}]},
    {"id":"7a4dc777-1314-4f9f-92fd-710427e8bd69","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"faaa804e-e966-4470-b57c-8bfa976e5b8e","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
@@ -330,7 +328,7 @@
    {"id":"b3ef2cb7-ca1c-447e-a9d2-4aee9ff13a0b","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"13ce4f8e-f881-48d4-8b16-825132caae7f","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"6cc2e42a-9d5b-45b3-aa15-fcda0b157812","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"0152858c-ce5b-420f-9aec-d97d3a43b485","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
+    {"id":"0152858c-ce5b-420f-9aec-d97d3a43b485","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
     {"id":"b227dcba-0c69-4f0e-85bb-0f5ae652e9cd","code":"5d","tekst":"De kandidaat kan een verslag schrijven.","examen":"SE"}]},
    {"id":"8753bcf2-5aab-4494-a65d-ba63a1295adf","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"c226eaa5-5121-41b6-813e-977035333eef","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
@@ -412,7 +410,7 @@
    {"id":"8617cf18-13bf-4c3d-9ebf-c5e5fac1cf20","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"2765becd-5899-40ad-8395-bba2b2aed2a3","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"bff026e5-bb60-44dd-837b-54583dabe211","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"77e651fb-44b6-4b4c-a08e-350ed6981ddd","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
+    {"id":"77e651fb-44b6-4b4c-a08e-350ed6981ddd","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
    {"id":"df7bb85e-8e92-41d5-98db-f66505eebb56","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"9c361fb5-594c-4460-901f-401f5a90b28a","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
     {"id":"0ad99bb4-9e9a-4e78-9f28-34409e3ee3f7","code":"6b","tekst":"De kandidaat kan met behulp van (elektronisch) naslagmateriaal teksten opstellen.","examen":"SE"}]}]},
@@ -447,7 +445,7 @@
    {"id":"d9dba198-8e53-4e52-bae5-03ed42d65b5e","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"0e7fba38-9a14-4a46-9dda-6785553ef9fa","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"b5080a26-f426-4cc0-841b-113b83eb41f5","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"bece86c7-e188-421c-b1b7-44b5c035e209","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
+    {"id":"bece86c7-e188-421c-b1b7-44b5c035e209","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
     {"id":"392d388b-c1e2-4161-a7c3-3e34e530c271","code":"5d","tekst":"De kandidaat kan een verslag schrijven.","examen":"SE"}]},
    {"id":"0960cd07-6616-4d24-a156-b2219771060e","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"aff0923d-b8d3-4cdc-8824-5af92399bd41","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
@@ -528,7 +526,7 @@
    {"id":"73462611-93ed-42fe-8427-0ec54431907f","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"a41aba39-e7de-42a5-ab50-d4d184af1499","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"d5112644-3b82-4e6c-88dc-2cef1e555067","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"d280a525-dbe1-472d-a2c5-ddcfe58f4498","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
+    {"id":"d280a525-dbe1-472d-a2c5-ddcfe58f4498","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
    {"id":"af647557-18d5-458e-9f1b-95fe449fb3dd","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"0a70290f-e2f0-4acf-8c01-3f5a74fc4afd","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
     {"id":"07b862c6-3909-4010-809b-242621001d3a","code":"6b","tekst":"De kandidaat kan met behulp van (elektronisch) naslagmateriaal teksten opstellen.","examen":"SE"}]}]},
@@ -563,7 +561,7 @@
    {"id":"3dac54a9-d8aa-4389-be50-26b8c1b114b9","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"f1bb281e-7ff4-4c44-b92d-d72da9cf92a8","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"62e6e5c0-2c75-4347-a6e0-dfc89e3cf1dc","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"92d9330b-f62a-43de-8cf5-9c9ca8501c7b","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
+    {"id":"92d9330b-f62a-43de-8cf5-9c9ca8501c7b","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
     {"id":"c68cf189-9daa-47ca-9172-36ee4d006a54","code":"5d","tekst":"De kandidaat kan een verslag schrijven.","examen":"SE"}]},
    {"id":"d743a7e0-adc0-45aa-a946-d61b1eff3b4b","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"b3b39e65-d2bb-468a-82ce-9109f9d96a74","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
@@ -644,7 +642,7 @@
    {"id":"c94a65a7-90f9-40bd-86fe-9f39667b5d37","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"ea80da7b-b045-4194-95ba-e0e5f0c54f89","code":null,"tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"02df96ed-7c8e-415a-9a3b-137a39f150bc","code":null,"tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"28b93b52-01c0-42ee-ba4b-b2017cd618d1","code":null,"tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
+    {"id":"28b93b52-01c0-42ee-ba4b-b2017cd618d1","code":null,"tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
    {"id":"dd7013be-ee92-4c18-95a3-cc6c1f86767b","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"7af3c2aa-9e76-419e-b1f5-89ecde0b299d","code":null,"tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
     {"id":"419a6d51-88c3-4f08-bb71-c5e4423b8e4d","code":null,"tekst":"De kandidaat kan met behulp van (elektronisch) naslagmateriaal teksten opstellen.","examen":"SE"}]}]},
@@ -679,7 +677,7 @@
    {"id":"2dd14125-3545-402c-81fb-6f89dc7697cb","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"40d7fbe2-902a-4161-817e-2ea358d25cee","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"f59393b7-1cf8-4057-aef7-6237b5a949ba","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"9c3f7d43-c314-4c98-927d-d552fa5c26b7","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
+    {"id":"9c3f7d43-c314-4c98-927d-d552fa5c26b7","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
     {"id":"16fc9cee-016e-4159-a890-85c355d644b0","code":"5d","tekst":"De kandidaat kan een verslag schrijven","examen":"SE"}]},
    {"id":"154539f9-f130-4931-a460-faba69098c3f","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"cc093763-ce49-4dbb-9310-54b1991e4746","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
@@ -835,7 +833,7 @@
    {"id":"978a554b-802f-45f3-ad56-86cec6f5fbde","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"a0e01240-6cdf-4828-86b8-f14b3fb2887c","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"4c260311-f779-4496-8b7c-e5c243b06c75","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"a3ba33e6-7fdb-452c-a625-d279db8ef238","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
+    {"id":"a3ba33e6-7fdb-452c-a625-d279db8ef238","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
    {"id":"9be9b08c-2808-48a0-a49e-e65e00c3d37e","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"7b4ecf1d-a380-4232-89e0-cd2bb73520dd","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
     {"id":"74366f4f-89de-43d6-a4cd-d70b8cfe399b","code":"6b","tekst":"De kandidaat kan met behulp van (elektronisch) naslagmateriaal teksten opstellen.","examen":"SE"}]}]},
@@ -870,7 +868,7 @@
    {"id":"f47197cc-b435-4183-a3d4-f51e372d9606","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"c0ac6378-3234-4467-ae0a-f428c9fa872b","code":null,"tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"28f53e97-228e-46ad-963b-809166f20f0f","code":null,"tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"3ee1b101-9d17-46c0-9eaa-ffee61095a9e","code":null,"tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
+    {"id":"3ee1b101-9d17-46c0-9eaa-ffee61095a9e","code":null,"tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
    {"id":"3617f9eb-e746-4506-8f6c-5cca8a832c09","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"bac5271e-661d-4fa4-a683-6f2936c514aa","code":null,"tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
     {"id":"eb86df3d-6291-4d26-a209-12ca088299e8","code":null,"tekst":"De kandidaat kan met behulp van (elektronisch) naslagmateriaal teksten opstellen.","examen":"SE"}]}]},
@@ -909,7 +907,7 @@
    {"id":"677f6197-eb4b-46e3-9a23-4af94d6fb8bc","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"3b642c58-2b7f-4e71-b423-5cf350d9572a","code":null,"tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"58df2875-0c55-47d9-8458-6bae3c466d69","code":null,"tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"c549f925-ea6a-4539-9f36-bf5360ce785a","code":null,"tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
+    {"id":"c549f925-ea6a-4539-9f36-bf5360ce785a","code":null,"tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
     {"id":"c21bcce8-d7ff-4d59-bf25-5c2eeed76380","code":null,"tekst":"De kandidaat kan een verslag schrijven.","examen":"SE"}]},
    {"id":"cf4bac49-1c9c-42c7-9932-cbe2a9ccff71","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"1fa1e11c-b006-4635-a5a6-357b1af57ac3","code":null,"tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
@@ -945,7 +943,7 @@
    {"id":"6a4dac49-8d4a-4c5a-9ddf-5bdd1426228d","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"dfd1b7bf-dfcf-48dd-b345-14bb6d61acd0","code":null,"tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"6462e059-e40e-48fb-a0b4-d3f253ed1aa0","code":null,"tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"6b587c67-1ac2-40ca-b599-dd77946ed7f7","code":null,"tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
+    {"id":"6b587c67-1ac2-40ca-b599-dd77946ed7f7","code":null,"tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
     {"id":"3522b49a-0acd-40e8-9afa-b67feacdc762","code":null,"tekst":"De kandidaat kan een verslag schrijven.","examen":"SE"}]},
    {"id":"a44965cf-4cd1-450b-9b11-48498e87c085","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"3dd10652-2571-4445-a228-0d06e4f00f31","code":null,"tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
@@ -986,7 +984,7 @@
    {"id":"8e3f6077-ea93-4b2a-910f-2cd5f7b00b84","code":null,"tekst":"De kandidaat kan uitdrukking geven aan en vragen naar (persoonlijke) gevoelens.","examen":"SE"},
    {"id":"2d2a9c47-db50-4bae-b87d-cf75787ac7e7","code":null,"tekst":"De kandidaat kan een persoon, object of gebeurtenis, ook uit het verleden en in de toekomst, beschrijven.","examen":"SE"}]},
   {"id":"20f77502-1b62-46e8-a2ca-48bb472ff5f0","code":"K7","naam":"Schrijfvaardigheid","examen":"CE","eindtermen":[
-   {"id":"f5203b31-82d3-4500-85a9-02d3179a20d8","code":null,"tekst":"De kandidaat kan )persoonlijke) gegevens verstrekken","examen":"CE"},
+   {"id":"f5203b31-82d3-4500-85a9-02d3179a20d8","code":null,"tekst":"De kandidaat kan (persoonlijke) gegevens verstrekken","examen":"CE"},
    {"id":"b4730ad1-986f-44c5-a752-e8073a2a81df","code":null,"tekst":"De kandidaat kan een kort bedankje, groet of goede wensen schriftelijk overbrengen","examen":"CE"},
    {"id":"0984b4dc-5cfe-4b2d-9c18-8c9f7d947ecd","code":null,"tekst":"De kandidaat kan een briefje schrijven om informatie te vragen of te geven, om verzoeken of voorstellen te doen of daarop te reageren, om gevoelens te uiten en ernaar te vragen,","examen":"CE"},
    {"id":"21c78737-2ae9-446f-a610-5d4bdf82374b","code":null,"tekst":"De kandidaat kan op eenvoudig niveau briefconventies gebruiken.","examen":"CE"}]},
@@ -1026,7 +1024,7 @@
    {"id":"edc57b1d-104d-4984-8749-5e7ae7b3150d","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"c393a996-50b2-41b3-bc4e-4e1b361ca0b3","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"c5c87eca-1c00-4777-b490-d0c7ae861fe7","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"60bf9e90-5b28-495a-8e15-ab2deff22200","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
+    {"id":"60bf9e90-5b28-495a-8e15-ab2deff22200","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
    {"id":"d2c5a8c4-349f-485e-b642-548118968bd3","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"e3230ba3-4d77-4bd6-bde8-c64b530b2b34","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
     {"id":"2754356c-93d3-4491-bb55-31604508bcae","code":"6b","tekst":"De kandidaat kan met behulp van (elektronisch) naslagmateriaal teksten opstellen.","examen":"SE"}]}]},
@@ -1061,7 +1059,7 @@
    {"id":"67adc94c-fe62-4df4-8943-f25c971b8963","code":"D1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
     {"id":"be243d60-6ded-4cb5-9419-491fbad278f7","code":"5a","tekst":"De kandidaat kan adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
     {"id":"2a6e54fd-55b8-4020-a0da-becdb61879b6","code":"5b","tekst":"De kandidaat kan informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"9264ea32-2abd-4d11-96ee-0b4813e66b50","code":"5c","tekst":"De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
+    {"id":"9264ea32-2abd-4d11-96ee-0b4813e66b50","code":"5c","tekst":"De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"},
     {"id":"82bf63d9-6cc0-45bf-af2a-9551359040f4","code":"5d","tekst":"De kandidaat kan een verslag schrijven","examen":"SE"}]},
    {"id":"14f29daf-491f-4aff-b244-9409a1560ea6","code":"D2","naam":"Strategische vaardigheden","examen":"SE","eindtermen":[
     {"id":"4ec5f908-1f6f-4221-99b5-5685542b95e8","code":"6a","tekst":"De kandidaat kan met behulp van een tekstverwerkingsprogramma een tekst schrijven.","examen":"SE"},
@@ -1139,9 +1137,9 @@
     {"id":"82d57c76-bf94-41ed-bb91-6396ce0cc454","code":"5b","tekst":"De kandidaat kan met gebruik van handmatig geschreven karakters informatie vragen en verstrekken.","examen":"SE"},
     {"id":"7aa62426-63eb-42e3-a7e8-d1853c282a4c","code":"5c","tekst":"De kandidaat kan met gebruik van handmatig geschreven karakters verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]},
    {"id":"89dda43b-a134-463c-8e4b-5d5e2f29c096","code":"D2","naam":"Digitaal","examen":"SE","eindtermen":[
-    {"id":"5b4cbb64-ec88-403d-8364-0ad0a2580257","code":"6a","tekst":"De kandidaat kan met behulp van een Chinese eletronische tekstverwerker en (elektronisch) naslagmateriaal adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
-    {"id":"0605d1c1-4df4-484a-aaa1-fcb73ec4eea1","code":"6b","tekst":"De kandidaat kan met behulp van een Chinese eletronische tekstverwerker en (elektronisch) naslagmateriaal informatie vragen en verstrekken.","examen":"SE"},
-    {"id":"d47d1aca-b253-43a1-8e9e-1275897c5fa4","code":"6c","tekst":"De kandidaat kan met behulp van een Chinese eletronische tekstverwerker en (elektronisch) naslagmateriaal verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]}]},
+    {"id":"5b4cbb64-ec88-403d-8364-0ad0a2580257","code":"6a","tekst":"De kandidaat kan met behulp van een Chinese elektronische tekstverwerker en (elektronisch) naslagmateriaal adequaat reageren in schriftelijke contacten met doeltaalgebruikers.","examen":"SE"},
+    {"id":"0605d1c1-4df4-484a-aaa1-fcb73ec4eea1","code":"6b","tekst":"De kandidaat kan met behulp van een Chinese elektronische tekstverwerker en (elektronisch) naslagmateriaal informatie vragen en verstrekken.","examen":"SE"},
+    {"id":"d47d1aca-b253-43a1-8e9e-1275897c5fa4","code":"6c","tekst":"De kandidaat kan met behulp van een Chinese elektronische tekstverwerker en (elektronisch) naslagmateriaal verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.","examen":"SE"}]}]},
   {"id":"aa586f2c-bd6c-45f5-81b3-b458a3afc58b","code":"E","naam":"Chinese cultuur","examen":"SE","subdomeinen":[
    {"id":"ac8582b6-380e-47be-a37c-205ee77e5618","code":"E1","naam":"Chinese literatuur","examen":"SE","eindtermen":[
     {"id":"80a29c08-2341-401f-b06e-28dfe7b966ea","code":"7","tekst":"De kandidaat kan beargumenteerd verslag uitbrengen van zijn leeservaringen met ten minste drie literaire werken.","examen":"SE"}]},
@@ -1152,12 +1150,12 @@
  {"id":"latijn-vwo","naam":"Latijnse taal en cultuur vwo","slo":"e99c9eb4-f45b-4d5e-9626-27d8fb9bbf0f","vakcodes":["1110"],"soorten":["vwo"],"ingang":"Augustus 2014","vanaf":null,"tm":null,"domeinen":[
   {"id":"4f6c502b-0c95-444b-8031-6516558bf85a","code":"A","naam":"Reflectie op klassieke teksten en antieke cultuur","examen":"CE+SE","subdomeinen":[
    {"id":"0b3d371e-1f15-4626-9495-39eda20657c5","code":"A1","naam":"Reflectie op klassieke teksten","examen":"CE+SE","eindtermen":[
-    {"id":"510f747c-ba96-418c-8457-37294c930056","code":"1a","tekst":"De kandidaat kan zijn begrip van Latijnse en klassieke, vertaalde teksten demonstreren door een ongezien passage te vertalen.","examen":"CE+SE"},
-    {"id":"19b6457e-23e1-49c8-a67e-905417fea01b","code":"1b","tekst":"De kandidaat kan zijn begrip van Latijnse en klassieke, vertaalde teksten demonstreren door een passage te analyseren en interpreteren vanuit taalkundig, letterkundig en cultuurhistorisch perspectief.","examen":"CE+SE"},
+    {"id":"510f747c-ba96-418c-8457-37294c930056","code":"1a","tekst":"De kandidaat kan zijn begrip van Latijnse en klassieke, vertaalde teksten demonstreren door een ongeziene passage te vertalen.","examen":"CE+SE"},
+    {"id":"19b6457e-23e1-49c8-a67e-905417fea01b","code":"1b","tekst":"De kandidaat kan zijn begrip van Latijnse en klassieke, vertaalde teksten demonstreren door een passage te analyseren en interpreteren vanuit taalkundig, letterkundig en/of cultuurhistorisch perspectief.","examen":"CE+SE"},
     {"id":"3379c58b-e163-4379-a895-640d7fcda3c0","code":"1c","tekst":"De kandidaat kan zijn begrip van Latijnse en klassieke, vertaalde teksten demonstreren door een passage vanuit taalkundig, letterkundig en cultuurhistorisch perspectief te vergelijken met andere cultuuruitingen uit de oudheid of latere perioden.","examen":"CE+SE"}]},
    {"id":"168b5d9a-8a07-4a45-a02e-951a66e4bfb1","code":"A2","naam":"Reflectie op antieke cultuur","examen":"SE","eindtermen":[
     {"id":"d380e123-f846-42d3-8eda-c4ff51c7bae3","code":"2a","tekst":"De kandidaat kan antieke cultuuruitingen van verschillende cultuurdomeinen plaatsen in hun historische en culturele context en met elkaar in verband brengen.","examen":"SE"},
-    {"id":"bf4ea9ed-55c8-49d2-8bc0-5a4ae062e67c","code":"2b","tekst":"De kandidaat kan antieke cultuuruitingen onderzoeken en zijn bevinden formuleren.","examen":"SE"}]}]},
+    {"id":"bf4ea9ed-55c8-49d2-8bc0-5a4ae062e67c","code":"2b","tekst":"De kandidaat kan antieke cultuuruitingen onderzoeken en zijn bevindingen formuleren.","examen":"SE"}]}]},
   {"id":"97e12e2d-77f8-4f87-8d98-8719da19b58c","code":"B","naam":"Reflectie op relaties tussen de antieke cultuur en de latere Europese cultuur","examen":"CE+SE","eindtermen":[
    {"id":"f4021ef9-3423-4da7-b907-bb3a0acbbf37","code":"3a","tekst":"De kandidaat kan door de bestudering van de Latijnse en klassieke, vertaalde teksten tegen de achtergrond van de antieke cultuur onderwerpen actualiseren die voortvloeien uit een confrontatie tussen deze teksten en eigentijdse ontwikkelingen.","examen":"CE+SE"},
    {"id":"b75a5458-a6b4-45aa-afbd-6b8f151c06aa","code":"3b","tekst":"De kandidaat kan door de bestudering van de Latijnse en klassieke, vertaalde teksten tegen de achtergrond van de antieke cultuur de eigentijdse cultuur plaatsen in het perspectief van de klassieke traditie waarin Europa staat.","examen":"CE+SE"},
@@ -1176,12 +1174,12 @@
  {"id":"grieks-vwo","naam":"Griekse taal en cultuur vwo","slo":"048d826e-61ae-47ef-b1d5-235a96d34867","vakcodes":["1111"],"soorten":["vwo"],"ingang":"Augustus 2014","vanaf":null,"tm":null,"domeinen":[
   {"id":"778b129e-9e07-4158-90b1-7c628c6ab507","code":"A","naam":"Reflectie op klassieke teksten en antieke cultuur","examen":"CE+SE","subdomeinen":[
    {"id":"f797a22f-89eb-4b77-bd1a-486ead7bd58c","code":"A1","naam":"Reflectie op klassieke teksten","examen":"CE+SE","eindtermen":[
-    {"id":"364985a4-5916-419c-8017-2e3c728477ef","code":"1a","tekst":"De kandidaat kan zijn begrip van Griekse en klassieke, vertaalde teksten demonstreren door een ongezien passage te vertalen.","examen":"CE+SE"},
+    {"id":"364985a4-5916-419c-8017-2e3c728477ef","code":"1a","tekst":"De kandidaat kan zijn begrip van Griekse en klassieke, vertaalde teksten demonstreren door een ongeziene passage te vertalen.","examen":"CE+SE"},
     {"id":"cf468d61-097b-4220-92d0-5f6cb6c77525","code":"1b","tekst":"De kandidaat kan zijn begrip van Griekse en klassieke, vertaalde teksten demonstreren door een passage te analyseren en interpreteren vanuit taalkundig, letterkundig en cultuurhistorisch perspectief.","examen":"CE+SE"},
     {"id":"cbf74dec-b9fb-483d-b342-8797ea679350","code":"1c","tekst":"De kandidaat kan zijn begrip van Griekse en klassieke, vertaalde teksten demonstreren door een passage vanuit taalkundig, letterkundig en cultuurhistorisch perspectief te vergelijken met andere cultuuruitingen uit de oudheid of latere perioden.","examen":"CE+SE"}]},
    {"id":"826581e7-267a-4242-9a79-709dc8421c5c","code":"A2","naam":"Reflectie op antieke cultuur","examen":"SE","eindtermen":[
     {"id":"ec4812c6-d8cc-448b-b4e1-e9ab2ba25997","code":"2a","tekst":"De kandidaat kan antieke cultuuruitingen van verschillende cultuurdomeinen plaatsen in hun historische en culturele context en met elkaar in verband brengen.","examen":"SE"},
-    {"id":"879142d0-1f26-428a-a9bf-2c536f91b9d8","code":"2b","tekst":"De kandidaat kan antieke cultuuruitingen onderzoeken en zijn bevinden formuleren.","examen":"SE"}]}]},
+    {"id":"879142d0-1f26-428a-a9bf-2c536f91b9d8","code":"2b","tekst":"De kandidaat kan antieke cultuuruitingen onderzoeken en zijn bevindingen formuleren.","examen":"SE"}]}]},
   {"id":"b0e118d7-cc6d-4f8a-8b32-830b0f41455c","code":"B","naam":"Reflectie op relaties tussen de antieke cultuur en de latere Europese cultuur","examen":"CE+SE","eindtermen":[
    {"id":"aef0d548-3f09-4b43-a00a-c1ded4df48c3","code":"3a","tekst":"De kandidaat kan door de bestudering van de Griekse en klassieke, vertaalde teksten tegen de achtergrond van de antieke cultuur onderwerpen actualiseren die voortvloeien uit een confrontatie tussen deze teksten en eigentijdse ontwikkelingen.","examen":"CE+SE"},
    {"id":"91c244cf-020c-40c8-ae48-9d549088b5aa","code":"3b","tekst":"De kandidaat kan door de bestudering van de Griekse en klassieke, vertaalde teksten tegen de achtergrond van de antieke cultuur de eigentijdse cultuur plaatsen in het perspectief van de klassieke traditie waarin Europa staat.","examen":"CE+SE"},
@@ -1661,7 +1659,7 @@
    {"id":"ef764fdd-86b3-4afc-b2c2-ebcaf174e335","code":"2","tekst":"De kandidaat kan basisvaardigheden toepassen die betrekking hebben op communiceren, samenwerken, experimenteren en informatie verwerven en verwerken","examen":"SE"}]},
   {"id":"53366f59-cad0-40ba-982b-eecaec14c07c","code":"K3","naam":"Leervaardigheden in het vak natuurkunde","examen":"CE+SE","eindtermen":[
    {"id":"3e864140-dd46-4a14-a3bb-977817f814b7","code":"3a","tekst":"De kandidaat kan basisrekenvaardigheden toepassen","soorten":["bb"],"examen":"CE+SE"},
-   {"id":"3d8ae863-9c83-4449-a10a-e3796f386e5a","code":"3b","tekst":"De kandidaat kan natuurkundige grootheden hanteren en met behulp van formules en woordformule daarmee berekeningen uitvoeren en redeneringen opzetten","soorten":["bb"],"examen":"CE+SE"},
+   {"id":"3d8ae863-9c83-4449-a10a-e3796f386e5a","code":"3b","tekst":"De kandidaat kan natuurkundige grootheden hanteren en met behulp van formules en woordformules daarmee berekeningen uitvoeren en redeneringen opzetten","soorten":["bb"],"examen":"CE+SE"},
    {"id":"b0970ffd-73a5-4afc-a5e8-834f57ba46d6","code":"3c","tekst":"De kandidaat kan natuurkundige apparatuur gebruiken, daarmee experimenten uitvoeren en de resultaten interpreteren","soorten":["bb"],"examen":"CE+SE"},
    {"id":"a7538e17-3768-4530-9b59-fc41bf8e961c","code":"3d","tekst":"De kandidaat kan de computer gebruiken om met meetprogramma’s experimenten uit te voeren en te interpreteren, om met applets en simulaties onderzoek te doen en om natuurkundige informatie te selecteren en te verwerken","soorten":["bb"],"examen":"CE+SE"},
    {"id":"a9249ab7-2084-44ba-9a33-c80749fe6fc5","code":"3e","tekst":"De kandidaat kan een onderzoek doen en een ontwerpproces uitvoeren en evalueren, daarbij ook rekening houdend met de veiligheid.","soorten":["bb"],"examen":"CE+SE"},
@@ -1800,7 +1798,7 @@
     {"id":"97cfb15e-a264-4c0d-818c-70722ffa6bed","code":"32","tekst":"De kandidaat kan bij een onderzoek- of een ontwerpopdracht elementen van “molecular modelling” gebruiken.","examen":"SE"}]}]},
   {"id":"f9018115-3adc-4a40-87f8-ace8ac7e8f79","code":"E","naam":"Innovatieve ontwikkelingen in de chemie","examen":"CE+SE","subdomeinen":[
    {"id":"c4190cf8-fb0d-421f-b4eb-eea06a7d09d8","code":"E1","naam":"Kenmerken van innovatieve processen","examen":"CE","eindtermen":[
-    {"id":"f2bacf7a-0914-4412-bd2f-85b640475403","code":"33","tekst":"De kandidaat kan in innovatieve processen het gebruik van structuureigenschappen-relaties ten minste in de context van materialen, geneesmiddelen of voeding, herkennen en beschrijven.","examen":"CE"}]},
+    {"id":"f2bacf7a-0914-4412-bd2f-85b640475403","code":"33","tekst":"De kandidaat kan in innovatieve processen het gebruik van structuur-eigenschappen-relaties ten minste in de context van materialen, geneesmiddelen of voeding, herkennen en beschrijven.","examen":"CE"}]},
    {"id":"c64e86f6-4a61-42d6-b154-e89948cc7c66","code":"E2","naam":"Duurzaamheid","examen":"SE","eindtermen":[
     {"id":"0e983220-c63e-4f2b-afc6-6e9649e5f47e","code":"34","tekst":"De kandidaat kan met behulp van kennis van chemische processen aspecten van duurzaamheid in relatie brengen met ontwikkelingen in de chemie.","examen":"SE"}]},
    {"id":"e68965c6-37b0-4ef5-9b06-e5aa18cd88e3","code":"E3","naam":"Innovatieve processen","examen":"SE","eindtermen":[
@@ -1880,7 +1878,7 @@
    {"id":"9d17c5e1-e34d-4af5-a317-1f99345a34e9","code":"C5","naam":"Chemisch evenwicht","examen":"CE","eindtermen":[
     {"id":"fe7673e8-d07e-4ad3-9276-6568e599c105","code":"24","tekst":"De kandidaat kan aangeven of er sprake is van evenwicht, kan berekeningen uitvoeren aan evenwichten, en kan verklaren hoe de ligging van een evenwicht kan worden beïnvloed.","examen":"CE"}]},
    {"id":"ba04790d-e46d-491d-90e5-e9d3bda0b1e6","code":"C6","naam":"Energieberekeningen","examen":"CE","eindtermen":[
-    {"id":"f7c0ab03-1ab9-47cb-b9e2-aaeb31b8f992","code":"25","tekst":"De kandidaat kan berekeningen maken over energieomzettingen en energieuitwisseling bij chemische processen en hieruit conclusies trekken en voorstellen formuleren.","examen":"CE"}]},
+    {"id":"f7c0ab03-1ab9-47cb-b9e2-aaeb31b8f992","code":"25","tekst":"De kandidaat kan berekeningen maken over energieomzettingen en energie-uitwisseling bij chemische processen en hieruit conclusies trekken en voorstellen formuleren.","examen":"CE"}]},
    {"id":"11b177d1-5527-450f-8bd3-931058b7a7bf","code":"C7","naam":"Classificatie van reacties","examen":"SE","eindtermen":[
     {"id":"3b7e1bb1-7109-4e95-a111-2699b182f869","code":"26","tekst":"De kandidaat kan reacties classificeren en aan de hand van kenmerken beschrijven.","examen":"SE"}]},
    {"id":"66400706-28f3-4d0c-97d8-b191e4eb0a40","code":"C8","naam":"Technologische aspecten","examen":"SE","eindtermen":[
@@ -2117,7 +2115,7 @@
    {"id":"7ca2ae3e-e3bc-4ed2-83fc-b9c789cb5a9d","code":"B7","naam":"Waarneming door het organisme","examen":"SE","eindtermen":[
     {"id":"f559ec35-77ef-4412-87d6-035c8d2ae298","code":"23","tekst":"De kandidaat kan met behulp van de concepten orgaan, waarneming en neurale regulatie ten minste in contexten op het gebied van gezondheid en sport verklaren op welke wijze organismen waarnemen.","examen":"SE"}]},
    {"id":"940dec39-d320-479b-98c3-23ccf90d567f","code":"B8","naam":"Regulatie van ecosystemen","examen":"CE","eindtermen":[
-    {"id":"70030ce7-bd9b-475f-993b-5f97d82cd172","code":"24","tekst":"De kandidaat kan met behulp van de concepten energiestroom, kringloop, dynamiek en evenwicht ten minste in contexten op het gebied van duurzaamheid verklaren op welke wijze ecosystemen zichzelf reguleren; de kandidaat kan beargumenteren welke effecten op kunnen treden als zelfregulatie van ecosystemen en het systeem Aarde wordt verstoord, en kan beargumenteren met welke maatregelen de mens zelfregulatie van ecosystemen en het systeem Aarde kan beïnvloeden.\"","examen":"CE"}]}]},
+    {"id":"70030ce7-bd9b-475f-993b-5f97d82cd172","code":"24","tekst":"De kandidaat kan met behulp van de concepten energiestroom, kringloop, dynamiek en evenwicht ten minste in contexten op het gebied van duurzaamheid verklaren op welke wijze ecosystemen zichzelf reguleren; de kandidaat kan beargumenteren welke effecten op kunnen treden als zelfregulatie van ecosystemen en het systeem Aarde wordt verstoord, en kan beargumenteren met welke maatregelen de mens zelfregulatie van ecosystemen en het systeem Aarde kan beïnvloeden.","examen":"CE"}]}]},
   {"id":"ea2f468f-c738-4d4f-8bd8-22cd4d9b7763","code":"C","naam":"Zelforganisatie","examen":"CE+SE","subdomeinen":[
    {"id":"10fbe7cf-620b-4ce7-bdcb-2db7816a8be5","code":"C1","naam":"Zelforganisatie van cellen","examen":"CE","eindtermen":[
     {"id":"4ffbddf1-4384-44f6-92c7-af4da7fb486b","code":"25","tekst":"De kandidaat kan met behulp van de concepten genexpressie en celdifferentiatie ten minste in contexten op het gebied van gezondheid en voedselproductie benoemen op welke wijze de ontwikkeling van cellen verloopt en beargumenteren op welke wijze stoornissen in de ontwikkeling kunnen ontstaan en worden aangepakt.","examen":"CE"}]},
@@ -2135,14 +2133,14 @@
    {"id":"ca8816cd-223a-4e56-9c2f-4c7a86a4e517","code":"D4","naam":"Seksualiteit","examen":"SE","eindtermen":[
     {"id":"48235832-e3c4-4777-a9ab-c4f97221ce29","code":"31","tekst":"De kandidaat kan met behulp van de concepten gedrag en interactie met (a)biotische factoren ten minste in contexten op het gebied van gezondheid en communicatie beargumenteren op welke wijze vraagstukken met betrekking tot seksualiteit van de mens kunnen worden benaderd.","examen":"SE"}]},
    {"id":"6b2e08b3-4e59-4cc3-8bd3-2f83eac5ea73","code":"D5","naam":"Interactie in ecosystemen","examen":"CE","eindtermen":[
-    {"id":"cf8c343a-4ce7-4c94-ab85-3ce881cb7c7a","code":"32","tekst":"De kandidaat kan met behulp van de concepten voedselrelatie en interactie met (a)biotische factoren ten minste in contexten op het gebied van duurzaamheid en voedselproductie benoemen welke relaties tussen populaties en ecosystemen bestaan en beargumenteren op welke wijze vraagstukken die daar betrekking op hebben, kunnen worden benaderd.\"","examen":"CE"}]}]},
+    {"id":"cf8c343a-4ce7-4c94-ab85-3ce881cb7c7a","code":"32","tekst":"De kandidaat kan met behulp van de concepten voedselrelatie en interactie met (a)biotische factoren ten minste in contexten op het gebied van duurzaamheid en voedselproductie benoemen welke relaties tussen populaties en ecosystemen bestaan en beargumenteren op welke wijze vraagstukken die daar betrekking op hebben, kunnen worden benaderd.","examen":"CE"}]}]},
   {"id":"9e7e9754-b80a-44b0-80e8-93e29d59bebc","code":"E","naam":"Reproductie","examen":"CE+SE","subdomeinen":[
    {"id":"82c4561a-771f-4de9-b0a9-58d24e7e2f01","code":"E1","naam":"DNA-replicatie","examen":"SE","eindtermen":[
     {"id":"05222dc3-7f1c-4a1b-aa01-e02e292bccda","code":"33","tekst":"De kandidaat kan met behulp van het concept DNA-replicatie ten minste in contexten op het gebied van veiligheid en gezondheid benoemen op welke wijze erfelijk materiaal wordt gereproduceerd.","examen":"SE"}]},
    {"id":"191e647a-6374-4240-9c9e-bdd12df19187","code":"E2","naam":"Levenscyclus van de cel","examen":"SE","eindtermen":[
     {"id":"13566776-40fe-41e9-81cc-6de020322e77","code":"34","tekst":"De kandidaat kan met behulp van het concept celcyclus ten minste in contexten op het gebied van energie, gezondheid en voedselproductie benoemen op welke wijze reproductie van cellen verloopt en beargumenteren op welke wijze daarbij optredende verstoringen kunnen worden voorkomen of aangepakt.","examen":"SE"}]},
    {"id":"df269118-faf9-4d5f-a0f6-74083488a57b","code":"E3","naam":"Reproductie van het organisme","examen":"CE","eindtermen":[
-    {"id":"b7f06a18-15b5-4111-ab38-30e7fc6aac01","code":"35","tekst":"De kandidaat kan met behulp van de concepten voortplanting en erfelijke eigenschap ten minste in contexten op het gebied van energie, gezondheid en voedselproductie verklaren op welke wijze eigenschappen worden overgedragen en benoemen op welke wijze de reproductie van eukaryoten en prokaryoten verloopt.\"","examen":"CE"}]}]},
+    {"id":"b7f06a18-15b5-4111-ab38-30e7fc6aac01","code":"35","tekst":"De kandidaat kan met behulp van de concepten voortplanting en erfelijke eigenschap ten minste in contexten op het gebied van energie, gezondheid en voedselproductie verklaren op welke wijze eigenschappen worden overgedragen en benoemen op welke wijze de reproductie van eukaryoten en prokaryoten verloopt.","examen":"CE"}]}]},
   {"id":"7aea18c5-e644-4279-8ead-d08e5388b7d1","code":"F","naam":"Evolutie","examen":"CE+SE","subdomeinen":[
    {"id":"d83b7da9-181b-47a0-96a3-808df7a773cd","code":"F1","naam":"Selectie","examen":"CE","eindtermen":[
     {"id":"f4329a12-f290-4982-992f-b09a5ec02b44","code":"36","tekst":"De kandidaat kan met behulp van de concepten DNA, mutatie, genetische variatie, recombinatie en populatie ten minste in contexten op het gebied van gezondheid en voedselproductie verklaren op welke wijze variatie in populaties tot stand komt.","examen":"CE"}]},
@@ -2151,7 +2149,7 @@
    {"id":"92634e6d-87a1-4ae7-a925-a487ff807081","code":"F3","naam":"Biodiversiteit","examen":"SE","eindtermen":[
     {"id":"653e88c1-fc74-4afc-b7b3-56ecee00a5e4","code":"38","tekst":"De kandidaat kan met behulp van het concept biodiversiteit ten minste in contexten op het gebied van duurzaamheid en wereldbeeld veranderingen in diversiteit van populaties en ecosystemen binnen het systeem Aarde verklaren en beargumenteren op welke wijze deze veranderingen beïnvloed worden.","examen":"SE"}]},
    {"id":"7d32a4e6-8e02-4cac-919e-a25a99d3ad15","code":"F4","naam":"Ontstaan van het leven","examen":"SE","eindtermen":[
-    {"id":"1b669e05-0e0d-4522-921a-89bcc97aca06","code":"39","tekst":"De kandidaat kan met behulp van het concept ontstaan van het leven ten minste in contexten op het gebied van wereldbeeld benoemen met behulp van welke theorie het voorkomen van leven op Aarde wordt verklaard.\"","examen":"SE"}]}]}]},
+    {"id":"1b669e05-0e0d-4522-921a-89bcc97aca06","code":"39","tekst":"De kandidaat kan met behulp van het concept ontstaan van het leven ten minste in contexten op het gebied van wereldbeeld benoemen met behulp van welke theorie het voorkomen van leven op Aarde wordt verklaard.","examen":"SE"}]}]}]},
  {"id":"biologie-vmbo","naam":"Biologie vmbo","slo":"f4c164fb-ff9d-4e8d-b29f-38fa5dc78c6e","vakcodes":["0191"],"soorten":["bb","kb","gl","tl"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"f80d6cd2-8a79-48a7-af22-37a741a85567","code":"K1","naam":"Oriëntatie op leren en werken","examen":"SE","eindtermen":[
    {"id":"09fa15c9-9841-4905-b71a-3a8ffca6e782","code":"1","tekst":"De kandidaat kan zich oriënteren op de eigen loopbaan en het belang aangeven van biologische kennis en vaardigheden in de maatschappij.","examen":"SE"}]},
@@ -2207,14 +2205,11 @@
  {"id":"anw-havo","naam":"Algemene natuurwetenschappen havo","slo":"0e84f441-71d8-4575-8fc9-c078efc11ae7","vakcodes":["0301"],"soorten":["havo"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"48667523-fc8b-45a7-be1f-c678d5374183","code":"A","naam":"Vaardigheden","examen":"SE","subdomeinen":[
    {"id":"d6f3c208-2dbb-4279-95dc-6fbf9f71ac1a","code":"A1","naam":"Taalvaardigheden","examen":"SE","eindtermen":[
-    {"id":"a0121b67-d090-4188-8606-a1c983ed24b0","code":"1","tekst":"De kandidaat kan adequaat schriftelijk en mondeling communiceren over natuurwetenschappelijke onderwerpen.","examen":"SE"},
-    {"id":"18f5a453-4fb1-46d7-a061-26f8027a6eca","code":"2","tekst":"De kandidaat kan een aantal voor het vak relevante reken-/wiskundige vaardigheden toepassen om natuurwetenschappelijke problemen op te lossen.","examen":"SE"}]},
+    {"id":"a0121b67-d090-4188-8606-a1c983ed24b0","code":"1","tekst":"De kandidaat kan adequaat schriftelijk en mondeling communiceren over natuurwetenschappelijke onderwerpen.","examen":"SE"}]},
    {"id":"4c23a080-0538-4a5e-882e-e0da3fe1671b","code":"A2","naam":"Reken-/wiskundige vaardigheden","examen":"SE","eindtermen":[
     {"id":"07806cc2-7d64-4ee7-a910-5f7170bac9ae","code":"2","tekst":"De kandidaat kan een aantal voor het vak relevante reken-/wiskundige vaardigheden toepassen om natuurwetenschappelijke problemen op te lossen.","examen":"SE"}]},
    {"id":"25fde210-aa64-491a-a522-8770228c9110","code":"A3","naam":"Informatievaardigheden","examen":"SE","eindtermen":[
-    {"id":"f138180d-3efc-4642-8a77-143ad7268ce7","code":"3","tekst":"De kandidaat kan, mede met behulp van ICT, informatie selecteren, verwerken, beoordelen en presenteren.","examen":"SE"},
-    {"id":"29481f58-b58f-4d5e-91da-9ce7c5503ad3","code":"4","tekst":"De kandidaat kan op een verantwoorde manier omgaan met voor het vak relevante organismen en stoffen, instrumenten, apparaten en ICTtoepassingen.","examen":"SE"},
-    {"id":"5ce89771-39ad-470f-a8b2-6e3e64ad5d92","code":"5","tekst":"De kandidaat kan een technisch ontwerp voorbereiden, uitvoeren, testen en evalueren.","examen":"SE"}]},
+    {"id":"f138180d-3efc-4642-8a77-143ad7268ce7","code":"3","tekst":"De kandidaat kan, mede met behulp van ICT, informatie selecteren, verwerken, beoordelen en presenteren.","examen":"SE"}]},
    {"id":"da9fc532-6cef-442a-bdca-56067fc4c613","code":"A4","naam":"Technisch-instrumentele vaardigheden","examen":"SE","eindtermen":[
     {"id":"5bbe3838-9dc0-4f65-9926-bb31a0bfd184","code":"4","tekst":"De kandidaat kan op een verantwoorde manier omgaan met voor het vak relevante organismen en stoffen, instrumenten, apparaten en ICT-toepassingen.","examen":"SE"}]},
    {"id":"578abb9e-d18a-4f72-aa98-11d9283ca2bf","code":"A5","naam":"Ontwerpvaardigheden","examen":"SE","eindtermen":[
@@ -2229,13 +2224,12 @@
    {"id":"f945428b-5f92-41fe-b80c-228ee0fe1dd6","code":"B2","naam":"Toepassing van kennis","examen":"SE","eindtermen":[
     {"id":"ff6c2762-aff9-4582-b0de-0253fb44d9be","code":"9","tekst":"De kandidaat kan analyseren hoe natuurwetenschappelijke en technische kennis wordt toegepast en kan reflecteren op de wisselwerking tussen natuurwetenschap, techniek en samenleving.","examen":"SE"}]},
    {"id":"c43b0d9c-15e8-468e-a9a5-0b8a6750cbcb","code":"B3","naam":"De invloed van natuurwetenschap en techniek","examen":"SE","eindtermen":[
-    {"id":"52721aa9-5fa8-4376-b27f-755dd5dc153b","code":"10","tekst":"De kandidaat kan oordelen over de betrouwbaarheid van toegepaste natuurwetenschappelijke kennis en een eigen mening over maatschappelijknatuurwetenschappelijke vraagstukken vormen.","examen":"SE"}]}]},
+    {"id":"52721aa9-5fa8-4376-b27f-755dd5dc153b","code":"10","tekst":"De kandidaat kan oordelen over de betrouwbaarheid van toegepaste natuurwetenschappelijke kennis en een eigen mening over maatschappelijk-natuurwetenschappelijke vraagstukken vormen.","examen":"SE"}]}]},
   {"id":"e5a14334-f0af-4980-b4ae-0f5863f842ee","code":"C","naam":"Leven","examen":"SE","subdomeinen":[
    {"id":"3823011f-8084-483a-a758-290719e41385","code":"C1","naam":"Kenmerken van leven","examen":"SE","eindtermen":[
     {"id":"a4ca9883-03c6-4552-abfd-6e66a15c43a1","code":"11","tekst":"De kandidaat kan aan leken uitleggen dat levende wezens eigenschappen bezitten om zichzelf en de soort in stand te houden en aangeven op welke manier ze zich kunnen aanpassen aan veranderingen in hun omgeving.","examen":"SE"}]},
    {"id":"e3ea79b4-dbfa-450c-8275-553201b780f7","code":"C2","naam":"Mens en gezondheid","examen":"SE","eindtermen":[
-    {"id":"3a73dfa1-ba3f-40d5-9d19-7ffb325e47bb","code":"12","tekst":"De kandidaat kent de ontwikkeling van opvattingen, technieken en producten in de gezondheidszorg en kan positieve en negatieve effecten daarvan bespreken.","examen":"SE"},
-    {"id":"9afa9aad-022a-4f98-9400-1818cc4d8c85","code":"13","tekst":"De kandidaat kan de ontwikkeling van het denken over de oorsprong van het leven beschrijven en in verband brengen met kennistheoretische, levensbeschouwelijke en sociologische opvattingen.","examen":"SE"}]},
+    {"id":"3a73dfa1-ba3f-40d5-9d19-7ffb325e47bb","code":"12","tekst":"De kandidaat kent de ontwikkeling van opvattingen, technieken en producten in de gezondheidszorg en kan positieve en negatieve effecten daarvan bespreken.","examen":"SE"}]},
    {"id":"7bef3070-b41d-49a7-9846-51db8a322039","code":"C3","naam":"Evolutie van het leven","examen":"SE","eindtermen":[
     {"id":"9162e5aa-7371-4b2a-a217-a0714ab1f3fe","code":"13","tekst":"De kandidaat kan de ontwikkeling van het denken over de oorsprong van het leven beschrijven en in verband brengen met kennistheoretische, levensbeschouwelijke en sociologische opvattingen.","examen":"SE"}]}]},
   {"id":"d7105d69-5aba-4792-a4f2-7324bf16cc70","code":"D","naam":"Biosfeer","examen":"SE","subdomeinen":[
@@ -2279,7 +2273,7 @@
    {"id":"640b3aa2-cbf5-4d1e-a52b-4620244a8bdd","code":"B2","naam":"Toepassing van kennis","examen":"SE","eindtermen":[
     {"id":"89e61912-602e-44c8-bb7c-80f5078524c0","code":"9","tekst":"De kandidaat kan analyseren hoe natuurwetenschappelijke en technische kennis wordt toegepast en kan reflecteren op de wisselwerking tussen natuurwetenschap, techniek en samenleving.","examen":"SE"}]},
    {"id":"92a31bf3-a6d6-4682-9d29-5b4e036fe727","code":"B3","naam":"De invloed van natuurwetenschap en techniek","examen":"SE","eindtermen":[
-    {"id":"4625c96f-6574-45c7-b521-f5a933e1c507","code":"10","tekst":"De kandidaat kan oordelen over de betrouwbaarheid van toegepaste natuurwetenschappelijke kennis en een eigen mening over maatschappelijknatuurwetenschappelijke vraagstukken vormen.","examen":"SE"}]}]},
+    {"id":"4625c96f-6574-45c7-b521-f5a933e1c507","code":"10","tekst":"De kandidaat kan oordelen over de betrouwbaarheid van toegepaste natuurwetenschappelijke kennis en een eigen mening over maatschappelijk-natuurwetenschappelijke vraagstukken vormen.","examen":"SE"}]}]},
   {"id":"a658c8f7-ea2c-4267-8be6-932428470b20","code":"C","naam":"Leven","examen":"SE","subdomeinen":[
    {"id":"629daed7-d240-44ba-8a6d-056c129a6b01","code":"C1","naam":"Kenmerken van leven","examen":"SE","eindtermen":[
     {"id":"a0a3c50a-3d3d-4712-bd03-9ac060e33822","code":"11","tekst":"De kandidaat kan aan leken uitleggen dat levende wezens eigenschappen bezitten om zichzelf en de soort in stand te houden en aangeven op welke manier ze zich kunnen aanpassen aan veranderingen in hun omgeving.","examen":"SE"}]},
@@ -2351,13 +2345,13 @@
    {"id":"60a0e900-6c95-4be0-b948-cccc3d818a66","code":"E1","naam":"Methoden en technieken van technologische ontwikkeling","examen":"SE","eindtermen":[
     {"id":"2ffcb834-0b74-4e6b-bb59-ac83bcc11e33","code":"18","tekst":"De kandidaat kan een aantal voor recente technologieën belangrijke methoden en technieken benoemen en kan een of meer daarvan toepassen op interdisciplinaire (ontwerp)vraagstukken.","examen":"SE"}]},
    {"id":"9e7c4425-19ec-42d8-8e1d-ef401bef934f","code":"E2","naam":"Processen en producten","examen":"SE","eindtermen":[
-    {"id":"52c40fbc-c828-403e-a132-d941b600b02a","code":"19","tekst":"De kandidaat kan een actueel technologisch proces of product beschrijven en daarbij de bouw of werking ervan verklaren aan de hand van relevante natuurweten","examen":"SE"}]}]}]},
+    {"id":"52c40fbc-c828-403e-a132-d941b600b02a","code":"19","tekst":"De kandidaat kan een actueel technologisch proces of product beschrijven en daarbij de bouw of werking ervan verklaren aan de hand van relevante natuurwetenschappelijke en wiskundige concepten.","examen":"SE"}]}]}]},
  {"id":"nlt-vwo","naam":"Natuur, leven en technologie vwo","slo":"71393e79-ddd8-4230-95c0-2fb6846fb208","vakcodes":["1035"],"soorten":["vwo"],"ingang":"Vanaf schooljaar 2014-2015","vanaf":null,"tm":null,"domeinen":[
   {"id":"a4018249-5959-42eb-93a3-c55227dba702","code":"A","naam":"Vaardigheden","examen":"SE","subdomeinen":[
    {"id":"5f61c40e-57a4-4d2f-9540-8de594d0cdf1","code":"A1","naam":"Informatievaardigheden gebruiken","examen":"SE","eindtermen":[
     {"id":"2b656e88-324b-4b33-8082-709ecbfb7d5b","code":"1","tekst":"De kandidaat kan doelgericht informatie zoeken, beoordelen, selecteren en verwerken.","examen":"SE"}]},
    {"id":"8057537c-7696-4bcc-8e90-05f0d9ea08dd","code":"A2","naam":"Communiceren","examen":"SE","eindtermen":[
-    {"id":"6d1aac72-827b-47ff-9e35-905612f83dad","code":"2","tekst":"De kandidaat kan adequaat schriftelijk, mondeling en digitaal in het publieke domein communice-ren over onderwerpen uit het desbetreffende vakgebied.","examen":"SE"}]},
+    {"id":"6d1aac72-827b-47ff-9e35-905612f83dad","code":"2","tekst":"De kandidaat kan adequaat schriftelijk, mondeling en digitaal in het publieke domein communiceren over onderwerpen uit het desbetreffende vakgebied.","examen":"SE"}]},
    {"id":"65003275-aa48-471b-bc4a-b1b2d0b7a2c0","code":"A3","naam":"Reflecteren op leren","examen":"SE","eindtermen":[
     {"id":"37804a25-bea6-4000-9f9a-209bcecdba0b","code":"3","tekst":"De kandidaat kan bij het verwerven van vakkennis en vakvaardigheden reflecteren op eigen belangstelling, motivatie en leerproces.","examen":"SE"}]},
    {"id":"5c6000f5-0faf-4634-a290-af4f912b5f2a","code":"A4","naam":"Studie en beroep","examen":"SE","eindtermen":[
@@ -2476,33 +2470,33 @@
     {"id":"ccee6d89-2020-4cb0-9c15-59b0661decc9","code":"29","tekst":"De kandidaat kan redeneren over de gevolgen van de veranderende mogelijkheden van digitale artefacten op de persoonlijke vrijheid.","examen":"SE"}]},
    {"id":"c127a172-4025-49e1-8471-966262dfead6","code":"F4","naam":"Security","examen":"SE","eindtermen":[
     {"id":"ed97f990-aa6b-4831-a0e0-393e12845ed4","code":"30","tekst":"De kandidaat kan enkele security-bedreigingen en veelgebruikte socio-technische maatregelen benoemen en deze relateren aan sociale en menselijke factoren.","examen":"SE"}]}]},
-  {"id":"66190d39-b991-4221-856f-abadc83e277b","code":"G","naam":"Keuzethema Algoritmiek, berekenbaarheid en logica","examen":"SE","subdomeinen":[
+  {"id":"66190d39-b991-4221-856f-abadc83e277b","code":"G","naam":"Keuzethema Algoritmiek, berekenbaarheid en logica","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"27e135f2-b6eb-42bc-83bd-230ab32616e1","code":"G1","naam":"Complexiteit van algoritmen","examen":"SE","eindtermen":[
     {"id":"2950dcd3-caf2-4ebc-96df-2bb0bcbe9a17","code":"31","tekst":"De kandidaat kan van gegeven algoritmen de complexiteit vergelijken, en kan klassieke ‘moeilijke’ problemen herkennen en benoemen.","examen":"SE"}]},
    {"id":"371f54ac-c6fe-4ac8-913f-cf4db54f1589","code":"G2","naam":"Berekenbaarheid","examen":"SE","eindtermen":[
     {"id":"f4184795-04e6-450a-8d35-1989ad9ba1c3","code":"32","tekst":"De kandidaat kan berekeningen op verschillende abstractieniveaus karakteriseren en relateren, en kan klassieke onberekenbare problemen herkennen en benoemen.","examen":"SE"}]},
    {"id":"1848e499-a14f-4852-ba7c-4d7f6cb09b51","code":"G3","naam":"Logica","examen":"SE","eindtermen":[
     {"id":"1afde261-58de-4fa7-9707-b90fccb80fa0","code":"33","tekst":"De kandidaat kan eigenschappen van digitale artefacten uitdrukken in logische formules.","examen":"SE"}]}]},
-  {"id":"af3d73fb-dee7-4312-9df9-838c4e91cce9","code":"H","naam":"Keuzethema Databases","examen":"SE","subdomeinen":[
+  {"id":"af3d73fb-dee7-4312-9df9-838c4e91cce9","code":"H","naam":"Keuzethema Databases","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"69e5a6d7-b6bb-4a99-8053-0355ebe6b3e2","code":"H1","naam":"Informatiemodellering","examen":"SE","eindtermen":[
     {"id":"b482869c-f598-4bfd-b801-eddd5dc9f964","code":"34","tekst":"De kandidaat kan een informatiemodel opstellen voor een eenvoudige praktische situatie en aan de hand hiervan een database definiëren.","examen":"SE"}]},
    {"id":"72599975-930d-4742-b4d8-531b0b89be6a","code":"H2","naam":"Database paradigma’s","examen":"SE","eindtermen":[
     {"id":"5a27fe12-3b72-4aa1-894e-9ad1f2f5a435","code":"35","tekst":"De kandidaat kan naast het relationele paradigma tenminste één ander database-paradigma beschrijven en kan voor een concrete toepassing de geschiktheid van de betreffende paradigma’s afwegen.","examen":"SE"}]},
    {"id":"db623ee7-e350-44a8-9bcf-ee06c56a5ba0","code":"H3","naam":"Linked data","examen":"SE","eindtermen":[
     {"id":"ae695669-7c39-4e9a-a236-f96f2a1c732f","code":"36","tekst":"De kandidaat kan in een toepassing data uit verschillende databases (databronnen) met elkaar in verband brengen.","examen":"SE"}]}]},
-  {"id":"93a08322-378b-42f8-a27d-cb1ddf5b3c6f","code":"I","naam":"Keuzethema Cognitive computing","examen":"SE","subdomeinen":[
+  {"id":"93a08322-378b-42f8-a27d-cb1ddf5b3c6f","code":"I","naam":"Keuzethema Cognitive computing","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"f1eda11f-eced-489d-87d0-b52875e6677b","code":"I1","naam":"Intelligent gedrag","examen":"SE","eindtermen":[
     {"id":"355ddf59-5a3c-4699-bf33-de0e195d70e1","code":"37","tekst":"De kandidaat kan de processen die nodig zijn voor intelligent gedrag beschrijven en kan analyseren hoe deze processen in de informatica ingezet kunnen worden bij het ontwikkelen van digitale artefacten.","examen":"SE"}]},
    {"id":"7e3a85c4-633f-408d-86e5-b6165128ebff","code":"I2","naam":"Kenmerken cognitive computing","examen":"SE","eindtermen":[
     {"id":"a9557850-0270-4c49-8be0-984af368f426","code":"38","tekst":"De kandidaat kan de belangrijkste kenmerken van cognitive computingsystemen uitleggen, en het verschil met traditionele digitale artefacten aangeven en kan van een probleem aangeven of de oplossing ervan zich leent voor een cognitive computing-aanpak.","examen":"SE"}]},
    {"id":"2c89a770-1046-4fa5-97c1-d50c22ca5fe3","code":"I3","naam":"Toepassen van cognitive computing","examen":"SE","eindtermen":[
     {"id":"5d3f8b32-3b7f-41e2-9f31-edacf58fdac3","code":"39","tekst":"De kandidaat kan een eenvoudige toepassing realiseren met één of meer van de methodes en technologieën uit de cognitive computing.","examen":"SE"}]}]},
-  {"id":"747394b0-de94-4fac-89ee-76443de5bfd5","code":"J","naam":"Keuzethema Programmeerparadigma’s","examen":"SE","subdomeinen":[
+  {"id":"747394b0-de94-4fac-89ee-76443de5bfd5","code":"J","naam":"Keuzethema Programmeerparadigma’s","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"9c66ce78-2862-4b59-9108-ea78588988fa","code":"J1","naam":"Alternatief programmeerparadigma","examen":"SE","eindtermen":[
     {"id":"a3be494a-ed79-494f-a22e-9ca2682585dc","code":"40","tekst":"De kandidaat kan van minimaal één extra programmeerparadigma de kenmerken beschrijven en kan programma’s volgens dat paradigma ontwikkelen en evalueren.","examen":"SE"}]},
    {"id":"04c37701-aa6f-4753-97fd-328ea537f86b","code":"J2","naam":"Keuze van een programmeerparadigma","examen":"SE","eindtermen":[
     {"id":"bdbb2cdd-0d6a-4129-956b-35fb6c2b0989","code":"41","tekst":"De kandidaat kan voor een gegeven probleem een afweging maken tussen paradigma’s voor het oplossen ervan.","examen":"SE"}]}]},
-  {"id":"103f3ec6-80cd-45c3-a6e2-01a2580c94e3","code":"K","naam":"Keuzethema Computerarchitectuur","examen":"SE","subdomeinen":[
+  {"id":"103f3ec6-80cd-45c3-a6e2-01a2580c94e3","code":"K","naam":"Keuzethema Computerarchitectuur","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"4109d21b-8290-47df-821d-200d3afb271b","code":"K1","naam":"Booleaanse algebra","examen":"SE","eindtermen":[
     {"id":"df4a051e-d615-4bc3-af2d-0b5d949ad388","code":"42","tekst":"De kandidaat kan rekenen met formules in Booleaanse algebra.","examen":"SE"}]},
    {"id":"2d7c4b00-6184-4313-bde8-eeb1794032b1","code":"K2","naam":"Digitale schakelingen","examen":"SE","eindtermen":[
@@ -2511,7 +2505,7 @@
     {"id":"c3626573-63fc-4e14-8e2d-5480b06b59f3","code":"44","tekst":"De kandidaat kan een eenvoudig programma in machinetaal schrijven aan de hand van de beschrijving van een instructieset-architectuur.","examen":"SE"}]},
    {"id":"032eca94-be42-4f52-95d0-588658fdd26d","code":"K4","naam":"Variatie in computerarchitectuur","examen":"SE","eindtermen":[
     {"id":"291b8b47-fdaa-42fc-972b-d9bed97de02a","code":"45","tekst":"De kandidaat kan variatie in computerarchitectuur verklaren in termen van technologische ontwikkelingen en toepassingsdomeinen","examen":"SE"}]}]},
-  {"id":"fd6bc119-823d-487e-9f67-04035188d76c","code":"L","naam":"Keuzethema Netwerken","examen":"SE","subdomeinen":[
+  {"id":"fd6bc119-823d-487e-9f67-04035188d76c","code":"L","naam":"Keuzethema Netwerken","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"fb38fc7e-4b45-48e6-974d-d5c15ad00dc8","code":"L1","naam":"Netwerkcommunicatie","examen":"SE","eindtermen":[
     {"id":"03e031af-5606-4be9-a2ac-2e8849842298","code":"46","tekst":"De kandidaat kan de manier waarop netwerkcomponenten met elkaar communiceren beschrijven en analyseren, en kan schalingseffecten bij communicatie herkennen, er voorbeelden van geven en de gevolgen ervan uitleggen.","examen":"SE"}]},
    {"id":"ccdcfb7e-f714-4e72-aba2-b271dc9ac748","code":"L2","naam":"Internet","examen":"SE","eindtermen":[
@@ -2520,29 +2514,29 @@
     {"id":"54fcd571-e59c-4050-a0b3-f49c8ec2de54","code":"48","tekst":"De kandidaat kan vormen van samenwerking en verdeling van functies en gegevens in netwerken beschrijven.","examen":"SE"}]},
    {"id":"1b977c50-88fb-4be5-be7e-da9c85d1043d","code":"L4","naam":"Netwerksecurity","examen":"SE","eindtermen":[
     {"id":"28e8fe06-8d8d-4fce-a50d-50b00bc122ca","code":"49","tekst":"De kandidaat kan gevaren van inbreuk op gedistribueerde functies en gegevens analyseren, en maatregelen adviseren die deze inbreuk tegengaan.","examen":"SE"}]}]},
-  {"id":"1b2a9bcc-e0cf-47a2-8260-ab349345ac7b","code":"M","naam":"Keuzethema Physical computing","examen":"SE","subdomeinen":[
+  {"id":"1b2a9bcc-e0cf-47a2-8260-ab349345ac7b","code":"M","naam":"Keuzethema Physical computing","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"39fb4cc9-8fcb-4537-a2db-2e254d0af3b2","code":"M1","naam":"Sensoren en actuatoren","examen":"SE","eindtermen":[
     {"id":"5d9cf59b-8aaa-4a65-93dc-1a35fcc862ca","code":"50","tekst":"De kandidaat kan sensoren en actuatoren waarmee een computersysteem de fysieke omgeving kan waarnemen en aansturen herkennen en functioneel beschrijven.","examen":"SE"}]},
    {"id":"d18eca0c-8e8f-4627-9150-56cd6a698dce","code":"M2","naam":"Ontwikkeling physical computing componenten","examen":"SE","eindtermen":[
     {"id":"ff564886-a604-40f4-bb46-8a1b1fe60a8e","code":"51","tekst":"De kandidaat kan fysieke systemen en processen modelleren met het oog op real time besturingsaspecten en kan met behulp van deze modellen, sensoren en actuatoren een computersysteem ontwikkelen om fysieke systemen en processen te bewaken en besturen.","examen":"SE"}]}]},
-  {"id":"8dfa584a-316d-4e6e-b5eb-eee810d91d87","code":"N","naam":"Keuzethema Security","examen":"SE","subdomeinen":[
+  {"id":"8dfa584a-316d-4e6e-b5eb-eee810d91d87","code":"N","naam":"Keuzethema Security","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"0bd8b29d-2d47-48b3-9586-bbd49ee963cc","code":"N1","naam":"Risicoanalyse","examen":"SE","eindtermen":[
     {"id":"45619c3a-b636-4121-9398-ca6abdf1feaf","code":"52","tekst":"De kandidaat kan risico’s, bedreigingen en kwetsbaarheden in een ict- toepassing analyseren en kan daarbij zowel technische als menselijke factoren betrekken.","examen":"SE"}]},
    {"id":"5b1d430c-dc07-4527-b5d5-ccb14bd0651d","code":"N2","naam":"Maatregelen","examen":"SE","eindtermen":[
     {"id":"0c97bc9f-b37b-4391-838a-c0210c18d9fe","code":"53","tekst":"De kandidaat kan keuzen voor technische en organisatorische maatregelen ter vergroting van de security verklaren.","examen":"SE"}]}]},
-  {"id":"0b73b54e-7ce6-44b1-8298-588b001e0ff5","code":"O","naam":"Keuzethema Usability","examen":"SE","subdomeinen":[
+  {"id":"0b73b54e-7ce6-44b1-8298-588b001e0ff5","code":"O","naam":"Keuzethema Usability","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"b009a720-856a-4b03-b22c-7287e47bee36","code":"O1","naam":"Gebruikersinterfaces","examen":"SE","eindtermen":[
     {"id":"e9e2f7f1-2598-41b2-9eff-9c5b22eca122","code":"54","tekst":"De kandidaat kan de werking van gebruikersinterfaces beschrijven en verklaren aan de hand van cognitieve en biologische modellen.","examen":"SE"}]},
    {"id":"67b949be-40a4-4e46-8c0d-50f22914dfc0","code":"O2","naam":"Gebruikersonderzoek","examen":"SE","eindtermen":[
     {"id":"81e37c3a-b782-44a5-b5d8-9a5f3c1bcf68","code":"55","tekst":"De kandidaat kan gebruikersinterfaces van digitale artefacten evalueren via gebruikersonderzoek.","examen":"SE"}]},
    {"id":"ec8e6975-b408-4c30-a60e-d050abeac800","code":"O3","naam":"Ontwerp","examen":"SE","eindtermen":[
     {"id":"a46bacd8-3aa6-4d95-a7aa-58b08c5eb32c","code":"56","tekst":"De kandidaat kan elementen van een gebruikersinterface ontwerpen.","examen":"SE"}]}]},
-  {"id":"331ccae1-5ece-408e-8958-5e6e87bfd07c","code":"P","naam":"Keuzethema User Experience","examen":"SE","subdomeinen":[
+  {"id":"331ccae1-5ece-408e-8958-5e6e87bfd07c","code":"P","naam":"Keuzethema User Experience","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"34475529-2d98-40ff-b93c-e866e7608e78","code":"P1","naam":"Analyse","examen":"SE","eindtermen":[
     {"id":"683f5862-ae15-4ac8-bc2b-48320083b138","code":"57","tekst":"De kandidaat kan de relatie tussen ontwerpkeuzes van een interactief digitaal artefact en de verwachte cognitieve, gedragsmatige en affectieve veranderingen of ervaringen verklaren.","examen":"SE"}]},
    {"id":"660b14f7-ef66-4e11-99e7-ecdbc15603a8","code":"P2","naam":"Ontwerp","examen":"SE","eindtermen":[
     {"id":"1207e4f7-3f4c-4d63-9d23-1be5a2972d64","code":"58","tekst":"De kandidaat kan voor een digitaal artefact de gebruikersinteractie vormgeven, de ontwerpbeslissingen verantwoorden en voor een eenvoudige toepassing implementeren.","examen":"SE"}]}]},
-  {"id":"2406802f-2b6e-435a-89aa-d0f5d61c45b8","code":"Q","naam":"Keuzethema Maatschappelijke en individuele invloed van informatica","examen":"SE","subdomeinen":[
+  {"id":"2406802f-2b6e-435a-89aa-d0f5d61c45b8","code":"Q","naam":"Keuzethema Maatschappelijke en individuele invloed van informatica","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"a216a1b4-9602-4b90-a36a-616dfbb802c0","code":"Q1","naam":"Maatschappelijke invloed","examen":"SE","eindtermen":[
     {"id":"f377dfc1-a875-4cad-834a-c2f6d894f051","code":"59","tekst":"De kandidaat kan positieve en negatieve effecten van informatica en de genetwerkte samenleving op individueel en sociaal leven verklaren en voorspellen.","examen":"SE"}]},
    {"id":"9cd39e7d-6cb1-42fe-ade2-9f869b743c66","code":"Q2","naam":"Juridische aspecten","examen":"SE","eindtermen":[
@@ -2551,7 +2545,7 @@
     {"id":"a458dfd9-7784-4515-b548-b3bfe81d4e6e","code":"61","tekst":"De kandidaat kan effecten van technische, juridische en sociale maatregelen voor privacy-gerelateerde kwesties onderzoeken.","examen":"SE"}]},
    {"id":"ef8d5146-6269-41b2-be53-74e721e76647","code":"Q4","naam":"Cultuur","examen":"SE","eindtermen":[
     {"id":"6eb5075d-1d4e-4c29-b694-3aa9e995df58","code":"62","tekst":"De kandidaat kan redeneren over de invloed van informatica op culturele uitingen.","examen":"SE"}]}]},
-  {"id":"89d216ab-55dc-48c4-b4ee-f1e2c4474651","code":"R","naam":"Keuzethema Computational Science","examen":"SE","subdomeinen":[
+  {"id":"89d216ab-55dc-48c4-b4ee-f1e2c4474651","code":"R","naam":"Keuzethema Computational Science","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"aeee2fb1-8a09-470c-aa70-c5db01452478","code":"R1","naam":"Modelleren","examen":"SE","eindtermen":[
     {"id":"bc35aee6-809e-46a5-a60f-04926c33eb0e","code":"63","tekst":"De kandidaat kan aspecten van een andere wetenschappelijke discipline modelleren in computationele termen.","examen":"SE"}]},
    {"id":"deb58db9-4e85-4088-936a-6af8fc624296","code":"R2","naam":"Simuleren","examen":"SE","eindtermen":[
@@ -2567,7 +2561,7 @@
    {"id":"bb45eb11-afe8-4f73-871d-325bddefeffb","code":"A4","naam":"Oriënteren op studie en beroep","examen":"SE","eindtermen":[
     {"id":"a1d517a9-cb89-42a9-9ce5-4c30d41243b0","code":"4","tekst":"De kandidaat kan aangeven op welke wijze informaticakennis in studie en beroep wordt gebruikt en kan mede op basis daarvan de eigen belangstelling voor studies en beroepen onder woorden brengen.","examen":"SE"}]},
    {"id":"179b8be1-9535-486d-ba1d-4e3dab1bb4a0","code":"A5","naam":"Onderzoeken","examen":"SE","eindtermen":[
-    {"id":"525a4a3b-5b9a-423e-960a-35c631c69a06","code":"5","tekst":"De kanditaat kan in contexten vraagstellingen analyseren, gebruik makend van relevante begrippen en theorie, vertalen in een vakspecifiek onderzoek, dat onderzoek uitvoeren, en uit de onderzoeksresultaten conclusies trekken. De kandidaat maakt daarbij gebruik van consistente redeneringen.","examen":"SE"}]},
+    {"id":"525a4a3b-5b9a-423e-960a-35c631c69a06","code":"5","tekst":"De kandidaat kan in contexten vraagstellingen analyseren, gebruik makend van relevante begrippen en theorie, vertalen in een vakspecifiek onderzoek, dat onderzoek uitvoeren, en uit de onderzoeksresultaten conclusies trekken. De kandidaat maakt daarbij gebruik van consistente redeneringen.","examen":"SE"}]},
    {"id":"44da099f-175d-4960-af67-b467ef27c9bd","code":"A6","naam":"Modelleren","examen":"SE","eindtermen":[
     {"id":"e2a26e17-0f54-4dbe-af2f-f3f8ef86af3a","code":"6","tekst":"De kandidaat kan in contexten een relevant probleem analyseren, inperken tot een hanteerbaar probleem, vertalen naar een model, modeluitkomsten genereren en interpreteren, en het model toetsen en beoordelen. De kandidaat maakt daarbij gebruik van consistente redeneringen.","examen":"SE"}]},
    {"id":"8fada1d8-91f2-4328-8209-31ef610f4bce","code":"A7","naam":"Waarderen en oordelen","examen":"SE","eindtermen":[
@@ -2623,33 +2617,33 @@
     {"id":"cdb8b5df-092a-4aac-9483-a52a8c537487","code":"29","tekst":"De kandidaat kan redeneren over de gevolgen van de veranderende mogelijkheden van digitale artefacten op de persoonlijke vrijheid.","examen":"SE"}]},
    {"id":"4bad0580-d1d2-459d-89ad-ef47cde23047","code":"F4","naam":"Security","examen":"SE","eindtermen":[
     {"id":"faee96d2-070a-4863-9894-eea6593d775e","code":"30","tekst":"De kandidaat kan enkele security-bedreigingen en veelgebruikte socio-technische maatregelen benoemen en deze relateren aan sociale en menselijke factoren.","examen":"SE"}]}]},
-  {"id":"7738d401-12d7-4073-845b-8b1d347c7a54","code":"G","naam":"Keuzethema Algoritmiek, berekenbaarheid en logica","examen":"SE","subdomeinen":[
+  {"id":"7738d401-12d7-4073-845b-8b1d347c7a54","code":"G","naam":"Keuzethema Algoritmiek, berekenbaarheid en logica","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"ee7c8e53-7255-4736-85f5-5065a38df82e","code":"G1","naam":"Complexiteit van algoritmen","examen":"SE","eindtermen":[
     {"id":"e1ea063b-c606-4e43-a0dd-df4cdb99b4b0","code":"31","tekst":"De kandidaat kan het verschil tussen exponentiële en polynomiale complexiteit uitleggen, kan algoritmen op basis hiervan onderscheiden, en kan klassieke ‘moeilijke’ problemen herkennen en benoemen.","examen":"SE"}]},
    {"id":"1a1ad4f7-eadc-44a4-896f-837558cf1f3b","code":"G2","naam":"Berekenbaarheid","examen":"SE","eindtermen":[
     {"id":"13107c97-0444-4606-9868-5348af2b5cc2","code":"32","tekst":"De kandidaat kan berekeningen op verschillende abstractieniveaus karakteriseren en relateren, en kan klassieke onberekenbare problemen herkennen en benoemen.","examen":"SE"}]},
    {"id":"79632e97-564a-4285-9b13-989a6802b4d9","code":"G3","naam":"Logica","examen":"SE","eindtermen":[
     {"id":"cc3ca057-59d3-4f64-8755-3c7a70136c1b","code":"33","tekst":"De kandidaat kan eigenschappen van digitale artefacten uitdrukken in logische formules.","examen":"SE"}]}]},
-  {"id":"b4fbae24-5049-4449-bfca-04bf4f1b81fd","code":"H","naam":"Keuzethema Databases","examen":"SE","subdomeinen":[
+  {"id":"b4fbae24-5049-4449-bfca-04bf4f1b81fd","code":"H","naam":"Keuzethema Databases","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"b158b7eb-f096-459f-8bfd-5cf46aa61d4d","code":"H1","naam":"Informatiemodellering","examen":"SE","eindtermen":[
     {"id":"05c404f7-563e-439a-9549-869365586012","code":"34","tekst":"De kandidaat kan een informatiemodel opstellen voor een eenvoudige praktische situatie en aan de hand hiervan een database definiëren.","examen":"SE"}]},
    {"id":"2e4ba5ce-2a8f-440b-8561-69cca66730b1","code":"H2","naam":"Database paradigma’s","examen":"SE","eindtermen":[
     {"id":"30593913-0258-4415-a86a-dd65f45e47c8","code":"35","tekst":"De kandidaat kan naast het relationele paradigma tenminste één ander database-paradigma beschrijven en kan voor een concrete toepassing de geschiktheid van de betreffende paradigma’s afwegen.","examen":"SE"}]},
    {"id":"a69ddd3f-88b3-489d-87ac-c4c4e622c289","code":"H3","naam":"Linked data","examen":"SE","eindtermen":[
     {"id":"7f024957-4484-4a00-9b77-25beec364d69","code":"36","tekst":"De kandidaat kan in een toepassing data uit verschillende databases (databronnen) met elkaar in verband brengen.","examen":"SE"}]}]},
-  {"id":"270fd109-962b-44d7-bde4-f7bb185df7c1","code":"I","naam":"Keuzethema Cognitive computing","examen":"SE","subdomeinen":[
+  {"id":"270fd109-962b-44d7-bde4-f7bb185df7c1","code":"I","naam":"Keuzethema Cognitive computing","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"bfe492dc-63bc-4f27-b8f5-c842505d4767","code":"I1","naam":"Intelligent gedrag","examen":"SE","eindtermen":[
     {"id":"444b0b30-1fea-4e38-8b4e-51127754e687","code":"37","tekst":"De kandidaat kan de processen die nodig zijn voor intelligent gedrag beschrijven en kan analyseren hoe deze processen in de informatica ingezet kunnen worden bij het ontwikkelen van digitale artefacten.","examen":"SE"}]},
    {"id":"cded9909-701d-4efe-93c8-7485e7eab627","code":"I2","naam":"Kenmerken cognitive computing","examen":"SE","eindtermen":[
     {"id":"46717a28-0e91-4f6d-985a-4510c23dc4a6","code":"38","tekst":"De kandidaat kan de belangrijkste kenmerken van cognitive computingsystemen uitleggen, en het verschil met traditionele digitale artefacten aangeven en kan van een probleem aangeven of de oplossing ervan zich leent voor een cognitive computing-aanpak.","examen":"SE"}]},
    {"id":"a0b942e1-7425-42f9-9df4-a0d3595d9b02","code":"I3","naam":"Toepassen van cognitive computing","examen":"SE","eindtermen":[
     {"id":"59323b40-95c0-4182-b841-b73bedec7494","code":"39","tekst":"De kandidaat kan een eenvoudige toepassing realiseren met één of meer van de methodes en technologieën uit de cognitive computing.","examen":"SE"}]}]},
-  {"id":"253c5ec8-dbf7-4cb0-9a30-c84414a9737e","code":"J","naam":"Keuzethema Programmeerparadigma’s","examen":"SE","subdomeinen":[
+  {"id":"253c5ec8-dbf7-4cb0-9a30-c84414a9737e","code":"J","naam":"Keuzethema Programmeerparadigma’s","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"e01a11c3-e1dc-433f-aec1-ddebdff00922","code":"J1","naam":"Alternatief programmeerparadigma","examen":"SE","eindtermen":[
     {"id":"4f2bd787-3403-4f89-9e7a-6b27dc61b714","code":"40","tekst":"De kandidaat kan van minimaal één extra programmeerparadigma de kenmerken beschrijven en kan programma’s volgens dat paradigma ontwikkelen en evalueren.","examen":"SE"}]},
    {"id":"7c5b3f24-96f3-4696-b64f-5b03d98661a5","code":"J2","naam":"Keuze van een programmeerparadigma","examen":"SE","eindtermen":[
     {"id":"a7ac6363-76c3-41bf-95af-f3dd0dcd210f","code":"41","tekst":"De kandidaat kan voor een gegeven probleem een afweging maken tussen paradigma’s voor het oplossen ervan.","examen":"SE"}]}]},
-  {"id":"f7f8aaef-7fb7-46d1-9d19-746bb7fffd9e","code":"K","naam":"Keuzethema Computerarchitectuur","examen":"SE","subdomeinen":[
+  {"id":"f7f8aaef-7fb7-46d1-9d19-746bb7fffd9e","code":"K","naam":"Keuzethema Computerarchitectuur","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"0938cf08-5a24-4772-bca3-d0640cd4c2d3","code":"K1","naam":"Booleaanse algebra","examen":"SE","eindtermen":[
     {"id":"c41010c8-83b0-4443-b24a-709e11e20621","code":"42","tekst":"De kandidaat kan rekenen met formules in Booleaanse algebra.","examen":"SE"}]},
    {"id":"3bfef31d-3999-4c1d-9b28-b90210be82c1","code":"K2","naam":"Digitale schakelingen","examen":"SE","eindtermen":[
@@ -2658,7 +2652,7 @@
     {"id":"979e8111-79a5-4cb8-a5a0-0c58d3d41ba3","code":"44","tekst":"De kandidaat kan een eenvoudig programma in machinetaal schrijven aan de hand van de beschrijving van een instructieset-architectuur.","examen":"SE"}]},
    {"id":"1699bfa6-c564-4bed-9850-99ee5f6f6480","code":"K4","naam":"Variatie in computerarchitectuur","examen":"SE","eindtermen":[
     {"id":"20bc5146-2d5f-4858-977d-114bf0daf5d3","code":"45","tekst":"De kandidaat kan variatie in computerarchitectuur verklaren in termen van technologische ontwikkelingen en toepassingsdomeinen","examen":"SE"}]}]},
-  {"id":"8222a7f3-c901-4ad7-ae6e-a6b81b591404","code":"L","naam":"Keuzethema Netwerken","examen":"SE","subdomeinen":[
+  {"id":"8222a7f3-c901-4ad7-ae6e-a6b81b591404","code":"L","naam":"Keuzethema Netwerken","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"e4cd8489-ee9c-4b0a-bfdc-78630527dbbd","code":"L1","naam":"Netwerkcommunicatie","examen":"SE","eindtermen":[
     {"id":"77cd29f5-f852-472f-aef5-bf4f9a13b9f0","code":"46","tekst":"De kandidaat kan de manier waarop netwerkcomponenten met elkaar communiceren beschrijven en analyseren, en kan schalingseffecten bij communicatie herkennen, er voorbeelden van geven en de gevolgen ervan uitleggen.","examen":"SE"}]},
    {"id":"3e73d2a8-0a78-4a0d-8459-40d7bd0ce925","code":"L2","naam":"Internet","examen":"SE","eindtermen":[
@@ -2667,29 +2661,29 @@
     {"id":"4b8dfb7f-28bf-4291-b6cb-5ea520ebfbc0","code":"48","tekst":"De kandidaat kan vormen van samenwerking en verdeling van functies en gegevens in netwerken beschrijven.","examen":"SE"}]},
    {"id":"ab82a251-be17-4509-95e4-fa4e940421f8","code":"L4","naam":"Netwerksecurity","examen":"SE","eindtermen":[
     {"id":"d04d47b3-a7fc-48f7-94d9-2d0262a42f90","code":"49","tekst":"De kandidaat kan gevaren van inbreuk op gedistribueerde functies en gegevens analyseren, en maatregelen adviseren die deze inbreuk tegengaan.","examen":"SE"}]}]},
-  {"id":"8f2a5702-9dc1-4b75-a80b-806b2c9639e8","code":"M","naam":"Keuzethema Physical computing","examen":"SE","subdomeinen":[
+  {"id":"8f2a5702-9dc1-4b75-a80b-806b2c9639e8","code":"M","naam":"Keuzethema Physical computing","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"cc07a481-0c00-4a40-a3a0-99843d96f8cd","code":"M1","naam":"Sensoren en actuatoren","examen":"SE","eindtermen":[
     {"id":"0e49b47d-87bb-4469-8330-afd3e97ecf52","code":"50","tekst":"De kandidaat kan sensoren en actuatoren waarmee een computersysteem de fysieke omgeving kan waarnemen en aansturen herkennen en functioneel beschrijven.","examen":"SE"}]},
    {"id":"ec9f0a36-f20e-4712-aef6-10da7e7817a6","code":"M2","naam":"Ontwikkeling physical computing componenten","examen":"SE","eindtermen":[
     {"id":"38565487-b04c-43a5-a7be-abd7cd434f9f","code":"51","tekst":"De kandidaat kan fysieke systemen en processen modelleren met het oog op real time besturingsaspecten en kan met behulp van deze modellen, sensoren en actuatoren een computersysteem ontwikkelen om fysieke systemen en processen te bewaken en besturen.","examen":"SE"}]}]},
-  {"id":"45678f59-6f37-4450-a14e-c863cdedbace","code":"N","naam":"Keuzethema Security","examen":"SE","subdomeinen":[
+  {"id":"45678f59-6f37-4450-a14e-c863cdedbace","code":"N","naam":"Keuzethema Security","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"e5b48197-5b25-4f61-be27-4654f039b1f8","code":"N1","naam":"Risicoanalyse","examen":"SE","eindtermen":[
     {"id":"fb85166b-56ab-4c00-82e2-9f46682fbd9f","code":"52","tekst":"De kandidaat kan risico’s, bedreigingen en kwetsbaarheden in een ict- toepassing analyseren en kan daarbij zowel technische als menselijke factoren betrekken.","examen":"SE"}]},
    {"id":"e422f27b-4996-434f-997d-f60e6e9b2b5b","code":"N2","naam":"Maatregelen","examen":"SE","eindtermen":[
     {"id":"9b4a2acb-f496-47f2-bdcf-b566bb5bcd28","code":"53","tekst":"De kandidaat kan keuzen voor technische en organisatorische maatregelen ter vergroting van de security verklaren.","examen":"SE"}]}]},
-  {"id":"94f73258-1170-428a-bd45-46b780e342ca","code":"O","naam":"Keuzethema Usability","examen":"SE","subdomeinen":[
+  {"id":"94f73258-1170-428a-bd45-46b780e342ca","code":"O","naam":"Keuzethema Usability","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"a94a18c4-f9b7-40f1-a37c-e65cacddb6c4","code":"O1","naam":"Gebruikersinterfaces","examen":"SE","eindtermen":[
     {"id":"ffb09dae-5613-4c7c-a208-5af3435a3538","code":"54","tekst":"De kandidaat kan de werking van gebruikersinterfaces beschrijven en verklaren aan de hand van cognitieve en biologische modellen.","examen":"SE"}]},
    {"id":"b4fd594e-df64-40d7-a7ae-c2e1ee45d924","code":"O2","naam":"Gebruikersonderzoek","examen":"SE","eindtermen":[
     {"id":"8ed57dc8-f419-43c0-b602-c71ce160a974","code":"55","tekst":"De kandidaat kan gebruikersinterfaces van digitale artefacten evalueren via gebruikersonderzoek.","examen":"SE"}]},
    {"id":"ae2ac9a5-7a6b-4887-913c-2a46aeadec4b","code":"O3","naam":"Ontwerp","examen":"SE","eindtermen":[
     {"id":"e362c8ec-fef1-4f65-bf91-fb05d01bf591","code":"56","tekst":"De kandidaat kan elementen van een gebruikersinterface ontwerpen.","examen":"SE"}]}]},
-  {"id":"6d68a9ab-08ac-4612-9b05-28e24c6daa4c","code":"P","naam":"Keuzethema User Experience","examen":"SE","subdomeinen":[
+  {"id":"6d68a9ab-08ac-4612-9b05-28e24c6daa4c","code":"P","naam":"Keuzethema User Experience","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"cfade6c2-45f0-423a-b9e6-cfc9801eace7","code":"P1","naam":"Analyse","examen":"SE","eindtermen":[
     {"id":"39525c32-204f-4b68-a2b8-6553c6711eb6","code":"57","tekst":"De kandidaat kan de relatie tussen ontwerpkeuzes van een interactief digitaal artefact en de verwachte cognitieve, gedragsmatige en affectieve veranderingen of ervaringen verklaren.","examen":"SE"}]},
    {"id":"c28faa9d-b0a6-46b5-aca2-ed16893187af","code":"P2","naam":"Ontwerp","examen":"SE","eindtermen":[
     {"id":"46c8948d-ea5a-49b2-af9e-369a740572ac","code":"58","tekst":"De kandidaat kan voor een digitaal artefact de gebruikersinteractie vormgeven, de ontwerpbeslissingen verantwoorden en voor een eenvoudige toepassing implementeren.","examen":"SE"}]}]},
-  {"id":"878b20fb-0ad3-4908-b3b6-ba58e38d632d","code":"Q","naam":"Keuzethema Maatschappelijke en individuele invloed van informatica","examen":"SE","subdomeinen":[
+  {"id":"878b20fb-0ad3-4908-b3b6-ba58e38d632d","code":"Q","naam":"Keuzethema Maatschappelijke en individuele invloed van informatica","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"071bdc18-0875-4519-8a52-4fa88df7d4c8","code":"Q1","naam":"Maatschappelijke invloed","examen":"SE","eindtermen":[
     {"id":"efaf3e61-7faf-43e8-80e1-fd35b4d93d1c","code":"59","tekst":"De kandidaat kan positieve en negatieve effecten van informatica en de genetwerkte samenleving op individueel en sociaal leven verklaren en voorspellen.","examen":"SE"}]},
    {"id":"af2eeb0b-52d9-43f3-984d-375b7a41facb","code":"Q2","naam":"Juridische aspecten","examen":"SE","eindtermen":[
@@ -2698,7 +2692,7 @@
     {"id":"a95f6cf4-6be1-4bb3-8b4a-c10cfed1e304","code":"61","tekst":"De kandidaat kan effecten van technische, juridische en sociale maatregelen voor privacy-gerelateerde kwesties onderzoeken.","examen":"SE"}]},
    {"id":"070880bb-b86c-4d15-91df-ec413f9f1c6d","code":"Q4","naam":"Cultuur","examen":"SE","eindtermen":[
     {"id":"cea43589-2ed8-42dd-afde-f0ea33c3dbcd","code":"62","tekst":"De kandidaat kan redeneren over de invloed van informatica op culturele uitingen.","examen":"SE"}]}]},
-  {"id":"5ebe26d7-44a5-4ffa-94fc-7290b4c011aa","code":"R","naam":"Keuzethema Computational Science","examen":"SE","subdomeinen":[
+  {"id":"5ebe26d7-44a5-4ffa-94fc-7290b4c011aa","code":"R","naam":"Keuzethema Computational Science","keuze":true,"examen":"SE","subdomeinen":[
    {"id":"19f51ed7-5066-4050-a0cd-0a98b99bb456","code":"R1","naam":"Modelleren","examen":"SE","eindtermen":[
     {"id":"8e49a62b-357b-41e6-bbc6-56e81aeed5a5","code":"63","tekst":"De kandidaat kan aspecten van een andere wetenschappelijke discipline modelleren in computationele termen.","examen":"SE"}]},
    {"id":"2c65fda1-da99-40fc-b2e3-117ff409ec9c","code":"R2","naam":"Simuleren","examen":"SE","eindtermen":[
@@ -2765,14 +2759,14 @@
     {"id":"544aff5d-8c95-431e-bd0b-dfc818ceed59","code":"5b","tekst":"De kandidaat kan aan de hand van een nader door de school te kiezen voorbeeld aangeven en beoordelen hoe mondialisering uitwerkt in een lokale context. Hij betrekt hierbij actoren in de lokale context.","examen":"SE"}]}]},
   {"id":"37f68742-89e7-42b3-91ca-f44f51db7254","code":"C","naam":"Aarde","examen":"CE+SE","subdomeinen":[
    {"id":"1ef1e15f-2b5f-4597-a318-2c8cbf285770","code":"C1","naam":"Samenhangen en verschillen op regionaal niveau","examen":"SE","eindtermen":[
-    {"id":"01153d25-9be1-4825-a4e2-6d2f66cd0958","code":"6a","tekst":"De kandidaat kan voor een nader door de school te kiezen fysischgeografische regio spreidingspatronen van natuurlijke en landschappelijke verschijnselen beschrijven.","examen":"SE"},
-    {"id":"2dac07a9-7b21-4f2e-ae72-7d24f886d83a","code":"6b","tekst":"De kandidaat kan voor een nader door de school te kiezen fysischgeografische regio relaties leggen tussen natuurlijke processen en landschappelijke verschijnselen.","examen":"SE"}]},
+    {"id":"01153d25-9be1-4825-a4e2-6d2f66cd0958","code":"6a","tekst":"De kandidaat kan voor een nader door de school te kiezen fysisch-geografische regio spreidingspatronen van natuurlijke en landschappelijke verschijnselen beschrijven.","examen":"SE"},
+    {"id":"2dac07a9-7b21-4f2e-ae72-7d24f886d83a","code":"6b","tekst":"De kandidaat kan voor een nader door de school te kiezen fysisch-geografische regio relaties leggen tussen natuurlijke processen en landschappelijke verschijnselen.","examen":"SE"}]},
    {"id":"2dba5936-8767-48b8-9af0-71aa5aa2572a","code":"C2","naam":"Samenhangen en verschillen op aarde","examen":"CE","eindtermen":[
-    {"id":"db7d8932-3b80-4f2e-969d-9d838b5008ff","code":"7a","tekst":"De kandidaat kan met betrekking tot samenhangen en verschillen op aarde natuurlijke verschijnselen aan het aardoppervlak en in de atmosfeer beschrijven, herkennen en verklaren, rekening houdend met verschillende tijden ruimteschalen.","examen":"CE"},
+    {"id":"db7d8932-3b80-4f2e-969d-9d838b5008ff","code":"7a","tekst":"De kandidaat kan met betrekking tot samenhangen en verschillen op aarde natuurlijke verschijnselen aan het aardoppervlak en in de atmosfeer beschrijven, herkennen en verklaren, rekening houdend met verschillende tijd- en ruimteschalen.","examen":"CE"},
     {"id":"71438b9c-bb8f-43cc-8123-e72092b17752","code":"7b","tekst":"De kandidaat kan met betrekking tot samenhangen en verschillen op aarde de kenmerken van de landschapszones op aarde en de veranderingen hierin beschrijven, analyseren en aan elkaar relateren.","examen":"CE"}]},
    {"id":"2fcd6493-eae7-4c60-bf6d-be8a72ba9458","code":"C3","naam":"De aarde als natuurlijk systeem en lokale effecten","examen":"SE","eindtermen":[
     {"id":"4e7a43e1-6e42-4ad9-b8b8-3bfbedfa7311","code":"8a","tekst":"De kandidaat kan aan de hand van een nader door de school te kiezen voorbeeld aangeven en beoordelen hoe mondiale natuurruimtelijke processen uitwerken in een lokale context. Hij betrekt hierbij fysisch- en sociaal-geografische aspecten.","examen":"SE"},
-    {"id":"40c5295b-fe34-4e61-b423-5d9a068818c6","code":"8b","tekst":"De kandidaat kan aan de hand van een nader door de school te kiezen voorbeeld aangeven en beoordelen hoe mondiale natuurruimtelijke processen uitwerken in een lokale context. Hij betreft hierbij actoren in de lokale context.","examen":"SE"}]}]},
+    {"id":"40c5295b-fe34-4e61-b423-5d9a068818c6","code":"8b","tekst":"De kandidaat kan aan de hand van een nader door de school te kiezen voorbeeld aangeven en beoordelen hoe mondiale natuurruimtelijke processen uitwerken in een lokale context. Hij betrekt hierbij actoren in de lokale context.","examen":"SE"}]}]},
   {"id":"a33a366e-a931-410f-825e-4255c2e2c35a","code":"D","naam":"Ontwikkelingsland","examen":"CE+SE","subdomeinen":[
    {"id":"4fb45914-5c7d-46fa-88bb-6dadbe761e68","code":"D1","naam":"Gebiedskenmerken","examen":"CE","eindtermen":[
     {"id":"fad83c3f-e01f-4f93-80d2-7e16cf6810b0","code":"9a","tekst":"De kandidaat kan gebiedskenmerken van een nader aan te wijzen ontwikkelingsland beschrijven en analyseren. Het betreft sociaal-geografische en fysisch-geografische kenmerken van het betreffende ontwikkelingsland.","examen":"CE"},
@@ -2808,7 +2802,7 @@
     {"id":"660c6e29-18b2-4569-a361-54b49da78a5f","code":"4c","tekst":"De kandidaat kan met betrekking tot een nader door de school te kiezen verdelingsvraagstuk vanuit het perspectief van het subdomein 'Samenhang en verscheidenheid in de wereld' (B1) beleid beoordelen dat is gericht op het oplossen van het vraagstuk op macroregionale schaal.","examen":"SE"}]}]},
   {"id":"fa7a11c9-d85d-4773-84f1-099586fee47e","code":"C","naam":"Aarde","examen":"CE+SE","subdomeinen":[
    {"id":"4bbd2464-07e8-4b68-b4a5-39c630dac25e","code":"C1","naam":"De aarde als natuurlijk systeem; samenhangen en diversiteit","examen":"CE","eindtermen":[
-    {"id":"c098057e-c3b2-4f91-bb2b-2177ec2ae4b8","code":"5a","tekst":"De kandidaat kan met betrekking tot de aarde als natuurlijk systeem de aarde als een uniek natuurlijk systeem beschrijven en deze kennis toepassen bij het analyseren van veranderingen aan het aardoppervlak op verschillende ruimte- en tijdschalen;de aarde als een uniek natuurlijk systeem beschrijven en deze kennis toepassen bij het analyseren van veranderingen aan het aardoppervlak op verschillende ruimte- en tijdschalen.","examen":"CE"},
+    {"id":"c098057e-c3b2-4f91-bb2b-2177ec2ae4b8","code":"5a","tekst":"De kandidaat kan met betrekking tot de aarde als natuurlijk systeem de aarde als een uniek natuurlijk systeem beschrijven en deze kennis toepassen bij het analyseren van veranderingen aan het aardoppervlak op verschillende ruimte- en tijdschalen.","examen":"CE"},
     {"id":"cdd9990a-366c-44e3-bf8a-4f1419c7bbf6","code":"5b","tekst":"De kandidaat kan met betrekking tot de aarde als natuurlijk systeem de kenmerken van landschapszones op aarde en de veranderingen hierin beschrijven, analyseren en aan elkaar relateren.","examen":"CE"},
     {"id":"31190e79-a7c2-4792-b385-aac415392dd3","code":"5c","tekst":"De kandidaat kan met betrekking tot de aarde als natuurlijk systeem de natuurlijke en landschappelijke kenmerken van een nader aan te wijzen fysisch-geografische macroregio in onderlinge samenhang en in relatie tot de samenlevingen in de betreffende macroregio analyseren.","examen":"CE"}]},
    {"id":"28eb4892-f43c-4fdc-8850-e6719fd63b93","code":"C2","naam":"Mondiaal milieuvraagstuk","examen":"SE","eindtermen":[
@@ -2852,7 +2846,7 @@
   {"id":"9c811e4f-32e7-4f75-8d66-91e945a78cc2","code":"K5","naam":"Bronnen van energie","examen":"SE","eindtermen":[
    {"id":"d861004c-b930-443a-8c53-4e6feeb5f225","code":"7","tekst":"De kandidaat kan het gebruik van energie in de eigen regio beschrijven en verklaren en maatregelen voor een duurzamer gebruik van energie en de effecten ervan beschrijven.","examen":"SE"},
    {"id":"a22e29cb-495b-4429-b76c-8ed6f3dd8203","code":"8","tekst":"De kandidaat kan het gebruik van energie en de gevolgen ervan voor Nederland beschrijven en verklaren en maatregelen voor een duurzamer energiegebruik en de effecten ervan beschrijven.","soorten":["bb"],"examen":"SE"},
-   {"id":"38dba31e-4dd7-4ac1-80a5-3a7132d3b810","code":"8","tekst":"De kandidaat kan het gebruik van energie en de gevolgen ervan voor Nederland en een contrasterende regio elders in Europe beschrijven en verklaren en maatregelen voor een duurzamer energiegebruik en de effecten ervan beschrijven en de situatie in beide gebieden vergelijken.","soorten":["kb","gl","tl"],"examen":"SE"},
+   {"id":"38dba31e-4dd7-4ac1-80a5-3a7132d3b810","code":"8","tekst":"De kandidaat kan het gebruik van energie en de gevolgen ervan voor Nederland en een contrasterende regio elders in Europa beschrijven en verklaren en maatregelen voor een duurzamer energiegebruik en de effecten ervan beschrijven en de situatie in beide gebieden vergelijken.","soorten":["kb","gl","tl"],"examen":"SE"},
    {"id":"c7404819-7dad-49c3-ac04-9875c27802b8","code":"9","tekst":"De kandidaat kan het gebruik van energie en de gevolgen ervan in een buiten-Europese macroregio beschrijven en verklaren en maatregelen voor een duurzamer gebruik van energie en de effecten ervan beschrijven","examen":"SE"}]},
   {"id":"84ed5944-0f3b-4a0d-b132-eca5d3595f06","code":"K6","naam":"Water","examen":"CE+SE","eindtermen":[
    {"id":"7a5730ef-276c-4409-82f5-904c641f15c2","code":"10","tekst":"De kandidaat kan het gebruik van water in de eigen regio beschrijven en verklaren en maatregelen voor duurzamer gebruik van water beschrijven","examen":"SE"},
@@ -3061,7 +3055,7 @@
    {"id":"cd3dcc2b-40af-4b14-b26b-94a9287aa9c0","code":null,"tekst":"Voor tijdvak 10 gelden de volgende kenmerkende aspecten - de toenemende westerse welvaart die vanaf de jaren zestig van de twintigste eeuw aanleiding gaf tot ingrijpende sociaal-culturele veranderingsprocessen.","examen":"CE"},
    {"id":"f95e53f7-0b4d-48c2-bbdb-71843fd097f5","code":null,"tekst":"Voor tijdvak 10 gelden de volgende kenmerkende aspecten - de ontwikkeling van pluriforme en multiculturele samenlevingen.","examen":"CE"}]},
   {"id":"81ecaaa0-9b27-4115-aac8-5174456bef6b","code":"C","naam":"Thema's","examen":"SE","eindtermen":[
-   {"id":"93105db2-b6d3-403e-83cc-c15fb9db671d","code":"9a","tekst":"De kandidaat kan aan de hand van twee / vijf (voor profiel cultuur en maatschappij) / vier (voor profiel economie en maatschappij) nader omschreven concrete thema's met gebruikmaking van de eindtermen uit domein A een beargumenteerd antwoord geven op inhoudelijke vragen over het betreffende thema.","examen":"SE"},
+   {"id":"93105db2-b6d3-403e-83cc-c15fb9db671d","code":"9a","tekst":"De kandidaat kan aan de hand van vijf (voor het profiel cultuur en maatschappij) / vier (voor de overige profielen) nader omschreven concrete thema's met gebruikmaking van de eindtermen uit domein A een beargumenteerd antwoord geven op inhoudelijke vragen over het betreffende thema.","examen":"SE"},
    {"id":"8d7467e2-400a-4065-a077-126b23c892ed","code":"9b","tekst":"De kandidaat kan op grond van situaties in de verschillende tijdvakken ontwikkelingen op langere termijn beschrijven.","examen":"SE"}]},
   {"id":"4eb9db49-2078-40ad-ab9a-4cb47824cd64","code":"D","naam":"Geschiedenis van de rechtsstaat en van de parlementaire democratie","examen":"SE","eindtermen":[
    {"id":"838bca23-91d9-48da-9555-5952d9733008","code":"10a","tekst":"De kandidaat kan verband leggen tussen het ontstaan van vrijheidsrechten en politieke rechten in bepaalde historische tijdvakken en kenmerkende aspecten van die tijdvakken.","examen":"SE"},
@@ -3166,8 +3160,7 @@
   {"id":"73a539c5-4b32-4392-a646-460ffd4b945a","code":"H","naam":"Concept welvaart en groei","examen":"CE","eindtermen":[
    {"id":"7198220b-74cf-46d4-915c-d98eb976d0f3","code":"8","tekst":"De kandidaat kan in contexten analyseren wat op nationaal en op mondiaal niveau de oorzaken zijn van economische groei en van de verdeling van inkomen en welvaart. Keuzes op microniveau werken door op macroniveau in elke economie die gekenmerkt wordt door wederzijds afhankelijke markten.","examen":"CE"}]},
   {"id":"ae8d1618-e50a-450b-a835-5bf218aca0d7","code":"I","naam":"Concept goede tijden, slechte tijden","examen":"CE","eindtermen":[
-   {"id":"6e32314c-8e75-4c78-810b-d5e4a4ed54e4","code":"9","tekst":"De kandidaat kan in contexten analyseren waarom er sprake is van korte termijn schommelingen in economische activiteiten en welke mogelijkheden en grenzen er zijn voor conjunctuurbeleid. Markten laten zich niet gemakkelijk reguleren mede door toedoen van rigiditeiten","examen":"CE"},
-   {"id":"27da1419-7ee6-4e5e-ad78-15f07b790852","code":"9b","tekst":"Markten laten zich niet gemakkelijk reguleren mede door toedoen van rigiditeiten","examen":"CE"}]},
+   {"id":"6e32314c-8e75-4c78-810b-d5e4a4ed54e4","code":"9","tekst":"De kandidaat kan in contexten analyseren waarom er sprake is van korte termijn schommelingen in economische activiteiten en welke mogelijkheden en grenzen er zijn voor conjunctuurbeleid. Markten laten zich niet gemakkelijk reguleren mede door toedoen van rigiditeiten","examen":"CE"}]},
   {"id":"8732b8eb-2647-4558-aa32-f4bbea65383a","code":"J","naam":"Onderzoek en experiment","examen":"SE","eindtermen":[
    {"id":"02ae4d13-a7fd-4dd3-b750-a2c479a328a2","code":"10a","tekst":"De kandidaat kan door het deelnemen aan experimenten een conclusie trekken die getuigt van een ‘economische kijk’ op maatschappelijke verschijnselen en van strategisch inzicht.","examen":"SE"},
    {"id":"939f1c3a-bbd4-4553-8551-26de786508e9","code":"10b","tekst":"De kandidaat kan analyseren welke grenzen aan de verklaringskracht van theoretische concepten gesteld kunnen worden.","examen":"SE"}]},
@@ -3216,7 +3209,7 @@
    {"id":"b636440a-adcc-4d4a-b838-299338c30eaa","code":"A4","naam":"Studie en beroep","examen":"CE+SE","eindtermen":[
     {"id":"57188247-1b41-4d6f-ac87-3c52eb11e140","code":"4","tekst":"De kandidaat kan aangeven op welke wijze bedrijfseconomische en organisatorische kennis in studie en beroep wordt gebruikt en kan mede op basis daarvan zijn belangstelling voor studies en beroepen onder woorden brengen.","examen":"CE+SE"}]},
    {"id":"7b05254c-aef0-46bd-987f-886fb35219f7","code":"A5","naam":"Onderzoeken","examen":"CE+SE","eindtermen":[
-    {"id":"ec965a1d-3dc9-4105-a656-4af53858227d","code":"5","tekst":"De kandidaat kan in contexten onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten. De kandidaat maakt daarbij gebruik van consistente redenieringen en relevante rekenkundige en wiskundige vaardigheden.","examen":"CE+SE"}]},
+    {"id":"ec965a1d-3dc9-4105-a656-4af53858227d","code":"5","tekst":"De kandidaat kan in contexten onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten. De kandidaat maakt daarbij gebruik van consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden.","examen":"CE+SE"}]},
    {"id":"ad4b0f1c-96e4-40a5-8bf4-ee5a3c4cadd6","code":"A6","naam":"Benaderingswijzen","examen":"CE+SE","eindtermen":[
     {"id":"ce08efe2-d7a4-43bb-8d04-903d75fcb675","code":"6","tekst":"De kandidaat kan relevante bedrijfseconomische en organisatorische aspecten van een probleem herkennen, zowel binnen een organisatie als in het persoonlijk leven.","examen":"CE+SE"},
     {"id":"e062f788-8c6f-4388-9749-edb39266074b","code":"7","tekst":"De kandidaat kan bij de oplossing van een bedrijfseconomisch of organisatorisch probleem een bedrijfseconomische denkwijze gebruiken.","examen":"CE+SE"},
@@ -3276,7 +3269,7 @@
    {"id":"d61e49d9-b6f8-4221-8d81-54fbc67f314d","code":"A4","naam":"Studie en beroep","examen":"CE+SE","eindtermen":[
     {"id":"550e39e7-8197-4dab-847a-9408a0c6f0d8","code":"4","tekst":"De kandidaat kan aangeven op welke wijze bedrijfseconomische en organisatorische kennis in studie en beroep wordt gebruikt en kan mede op basis daarvan zijn belangstelling voor studies en beroepen onder woorden brengen.","examen":"CE+SE"}]},
    {"id":"c7794bb9-c7ea-4057-9cdb-fd77ab858219","code":"A5","naam":"Onderzoeken","examen":"CE+SE","eindtermen":[
-    {"id":"bda29a05-57f6-470b-a350-b3dc537b4b16","code":"5","tekst":"De kandidaat kan in gespecificeerde contexten onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten. De kandidaat maakt daarbij gebruik van consistente redenieringen en relevante rekenkundige en wiskundige vaardigheden.","examen":"CE+SE"}]},
+    {"id":"bda29a05-57f6-470b-a350-b3dc537b4b16","code":"5","tekst":"De kandidaat kan in gespecificeerde contexten onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten. De kandidaat maakt daarbij gebruik van consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden.","examen":"CE+SE"}]},
    {"id":"2283ac66-483f-4ae9-8d9e-4e58133541b2","code":"A6","naam":"Benaderingswijzen","examen":"CE+SE","eindtermen":[
     {"id":"dbc4ad3a-25bd-47f9-8ef1-aa8adb357e3a","code":"6","tekst":"De kandidaat kan relevante bedrijfseconomische en organisatorische aspecten van een probleem herkennen, zowel binnen een organisatie als in het persoonlijk leven.","examen":"CE+SE"},
     {"id":"124cc06a-a446-4484-811c-66771e2309e1","code":"7","tekst":"De kandidaat kan bij de oplossing van een bedrijfseconomisch of organisatorisch probleem een bedrijfseconomische denkwijze gebruiken.","examen":"CE+SE"},
@@ -3316,7 +3309,7 @@
   {"id":"57d5f88d-d5c5-4db3-8db8-d03b2a853b2e","code":"E","naam":"Marketing","examen":"CE+SE","subdomeinen":[
    {"id":"3aa938bb-f660-4850-8e88-24598dfd79f4","code":"E1","naam":"Doel en organisatie van marketingactiviteiten","examen":"SE","eindtermen":[
     {"id":"eece5693-1ab8-4afd-b5b5-d269f48dab00","code":"23","tekst":"De kandidaat kan de relatie tussen marketing en de klantwaardepropositie van de organisatie beschrijven en analyseren.","examen":"SE"},
-    {"id":"eb9a9918-f0b5-4da8-b30d-8b7f83f3439a","code":"24","tekst":"De kandidaat kan marketing beschrijven en analyseren met het oop op de te onderscheiden doelgroepen.","examen":"SE"}]},
+    {"id":"eb9a9918-f0b5-4da8-b30d-8b7f83f3439a","code":"24","tekst":"De kandidaat kan marketing beschrijven en analyseren met het oog op de te onderscheiden doelgroepen.","examen":"SE"}]},
    {"id":"8e0b7b16-e69c-4faf-8be3-79996a8481fd","code":"E2","naam":"Marketingbeleid","examen":"CE","eindtermen":[
     {"id":"389c48db-7aa4-48b2-a978-9733ae46be8f","code":"25","tekst":"De kandidaat kan het marketingbeleid van een organisatie beschrijven, analyseren en alternatieven op hoofdpunten afwegen.","examen":"CE"}]},
    {"id":"abd11fe9-9265-4a0f-b503-5a00fdcb203b","code":"E3","naam":"Marketing vanuit het perspectief van de consument en de samenleving","examen":"SE","eindtermen":[
@@ -3353,8 +3346,8 @@
     {"id":"8573fe6f-9690-46a5-b999-e0ec4b08e9fb","code":"5","tekst":"De kandidaat kan de waarden en praktijk van de rechtsstaat in Nederland vergelijken met die van enkele andere westerse landen.","examen":"SE"}]}]},
   {"id":"935113b9-0d51-4298-ad00-9884aecbac70","code":"C","naam":"Parlementaire democratie","examen":"SE","subdomeinen":[
    {"id":"6d37b306-11af-46c7-8b82-f9957a584446","code":"C1","naam":"Politieke rechten; de structuur van de democratie","examen":"SE","eindtermen":[
-    {"id":"01410a6f-7708-45bc-a077-8836ff4fc1de","code":"6a","tekst":"De kandidaat kan voorbeelden van politieke rechten die inwoners van Lederland hebben, herleiden tot artikelen in de Grondwet;","examen":"SE"},
-    {"id":"df7649ba-0e65-4024-bd78-002e8184a18f","code":"6b","tekst":"De kandidaat kan de waarden noemen die aan de democratie ten grondslag liggen;","examen":"SE"},
+    {"id":"01410a6f-7708-45bc-a077-8836ff4fc1de","code":"6a","tekst":"De kandidaat kan voorbeelden van politieke rechten die inwoners van Nederland hebben, herleiden tot artikelen in de Grondwet;","examen":"SE"},
+    {"id":"df7649ba-0e65-4024-bd78-002e8184a18f","code":"6b","tekst":"De kandidaat kan de waarden noemen die aan democratie ten grondslag liggen;","examen":"SE"},
     {"id":"1c936a45-86ec-4d8d-9ceb-8e4892442b7d","code":"6c","tekst":"De kandidaat kan de structuur van de representatieve democratie in Nederland uitleggen op gemeentelijk, provinciaal, landelijk niveau;","examen":"SE"},
     {"id":"2b64ec9a-5ef4-41ae-9c83-3d439001001f","code":"6d","tekst":"De kandidaat kan de structuur van de vertegenwoordiging op EU-niveau uitleggen.","examen":"SE"}]},
    {"id":"c6006fd0-8c7a-4688-aac0-04f8f658a32e","code":"C2","naam":"De praktijk van de parlementaire democratie","examen":"SE","eindtermen":[
@@ -3379,7 +3372,7 @@
    {"id":"439b1fc1-7c98-4e16-bc3b-e077e8dfc2cf","code":"E1","naam":"Geschiedenis van de pluriforme samenleving","examen":"SE","eindtermen":[
     {"id":"ac1ca0e3-4da1-487c-8eff-45d725148a77","code":"13","tekst":"De kandidaat kan uitleggen onder invloed van welke factoren de huidige pluriforme samenleving in Nederland is ontstaan en welke actoren erbij betrokken zijn.","examen":"SE"}]},
    {"id":"c593ada4-5dd8-480c-9748-19dc6c3c4a89","code":"E2","naam":"Grondrechten die horen bij de pluriforme samenleving","examen":"SE","eindtermen":[
-    {"id":"b75acda6-01f2-47ab-abc9-0feabdcd529d","code":"14a","tekst":"De kandidaat kan voorbeelden van grondrechten die horen bij pluriforme samenleving, herleiden tot artikelen in de Grondwet;","examen":"SE"},
+    {"id":"b75acda6-01f2-47ab-abc9-0feabdcd529d","code":"14a","tekst":"De kandidaat kan voorbeelden van grondrechten die horen bij de pluriforme samenleving, herleiden tot artikelen in de Grondwet;","examen":"SE"},
     {"id":"96694c22-cec6-417d-a1f4-67dff73e757a","code":"14b","tekst":"De kandidaat kan de waarden noemen die ten grondslag liggen aan de grondrechten;","examen":"SE"},
     {"id":"1732cb83-e43f-4fa8-900d-941590bc638f","code":"14c","tekst":"De kandidaat kan uitleggen wat het verschil is tussen morele verplichtingen en plichten;","examen":"SE"},
     {"id":"cf59d6ec-b049-4112-8cc8-98f1c07ed472","code":"14d","tekst":"De kandidaat kan kenmerken van een pluriforme samenleving beschrijven.","examen":"SE"}]},
@@ -3411,8 +3404,8 @@
     {"id":"86330c5f-2b17-4dcb-9872-d190adbf9d7b","code":"5b","tekst":"De kandidaat kan voorbeelden geven van internationale invloed op het Nederlandse beleid en de Nederlandse regelgeving ten aanzien van de praktijk van de rechtsstaat.","examen":"SE"}]}]},
   {"id":"de76c704-e43d-4fae-af12-04809e053828","code":"C","naam":"Parlementaire democratie","examen":"SE","subdomeinen":[
    {"id":"2c9c1548-267a-402b-a0f9-73e58e9061c8","code":"C1","naam":"Politieke rechten; de structuur van de democratie","examen":"SE","eindtermen":[
-    {"id":"b5d6a326-a342-40e5-ae2e-06fe8d39241e","code":"6a","tekst":"De kandidaat kan voorbeelden van politieke rechten die inwoners van Lederland hebben, herleiden tot artikelen in de Grondwet;","examen":"SE"},
-    {"id":"55dedc15-817e-444e-b77c-2b31a9599bd1","code":"6b","tekst":"De kandidaat kan de waarden noemen die aan de democratie ten grondslag liggen;","examen":"SE"},
+    {"id":"b5d6a326-a342-40e5-ae2e-06fe8d39241e","code":"6a","tekst":"De kandidaat kan voorbeelden van politieke rechten die inwoners van Nederland hebben, herleiden tot artikelen in de Grondwet;","examen":"SE"},
+    {"id":"55dedc15-817e-444e-b77c-2b31a9599bd1","code":"6b","tekst":"De kandidaat kan de waarden noemen die aan democratie ten grondslag liggen;","examen":"SE"},
     {"id":"d5d224f9-8288-44ae-adcc-1142e7f7c9af","code":"6c","tekst":"De kandidaat kan de structuur van de representatieve democratie in Nederland uitleggen op gemeentelijk, provinciaal, landelijk niveau;","examen":"SE"},
     {"id":"addfe090-522a-48fd-9f88-d7604f445429","code":"6d","tekst":"De kandidaat kan de structuur van de vertegenwoordiging op EU-niveau uitleggen.","examen":"SE"}]},
    {"id":"40ffd2b4-087a-427c-b123-d869f7febf4f","code":"C2","naam":"De praktijk van de parlementaire democratie","examen":"SE","eindtermen":[
@@ -3433,7 +3426,7 @@
     {"id":"6332aba1-391f-4ce5-9051-99b897835a35","code":"10c","tekst":"De kandidaat kan kenmerken van de Nederlandse verzorgingsstaat beschrijven.","examen":"SE"}]},
    {"id":"f1f99e91-6fd9-49c8-9c2a-e7898d6d50c5","code":"D3","naam":"De praktijk van de verzorgingsstaat","examen":"SE","eindtermen":[
     {"id":"ec388887-2c30-499a-af37-2c3d1cc9b770","code":"11a","tekst":"De kandidaat kan hoofdlijnen aangeven van politieke discussies over de praktijk van de verzorgingsstaat en de opvattingen van politieke partijen hierover;","examen":"SE"},
-    {"id":"04561a48-692a-4011-8deb-aa04b98960f3","code":"11b","tekst":"De kandidaat kan het proces beschrijven van een mogelijk terugtredende rol van de verzorgingsstaat en de wisselwerking die zich daarbij voordoet tussen politiek n samenleving;","examen":"SE"},
+    {"id":"04561a48-692a-4011-8deb-aa04b98960f3","code":"11b","tekst":"De kandidaat kan het proces beschrijven van een mogelijk terugtredende rol van de verzorgingsstaat en de wisselwerking die zich daarbij voordoet tussen politiek en samenleving;","examen":"SE"},
     {"id":"b76ed919-6741-4786-8ab1-acc130f2f7e4","code":"11c","tekst":"De kandidaat kan de relatie tussen de verzorgingsstaat en sociale ongelijkheid uitleggen.","examen":"SE"}]},
    {"id":"692f7fc2-8f54-4604-8f71-2b77dbbb555d","code":"D4","naam":"Internationale vergelijking en internationale organisaties","examen":"SE","eindtermen":[
     {"id":"b6f44dc4-ad65-4559-b34a-49f818e0d5ba","code":"12a","tekst":"De kandidaat kan een vergelijking maken tussen de Nederlandse verzorgingsstaat en die in een ander westers land;","examen":"SE"},
@@ -3442,7 +3435,7 @@
    {"id":"f9c497e3-84b4-4d08-972c-5c0254e811d1","code":"E1","naam":"Geschiedenis van de pluriforme samenleving","examen":"SE","eindtermen":[
     {"id":"36f4ebb5-12db-4098-9be6-e910d532ab5f","code":"13","tekst":"De kandidaat kan uitleggen onder invloed van welke factoren de huidige pluriforme samenleving in Nederland is ontstaan en welke actoren erbij betrokken zijn.","examen":"SE"}]},
    {"id":"9c665a4a-643c-4d1d-a0cc-4396d1e45ae2","code":"E2","naam":"Grondrechten die horen bij de pluriforme samenleving","examen":"SE","eindtermen":[
-    {"id":"5ae3f253-8473-466e-b714-f895e07f2d18","code":"14a","tekst":"De kandidaat kan voorbeelden van grondrechten die horen bij pluriforme samenleving, herleiden tot artikelen in de Grondwet;","examen":"SE"},
+    {"id":"5ae3f253-8473-466e-b714-f895e07f2d18","code":"14a","tekst":"De kandidaat kan voorbeelden van grondrechten die horen bij de pluriforme samenleving, herleiden tot artikelen in de Grondwet;","examen":"SE"},
     {"id":"8ff0871c-25d9-408c-b0ef-1c938f2ebf06","code":"14b","tekst":"De kandidaat kan de waarden noemen die ten grondslag liggen aan de grondrechten;","examen":"SE"},
     {"id":"3e99e520-ce3d-4cf0-bfa8-a2105f4879b8","code":"14c","tekst":"De kandidaat kan uitleggen wat het verschil is tussen morele verplichtingen en plichten;","examen":"SE"},
     {"id":"3e43eb31-2781-454f-96b7-0e497407f5cd","code":"14d","tekst":"De kandidaat kan kenmerken van een pluriforme samenleving beschrijven.","examen":"SE"}]},
@@ -3468,7 +3461,7 @@
    {"id":"00c494fc-a85c-4ac1-88fc-608ef169638c","code":"4b","tekst":"De kandidaat kan uitleggen dat mensen bij een subcultuur (willen) horen en dat elke subcultuur invloed heeft op het gedrag","soorten":["bb"],"examen":"SE"},
    {"id":"30c014d4-a8ba-4e80-b282-638c5d26f0d7","code":"4c","tekst":"De kandidaat kan de rol van onderwijs beschrijven in de ontwikkeling van een mens als lid van de samenleving.","soorten":["bb"],"examen":"SE"},
    {"id":"39eae50c-76fa-4674-8b7e-681b87bccd87","code":"5a","tekst":"De kandidaat kan beschrijven hoe een mens zich ontwikkelt tot lid van de samenleving en de invloed van het socialisatieproces herkennen en beschrijven;","soorten":["kb","gl","tl"],"examen":"SE"},
-   {"id":"9f599672-078c-4734-bd51-6579ef252663","code":"5b","tekst":"De kandidaat kan uitleggen dat mensen bij een subcultuur (willen) horen en dat elke subcultuur invloed heefet op het gedrag en socialisatieproces;","soorten":["kb","gl","tl"],"examen":"SE"},
+   {"id":"9f599672-078c-4734-bd51-6579ef252663","code":"5b","tekst":"De kandidaat kan uitleggen dat mensen bij een subcultuur (willen) horen en dat elke subcultuur invloed heeft op het gedrag en socialisatieproces;","soorten":["kb","gl","tl"],"examen":"SE"},
    {"id":"e7f97f85-2559-4eff-bc26-0a1496c0cda3","code":"5c","tekst":"De kandidaat kan de rol van onderwijs (als socialiserende instantie) beschrijven in de ontwikkeling van een mens als lid van de samenleving.","soorten":["kb","gl","tl"],"examen":"SE"}]},
   {"id":"52590467-231e-42b1-9a06-92568a6b74e1","code":"K5","naam":"Sociale verschillen","examen":"SE","eindtermen":[
    {"id":"819ac077-f421-4285-9011-2bbf94c8869b","code":"6a","tekst":"De kandidaat kan met voorbeelden beschrijven wat sociale verschillen zijn en hoe die veroorzaakt worden, en beschrijven hoe de plaats van een mens op de maatschappelijke ladder kan veranderen","soorten":["bb"],"examen":"SE"},
@@ -3578,14 +3571,14 @@
   {"id":"5a136e8a-612f-4123-8dd5-e9b6eb45ba8c","code":"A","naam":"Vaardigheden","examen":"CE+SE","subdomeinen":[
    {"id":"9a13989c-4eaf-4086-b64f-a2b363f3f0c4","code":"A1","naam":"Informatievaardigheden","examen":"CE+SE","eindtermen":[
     {"id":"f9630f67-48d1-4ee1-805d-ac35b7210106","code":"1a","tekst":"De kandidaat kan benodigde informatie verwerven en selecteren uit digitale en niet-digitale bronnen","examen":"CE+SE"},
-    {"id":"370ff797-926f-44be-b72f-a8a43614aaf7","code":"1b","tekst":"De kandidaat informatie verwerken en daaruit beredeneerde conclusies trekken","examen":"CE+SE"},
+    {"id":"370ff797-926f-44be-b72f-a8a43614aaf7","code":"1b","tekst":"De kandidaat kan informatie verwerken en daaruit beredeneerde conclusies trekken","examen":"CE+SE"},
     {"id":"ff6a5fca-52ab-4087-8db1-8af68eefdfba","code":"1c","tekst":"De kandidaat kan de resultaten van een leeractiviteit beschrijven en presenteren","examen":"CE+SE"}]},
    {"id":"86c04da1-14f5-4ae3-a2e3-e54588670f8a","code":"A2","naam":"Concept-contextbenadering","examen":"CE+SE","eindtermen":[
-    {"id":"d0a88faa-0911-4678-8804-0f5679b71f63","code":"2a","tekst":"De kandidaat kan denkvaardigheden toepassen op de hoofdconcepten vorming, verhouding, binding en verandering en kernconepten sociale cohesie, sociale institutie, groepsvorming, cultuut, socialisatie/acculturatie, identiteit, sociale gelijkheid/ongelijkheid, rationalisering, individualisering, institutionalisering, politieke institutie, representatie/representativiteit, politieke socialisatie, ideologie, macht/gezag, conflict/samenwerking, democratisering, globalisering en staatsvorming","examen":"CE+SE"},
-    {"id":"ca9dd9a9-5054-41fd-9159-3477af764760","code":"2b","tekst":"De kandidaat kan denkvaardigheden toepassen op contexten, daarbij gebruik makend van hoofd- en kernconcepten. Het betreft zowel de in de domeinen beschrijven contexten als andere contexten","examen":"CE+SE"},
+    {"id":"d0a88faa-0911-4678-8804-0f5679b71f63","code":"2a","tekst":"De kandidaat kan denkvaardigheden toepassen op de hoofdconcepten vorming, verhouding, binding en verandering en kernconcepten sociale cohesie, sociale institutie, groepsvorming, cultuur, socialisatie/acculturatie, identiteit, sociale gelijkheid/ongelijkheid, rationalisering, individualisering, institutionalisering, politieke institutie, representatie/representativiteit, politieke socialisatie, ideologie, macht/gezag, conflict/samenwerking, democratisering, globalisering en staatsvorming","examen":"CE+SE"},
+    {"id":"ca9dd9a9-5054-41fd-9159-3477af764760","code":"2b","tekst":"De kandidaat kan denkvaardigheden toepassen op contexten, daarbij gebruik makend van hoofd- en kernconcepten. Het betreft zowel de in de domeinen beschreven contexten als andere contexten","examen":"CE+SE"},
     {"id":"eaf9bc40-2483-4104-8bd0-9fbcf454f3a4","code":"2c","tekst":"De kandidaat kan verbanden leggen tussen en binnen de in de domeinen beschreven contexten met behulp van hoofd- en kernconcepten","examen":"CE+SE"},
-    {"id":"913e5581-866c-4371-9cb1-12b6eca48f7f","code":"2d","tekst":"De kandidaat kan verbanden leggen tussen en binnen andere contexten me behulp van hoofd- en kernconcepten","examen":"CE+SE"},
-    {"id":"0fd61cad-6371-4f02-88b9-244c2941cdfa","code":"2e","tekst":"De kandidaat kan de sociaalwetenschappelijke paradigma's functionalisme-paradigma, conflict-paradigma, sociaalconstructivisme-paradigma en rationele actor-paradigma betreffende de hoofd- en kernconepten onderscheiden en deze sociaalwetenschappelijke paradigma's herkennen in visies op maatschappelijke verschijnselen en ontwikkelingen.","examen":"CE+SE"}]},
+    {"id":"913e5581-866c-4371-9cb1-12b6eca48f7f","code":"2d","tekst":"De kandidaat kan verbanden leggen tussen en binnen andere contexten met behulp van hoofd- en kernconcepten","examen":"CE+SE"},
+    {"id":"0fd61cad-6371-4f02-88b9-244c2941cdfa","code":"2e","tekst":"De kandidaat kan de sociaalwetenschappelijke paradigma's functionalisme-paradigma, conflict-paradigma, sociaalconstructivisme-paradigma en rationele actor-paradigma betreffende de hoofd- en kernconcepten onderscheiden en deze sociaalwetenschappelijke paradigma's herkennen in visies op maatschappelijke verschijnselen en ontwikkelingen.","examen":"CE+SE"}]},
    {"id":"a217234d-5de7-480f-aeef-c37eabc9d50f","code":"A3","naam":"Onderzoeksvaardigheden","examen":"CE+SE","eindtermen":[
     {"id":"4482e3c1-bdfa-4030-8a87-fa15cb8cfd63","code":"3a","tekst":"De kandidaat kan gegeven onderzoeksresultaten beoordelen op betrouwbaarheid, validiteit en representativiteit","examen":"CE+SE"},
     {"id":"2d6c4af4-04f5-4b83-96ec-f010f14b534b","code":"3b","tekst":"De kandidaat kan een eenvoudig onderzoek opzetten en uitvoeren over een concreet maatschappelijk verschijnsel","examen":"CE+SE"},
@@ -3598,7 +3591,7 @@
    {"id":"eba5c937-573f-4f04-9208-ce7a7b1f915a","code":"B3","naam":"Visies vanuit paradigma's op socialisatie en politieke socialisatie","examen":"CE","eindtermen":[
     {"id":"27535f9d-2e2b-42bc-b6b6-bb3aa0f3da7f","code":"6","tekst":"De kandidaat kan verschillende visies op socialisatie en politieke socialisatie vanuit drie sociaalwetenschappelijke paradigma's onderscheiden","examen":"CE"}]},
    {"id":"164002c3-b903-4f64-ad75-3383ebf6d8fb","code":"B4","naam":"Socialisatie binnen een specifieke context","examen":"SE","eindtermen":[
-    {"id":"a8e4f0a9-4b3f-48d2-bcc0-99cf8004b47b","code":"7","tekst":"De kandidaat kan in hoofdlijnen maatschappelijke ontwikkelingen beschrijven die van invloed zijn op socialisatieprocessen in een specifieke context en op de rol van socialisatoren daarin. Hij kan tevens conclusies trekken over de veranderde socialisatieprcessen.","examen":"SE"}]},
+    {"id":"a8e4f0a9-4b3f-48d2-bcc0-99cf8004b47b","code":"7","tekst":"De kandidaat kan in hoofdlijnen maatschappelijke ontwikkelingen beschrijven die van invloed zijn op socialisatieprocessen in een specifieke context en op de rol van socialisatoren daarin. Hij kan tevens conclusies trekken over de veranderde socialisatieprocessen.","examen":"SE"}]},
    {"id":"59c29633-b935-48ab-b840-b6a480aa8b4f","code":"B5","naam":"Overheidsbeleid en standpunten van politieke partijen","examen":"SE","eindtermen":[
     {"id":"6b2793c4-9473-41a9-9881-75aa4236698b","code":"8","tekst":"De kandidaat kan weergeven op welke wijze de overheid invloed tracht uit te oefenen op het proces van (politieke) socialisatie. Hij kan tevens afleiden welke opvattingen aanhangers van politieke stromingen hebben over de rol van de overheid binnen een specifieke context.","examen":"SE"}]}]},
   {"id":"1257e273-c256-48aa-ab44-01fb3f876522","code":"C","naam":"Verhouding (binnen een specifieke context)","examen":"CE","subdomeinen":[
@@ -3639,7 +3632,7 @@
     {"id":"a0f42da9-bf31-4dd8-b11b-aec95bb29d97","code":"24","tekst":"De kandidaat kan een actualiteit analyseren met behulp van hoofd- en kernconcepten.","examen":"SE"}]}]},
   {"id":"f94e1efb-1e6b-4300-898b-497cd40b82c9","code":"G","naam":"Analyse van/onderzoek doen naar een politieke actualiteit (binnen een specifieke context)","examen":"SE","subdomeinen":[
    {"id":"e4e02540-8204-410e-9676-80558c370712","code":"G1","naam":"Politieke en sociale participatie","examen":"SE","eindtermen":[
-    {"id":"9bb34433-5ed1-470c-9445-b55501513069","code":"25","tekst":"De kandidaat kan onderscheid maken tussen de verschillende vormen van politieke en sociale participatie. Tevens kan hij de wenselijkheid van participatie beoordelen met behulp van hoofden kernconcepten.","examen":"SE"}]},
+    {"id":"9bb34433-5ed1-470c-9445-b55501513069","code":"25","tekst":"De kandidaat kan onderscheid maken tussen de verschillende vormen van politieke en sociale participatie. Tevens kan hij de wenselijkheid van participatie beoordelen met behulp van hoofd- en kernconcepten.","examen":"SE"}]},
    {"id":"a6a5660b-fad4-4f3c-9fd3-51214b9d8212","code":"G2","naam":"Het belang van verkiezingen","examen":"SE","eindtermen":[
     {"id":"f03c925d-6df9-487a-9cc4-22d6d39a4107","code":"26","tekst":"De kandidaat kan met behulp van hoofd- en kernconcepten beschrijven wat het belang is van vrije en eerlijke verkiezingen.","examen":"SE"}]},
    {"id":"1eed64b0-b72e-4856-8693-fa8d76c8982c","code":"G3","naam":"Verkiezingen in Nederland en een ander land","examen":"SE","eindtermen":[
@@ -3744,10 +3737,10 @@
     {"id":"3635e1b8-64ef-4d18-84f6-aeed7957e5ed","code":"8b","tekst":"De kandidaat kan binnen de verhouding van individu en gemeenschap de rol aangeven van integriteit en verantwoordelijkheid.","examen":"CE"}]}]},
   {"id":"46a299ac-aab1-4943-bb05-cbc99f7ca777","code":"D","naam":"Sociale filosofie","examen":"CE","subdomeinen":[
    {"id":"5a26a310-954b-427b-b81f-b418bc3316db","code":"D1","naam":"Centrale begrippen","examen":"CE","eindtermen":[
-    {"id":"090914a1-c3b4-4545-96a2-6128958ff361","code":"9","tekst":"De kandidaat kan een aantal centrale begrippen uit de sociale filosifie herkennen, uitleggen en in een filosofische context toepassen.","examen":"CE"}]},
+    {"id":"090914a1-c3b4-4545-96a2-6128958ff361","code":"9","tekst":"De kandidaat kan een aantal centrale begrippen uit de sociale filosofie herkennen, uitleggen en in een filosofische context toepassen.","examen":"CE"}]},
    {"id":"959a15ae-fee2-4cdd-8265-4ca572f044b8","code":"D2","naam":"Schaarste, begeerte en macht","examen":"CE","eindtermen":[
     {"id":"cd0ba9bd-9ab5-4344-bba0-8cb0a431fd4f","code":"10a","tekst":"De kandidaat kan uitleggen wat de aard en functie is van menselijke begeerten en behoeften en wat de samenhang is tussen schaarste en behoeften.","examen":"CE"},
-    {"id":"48db0df8-ee19-480c-81c5-fd550e282617","code":"10b","tekst":"De kanidaat kan verschillende opvattingen over de oorsprong van macht en de vormen van macht herkennen, uitleggen en in een filosofische context toepassen.","examen":"CE"}]},
+    {"id":"48db0df8-ee19-480c-81c5-fd550e282617","code":"10b","tekst":"De kandidaat kan verschillende opvattingen over de oorsprong van macht en de vormen van macht herkennen, uitleggen en in een filosofische context toepassen.","examen":"CE"}]},
    {"id":"77f36511-fbf9-467c-83c0-7ed5f7699088","code":"D3","naam":"Ideologie","examen":"CE","eindtermen":[
     {"id":"c951e7cf-cb2a-47dd-8b6e-2e6ee447a1f0","code":"11","tekst":"De kandidaat kan uitleggen wat de rol en invloed is van ideologieën in de maatschappij. Hij kan daarbij aangeven wat de filosofische en/of levensbeschouwelijke uitgangspunten van ideologieën zijn.","examen":"CE"}]}]}]},
  {"id":"filosofie-vwo","naam":"Filosofie vwo","slo":"2cca3c55-97fd-4b32-a9eb-1d6c42a314e2","vakcodes":["0311"],"soorten":["vwo"],"ingang":"Vanaf CE 2020","vanaf":null,"tm":null,"domeinen":[
@@ -3788,7 +3781,7 @@
     {"id":"598c059d-0dae-457c-9a98-d2f3dca249cc","code":"11","tekst":"De kandidaat kan aangeven hoe in de twintigste eeuw kennis niet op zichzelf wordt beschouwd maar ingebed is in de context van o.a. taal, geschiedenis en cultuur, sociaal-economische belangen, genderprocessen, media.","examen":"CE"}]}]},
   {"id":"655953eb-223b-416d-b2f1-5f5a6fea8296","code":"E","naam":"Wetenschapsfilosofie","examen":"CE","subdomeinen":[
    {"id":"2f80e8ff-cec2-4323-9135-cb7e4a40ef16","code":"E1","naam":"Centrale begrippen en toonaangevende visies","examen":"CE","eindtermen":[
-    {"id":"835eb209-797f-47d9-b48c-2ee0c50f6980","code":"12","tekst":"De kandidaat kan een aantal centrale begrippen en toonaangevende visies uit de wetenschap","examen":"CE"}]},
+    {"id":"835eb209-797f-47d9-b48c-2ee0c50f6980","code":"12","tekst":"De kandidaat kan een aantal centrale begrippen en toonaangevende visies uit de wetenschapsfilosofie herkennen, uitleggen en in een filosofische context toepassen en evalueren.","examen":"CE"}]},
    {"id":"45ca004e-a70f-4421-88f6-70f2e242af18","code":"E2","naam":"Wetenschappelijke kennis","examen":"CE","eindtermen":[
     {"id":"b8526d42-e700-44c2-9516-5d46fc1d387c","code":"13","tekst":"De kandidaat kan verschillende opvattingen over de status van wetenschappelijke kennis weergeven, herkennen, uitleggen en in een filosofische context toepassen en evalueren; hij kan uitleggen wat het onderscheid is tussen natuurwetenschappen, sociale wetenschappen en geesteswetenschappen.","examen":"CE"}]},
    {"id":"aaedc626-c42f-4015-b89a-adf53c64fd6e","code":"E3","naam":"Wetenschap en samenleving","examen":"CE","eindtermen":[
@@ -3832,17 +3825,17 @@
    {"id":"32cc33be-7517-41e9-810b-9c81430dc598","code":"2c","tekst":"De kandidaat kan daarbij aangeven hoe zijn ervaring, interesses, kennis en opvattingen zich verhouden tot die van anderen, onder wie zijn medeleerlingen.","examen":"SE"}]},
   {"id":"4dab39e5-e832-4814-b8c2-fcc6c536b895","code":"B","naam":"Verbreden","examen":"SE","eindtermen":[
    {"id":"752b0141-548b-4087-8652-507098b26379","code":"3","tekst":"De kandidaat kan ervaringen met nieuwe kunstzinnige activiteiten die worden aangeboden in een levensechte, professionele context, beschouwen en waarderen.","examen":"SE"},
-   {"id":"dab47391-592a-499b-ae35-fcc6e571eb7b","code":"4a","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen feit en fictie.","examen":"SE"},
-   {"id":"f9e5dabd-afab-40e8-9fa6-71f3d89309ec","code":"4b","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen schoonheid en lelijkheid;","examen":"SE"},
-   {"id":"510eccf7-137d-48a9-9c19-bfecc12816e1","code":"4c","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen autonoom en toegepast;","examen":"SE"},
-   {"id":"80195b6e-bbb4-4e01-bf20-a9b3e95daae0","code":"4d","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen ambachtelijk en industrieel;","examen":"SE"},
-   {"id":"72819d11-2e41-4f3e-8529-9c8c0cf767db","code":"4e","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen amusement en engagement;","examen":"SE"},
-   {"id":"8b478bb6-42eb-43dc-956e-74bf7f008b00","code":"4f","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen digitaal en analoog;","examen":"SE"},
-   {"id":"fe055c94-a744-433b-9861-cd243f86fcc4","code":"4g","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen individueel en coöperatief;","examen":"SE"},
-   {"id":"ac066a4c-08b5-4ae8-a128-f479b380211a","code":"4h","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen traditie en innovatie;","examen":"SE"},
-   {"id":"4308c8f9-3e26-4391-9e34-6ce8eaea06a6","code":"4i","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen herkenning en vervreemding;","examen":"SE"},
-   {"id":"1091eac4-7118-4f0d-8278-b850270b2f10","code":"4j","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen monodisciplinair, multidisciplinair, interdisciplinair;","examen":"SE"},
-   {"id":"5a3c2f79-d790-4c83-9646-81b7449afba9","code":"4k","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste drie kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen lokaal en globaal.","examen":"SE"}]},
+   {"id":"dab47391-592a-499b-ae35-fcc6e571eb7b","code":"4a","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen feit en fictie.","examen":"SE"},
+   {"id":"f9e5dabd-afab-40e8-9fa6-71f3d89309ec","code":"4b","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen schoonheid en lelijkheid;","examen":"SE"},
+   {"id":"510eccf7-137d-48a9-9c19-bfecc12816e1","code":"4c","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen autonoom en toegepast;","examen":"SE"},
+   {"id":"80195b6e-bbb4-4e01-bf20-a9b3e95daae0","code":"4d","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen ambachtelijk en industrieel;","examen":"SE"},
+   {"id":"72819d11-2e41-4f3e-8529-9c8c0cf767db","code":"4e","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen amusement en engagement;","examen":"SE"},
+   {"id":"8b478bb6-42eb-43dc-956e-74bf7f008b00","code":"4f","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen digitaal en analoog;","examen":"SE"},
+   {"id":"fe055c94-a744-433b-9861-cd243f86fcc4","code":"4g","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen individueel en coöperatief;","examen":"SE"},
+   {"id":"ac066a4c-08b5-4ae8-a128-f479b380211a","code":"4h","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen traditie en innovatie;","examen":"SE"},
+   {"id":"4308c8f9-3e26-4391-9e34-6ce8eaea06a6","code":"4i","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen herkenning en vervreemding;","examen":"SE"},
+   {"id":"1091eac4-7118-4f0d-8278-b850270b2f10","code":"4j","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen monodisciplinair, multidisciplinair, interdisciplinair;","examen":"SE"},
+   {"id":"5a3c2f79-d790-4c83-9646-81b7449afba9","code":"4k","tekst":"De kandidaat kan inhoud, vorm en betekenis van uitingen in tenminste vier kunstdisciplines vanuit een of meerdere van de volgende dimensies beschouwen lokaal en globaal.","examen":"SE"}]},
   {"id":"ade20844-52d8-4403-9c32-75dba1044ea8","code":"C","naam":"Verdiepen","examen":"SE","eindtermen":[
    {"id":"b0d2a4bc-be73-4719-85f1-8f4f66857316","code":"5","tekst":"De kandidaat kan, individueel en/of in een klein team van medeleerlingen een artistiek creatief proces of een aspect daarvan onderzoeken.","examen":"SE"},
    {"id":"459af9ef-01b2-4eea-9b7f-a7e1ae322f3e","code":"6a","tekst":"De kandidaat kan hierbij gebruik maken van voor dit onderzoek of proces geschikte werkwijzen, in de vorm van praktische activiteiten en beschouwend onderzoek.","examen":"SE"},
@@ -3875,7 +3868,7 @@
    {"id":"bf96af56-0245-46fb-9d33-dc29a0c4bb0e","code":"B2","naam":"Kunst en esthetica","examen":"CE","eindtermen":[
     {"id":"2c46b2f1-8c19-4676-b17e-aaa3e0ea08ec","code":"3","tekst":"De kandidaat kan aangeven welke ideeën over schoonheid in kunst en kunstwaardering een rol spelen.","examen":"CE"}]},
    {"id":"5a03a578-3841-4ba9-9e0a-2e8c4abcb408","code":"B3","naam":"Kunstenaar en opdrachtgever; politieke en economische macht","examen":"CE","eindtermen":[
-    {"id":"8b74e0cb-1538-4a85-8678-501ece4f493a","code":"4","tekst":"De kandidaat kan kan aangeven welke invloed opdrachtgevers en politieke ideeën hebben op de rol en de inhoud van kunst en op de positie van de kunstenaar.","examen":"CE"}]},
+    {"id":"8b74e0cb-1538-4a85-8678-501ece4f493a","code":"4","tekst":"De kandidaat kan aangeven welke invloed opdrachtgevers en politieke ideeën hebben op de rol en de inhoud van kunst en op de positie van de kunstenaar.","examen":"CE"}]},
    {"id":"2c719921-ac9f-4bde-909a-6b25351f4031","code":"B4","naam":"Kunst en vermaak","examen":"CE","eindtermen":[
     {"id":"d4527636-12c5-491d-8e2f-c11f653c9de5","code":"5","tekst":"De kandidaat kan aangeven hoe vorm en inhoud bepaald worden door de vermaaksfuncties van kunst in relatie tot het daarbij betrokken publiek.","examen":"CE"}]},
    {"id":"c8469d8c-cd27-4ebd-a581-76bf1ea8b9a3","code":"B5","naam":"Kunst, wetenschap en techniek","examen":"CE","eindtermen":[
@@ -3899,8 +3892,7 @@
    {"id":"f2c4a0c6-84b7-439a-9e28-e993816d7d55","code":"B1","naam":"Kunst en religie, levensbeschouwing","examen":"CE","eindtermen":[
     {"id":"1edc43a8-fd52-4393-8622-fa5b86a88b7c","code":"2","tekst":"De kandidaat kan aangeven met welke visies, doelen, middelen en inhouden de kunsten religieuze en/of levensbeschouwelijke uitgangspunten vertolken.","examen":"CE"}]},
    {"id":"5486ab67-4882-41e4-bc0c-27bac858323d","code":"B2","naam":"Kunst en esthetica","examen":"CE","eindtermen":[
-    {"id":"f12a6197-3ffb-4f82-8ba0-0683c290ec82","code":"3","tekst":"De kandidaat kan aangeven welke ideeën over schoonheid in kunst en kunstwaardering een rol spelen.","examen":"CE"},
-    {"id":"19657a9f-fb5a-448c-9d0d-3014158690cb","code":"4","tekst":"De kandidaat kan kan aangeven welke invloed opdrachtgevers en politieke ideeën hebben op de rol en de inhoud van kunst en op de positie van de kunstenaar.","examen":"CE"}]},
+    {"id":"f12a6197-3ffb-4f82-8ba0-0683c290ec82","code":"3","tekst":"De kandidaat kan aangeven welke ideeën over schoonheid in kunst en kunstwaardering een rol spelen.","examen":"CE"}]},
    {"id":"a58ad31f-37fc-405a-afee-3f0b57eb4c13","code":"B3","naam":"Kunstenaar en opdrachtgever; politieke en economische macht","examen":"CE","eindtermen":[
     {"id":"aecb0c67-0def-4b81-897a-3b829d5109cd","code":"4","tekst":"De kandidaat kan aangeven welke invloed opdrachtgevers en politieke ideeën hebben op de rol en de inhoud van kunst en op de positie van de kunstenaar.","examen":"CE"}]},
    {"id":"3af66fe3-c606-483c-9cf8-09f9e6b56a3e","code":"B4","naam":"Kunst en vermaak","examen":"CE","eindtermen":[
@@ -3936,7 +3928,7 @@
    {"id":"4d8baf2b-ae99-4295-9644-bc311b2a8f28","code":"A3","naam":"Eigen beeldend werk","examen":"SE","eindtermen":[
     {"id":"3a291583-f017-4b91-b7a8-b8ef73f9968f","code":"3","tekst":"De kandidaat kan eigen beeldend werk en werkproces beschrijven en beargumenteerd evalueren","examen":"SE"}]}]},
   {"id":"541af3a4-85b3-437f-becf-9756f9a07d56","code":"B","naam":"Praktijk","examen":"SE","eindtermen":[
-   {"id":"70b8b408-3df4-41e1-a66a-68950b93cbdb","code":"4","tekst":"De kandidaat kan probleemstellingen met betrekking tot zowel autonome als toegepaste beeldende kunst en vormgeving onderzoeken en de daaruit ontwikkelde ideeën in een beeldende verwerking uitvoeren, daarbij beeldende middelen aanwenden in een doelgericht werkproces en het werk zo presenteren dat de beschouwe inzicht krijgt in het werkproces.","examen":"SE"}]},
+   {"id":"70b8b408-3df4-41e1-a66a-68950b93cbdb","code":"4","tekst":"De kandidaat kan probleemstellingen met betrekking tot zowel autonome als toegepaste beeldende kunst en vormgeving onderzoeken en de daaruit ontwikkelde ideeën in een beeldende verwerking uitvoeren, daarbij beeldende middelen aanwenden in een doelgericht werkproces en het werk zo presenteren dat de beschouwer inzicht krijgt in het werkproces.","examen":"SE"}]},
   {"id":"2bd1d16a-a01a-4e25-88b6-60b1c75d8c7c","code":"C","naam":"Oriëntatie op studie en beroep","examen":"SE"}]},
  {"id":"kunst-muziek-havo","naam":"Kunst (muziek) havo","slo":"10db770c-3ad1-40f8-86b2-e5a58c9ff944","vakcodes":["1031"],"soorten":["havo"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"efc5b46e-9b9d-441e-b5b5-5f0429387a14","code":"A","naam":"Vaktheorie","examen":"SE","subdomeinen":[
@@ -4011,7 +4003,7 @@
     {"id":"dda60955-e30e-4f56-9513-9b4f510ce329","code":"1b","tekst":"De kandidaat kan mede op basis van bronnenmateriaal in een gegeven cultureel-maatschappelijke context samenhangen aangeven tussen functie, vorm en inhoud van toneel.","examen":"SE"},
     {"id":"64e82e36-9fce-4630-b548-d2e7af32db22","code":"1c","tekst":"De kandidaat kan mede op basis van bronnenmateriaal in een gegeven cultureel-maatschappelijke context dramatische aspecten benoemen van vormgegeven informatie op televisie en aangeven met welk doel ze zijn ingezet.","examen":"SE"}]},
    {"id":"c063f892-e00c-4f08-84be-d731a944b414","code":"A2","naam":"Geschiedenis","examen":"SE","eindtermen":[
-    {"id":"3cbce259-c228-44d0-98a8-3d1cd01b4e57","code":"2","tekst":"De kandidaat kan de geschiedenis van het westerse theater in hoofdlijnen aangeven mede aan de hand van de historische en/of sociaalmaatschappelijke context van enkele speelstijlen en voor toneel belangrijke personen.","examen":"SE"}]},
+    {"id":"3cbce259-c228-44d0-98a8-3d1cd01b4e57","code":"2","tekst":"De kandidaat kan de geschiedenis van het westerse theater in hoofdlijnen aangeven mede aan de hand van de historische en/of sociaal-maatschappelijke context van enkele speelstijlen en voor toneel belangrijke personen.","examen":"SE"}]},
    {"id":"e786b8c9-5f8c-40e8-a09d-a4139801cc46","code":"A3","naam":"Betekenis","examen":"SE","eindtermen":[
     {"id":"396a8a47-e529-444e-af29-8f9689ddce44","code":"3a","tekst":"De kandidaat kan de onderlinge samenhang benoemen van de belangrijkste theatrale begrippen.","examen":"SE"},
     {"id":"18d8352c-b921-4aef-a3e5-9c4b941b4c32","code":"3b","tekst":"De kandidaat kan theatrale conventies aangeven en aanwijzen, evenals de betekenissen die ze kunnen oproepen.","examen":"SE"}]},
@@ -4022,7 +4014,7 @@
   {"id":"77254dcf-a411-4d54-a8bb-80932bc9f5c6","code":"B","naam":"Praktijk","examen":"SE","subdomeinen":[
    {"id":"98f4c52c-b47a-482c-b21c-14ce03414c25","code":"B1","naam":"Spelen","examen":"SE","eindtermen":[
     {"id":"c25b4a27-2eca-4bb9-abf5-48e086b7352c","code":"5a","tekst":"De kandidaat kan spelgegevens combineren en toepassen, en daarbij gebruikmaken van timing en verandering in stemgebruik en bewegingspatroon.","examen":"SE"},
-    {"id":"03ece917-23a3-4350-934c-fd00753e6504","code":"5b","tekst":"De kandiaat kan de interactie tussen personages intensiveren door middel van actie en reactie.","examen":"SE"},
+    {"id":"03ece917-23a3-4350-934c-fd00753e6504","code":"5b","tekst":"De kandidaat kan de interactie tussen personages intensiveren door middel van actie en reactie.","examen":"SE"},
     {"id":"73b3dc97-782d-4a77-9811-28791dca04ac","code":"5c","tekst":"De kandidaat kan in spel een sociaal of maatschappelijk vraagstuk analyseren en onderzoeken.","examen":"SE"}]},
    {"id":"fec1d457-1958-4a5e-b69a-4edefdfa22cc","code":"B2","naam":"Vormgeven","examen":"SE","eindtermen":[
     {"id":"6c29f885-ef4e-4378-8104-8658a07efc1f","code":"6a","tekst":"De kandidaat kan een rol opbouwen gebaseerd op personage en dramatische ontwikkeling.","examen":"SE"},
@@ -4117,7 +4109,7 @@
   {"id":"e5911a6f-59e7-4d31-8343-d1f6e656405f","code":"C","naam":"Oriëntatie op studie en beroep","examen":"SE"}]},
  {"id":"muziek-vmbo","naam":"Muziek vmbo gl/tl","slo":"b808437d-5a94-4644-8991-b70eab5c3420","vakcodes":["0413"],"soorten":["gl","tl"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"2368b511-e11d-4804-8027-6226a8bd3cee","code":"K1","naam":"Oriëntatie op leren en werken","examen":"SE","eindtermen":[
-   {"id":"ed30838a-048b-4bab-a5bd-bcfdd14cf26e","code":"1","tekst":"De kandidaat kan zich oriëntere op de eigen loopbaan en het belang van muziek in de maatschappij.","examen":"SE"}]},
+   {"id":"ed30838a-048b-4bab-a5bd-bcfdd14cf26e","code":"1","tekst":"De kandidaat kan zich oriënteren op de eigen loopbaan en het belang van muziek in de maatschappij.","examen":"SE"}]},
   {"id":"b1353329-9e18-4caf-ac1e-fa1539095496","code":"K2","naam":"Basisvaardigheden","examen":"SE","eindtermen":[
    {"id":"d54fc2c7-b6bd-4be3-ad8b-fcc3b5a37420","code":"2","tekst":"De kandidaat kan basisvaardigheden toepassen die betrekking hebben op communiceren, samenwerken en informatie verwerven en verwerken.","examen":"SE"}]},
   {"id":"ca29ac70-a519-46e9-8771-c0993aa42585","code":"K3","naam":"Leervaardigheden in het vak muziek","examen":"CE+SE","eindtermen":[
@@ -4236,7 +4228,7 @@
    {"id":"a2b45e6e-3cc2-40bd-a135-89143fc5f859","code":"19","tekst":"De kandidaat kan de vaardigheden uit de eindtermen van het kerndeel in samenhang toepassen.","examen":"CE"}]}]},
  {"id":"drama-vmbo","naam":"Drama vmbo","slo":"80356e83-59d4-48e1-b84e-944363639b6e","vakcodes":["0415"],"soorten":["gl","tl"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"962affa6-0b4c-4d64-be91-9aeadec094ac","code":"K1","naam":"Oriëntatie op leren en werken","examen":"SE","eindtermen":[
-   {"id":"991f6101-04a1-4d4a-8571-ddf9944a7b61","code":"1","tekst":"De kandidaat kan zich oriëntere op de eigen loopbaan en het belang van drama in de maatschappij.","examen":"SE"}]},
+   {"id":"991f6101-04a1-4d4a-8571-ddf9944a7b61","code":"1","tekst":"De kandidaat kan zich oriënteren op de eigen loopbaan en het belang van drama in de maatschappij.","examen":"SE"}]},
   {"id":"3adf1a30-893c-4b64-9446-9383d0d5d6bf","code":"K2","naam":"Basisvaardigheden","examen":"SE","eindtermen":[
    {"id":"d562b2a9-fd0b-40a9-a78e-fdf8f519952b","code":"2","tekst":"De kandidaat kan basisvaardigheden toepassen die betrekking hebben op communiceren, (samen)werken en informatie verwerven en verwerken.","examen":"SE"}]},
   {"id":"d34f6307-e646-48a4-83b2-2b2bfef88860","code":"K3","naam":"Leervaardigheden in het vak drama","examen":"CE+SE","eindtermen":[
@@ -4258,7 +4250,7 @@
    {"id":"ee3a2bad-fafb-4470-972a-8f332a3ebe33","code":"7c","tekst":"De kandidaat kan een beschouwing geven op het eigen spel en op het spel van anderen door dramatische technieken te benoemen die gebruikt worden op andere plaatsen dan het theater.","examen":"CE"}]},
   {"id":"9cd52803-25fd-4a12-b300-9a2c7b5918fe","code":"K8","naam":"Drama en maatschappij","examen":"CE","eindtermen":[
    {"id":"0db30a06-eb16-4a45-ae37-4a8f358a9680","code":"8a","tekst":"De kandidaat kan kenmerken benoemen van theatrale uitingsvormen en orale tradities van verschillende culturen en deze spelmatig presenteren.","examen":"CE"},
-   {"id":"dea6cab7-10c3-4b53-a726-61911b1025d9","code":"8b","tekst":"De kandidaat kan aangeven wat de functies van drama kunnen zijn en daar voorgeelden van noemen.","examen":"CE"}]},
+   {"id":"dea6cab7-10c3-4b53-a726-61911b1025d9","code":"8b","tekst":"De kandidaat kan aangeven wat de functies van drama kunnen zijn en daar voorbeelden van noemen.","examen":"CE"}]},
   {"id":"6873e23c-318d-4433-b28e-215e87420bfe","code":"K9","naam":"Drama en andere kunsten","examen":"CE","eindtermen":[
    {"id":"6342aa05-1867-4a0e-8c30-4d39a928a1f0","code":"9a","tekst":"De kandidaat kan binnen een dramaproductie andere kunstvormen dan drama herkennen en de functies ervan benoemen.","examen":"CE"},
    {"id":"5b390af5-718b-4e3f-bd39-b818f8072969","code":"9b","tekst":"De kandidaat kan zich praktisch en theoretisch voorbereiden op een bezoek aan een voorstelling waarin meer kunstvormen aan de orde komen, en verslag doen van de functies van de diverse kunstvormen in de voorstelling.","examen":"CE"}]},
@@ -4270,7 +4262,7 @@
    {"id":"841bef79-8247-4cdd-b4b9-b8bc3a79f82a","code":"12","tekst":"De kandidaat kan de vaardigheden uit de eindtermen van het kerndeel in samenhang toepassen.","examen":"CE"}]}]},
  {"id":"dans-vmbo","naam":"Dans vmbo","slo":"2947a786-0287-4fd9-b543-1c661fddc173","vakcodes":["0414"],"soorten":["gl","tl"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"3d891184-3c95-46fc-8afc-e62e8c179d36","code":"K1","naam":"Oriëntatie op leren en werken","examen":"SE","eindtermen":[
-   {"id":"f7f4392a-fbdd-4ac5-8833-74174fa88da4","code":"1","tekst":"De kandidaat kan zich oriëntere op de eigen loopbaan en het belang van dans in de maatschappij.","examen":"SE"}]},
+   {"id":"f7f4392a-fbdd-4ac5-8833-74174fa88da4","code":"1","tekst":"De kandidaat kan zich oriënteren op de eigen loopbaan en het belang van dans in de maatschappij.","examen":"SE"}]},
   {"id":"da4d44a7-aee6-45ca-8578-5c6b4a30aa44","code":"K2","naam":"Basisvaardigheden","examen":"SE","eindtermen":[
    {"id":"8c8e717a-70f6-4e91-8e4c-0c70b2591e30","code":"2","tekst":"De kandidaat kan basisvaardigheden toepassen die betrekking hebben op communiceren, samenwerken en informatie verwerven en verwerken.","examen":"SE"}]},
   {"id":"ef0d707e-175b-42db-a607-9ce9db443a5b","code":"K3","naam":"Leervaardigheden in het vak dans","examen":"CE+SE","eindtermen":[
@@ -4310,11 +4302,11 @@
   {"id":"88cb2225-ed7d-4a4a-9939-d4ba5eb8ca26","code":"B","naam":"Bewegen","examen":"SE","eindtermen":[
    {"id":"adc7666a-29f7-4d4e-8629-42afa03105b3","code":"2a","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om verbreding (leren van nieuwe activiteiten) en verdieping (qua niveau, taken en contexten) van bewegingsactiviteiten die in de onderbouw zijn aangeboden.","examen":"SE"},
    {"id":"bd38e428-4ebf-465a-8f95-fb0b6f9847b7","code":"2b","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om in elk geval uit het activiteitengebied spelen een slag- en loopspel, twee doelspelen en een terugslagspel, bij voorkeur door de kandidaat te kiezen.","examen":"SE"},
-   {"id":"1d61adc5-d18f-4aef-9663-9263d25ef957","code":"2c","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal twee door de kandidaat te kiezen bewegingsactiviteiten uit een door de school gedaan aanbod voor de activiteitengebieden turnen, atletiek, bewegen op muziek e zelfverdediging.","examen":"SE"},
+   {"id":"1d61adc5-d18f-4aef-9663-9263d25ef957","code":"2c","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal twee door de kandidaat te kiezen bewegingsactiviteiten uit een door de school gedaan aanbod voor de activiteitengebieden turnen, atletiek, bewegen op muziek en zelfverdediging.","examen":"SE"},
    {"id":"f743c107-19b8-411a-bace-fcbb0788a242","code":"2d","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal drie door de kandidaat te kiezen en voor de kandidaat nieuwe bewegingsactiviteiten die bij voorkeur niet tot één van de hierboven genoemde activiteitengebieden behoren.","examen":"SE"}]},
   {"id":"addf3719-9924-48c2-ad0a-f7c9595bdcb7","code":"C","naam":"Bewegen en regelen","examen":"SE","eindtermen":[
    {"id":"bb257671-84a3-4438-9372-9d104771e267","code":"3a","tekst":"De kandidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om bewegingssituaties inrichten, op gang brengen en op gang houden.","examen":"SE"},
-   {"id":"1dac0bfa-c970-4b9f-b7e8-1f92cb6dfd54","code":"3b","tekst":"De kanidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.","examen":"SE"}]},
+   {"id":"1dac0bfa-c970-4b9f-b7e8-1f92cb6dfd54","code":"3b","tekst":"De kandidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.","examen":"SE"}]},
   {"id":"95700647-e009-4582-996c-0a59871218df","code":"D","naam":"Bewegen en gezondheid","examen":"SE","eindtermen":[
    {"id":"baf313e7-cece-489f-b2af-a9f749829038","code":"4","tekst":"De kandidaat kan op basis van eigen ervaring met en inzicht in de betekenis van sport en bewegen voor de (beleving van) gezondheid in brede zin verantwoord omgaan met belasting en risico's in bewegingssituaties, en een trainingsprogramma opstellen dat past bij de eigen mogelijkheden.","examen":"SE"}]},
   {"id":"931078f6-9d20-44b9-874e-e489db3cf4f7","code":"E","naam":"Bewegen en samenleving","examen":"SE","eindtermen":[
@@ -4325,11 +4317,11 @@
   {"id":"0cf824a1-dd09-4903-89e7-5e267d4a071b","code":"B","naam":"Bewegen","examen":"SE","eindtermen":[
    {"id":"c39cf45c-91eb-498f-9833-ce3fa07ec8e0","code":"2a","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om verbreding (leren van nieuwe activiteiten) en verdieping (qua niveau, taken en contexten) van bewegingsactiviteiten die in de onderbouw zijn aangeboden.","examen":"SE"},
    {"id":"130efcd6-13df-4ebf-aec1-19bead5f6790","code":"2b","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om in elk geval uit het activiteitengebied spelen een slag- en loopspel, twee doelspelen en een terugslagspel, bij voorkeur door de kandidaat te kiezen.","examen":"SE"},
-   {"id":"28d16e27-6743-4304-a3af-5d92fb75316b","code":"2c","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal twee door de kandidaat te kiezen bewegingsactiviteiten uit een door de school gedaan aanbod voor de activiteitengebieden turnen, atletiek, bewegen op muziek e zelfverdediging.","examen":"SE"},
+   {"id":"28d16e27-6743-4304-a3af-5d92fb75316b","code":"2c","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal twee door de kandidaat te kiezen bewegingsactiviteiten uit een door de school gedaan aanbod voor de activiteitengebieden turnen, atletiek, bewegen op muziek en zelfverdediging.","examen":"SE"},
    {"id":"ecbb490f-374e-4e7f-8f40-1457fee7f6d7","code":"2d","tekst":"De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal drie door de kandidaat te kiezen en voor de kandidaat nieuwe bewegingsactiviteiten die bij voorkeur niet tot één van de hierboven genoemde activiteitengebieden behoren.","examen":"SE"}]},
   {"id":"4036dca0-59c0-4f5b-816f-861bee241137","code":"C","naam":"Bewegen en regelen","examen":"SE","eindtermen":[
    {"id":"9b6c5661-cea7-47b1-b9f8-d48c8520437f","code":"3a","tekst":"De kandidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om bewegingssituaties inrichten, op gang brengen en op gang houden.","examen":"SE"},
-   {"id":"2205ba62-c53e-4e7f-a983-0e89888e13b2","code":"3b","tekst":"De kanidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.","examen":"SE"}]},
+   {"id":"2205ba62-c53e-4e7f-a983-0e89888e13b2","code":"3b","tekst":"De kandidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.","examen":"SE"}]},
   {"id":"481f519f-28f2-4f39-a3e0-b59793144fe7","code":"D","naam":"Bewegen en gezondheid","examen":"SE","eindtermen":[
    {"id":"864cb033-e6b3-4927-a4d1-23e6572852ea","code":"4","tekst":"De kandidaat kan op basis van eigen ervaring met en inzicht in de betekenis van sport en bewegen voor de (beleving van) gezondheid in brede zin verantwoord omgaan met belasting en risico's in bewegingssituaties, en een trainingsprogramma opstellen dat past bij de eigen mogelijkheden.","examen":"SE"}]},
   {"id":"f8983a70-ad82-49cc-bbed-794168e3df39","code":"E","naam":"Bewegen en samenleving","examen":"SE","eindtermen":[
@@ -4355,7 +4347,7 @@
   {"id":"70212cde-34d9-490c-a279-bfde65f6e526","code":"K7","naam":"Atletiek","examen":"SE","eindtermen":[
    {"id":"77c32978-3550-44f1-b414-251d3ef364df","code":"7","tekst":"De kandidaat kan alleen en in samenwerking met anderen vormen van de volgende atletiekactiviteiten uitvoeren hardlopen, ver- en hoogspringen en één vorm van werpen, stoten of slingeren en daarbij basiskenmerken van training aangeven, conditieaspecten meten, oog hebben voor veiligheid en regelende taken uitvoeren.","examen":"SE"}]},
   {"id":"1303a109-896a-4152-a96e-4eab28ff609f","code":"K8","naam":"Zelfverdediging","examen":"SE","eindtermen":[
-   {"id":"49b6c3a4-b9b4-4161-bb7d-9645e16bc926","code":"8","tekst":"De kandidaat kan alleen en in samenwerking met anderen één van de volgende vormen zelfverdediging uitvoeren stoeispelen (bijvoorbeeld: vormen van judo), trefspelen (bijvoorbeeld: vormen van boksen, schermen of larate-do) en daarbij veiligheidsregels en (etiquette) regels bij zelfverdediging in acht nemen en regelende taken uitvoeren.","examen":"SE"}]},
+   {"id":"49b6c3a4-b9b4-4161-bb7d-9645e16bc926","code":"8","tekst":"De kandidaat kan alleen en in samenwerking met anderen één van de volgende vormen zelfverdediging uitvoeren stoeispelen (bijvoorbeeld: vormen van judo), trefspelen (bijvoorbeeld: vormen van boksen, schermen of karate-do) en daarbij veiligheidsregels en (etiquette) regels bij zelfverdediging in acht nemen en regelende taken uitvoeren.","examen":"SE"}]},
   {"id":"8394bf1a-6932-4a99-ae47-5eaa1ca7f75d","code":"K9","naam":"Actuele bewegingsactiviteiten","examen":"SE","eindtermen":[
    {"id":"9ce2231d-6922-4045-b969-0c329d12f657","code":"9","tekst":"De kandidaat kan alleen en in samenwerking met anderen twee nieuwe, actuele bewegingsactiviteiten uitvoeren die hij kan kiezen uit een aanbod dat bij voorkeur niet behoort tot één van de hierboven genoemde activiteitengebieden (bijvoorbeeld water-, winter- of outdoorsporten)","examen":"SE"}]}]},
  {"id":"lichamelijke-opvoeding-2-vmbo","naam":"Lichamelijke opvoeding 2 vmbo gl/tl","slo":"f10f6090-4a99-44dc-9a31-0a44442e6264","vakcodes":["0352"],"soorten":["gl","tl"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
@@ -4405,7 +4397,7 @@
    {"id":"47828372-69bc-4b7e-bb4d-151cc17ab65a","code":"B4","naam":"Atletiek","examen":"SE","eindtermen":[
     {"id":"21ccb706-7879-4602-8b93-b9688e82cf85","code":"5","tekst":"De kandidaat kan deelnemen aan minimaal één looponderdeel, één werponderdeel en één springonderdeel, waarbij het steeds gaat om verdieping van de juiste afstemming van de constituerende elementen (timing, richting, snelheid, afstand) ten opzichte van elkaar.","examen":"SE"}]},
    {"id":"318444b8-831a-4566-b06c-f939137b9f31","code":"B5","naam":"Zelfverdedigingspelen","examen":"SE","eindtermen":[
-    {"id":"f0fbf416-dbe0-4de0-acec-ac93598308f6","code":"6","tekst":"De kandidaat kan deelnemen aan minimaal één zelfverdedigingspel, in partij en/ of demonstratievorm, waarbij het gaat om verdieping van de eigen aanvallende initiatieven en het goed reageren op initiatieven van de partner.","examen":"SE"}]},
+    {"id":"f0fbf416-dbe0-4de0-acec-ac93598308f6","code":"6","tekst":"De kandidaat kan deelnemen aan minimaal één zelfverdedigingspel, in partij- en/of demonstratievorm, waarbij het gaat om verdieping van de eigen aanvallende initiatieven en het goed reageren op initiatieven van de partner.","examen":"SE"}]},
    {"id":"c3026f59-b1e9-4c24-942a-59c910dbba51","code":"B6","naam":"Keuzeactiviteiten","examen":"SE","eindtermen":[
     {"id":"27cd75dc-2094-4ecd-ba76-433ed5c9f73b","code":"7","tekst":"De kandidaat kan deelnemen aan minimaal twee door de leerling te kiezen bewegingsactiviteiten die niet tot één van de hierboven genoemde activiteitengebieden behoren, waarbij het gaat om leren van de beginselen of het verdiepen van de bestaande bekwaamheid.","examen":"SE"}]}]},
   {"id":"e7a8753f-cc60-4d67-818e-fd2447b45b94","code":"C","naam":"Bewegen en regelen","examen":"SE","subdomeinen":[
@@ -4442,7 +4434,7 @@
    {"id":"90eb9c02-a025-4e2a-adf4-ab1d519a7ec3","code":"B4","naam":"Atletiek","examen":"SE","eindtermen":[
     {"id":"f57c6527-774b-4c3d-8461-5f8318ab79b1","code":"5","tekst":"De kandidaat kan deelnemen aan minimaal één looponderdeel, één werponderdeel en één springonderdeel, waarbij het steeds gaat om verdieping van de juiste afstemming van de constituerende elementen (timing, richting, snelheid, afstand) ten opzichte van elkaar.","examen":"SE"}]},
    {"id":"efec3f2a-c1f7-476b-a85a-b5cd30ff9019","code":"B5","naam":"Zelfverdedigingspelen","examen":"SE","eindtermen":[
-    {"id":"4ec2294c-9e50-45c3-936c-710f9f75521f","code":"6","tekst":"De kandidaat kan deelnemen aan minimaal één zelfverdedigingspel, in partijen/ of demonstratievorm, waarbij het gaat om verdieping van de eigen aanvallende initiatieven en het goed reageren op initiatieven van de partner.","examen":"SE"}]},
+    {"id":"4ec2294c-9e50-45c3-936c-710f9f75521f","code":"6","tekst":"De kandidaat kan deelnemen aan minimaal één zelfverdedigingspel, in partij- en/of demonstratievorm, waarbij het gaat om verdieping van de eigen aanvallende initiatieven en het goed reageren op initiatieven van de partner.","examen":"SE"}]},
    {"id":"3b09e182-3b5e-42b5-800e-66336231d8b8","code":"B6","naam":"Keuzeactiviteiten","examen":"SE","eindtermen":[
     {"id":"68ac0c6d-3738-43ad-93cc-cfbdba4bda54","code":"7","tekst":"De kandidaat kan deelnemen aan minimaal twee door de leerling te kiezen bewegingsactiviteiten die niet tot één van de hierboven genoemde activiteitengebieden behoren, waarbij het gaat om leren van de beginselen of het verdiepen van de bestaande bekwaamheid.","examen":"SE"}]}]},
   {"id":"04a70c0b-4425-4a24-ac46-6e1658e519ea","code":"C","naam":"Bewegen en regelen","examen":"SE","subdomeinen":[

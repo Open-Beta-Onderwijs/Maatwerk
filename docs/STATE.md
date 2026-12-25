@@ -2,18 +2,21 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.2 done, PR open; decisions up to 88)
-Branch: `step/M5.2-examenprogramma`
+Last updated: 2026-12-25 (M5.3 done, PR open; decisions up to 103)
+Branch: `step/M5.3-onderwerpen`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
 1.3.0 on 2026-12-24. Stop 2 of M3.7 (the check of 1.3 on a copy of real data) is done (user, 2026-12-24);
 the archived STATE of M3.7 still says "not done".
 
-Next: the next step of `PLAN.md`, M5.3 (Suggested onderwerpen and the yearly update). The user wants it to start as
-soon as the PR of M5.2 is open, from its branch, before the merge (2026-12-25). Its first sub-task is the law text of 18
-vwo programmes (decision 88).
+Next: the next step of `PLAN.md`, M5.4 (Data model, rights and periodes). The user wants it to start as soon as the PR of
+M5.3 is open, from `step/M5.3-onderwerpen`, without waiting for the merge (2026-12-25). After the merge: tag the merge commit
+`step-M5.3` and merge `origin/main` into the M5.4 branch, no rebase. The data-format stop of M5.4 stays: this is not an OK for it.
 
 ## Open questions
 
-1. M5.2: the review changed content of the catalogue after the user's approval; the law text settles each change. The list
-   is in `docs/notes/M5.2-catalogue.md`, "Changed after the approval". Recommendation: agree.
+1. **Before M5.4 fixes the data model** (review M5.3 m7): the item numbers of an onderwerp are right for both examenjaren only
+   while the two syllabi have the same numbers, as now. Which year holds once an item moves? Recommended: the newest
+   syllabus, and the source line then names that year only (its words are approved in decision 90).
+2. Review M5.3 m8: the same thing has another name in two lists. Recommended: "Maximum en minimum van een formule" (A-havo 23)
+   and "Extremen" (A-vwo 36) get one name; the other two pairs stay (`docs/notes/M5.3-onderwerpen.md`, "Choices made").

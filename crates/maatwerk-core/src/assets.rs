@@ -42,6 +42,10 @@ pub(crate) const NIET_COMBINEERBAAR_JSON: &str =
 /// dataset; CC BY 4.0, not AGPL (M5 decision 78). Read by `eindtermen::catalogue`.
 pub(crate) const EINDTERMEN_JSON: &str = include_str!("../assets/eindtermen/programmas.json");
 
+/// The suggested onderwerpen, checked and written by `tools/eindtermen/onderwerpen.mjs`. The names
+/// are our own (M5 decision 90). Read by `eindtermen::onderwerpen`.
+pub(crate) const ONDERWERPEN_JSON: &str = include_str!("../assets/eindtermen/onderwerpen.json");
+
 /// A bundled file that every opdracht folder has its own copy of (ADR-0002 5a). Teachers may
 /// change their copy; the version line (`// maatwerk-lib 1`) and the hashes of every released
 /// version tell an unmodified old copy (update silently) from a changed one (never overwrite).

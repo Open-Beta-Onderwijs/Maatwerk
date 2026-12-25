@@ -15,13 +15,14 @@
 //
 // What the dataset lacks is in tabel.mjs (vakcodes, soorten, examenjaren), what it has wrong in
 // correcties.json. A new release: change COMMIT, RELEASE and SHA256; the script then stops at
-// every programme it does not know and every correction whose old value has changed.
+// every programme it does not know, every correction whose old value has changed, and every id of
+// the shipped file that is gone (schools link to them) and is not confirmed in VERDWENEN.
 
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOMEINCODES, EXAMENJAREN, PROGRAMMAS, WEGGELATEN } from './tabel.mjs';
+import { DOMEINCODES, EXAMENJAREN, PROGRAMMAS, VERDWENEN, WEGGELATEN } from './tabel.mjs';
 
 const REPO = 'slonl/curriculum-examenprogramma';
 const COMMIT = 'a8a6a8fb277ab8ec4685758a469c6dd265ed5189';
@@ -54,7 +55,7 @@ export const BRON = {
     bwb: 'BWBR0022061',
     versie: '2026-10-01',
     omvang:
-      'CE/SE and the lists of domeinen, subdomeinen and exameneenheden of every programme; the eindterm texts in full only of wiskunde and natuurkunde (havo, vwo), roughly in the vmbo, and not of the other havo and vwo programmes.',
+      'CE/SE and the lists of domeinen, subdomeinen and exameneenheden of every programme; the eindterm texts in full only of wiskunde and natuurkunde (havo, vwo) and, for vwo, of Nederlands, Engels, Frans, Duits, Latijn, Grieks, scheikunde, biologie, informatica, geschiedenis, aardrijkskunde, economie, maatschappijleer, filosofie, CKV, kunst (algemeen), kunst (beeldende vormgeving) and lichamelijke opvoeding; roughly in the vmbo, and not of the other havo and vwo programmes.',
   },
 };
 
@@ -295,7 +296,7 @@ function corrigeer(domeinen, correcties, soorten) {
         l.includes(n),
       );
       list.splice(list.indexOf(n), 1);
-    } else if (['naam', 'tekst', 'soorten', 'code'].includes(c.veld)) {
+    } else if (['naam', 'tekst', 'soorten', 'code', 'keuze'].includes(c.veld)) {
       n[c.veld] = c.naar;
     } else {
       throw new Error(`${where}: field "${c.veld}"`);
@@ -381,6 +382,37 @@ export function render(catalogus) {
   return `${item(catalogus, '')}\n`;
 }
 
+/**
+ * Stops when an id that shipped is gone: the lists of a school point to it. `bevestigd` holds the
+ * ids that went on purpose, with the reason.
+ */
+export function controleerIds(oud, nieuw, bevestigd) {
+  const over = new Set(nieuw);
+  const weg = oud.filter(
+    (id) => !over.has(id) && !(Object.hasOwn(bevestigd, id) && bevestigd[id]?.trim()),
+  );
+  if (weg.length) {
+    throw new Error(
+      `${weg.length} ids of the shipped file are gone: ${weg.join(', ')}. Keep them, or confirm each with a reason`,
+    );
+  }
+}
+
+/** Every id of a catalogue as it is written: programmes, domeinen, subdomeinen and eindtermen. */
+export function* idsVan({ programmas }) {
+  const loop = function* (items) {
+    for (const x of items ?? []) {
+      yield x.id;
+      yield* loop(x.subdomeinen);
+      yield* loop(x.eindtermen);
+    }
+  };
+  for (const p of programmas) {
+    yield p.id;
+    yield* loop(p.domeinen);
+  }
+}
+
 async function readData(folder) {
   const data = {};
   for (const [name, sha] of Object.entries(SHA256)) {
@@ -411,6 +443,10 @@ async function main(argv) {
     examenjaren: EXAMENJAREN,
     correcties: JSON.parse(readFileSync(CORRECTIES, 'utf8')),
   });
+  if (existsSync(OUT)) {
+    const oud = JSON.parse(readFileSync(OUT, 'utf8'));
+    controleerIds([...idsVan(oud)], [...idsVan({ programmas })], VERDWENEN);
+  } else console.log(`no ${OUT} to compare the ids with`);
   const text = render({ bron: BRON, programmas });
   writeFileSync(OUT, text);
   console.log(`${OUT}: ${programmas.length} programmes, ${Math.round(text.length / 1024)} KiB`);
