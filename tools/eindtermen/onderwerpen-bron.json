@@ -2,6 +2,259 @@
   "syllabi": [2027, 2028],
   "verwijderd": {},
   "programmas": {
+    "wiskunde-a-havo": {
+      "onderdelen": {
+        "A1": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 11,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 6,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-001",
+              "naam": "Rekenregels voor machten en wortels",
+              "items": [1]
+            },
+            {
+              "id": "wiskunde-a-havo-002",
+              "naam": "Verhoudingen, breuken en afronden",
+              "items": [2, 6]
+            },
+            { "id": "wiskunde-a-havo-003", "naam": "Rekenen met procenten", "items": [5] },
+            { "id": "wiskunde-a-havo-004", "naam": "Haakjes wegwerken", "items": [3] },
+            { "id": "wiskunde-a-havo-005", "naam": "Absoluut en relatief", "items": [4] }
+          ]
+        },
+        "B2": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-006", "naam": "Rekenen met variabelen", "items": [1, 3] },
+            {
+              "id": "wiskunde-a-havo-007",
+              "naam": "Verhoudingen en procenten met variabelen",
+              "items": [2]
+            },
+            { "id": "wiskunde-a-havo-008", "naam": "Grootheden en eenheden", "items": [4] }
+          ]
+        },
+        "B3": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-009", "naam": "Boom-, wegendiagram en rooster" },
+            { "id": "wiskunde-a-havo-010", "naam": "Permutaties en combinaties" },
+            { "id": "wiskunde-a-havo-011", "naam": "Telproblemen oplossen" }
+          ]
+        },
+        "C1": {
+          "items": 8,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-012",
+              "naam": "Tabellen aflezen en vergelijken",
+              "items": [1, 2, 3, 4]
+            },
+            {
+              "id": "wiskunde-a-havo-013",
+              "naam": "Tabel, grafiek, formule en tekst",
+              "items": [5, 6, 7]
+            },
+            { "id": "wiskunde-a-havo-014", "naam": "Recht en omgekeerd evenredig", "items": [8] }
+          ]
+        },
+        "C2": {
+          "items": 15,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-015",
+              "naam": "Grafieken tekenen en schetsen",
+              "items": [1, 7, 8]
+            },
+            {
+              "id": "wiskunde-a-havo-016",
+              "naam": "Parameters van een verband berekenen",
+              "items": [2]
+            },
+            { "id": "wiskunde-a-havo-017", "naam": "Logaritmische schaalverdeling", "items": [3] },
+            {
+              "id": "wiskunde-a-havo-018",
+              "naam": "Grafieken aflezen en vergelijken",
+              "items": [4, 5, 6, 9]
+            },
+            { "id": "wiskunde-a-havo-019", "naam": "Snijpunten van twee grafieken", "items": [10] },
+            {
+              "id": "wiskunde-a-havo-020",
+              "naam": "Vergelijking opstellen bij een situatie",
+              "items": [11]
+            },
+            {
+              "id": "wiskunde-a-havo-021",
+              "naam": "Vergelijkingen en ongelijkheden",
+              "items": [12, 14]
+            },
+            { "id": "wiskunde-a-havo-022", "naam": "Gebieden tussen grafieken", "items": [13] },
+            {
+              "id": "wiskunde-a-havo-023",
+              "naam": "Maximum en minimum van een formule",
+              "items": [15]
+            }
+          ]
+        },
+        "C3": {
+          "items": 4,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-024",
+              "naam": "Waarden berekenen met een formule",
+              "items": [1]
+            },
+            { "id": "wiskunde-a-havo-025", "naam": "Formules combineren", "items": [2, 4] },
+            {
+              "id": "wiskunde-a-havo-026",
+              "naam": "Formule opstellen bij een situatie",
+              "items": [3]
+            }
+          ]
+        },
+        "C4": {
+          "items": 8,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-027", "naam": "Lineaire formule opstellen", "items": [1, 3] },
+            { "id": "wiskunde-a-havo-028", "naam": "Lineaire formule herschrijven", "items": [2] },
+            { "id": "wiskunde-a-havo-029", "naam": "Lineaire grafieken", "items": [4] },
+            { "id": "wiskunde-a-havo-030", "naam": "Interpoleren en extrapoleren", "items": [5] },
+            {
+              "id": "wiskunde-a-havo-031",
+              "naam": "Lineaire vergelijkingen en ongelijkheden",
+              "items": [6]
+            },
+            { "id": "wiskunde-a-havo-032", "naam": "Snijpunt van twee lijnen", "items": [7] },
+            {
+              "id": "wiskunde-a-havo-033",
+              "naam": "Gebieden bij lineaire ongelijkheden",
+              "items": [8]
+            }
+          ]
+        },
+        "C5": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-034", "naam": "Exponentiële groei herkennen", "items": [1] },
+            { "id": "wiskunde-a-havo-035", "naam": "Groeifactor en groeipercentage", "items": [2] },
+            {
+              "id": "wiskunde-a-havo-036",
+              "naam": "Halverings- en verdubbelingstijd",
+              "items": [2]
+            },
+            {
+              "id": "wiskunde-a-havo-037",
+              "naam": "Exponentiële formules en grafieken",
+              "items": [3, 4]
+            }
+          ]
+        },
+        "D": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-038", "naam": "Stijgen, dalen en veranderingsgedrag" },
+            { "id": "wiskunde-a-havo-039", "naam": "Maximum en minimum van een grafiek" },
+            { "id": "wiskunde-a-havo-040", "naam": "Gemiddelde verandering" },
+            { "id": "wiskunde-a-havo-041", "naam": "Helling in een punt" },
+            { "id": "wiskunde-a-havo-042", "naam": "Toenamediagrammen" }
+          ]
+        },
+        "E1": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-043", "naam": "Onderzoeksopzet beoordelen", "items": [1] },
+            { "id": "wiskunde-a-havo-044", "naam": "Steekproeven", "items": [3] },
+            { "id": "wiskunde-a-havo-045", "naam": "Soorten variabelen", "items": [5] },
+            {
+              "id": "wiskunde-a-havo-046",
+              "naam": "Diagrammen en tabellen beoordelen",
+              "items": [2, 6, 7]
+            },
+            {
+              "id": "wiskunde-a-havo-047",
+              "naam": "Centrum en spreiding interpreteren",
+              "items": [4]
+            }
+          ]
+        },
+        "E2": {
+          "items": 5,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-havo-048",
+              "naam": "Diagram of tabel kiezen en maken",
+              "items": [1, 2]
+            },
+            { "id": "wiskunde-a-havo-049", "naam": "Centrummaten", "items": [3, 5] },
+            { "id": "wiskunde-a-havo-050", "naam": "Spreidingsmaten", "items": [3, 5] },
+            { "id": "wiskunde-a-havo-051", "naam": "Kruistabel en puntenwolk", "items": [4] }
+          ]
+        },
+        "E3": {
+          "items": 3,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-052", "naam": "Vormen van verdelingen", "items": [1] },
+            {
+              "id": "wiskunde-a-havo-053",
+              "naam": "Normale verdeling en vuistregels",
+              "items": [2]
+            },
+            { "id": "wiskunde-a-havo-054", "naam": "Steekproefomvang", "items": [3] }
+          ]
+        },
+        "E4": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-055", "naam": "Groepen vergelijken", "items": [1, 2] },
+            { "id": "wiskunde-a-havo-056", "naam": "Betrouwbaarheidsintervallen", "items": [3] },
+            { "id": "wiskunde-a-havo-057", "naam": "Samenhang tussen variabelen", "items": [4, 6] },
+            { "id": "wiskunde-a-havo-058", "naam": "Samenhang en oorzaak", "items": [5] },
+            {
+              "id": "wiskunde-a-havo-059",
+              "naam": "Statistische conclusies beoordelen",
+              "items": [7]
+            }
+          ]
+        },
+        "E5": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-havo-060", "naam": "Grote datasets met ICT" },
+            { "id": "wiskunde-a-havo-061", "naam": "Empirische cyclus" }
+          ]
+        }
+      }
+    },
     "wiskunde-a-vwo": {
       "onderdelen": {
         "A1": {
