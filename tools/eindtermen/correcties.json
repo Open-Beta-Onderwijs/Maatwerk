@@ -9,6 +9,42 @@
     "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A en domein D voor zover het analyseren en beoordelen betreft\""
   },
   {
+    "programma": "nederlands-havo",
+    "waar": "D 6b",
+    "id": "fbe82614-0c00-4f6b-945e-e678793ec94a",
+    "veld": "tekst",
+    "van": "De kandidaat kan beoordelen.",
+    "naar": "De kandidaat kan een betoog beoordelen.",
+    "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, eindterm 6: \"De kandidaat kan een betoog: analyseren; beoordelen; zelf opzetten en presenteren, schriftelijk en mondeling\""
+  },
+  {
+    "programma": "nederlands-havo",
+    "waar": "D 6a",
+    "id": "4163b918-433a-413e-a95f-a896fcad4e13",
+    "veld": "tekst",
+    "van": "De kandidaat kan zelf opzetten en presenteren, schriftelijk en mondeling.",
+    "naar": "De kandidaat kan een betoog zelf opzetten en presenteren, schriftelijk en mondeling.",
+    "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, eindterm 6: \"De kandidaat kan een betoog: analyseren; beoordelen; zelf opzetten en presenteren, schriftelijk en mondeling\""
+  },
+  {
+    "programma": "nederlands-havo",
+    "waar": "C 5c",
+    "id": "5327dd26-941e-4ebb-9ac9-693bd041ecee",
+    "veld": "tekst",
+    "van": "De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog concepten van de tekst reviseren op basis van geleverd commentaar.\"",
+    "naar": "De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog concepten van de tekst reviseren op basis van geleverd commentaar.",
+    "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, eindterm 5: \"reviseren op basis van geleverd commentaar.\", without a quotation mark"
+  },
+  {
+    "programma": "nederlands-havo",
+    "waar": "E1 7",
+    "id": "dc918dad-3c9e-4231-8662-11ce757a2892",
+    "veld": "tekst",
+    "van": "De kandidaat kan beargumenteerd verslag uitbrengen van zijn leeservaringen met een aantal door hem geselecteerde literaire werken. Minimaal 8 literarire werken waarvan minimaal 3 voor 1880. De werken zijn oorspronkelijk geschreven in de Nederlandse taal.",
+    "naar": "De kandidaat kan beargumenteerd verslag uitbrengen van zijn leeservaringen met een aantal door hem geselecteerde literaire werken. Minimaal 8 literaire werken waarvan minimaal 3 voor 1880. De werken zijn oorspronkelijk geschreven in de Nederlandse taal.",
+    "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, eindterm 7: \"een aantal door hem geselecteerde literaire werken\""
+  },
+  {
     "programma": "nederlands-vwo",
     "waar": "F",
     "id": "35f3b379-3280-4f0b-a0cc-526289f2602d",
@@ -54,6 +90,42 @@
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
   },
   {
+    "programma": "fries-havo",
+    "waar": "A 1a",
+    "id": "0ce64e48-441c-48a3-9b68-cb549b3a8dbd",
+    "veld": "tekst",
+    "van": "De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofd gedachte van een tekst(gedeelte) aangeven.",
+    "naar": "De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofdgedachte van een tekst(gedeelte) aangeven.",
+    "basis": "Bijlage 1, examenprogramma Friese taal en cultuur havo/vwo, eindterm 1: \"de hoofdgedachte van een tekst(gedeelte) aangeven\""
+  },
+  {
+    "programma": "fries-havo",
+    "waar": "A 1e",
+    "id": "036517fa-4862-4f53-a23f-db587d4f98b5",
+    "veld": "weg",
+    "van": "De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofd gedachte van een tekst(gedeelte) aangeven.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma Friese taal en cultuur havo/vwo, eindterm 1 has four parts; 1e of the dataset is 1a again"
+  },
+  {
+    "programma": "fries-vwo",
+    "waar": "A 1a",
+    "id": "b1213409-271d-47b6-afd8-e69e602eeae4",
+    "veld": "tekst",
+    "van": "De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofd gedachte van een tekst(gedeelte) aangeven.",
+    "naar": "De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofdgedachte van een tekst(gedeelte) aangeven.",
+    "basis": "Bijlage 1, examenprogramma Friese taal en cultuur havo/vwo, eindterm 1: \"de hoofdgedachte van een tekst(gedeelte) aangeven\""
+  },
+  {
+    "programma": "fries-vwo",
+    "waar": "A 1e",
+    "id": "dc4d27a5-bf22-4aa9-925c-de65fc9a0fb2",
+    "veld": "weg",
+    "van": "De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofd gedachte van een tekst(gedeelte) aangeven.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma Friese taal en cultuur havo/vwo, eindterm 1 has four parts; 1e of the dataset is 1a again"
+  },
+  {
     "programma": "fries-vmbo",
     "waar": "K3",
     "id": "c66bc5d7-91ef-4523-9bb6-0ff92a2f144f",
@@ -71,6 +143,15 @@
       "tl": "CE+SE"
     },
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "engels-havo",
+    "waar": "D1 5c",
+    "id": "94a2462a-9482-41e2-96cf-0b842579ce4e",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
   },
   {
     "programma": "engels-vwo",
@@ -109,6 +190,15 @@
     "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
   },
   {
+    "programma": "frans-havo",
+    "waar": "D1 5c",
+    "id": "77e651fb-44b6-4b4c-a08e-350ed6981ddd",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
     "programma": "frans-vwo",
     "waar": "F",
     "id": "437b4a6d-d22b-4214-b14b-0ecb6d4fe7a4",
@@ -145,6 +235,15 @@
     "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
   },
   {
+    "programma": "duits-havo",
+    "waar": "D1 5c",
+    "id": "d280a525-dbe1-472d-a2c5-ddcfe58f4498",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
     "programma": "duits-vwo",
     "waar": "F",
     "id": "825dd3a5-beff-4d90-8c5f-e6aa55ec9ff7",
@@ -172,6 +271,15 @@
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
   },
   {
+    "programma": "spaans-havo",
+    "waar": "D1 (no number)",
+    "id": "28b93b52-01c0-42ee-ba4b-b2017cd618d1",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
     "programma": "spaans-vwo",
     "waar": "E E2",
     "id": "ed3b2d0f-5c29-4219-afe7-36a159c01594",
@@ -188,6 +296,15 @@
     "van": "CE",
     "naar": "SE",
     "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A\""
+  },
+  {
+    "programma": "spaans-vwo",
+    "waar": "D1 5c",
+    "id": "9c3f7d43-c314-4c98-927d-d552fa5c26b7",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
   },
   {
     "programma": "spaans-vmbo",
@@ -284,6 +401,15 @@
     "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A\""
   },
   {
+    "programma": "russisch-havo",
+    "waar": "D1 5c",
+    "id": "a3ba33e6-7fdb-452c-a625-d279db8ef238",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
     "programma": "russisch-vwo",
     "waar": "E E2",
     "id": "f3605d5b-48c2-4997-b5ca-58b646e09d02",
@@ -328,6 +454,33 @@
     "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, subdomein E3: Literatuurgeschiedenis (alleen vwo), eindterm 9"
   },
   {
+    "programma": "russisch-vwo",
+    "waar": "D1 (no number)",
+    "id": "3ee1b101-9d17-46c0-9eaa-ffee61095a9e",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
+    "programma": "turks-havo",
+    "waar": "D1 (no number)",
+    "id": "c549f925-ea6a-4539-9f36-bf5360ce785a",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
+    "programma": "turks-vwo",
+    "waar": "D1 (no number)",
+    "id": "6b587c67-1ac2-40ca-b599-dd77946ed7f7",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
     "programma": "turks-vmbo",
     "waar": "K3",
     "id": "b2774710-be1b-4d02-a4ba-e3009f66e34d",
@@ -337,6 +490,33 @@
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
   },
   {
+    "programma": "turks-vmbo",
+    "waar": "K7 (no number)",
+    "id": "f5203b31-82d3-4500-85a9-02d3179a20d8",
+    "veld": "tekst",
+    "van": "De kandidaat kan )persoonlijke) gegevens verstrekken",
+    "naar": "De kandidaat kan (persoonlijke) gegevens verstrekken",
+    "basis": "Bijlage 2, moderne vreemde talen, K7: \"(persoonlijke) gegevens verstrekken\""
+  },
+  {
+    "programma": "arabisch-havo",
+    "waar": "D1 5c",
+    "id": "60bf9e90-5b28-495a-8e15-ab2deff22200",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
+    "programma": "arabisch-vwo",
+    "waar": "D1 5c",
+    "id": "9264ea32-2abd-4d11-96ee-0b4813e66b50",
+    "veld": "tekst",
+    "van": "De kandiaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma moderne vreemde talen en literatuur havo/vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
     "programma": "arabisch-vmbo",
     "waar": "K3",
     "id": "cc43f6a5-5a45-4d79-ab3b-e509d700b41b",
@@ -344,6 +524,33 @@
     "van": "CE",
     "naar": "CE+SE",
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "chinees-vwo",
+    "waar": "D2 6a",
+    "id": "5b4cbb64-ec88-403d-8364-0ad0a2580257",
+    "veld": "tekst",
+    "van": "De kandidaat kan met behulp van een Chinese eletronische tekstverwerker en (elektronisch) naslagmateriaal adequaat reageren in schriftelijke contacten met doeltaalgebruikers.",
+    "naar": "De kandidaat kan met behulp van een Chinese elektronische tekstverwerker en (elektronisch) naslagmateriaal adequaat reageren in schriftelijke contacten met doeltaalgebruikers.",
+    "basis": "Bijlage 1, examenprogramma Chinese taal en cultuur vwo, eindterm 6: \"met behulp van een Chinese elektronische tekstverwerker\""
+  },
+  {
+    "programma": "chinees-vwo",
+    "waar": "D2 6b",
+    "id": "0605d1c1-4df4-484a-aaa1-fcb73ec4eea1",
+    "veld": "tekst",
+    "van": "De kandidaat kan met behulp van een Chinese eletronische tekstverwerker en (elektronisch) naslagmateriaal informatie vragen en verstrekken.",
+    "naar": "De kandidaat kan met behulp van een Chinese elektronische tekstverwerker en (elektronisch) naslagmateriaal informatie vragen en verstrekken.",
+    "basis": "Bijlage 1, examenprogramma Chinese taal en cultuur vwo, eindterm 6: \"met behulp van een Chinese elektronische tekstverwerker\""
+  },
+  {
+    "programma": "chinees-vwo",
+    "waar": "D2 6c",
+    "id": "d47d1aca-b253-43a1-8e9e-1275897c5fa4",
+    "veld": "tekst",
+    "van": "De kandidaat kan met behulp van een Chinese eletronische tekstverwerker en (elektronisch) naslagmateriaal verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "naar": "De kandidaat kan met behulp van een Chinese elektronische tekstverwerker en (elektronisch) naslagmateriaal verworven informatie adequaat presenteren met het oog op doel en publiek, en daarbij zaken of personen beschrijven en uitdrukking geven aan gevoelens en standpunten verwoorden.",
+    "basis": "Bijlage 1, examenprogramma Chinese taal en cultuur vwo, eindterm 6: \"met behulp van een Chinese elektronische tekstverwerker\""
   },
   {
     "programma": "latijn-vwo",
@@ -650,6 +857,24 @@
     "basis": "Bijlage 2, 2.14 natuur- en scheikunde I, NASK1/K/6: no CE for BB"
   },
   {
+    "programma": "nask1-vmbo",
+    "waar": "K3 3b",
+    "id": "3d8ae863-9c83-4449-a10a-e3796f386e5a",
+    "veld": "tekst",
+    "van": "De kandidaat kan natuurkundige grootheden hanteren en met behulp van formules en woordformule daarmee berekeningen uitvoeren en redeneringen opzetten",
+    "naar": "De kandidaat kan natuurkundige grootheden hanteren en met behulp van formules en woordformules daarmee berekeningen uitvoeren en redeneringen opzetten",
+    "basis": "Bijlage 2, natuur- en scheikunde I, K3: \"met behulp van formules en woordformules daarmee berekeningen uitvoeren\""
+  },
+  {
+    "programma": "scheikunde-havo",
+    "waar": "E1 33",
+    "id": "f2bacf7a-0914-4412-bd2f-85b640475403",
+    "veld": "tekst",
+    "van": "De kandidaat kan in innovatieve processen het gebruik van structuureigenschappen-relaties ten minste in de context van materialen, geneesmiddelen of voeding, herkennen en beschrijven.",
+    "naar": "De kandidaat kan in innovatieve processen het gebruik van structuur-eigenschappen-relaties ten minste in de context van materialen, geneesmiddelen of voeding, herkennen en beschrijven.",
+    "basis": "Bijlage 1, examenprogramma scheikunde havo, eindterm 33: \"structuur-eigenschappen-relaties\""
+  },
+  {
     "programma": "scheikunde-vwo",
     "waar": "C6 25",
     "id": "f7c0ab03-1ab9-47cb-b9e2-aaeb31b8f992",
@@ -794,6 +1019,186 @@
     "van": "CE",
     "naar": "SE",
     "basis": "Bijlage 2, 2.16 biologie, BI/V/3: no CE"
+  },
+  {
+    "programma": "anw-havo",
+    "waar": "B3 10",
+    "id": "52721aa9-5fa8-4376-b27f-755dd5dc153b",
+    "veld": "tekst",
+    "van": "De kandidaat kan oordelen over de betrouwbaarheid van toegepaste natuurwetenschappelijke kennis en een eigen mening over maatschappelijknatuurwetenschappelijke vraagstukken vormen.",
+    "naar": "De kandidaat kan oordelen over de betrouwbaarheid van toegepaste natuurwetenschappelijke kennis en een eigen mening over maatschappelijk-natuurwetenschappelijke vraagstukken vormen.",
+    "basis": "Bijlage 1, examenprogramma algemene natuurwetenschappen, eindterm 10: \"maatschappelijk-natuurwetenschappelijke vraagstukken\""
+  },
+  {
+    "programma": "anw-havo",
+    "waar": "A1 2",
+    "id": "18f5a453-4fb1-46d7-a061-26f8027a6eca",
+    "veld": "weg",
+    "van": "De kandidaat kan een aantal voor het vak relevante reken-/wiskundige vaardigheden toepassen om natuurwetenschappelijke problemen op te lossen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma algemene natuurwetenschappen, eindterm 2 is of subdomein A2, where the dataset has it too"
+  },
+  {
+    "programma": "anw-havo",
+    "waar": "A3 4",
+    "id": "29481f58-b58f-4d5e-91da-9ce7c5503ad3",
+    "veld": "weg",
+    "van": "De kandidaat kan op een verantwoorde manier omgaan met voor het vak relevante organismen en stoffen, instrumenten, apparaten en ICTtoepassingen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma algemene natuurwetenschappen, eindterm 4 is of subdomein A4, where the dataset has it too"
+  },
+  {
+    "programma": "anw-havo",
+    "waar": "A3 5",
+    "id": "5ce89771-39ad-470f-a8b2-6e3e64ad5d92",
+    "veld": "weg",
+    "van": "De kandidaat kan een technisch ontwerp voorbereiden, uitvoeren, testen en evalueren.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma algemene natuurwetenschappen, eindterm 5 is of subdomein A5, where the dataset has it too"
+  },
+  {
+    "programma": "anw-havo",
+    "waar": "C2 13",
+    "id": "9afa9aad-022a-4f98-9400-1818cc4d8c85",
+    "veld": "weg",
+    "van": "De kandidaat kan de ontwikkeling van het denken over de oorsprong van het leven beschrijven en in verband brengen met kennistheoretische, levensbeschouwelijke en sociologische opvattingen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma algemene natuurwetenschappen, eindterm 13 is of subdomein C3, where the dataset has it too"
+  },
+  {
+    "programma": "anw-vwo",
+    "waar": "B3 10",
+    "id": "4625c96f-6574-45c7-b521-f5a933e1c507",
+    "veld": "tekst",
+    "van": "De kandidaat kan oordelen over de betrouwbaarheid van toegepaste natuurwetenschappelijke kennis en een eigen mening over maatschappelijknatuurwetenschappelijke vraagstukken vormen.",
+    "naar": "De kandidaat kan oordelen over de betrouwbaarheid van toegepaste natuurwetenschappelijke kennis en een eigen mening over maatschappelijk-natuurwetenschappelijke vraagstukken vormen.",
+    "basis": "Bijlage 1, examenprogramma algemene natuurwetenschappen, eindterm 10: \"maatschappelijk-natuurwetenschappelijke vraagstukken\""
+  },
+  {
+    "programma": "nlt-havo",
+    "waar": "E2 19",
+    "id": "52c40fbc-c828-403e-a132-d941b600b02a",
+    "veld": "tekst",
+    "van": "De kandidaat kan een actueel technologisch proces of product beschrijven en daarbij de bouw of werking ervan verklaren aan de hand van relevante natuurweten",
+    "naar": "De kandidaat kan een actueel technologisch proces of product beschrijven en daarbij de bouw of werking ervan verklaren aan de hand van relevante natuurwetenschappelijke en wiskundige concepten.",
+    "basis": "Bijlage 1, examenprogramma NLT havo, eindterm 19: \"aan de hand van relevante natuurwetenschappelijke en wiskundige concepten\""
+  },
+  {
+    "programma": "nlt-vwo",
+    "waar": "A2 2",
+    "id": "6d1aac72-827b-47ff-9e35-905612f83dad",
+    "veld": "tekst",
+    "van": "De kandidaat kan adequaat schriftelijk, mondeling en digitaal in het publieke domein communice-ren over onderwerpen uit het desbetreffende vakgebied.",
+    "naar": "De kandidaat kan adequaat schriftelijk, mondeling en digitaal in het publieke domein communiceren over onderwerpen uit het desbetreffende vakgebied.",
+    "basis": "Bijlage 1, examenprogramma NLT vwo, eindterm 2: \"in het publieke domein communiceren\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "G",
+    "id": "66190d39-b991-4221-856f-abadc83e277b",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "H",
+    "id": "af3d73fb-dee7-4312-9df9-838c4e91cce9",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "I",
+    "id": "93a08322-378b-42f8-a27d-cb1ddf5b3c6f",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "J",
+    "id": "747394b0-de94-4fac-89ee-76443de5bfd5",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "K",
+    "id": "103f3ec6-80cd-45c3-a6e2-01a2580c94e3",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "L",
+    "id": "fd6bc119-823d-487e-9f67-04035188d76c",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "M",
+    "id": "1b2a9bcc-e0cf-47a2-8260-ab349345ac7b",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "N",
+    "id": "8dfa584a-316d-4e6e-b5eb-eee810d91d87",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "O",
+    "id": "0b73b54e-7ce6-44b1-8298-588b001e0ff5",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "P",
+    "id": "331ccae1-5ece-408e-8958-5e6e87bfd07c",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "Q",
+    "id": "2406802f-2b6e-435a-89aa-d0f5d61c45b8",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-havo",
+    "waar": "R",
+    "id": "89d216ab-55dc-48c4-b4ee-f1e2c4474651",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van één domein uit de domeinen G tot en met N en een keuze van één domein uit de domeinen O tot en met R\""
   },
   {
     "programma": "informatica-vwo",
@@ -967,6 +1372,114 @@
     "basis": "Bijlage 1, examenprogramma informatica havo/vwo, eindterm 5: \"De kandidaat kan\""
   },
   {
+    "programma": "informatica-vwo",
+    "waar": "G",
+    "id": "7738d401-12d7-4073-845b-8b1d347c7a54",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "H",
+    "id": "b4fbae24-5049-4449-bfca-04bf4f1b81fd",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "I",
+    "id": "270fd109-962b-44d7-bde4-f7bb185df7c1",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "J",
+    "id": "253c5ec8-dbf7-4cb0-9a30-c84414a9737e",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "K",
+    "id": "f7f8aaef-7fb7-46d1-9d19-746bb7fffd9e",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "L",
+    "id": "8222a7f3-c901-4ad7-ae6e-a6b81b591404",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "M",
+    "id": "8f2a5702-9dc1-4b75-a80b-806b2c9639e8",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "N",
+    "id": "45678f59-6f37-4450-a14e-c863cdedbace",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "O",
+    "id": "94f73258-1170-428a-bd45-46b780e342ca",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "P",
+    "id": "6d68a9ab-08ac-4612-9b05-28e24c6daa4c",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "Q",
+    "id": "878b20fb-0ad3-4908-b3b6-ba58e38d632d",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
+    "programma": "informatica-vwo",
+    "waar": "R",
+    "id": "5ebe26d7-44a5-4ffa-94fc-7290b4c011aa",
+    "veld": "keuze",
+    "van": false,
+    "naar": true,
+    "basis": "Bijlage 1, examenprogramma informatica havo/vwo, \"Het schoolexamen\": \"een keuze van vier domeinen uit de domeinen G tot en met R, waarvan minimaal één domein uit de domeinen G tot en met N en minimaal één domein uit de domeinen O tot en met R\""
+  },
+  {
     "programma": "informatietechnologie-vmbo",
     "waar": "2 14",
     "id": "e541d37b-c514-45fc-b426-5ddd1cbc9d70",
@@ -974,6 +1487,42 @@
     "van": "De kandidaat kan een kritische instelling tot eigen belang manifesteren",
     "naar": "De kandidaat kan zijn eigen belangen afwegen tegen het belang van een groep, organisatie of het algemeen belang.",
     "basis": "Bijlage 2, 2.63 informatietechnologie, IT/2, twelfth eindterm"
+  },
+  {
+    "programma": "aardrijkskunde-havo",
+    "waar": "C1 6a",
+    "id": "01153d25-9be1-4825-a4e2-6d2f66cd0958",
+    "veld": "tekst",
+    "van": "De kandidaat kan voor een nader door de school te kiezen fysischgeografische regio spreidingspatronen van natuurlijke en landschappelijke verschijnselen beschrijven.",
+    "naar": "De kandidaat kan voor een nader door de school te kiezen fysisch-geografische regio spreidingspatronen van natuurlijke en landschappelijke verschijnselen beschrijven.",
+    "basis": "Bijlage 1, examenprogramma aardrijkskunde havo, eindterm 6: \"te kiezen fysisch-geografische regio\""
+  },
+  {
+    "programma": "aardrijkskunde-havo",
+    "waar": "C1 6b",
+    "id": "2dac07a9-7b21-4f2e-ae72-7d24f886d83a",
+    "veld": "tekst",
+    "van": "De kandidaat kan voor een nader door de school te kiezen fysischgeografische regio relaties leggen tussen natuurlijke processen en landschappelijke verschijnselen.",
+    "naar": "De kandidaat kan voor een nader door de school te kiezen fysisch-geografische regio relaties leggen tussen natuurlijke processen en landschappelijke verschijnselen.",
+    "basis": "Bijlage 1, examenprogramma aardrijkskunde havo, eindterm 6: \"te kiezen fysisch-geografische regio\""
+  },
+  {
+    "programma": "aardrijkskunde-havo",
+    "waar": "C2 7a",
+    "id": "db7d8932-3b80-4f2e-969d-9d838b5008ff",
+    "veld": "tekst",
+    "van": "De kandidaat kan met betrekking tot samenhangen en verschillen op aarde natuurlijke verschijnselen aan het aardoppervlak en in de atmosfeer beschrijven, herkennen en verklaren, rekening houdend met verschillende tijden ruimteschalen.",
+    "naar": "De kandidaat kan met betrekking tot samenhangen en verschillen op aarde natuurlijke verschijnselen aan het aardoppervlak en in de atmosfeer beschrijven, herkennen en verklaren, rekening houdend met verschillende tijd- en ruimteschalen.",
+    "basis": "Bijlage 1, examenprogramma aardrijkskunde havo, eindterm 7: \"rekening houdend met verschillende tijd- en ruimteschalen\""
+  },
+  {
+    "programma": "aardrijkskunde-havo",
+    "waar": "C3 8b",
+    "id": "40c5295b-fe34-4e61-b423-5d9a068818c6",
+    "veld": "tekst",
+    "van": "De kandidaat kan aan de hand van een nader door de school te kiezen voorbeeld aangeven en beoordelen hoe mondiale natuurruimtelijke processen uitwerken in een lokale context. Hij betreft hierbij actoren in de lokale context.",
+    "naar": "De kandidaat kan aan de hand van een nader door de school te kiezen voorbeeld aangeven en beoordelen hoe mondiale natuurruimtelijke processen uitwerken in een lokale context. Hij betrekt hierbij actoren in de lokale context.",
+    "basis": "Bijlage 1, examenprogramma aardrijkskunde havo, eindterm 8: \"Hij betrekt hierbij: [...] actoren in de lokale context\""
   },
   {
     "programma": "aardrijkskunde-vwo",
@@ -1082,6 +1631,15 @@
     "van": "CE+SE",
     "naar": "SE",
     "basis": "Bijlage 2, 2.17 aardrijkskunde: \"De overige eindtermen worden in het schoolexamen (SE) getoetst\" (eindterm 29)"
+  },
+  {
+    "programma": "aardrijkskunde-vmbo",
+    "waar": "K5 8",
+    "id": "38dba31e-4dd7-4ac1-80a5-3a7132d3b810",
+    "veld": "tekst",
+    "van": "De kandidaat kan het gebruik van energie en de gevolgen ervan voor Nederland en een contrasterende regio elders in Europe beschrijven en verklaren en maatregelen voor een duurzamer energiegebruik en de effecten ervan beschrijven en de situatie in beide gebieden vergelijken.",
+    "naar": "De kandidaat kan het gebruik van energie en de gevolgen ervan voor Nederland en een contrasterende regio elders in Europa beschrijven en verklaren en maatregelen voor een duurzamer energiegebruik en de effecten ervan beschrijven en de situatie in beide gebieden vergelijken.",
+    "basis": "Bijlage 2, aardrijkskunde, eindterm 8: \"een contrasterende regio elders in Europa\""
   },
   {
     "programma": "geschiedenis-havo",
@@ -1471,6 +2029,15 @@
     "basis": "Bijlage 1, examenprogramma bedrijfseconomie havo: this is a line of \"Het schoolexamen heeft betrekking op\", not an eindterm; the domein has none"
   },
   {
+    "programma": "bedrijfseconomie-havo",
+    "waar": "A5 5",
+    "id": "ec965a1d-3dc9-4105-a656-4af53858227d",
+    "veld": "tekst",
+    "van": "De kandidaat kan in contexten onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten. De kandidaat maakt daarbij gebruik van consistente redenieringen en relevante rekenkundige en wiskundige vaardigheden.",
+    "naar": "De kandidaat kan in contexten onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten. De kandidaat maakt daarbij gebruik van consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden.",
+    "basis": "Bijlage 1, examenprogramma bedrijfseconomie havo, eindterm 5: \"consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden\""
+  },
+  {
     "programma": "bedrijfseconomie-vwo",
     "waar": "B B1",
     "id": "87460ab1-f236-4c92-847f-37f44312afe3",
@@ -1487,6 +2054,51 @@
     "van": "Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.",
     "naar": null,
     "basis": "Bijlage 1, examenprogramma bedrijfseconomie vwo: this is a line of \"Het schoolexamen heeft betrekking op\", not an eindterm; the domein has none"
+  },
+  {
+    "programma": "bedrijfseconomie-vwo",
+    "waar": "A5 5",
+    "id": "bda29a05-57f6-470b-a350-b3dc537b4b16",
+    "veld": "tekst",
+    "van": "De kandidaat kan in gespecificeerde contexten onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten. De kandidaat maakt daarbij gebruik van consistente redenieringen en relevante rekenkundige en wiskundige vaardigheden.",
+    "naar": "De kandidaat kan in gespecificeerde contexten onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten. De kandidaat maakt daarbij gebruik van consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden.",
+    "basis": "Bijlage 1, examenprogramma bedrijfseconomie vwo, eindterm 5: \"consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden\""
+  },
+  {
+    "programma": "bedrijfseconomie-vwo",
+    "waar": "E1 24",
+    "id": "eb9a9918-f0b5-4da8-b30d-8b7f83f3439a",
+    "veld": "tekst",
+    "van": "De kandidaat kan marketing beschrijven en analyseren met het oop op de te onderscheiden doelgroepen.",
+    "naar": "De kandidaat kan marketing beschrijven en analyseren met het oog op de te onderscheiden doelgroepen.",
+    "basis": "Bijlage 1, examenprogramma bedrijfseconomie vwo, eindterm 24: \"met het oog op de te onderscheiden doelgroepen\""
+  },
+  {
+    "programma": "maatschappijleer-havo",
+    "waar": "C1 6a",
+    "id": "01410a6f-7708-45bc-a077-8836ff4fc1de",
+    "veld": "tekst",
+    "van": "De kandidaat kan voorbeelden van politieke rechten die inwoners van Lederland hebben, herleiden tot artikelen in de Grondwet;",
+    "naar": "De kandidaat kan voorbeelden van politieke rechten die inwoners van Nederland hebben, herleiden tot artikelen in de Grondwet;",
+    "basis": "Bijlage 1, examenprogramma maatschappijleer havo, eindterm 6: \"politieke rechten die inwoners van Nederland hebben\""
+  },
+  {
+    "programma": "maatschappijleer-havo",
+    "waar": "C1 6b",
+    "id": "df7649ba-0e65-4024-bd78-002e8184a18f",
+    "veld": "tekst",
+    "van": "De kandidaat kan de waarden noemen die aan de democratie ten grondslag liggen;",
+    "naar": "De kandidaat kan de waarden noemen die aan democratie ten grondslag liggen;",
+    "basis": "Bijlage 1, examenprogramma maatschappijleer havo, eindterm 6: \"de waarden noemen die aan democratie ten grondslag liggen\""
+  },
+  {
+    "programma": "maatschappijleer-havo",
+    "waar": "E2 14a",
+    "id": "b75acda6-01f2-47ab-abc9-0feabdcd529d",
+    "veld": "tekst",
+    "van": "De kandidaat kan voorbeelden van grondrechten die horen bij pluriforme samenleving, herleiden tot artikelen in de Grondwet;",
+    "naar": "De kandidaat kan voorbeelden van grondrechten die horen bij de pluriforme samenleving, herleiden tot artikelen in de Grondwet;",
+    "basis": "Bijlage 1, examenprogramma maatschappijleer havo, eindterm 14: \"grondrechten die horen bij de pluriforme samenleving\""
   },
   {
     "programma": "maatschappijleer-vwo",
@@ -1532,6 +2144,15 @@
     "van": "De kandidaat kan voorbeelden van grondrechten die horen bij pluriforme samenleving, herleiden tot artikelen in de Grondwet;",
     "naar": "De kandidaat kan voorbeelden van grondrechten die horen bij de pluriforme samenleving, herleiden tot artikelen in de Grondwet;",
     "basis": "Bijlage 1, examenprogramma maatschappijleer vwo, eindterm 14: \"grondrechten die horen bij de pluriforme samenleving\""
+  },
+  {
+    "programma": "maatschappijleer-vmbo",
+    "waar": "K4 5b",
+    "id": "9f599672-078c-4734-bd51-6579ef252663",
+    "veld": "tekst",
+    "van": "De kandidaat kan uitleggen dat mensen bij een subcultuur (willen) horen en dat elke subcultuur invloed heefet op het gedrag en socialisatieproces;",
+    "naar": "De kandidaat kan uitleggen dat mensen bij een subcultuur (willen) horen en dat elke subcultuur invloed heeft op het gedrag en socialisatieproces;",
+    "basis": "Bijlage 2, maatschappijleer, K4: \"dat elke subcultuur invloed heeft op het gedrag en socialisatieproces\""
   },
   {
     "programma": "maatschappijwetenschappen-havo",
@@ -1606,6 +2227,69 @@
     "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo: the programme has domeinen A to G only"
   },
   {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "A1 1b",
+    "id": "370ff797-926f-44be-b72f-a8a43614aaf7",
+    "veld": "tekst",
+    "van": "De kandidaat informatie verwerken en daaruit beredeneerde conclusies trekken",
+    "naar": "De kandidaat kan informatie verwerken en daaruit beredeneerde conclusies trekken",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, eindterm 1: \"De kandidaat kan: [...] informatie verwerken en daaruit beredeneerde conclusies trekken\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "A2 2a",
+    "id": "d0a88faa-0911-4678-8804-0f5679b71f63",
+    "veld": "tekst",
+    "van": "De kandidaat kan denkvaardigheden toepassen op de hoofdconcepten vorming, verhouding, binding en verandering en kernconepten sociale cohesie, sociale institutie, groepsvorming, cultuut, socialisatie/acculturatie, identiteit, sociale gelijkheid/ongelijkheid, rationalisering, individualisering, institutionalisering, politieke institutie, representatie/representativiteit, politieke socialisatie, ideologie, macht/gezag, conflict/samenwerking, democratisering, globalisering en staatsvorming",
+    "naar": "De kandidaat kan denkvaardigheden toepassen op de hoofdconcepten vorming, verhouding, binding en verandering en kernconcepten sociale cohesie, sociale institutie, groepsvorming, cultuur, socialisatie/acculturatie, identiteit, sociale gelijkheid/ongelijkheid, rationalisering, individualisering, institutionalisering, politieke institutie, representatie/representativiteit, politieke socialisatie, ideologie, macht/gezag, conflict/samenwerking, democratisering, globalisering en staatsvorming",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, eindterm 2: \"verandering en kernconcepten sociale cohesie\", \"groepsvorming, cultuur, socialisatie/acculturatie\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "A2 2b",
+    "id": "ca9dd9a9-5054-41fd-9159-3477af764760",
+    "veld": "tekst",
+    "van": "De kandidaat kan denkvaardigheden toepassen op contexten, daarbij gebruik makend van hoofd- en kernconcepten. Het betreft zowel de in de domeinen beschrijven contexten als andere contexten",
+    "naar": "De kandidaat kan denkvaardigheden toepassen op contexten, daarbij gebruik makend van hoofd- en kernconcepten. Het betreft zowel de in de domeinen beschreven contexten als andere contexten",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, eindterm 2: \"de in de domeinen beschreven contexten\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "A2 2d",
+    "id": "913e5581-866c-4371-9cb1-12b6eca48f7f",
+    "veld": "tekst",
+    "van": "De kandidaat kan verbanden leggen tussen en binnen andere contexten me behulp van hoofd- en kernconcepten",
+    "naar": "De kandidaat kan verbanden leggen tussen en binnen andere contexten met behulp van hoofd- en kernconcepten",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, eindterm 2: \"andere contexten met behulp van hoofd- en kernconcepten\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "A2 2e",
+    "id": "0fd61cad-6371-4f02-88b9-244c2941cdfa",
+    "veld": "tekst",
+    "van": "De kandidaat kan de sociaalwetenschappelijke paradigma's functionalisme-paradigma, conflict-paradigma, sociaalconstructivisme-paradigma en rationele actor-paradigma betreffende de hoofd- en kernconepten onderscheiden en deze sociaalwetenschappelijke paradigma's herkennen in visies op maatschappelijke verschijnselen en ontwikkelingen.",
+    "naar": "De kandidaat kan de sociaalwetenschappelijke paradigma's functionalisme-paradigma, conflict-paradigma, sociaalconstructivisme-paradigma en rationele actor-paradigma betreffende de hoofd- en kernconcepten onderscheiden en deze sociaalwetenschappelijke paradigma's herkennen in visies op maatschappelijke verschijnselen en ontwikkelingen.",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, eindterm 2: \"betreffende de hoofd- en kernconcepten onderscheiden\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "B4 7",
+    "id": "a8e4f0a9-4b3f-48d2-bcc0-99cf8004b47b",
+    "veld": "tekst",
+    "van": "De kandidaat kan in hoofdlijnen maatschappelijke ontwikkelingen beschrijven die van invloed zijn op socialisatieprocessen in een specifieke context en op de rol van socialisatoren daarin. Hij kan tevens conclusies trekken over de veranderde socialisatieprcessen.",
+    "naar": "De kandidaat kan in hoofdlijnen maatschappelijke ontwikkelingen beschrijven die van invloed zijn op socialisatieprocessen in een specifieke context en op de rol van socialisatoren daarin. Hij kan tevens conclusies trekken over de veranderde socialisatieprocessen.",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, eindterm 7: \"over de veranderde socialisatieprocessen\""
+  },
+  {
+    "programma": "maatschappijwetenschappen-vwo",
+    "waar": "G1 25",
+    "id": "9bb34433-5ed1-470c-9445-b55501513069",
+    "veld": "tekst",
+    "van": "De kandidaat kan onderscheid maken tussen de verschillende vormen van politieke en sociale participatie. Tevens kan hij de wenselijkheid van participatie beoordelen met behulp van hoofden kernconcepten.",
+    "naar": "De kandidaat kan onderscheid maken tussen de verschillende vormen van politieke en sociale participatie. Tevens kan hij de wenselijkheid van participatie beoordelen met behulp van hoofd- en kernconcepten.",
+    "basis": "Bijlage 1, examenprogramma maatschappijwetenschappen vwo, eindterm 25: \"met behulp van hoofd- en kernconcepten\""
+  },
+  {
     "programma": "maatschappijkunde-vmbo",
     "waar": "K3",
     "id": "e98f2bd8-d68c-4029-b7fc-b875d3e722a2",
@@ -1613,6 +2297,24 @@
     "van": "CE",
     "naar": "CE+SE",
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "filosofie-havo",
+    "waar": "D1 9",
+    "id": "090914a1-c3b4-4545-96a2-6128958ff361",
+    "veld": "tekst",
+    "van": "De kandidaat kan een aantal centrale begrippen uit de sociale filosifie herkennen, uitleggen en in een filosofische context toepassen.",
+    "naar": "De kandidaat kan een aantal centrale begrippen uit de sociale filosofie herkennen, uitleggen en in een filosofische context toepassen.",
+    "basis": "Bijlage 1, examenprogramma filosofie havo, eindterm 9: \"uit de sociale filosofie\""
+  },
+  {
+    "programma": "filosofie-havo",
+    "waar": "D2 10b",
+    "id": "48db0df8-ee19-480c-81c5-fd550e282617",
+    "veld": "tekst",
+    "van": "De kanidaat kan verschillende opvattingen over de oorsprong van macht en de vormen van macht herkennen, uitleggen en in een filosofische context toepassen.",
+    "naar": "De kandidaat kan verschillende opvattingen over de oorsprong van macht en de vormen van macht herkennen, uitleggen en in een filosofische context toepassen.",
+    "basis": "Bijlage 1, examenprogramma filosofie havo, eindterm 10: \"De kandidaat kan:\""
   },
   {
     "programma": "filosofie-vwo",
@@ -1732,6 +2434,15 @@
     "basis": "Bijlage 1, examenprogramma kunst (algemeen), eindterm 1: \"bij de vier kunstdisciplines (alleen vwo)\""
   },
   {
+    "programma": "kunst-algemeen-havo",
+    "waar": "B3 4",
+    "id": "8b74e0cb-1538-4a85-8678-501ece4f493a",
+    "veld": "tekst",
+    "van": "De kandidaat kan kan aangeven welke invloed opdrachtgevers en politieke ideeën hebben op de rol en de inhoud van kunst en op de positie van de kunstenaar.",
+    "naar": "De kandidaat kan aangeven welke invloed opdrachtgevers en politieke ideeën hebben op de rol en de inhoud van kunst en op de positie van de kunstenaar.",
+    "basis": "Bijlage 1, examenprogramma kunst (algemeen) havo/vwo, eindterm 4: \"De kandidaat kan aangeven welke invloed opdrachtgevers\""
+  },
+  {
     "programma": "kunst-algemeen-vwo",
     "waar": "B B1",
     "id": "f2c4a0c6-84b7-439a-9e28-e993816d7d55",
@@ -1804,6 +2515,24 @@
     "basis": "Bijlage 1, examenprogramma kunst (muziek) vwo, the schoolexamen is on the domeinen A, B and C"
   },
   {
+    "programma": "kunst-drama-vwo",
+    "waar": "A2 2",
+    "id": "3cbce259-c228-44d0-98a8-3d1cd01b4e57",
+    "veld": "tekst",
+    "van": "De kandidaat kan de geschiedenis van het westerse theater in hoofdlijnen aangeven mede aan de hand van de historische en/of sociaalmaatschappelijke context van enkele speelstijlen en voor toneel belangrijke personen.",
+    "naar": "De kandidaat kan de geschiedenis van het westerse theater in hoofdlijnen aangeven mede aan de hand van de historische en/of sociaal-maatschappelijke context van enkele speelstijlen en voor toneel belangrijke personen.",
+    "basis": "Bijlage 1, examenprogramma kunst (drama) vwo, eindterm 2: \"historische en/of sociaal-maatschappelijke context\""
+  },
+  {
+    "programma": "kunst-drama-vwo",
+    "waar": "B1 5b",
+    "id": "03ece917-23a3-4350-934c-fd00753e6504",
+    "veld": "tekst",
+    "van": "De kandiaat kan de interactie tussen personages intensiveren door middel van actie en reactie.",
+    "naar": "De kandidaat kan de interactie tussen personages intensiveren door middel van actie en reactie.",
+    "basis": "Bijlage 1, examenprogramma kunst (drama) vwo, eindterm 5: \"De kandidaat kan:\""
+  },
+  {
     "programma": "kunst-dans-havo",
     "waar": "C",
     "id": "f0e5e465-14fe-4ed2-a37e-ffa3d4a351c0",
@@ -1867,6 +2596,15 @@
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
   },
   {
+    "programma": "muziek-vmbo",
+    "waar": "K1 1",
+    "id": "ed30838a-048b-4bab-a5bd-bcfdd14cf26e",
+    "veld": "tekst",
+    "van": "De kandidaat kan zich oriëntere op de eigen loopbaan en het belang van muziek in de maatschappij.",
+    "naar": "De kandidaat kan zich oriënteren op de eigen loopbaan en het belang van muziek in de maatschappij.",
+    "basis": "Bijlage 2, muziek, K1: \"zich oriënteren op de eigen loopbaan\""
+  },
+  {
     "programma": "beeldende-vorming-vmbo",
     "waar": "K3",
     "id": "4d1dedae-2d2f-42f8-8449-2c0d92366359",
@@ -1885,6 +2623,24 @@
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
   },
   {
+    "programma": "drama-vmbo",
+    "waar": "K1 1",
+    "id": "991f6101-04a1-4d4a-8571-ddf9944a7b61",
+    "veld": "tekst",
+    "van": "De kandidaat kan zich oriëntere op de eigen loopbaan en het belang van drama in de maatschappij.",
+    "naar": "De kandidaat kan zich oriënteren op de eigen loopbaan en het belang van drama in de maatschappij.",
+    "basis": "Bijlage 2, drama, K1: \"zich oriënteren op de eigen loopbaan\""
+  },
+  {
+    "programma": "drama-vmbo",
+    "waar": "K8 8b",
+    "id": "dea6cab7-10c3-4b53-a726-61911b1025d9",
+    "veld": "tekst",
+    "van": "De kandidaat kan aangeven wat de functies van drama kunnen zijn en daar voorgeelden van noemen.",
+    "naar": "De kandidaat kan aangeven wat de functies van drama kunnen zijn en daar voorbeelden van noemen.",
+    "basis": "Bijlage 2, drama, K8: \"daar voorbeelden van noemen\""
+  },
+  {
     "programma": "dans-vmbo",
     "waar": "K3",
     "id": "ef0d707e-175b-42db-a607-9ce9db443a5b",
@@ -1892,6 +2648,33 @@
     "van": "CE",
     "naar": "CE+SE",
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "dans-vmbo",
+    "waar": "K1 1",
+    "id": "f7f4392a-fbdd-4ac5-8833-74174fa88da4",
+    "veld": "tekst",
+    "van": "De kandidaat kan zich oriëntere op de eigen loopbaan en het belang van dans in de maatschappij.",
+    "naar": "De kandidaat kan zich oriënteren op de eigen loopbaan en het belang van dans in de maatschappij.",
+    "basis": "Bijlage 2, dans, K1: \"zich oriënteren op de eigen loopbaan\""
+  },
+  {
+    "programma": "lichamelijke-opvoeding-havo",
+    "waar": "B 2c",
+    "id": "1d61adc5-d18f-4aef-9663-9263d25ef957",
+    "veld": "tekst",
+    "van": "De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal twee door de kandidaat te kiezen bewegingsactiviteiten uit een door de school gedaan aanbod voor de activiteitengebieden turnen, atletiek, bewegen op muziek e zelfverdediging.",
+    "naar": "De kandidaat kan deelnemen aan een variëteit aan bewegingsactiviteiten, waarbij het gaat om minimaal twee door de kandidaat te kiezen bewegingsactiviteiten uit een door de school gedaan aanbod voor de activiteitengebieden turnen, atletiek, bewegen op muziek en zelfverdediging.",
+    "basis": "Bijlage 1, examenprogramma lichamelijke opvoeding havo/vwo, eindterm 2: \"bewegen op muziek en zelfverdediging\""
+  },
+  {
+    "programma": "lichamelijke-opvoeding-havo",
+    "waar": "C 3b",
+    "id": "1dac0bfa-c970-4b9f-b7e8-1f92cb6dfd54",
+    "veld": "tekst",
+    "van": "De kanidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.",
+    "naar": "De kandidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.",
+    "basis": "Bijlage 1, examenprogramma lichamelijke opvoeding havo/vwo, eindterm 3: \"De kandidaat kan (samen met anderen)\""
   },
   {
     "programma": "lichamelijke-opvoeding-vwo",
@@ -1910,5 +2693,32 @@
     "van": "De kanidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.",
     "naar": "De kandidaat kan (samen met anderen) ondersteunende en leidinggevende rollen in bewegingssituaties vervullen, waarbij het gaat om minimaal twee door de leerling te kiezen rollen van instructeur, coach/begeleider, scheidsrechter/jurylid en organisator.",
     "basis": "Bijlage 1, examenprogramma lichamelijke opvoeding havo/vwo, eindterm 3: \"De kandidaat kan (samen met anderen)\""
+  },
+  {
+    "programma": "lichamelijke-opvoeding-vmbo",
+    "waar": "K8 8",
+    "id": "49b6c3a4-b9b4-4161-bb7d-9645e16bc926",
+    "veld": "tekst",
+    "van": "De kandidaat kan alleen en in samenwerking met anderen één van de volgende vormen zelfverdediging uitvoeren stoeispelen (bijvoorbeeld: vormen van judo), trefspelen (bijvoorbeeld: vormen van boksen, schermen of larate-do) en daarbij veiligheidsregels en (etiquette) regels bij zelfverdediging in acht nemen en regelende taken uitvoeren.",
+    "naar": "De kandidaat kan alleen en in samenwerking met anderen één van de volgende vormen zelfverdediging uitvoeren stoeispelen (bijvoorbeeld: vormen van judo), trefspelen (bijvoorbeeld: vormen van boksen, schermen of karate-do) en daarbij veiligheidsregels en (etiquette) regels bij zelfverdediging in acht nemen en regelende taken uitvoeren.",
+    "basis": "Bijlage 2, lichamelijke opvoeding, K8: \"vormen van boksen, schermen of karate-do\""
+  },
+  {
+    "programma": "bsm-havo",
+    "waar": "B5 6",
+    "id": "f0fbf416-dbe0-4de0-acec-ac93598308f6",
+    "veld": "tekst",
+    "van": "De kandidaat kan deelnemen aan minimaal één zelfverdedigingspel, in partij en/ of demonstratievorm, waarbij het gaat om verdieping van de eigen aanvallende initiatieven en het goed reageren op initiatieven van de partner.",
+    "naar": "De kandidaat kan deelnemen aan minimaal één zelfverdedigingspel, in partij- en/of demonstratievorm, waarbij het gaat om verdieping van de eigen aanvallende initiatieven en het goed reageren op initiatieven van de partner.",
+    "basis": "Bijlage 1, examenprogramma bewegen, sport en maatschappij havo, eindterm 6: \"in partij- en/of demonstratievorm\""
+  },
+  {
+    "programma": "bsm-vwo",
+    "waar": "B5 6",
+    "id": "4ec2294c-9e50-45c3-936c-710f9f75521f",
+    "veld": "tekst",
+    "van": "De kandidaat kan deelnemen aan minimaal één zelfverdedigingspel, in partijen/ of demonstratievorm, waarbij het gaat om verdieping van de eigen aanvallende initiatieven en het goed reageren op initiatieven van de partner.",
+    "naar": "De kandidaat kan deelnemen aan minimaal één zelfverdedigingspel, in partij- en/of demonstratievorm, waarbij het gaat om verdieping van de eigen aanvallende initiatieven en het goed reageren op initiatieven van de partner.",
+    "basis": "Bijlage 1, examenprogramma bewegen, sport en maatschappij vwo, eindterm 6: \"in partij- en/of demonstratievorm\""
   }
 ]

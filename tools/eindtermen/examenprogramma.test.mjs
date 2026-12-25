@@ -225,6 +225,11 @@ describe('corrections', () => {
     assert.equal(p.domeinen[1].subdomeinen[0].eindtermen[0].tekst, 'De kandidaat kan 9.');
   });
 
+  it('marks a choice', () => {
+    const p = metCorrectie({ id: 'h-a', veld: 'keuze', van: false, naar: true });
+    assert.equal(p.domeinen[0].keuze, true);
+  });
+
   it('removes an item and adds one', () => {
     const weg = metCorrectie({ id: 'h-b2', veld: 'weg', van: 'Leeg', naar: null });
     assert.deepEqual(
@@ -334,6 +339,42 @@ describe('the shipped file', () => {
     for (const t of teksten('nederlands-vwo', 'D', '6')) assert.match(t, /kan een betoog/);
     assert.equal(teksten('aardrijkskunde-vwo', 'C1', '5')[0].split('uniek natuurlijk').length, 2);
     assert.equal(teksten('economie-vwo', 'I', '9').length, 1);
+  });
+
+  it('has the keuzethemas of informatica as a choice, and no other domein of it', () => {
+    for (const id of ['informatica-havo', 'informatica-vwo']) {
+      const { domeinen } = programmas.find((p) => p.id === id);
+      assert.deepEqual(
+        domeinen.filter((d) => d.keuze).map((d) => d.code),
+        [...'GHIJKLMNOPQR'],
+      );
+    }
+  });
+
+  it('has no eindterm twice in one domein (M5 decision 94)', () => {
+    const twice = [];
+    for (const p of programmas) {
+      for (const d of p.domeinen) {
+        const seen = new Set();
+        for (const n of all(d).filter((x) => x.tekst)) {
+          for (const s of n.soorten ?? p.soorten) {
+            const key = `${s} ${n.code} ${n.tekst}`;
+            if (seen.has(key)) twice.push(`${p.id} ${d.code} ${n.code}`);
+            seen.add(key);
+          }
+        }
+      }
+    }
+    assert.deepEqual(twice, []);
+  });
+
+  it('has none of the typing errors corrected in M5.3', () => {
+    const fout =
+      /kandiaat|kanidaat|kanditaat|Lederland|kan kan|hoofd gedachte|kernconepten|natuurweten$|\bme behulp|"$|\)persoonlijke/;
+    assert.deepEqual(
+      items.filter((n) => fout.test(n.tekst ?? '')).map((n) => n.id),
+      [],
+    );
   });
 });
 

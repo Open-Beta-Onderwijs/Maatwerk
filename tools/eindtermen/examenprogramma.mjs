@@ -295,7 +295,7 @@ function corrigeer(domeinen, correcties, soorten) {
         l.includes(n),
       );
       list.splice(list.indexOf(n), 1);
-    } else if (['naam', 'tekst', 'soorten', 'code'].includes(c.veld)) {
+    } else if (['naam', 'tekst', 'soorten', 'code', 'keuze'].includes(c.veld)) {
       n[c.veld] = c.naar;
     } else {
       throw new Error(`${where}: field "${c.veld}"`);

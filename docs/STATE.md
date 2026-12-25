@@ -23,9 +23,10 @@ into this branch, no rebase. No new baseline gate: the full gate was green on `1
 
 - [x] Stop 0 answered (2026-12-25): decisions 90-96.
 
-**In progress:** corrections of decisions 94 and 95.
+- [x] Corrections of decisions 94 (66) and 95 (24), 294 in all; **the exact list is provisional** until the user has seen it:
+      `docs/notes/M5.2-catalogue.md`, "The havo and the other programmes".
 
-**Next action:** sub-tasks a to d, then Stop 1: the user reviews the names (`docs/notes/M5.3-onderwerpen.md`). No
+**Next action:** sub-task a (the generator), then b to d, then Stop 1: the user reviews the names (`docs/notes/M5.3-onderwerpen.md`). No
 `/step-finish` and no PR before that.
 
 **Gotcha:** no syllabus text in a commit, also not reworded (decision 90). The PDFs are in the scratchpad.
