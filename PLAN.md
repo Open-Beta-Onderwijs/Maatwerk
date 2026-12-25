@@ -153,19 +153,19 @@ number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step  | Title                                   | Size | Status      |
-| ----- | --------------------------------------- | ---- | ----------- |
-| M5.1  | Maintenance                             | S    | done        |
-| M5.2  | Examenprogramma catalogue               | L    | done        |
-| M5.3  | Suggested onderwerpen, yearly update    | L    | done        |
-| M5.4  | Data model, rights and periodes (core)  | L    | in progress |
-| M5.5  | Instellingen › Eindtermen               | L    | planned     |
-| M5.6  | Instellingen › Doorlopende leerlijn     | L    | planned     |
-| M5.7  | Toets bewerken and Nieuwe toets         | L    | planned     |
-| M5.8  | Onderwerpen on questions and opdrachten | L    | planned     |
-| M5.9  | Results in the Toetsoverzicht           | L    | planned     |
-| M5.10 | Leerlingprofiel and rapport             | L    | planned     |
-| M5.11 | Demo, docs and release 1.5.0            | M    | planned     |
+| Step  | Title                                   | Size | Status  |
+| ----- | --------------------------------------- | ---- | ------- |
+| M5.1  | Maintenance                             | S    | done    |
+| M5.2  | Examenprogramma catalogue               | L    | done    |
+| M5.3  | Suggested onderwerpen, yearly update    | L    | done    |
+| M5.4  | Data model, rights and periodes (core)  | L    | done    |
+| M5.5  | Instellingen › Eindtermen               | L    | planned |
+| M5.6  | Instellingen › Doorlopende leerlijn     | L    | planned |
+| M5.7  | Toets bewerken and Nieuwe toets         | L    | planned |
+| M5.8  | Onderwerpen on questions and opdrachten | L    | planned |
+| M5.9  | Results in the Toetsoverzicht           | L    | planned |
+| M5.10 | Leerlingprofiel and rapport             | L    | planned |
+| M5.11 | Demo, docs and release 1.5.0            | M    | planned |
 
 ## 4. Steps
 
@@ -341,7 +341,10 @@ No screens yet.
 
 - "Kopieer onderwerpen van …" needs a step "waar komt dit onder": code and name of the subdomeinen agree for 21 of 31 in natuurkunde havo and vwo, but for 3 of 13 in wiskunde B and 3 of 17 in wiskunde A. No mock has it. Own domeinen copy as a whole.
 - "Bereidt voor op" is in no mock.
-- The warning before the first save that makes 1.3 read-only for the whole school (decision 107) is in no mock.
+- The warning before the first save that makes 1.3 read-only for the whole school (decision 107) is in no mock. Handling a badge
+  "Vervalt" can be that first save too: it shows also for a vak without a list (review M5.4 n6).
+- Removing an onderwerp looks for its use twice, the second time under the commit lock: 0.4 s on 500 exams and 400 opdrachten on a
+  local disk, more on a slow one. Look once, before the lock, and under it only at what changed (review M5.4 m8).
 
 **Stop:** the user looks at the catalogue shots (voorzitter, docent, onderbouw, dark, 1024 px).
 

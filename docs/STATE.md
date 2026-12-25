@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.4, sub-tasks a-d done)
+Last updated: 2026-12-25 (M5.4 finished, PR open)
 Branch: `step/M5.4-data-model`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -11,50 +11,19 @@ the archived STATE of M3.7 still says "not done".
 
 ## Open questions
 
-None.
+The provisional choices of M5.4, below.
 
-## M5.4 Data model, rights and periodes (core)
+## Next: M5.5 Instellingen › Eindtermen
 
-Plan: `PLAN.md`, section M5.4. The branch started from `130fc28b`, the head of M5.3. PR #35 (M5.3) is merged by the user as
-`880740ef` and tagged `step-M5.3`; `origin/main` is merged into this branch (no rebase, no file changed). No new baseline
-gate: the full gate was green on `130fc28b` the same day.
+M5.4 is finished: `docs/archive/M5/state/M5.4.md`, review `docs/reviews/M5.4.md`.
 
-**After this step** (user, 2026-12-25): once the PR of M5.4 is open, M5.5 starts straight away from
-`step/M5.4-data-model`, without waiting for the merge. After the merge: tag the merge commit `step-M5.4` and merge
+The user decided (2026-12-25) that M5.5 starts as soon as the PR of M5.4 is open, from the head of
+`step/M5.4-data-model`, without waiting for the merge. After the merge of M5.4: tag the merge commit `step-M5.4` and merge
 `origin/main` into the M5.5 branch, no rebase.
 
-**Stop 1 is answered** (user, 2026-12-25, "All approved"): the format, the 11 choices and the two open questions of M5.3 are
-decisions 104-117. Anything beyond `docs/reference/data-files-v3.md`, "Eindtermen en leerlijn (1.5)", is a new question.
+What the review left for M5.5 stands in `PLAN.md`, M5.5, "Open points".
 
-**Done:**
-
-- [x] Sub-task a: the format. Two tests that pin what a too old app does (`snapshots/tests.rs`, `auth/tests.rs`).
-- [x] The answers in `PLAN.md`; the open points for M5.5-M5.10 stand in their sections there.
-- [x] Decision 116 (A-havo 23 is "Extremen") and decision 115 (`docs/process/yearly-update.md`).
-- [x] The version is 1.5.0 (decision 76), no release and no tag.
-- [x] Sub-tasks b and c in core: `crates/maatwerk-core/src/eindtermen/`, the raise in `rubrics::guard_write`, the restore in
-      `snapshots.rs`, `validate/eindtermen.rs`, `locks/school.rs`, the schemas, the fixture `school`. In the UI: the types
-      (`ui/src/domain/eindtermen.ts`), the longest code of an own vak, the lock on a vak with a list.
-- [x] Sub-task d: the commands in `src-tauri/src/eindtermen.rs` with their rows in `tests/rights/session-commands.json`, the
-      bindings, `rights.md`, `edit-locks.md`. The mock has the rules a second time (`mock-eindtermen.ts`): core and mock run the
-      same steps, `tests/eindtermen/stappen.json`, and must give `uitkomst.json`.
-
-| Command                                                    | Who may use it                                    |
-| ---------------------------------------------------------- | ------------------------------------------------- |
-| `eindtermen_catalogus`                                     | every login                                       |
-| `eindtermen_lijst`, `leerlijn_lijst`, `eindtermen_gebruik` | docent, bestuur and gast of the sectie; the admin |
-| `eindtermen_wijzig`                                        | the bestuur of the sectie; the admin              |
-| `onderwerp_namen`                                          | every login, of opdrachten that it may open       |
-
-**Next action:** `/step-finish` of M5.4 (gate, reviewer, PR), by another agent.
-
-**Gotchas:**
-
-- After a meant change in `eindtermen/wijzig.rs` or what it uses: `MAATWERK_UPDATE_EINDTERMEN=1 cargo test -p maatwerk-core
-the_steps_shared`, then Prettier over `tests/eindtermen/uitkomst.json`, then the mock.
-- The mock does not check the structure of a list or leerlijn before a write (`bestand::check_write`); the core does.
-
-**Provisional choices** (easy to change, not in the approved text):
+**Provisional choices of M5.4** (not in the approved text; the user is asked on 2026-12-25, **not yet confirmed**):
 
 - A save of a list that drops an id in use is refused (`edit_locked`). A place in a leerlijn counts as use.
 - A loaded suggestion that is deleted counts as "not wanted", so its badge "Nieuw" stays away.
@@ -67,3 +36,9 @@ the_steps_shared`, then Prettier over `tests/eindtermen/uitkomst.json`, then the
   without `opties` is an error there.
 - A hoofdstuk counts at its last periode. The counts per periode come with the admin's `school_usage`.
 - The text and date of "Nieuw in deze versie" 1.5.0; the release notes follow in M5.11.
+- From the review, new: after a split a link of before it (an id of gl) counts for tl too; copies between havo and vwo do not count
+  for each other. Recommended: keep it so.
+- "Kopieer onderwerpen van …" also takes another vak of the same sectie, for the onderbouw (review n7).
+- `onderwerp_namen` leaves out an opdracht that the login may not open, instead of refusing the call (review m5).
+- A list of tl after a split has the suggestions of gl as handled, so they are not "Nieuw" there (review m6).
+- When `school.json` has no version any more and an exam or opdracht does not open, the restored one says 1.5.0 (review m2).
