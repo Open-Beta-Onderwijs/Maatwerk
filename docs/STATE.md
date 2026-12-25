@@ -10,11 +10,13 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 
 ## Current step: M5.5 Instellingen › Eindtermen
 
-The branch starts at `f8929c15`, the head of `step/M5.4-data-model` (user, 2026-12-25: M5.5 starts while PR #36 of
-M5.4 is open). The gate was green on that commit the same day, so there is no new baseline.
+The branch starts at `f8929c15`, the head of `step/M5.4-data-model`. The gate was green on that commit the same day,
+so there is no new baseline. PR #36 (M5.4) is merged as `2b690d0d` and tagged `step-M5.4`; `origin/main` is merged into
+this branch (`a2d6852b`, no file changed).
 
-After the merge of PR #36: tag the merge commit `step-M5.4` and merge `origin/main` into this branch, no rebase.
-Never push to the branch of M5.4 from here.
+**Today (user, 2026-12-25, evening):** M5.5 runs on through `/step-finish` to an open PR, then everything stops; M5.6 is
+not started. CI of that PR is watched and failed jobs are rerun. The user looks at the screens and goes on on
+2026-12-26.
 
 ### Done
 
@@ -30,7 +32,8 @@ Never push to the branch of M5.4 from here.
 
 ### Next action
 
-The user looks at the screens; then `/step-finish`. Before the PR: the merge of PR #36 as above.
+The build is complete. `/step-finish` (gate, reviewer, PR), by another agent; no merge. The user looks at the screens on
+the PR.
 
 ### Waits for the user
 
@@ -38,7 +41,6 @@ The user looks at the screens; then `/step-finish`. Before the PR: the merge of 
   "Komt onder" when copying, "Bereidt voor op" and the question before the save that makes older apps read-only.
 - The ARIA diffs of `admin-instellingen-*` and `user-menu-teacher`: the new menu item and tab (and two menu items of M3
   that were not in seven of the files).
-- Decisions 123-131 are choices of Claude that the user is being told about.
 
 ### Provisional choices
 
