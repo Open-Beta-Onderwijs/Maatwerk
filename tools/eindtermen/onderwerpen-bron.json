@@ -1414,6 +1414,380 @@
           "onderwerpen": []
         }
       }
+    },
+    "natuurkunde-vwo": {
+      "onderdelen": {
+        "A1": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A4": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A5": {
+          "items": 12,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A6": {
+          "items": 10,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A7": {
+          "items": 9,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A8": {
+          "items": 5,
+          "weggelaten": [
+            {
+              "items": [4, 5],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-001", "naam": "Grafieken en diagrammen", "items": [1, 2] },
+            { "id": "natuurkunde-vwo-002", "naam": "Significante cijfers", "items": [3] }
+          ]
+        },
+        "A9": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A10": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A11": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A12": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-003", "naam": "Coördinatentransformatie", "items": [2] }
+          ]
+        },
+        "A13": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A14": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-004", "naam": "Numerieke modellen", "items": [1] }
+          ]
+        },
+        "A15": {
+          "items": 5,
+          "weggelaten": [
+            {
+              "items": [3, 4, 5],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-005", "naam": "Eenheden omrekenen en afleiden", "items": [2] },
+            {
+              "id": "natuurkunde-vwo-006",
+              "naam": "Helling en oppervlakte bij een grafiek",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-007", "naam": "Orde van grootte schatten", "items": [1, 2] }
+          ]
+        },
+        "B1": {
+          "items": 6,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-008", "naam": "Harmonische trillingen", "items": [1] },
+            { "id": "natuurkunde-vwo-009", "naam": "Fase en faseverschil", "items": [1, 3] },
+            {
+              "id": "natuurkunde-vwo-010",
+              "naam": "Massa-veersysteem en resonantie",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-011", "naam": "Lopende golven en geluid", "items": [3] },
+            { "id": "natuurkunde-vwo-012", "naam": "Staande golven", "items": [4] },
+            { "id": "natuurkunde-vwo-013", "naam": "Trillings- en golfdiagrammen", "items": [5] },
+            { "id": "natuurkunde-vwo-014", "naam": "Dopplereffect", "items": [6] }
+          ]
+        },
+        "B2": {
+          "items": 4,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-vwo-015",
+              "naam": "Elektromagnetische straling en fotonen",
+              "items": [1]
+            },
+            { "id": "natuurkunde-vwo-016", "naam": "Soorten ioniserende straling", "items": [2] },
+            { "id": "natuurkunde-vwo-017", "naam": "Kernreacties en verval", "items": [2] },
+            {
+              "id": "natuurkunde-vwo-018",
+              "naam": "Activiteit en halveringstijd",
+              "items": [2, 3]
+            },
+            { "id": "natuurkunde-vwo-019", "naam": "Halveringsdikte", "items": [3] },
+            { "id": "natuurkunde-vwo-020", "naam": "Dosis en stralingsbescherming", "items": [2] },
+            { "id": "natuurkunde-vwo-021", "naam": "Röntgenfoto en CT-scan", "items": [4] },
+            { "id": "natuurkunde-vwo-022", "naam": "MRI-scan", "items": [4] },
+            {
+              "id": "natuurkunde-vwo-023",
+              "naam": "PET-scan en nucleaire diagnostiek",
+              "items": [4]
+            },
+            { "id": "natuurkunde-vwo-024", "naam": "Echografie", "items": [4] }
+          ]
+        },
+        "C1": {
+          "items": 6,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-025", "naam": "Eenparige beweging", "items": [1] },
+            {
+              "id": "natuurkunde-vwo-026",
+              "naam": "Versnelde beweging en vrije val",
+              "items": [2]
+            },
+            {
+              "id": "natuurkunde-vwo-027",
+              "naam": "Plaats-tijd- en snelheid-tijddiagrammen",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-028", "naam": "Soorten krachten", "items": [3] },
+            {
+              "id": "natuurkunde-vwo-029",
+              "naam": "Krachten samenstellen en ontbinden",
+              "items": [3]
+            },
+            { "id": "natuurkunde-vwo-030", "naam": "Eerste wet van Newton", "items": [4] },
+            { "id": "natuurkunde-vwo-031", "naam": "Tweede wet van Newton", "items": [5] },
+            { "id": "natuurkunde-vwo-032", "naam": "Derde wet van Newton", "items": [6] }
+          ]
+        },
+        "C2": {
+          "items": 2,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-vwo-033",
+              "naam": "Arbeid en kinetische energie",
+              "items": [1, 2]
+            },
+            { "id": "natuurkunde-vwo-034", "naam": "Vermogen en snelheid", "items": [1] },
+            {
+              "id": "natuurkunde-vwo-035",
+              "naam": "Kinetische en potentiële energie",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-036", "naam": "Energiebehoud", "items": [2] },
+            { "id": "natuurkunde-vwo-037", "naam": "Chemische energie en rendement", "items": [2] }
+          ]
+        },
+        "C3": {
+          "items": 2,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-038", "naam": "Cirkelbewegingen", "items": [1] },
+            {
+              "id": "natuurkunde-vwo-039",
+              "naam": "Gravitatiekracht en valversnelling",
+              "items": [2]
+            },
+            {
+              "id": "natuurkunde-vwo-040",
+              "naam": "Banen van planeten en satellieten",
+              "items": [1, 2]
+            },
+            { "id": "natuurkunde-vwo-041", "naam": "Gravitatie-energie", "items": [2] },
+            { "id": "natuurkunde-vwo-042", "naam": "Ontsnappingssnelheid", "items": [2] }
+          ]
+        },
+        "D1": {
+          "items": 3,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-043", "naam": "Lading, stroom en spanning", "items": [1] },
+            { "id": "natuurkunde-vwo-044", "naam": "Soortelijke weerstand", "items": [1] },
+            { "id": "natuurkunde-vwo-045", "naam": "Serie- en parallelschakelingen", "items": [2] },
+            { "id": "natuurkunde-vwo-046", "naam": "Componenten in een schakeling", "items": [2] },
+            {
+              "id": "natuurkunde-vwo-047",
+              "naam": "Elektrisch vermogen en rendement",
+              "items": [3]
+            }
+          ]
+        },
+        "D2": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-048", "naam": "Elektrische velden en krachten", "items": [1] },
+            {
+              "id": "natuurkunde-vwo-049",
+              "naam": "Deeltjes versnellen met spanning",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-050", "naam": "Magnetische velden", "items": [3] },
+            { "id": "natuurkunde-vwo-051", "naam": "Lorentzkracht", "items": [4] },
+            { "id": "natuurkunde-vwo-052", "naam": "Magnetische flux en inductie", "items": [5] }
+          ]
+        },
+        "E1": {
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-053", "naam": "Fasen en faseovergangen" },
+            { "id": "natuurkunde-vwo-054", "naam": "Warmtetransport" },
+            { "id": "natuurkunde-vwo-055", "naam": "Soortelijke warmte" },
+            { "id": "natuurkunde-vwo-056", "naam": "Vervorming van materialen" }
+          ]
+        },
+        "E2": {
+          "items": 6,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-vwo-057",
+              "naam": "Energieniveaus en spectraallijnen",
+              "items": [1]
+            },
+            { "id": "natuurkunde-vwo-058", "naam": "Wet van Wien", "items": [4] },
+            {
+              "id": "natuurkunde-vwo-059",
+              "naam": "Wet van Stefan-Boltzmann en intensiteit",
+              "items": [5]
+            },
+            { "id": "natuurkunde-vwo-060", "naam": "Hertzsprung-Russelldiagram", "items": [2] },
+            {
+              "id": "natuurkunde-vwo-061",
+              "naam": "Spectra en roodverschuiving van sterren",
+              "items": [2]
+            },
+            { "id": "natuurkunde-vwo-062", "naam": "Kernfusie in sterren", "items": [3] },
+            {
+              "id": "natuurkunde-vwo-063",
+              "naam": "Elektromagnetisch spectrum en heelal",
+              "items": [6]
+            }
+          ]
+        },
+        "E3": {
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-064", "naam": "Kernreacties en behoudswetten" },
+            { "id": "natuurkunde-vwo-065", "naam": "Massa en energie" },
+            { "id": "natuurkunde-vwo-066", "naam": "Elementaire deeltjes" }
+          ]
+        },
+        "F1": {
+          "items": 5,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-vwo-067",
+              "naam": "Interferentie bij dubbelspleet en tralie",
+              "items": [1]
+            },
+            { "id": "natuurkunde-vwo-068", "naam": "Golf-deeltjedualiteit", "items": [1, 2] },
+            { "id": "natuurkunde-vwo-069", "naam": "Debroglie-golflengte", "items": [2] },
+            { "id": "natuurkunde-vwo-070", "naam": "Deeltje in een energieput", "items": [3] },
+            { "id": "natuurkunde-vwo-071", "naam": "Tunneleffect", "items": [3] },
+            { "id": "natuurkunde-vwo-072", "naam": "Waterstofatoom", "items": [3] },
+            { "id": "natuurkunde-vwo-073", "naam": "Elektronspin en Pauliprincipe", "items": [4] },
+            { "id": "natuurkunde-vwo-074", "naam": "Energiebanden en band gap", "items": [4, 5] },
+            { "id": "natuurkunde-vwo-075", "naam": "Halfgeleiders en zonnecellen", "items": [5] }
+          ]
+        },
+        "F2": {
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-076", "naam": "Lichtsnelheid en gelijktijdigheid" },
+            { "id": "natuurkunde-vwo-077", "naam": "Tijdrek" },
+            { "id": "natuurkunde-vwo-078", "naam": "Lengtekrimp" },
+            { "id": "natuurkunde-vwo-079", "naam": "Referentiestelsels" }
+          ]
+        },
+        "G1": {
+          "reden": "the law names no content; the school fills it in",
+          "onderwerpen": []
+        },
+        "G2": {
+          "reden": "the law names no content; the school fills it in",
+          "onderwerpen": []
+        },
+        "H": {
+          "items": 2,
+          "onderwerpen": [
+            { "id": "natuurkunde-vwo-080", "naam": "Natuurwetten en behoudswetten", "items": [1] },
+            { "id": "natuurkunde-vwo-081", "naam": "Schaal en orde van grootte", "items": [1] },
+            { "id": "natuurkunde-vwo-082", "naam": "Modellen en hun grenzen", "items": [2] }
+          ]
+        },
+        "I1": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        },
+        "I2": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        },
+        "I3": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        }
+      }
     }
   }
 }
