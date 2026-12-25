@@ -139,19 +139,19 @@ number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step  | Title                                   | Size | Status      |
-| ----- | --------------------------------------- | ---- | ----------- |
-| M5.1  | Maintenance                             | S    | done        |
-| M5.2  | Examenprogramma catalogue               | L    | done        |
-| M5.3  | Suggested onderwerpen, yearly update    | L    | in progress |
-| M5.4  | Data model, rights and periodes (core)  | L    | planned     |
-| M5.5  | Instellingen › Eindtermen               | L    | planned     |
-| M5.6  | Instellingen › Doorlopende leerlijn     | L    | planned     |
-| M5.7  | Toets bewerken and Nieuwe toets         | L    | planned     |
-| M5.8  | Onderwerpen on questions and opdrachten | L    | planned     |
-| M5.9  | Results in the Toetsoverzicht           | L    | planned     |
-| M5.10 | Leerlingprofiel and rapport             | L    | planned     |
-| M5.11 | Demo, docs and release 1.5.0            | M    | planned     |
+| Step  | Title                                   | Size | Status  |
+| ----- | --------------------------------------- | ---- | ------- |
+| M5.1  | Maintenance                             | S    | done    |
+| M5.2  | Examenprogramma catalogue               | L    | done    |
+| M5.3  | Suggested onderwerpen, yearly update    | L    | done    |
+| M5.4  | Data model, rights and periodes (core)  | L    | planned |
+| M5.5  | Instellingen › Eindtermen               | L    | planned |
+| M5.6  | Instellingen › Doorlopende leerlijn     | L    | planned |
+| M5.7  | Toets bewerken and Nieuwe toets         | L    | planned |
+| M5.8  | Onderwerpen on questions and opdrachten | L    | planned |
+| M5.9  | Results in the Toetsoverzicht           | L    | planned |
+| M5.10 | Leerlingprofiel and rapport             | L    | planned |
+| M5.11 | Demo, docs and release 1.5.0            | M    | planned |
 
 ## 4. Steps
 
