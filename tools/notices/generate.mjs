@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { denyAllowlist, denyTargets } from '../deny-toml.mjs';
+import { BRON } from '../eindtermen/examenprogramma.mjs';
 
 // fileURLToPath decodes %20 and non-ASCII, so a checkout under such a path works (review 1.0 m45).
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -176,8 +177,8 @@ const DATA = [
   [
     'Examenprogramma catalogue (CC-BY-4.0)',
     `Dataset "Examenprogramma's" of SLO (Stichting Leerplan Ontwikkeling),
-https://github.com/slonl/curriculum-examenprogramma, commit a8a6a8fb (release
-2026.9), licensed under the Creative Commons Attribution 4.0 International
+${BRON.url}, commit ${BRON.commit.slice(0, 8)} (release
+${BRON.release}), licensed under the Creative Commons Attribution 4.0 International
 licence: https://creativecommons.org/licenses/by/4.0/
 
 Changed: selected, normalised and corrected by
