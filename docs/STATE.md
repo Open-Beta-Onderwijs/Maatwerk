@@ -12,8 +12,8 @@ the archived STATE of M3.7 still says "not done".
 ## M5.3 Suggested onderwerpen and the yearly update
 
 Plan: `PLAN.md`, section M5.3. The branch starts from `1805da9b`, the head of `step/M5.2-examenprogramma`, whose PR #34
-is still open (user, 2026-12-25). After its merge: the merge commit gets the tag `step-M5.2`, and `origin/main` is merged
-into this branch, no rebase. No new baseline gate: the full gate was green on `1805da9b` the same day.
+was still open then. It is merged (2026-12-25, `d38cff91`, tag `step-M5.2`) and `origin/main` is merged into this branch.
+No new baseline gate: the full gate was green on `1805da9b` the same day.
 
 **Done:**
 
