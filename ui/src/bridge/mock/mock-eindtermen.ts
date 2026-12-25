@@ -464,15 +464,39 @@ const links = (v: unknown): Set<string> => new Set(strList(obj(v).onderwerpen));
 
 const stem = (name: string): string => name.replace(/\.json$/, '');
 
+/** As `na_splitsing`: per id of vmbo-gl "the same" ones in the list of vmbo-tl. */
+function naSplitsing(files: LockFiles): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const { name, data } of files.dir('eindtermen')) {
+    const vak = /^(.+)_vmbo-tl\.json$/.exec(name)?.[1];
+    const gl = vak === undefined ? null : loadLijst(files, `${vak}_vmbo-gl`);
+    if (!gl) continue;
+    const tl = lijstOf(data);
+    const all = (l: EindtermenLijst) => [...eigenItems(l), ...l.onderwerpen];
+    for (const x of all(gl)) {
+      const same = all(tl).filter((y) => sleutel(y) === sleutel(x));
+      if (same.length)
+        out.set(
+          x.id,
+          same.map((y) => y.id),
+        );
+    }
+  }
+  return out;
+}
+
 function gebruik(files: LockFiles): Record<string, OnderwerpGebruik> {
   const out: Record<string, OnderwerpGebruik> = {};
   const of = (id: string) => (out[id] ??= { toetsen: 0, vragen: 0, opdrachten: 0, leerlijn: [] });
+  const zelfde = naSplitsing(files);
+  const linked = (v: unknown) =>
+    new Set([...links(v)].flatMap((id) => [id, ...(zelfde.get(id) ?? [])]));
   for (const year of files.years())
     for (const { data } of files.dir(`${year}/exams`)) {
       const { questions } = obj(data);
       const inExam = new Set<string>();
       for (const q of Array.isArray(questions) ? questions : [])
-        for (const id of links(q)) {
+        for (const id of linked(q)) {
           of(id).vragen++;
           inExam.add(id);
         }
@@ -490,7 +514,7 @@ function gebruik(files: LockFiles): Record<string, OnderwerpGebruik> {
           hoofdstuk: h.naam ?? null,
         });
   }
-  for (const o of files.opdrachten()) for (const id of links(o)) of(id).opdrachten++;
+  for (const o of files.opdrachten()) for (const id of linked(o)) of(id).opdrachten++;
   return out;
 }
 
@@ -508,7 +532,11 @@ export function gebruikVan(k: Kennis, files: LockFiles, v: EindtermenVraag): Ein
   const perId = Object.fromEntries(
     Object.entries(gebruik(files))
       .filter(([id]) => own.has(id) || isOurs(id))
-      .map(([id, g]) => [id, { ...g, leerlijn: g.leerlijn.filter((x) => x.lijst === c.id) }]),
+      .map(([id, g]): [string, OnderwerpGebruik] => [
+        id,
+        own.has(id) ? g : { ...g, leerlijn: g.leerlijn.filter((x) => x.lijst === c.id) },
+      ])
+      .filter(([, g]) => g.toetsen + g.opdrachten + g.leerlijn.length > 0),
   );
   return { perId, compleet: true };
 }

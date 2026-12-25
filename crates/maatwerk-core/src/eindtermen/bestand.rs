@@ -313,6 +313,17 @@ impl Lijst {
             .chain(self.onderwerpen.iter().map(|o| o.id.as_str()))
     }
 
+    /// The same ids, each with what makes two of them "the same" (M5 decision 105).
+    pub(super) fn sleutels(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.eigen_items()
+            .map(|d| (d.id.as_str(), d.sleutel()))
+            .chain(
+                self.onderwerpen
+                    .iter()
+                    .map(|o| (o.id.as_str(), o.sleutel())),
+            )
+    }
+
     /// The name of an onderwerp or own domein, also of an archived one.
     pub fn naam_van(&self, id: &str) -> Option<&str> {
         self.onderwerpen

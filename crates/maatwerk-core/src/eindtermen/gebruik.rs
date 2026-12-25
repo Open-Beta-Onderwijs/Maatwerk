@@ -9,7 +9,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 use serde_json::Value;
 
-use super::bestand::{EigenDomein, LEERLIJN_DIR, Leerlijn, LeerlijnNaam, Lijst, LijstNaam};
+use super::bestand::{
+    EigenDomein, LEERLIJN_DIR, LIJST_DIR, Leerlijn, LeerlijnNaam, Lijst, LijstNaam, Soort,
+};
 use crate::error::Result;
 use crate::ids::text_list;
 use crate::paths::RelPath;
@@ -27,7 +29,9 @@ pub struct InLeerlijn {
     pub hoofdstuk: Option<String>,
 }
 
-/// How often one id is used. Two links of one copied onderwerp are counted at their own ids.
+/// How often one id is used. Two links of one copied onderwerp are counted at their own ids; a link
+/// to an onderwerp of gl also at the copy that a split gave tl, because exams and opdrachten of
+/// before the split keep the id of gl ([`na_splitsing`]).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Gebruik {
     pub toetsen: u32,
@@ -76,7 +80,14 @@ pub fn gebruik(storage: &Storage) -> Result<AlleGebruik> {
         exams.extend(files(&format!("{year}/exams"))?);
     }
     let leerlijnen = files(LEERLIJN_DIR)?;
-    out.compleet &= years.is_ok();
+    let (zelfde, all) = na_splitsing(storage);
+    out.compleet &= years.is_ok() && all;
+    let links = |item: &Value| -> BTreeSet<String> {
+        let named = links(item);
+        let copies = named.iter().filter_map(|id| zelfde.get(id)).flatten();
+        let copies: Vec<String> = copies.cloned().collect();
+        named.into_iter().chain(copies).collect()
+    };
 
     for (_, exam) in &exams {
         let mut in_exam = BTreeSet::new();
@@ -123,6 +134,48 @@ pub fn gebruik(storage: &Storage) -> Result<AlleGebruik> {
     Ok(out)
 }
 
+/// Per id in the list of vmbo-gl: "the same" ones in the list of vmbo-tl of that vak, and whether
+/// every such list could be read (M5 decisions 71, 105 and 109). Copies between other lists do not
+/// count for each other.
+fn na_splitsing(storage: &Storage) -> (BTreeMap<String, Vec<String>>, bool) {
+    let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let Ok(files) = RelPath::parse(LIJST_DIR).and_then(|dir| storage.list_dir(&dir, false)) else {
+        return (out, false);
+    };
+    let mut all = true;
+    let mut read = |naam: &LijstNaam| -> Option<Lijst> {
+        let value = naam.path().and_then(|rel| storage.read_json(&rel));
+        let lijst = value.map(|v| v.map(|v| Lijst::read(&v)));
+        all &= matches!(lijst, Ok(None | Some(Ok(_))));
+        lijst.ok()??.ok()
+    };
+    for file in files {
+        let Some(tl_naam) = file.strip_suffix(".json").and_then(LijstNaam::parse) else {
+            continue;
+        };
+        if tl_naam.soort != Soort::VmboTl {
+            continue;
+        }
+        let gl_naam = LijstNaam {
+            soort: Soort::VmboGl,
+            ..tl_naam.clone()
+        };
+        let (Some(tl), Some(gl)) = (read(&tl_naam), read(&gl_naam)) else {
+            continue;
+        };
+        let mut copies: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+        for (id, sleutel) in tl.sleutels() {
+            copies.entry(sleutel).or_default().push(id.to_owned());
+        }
+        for (id, sleutel) in gl.sleutels() {
+            if let Some(ids) = copies.get(sleutel) {
+                out.insert(id.to_owned(), ids.clone());
+            }
+        }
+    }
+    (out, all)
+}
+
 /// The ids in the `onderwerpen` of a question or opdracht, each once.
 pub(crate) fn links(item: &Value) -> BTreeSet<String> {
     text_list(item.get("onderwerpen")).into_iter().collect()
@@ -154,7 +207,7 @@ fn opdrachten(storage: &Storage) -> (Vec<Value>, bool) {
 
 /// Whether the folder holds something that 1.3 does not know (M5 decision 107).
 pub(crate) fn needs_1_5(storage: &Storage) -> Result<bool> {
-    for dir in [super::bestand::LIJST_DIR, LEERLIJN_DIR] {
+    for dir in [LIJST_DIR, LEERLIJN_DIR] {
         let files = storage.list_dir(&RelPath::parse(dir)?, false)?;
         if files.iter().any(|f| f.ends_with(".json")) {
             return Ok(true);
@@ -269,7 +322,7 @@ pub(crate) fn guard_lijst(storage: &Storage, rel: &RelPath, new: &Value) -> Resu
 /// hoofdstukken its leerlijnen. A file that cannot be read is an error: the caller refuses then.
 pub(crate) fn per_vak(storage: &Storage) -> Result<BTreeMap<String, (u32, u32)>> {
     let mut out: BTreeMap<String, (u32, u32)> = BTreeMap::new();
-    for (naam, value) in alle(storage, super::bestand::LIJST_DIR)? {
+    for (naam, value) in alle(storage, LIJST_DIR)? {
         let (Some(naam), Some(value)) = (LijstNaam::parse(&naam), value) else {
             continue;
         };

@@ -256,6 +256,31 @@
         }
       ]
     },
+    "2025-2026/exams/t3.json": {
+      "id": "t3",
+      "title": "t3",
+      "subject": "wi",
+      "vakken": ["0153"],
+      "jaarlaag": "3",
+      "schoolsoort": ["Vmbo-gl", "Vmbo-tl"],
+      "kind": "toets",
+      "diagnostic": false,
+      "n_term": 1,
+      "structureMode": "roman",
+      "volgnummer": 3,
+      "obs_ids": [],
+      "questions": [
+        {
+          "id": "q1",
+          "section": "I",
+          "number": 1,
+          "max_points": 2,
+          "rtti": "R",
+          "kind": "normal",
+          "onderwerpen": ["ow-v1"]
+        }
+      ]
+    },
     "opdrachten/opdracht_1/opdracht.json": {
       "id": "opdracht_1",
       "naam": "Oefenen",
@@ -739,6 +764,22 @@
       "vraag": {
         "vak": "0153",
         "schoolsoort": "Vmbo-tl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "gebruik",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-tl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "gebruik",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-gl",
         "schooljaar": "2026-2027"
       }
     },

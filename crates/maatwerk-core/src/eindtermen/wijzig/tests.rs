@@ -277,6 +277,55 @@ fn a_split_that_stopped_halfway_is_finished() {
     assert_eq!(item, &json!(tl.onderwerpen[0].id));
 }
 
+/// Review M5.4 M2: exams and opdrachten of before the split name the ids of gl.
+#[test]
+fn after_a_split_the_earlier_links_count_for_tl_too() {
+    let (_t, s) = setup();
+    shared(&s);
+    let mut e = exam("e1", json!({ "onderwerpen": ["ow-v"] }));
+    (e["subject"], e["vakken"]) = (json!("nat"), json!(["0173"]));
+    put(&s, "2025-2026/exams/e1.json", e.clone());
+    let n = session("gebr-n", "bestuur:nat");
+    let v = vraag("0173", "Vmbo-tl");
+    doe(&s, Some(&n), &v, Actie::Splits).unwrap();
+    let id = get(&s, TL)["onderwerpen"][0]["id"].clone();
+    let id = id.as_str().unwrap();
+    // A question for both names both ids: it is one question.
+    e["id"] = "e2".into();
+    e["questions"][0]["onderwerpen"] = json!(["ow-v", id]);
+    put(&s, "2026-2027/exams/e2.json", e);
+    let used = gebruik_van(&s, &access(&s, &n), &v).unwrap();
+    let g = &used.per_id[id];
+    assert_eq!((g.toetsen, g.vragen, g.leerlijn.len()), (2, 2, 1));
+    let gl = gebruik_van(&s, &access(&s, &n), &vraag("0173", "Vmbo-gl")).unwrap();
+    assert_eq!(gl.per_id["ow-v"].toetsen, 2);
+    // Neither a write nor a removal takes it away.
+    let mut without = get(&s, TL);
+    without["onderwerpen"] = json!([]);
+    let err = s
+        .write_json(&rel(TL), &without, crate::storage::Expect::Any)
+        .unwrap_err();
+    assert_eq!(err.code(), "edit_locked");
+    let weg = Actie::Verwijder { id: id.into() };
+    assert_eq!(
+        doe(&s, Some(&n), &v, weg).unwrap().1,
+        Some(Verwijderd::Archief)
+    );
+}
+
+/// Only what is used has an entry (review M5.4 n5).
+#[test]
+fn an_item_in_the_plan_of_another_list_only_is_not_used_here() {
+    let (_t, s) = setup();
+    let mut plan = leerlijn_json();
+    plan["id"] = "1025_havo_x".into();
+    plan["schoolsoorten"] = json!(["Havo"]);
+    plan["programma"] = "x".into();
+    put(&s, "leerlijn/1025_havo_x.json", plan);
+    let used = gebruik_van(&s, &access(&s, &bestuur()), &vraag("1025", "Vwo")).unwrap();
+    assert!(used.per_id.is_empty(), "{used:?}");
+}
+
 #[test]
 fn names_for_another_sectie_and_nothing_else() {
     let (_t, s) = setup();

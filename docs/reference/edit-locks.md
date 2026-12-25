@@ -221,7 +221,9 @@ verzamelkaart, and a student would be on it twice.
 
 An onderwerp, own domein or own subdomein is **in use** when a question of an exam of any year, an
 opdracht or a hoofdstuk of a leerlijn names its id (`eindtermen::gebruik`, M5 decisions 71 and 105).
-When a file cannot be read, every id counts as used.
+When a file cannot be read, every id counts as used. After a split of vmbo-gl and vmbo-tl a link to an
+id of gl also counts for its copy in the list of tl, because exams and opdrachten of before the split keep
+that id; copies between other lists (havo and vwo) do not count for each other.
 
 | Action                                         | Condition                 | Enforced | Where                                        |
 | ---------------------------------------------- | ------------------------- | -------- | -------------------------------------------- |

@@ -1135,8 +1135,8 @@
         ]
       },
       "ow-v1": {
-        "toetsen": 0,
-        "vragen": 0,
+        "toetsen": 1,
+        "vragen": 1,
         "opdrachten": 0,
         "leerlijn": [
           {
@@ -2980,8 +2980,8 @@
       },
       "hash": true,
       "nummers": {
-        "$dom-2": "X2",
         "$dom-1": "X1",
+        "$dom-2": "X2",
         "$sub-1": "X2.1"
       },
       "meldingen": []
@@ -3035,8 +3035,8 @@
       },
       "hash": true,
       "nummers": {
-        "$dom-2": "X2",
         "$dom-1": "X1",
+        "$dom-2": "X2",
         "$sub-1": "X2.1"
       },
       "meldingen": []
@@ -4281,6 +4281,114 @@
         "tm": 2029
       }
     ]
+  },
+  {
+    "perId": {
+      "436fe1c5-1673-45fd-874a-057ac89207ff": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-tl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "$dom-3": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-tl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "$ow-6": {
+        "toetsen": 1,
+        "vragen": 1,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-tl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      }
+    },
+    "compleet": true
+  },
+  {
+    "perId": {
+      "436fe1c5-1673-45fd-874a-057ac89207ff": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "dom-v": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v1": {
+        "toetsen": 1,
+        "vragen": 1,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v3": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      }
+    },
+    "compleet": true
   },
   {
     "id": "0153_vmbo-tl_wiskunde-vmbo",

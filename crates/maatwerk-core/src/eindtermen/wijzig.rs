@@ -17,7 +17,7 @@ use super::bestand::{
     LEERLIJN_DIR, LIJST_DIR, Leerlijn, LeerlijnNaam, Lijst, LijstNaam, Soort, soort_van,
 };
 use super::catalogue::{Domein, Programma, catalogue, examenjaar, items};
-use super::gebruik::{AlleGebruik, Verwijderd, alle, gebruik, links, verwijder};
+use super::gebruik::{AlleGebruik, Gebruik, Verwijderd, alle, gebruik, links, verwijder};
 use super::kopie::{TeKopieren, kopieer, laad, splits_leerlijn, splits_lijst};
 use super::leerlijn::{Plaats, niet_ingepland, plaatsen};
 use super::nummers::nummers;
@@ -270,9 +270,12 @@ pub fn gebruik_van(storage: &Storage, access: &Access, vraag: &Vraag) -> Result<
             })
     });
     // An item of the catalogue may stand in the plan of another vak too.
-    for g in out.per_id.values_mut() {
-        g.leerlijn.retain(|l| l.lijst == context.naam.id());
+    for (id, g) in &mut out.per_id {
+        if !ids.contains(id.as_str()) {
+            g.leerlijn.retain(|l| l.lijst == context.naam.id());
+        }
     }
+    out.per_id.retain(|_, g| *g != Gebruik::default());
     Ok(out)
 }
 
