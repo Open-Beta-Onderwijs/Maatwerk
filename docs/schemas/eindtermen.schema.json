@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maatwerk.invalid/schemas/eindtermen.schema.json",
+  "title": "eindtermen/<vak>_<soort>.json",
+  "description": "1.5 (M5 decisions 104-117): what the sectie made for one vak and schoolsoort. The examenprogramma's and suggestions stay in the app; here are only their ids. Unknown fields stay.",
+  "type": "object",
+  "required": ["id", "vak", "schoolsoorten", "domeinen", "onderwerpen"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^([0-9]{4}|x-[a-z0-9]([a-z0-9-]*[a-z0-9])?)_(vmbo-(bb|kb|gl|tl)|havo|vwo)$",
+      "description": "the file name"
+    },
+    "vak": { "$ref": "#/$defs/vak" },
+    "schoolsoorten": { "$ref": "#/$defs/schoolsoorten" },
+    "domeinen": {
+      "type": "array",
+      "description": "own domeinen only, in order; their numbers (X1, X1.2) are not stored",
+      "items": {
+        "type": "object",
+        "required": ["id", "naam"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^dom-" },
+          "naam": { "type": "string" },
+          "herkomst": { "type": "string" },
+          "archief": { "type": "boolean" },
+          "subdomeinen": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "naam"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^sub-" },
+                "naam": { "type": "string" },
+                "herkomst": { "type": "string" },
+                "archief": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "onderwerpen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "onder", "naam"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^ow-" },
+          "onder": {
+            "type": "string",
+            "description": "a subdomein, or a domein without subdomeinen; own or of the catalogue"
+          },
+          "naam": { "type": "string" },
+          "bron": { "type": "string", "description": "the suggestion it was loaded from" },
+          "herkomst": {
+            "type": "string",
+            "description": "the first onderwerp it was copied from; two are the same when herkomst, else id, is equal"
+          },
+          "bereidtVoorOp": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "subdomeinen of the catalogue; information only"
+          },
+          "archief": { "type": "boolean" }
+        }
+      }
+    },
+    "afgehandeld": {
+      "type": "object",
+      "description": "by catalogue id: what the sectie handled",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "nieuw": { "type": "boolean", "description": "this suggestion is not wanted" },
+          "tm": { "type": "integer", "description": "the last examenjaar handled at Vervalt" }
+        }
+      }
+    },
+    "_meta": { "type": "object" }
+  },
+  "$defs": {
+    "vak": { "type": "string", "pattern": "^([0-9]{4}|x-[a-z0-9]([a-z0-9-]*[a-z0-9])?)$" },
+    "schoolsoorten": {
+      "enum": [
+        ["Vmbo-bb"],
+        ["Vmbo-kb"],
+        ["Vmbo-gl", "Vmbo-tl"],
+        ["Vmbo-gl"],
+        ["Vmbo-tl"],
+        ["Havo"],
+        ["Vwo", "Gymnasium"]
+      ]
+    }
+  }
+}

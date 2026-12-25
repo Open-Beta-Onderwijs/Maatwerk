@@ -523,6 +523,55 @@ fn a_file_saved_through_maatwerk_since_the_check_is_not_restored() {
     assert_eq!(s.read_json(&g).unwrap().unwrap()["naam"], "Nieuw");
 }
 
+/// M5 decision 114: an older `school.json` that comes back keeps the highest `minAppVersion`, so
+/// no older app can write over what it does not know.
+#[test]
+fn restoring_an_older_school_keeps_the_highest_version() {
+    use crate::eindtermen::testdata::{LIJST, lijst_json};
+    let g = rel("school.json");
+    let old = json!({ "naam": "Oud", "minAppVersion": "1.3.0" });
+    let start = || {
+        let (t, s) = setup();
+        s.write_json(&g, &old, Expect::Any).unwrap();
+        run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap();
+        (t, s)
+    };
+    let restore = |s: &Storage| {
+        let at = SystemTime::now();
+        restore_file(s, "2026-10-30 0800.zip", &g, Some("admin"), at).unwrap();
+        let back = s.read_json(&g).unwrap().unwrap();
+        assert_eq!(back["naam"], "Oud");
+        back["minAppVersion"].as_str().unwrap().to_owned()
+    };
+    let by_hand =
+        |s: &Storage, v: serde_json::Value| put(s, "school.json", v.to_string().as_bytes());
+
+    // Nothing of 1.5: as it was.
+    let (_t, s) = start();
+    by_hand(&s, json!({ "naam": "Hand" }));
+    assert_eq!(restore(&s), "1.3.0");
+    // The file on disk says 1.5.0.
+    let (_t, s) = start();
+    by_hand(&s, json!({ "naam": "Hand", "minAppVersion": "1.5.0" }));
+    assert_eq!(restore(&s), "1.5.0");
+    // It lost its version, but there is a list.
+    let (_t, s) = start();
+    s.write_json(&rel(LIJST), &lijst_json(), Expect::Any)
+        .unwrap();
+    by_hand(&s, json!({ "naam": "Hand" }));
+    assert_eq!(restore(&s), "1.5.0");
+    // It does not open at all, and a newer snapshot has the higher one.
+    let (_t, s) = start();
+    let newer = json!({ "naam": "Nieuw", "minAppVersion": "1.5.0" });
+    s.write_json(&g, &newer, Expect::Any).unwrap();
+    run_if_due(&s, datetime!(2026-10-31 09:00 UTC), "PC-1").unwrap();
+    let path = s.physical_path(&g).unwrap();
+    let mut bytes = fs::read(&path).unwrap();
+    bytes[40] ^= 1;
+    fs::write(&path, bytes).unwrap();
+    assert_eq!(restore(&s), "1.5.0");
+}
+
 #[test]
 fn a_snapshot_dated_far_ahead_does_not_block_new_ones() {
     let (_t, s) = setup();

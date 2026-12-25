@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Turns a generated folder back into the 1.2 format, for the tests of the migration to 1.3
 // (crates/maatwerk-cli/tests/migrate.rs): sectie keys and wiskunde subcategories instead of
-// vakcodes, one number series per jaarlaag. Klassieke talen did not exist in 1.2 and goes.
+// vakcodes, one number series per jaarlaag. Klassieke talen did not exist in 1.2 and goes, as do
+// the eindtermen and what else is of 1.5.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +33,7 @@ export function toOldFormat(root) {
     return next;
   };
 
-  change('school.json', ({ vakken: _, secties, ...school }) => {
+  change('school.json', ({ vakken: _, periodes: __, secties, ...school }) => {
     const kept = {};
     for (const key of SECTIES) {
       const { voorzitter, secretaris } = secties[key] ?? {};
@@ -44,6 +45,8 @@ export function toOldFormat(root) {
       ...(Object.keys(kept).length ? { secties: kept } : {}),
     };
   });
+  for (const dir of ['eindtermen', 'leerlijn'])
+    fs.rmSync(at(dir), { recursive: true, force: true });
   for (const f of names('gebruikers'))
     change(`gebruikers/${f}`, (u) => {
       const vakken = u.vakken.filter((v) => SECTIES.includes(v));
@@ -56,7 +59,10 @@ export function toOldFormat(root) {
       return subjects.length ? { ...o, subjects } : null;
     });
   for (const dir of names('opdrachten'))
-    change(`opdrachten/${dir}/opdracht.json`, (o) => ({ ...o, vakken: keys(o.vakken) }));
+    change(`opdrachten/${dir}/opdracht.json`, ({ onderwerpen: _, ...o }) => ({
+      ...o,
+      vakken: keys(o.vakken),
+    }));
   for (const f of names('templates/rtti')) {
     const [vak, rest] = [f.slice(0, f.lastIndexOf('_')), f.slice(f.lastIndexOf('_'))];
     fs.renameSync(at(`templates/rtti/${f}`), at(`templates/rtti/${OLD[vak]}${rest}`));
@@ -83,6 +89,7 @@ export function toOldFormat(root) {
         const subs = e.subject === 'wi' ? vakken.map(oldSub) : [];
         return {
           ...e,
+          questions: e.questions.map(({ type: _, opties: __, onderwerpen: ___, ...q }) => q),
           volgnummer: numbers[e.parent_id ?? e.id],
           ...(subs.length === 1 ? { subcategory: subs[0] } : {}),
           ...(subs.length > 1 ? { subcategories: subs } : {}),

@@ -209,6 +209,8 @@ fn place<'a>(rel: &'a str, keys: &SchoolKeys) -> Place<'a> {
         [dir, ..] if dir.eq_ignore_ascii_case(crate::storage::IMAGES_DIR) => Place::Ignored,
         ["gebruikers", f] | ["observaties", f] | ["rubrics", f] => named("id", f),
         ["aanwezigheid", f] => named("userId", f),
+        // 1.5: only the exact names; another is no file of Maatwerk's.
+        [_, f] if eindtermen::is_place(rel) => named("id", f),
         ["opdrachten", id, "opdracht.json"] => Place::Json(Some(("id", id))),
         ["opdrachten", _, f] if f.ends_with(".typ") => Place::Other,
         ["opdrachten", _, "images", f] if is_image(f) => Place::Other,
@@ -467,6 +469,7 @@ fn check_references(
         .filter(|s| crate::vakken::model::has_vakken(s))
         .map(crate::vakken::model::SchoolVakken::read);
     let no_model = crate::vakken::model::SchoolVakken::default();
+    eindtermen::check(json, model.as_ref(), out);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -1748,6 +1751,7 @@ impl Found {
     }
 }
 
+mod eindtermen;
 mod messages;
 
 #[cfg(test)]

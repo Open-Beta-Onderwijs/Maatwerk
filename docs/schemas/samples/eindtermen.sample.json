@@ -1,0 +1,36 @@
+{
+  "id": "x-wisob_vwo",
+  "vak": "x-wisob",
+  "schoolsoorten": ["Vwo", "Gymnasium"],
+  "domeinen": [
+    {
+      "id": "dom-mg7f2k10-fx0010",
+      "naam": "Algebra",
+      "subdomeinen": [
+        {
+          "id": "sub-mg7f2k11-fx0011",
+          "naam": "Rekenen met letters"
+        },
+        {
+          "id": "sub-mg7f2k12-fx0012",
+          "naam": "Vergelijkingen"
+        }
+      ]
+    }
+  ],
+  "onderwerpen": [
+    {
+      "id": "ow-mg7f2k07-fx0007",
+      "onder": "sub-mg7f2k11-fx0011",
+      "naam": "Haakjes wegwerken",
+      "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"]
+    }
+  ],
+  "_meta": {
+    "rev": 1,
+    "createdBy": "admin",
+    "createdAt": "2025-10-01T08:00:00.000Z",
+    "updatedBy": "admin",
+    "updatedAt": "2025-10-02T08:00:00.000Z"
+  }
+}

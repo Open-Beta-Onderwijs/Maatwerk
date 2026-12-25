@@ -15,7 +15,10 @@
       "section": "I",
       "number": 1,
       "max_points": 2,
-      "rtti": "R"
+      "rtti": "R",
+      "type": "mc",
+      "opties": 4,
+      "onderwerpen": ["ow-mg7f2k01-fx0001"]
     },
     {
       "id": "q2",

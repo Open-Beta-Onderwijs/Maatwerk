@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copyFile, examId, groupId, meta, prng, writeJson, writeText } from './common.mjs';
 import { generateDemo } from './demo.mjs';
+import { linkExam, linkOpdracht, schoolSettings, writeEindtermen } from './eindtermen.mjs';
 import { toOldFormat } from './old-format.mjs';
 import { PO_OBSERVATIES, RUBRICS } from './rubrics.mjs';
 import { buildSchool, SCHOOL_COMBINATIES, SCHOOL_DOCENTEN, SCHOOL_OBSERVATIES } from './school.mjs';
@@ -576,7 +577,7 @@ export function generate(name, root) {
   // The 0.47 marker (decision 209): the fixture has the current shape, so `encrypt` seals it.
   writeJson(root, 'config.json', { activeYear: YEAR, schema_version: 3, genormaliseerd: true });
   for (const user of makeUsers(p)) writeJson(root, `gebruikers/${user.id}.json`, user);
-  writeJson(root, 'school.json', {
+  const school = {
     naam: 'Synthetische School',
     ondertitel: 'Testomgeving & co',
     motto: 'Leren #door $doen',
@@ -589,7 +590,11 @@ export function generate(name, root) {
       secties: p.secties,
       combinaties: p.combinaties,
     }),
-  });
+  };
+  // What 1.5 adds is in `school` only.
+  const whole = name === 'school';
+  writeJson(root, 'school.json', whole ? schoolSettings(school) : school);
+  if (whole) writeEindtermen(root);
   copyAsset(root, 'figuur.png', 'afbeeldingen/school-logo.png');
   copyAsset(root, 'figuur.png', 'afbeeldingen/gebr-1756713600001.png');
   writeText(root, 'afbeeldingen/school-watermerk.svg', SVG);
@@ -601,7 +606,8 @@ export function generate(name, root) {
   for (const o of PO_OBSERVATIES) writeJson(root, `observaties/${o.id}.json`, o);
   for (const r of RUBRICS) writeJson(root, `rubrics/${r.id}.json`, r);
   const opdrachten = makeOpdrachten(p, observaties, root);
-  for (const o of opdrachten) writeJson(root, `opdrachten/${o.id}/opdracht.json`, o);
+  for (const o of opdrachten)
+    writeJson(root, `opdrachten/${o.id}/opdracht.json`, whole ? linkOpdracht(o) : o);
 
   const { secties } = schoolVakken({
     schoolsoorten: p.schoolsoort,
@@ -615,7 +621,7 @@ export function generate(name, root) {
   for (const { year, students, groups, exams, scores } of years) {
     writeJson(root, `${year}/students-${year}.json`, { students });
     for (const g of groups) writeJson(root, `${year}/groups/${g.id}.json`, g);
-    for (const e of exams) writeJson(root, `${year}/exams/${e.id}.json`, e);
+    for (const e of exams) writeJson(root, `${year}/exams/${e.id}.json`, whole ? linkExam(e) : e);
     for (const subj of p.secties)
       fs.mkdirSync(path.join(root, year, 'scores', subj), { recursive: true });
     for (const [key, record] of scores) {

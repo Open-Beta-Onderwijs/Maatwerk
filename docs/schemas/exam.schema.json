@@ -166,8 +166,24 @@
         "kind": {
           "enum": ["normal", "bonus", "diag"],
           "description": "absent = normal"
+        },
+        "type": {
+          "const": "mc",
+          "description": "1.5 (M5 decision 106): a meerkeuzevraag; absent for an open vraag."
+        },
+        "opties": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6,
+          "description": "1.5: only with type."
+        },
+        "onderwerpen": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "1.5 (M5 decision 105): ids of onderwerpen, subdomeinen or domeinen without subdomeinen; absent when empty."
         }
-      }
+      },
+      "dependentRequired": { "type": ["opties"], "opties": ["type"] }
     },
     "meta": {
       "type": "object",

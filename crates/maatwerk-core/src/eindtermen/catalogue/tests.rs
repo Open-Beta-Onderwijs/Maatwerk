@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use super::*;
 
-fn codes(havo_vwo: &str, vmbo: &str) -> Codes {
+pub(in crate::eindtermen) fn codes(havo_vwo: &str, vmbo: &str) -> Codes {
     let some = |s: &str| (!s.is_empty()).then(|| s.to_owned());
     Codes {
         havo_vwo: some(havo_vwo),
@@ -18,7 +18,7 @@ fn id(c: &Catalogue, codes: &Codes, schoolsoort: &str, jaar: u16) -> Option<Stri
 
 /// A made-up vak with an old programme (last examenjaar 2031) and a new one, for vwo; and one
 /// for gl and tl in which an eindterm differs.
-fn made_up() -> Catalogue {
+pub(in crate::eindtermen) fn made_up() -> Catalogue {
     let item = |id: &str, extra: &str| {
         format!(
             r#"{{"id":"{id}","code":"1","tekst":"De kandidaat kan {id}.","examen":"SE"{extra}}}"#

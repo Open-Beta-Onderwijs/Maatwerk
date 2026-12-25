@@ -1,0 +1,35 @@
+{
+  "id": "1023_havo_natuurkunde-havo",
+  "vak": "1023",
+  "schoolsoorten": ["Havo"],
+  "programma": "natuurkunde-havo",
+  "hoofdstukken": [
+    {
+      "id": "hs-mg7f2k21-fx0021",
+      "naam": "H1 Beweging",
+      "jaarlaag": "4",
+      "periodes": [1],
+      "items": ["ow-mg7f2k01-fx0001", "ow-mg7f2k02-fx0002"]
+    },
+    {
+      "id": "hs-mg7f2k22-fx0022",
+      "jaarlaag": "4",
+      "periodes": [2, 3],
+      "items": ["ow-mg7f2k03-fx0003"]
+    },
+    {
+      "id": "hs-mg7f2k23-fx0023",
+      "naam": "Examentraining",
+      "jaarlaag": "5",
+      "periodes": [4],
+      "items": ["23cfbac2-8669-469c-a0b1-143d82e0f022", "ow-mg7f2k03-fx0003"]
+    }
+  ],
+  "_meta": {
+    "rev": 1,
+    "createdBy": "gebr-1756713600001",
+    "createdAt": "2025-10-01T08:00:00.000Z",
+    "updatedBy": "gebr-1756713600001",
+    "updatedAt": "2025-10-02T08:00:00.000Z"
+  }
+}
