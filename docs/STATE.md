@@ -28,25 +28,20 @@ into this branch, no rebase. No new baseline gate: the full gate was green on `1
 
 - [x] Sub-task a: `tools/eindtermen/onderwerpen.mjs` with its hand-kept list `onderwerpen-bron.json`, the reader
       `eindtermen::onderwerpen` in core, and the guard on ids that disappear (`VERDWENEN` in `tabel.mjs`).
-- [x] Sub-task c, the tool: `tools/eindtermen/verschil.mjs`.
+- [x] Sub-task b, drafted: 522 names in nine lists (wiskunde A, B, D havo; A, B, C, D vwo; natuurkunde havo, vwo).
+      **Not approved.** Per vak with the choices and the 21 names in doubt: `docs/notes/M5.3-onderwerpen.md`.
+- [x] Sub-task c: `tools/eindtermen/verschil.mjs`. 2027 against 2028: no item new, ended or renumbered.
+- [x] Sub-task d: `docs/process/yearly-update.md`.
 
-**Names per vak (sub-task b), drafted:**
-
-- wiskunde-b-vwo: 86
-- wiskunde-b-havo: 56
-- wiskunde-a-vwo: 55
-- wiskunde-c-vwo: 57
-- wiskunde-a-havo: 61
-- wiskunde-d-havo: 25
-- wiskunde-d-vwo: 37
-- natuurkunde-vwo: 82
-- natuurkunde-havo: 63
-
-**Next action:** sub-task a (the generator), then b to d, then Stop 1: the user reviews the names (`docs/notes/M5.3-onderwerpen.md`). No
-`/step-finish` and no PR before that.
+**Next action:** Stop 1: the user reviews the names. Then change `onderwerpen-bron.json`, run `onderwerpen.mjs`, and finish
+with `/step-finish`. An id that is dropped goes into `verwijderd` with the reason. No PR before the answers.
 
 **Gotcha:** no syllabus text in a commit, also not reworded (decision 90). The PDFs are in the scratchpad.
 
 ## Open questions
 
-None.
+1. The names, the ones in doubt first (`docs/notes/M5.3-onderwerpen.md`, "Names in doubt").
+2. Subdomeinen where the law names no content, or only what the subdomein is called, have no names (the note,
+   "Choices made"). Decision 92 asks for a few names each. Recommended: leave them empty.
+3. Domein A: no names in wiskunde, a few in natuurkunde. Recommended: keep.
+4. The exact corrections of decisions 94 and 95 (`docs/notes/M5.2-catalogue.md`). Recommended: approve.
