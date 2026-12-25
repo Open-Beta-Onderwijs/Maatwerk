@@ -54,7 +54,6 @@ export async function magOpslaan(): Promise<boolean> {
     {
       title: 'Heeft iedereen Maatwerk 1.5?',
       okLabel: 'Toch opslaan',
-      danger: true,
       focus: 'cancel',
       detailsHtml:
         '<ul class="et-waarschuwing">' +

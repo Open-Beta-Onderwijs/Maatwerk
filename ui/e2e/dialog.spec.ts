@@ -18,6 +18,9 @@ const view = (name: string) => {
   return v;
 };
 
+/** A delete question: its action is the red button (design spec, buttons). */
+const DELETE = /-verwijderen$/;
+
 for (const v of VIEWS.filter((x) => x.target === 'modal')) {
   test(`${v.name} opens at the fixed top`, async ({ page }) => {
     await openView(page, v);
@@ -204,8 +207,10 @@ test.describe('step 39: scrolling with a modal open', () => {
 
 // Views without a primary footer action: overviews, the profile, the score tables and the
 // rapport act in their body (step 42: listed, so the test no longer passes silently). Opdrachten
-// genereren has the shared footer with Genereren since step 53b (decision 168).
-const NO_PRIMARY = /overzicht|profiel|^modal-(groep-leerlingen|po-grade|po-scores|rapport|scores)$/;
+// genereren has the shared footer with Genereren since step 53b (decision 168). Wijzigingen bekijken
+// (M5.5) has its buttons per row.
+const NO_PRIMARY =
+  /overzicht|profiel|^modal-(eindtermen-wijzigingen|groep-leerlingen|po-grade|po-scores|rapport|scores)$/;
 
 for (const v of VIEWS.filter((x) => x.target === 'modal')) {
   test(`${v.name}: footer has the primary action last`, async ({ page }) => {
@@ -214,6 +219,11 @@ for (const v of VIEWS.filter((x) => x.target === 'modal')) {
     const primaries = topDialog(page).locator('.dlg-footer > .btn--primary');
     if (NO_PRIMARY.test(v.name)) {
       await expect(primaries).toHaveCount(0);
+      return;
+    }
+    if (DELETE.test(v.name)) {
+      await expect(primaries).toHaveCount(0);
+      await expect(buttons.last()).toHaveClass(/btn--danger/);
       return;
     }
     await expect(primaries).toHaveCount(1);
