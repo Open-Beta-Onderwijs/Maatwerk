@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-24 (M5.1 prepared, not started)
+Last updated: 2026-12-25 (M5.1: a done; M5 planned and checked, decisions 35-77)
 Branch: `step/M5.1-maintenance`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -16,21 +16,19 @@ was still in CI (user, 2026-12-24).
 
 Baseline: the full local gate was green on `0a7f3ed8` on 2026-12-24; since then only documents changed.
 
-- [ ] a. cross-spawn.
+- [x] a. cross-spawn 7.0.6 -> 7.1.2; `npm audit` is clean.
 - [ ] b. The draft release waits for the policy job.
 - [ ] c. The badge in Scores invoeren.
 - [ ] d. The flaky watcher test on macOS.
 - [ ] e. Less space between folded category headers (Leerlingen, Groepen, Toetsen).
 - [ ] `/step-finish`.
 
-**Next action:** sub-task a, `npm audit fix`.
+**Next action:** sub-task b, the draft release.
 
-After the merge of PR #32: tag its merge commit `closeout-M3`, push the tag, and merge `origin/main` into this
+PR #32 is merged (`04deed43`). Still to do: tag its merge commit `closeout-M3`, push the tag, and merge `origin/main` into this
 branch (no rebase). Do that before the PR of M5.1 is opened.
 
-**Beside it:** the planning chat of M5 in Claude desktop works in the same folder and branch, from
-`docs/notes/M5-planning-input.md`. It changes `PLAN.md` (not the M5.1 section), `ROADMAP.md`, `docs/notes/M5-*` and
-`docs/design/mocks/M5*`. M5.1 leaves those alone until `/step-finish`; commit by path, never `git add -A`.
+The planning chat of M5 is finished; its plan and the intake check are in `PLAN.md`.
 
 ## Open questions
 
