@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.2: sub-task b)
+Last updated: 2026-12-25 (M5.2: sub-tasks a-c, waits for Stop 1)
 Branch: `step/M5.2-examenprogramma`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -32,8 +32,12 @@ Done:
       licence rule.
 - [x] b. Check against the law text: 154 corrections in `correcties.json`, each with its basis; method,
       differences, doubtful vakcodes and vakken without a programme in `docs/notes/M5.2-catalogue.md`.
+- [x] c. Core `eindtermen::catalogue`: the programme by the codes of a vak (not its key: natuurkunde has key
+      `1023` and is `0173` in the vmbo), schoolsoort and examenjaar; `examenjaar` of a group; whether two
+      schoolsoorten have the same programme. No command, no UI, nothing stored.
 
-**Next action:** sub-task c, `maatwerk-core::eindtermen::catalogue`.
+**Next action:** Stop 1: the user reads the summary (counts, wiskunde A-D and natuurkunde in full, corrections,
+vakken without a programme) and answers. After that `/step-finish`.
 
 Provisional, for Stop 1: the corrections, the vakcode table, `vanaf`/`tm` only from Bijlage VI, our own
 programme ids, the formula of wiskunde B havo B3 as `a = c · b^d`.
