@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { gelijkenis, items, rapport, vergelijk } from './verschil.mjs';
+import { buitenLijst, gelijkenis, items, rapport, vergelijk } from './verschil.mjs';
 
 // Made-up syllabi: nothing here comes from a real one.
 const syllabus = (jaar, a1, b) => `SYLLABUS VERZINKUNDE
@@ -79,6 +79,25 @@ describe('vergelijk', () => {
     );
     assert.equal(onzeker.length, 1);
     assert.equal(gelijkenis('Een draak;', 'een draak.'), 1);
+  });
+
+  it('does not call an item the same when a sign or the order of the words changed', () => {
+    const een = (t) => new Map([['A1.1', t]]);
+    const tekens = (a, b) => {
+      const w = vergelijk(een(a), een(b));
+      return [w.gelijk, w.tekens.map((p) => p.nieuw)];
+    };
+    assert.deepEqual(tekens('draken met a < b;', 'draken met a > b;'), [0, ['A1.1']]);
+    assert.deepEqual(tekens('de reus ziet de elf', 'de elf ziet de reus'), [0, ['A1.1']]);
+    // Spaces, capitals and the end of a line in a list do not count.
+    assert.deepEqual(tekens('Draken met a<b;', 'draken  met a < b.'), [1, []]);
+    const w = vergelijk(een('a < b'), een('a > b'));
+    assert.match(rapport(w, null, null), /Alleen tekens of volgorde.*: 1\n {2}A1\.1/);
+  });
+
+  it('says where the text and the list do not have the same items', () => {
+    const lijst = { onderdelen: { A1: { items: 4 }, A2: { reden: 'x' }, B: { items: 2 } } };
+    assert.deepEqual(buitenLijst(lijst, items(NIEUW)), { mist: ['A1.4'], extra: ['B.3'] });
   });
 
   it('names the onderwerpen that are touched, and no item text unless asked', () => {

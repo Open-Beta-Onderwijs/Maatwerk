@@ -388,7 +388,9 @@ export function render(catalogus) {
  */
 export function controleerIds(oud, nieuw, bevestigd) {
   const over = new Set(nieuw);
-  const weg = oud.filter((id) => !over.has(id) && !Object.hasOwn(bevestigd, id));
+  const weg = oud.filter(
+    (id) => !over.has(id) && !(Object.hasOwn(bevestigd, id) && bevestigd[id]?.trim()),
+  );
   if (weg.length) {
     throw new Error(
       `${weg.length} ids of the shipped file are gone: ${weg.join(', ')}. Keep them, or confirm each with a reason`,
@@ -444,7 +446,7 @@ async function main(argv) {
   if (existsSync(OUT)) {
     const oud = JSON.parse(readFileSync(OUT, 'utf8'));
     controleerIds([...idsVan(oud)], [...idsVan({ programmas })], VERDWENEN);
-  }
+  } else console.log(`no ${OUT} to compare the ids with`);
   const text = render({ bron: BRON, programmas });
   writeFileSync(OUT, text);
   console.log(`${OUT}: ${programmas.length} programmes, ${Math.round(text.length / 1024)} KiB`);

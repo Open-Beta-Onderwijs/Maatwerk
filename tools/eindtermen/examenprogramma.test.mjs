@@ -451,6 +451,7 @@ describe('controleerIds', () => {
     const nieuw = ids.filter((id) => id !== 'e-9');
     assert.throws(() => controleerIds(ids, nieuw, {}), /1 ids .* gone: e-9\./);
     assert.doesNotThrow(() => controleerIds(ids, nieuw, { 'e-9': 'a duplicate' }));
+    assert.throws(() => controleerIds(ids, nieuw, { 'e-9': ' ' }), /gone: e-9\./);
     assert.doesNotThrow(() => controleerIds(ids, [...ids, 'e-new'], {}));
   });
 });

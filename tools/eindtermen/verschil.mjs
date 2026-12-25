@@ -64,6 +64,12 @@ export function items(tekst) {
   return uit;
 }
 
+/** A text without what the layout changes: spaces, capitals, the mark at the end of a list item. */
+const kaal = (s) =>
+  s
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[;.,]$/, '');
 const woorden = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /** The share of common words of two texts (Dice, with repeats): 1 the same words, 0 none. */
@@ -85,11 +91,20 @@ export function gelijkenis(a, b) {
 
 /**
  * Last year against this year. `nieuw` and `vervallen`: items of one year only. `verplaatst`: the
- * same text under another number. `gewijzigd`: the same number, the words differ. `onzeker`: the
+ * same text under another number. `gewijzigd`: the same number, the words differ. `tekens`: the same
+ * words, but a sign (`<` for `>`) or the order differs. `onzeker`: the
  * same number but hardly the same text, or a moved item that also changed.
  */
 export function vergelijk(oud, nieuw) {
-  const uit = { gelijk: 0, gewijzigd: [], verplaatst: [], onzeker: [], nieuw: [], vervallen: [] };
+  const uit = {
+    gelijk: 0,
+    tekens: [],
+    gewijzigd: [],
+    verplaatst: [],
+    onzeker: [],
+    nieuw: [],
+    vervallen: [],
+  };
   const [restOud, restNieuw] = [new Map(oud), new Map(nieuw)];
   const klaar = (o, n) => {
     restOud.delete(o);
@@ -98,7 +113,8 @@ export function vergelijk(oud, nieuw) {
   for (const [id, tekst] of oud) {
     if (!nieuw.has(id)) continue;
     const g = gelijkenis(tekst, nieuw.get(id));
-    if (g === 1) uit.gelijk += 1;
+    if (g === 1 && kaal(tekst) === kaal(nieuw.get(id))) uit.gelijk += 1;
+    else if (g === 1) uit.tekens.push({ oud: id, nieuw: id, gelijkenis: g });
     else if (g >= SAME) uit.gewijzigd.push({ oud: id, nieuw: id, gelijkenis: g });
     else continue;
     klaar(id, id);
@@ -158,8 +174,25 @@ export function rapport(v, lijst, teksten) {
     ),
     ...blok('Verplaatst (nummer aanpassen)', v.verplaatst.map(paar)),
     ...blok('Gewijzigd (klopt de naam nog?)', v.gewijzigd.map(paar)),
+    ...blok('Alleen tekens of volgorde (vergelijk in de pdf)', v.tekens.map(paar)),
     ...blok('Onzeker (zelf lezen)', v.onzeker.map(paar)),
   ].join('\n');
+}
+
+/**
+ * Slips of the parser: `mist`, the items that the list counts and the text lacks; `extra`, those of
+ * a counted part that only the text has (a new item, or a footnote taken for one).
+ */
+export function buitenLijst(lijst, gevonden) {
+  const geteld = Object.entries(lijst.onderdelen).filter(([, d]) => d.items !== undefined);
+  const nummers = new Set(
+    geteld.flatMap(([code, d]) => Array.from({ length: d.items }, (_, i) => `${code}.${i + 1}`)),
+  );
+  const codes = new Set(geteld.map(([code]) => code));
+  return {
+    mist: [...nummers].filter((n) => !gevonden.has(n)),
+    extra: [...gevonden.keys()].filter((n) => codes.has(n.split('.')[0]) && !nummers.has(n)),
+  };
 }
 
 function main(argv) {
@@ -178,13 +211,13 @@ function main(argv) {
   console.log(
     rapport(vergelijk(oud, nieuw), lijst, argv.includes('--toon') ? { oud, nieuw } : null),
   );
-  // Slips of the parser show here: what the source list counts and the new text does not.
-  const geteld = Object.entries(lijst.onderdelen).flatMap(([code, d]) =>
-    Array.from({ length: d.items ?? 0 }, (_, i) => `${code}.${i + 1}`),
-  );
-  const mist = geteld.filter((n) => !nieuw.has(n));
+  const { mist, extra } = buitenLijst(lijst, nieuw);
   if (mist.length)
     console.log(`In onderwerpen-bron.json, not found in the new text: ${mist.join(', ')}`);
+  if (extra.length)
+    console.log(
+      `In the new text, not in onderwerpen-bron.json (new, or a footnote): ${extra.join(', ')}`,
+    );
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

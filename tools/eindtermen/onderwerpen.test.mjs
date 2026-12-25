@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { bouw, leesBron, OUT, render } from './onderwerpen.mjs';
+import { bouw, leesBron, OUT, render, veranderd } from './onderwerpen.mjs';
 import { OUT as PROGRAMMAS_JSON } from './examenprogramma.mjs';
 
 // A made-up vak: domein A with two subdomeinen, domein B without any.
@@ -16,7 +16,7 @@ const CATALOGUS = {
           id: 'd-a',
           code: 'A',
           subdomeinen: [
-            { id: 's-a1', code: 'A1' },
+            { id: 's-a1', code: 'A1', examen: 'CE' },
             { id: 's-a2', code: 'A2' },
           ],
         },
@@ -114,6 +114,32 @@ describe('bouw', () => {
     );
   });
 
+  it('wants the count of the items in every part of the centraal examen', () => {
+    // Without a count the check on covered items would be skipped; 0 says that there are none.
+    fout((d) => {
+      d.A1 = { onderwerpen: [o('001', 'Drakenkunde')] };
+    }, /A1: "items" is missing/);
+    assert.doesNotThrow(() =>
+      bouw(
+        bron((d) => (d.A1 = { items: 0, onderwerpen: [o('001', 'Drakenkunde')] })),
+        CATALOGUS,
+      ),
+    );
+  });
+
+  it('refuses a key it does not know, such as a misspelt tm', () => {
+    fout((d) => (d.B.onderwerpen[0].t_m = 2028), /unknown key t_m/);
+    fout((d) => (d.A1.item = 4), /unknown key item/);
+    fout((d) => (d.A1.weggelaten[0].redenen = 'x'), /unknown key redenen/);
+    fout((_, b) => (b.programmas['verzinkunde-vwo'].naam = 'x'), /unknown key naam/);
+    fout((_, b) => (b.verwijdert = {}), /unknown key verwijdert/);
+  });
+
+  it('wants the list of removed ids, each with a reason', () => {
+    fout((_, b) => delete b.verwijderd, /"verwijderd" is missing/);
+    fout((_, b) => (b.verwijderd['verzinkunde-vwo-009'] = ' '), /009 .*without a reason/);
+  });
+
   it('wants permanent ids: of this list, once, never one that was removed', () => {
     const id = (nr) => (d) => (d.B.onderwerpen[0].id = nr);
     fout(id('verzinkunde-vwo-1'), /is not verzinkunde-vwo-000/);
@@ -146,6 +172,25 @@ describe('bouw', () => {
     const jaren = (j) => (d) => Object.assign(d.B.onderwerpen[0], j);
     fout(jaren({ vanaf: 2029, tm: 2028 }), /examenjaren 2029 to 2028/);
     fout(jaren({ vanaf: '2029' }), /examenjaren/);
+  });
+});
+
+describe('veranderd', () => {
+  it('names the ids that kept their number but got another name or place', () => {
+    const oud = bouw(bron(), CATALOGUS);
+    const nieuw = bouw(
+      bron((d) => {
+        d.A1.onderwerpen[0].naam = 'Draken';
+        d.B.onderwerpen.push(o('004', 'Elfen'));
+      }),
+      CATALOGUS,
+    );
+    nieuw.lijsten[0].onderwerpen[2].onder = 's-a2';
+    assert.deepEqual(veranderd(oud, oud), []);
+    assert.deepEqual(veranderd(oud, nieuw), [
+      'verzinkunde-vwo-001: "Drakenkunde" is now "Draken"',
+      'verzinkunde-vwo-003: "Verzinsels" moved to another part of the programme',
+    ]);
   });
 });
 

@@ -1003,6 +1003,7 @@
           ]
         },
         "E4": {
+          "items": 0,
           "onderwerpen": [
             { "id": "wiskunde-b-vwo-086", "naam": "Toepassingen in natuur en techniek" }
           ]
@@ -1423,18 +1424,22 @@
     "natuurkunde-havo": {
       "onderdelen": {
         "A1": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
         "A2": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
         "A3": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
         "A4": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
@@ -1496,6 +1501,7 @@
           "onderwerpen": []
         },
         "A10": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
@@ -1533,6 +1539,7 @@
           "onderwerpen": []
         },
         "A14": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
@@ -1761,18 +1768,22 @@
     "natuurkunde-vwo": {
       "onderdelen": {
         "A1": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
         "A2": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
         "A3": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
         "A4": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },
@@ -1834,6 +1845,7 @@
           "onderwerpen": []
         },
         "A10": {
+          "items": 0,
           "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
           "onderwerpen": []
         },

@@ -178,6 +178,9 @@ export const DOMEINCODES = {
  * starts with the ones after the M5.2 catalogue; no version with these ids was released.
  */
 export const VERDWENEN = {
+  '27da1419-7ee6-4e5e-ad78-15f07b790852': 'economie-vwo I 9b: part of 9 (M5 decision 93)',
+  '19657a9f-fb5a-448c-9d0d-3014158690cb':
+    'kunst-algemeen-vwo B2 4: a duplicate of B3 4 (M5 decision 93)',
   '036517fa-4862-4f53-a23f-db587d4f98b5': 'fries-havo A 1e: not in the law (M5 decision 94)',
   'dc4d27a5-bf22-4aa9-925c-de65fc9a0fb2': 'fries-vwo A 1e: not in the law (M5 decision 94)',
   '18f5a453-4fb1-46d7-a061-26f8027a6eca': 'anw-havo A1 2: a duplicate (M5 decision 94)',
