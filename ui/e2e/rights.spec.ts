@@ -274,7 +274,7 @@ test('PO: a mixed projectgroep may be graded, not another teacher’s own lines 
   expect(errors).toEqual([]);
 });
 
-test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a teacher not', async ({
+test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a teacher only Eindtermen', async ({
   page,
 }) => {
   await seed(page);
@@ -288,6 +288,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await expect(nav.locator('.settings-menu__item')).toHaveText([
     'RTTI-uitleg',
     'Combinatievakken / -groepen',
+    'Eindtermen', // step M5.5
     'Sectie',
   ]);
   await expect(nav.locator('.settings-menu__group')).toHaveText('Sectie natuurkunde');
@@ -338,8 +339,15 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await page.locator(`.user-badge[data-user-id="${S}"]`).click();
   await enterPin(page);
   await expect(page.locator('#topbar')).toBeVisible();
-  // The same person logged in as a teacher: no Instellingen tab, and the write is refused.
-  await expect(tab).toBeHidden();
+  // The same person logged in as a teacher: only Eindtermen, to read (M5 decision 50), and the
+  // write is refused.
+  await tab.click();
+  await expect(nav.locator('.settings-menu__item')).toHaveText(['Eindtermen']);
+  await expect(page.locator('.settings-menu__pane:visible')).toHaveCount(1);
+  await expect(page.locator('.settings-menu__pane[data-item="eindtermen"]')).toContainText(
+    'Alleen lezen',
+  );
+  await expect(page.locator('textarea[data-uitleg]')).toHaveCount(0);
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
   await expect(page.locator('#screen-toetsen')).toHaveClass(/\bactive\b/);
   await expect(ask).toHaveCount(0);

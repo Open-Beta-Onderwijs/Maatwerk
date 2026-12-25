@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The top bar on a narrow window (user 2026-11-10), in two steps, each only when the tabs do not
-// fit: first the wordmark goes and only the logo stays (`topbar--narrow`); then the inactive tabs
-// show only their icon (`topbar--icons`), their name a tooltip and still the accessible name. The
-// active tab keeps its name. Measured, not a fixed breakpoint: the tabs differ per role (teacher,
+// The top bar on a narrow window (user 2026-11-10), in three steps, each only when the tabs do not
+// fit: first the wordmark goes and only the logo stays (`topbar--narrow`); then the tabs stand closer
+// together (`topbar--tight`, M5.5: a docent has a seventh tab); then the inactive tabs show only
+// their icon (`topbar--icons`), their name a tooltip and still the accessible name. The active tab
+// keeps its name. Measured, not a fixed breakpoint: the tabs differ per role (teacher,
 // admin) and the font per platform.
 
 const NARROW = 'topbar--narrow';
+const TIGHT = 'topbar--tight';
 const ICONS = 'topbar--icons';
 
 function overflows(nav: HTMLElement): boolean {
@@ -28,8 +30,9 @@ function fitTopbar(): void {
   const nav = document.getElementById('main-nav');
   if (!bar || !nav || bar.classList.contains('hidden')) return;
   // Measure from the widest form (same frame: no flicker).
-  bar.classList.remove(NARROW, ICONS);
+  bar.classList.remove(NARROW, TIGHT, ICONS);
   if (overflows(nav)) bar.classList.add(NARROW);
+  if (overflows(nav)) bar.classList.add(TIGHT);
   if (overflows(nav)) bar.classList.add(ICONS);
   setTooltips(nav, bar.classList.contains(ICONS));
 }

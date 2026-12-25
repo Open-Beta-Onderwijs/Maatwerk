@@ -19,11 +19,16 @@ Never push to the branch of M5.4 from here.
 ### Done
 
 - Open point m8 of the review of M5.4: a removal looks up the use before the commit lock.
+- The page: rules in `ui/src/domain/eindtermen-lijst.ts`, page in `ui/src/screens/instellingen/eindtermen.ts` and
+  `eindtermen-kaarten.ts`, windows in `ui/src/modals/eindtermen/`, saves in `ui/src/store/eindtermen.ts`. Admin
+  (every sectie), voorzitter and secretaris change; a docent has the Instellingen tab with only this page, to read;
+  a gast has none. e2e: `ui/e2e/eindtermen.spec.ts`.
+- The top bar: a step between "no wordmark" and "icons only" with the tabs closer together, so a docent keeps all
+  seven names at 960 px.
 
 ### Next action
 
-The page itself: rules (`ui/src/domain/eindtermen-lijst.ts`), page and navigation per role, editing, loading and
-copying, badges, the warning, then e2e, ARIA, catalogue, design spec and images.
+ARIA snapshots and catalogue views of the page, design spec 4.21, `rights.md`, images, the full checks, push.
 
 ### Waits for the user
 

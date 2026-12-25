@@ -5,7 +5,8 @@
 // the page right of it (max 900 px; Vakken, Secties and Combinaties 1060). The admin's pages: SCHOOL School, Secties,
 // Cijfergemiddelden, RTTI-uitleg; GEGEVENS Snapshots, Onderhoud; PROGRAMMA Editor en AI. A
 // sectievoorzitter or -secretaris (decisions 96, 116) gets RTTI-uitleg (their sectie), the
-// combinations (step M3.3) and a read-only Sectie page. Settings are saved with the menu's save bar (no pencils, no Opslaan per
+// combinations (step M3.3), Eindtermen and a read-only Sectie page; a docent only Eindtermen, to
+// read (M5 decision 50). Settings are saved with the menu's save bar (no pencils, no Opslaan per
 // page); actions (Herstellen…, Opruimen…, Opnieuw controleren, Map openen) act at once.
 
 import { userMessage } from '../bridge/errors';
@@ -30,6 +31,7 @@ import { rapportenCard } from './instellingen/rapporten';
 import { renderRttiUitleg } from './instellingen/rtti-uitleg';
 import { renderSchool } from './instellingen/school';
 import { renderCombinaties } from './instellingen/combinaties';
+import { renderEindtermen } from './instellingen/eindtermen';
 import { sectieNaam } from '../domain/vakken';
 import { renderVakken } from './instellingen/vakken';
 import { renderSectiebestuur, renderSectieOverview } from './instellingen/secties';
@@ -47,10 +49,14 @@ type Api = Pick<
   | 'restoreFromSnapshot'
   | 'vakCatalogue'
   | 'schoolUsage'
+  | 'eindtermenCatalogus'
+  | 'eindtermenLijst'
+  | 'eindtermenGebruik'
 >;
 
 interface Store {
   getActiveRole(): ActiveRole | null;
+  getActiveSubject(): string | null;
   isAdminActive(): boolean;
   generation(): number;
   loadInstellingen(): Promise<Record<string, unknown> | null>;
@@ -82,6 +88,10 @@ const INTRO = {
     'verzamelkaart, en is één keuze in de filters Schoolsoort en Vak. Een combinatie geldt in ' +
     'alle jaarlagen. Een groep die zelf meer schoolsoorten heeft (een havo/vwo-klas), blijft een ' +
     'eigen kopje. Alleen de beheerder, de voorzitter en de secretaris wijzigen dit.',
+  eindtermen:
+    'De domeinen en subdomeinen van het examenprogramma liggen vast. De sectie vult de onderwerpen ' +
+    'in en maakt eigen domeinen voor stof die er niet in staat. Alles hier kun je in de leerlijn ' +
+    'zetten en aan opdrachten en toetsvragen koppelen.',
   gemiddelden:
     'Hoe het gemiddelde van een leerling wordt getoond, voor de hele school. Jaargemiddelde en ' +
     'SE-gemiddelde hebben elk een eigen instelling.',
@@ -133,7 +143,9 @@ export async function renderInstellingen(
   const { api, store, toast } = deps;
   const bestuur = store.getActiveRole()?.bestuur;
   if (!store.isAdminActive()) {
-    if (bestuur) await renderSectieInstellingen(container, bestuur, deps);
+    const role = store.getActiveRole();
+    const sectie = bestuur ?? (role?.gast ? null : store.getActiveSubject());
+    if (sectie) await renderSectieInstellingen(container, sectie, !!bestuur, deps);
     else container.replaceChildren();
     return;
   }
@@ -233,6 +245,14 @@ export async function renderInstellingen(
       render: (b) => renderCombinaties(b, api, null),
     },
     {
+      id: 'eindtermen',
+      group: 'School',
+      label: 'Eindtermen',
+      intro: INTRO.eindtermen,
+      version,
+      render: (b) => renderEindtermen(b, api, null, true),
+    },
+    {
       id: 'gemiddelden',
       group: 'School',
       label: 'Cijfergemiddelden',
@@ -284,14 +304,26 @@ export async function renderInstellingen(
   await menu.ready;
 }
 
-/** The sectievoorzitter's or -secretaris' Instellingen (decisions 96, 116, 179): their vak only. */
+/**
+ * The Instellingen of a sectie: all of it for its voorzitter and secretaris (decisions 96, 116,
+ * 179), Eindtermen to read for its docenten.
+ */
 async function renderSectieInstellingen(
   container: HTMLElement,
   vak: string,
+  bestuur: boolean,
   { api, store }: InstellingenDeps,
 ): Promise<void> {
   const group = `Sectie ${sectieNaam(vak).toLowerCase()}`;
-  const menu = settingsMenu(SECTIE_SETTINGS, [
+  const eindtermen: SettingsItem = {
+    id: 'eindtermen',
+    group,
+    label: 'Eindtermen',
+    intro: INTRO.eindtermen,
+    version: () => store.generation(),
+    render: (b) => renderEindtermen(b, api, vak, bestuur),
+  };
+  const alles: SettingsItem[] = [
     {
       id: 'rtti',
       group,
@@ -307,6 +339,7 @@ async function renderSectieInstellingen(
       version: () => store.generation(),
       render: (b) => renderCombinaties(b, api, vak),
     },
+    eindtermen,
     {
       id: 'sectie',
       group,
@@ -314,7 +347,8 @@ async function renderSectieInstellingen(
       intro: INTRO.sectie,
       render: (b) => renderSectieOverview(b, vak),
     },
-  ]);
+  ];
+  const menu = settingsMenu(SECTIE_SETTINGS, bestuur ? alles : [eindtermen]);
   mount(container, menu);
   await menu.ready;
 }
