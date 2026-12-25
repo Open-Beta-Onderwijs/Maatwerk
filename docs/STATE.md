@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.1: a-c done; M5 planned and checked, decisions 35-77)
+Last updated: 2026-12-25 (M5.1: a-d done; M5 planned and checked, decisions 35-77)
 Branch: `step/M5.1-maintenance`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -19,11 +19,12 @@ Baseline: the full local gate was green on `0a7f3ed8` on 2026-12-24; since then 
 - [x] a. cross-spawn 7.0.6 -> 7.1.2; `npm audit` is clean.
 - [x] b. The draft release waits for the policy job (`needs` and `if`). Its first real run is the next `v*` tag.
 - [x] c. The badge in Scores invoeren: in a dialog up to 1130 px wide the header buttons get a row of their own.
-- [ ] d. The flaky watcher test on macOS.
+- [x] d. The flaky watcher test on macOS: the late event was of the test's own setup (`config.json`, written just
+      before the watcher started). The app can report such a write once too; tell the user.
 - [ ] e. Less space between folded category headers (Leerlingen, Groepen, Toetsen).
 - [ ] `/step-finish`.
 
-**Next action:** sub-task d, the watcher test.
+**Next action:** sub-task e, the category headers.
 
 PR #32 is merged (`04deed43`). Still to do: tag its merge commit `closeout-M3`, push the tag, and merge `origin/main` into this
 branch (no rebase). Do that before the PR of M5.1 is opened.
