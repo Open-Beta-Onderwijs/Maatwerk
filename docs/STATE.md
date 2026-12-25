@@ -24,10 +24,9 @@ Baseline: the full local gate was green on `0a7f3ed8` on 2026-12-24; since then 
 - [x] e. Less space between folded category headers (Leerlingen, Groepen, Toetsen): 6 px, 16 px above a new jaarlaag.
 - [ ] `/step-finish`.
 
-**Next action:** `/step-finish` (the user types it), after the tag below.
+**Next action:** `/step-finish` (the user types it).
 
-PR #32 is merged (`04deed43`) and `origin/main` is merged into this branch. Still to do before the PR of M5.1: tag
-`04deed43` as `closeout-M3` and push the tag.
+PR #32 is merged (`04deed43`) and `origin/main` is merged into this branch. The tag `closeout-M3` is pushed.
 
 The planning chat of M5 is finished; its plan and the intake check are in `PLAN.md`.
 
