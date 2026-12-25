@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.4 started; decisions up to 103)
+Last updated: 2026-12-25 (M5.4 at Stop 1; decisions up to 103)
 Branch: `step/M5.4-data-model`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -29,6 +29,11 @@ still open: the user wants M5.4 to start without waiting for the merge (2026-12-
 
 **Done:**
 
-- [ ] Sub-task a: the proposal, `docs/reference/data-files-v3.md`, section "Eindtermen en leerlijn (1.5)".
+- [x] Sub-task a: the proposal, `docs/reference/data-files-v3.md`, section "Eindtermen en leerlijn (1.5)", with 11 choices.
+- [x] Before the OK, nothing of the new format: two tests that pin what a too old app does (`snapshots/tests.rs`,
+      `auth/tests.rs`), and the work list for sub-tasks b, c and d in `docs/notes/M5.4-plan.md`.
+- [ ] **Stop 1: the user's OK on the format and the 11 choices.**
 
-**Next action:** write the proposal, then stop for the user's OK.
+Open questions 1 and 2 above stay open; the proposal works with either answer.
+
+**Next action:** wait for the user's answer. Then: the answers as decisions in `PLAN.md`, and the work list from the top.
