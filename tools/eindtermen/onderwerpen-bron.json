@@ -1,6 +1,9 @@
 {
   "syllabi": [2027, 2028],
-  "verwijderd": {},
+  "verwijderd": {
+    "wiskunde-a-vwo-051": "replaced by \"Binomiale verdeling\" and \"Normale verdeling\" before it shipped (M5 decision 98)",
+    "wiskunde-c-vwo-038": "replaced by \"Binomiale verdeling\" and \"Normale verdeling\" before it shipped (M5 decision 98)"
+  },
   "programmas": {
     "wiskunde-a-havo": {
       "onderdelen": {
@@ -439,7 +442,8 @@
         },
         "E5": {
           "onderwerpen": [
-            { "id": "wiskunde-a-vwo-051", "naam": "Soorten kansverdelingen" },
+            { "id": "wiskunde-a-vwo-056", "naam": "Binomiale verdeling" },
+            { "id": "wiskunde-a-vwo-057", "naam": "Normale verdeling" },
             { "id": "wiskunde-a-vwo-052", "naam": "Verwachtingswaarde en standaardafwijking" }
           ]
         },
@@ -1157,7 +1161,8 @@
         },
         "E5": {
           "onderwerpen": [
-            { "id": "wiskunde-c-vwo-038", "naam": "Soorten kansverdelingen" },
+            { "id": "wiskunde-c-vwo-058", "naam": "Binomiale verdeling" },
+            { "id": "wiskunde-c-vwo-059", "naam": "Normale verdeling" },
             { "id": "wiskunde-c-vwo-039", "naam": "Verwachtingswaarde en standaardafwijking" }
           ]
         },
