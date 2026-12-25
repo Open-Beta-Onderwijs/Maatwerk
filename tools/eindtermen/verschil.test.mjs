@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { gelijkenis, items, rapport, vergelijk } from './verschil.mjs';
 
 // Made-up syllabi: nothing here comes from a real one.
-const syllabus = (a1, b) => `SYLLABUS VERZINKUNDE
+const syllabus = (jaar, a1, b) => `SYLLABUS VERZINKUNDE
 Inhoud
 Domein A Vaardigheden      5
 Bijlage 1 Programma        9
@@ -13,6 +13,8 @@ Domein A: Toverkunst
 Sub domein A1 Draken
 De kandidaat kan 3 draken onderscheiden.
 ${a1}
+verzinkunde vwo | syllabus centraal examen ${jaar}
+Versie 2, juli ${jaar - 2}
 Pagina 5 van 9
 Domein B. Reuzen
 ${b}
@@ -21,6 +23,7 @@ Subdomein A1 Draken
 1 dit telt niet mee
 `;
 const OUD = syllabus(
+  2027,
   `1 een groene draak herkennen aan zijn vleugels en staart;
 2. de vlam van een draak meten in
 12 stappen van een voet;
@@ -29,10 +32,11 @@ const OUD = syllabus(
 2. met een reus praten over het weer en de oogst.`,
 );
 const NIEUW = syllabus(
+  2028,
   `1 een groene draak herkennen aan zijn vleugels en staart;
 2. de vlam van een draak meten in
 14 stappen van een voet;
-3 een zwaard smeden.`,
+3 een zwaard smeden bij de put.`,
   `1. met een reus praten over het weer en de oogst;
 2. de voetstap van een reus volgen door nat gras;
 3. een reus wegen op de grote weegschaal van de molen.`,

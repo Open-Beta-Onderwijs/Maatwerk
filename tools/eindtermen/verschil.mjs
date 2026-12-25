@@ -18,7 +18,9 @@ import { leesBron } from './onderwerpen.mjs';
 
 const KOP = /^\s*(?:Sub ?domein|Domein|\d+\s+DOMEIN)\s+([A-Z]\d*)(?![A-Za-z0-9])/;
 const NUMMER = /^\s*(\d{1,2})(?:\.?\s+(\S.*)|\.?)$/;
-const PAGINA = /^\s*(Pagina \d+ van \d+|Versie \d+|\d+ van \d+)\s*$/i;
+/** Running headers and footers: they hold the year, so every item over a page break would differ. */
+const PAGINA =
+  /^\s*(\S.*\bsyllabus centraal examen 20\d\d\b.*|syllabus\b.*\b20\d\d\b.*|Pagina \d+ van \d+|Versie \d+\b.*|\d+ van \d+)\s*$/i;
 
 /** Two texts are the same item from this share of common words, surely another below OTHER. */
 const SAME = 0.75;
