@@ -6,7 +6,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { NIVEAUS, OUT, bouw, parseTitel, render } from './examenprogramma.mjs';
+import {
+  NIVEAUS,
+  OUT,
+  bouw,
+  controleerIds,
+  idsVan,
+  parseTitel,
+  render,
+} from './examenprogramma.mjs';
 import { EXAMENJAREN, PROGRAMMAS } from './tabel.mjs';
 
 const niveau = (...soorten) =>
@@ -428,5 +436,21 @@ describe('the tables', () => {
     }
     // The regeling gives Fries for all leerwegen, Bijlage VI only for gl and tl.
     assert.deepEqual(missing, ['fries-vmbo 1017 bb', 'fries-vmbo 1017 kb']);
+  });
+});
+
+describe('controleerIds', () => {
+  const catalogus = { programmas: bouw(fixture(), TABEL) };
+  const ids = [...idsVan(catalogus)];
+
+  it('sees the ids of every level', () => {
+    for (const id of ['verzinkunde-havo', 'h-b', 'h-b1', 'e-9']) assert.ok(ids.includes(id), id);
+  });
+
+  it('stops when an id of the shipped file is gone, unless it is confirmed', () => {
+    const nieuw = ids.filter((id) => id !== 'e-9');
+    assert.throws(() => controleerIds(ids, nieuw, {}), /1 ids .* gone: e-9\./);
+    assert.doesNotThrow(() => controleerIds(ids, nieuw, { 'e-9': 'a duplicate' }));
+    assert.doesNotThrow(() => controleerIds(ids, [...ids, 'e-new'], {}));
   });
 });
