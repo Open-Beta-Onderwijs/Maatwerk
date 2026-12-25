@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.2: Stop 0 answered)
+Last updated: 2026-12-25 (M5.2: sub-task a)
 Branch: `step/M5.2-examenprogramma`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -26,8 +26,12 @@ Done:
 
 - [x] Stop 0 answered (user, 2026-12-25): decisions 78-82 in `PLAN.md`; the new wiskunde vmbo is in the
       intake of `ROADMAP.md`.
+- [x] a. Generator `tools/eindtermen/examenprogramma.mjs` with its tables (`tabel.mjs`), patch file
+      (`correcties.json`, still empty) and fixture tests; `assets/eindtermen/programmas.json`: 105
+      programmes. The credit stands in Over Maatwerk, `THIRD_PARTY_LICENSES.md`, the notices and the
+      licence rule.
 
-**Next action:** sub-task a, the generator and its data file, with the attribution in the same commit.
+**Next action:** sub-task b, the corrections and `docs/notes/M5.2-catalogue.md`.
 
 ## Open questions
 
