@@ -1,0 +1,6 @@
+- alertdialog "\"Remproef op het schoolplein\" verwijderen?":
+  - heading "\"Remproef op het schoolplein\" verwijderen?" [level=2]
+  - paragraph: "Dit onderwerp is in gebruik: 1 plek in de leerlijn. Het gaat naar het archief. Bestaande koppelingen blijven werken, maar je kunt het niet meer kiezen."
+  - contentinfo:
+    - button "Annuleren"
+    - button "Verwijderen"

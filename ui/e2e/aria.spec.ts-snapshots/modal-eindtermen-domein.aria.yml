@@ -1,0 +1,13 @@
+- dialog "Eigen domein":
+  - banner:
+    - heading "Eigen domein" [level=2]
+    - paragraph: Natuurkunde · havo
+    - button "Sluiten"
+  - text: Code X3 Maatwerk nummert zelf. De X laat zien dat het domein van de sectie is. Naam
+  - textbox "Naam"
+  - text: Subdomeinen
+  - button "+ Eigen subdomein"
+  - text: "Mag leeg blijven: dan staan de onderwerpen direct onder het domein."
+  - contentinfo:
+    - button "Annuleren"
+    - button "Domein toevoegen"

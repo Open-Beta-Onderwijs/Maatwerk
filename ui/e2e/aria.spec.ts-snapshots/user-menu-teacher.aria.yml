@@ -7,6 +7,7 @@
     - button "Rubrics"
     - button "Observaties"
     - button "Opdrachten"
+    - button "Instellingen"
   - button "Berichten, geen ongelezen"
   - button "Gebruikersmenu" [expanded]
 - main:

@@ -1,0 +1,19 @@
+- dialog "Wijzigingen bekijken":
+  - banner:
+    - heading "Wijzigingen bekijken" [level=2]
+    - paragraph: Natuurkunde · havo. Bestaande koppelingen blijven werken.
+    - button "Sluiten"
+  - region "Nieuwe voorstellen":
+    - heading "Nieuwe voorstellen" [level=3]
+    - paragraph: Voorgestelde onderwerpen die nog niet in de lijst staan. Veel tegelijk kiezen kan met "Voorgestelde onderwerpen laden".
+    - list:
+      - listitem:
+        - text: Derde wet van Newton C1 Kracht en beweging
+        - 'button "Niet toevoegen: Derde wet van Newton"'
+        - 'button "Toevoegen: Derde wet van Newton"'
+      - listitem:
+        - text: Momenten en hefbomen C1 Kracht en beweging
+        - 'button "Niet toevoegen: Momenten en hefbomen"'
+        - 'button "Toevoegen: Momenten en hefbomen"'
+  - contentinfo:
+    - button "Sluiten"
