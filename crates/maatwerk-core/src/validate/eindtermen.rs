@@ -174,14 +174,16 @@ fn check_unknown(rel: &str, ids: BTreeSet<String>, known: impl Fn(&str) -> bool,
 /// A suggestion that is loaded twice, and two onderwerpen that are "the same" in one programme.
 fn check_doubles(rel: &str, lijst: &Lijst, out: &mut Found) {
     let mut bronnen = BTreeSet::new();
-    let mut sleutels = BTreeSet::new();
+    let mut sleutels: BTreeMap<_, &str> = BTreeMap::new();
     for o in &lijst.onderwerpen {
         let programma = items().get(o.onder.as_str()).map(|i| &i.programma.id);
         let twice = |what: &str| format!("Onderwerp {} staat er dubbel in ({what})", o.naam);
         if o.bron.as_ref().is_some_and(|b| !bronnen.insert(b)) {
             out.warn(IssueKind::Shape, rel, twice("zelfde voorstel"));
         }
-        if !sleutels.insert((programma, o.sleutel())) && o.herkomst.is_some() {
+        // Two with the same id were told already.
+        let first = *(sleutels.entry((programma, o.sleutel()))).or_insert(&o.id);
+        if first != o.id {
             out.warn(IssueKind::Shape, rel, twice("zelfde herkomst"));
         }
     }
@@ -341,6 +343,15 @@ mod tests {
                 .iter()
                 .all(|(s, m)| *s == Severity::Warning && m.contains("dubbel"))
         );
+
+        // The copy before the one it was copied from (review M5.4 n4).
+        let mut l = lijst_json();
+        l["onderwerpen"][1]["onder"] = C2.into();
+        l["onderwerpen"][0]["herkomst"] = "ow-raak".into();
+        put(&s, LIJST, l);
+        let found = told(&t, LIJST);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].1.contains("zelfde herkomst"));
 
         let mut school = get(&s, "school.json");
         school["vakken"].as_object_mut().unwrap().remove("1025");

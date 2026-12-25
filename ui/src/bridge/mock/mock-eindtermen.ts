@@ -766,10 +766,6 @@ function splits(files: LockFiles, vak: string, put: Put): void {
   put(lijstPath(glId), { ...gl, schoolsoorten: ['Vmbo-gl'] });
 }
 
-/** The file that `wijzig` changes, for the check of the rights. */
-export const lijstRel = (k: Kennis, files: LockFiles, v: EindtermenVraag): string =>
-  lijstPath(contextOf(k, files, v).id);
-
 /** As `wijzig::wijzig`, after the rights: what happened to what was removed. */
 export function wijzig(
   k: Kennis,

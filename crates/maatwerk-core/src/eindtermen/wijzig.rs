@@ -25,7 +25,7 @@ use super::onderwerpen::{Suggestie, suggesties};
 use crate::error::{Error, Result};
 use crate::ids::text_list;
 use crate::paths::RelPath;
-use crate::rights::{Access, Session, check_json_write};
+use crate::rights::{Access, Session, check_eindtermen_write};
 use crate::storage::{Expect, Storage, stamp_meta};
 use crate::vakken::model::{Codes, SchoolVakken};
 
@@ -308,10 +308,10 @@ pub fn wijzig(
     actie: &Actie,
     now: SystemTime,
 ) -> Result<(LijstStand, Option<Verwijderd>)> {
+    // By the vak alone, before anything that says what the school has.
+    check_eindtermen_write(storage, session, &vraag.vak)?;
     let context = Context::of(storage, vraag)?;
     let rel = context.naam.path()?;
-    // Judged by the path alone; the content is made here.
-    check_json_write(storage, session, &rel, Some(&Value::Null))?;
     let access = Access::of(storage, session)?;
     let user = session.map(|s| s.user_id.as_str());
     let mut removed = None;
@@ -479,7 +479,8 @@ pub struct OpdrachtOnderwerpen {
 }
 
 /// Only the names of what these opdrachten link, whatever sectie the lists are of (M5 decision 50).
-/// Each must be one the session may open; one that is gone is left out.
+/// One that the session may not open, that does not open or that is gone is left out, as in a folder
+/// read.
 pub fn namen(
     storage: &Storage,
     access: &Access,
@@ -489,10 +490,15 @@ pub fn namen(
     let mut linked = Vec::new();
     for id in opdrachten {
         let rel = crate::opdracht_images::folder(id)?.join("opdracht.json")?;
-        let Some(value) = storage.read_json(&rel)? else {
+        let Ok(Some(value)) = storage.read_json(&rel) else {
             continue;
         };
-        access.check_read(storage, rel.as_str(), Some(&value))?;
+        if access
+            .check_read(storage, rel.as_str(), Some(&value))
+            .is_err()
+        {
+            continue;
+        }
         if !links(&value).is_empty() {
             linked.push((id.clone(), text_list(value.get("onderwerpen"))));
         }

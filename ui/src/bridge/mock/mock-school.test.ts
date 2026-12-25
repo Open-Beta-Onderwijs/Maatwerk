@@ -5,7 +5,13 @@ import { currentSchoolYear } from '../../domain/ids';
 import type { VakSchool } from '../../domain/vakken';
 import { TEST_SCHOOL } from '../../../tests/test-school';
 import type { LockFiles } from './mock-locks';
-import { guardSchool, renumberDraft, schoolUsage, vakCatalogue } from './mock-school';
+import {
+  guardSchool,
+  instellingProblem,
+  renumberDraft,
+  schoolUsage,
+  vakCatalogue,
+} from './mock-school';
 
 // The cases of maatwerk-core `locks::school`, `renumber` and `vakken::catalogue`.
 const Y = '2025-2026';
@@ -67,6 +73,23 @@ describe('the vak catalogue', () => {
     expect(row(c.havoVwo, '1169').extra).toBe(true);
     expect(row(c.vmbo, '0191').schoolsoorten).toContain('Vmbo-tl');
     expect(c.nietCombineerbaar).toHaveLength(3);
+  });
+});
+
+describe('instellingProblem', () => {
+  it('refuses a new bad value and leaves an old one', () => {
+    const change = (f: (s: Record<string, unknown>) => void) =>
+      school((s) => f(s as unknown as Record<string, unknown>));
+    const of = (next: unknown, old: unknown = school()) =>
+      instellingProblem(files({ 'school.json': old }), next);
+    const six = change((s) => (s.periodes = 6));
+    expect(of(change((s) => (s.periodes = 4)))).toBeNull();
+    expect(of(six)).toMatch(/^Het aantal periodes/);
+    expect(of(six, six)).toBeNull();
+    expect(of(change((s) => (s.secties = { wi: { onderwerpTelling: 'half' } })))).toBe(
+      'Sectie wi: onbekende onderwerptelling "half"',
+    );
+    expect(of(change((s) => (s.vakken = { ['x-' + 'a'.repeat(39)]: {} })))).toMatch(/te lang/);
   });
 });
 

@@ -96,6 +96,12 @@ fn only_the_bestuur_of_the_sectie_and_the_admin_change_a_list() {
         assert_eq!(err.code(), code, "{role}");
     }
     assert_eq!(doe(&s, None, &v, one()).unwrap_err().code(), "forbidden");
+    // Whether a vak exists is not told either (review M5.4 n1).
+    let weg = vraag("9999", "Vwo");
+    let n = session("gebr-n", "bestuur:nat");
+    for who in [None, Some(&n)] {
+        assert_eq!(doe(&s, who, &weg, one()).unwrap_err().code(), "forbidden");
+    }
     assert_eq!(min_version(&s), "1.3.0");
     let (stand, _) = doe(&s, Some(&bestuur()), &v, one()).unwrap();
     let data = stand.data.unwrap();
@@ -349,13 +355,18 @@ fn names_for_another_sectie_and_nothing_else() {
     let nobody = Access::of(&s, None).unwrap();
     assert!(namen(&s, &nobody, &ids(&["samen"])).is_err());
     assert!(namen(&s, &n, &ids(&["../x"])).is_err());
-    // Whatever opens an opdracht decides who may ask for its names.
-    let may = n.check_read(
-        &s,
-        "opdrachten/wi/opdracht.json",
-        Some(&get(&s, "opdrachten/wi/opdracht.json")),
-    );
-    assert_eq!(namen(&s, &n, &ids(&["wi"])).is_ok(), may.is_ok());
+    // One that may not be opened or does not open is left out, as one that is gone; the others
+    // keep their names (review M5.4 m5).
+    let path = "opdrachten/kapot/opdracht.json";
+    put(&s, path, opdracht("kapot", "1025", json!(["ow-raak"])));
+    std::fs::write(s.physical_path(&rel(path)).unwrap(), b"half").unwrap();
+    let gast = access(&s, &session("gast-wi", "gast:wi"));
+    let mut bio = opdracht("bio", "1027", json!(["ow-raak"]));
+    bio["vakken"] = json!(["1023"]);
+    put(&s, "opdrachten/bio/opdracht.json", bio);
+    let got = namen(&s, &gast, &ids(&["kapot", "bio", "wi"])).unwrap();
+    let got: Vec<_> = got.iter().map(|o| o.opdracht.as_str()).collect();
+    assert_eq!(got, ["wi"]);
 }
 
 /// New ids as `$ow-1`, `$dom-1`, … in the order they appear in the lists and leerlijnen.
@@ -411,8 +422,11 @@ fn plain(mut v: Value) -> Value {
     };
     if let Some(programmas) = v.get_mut("programmas").and_then(Value::as_array_mut) {
         for p in programmas {
+            // The first of each whole, for its fields.
+            let first = json!([p["domeinen"][0], p["suggesties"][0]]);
             p["domeinen"] = json!(ids(&p["domeinen"]));
             p["suggesties"] = json!(ids(&p["suggesties"]).len());
+            p["eerste"] = first;
         }
     }
     let stand = if v.get("stand").is_some() {

@@ -14,7 +14,75 @@
           "46632e44-98f7-4030-b5eb-22a212b6f5e3",
           "65362343-e7ab-45a3-8015-f2364ce66be3"
         ],
-        "suggesties": 86
+        "suggesties": 86,
+        "eerste": [
+          {
+            "id": "ede6da36-50c0-49bf-9d2c-1d882618c95f",
+            "code": "A",
+            "naam": "Vaardigheden",
+            "keuze": false,
+            "examen": "CE+SE",
+            "subdomeinen": [
+              {
+                "id": "9d4af4bd-c2ee-4b04-bd4c-432974252720",
+                "code": "A1",
+                "naam": "Algemene vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "44e6dd13-b90e-4cad-9471-8d08d3368ce0",
+                    "code": "1",
+                    "tekst": "De kandidaat heeft kennis van de rol van wiskunde in de maatschappij, kan hierover gericht informatie verzamelen en de resultaten communiceren met anderen.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              },
+              {
+                "id": "2819b9b7-61bb-4031-a511-85a49ef65264",
+                "code": "A2",
+                "naam": "Profielspecifieke vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "9719e14b-68f6-41b2-b48c-726ea70131c5",
+                    "code": "2",
+                    "tekst": "De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar het oorspronkelijke probleem terugvertalen.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              },
+              {
+                "id": "6fd0cc5a-1cb8-493e-8164-4fb1d6976ccf",
+                "code": "A3",
+                "naam": "Wiskundige vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "1bfbbdd6-6e72-4f3d-9089-df70841d07d8",
+                    "code": "3",
+                    "tekst": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              }
+            ],
+            "eindtermen": []
+          },
+          {
+            "id": "wiskunde-b-vwo-001",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Formules herleiden",
+            "syllabus": ["B1.1", "B1.2"],
+            "vanaf": null,
+            "tm": null
+          }
+        ]
       }
     ],
     "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
@@ -32,7 +100,75 @@
           "a4f1e313-13c4-4310-aa3b-34d0937f0b2b",
           "822dc1d0-0ba8-4a78-a36c-edbfe84dcf8f"
         ],
-        "suggesties": 56
+        "suggesties": 56,
+        "eerste": [
+          {
+            "id": "4f2cd3f0-da16-4ac0-a832-689d32c29d91",
+            "code": "A",
+            "naam": "Vaardigheden",
+            "keuze": false,
+            "examen": "CE+SE",
+            "subdomeinen": [
+              {
+                "id": "e8b63e09-10ed-4f82-aa4f-e3d81e581fd5",
+                "code": "A1",
+                "naam": "Algemene vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "0b2c4c30-051e-4730-b2c9-d72a1b413338",
+                    "code": "1",
+                    "tekst": "De kandidaat heeft kennis van de rol van wiskunde in de maatschappij, kan hierover gericht informatie verzamelen en de resultaten communiceren met anderen.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              },
+              {
+                "id": "258b35ae-4ccb-415f-9d00-8396e7ccea26",
+                "code": "A2",
+                "naam": "Profielspecifieke vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "2dce6c64-cb9d-440f-92d8-8c6e2fa33f97",
+                    "code": "2",
+                    "tekst": "De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar de betrokken context terugvertalen.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              },
+              {
+                "id": "6efab482-cd29-4c2f-be79-640a5b65af59",
+                "code": "A3",
+                "naam": "Wiskundige vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "96960ff9-b60b-4cd2-b577-6a84bdfe3442",
+                    "code": "3",
+                    "tekst": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              }
+            ],
+            "eindtermen": []
+          },
+          {
+            "id": "wiskunde-b-havo-001",
+            "onder": "aee1c478-c5b1-4eb3-85e3-b2f93d41ad83",
+            "naam": "Lineaire functies",
+            "syllabus": ["B1.3"],
+            "vanaf": null,
+            "tm": null
+          }
+        ]
       }
     ],
     "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
@@ -62,7 +198,32 @@
           "254b5655-1677-4dac-87ab-d569eca56306",
           "60fdc8d5-cceb-4fe1-ab29-b33b13746b19"
         ],
-        "suggesties": 0
+        "suggesties": 0,
+        "eerste": [
+          {
+            "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+            "code": "K1",
+            "naam": "Oriëntatie op leren en werken",
+            "keuze": false,
+            "examen": "SE",
+            "subdomeinen": [],
+            "eindtermen": [
+              {
+                "id": "a9b12666-fe43-41f3-a85a-680a7486c3f6",
+                "code": "1a",
+                "tekst": "De kandidaat kan zich oriënteren op het belang van wiskunde voor de eigen loopbaan en voor zijn functioneren in de maatschappij",
+                "examen": "SE"
+              },
+              {
+                "id": "a446511a-f71c-49fd-a66e-440fabd6d756",
+                "code": "1b",
+                "tekst": "De kandidaat kan een relatie leggen tussen wiskundige kennis en vaardigheden en de beroepspraktijk",
+                "examen": "SE"
+              }
+            ]
+          },
+          null
+        ]
       }
     ],
     "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
@@ -88,7 +249,32 @@
           "254b5655-1677-4dac-87ab-d569eca56306",
           "60fdc8d5-cceb-4fe1-ab29-b33b13746b19"
         ],
-        "suggesties": 0
+        "suggesties": 0,
+        "eerste": [
+          {
+            "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+            "code": "K1",
+            "naam": "Oriëntatie op leren en werken",
+            "keuze": false,
+            "examen": "SE",
+            "subdomeinen": [],
+            "eindtermen": [
+              {
+                "id": "a9b12666-fe43-41f3-a85a-680a7486c3f6",
+                "code": "1a",
+                "tekst": "De kandidaat kan zich oriënteren op het belang van wiskunde voor de eigen loopbaan en voor zijn functioneren in de maatschappij",
+                "examen": "SE"
+              },
+              {
+                "id": "a446511a-f71c-49fd-a66e-440fabd6d756",
+                "code": "1b",
+                "tekst": "De kandidaat kan een relatie leggen tussen wiskundige kennis en vaardigheden en de beroepspraktijk",
+                "examen": "SE"
+              }
+            ]
+          },
+          null
+        ]
       }
     ],
     "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
@@ -110,7 +296,32 @@
           "a6f1131d-9215-444e-ab70-a6e41889ce8b",
           "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5"
         ],
-        "suggesties": 0
+        "suggesties": 0,
+        "eerste": [
+          {
+            "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+            "code": "K1",
+            "naam": "Oriëntatie op leren en werken",
+            "keuze": false,
+            "examen": "SE",
+            "subdomeinen": [],
+            "eindtermen": [
+              {
+                "id": "a9b12666-fe43-41f3-a85a-680a7486c3f6",
+                "code": "1a",
+                "tekst": "De kandidaat kan zich oriënteren op het belang van wiskunde voor de eigen loopbaan en voor zijn functioneren in de maatschappij",
+                "examen": "SE"
+              },
+              {
+                "id": "a446511a-f71c-49fd-a66e-440fabd6d756",
+                "code": "1b",
+                "tekst": "De kandidaat kan een relatie leggen tussen wiskundige kennis en vaardigheden en de beroepspraktijk",
+                "examen": "SE"
+              }
+            ]
+          },
+          null
+        ]
       }
     ],
     "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."

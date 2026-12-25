@@ -80,7 +80,7 @@ import type {
   VakCatalogue,
 } from '../../domain/vak-catalogue';
 import * as eindtermen from './mock-eindtermen';
-import { renumberDraft, schoolUsage, vakCatalogue } from './mock-school';
+import { instellingProblem, renumberDraft, schoolUsage, vakCatalogue } from './mock-school';
 import { MockEditor } from './mock-editor';
 import { cannedPdf } from './pdf';
 import { currentSchoolYear, stampMeta } from '../../domain/ids';
@@ -564,6 +564,8 @@ export class MockApi implements MaatwerkApi {
     if (rubric) throw backendError('invalid_argument', rubric);
     const forbidden = this.rights.writeGuard(relPath, next);
     if (forbidden) throw backendError('forbidden', forbidden);
+    const problem = relPath === 'school.json' && instellingProblem(this.lockFiles(), next);
+    if (problem) throw backendError('invalid_argument', problem);
     const locked = lockGuard(this.lockFiles(), relPath, next);
     if (locked) throw backendError('edit_locked', locked, { path: relPath });
     this.refuseLastAdmin(relPath, next);
@@ -1432,7 +1434,8 @@ export class MockApi implements MaatwerkApi {
     this.rights.requireLogin();
     const kennis = await eindtermen.eindtermenKennis();
     const files = this.lockFiles();
-    const refusal = this.rights.writeGuard(eindtermen.lijstRel(kennis, files, vraag), {});
+    // The rights go by the vak alone.
+    const refusal = this.rights.writeGuard(`eindtermen/${vraag.vak}_vwo.json`, {});
     if (refusal) throw backendError('forbidden', refusal);
     if (actie.soort === 'kopieer') this.rights.requireEindtermen(actie.vak);
     const verwijderd = eindtermen.wijzig(kennis, files, vraag, actie, (rel, value) => {
@@ -1456,7 +1459,11 @@ export class MockApi implements MaatwerkApi {
       const rel = `opdrachten/${id}/opdracht.json`;
       const data = files.json(rel);
       if (data === null) return [];
-      this.rights.refuseRead(rel, data);
+      try {
+        this.rights.refuseRead(rel, data);
+      } catch {
+        return [];
+      }
       return [{ id, data }];
     });
     return eindtermen.namen(await eindtermen.eindtermenKennis(), files, found);

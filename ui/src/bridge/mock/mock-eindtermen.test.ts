@@ -71,8 +71,10 @@ class NewIds {
 /** Without what differs per run; of the catalogue only which items there are. */
 function plain(v: unknown): unknown {
   const out = structuredClone(v) as Obj;
-  const programmas = out.programmas as { domeinen: unknown; suggesties: unknown }[] | undefined;
+  const programmas = out.programmas as Record<string, unknown[] | number>[] | undefined;
   for (const p of programmas ?? []) {
+    const first = (list: unknown) => (list as unknown[])[0] ?? null;
+    p.eerste = [first(p.domeinen), first(p.suggesties)]; // whole, for its fields
     p.domeinen = (p.domeinen as { id: string }[]).map((d) => d.id);
     p.suggesties = (p.suggesties as unknown[]).length;
   }

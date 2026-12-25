@@ -796,7 +796,7 @@ fn eindtermen_raise_nothing_until_they_are_used_and_stay_with_their_sectie() {
         expected
     );
     let of_bio = json!({ "opdrachten": [OPDRACHT, "op-bio"] });
-    assert_eq!(rig.error_code("onderwerp_namen", of_bio), "forbidden");
+    assert_eq!(rig.invoke("onderwerp_namen", of_bio).unwrap(), expected);
 
     // A change that is no change the core knows.
     let mut args = vraag;

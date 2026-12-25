@@ -207,6 +207,29 @@ const keyOf = (school: VakSchool, e: Obj, groups: Obj[]): string => {
   return `${text(e.subject)}|${categorieKey({ ...c, vakken: [...c.vakken].sort() })}`;
 };
 
+/** As the 1.5 part of the core's `check_school_write`: a problem that was not there yet. */
+export function instellingProblem(files: LockFiles, next: unknown): string | null {
+  const problems = (s: Obj): string[] => {
+    const { periodes } = s;
+    const secties = Object.entries(obj(s.secties));
+    const telling = secties.map(([key, x]) => [key, obj(x).onderwerpTelling] as const);
+    return [
+      ...(periodes === undefined || ([3, 4, 5] as unknown[]).includes(periodes)
+        ? []
+        : ['Het aantal periodes is geen getal van 3 tot 5']),
+      ...telling
+        .filter(([, t]) => t !== undefined && t !== 'verdeeld' && t !== 'vol')
+        .map(([key, t]) => `Sectie ${key}: onbekende onderwerptelling ${JSON.stringify(t)}`),
+    ];
+  };
+  const old = obj(files.json('school.json'));
+  const now = obj(next);
+  const long = Object.keys(obj(now.vakken)).find((k) => k.length > 40 && !obj(old.vakken)[k]);
+  if (long) return `De code ${long} is te lang: hoogstens 40 tekens.`;
+  const known = problems(old);
+  return problems(now).find((p) => !known.includes(p)) ?? null;
+}
+
 /** As the core's `guard_school`. */
 export function guardSchool(files: LockFiles, next: unknown): string | null {
   const old = obj(files.json('school.json')) as VakSchool;

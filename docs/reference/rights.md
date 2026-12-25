@@ -77,7 +77,7 @@ berichten by their thread's exam, opdracht or rubric.
 Eindtermen and leerlijn (M5 decision 50): `eindtermen/<vak>_<soort>.json` and
 `leerlijn/<vak>_<soort>_<programma>.json` follow the vak in the name (`Access::reads_eindtermen`;
 another spelling of the name is nobody's). Another sectie gets only the names of what an opdracht
-links, with `onderwerp_namen`, and only of opdrachten the login may open. What the app ships
+links, with `onderwerp_namen`; an opdracht that the login may not open is left out. What the app ships
 (`eindtermen_catalogus`) is for every login.
 
 A folder read (all exams of a year, all groups, all rubrics, all opdrachten) returns only the
