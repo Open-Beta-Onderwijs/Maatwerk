@@ -20,6 +20,7 @@ Baseline: the full local gate was green on `0a7f3ed8` on 2026-12-24; since then 
 - [ ] b. The draft release waits for the policy job.
 - [ ] c. The badge in Scores invoeren.
 - [ ] d. The flaky watcher test on macOS.
+- [ ] e. Less space between folded category headers (Leerlingen, Groepen, Toetsen).
 - [ ] `/step-finish`.
 
 **Next action:** sub-task a, `npm audit fix`.
