@@ -121,6 +121,20 @@ number, date, "user" or "Claude (tell the user)".
 | 101 | (2026-12-25, Stop 1 of M5.3) **Domein A:** no names in wiskunde; natuurkunde has five (havo) and seven (vwo). The summary for the user said six for havo; the list itself had five                                                                                                                                                                                                                                                                                                                                               | user                                                   |
 | 102 | (2026-12-25, Stop 1 of M5.3) **The exact corrections of decisions 94 (66) and 95 (24)** are approved, as listed in `docs/notes/M5.2-catalogue.md` at `43a4eedd`                                                                                                                                                                                                                                                                                                                                                                  | user                                                   |
 | 103 | (2026-12-25, Stop 1 of M5.3) **All other suggested names** are approved, as in `43a4eedd`. A later change is told to the user separately                                                                                                                                                                                                                                                                                                                                                                                         | user                                                   |
+| 104 | (2026-12-25, Stop 1 of M5.4) **A loaded suggestion gets its own id** (`ow-…`); the suggestion stands in `bron`                                                                                                                                                                                                                                                                                                                                                                                                                   | user                                                   |
+| 105 | (2026-12-25, Stop 1 of M5.4) **A copied onderwerp gets its own id** with `herkomst`, the first one it was copied from. A link to it names the ids of both lists                                                                                                                                                                                                                                                                                                                                                                  | user                                                   |
+| 106 | (2026-12-25, Stop 1 of M5.4) **MC is `type: "mc"` with `opties`** 2-6; an Open vraag has neither field                                                                                                                                                                                                                                                                                                                                                                                                                           | user                                                   |
+| 107 | (2026-12-25, Stop 1 of M5.4) **A 1.3 app becomes read-only** (`minAppVersion` 1.5.0) at the first save of a list, a leerlijn, a link or an MC question, or of an exam with an eleventh opgave. A warning stands before it (a screen: M5.5)                                                                                                                                                                                                                                                                                       | user                                                   |
+| 108 | (2026-12-25, Stop 1 of M5.4) **The leerlijn is a file per programme,** so an old and a new one stand side by side                                                                                                                                                                                                                                                                                                                                                                                                                | user                                                   |
+| 109 | (2026-12-25, Stop 1 of M5.4) **Vmbo-gl and vmbo-tl share one file** (decision 74); a sectie splits it by hand when it needs to                                                                                                                                                                                                                                                                                                                                                                                                   | user                                                   |
+| 110 | (2026-12-25, Stop 1 of M5.4) **X numbers follow from the order** and are not stored                                                                                                                                                                                                                                                                                                                                                                                                                                              | user                                                   |
+| 111 | (2026-12-25, Stop 1 of M5.4) **Onderwerpen without a hoofdstuk** are a hoofdstuk without a name. Replaces `los` in the sketch of M5.4                                                                                                                                                                                                                                                                                                                                                                                            | user                                                   |
+| 112 | (2026-12-25, Stop 1 of M5.4) **Suggestions left unticked** in the load window are remembered as handled                                                                                                                                                                                                                                                                                                                                                                                                                          | user                                                   |
+| 113 | (2026-12-25, Stop 1 of M5.4) **A vak with a list or a leerlijn** can move to another sectie, but cannot be removed or get another code                                                                                                                                                                                                                                                                                                                                                                                           | user                                                   |
+| 114 | (2026-12-25, Stop 1 of M5.4) **Restoring an older `school.json`** keeps the highest `minAppVersion`                                                                                                                                                                                                                                                                                                                                                                                                                              | user                                                   |
+| 115 | (2026-12-25, Stop 1 of M5.4) **The item numbers follow the newest syllabus** once the two examenjaren differ, and the source line then names that year only. Now nothing changes: the numbers of 2027 and 2028 are the same                                                                                                                                                                                                                                                                                                      | user                                                   |
+| 116 | (2026-12-25, Stop 1 of M5.4) **Wiskunde A havo 23 (C2): "Maximum en minimum van een formule" becomes "Extremen",** as in wiskunde A vwo. Changes decision 103 for this name; the id stays                                                                                                                                                                                                                                                                                                                                        | user                                                   |
+| 117 | (2026-12-25, Stop 1 of M5.4) **The data format** of `docs/reference/data-files-v3.md`, "Eindtermen en leerlijn (1.5)", is approved as proposed at `0f084517`, with `minAppVersion` 1.5.0 (decision 63) and the app version 1.5.0 (decision 76). A further field, another meaning, a migration or an earlier raise is a new question. Also the OK on `type`, `opties` and `onderwerpen` for M5.7 and M5.8                                                                                                                         | user                                                   |
 
 ## 2. Working rules
 
@@ -139,19 +153,19 @@ number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step  | Title                                   | Size | Status  |
-| ----- | --------------------------------------- | ---- | ------- |
-| M5.1  | Maintenance                             | S    | done    |
-| M5.2  | Examenprogramma catalogue               | L    | done    |
-| M5.3  | Suggested onderwerpen, yearly update    | L    | done    |
-| M5.4  | Data model, rights and periodes (core)  | L    | planned |
-| M5.5  | Instellingen › Eindtermen               | L    | planned |
-| M5.6  | Instellingen › Doorlopende leerlijn     | L    | planned |
-| M5.7  | Toets bewerken and Nieuwe toets         | L    | planned |
-| M5.8  | Onderwerpen on questions and opdrachten | L    | planned |
-| M5.9  | Results in the Toetsoverzicht           | L    | planned |
-| M5.10 | Leerlingprofiel and rapport             | L    | planned |
-| M5.11 | Demo, docs and release 1.5.0            | M    | planned |
+| Step  | Title                                   | Size | Status      |
+| ----- | --------------------------------------- | ---- | ----------- |
+| M5.1  | Maintenance                             | S    | done        |
+| M5.2  | Examenprogramma catalogue               | L    | done        |
+| M5.3  | Suggested onderwerpen, yearly update    | L    | done        |
+| M5.4  | Data model, rights and periodes (core)  | L    | in progress |
+| M5.5  | Instellingen › Eindtermen               | L    | planned     |
+| M5.6  | Instellingen › Doorlopende leerlijn     | L    | planned     |
+| M5.7  | Toets bewerken and Nieuwe toets         | L    | planned     |
+| M5.8  | Onderwerpen on questions and opdrachten | L    | planned     |
+| M5.9  | Results in the Toetsoverzicht           | L    | planned     |
+| M5.10 | Leerlingprofiel and rapport             | L    | planned     |
+| M5.11 | Demo, docs and release 1.5.0            | M    | planned     |
 
 ## 4. Steps
 
@@ -263,32 +277,27 @@ procedure to renew them every year.
 **Goal:** the files for the sectie's lists and the leerlijn, who may write them, and the number of periodes.
 No screens yet.
 
-**Decisions:** 37, 38, 44-52, 63, 66, 71, 74-77.
+**Decisions:** 37, 38, 44-52, 63, 66, 71, 74-77, 104-117.
 
 **Sub-tasks:**
 
-- **a. Proposal for the format,** as a section "Eindtermen en leerlijn (1.5)" in
-  `docs/reference/data-files-v3.md`. Starting point:
+- **a. The format,** section "Eindtermen en leerlijn (1.5)" in `docs/reference/data-files-v3.md`:
 
   ```
-  eindtermen/<vak>_<schoolsoort>.json  { vak, schoolsoorten, domeinen: [eigen: { id, naam, subdomeinen }],
-                                         onderwerpen: [{ id, onder: <item id>, naam, bron?, archief? }], afgehandeld, _meta }
-  leerlijn/<vak>_<schoolsoort>_<programma>.json
-                                       { vak, schoolsoorten, programma, hoofdstukken: [{ id, naam, jaarlaag,
-                                         periodes: [2, 3], items: [<id>] }], los: [...], _meta }
+  eindtermen/<vak>_<soort>.json        { id, vak, schoolsoorten, domeinen: [own: { id, naam, subdomeinen }],
+                                         onderwerpen: [{ id, onder, naam, bron?, herkomst?, bereidtVoorOp?,
+                                         archief? }], afgehandeld, _meta }
+  leerlijn/<vak>_<soort>_<programma>.json
+                                       { id, vak, schoolsoorten, programma, hoofdstukken: [{ id, naam?,
+                                         jaarlaag, periodes: [2, 3], items: [<id>] }], _meta }
   school.json                          periodes: 4; secties.<sectie>.onderwerpTelling: "verdeeld" | "vol"
-  <year>/exams/<id>.json               questions[].type: "open" | "mc2" ... "mc6"   (written from M5.7)
+  <year>/exams/<id>.json               questions[].type: "mc", opties: 2-6       (written from M5.7)
                                        questions[].onderwerpen: [<id>]           (written from M5.8)
   opdrachten/<id>/opdracht.json        onderwerpen: [<id>]                       (written from M5.8)
   ```
 
-  To settle in the proposal: the leerlijn is a file per programme, so an old and a new one can stand side by
-  side (decision 48), and what stands for the programme of an own vak without one; one file for schoolsoorten
-  that share a list (vwo and gymnasium, gl and tl), and what happens when the catalogue later splits them;
-  where a copied onderwerp keeps its origin (decision 46) and an own one "Bereidt voor op" (decision 47); ids
-  that are unique over all lists; `type` as `"mc4"` or as `"mc"` with a number of opties (M8 reads it).
-
-- **Stop 1 (data format):** the user's explicit OK on the files, the fields, `minAppVersion` 1.5.0 and what
+- **Stop 1 (data format): answered 2026-12-25** (decisions 104-117): the user's explicit OK on the files, the
+  fields, `minAppVersion` 1.5.0 and what
   happens to a 1.3 app (opens read-only from the first such write, for the whole school). Only then the
   version in `Cargo.toml` to 1.5.0 (decision 76).
 - **b. Storage:** the two folders in the layout; Gegevenscontrole (`validate.rs` `place`, else they are strays;
@@ -328,6 +337,12 @@ No screens yet.
 - **d. Usage per onderwerp:** opdrachten, toetsvragen and place in the leerlijn (empty until M5.6 and M5.8).
 - **e.** Mock bridge, e2e, ARIA snapshots, design spec section "Eindtermen en leerlijn". `/step-finish`.
 
+**Open points from the check of the format** (M5.4), to settle in this step:
+
+- "Kopieer onderwerpen van …" needs a step "waar komt dit onder": code and name of the subdomeinen agree for 21 of 31 in natuurkunde havo and vwo, but for 3 of 13 in wiskunde B and 3 of 17 in wiskunde A. No mock has it. Own domeinen copy as a whole.
+- "Bereidt voor op" is in no mock.
+- The warning before the first save that makes 1.3 read-only for the whole school (decision 107) is in no mock.
+
 **Stop:** the user looks at the catalogue shots (voorzitter, docent, onderbouw, dark, 1024 px).
 
 **Views touched:** Instellingen (navigation, new page), the user menu of docenten. **Size:** L.
@@ -348,6 +363,10 @@ No screens yet.
   bewerken, the PO form and the Periode filter (`shell/filter-labels.ts`) show that many, through one shared field
   that M5.7 reuses. An exam in a higher periode keeps its value and shows it.
 - **e.** Mock bridge, e2e (also WebKit for the drag), ARIA snapshots, design spec. `/step-finish`.
+
+**Open points from the check of the format** (M5.4), to settle in this step:
+
+- The mock puts whole domeinen in a hoofdstuk ("Examentraining"); decision 48 names subdomeinen only. The format takes both.
 
 **Stop:** the user looks at the shots, and at the exam forms with 4 periodes.
 
@@ -393,6 +412,10 @@ No screens yet.
   its observaties stay locked. **Verzamelkaart bewerken** gets Soort as one choice.
 - **g.** Fixtures and schema for `type`, e2e, ARIA snapshots, design spec 4.11, manual test. `/step-finish`.
 
+**Open points from the check of the format** (M5.4), to settle in this step:
+
+- An exam with more than 10 opgaven raises `minAppVersion` too (decision 107), so the warning of M5.5 has to stand before that save as well when nothing of 1.5 was written yet. The same for the first MC question.
+
 **Stop 2:** the user tries both windows on a copy of real data (an exam with scores, a family with a herkansing, a
 combined exam, a totaal exam).
 
@@ -423,6 +446,10 @@ combined exam, a totaal exam).
   change; "Versie toevoegen" takes them along. The Opdrachten tab: filters Onderwerp and Periode (through the
   leerlijn), chips on the card.
 - **e.** Mock bridge, e2e, ARIA snapshots, docs. `/step-finish`.
+
+**Open points from the check of the format** (M5.4), to settle in this step:
+
+- Two suggestions with the same name, loaded for havo and for vwo, are not a copy: the picker of a mixed class shows both. The same holds for a whole subdomein of both programmes.
 
 **Stop 2:** a manual check by the user on a copy of real data, with a 1.3 app next to it.
 
@@ -458,6 +485,10 @@ combined exam, a totaal exam).
   here and not in M5.5, because the choice does something only from now on.
 - **d.** e2e, ARIA snapshots, design spec. `/step-finish`.
 
+**Open points from the check of the format** (M5.4), to settle in this step:
+
+- A question of a mixed class holds the ids of two lists. "Verdeeld" has to divide over the onderwerpen of the student's own list, and count the two ids of one copied onderwerp as one (part of stop 1).
+
 **Stop 2 (numbers):** `/numbers-diff`: today's numbers are identical; a table of the new ones on the fixtures in
 `docs/notes/M5.9-numbers.md`. The user's explicit OK before the merge.
 
@@ -483,6 +514,10 @@ combined exam, a totaal exam).
   (`buildRapportData`) and `ui/src/services/rapport.ts`, `docs/reference/typst-contract.md`, `rapport.rs`. Check a long exam (25 questions, 15
   onderwerpen) and where the pages break. PO and totaal rapporten do not change.
 - **d.** Goldens: only rapporten of exams with links change. `/step-finish`.
+
+**Open points from the check of the format** (M5.4), to settle in this step:
+
+- An archived own onderwerp has no X number (the numbers skip it), so a result on it shows only its name.
 
 **Stop 2 (numbers and goldens):** `docs/notes/M5.10-numbers.md`, the PDFs before and after, and the user's
 explicit OK before any golden is re-blessed.

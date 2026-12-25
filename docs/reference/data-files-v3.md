@@ -488,11 +488,18 @@ PC other than the one that migrated keeps waiting for `schema_version` 5.
 | `templates/rtti/<vak>_<jaar>.json`                      | the same per vakcode                             |
 | `volgnummer` per jaarlaag                               | per category, by periode and then the old number |
 
-## Eindtermen en leerlijn (1.5): PROPOSAL, not approved
+## Eindtermen en leerlijn (1.5)
 
-**Nothing here exists yet.** M5.4 stops for the user's explicit OK on this section (M5 decision 63). Until then there is no
-code, schema or fixture for it, and `minAppVersion` and the app version stay as they are. M5 decisions 36-52, 63, 66, 70, 71,
-74-77. The numbered choices at the end have options and a recommendation; the text above them describes the recommended ones.
+M5 decisions 36-52, 63, 66, 70, 71, 74-77 and 104-117 (the approval, 2026-12-25). 1.5 reads, checks and guards all of it. The
+app writes each part from the step that has its screen:
+
+| Part                                                             | Written from |
+| ---------------------------------------------------------------- | ------------ |
+| `eindtermen/`                                                    | M5.5         |
+| `leerlijn/`, `school.json` `periodes`                            | M5.6         |
+| `questions[].type` and `opties`, an exam of more than 10 opgaven | M5.7         |
+| `onderwerpen` of questions and opdrachten                        | M5.8         |
+| `secties.<sectie>.onderwerpTelling`                              | M5.9         |
 
 ```
 eindtermen/<vak>_<soort>.json               what the sectie made: onderwerpen, own domeinen
@@ -721,44 +728,8 @@ missing or damaged `school.json` sets no limit (as today, pinned by a test).
 
 **What cannot be undone:** the raise. 1.3 can go on only from a backup of the whole folder of before it.
 
-### The choices
-
-The first ones are the hardest to change later: other files point to them.
-
-| #   | Choice                             | Options                                                                                                                         | Recommended, and why                                                                                                                                                                                                                               |
-| --- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The id of a loaded suggestion      | a. its own id, the suggestion in `bron`; b. the id of the suggestion                                                            | **a.** One rule for all onderwerpen. With b, two lists can hold the same id: one programme can belong to several vakcodes (the beeldende vakken in the vmbo), and gl and tl can split. For b: two PCs that load at the same time make the same ids |
-| 2   | A copied onderwerp                 | a. a new id with `herkomst`, a link names both; b. the same id in both lists; c. a link names one, the other follows            | **a.** Each list can rename, move and archive its own. b makes "which list" unknowable and one list's removal unclear. c is smaller, but usage per list would need the schoolsoorten of every exam                                                 |
-| 3   | MC in a question                   | a. `type: "mc"` with `opties: 4`; b. `type: "mc4"`                                                                              | **a.** M8 counts with the number, and other types can follow. b is one field, so it cannot contradict itself                                                                                                                                       |
-| 4   | When 1.3 becomes read-only         | a. at the first save of a list, leerlijn or link; b. only at the first link, MC or eleventh opgave; c. when 1.5 is first opened | **a,** and M5.5 says so before that save. One clear moment. b lets colleagues with 1.3 go on while the sectie prepares; the lists run almost no risk, but 1.3 can then remove an unused vak that has a list. c shuts 1.3 out without need          |
-| 5   | A leerlijn per programme           | a. a file per programme; b. one file with the programmes inside                                                                 | **a.** Old and new do not touch each other, and two teachers can save them at the same time                                                                                                                                                        |
-| 6   | Gl and tl                          | a. share one file, split by hand when it is needed; b. always one each                                                          | **a** (decision 74). For an own vak without a programme they share too; bb and kb never do                                                                                                                                                         |
-| 7   | X numbers                          | a. from the order; b. stored                                                                                                    | **a.** No gaps, no doubles. After moving or removing an own domein the ones behind it get another number; links do not change                                                                                                                      |
-| 8   | Onderwerpen without a hoofdstuk    | a. a hoofdstuk without a name; b. a separate list `los`                                                                         | **a.** One shape for drawing, moving and checking. Differs from the sketch in `PLAN.md`                                                                                                                                                            |
-| 9   | Suggestions that are left unticked | a. remembered as handled; b. "Nieuw" until each is dismissed                                                                    | **a.** The load window keeps showing them                                                                                                                                                                                                          |
-| 10  | A vak with a list                  | a. cannot be removed or get another code, can move to another sectie; b. as a vak with groups: cannot move either               | **a.** The files hang on the vak, not on the sectie                                                                                                                                                                                                |
-| 11  | Restoring an older `school.json`   | a. the highest `minAppVersion` stays; b. as today                                                                               | **a.** Else a restore lets 1.3 write again and drop links                                                                                                                                                                                          |
-
-### Checked against the screens of M5.5-M5.10
-
-Every screen of design round 22 can be drawn and saved from these fields. What does not fit, and where it has to be settled:
-
-- **M5.5, "Kopieer onderwerpen van …":** a copy needs a subdomein of the target. Code and name agree for 21 of the 31 subdomeinen (and
-  domeinen without) of natuurkunde havo in vwo, but for 3 of 13 in wiskunde B and 3 of 17 in wiskunde A. The window needs a
-  step "waar komt dit onder"; no mock has it. Own domeinen copy as a whole.
-- **M5.5:** "Bereidt voor op" and the notice before the first save (choice 4) are in no mock.
-- **M5.6:** the mock puts whole domeinen in a hoofdstuk ("Examentraining"); decision 48 names subdomeinen only. The format takes both. A
-  switch between an old and a new programme is in no mock; nothing needs it before the first new programme ships.
-- **M5.7:** an exam with more than 10 opgaven also has to raise `minAppVersion` (above). The greyed choices and "Vragen van het
-  origineel overnemen" are not stored.
-- **M5.8:** two suggestions with the same name, loaded for havo and for vwo, are not a copy and stand in the picker twice. The same
-  holds for a whole subdomein of both. Merging by hand later is possible: it sets `herkomst`.
-- **M5.9 (its own stop, numbers):** a question of a mixed class holds the ids of two lists. "Verdeeld" has to divide over the
-  onderwerpen of the student's own list, and count the two ids of one copied onderwerp as one.
-- **M5.10:** a result on an archived own onderwerp has no X number, only its name.
-
-The two open questions of M5.3 (which examenjaar the item numbers follow; one name for "Extremen" and "Maximum en minimum van een
-formule") do not touch this format: numbers are not stored, and a name is copied at loading.
+Why it is this way: the options and reasons per choice are in the proposal (this section at commit `0f084517`), the
+answers in M5 decisions 104-117. What the screens still have to settle stands at M5.5-M5.10 in the plan.
 
 ## `validate-data`
 

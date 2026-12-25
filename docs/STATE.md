@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.4 at Stop 1; decisions up to 103)
+Last updated: 2026-12-25 (M5.4, format approved, decisions up to 117)
 Branch: `step/M5.4-data-model`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -11,11 +11,7 @@ the archived STATE of M3.7 still says "not done".
 
 ## Open questions
 
-1. **Before M5.4 fixes the data model** (review M5.3 m7): the item numbers of an onderwerp are right for both examenjaren only
-   while the two syllabi have the same numbers, as now. Which year holds once an item moves? Recommended: the newest
-   syllabus, and the source line then names that year only (its words are approved in decision 90).
-2. Review M5.3 m8: the same thing has another name in two lists. Recommended: "Maximum en minimum van een formule" (A-havo 23)
-   and "Extremen" (A-vwo 36) get one name; the other two pairs stay (`docs/notes/M5.3-onderwerpen.md`, "Choices made").
+None.
 
 ## M5.4 Data model, rights and periodes (core)
 
@@ -24,16 +20,14 @@ still open: the user wants M5.4 to start without waiting for the merge (2026-12-
 `step-M5.3` and merge `origin/main` into this branch, no rebase. No new baseline gate: the full gate was green on
 `130fc28b` the same day.
 
-**The data format is not approved.** Until the user's explicit OK (Stop 1): no storage code, schema, fixture, `types.ts`,
-`minAppVersion` or version number changes.
+**Stop 1 is answered** (user, 2026-12-25, "All approved"): the format, the 11 choices and the two open questions of M5.3 are
+decisions 104-117. Anything beyond `docs/reference/data-files-v3.md`, "Eindtermen en leerlijn (1.5)", is a new question.
 
 **Done:**
 
-- [x] Sub-task a: the proposal, `docs/reference/data-files-v3.md`, section "Eindtermen en leerlijn (1.5)", with 11 choices.
-- [x] Before the OK, nothing of the new format: two tests that pin what a too old app does (`snapshots/tests.rs`,
-      `auth/tests.rs`), and the work list for sub-tasks b, c and d in `docs/notes/M5.4-plan.md`.
-- [ ] **Stop 1: the user's OK on the format and the 11 choices.**
+- [x] Sub-task a: the format. Two tests that pin what a too old app does (`snapshots/tests.rs`, `auth/tests.rs`).
+- [x] The answers in `PLAN.md`; the open points for M5.5-M5.10 stand in their sections there.
+- [x] Decision 116 (A-havo 23 is "Extremen") and decision 115 (`docs/process/yearly-update.md`).
 
-Open questions 1 and 2 above stay open; the proposal works with either answer.
-
-**Next action:** wait for the user's answer. Then: the answers as decisions in `PLAN.md`, and the work list from the top.
+**Next action:** the version to 1.5.0 (decision 76), then sub-tasks b, c and d with the work list in
+`docs/notes/M5.4-plan.md`.
