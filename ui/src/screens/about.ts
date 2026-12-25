@@ -68,6 +68,14 @@ function aboutHtml(version: string, build: string): string {
       Maatwerk bevat software, lettertypen en Typst-pakketten van derden, elk onder een eigen
       licentie (zie "Licenties van derden").
     </p>
+    <p>
+      De domeinen, subdomeinen en eindtermen komen uit de dataset Examenprogramma's van SLO
+      (Stichting Leerplan Ontwikkeling), github.com/slonl/curriculum-examenprogramma, gebruikt
+      onder de licentie Creative Commons Naamsvermelding 4.0
+      (creativecommons.org/licenses/by/4.0/deed.nl). Maatwerk heeft de gegevens geselecteerd,
+      omgezet en waar nodig gecorrigeerd. SLO is niet betrokken bij Maatwerk en is niet
+      verantwoordelijk voor deze bewerking.
+    </p>
     ${__MAATWERK_DEMO__ ? '' : LOCAL_HTML}
     <div class="about-actions">
       <button class="btn btn--secondary" data-about-text="licence">Licentietekst (AGPL-3.0)</button>

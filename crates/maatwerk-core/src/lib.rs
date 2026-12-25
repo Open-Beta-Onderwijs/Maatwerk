@@ -22,6 +22,7 @@ pub mod categories;
 pub mod copy_to_sectie;
 pub mod data_location;
 pub mod devtools;
+pub mod eindtermen;
 mod error;
 mod ids;
 mod integrity;
