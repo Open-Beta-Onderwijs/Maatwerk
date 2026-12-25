@@ -125,9 +125,13 @@ notes promise (`docs/manual-test.md`).
      in the tag's run.
 
    Packages of a run are kept for 90 days, the repository's setting and GitHub's maximum here.
-   Then, once the policy job is green too, the job **Draft release** checks the checksums and creates a **draft** GitHub
-   release for the tag (title `Maatwerk X.Y.Z`, notes from `docs/release-notes/X.Y.Z.md`, a
-   pre-release for `-rc` versions) with these files:
+   Then, once the policy job is green too, the job **Draft release** checks the checksums and
+   creates a **draft** GitHub release for the tag (title `Maatwerk X.Y.Z`, notes from
+   `docs/release-notes/X.Y.Z.md`, a pre-release for `-rc` versions) with the files below.
+
+   No draft and a red policy job: `cargo deny` and `npm audit` read live advisory lists, so the job can
+   fail on a commit that was green on `main`. After a network or runner fault, "Re-run failed jobs"
+   is enough. A real advisory needs a fix on `main` and a new version with its own tag.
 
    | File                                                         | From                                                               |
    | ------------------------------------------------------------ | ------------------------------------------------------------------ |

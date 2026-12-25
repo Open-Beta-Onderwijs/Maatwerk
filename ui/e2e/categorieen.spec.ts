@@ -181,6 +181,11 @@ test('Leerlingen zonder groep: folded in klas 4, open again once opened, none in
   await loginAgain(page, TEACHER);
   await tab(page, 'leerlingen');
   await expect(card).toBeVisible();
+  // M5.1e, here too: 16 px under a folded section, above a new jaarlaag.
+  expect(await spaces(page, 'leerlingen')).toEqual([34]);
+  await foldAll(page, 'leerlingen').click();
+  await expect(foldAll(page, 'leerlingen')).toHaveText('Alles uitklappen');
+  expect(await spaces(page, 'leerlingen')).toEqual([16]);
 });
 
 test('Toetsen: an open stack is laid out when its section unfolds', async ({ page }) => {

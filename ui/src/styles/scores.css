@@ -47,7 +47,8 @@
   color: var(--accent-text);
 }
 /* Too narrow for the name and the actions on one row (M5.1c; the smallest window is 900 px): the
-   actions get a row of their own under the name and ✕. */
+   actions get a row of their own under the name and ✕. Tab still takes them before ✕, as in the
+   wide header. */
 @container scores-dlg (max-width: 1130px) {
   .dlg.modal-scores .dlg-head-row {
     flex-wrap: wrap;

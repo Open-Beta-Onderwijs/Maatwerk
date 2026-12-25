@@ -115,7 +115,7 @@ number, date, "user" or "Claude (tell the user)".
 
 | Step  | Title                                   | Size | Status  |
 | ----- | --------------------------------------- | ---- | ------- |
-| M5.1  | Maintenance                             | S    | planned |
+| M5.1  | Maintenance                             | S    | done    |
 | M5.2  | Examenprogramma catalogue               | L    | planned |
 | M5.3  | Suggested onderwerpen, yearly update    | L    | planned |
 | M5.4  | Data model, rights and periodes (core)  | L    | planned |
