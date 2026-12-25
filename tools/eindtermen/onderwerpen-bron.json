@@ -1,1 +1,330 @@
-{ "syllabi": [2027, 2028], "verwijderd": {}, "programmas": {} }
+{
+  "syllabi": [2027, 2028],
+  "verwijderd": {},
+  "programmas": {
+    "wiskunde-b-vwo": {
+      "onderdelen": {
+        "A1": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 3,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 12,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-001", "naam": "Formules herleiden", "items": [1, 2] },
+            {
+              "id": "wiskunde-b-vwo-002",
+              "naam": "Rekenregels voor machten en logaritmen",
+              "items": [1]
+            },
+            { "id": "wiskunde-b-vwo-003", "naam": "Grafiek tekenen bij een formule", "items": [3] },
+            { "id": "wiskunde-b-vwo-004", "naam": "Formules combineren", "items": [4] },
+            { "id": "wiskunde-b-vwo-005", "naam": "Redeneren met een formule", "items": [5] }
+          ]
+        },
+        "B2": {
+          "items": 6,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-006", "naam": "Lineaire functies", "items": [3] },
+            {
+              "id": "wiskunde-b-vwo-007",
+              "naam": "Kwadratische functies en parabolen",
+              "items": [2, 3]
+            },
+            { "id": "wiskunde-b-vwo-008", "naam": "Machts- en wortelfuncties", "items": [1, 3, 4] },
+            { "id": "wiskunde-b-vwo-009", "naam": "Exponentiële functies", "items": [1, 3, 4, 5] },
+            {
+              "id": "wiskunde-b-vwo-010",
+              "naam": "Halverings- en verdubbelingstijd",
+              "items": [6]
+            },
+            { "id": "wiskunde-b-vwo-011", "naam": "Logaritmische functies", "items": [1, 3, 4] },
+            { "id": "wiskunde-b-vwo-012", "naam": "Goniometrische functies", "items": [1, 3, 4] },
+            { "id": "wiskunde-b-vwo-013", "naam": "Absolute-waardefuncties", "items": [1, 3, 4] }
+          ]
+        },
+        "B3": {
+          "items": 9,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-014",
+              "naam": "Transformaties van grafieken",
+              "items": [1, 2, 3]
+            },
+            {
+              "id": "wiskunde-b-vwo-015",
+              "naam": "Functies optellen en vermenigvuldigen",
+              "items": [4]
+            },
+            { "id": "wiskunde-b-vwo-016", "naam": "Samengestelde functies", "items": [5] },
+            {
+              "id": "wiskunde-b-vwo-017",
+              "naam": "Eigenschappen van functies en grafieken",
+              "items": [6]
+            },
+            { "id": "wiskunde-b-vwo-018", "naam": "Machtsverbanden", "items": [7] },
+            {
+              "id": "wiskunde-b-vwo-019",
+              "naam": "Functievoorschrift bij een situatie",
+              "items": [8]
+            },
+            { "id": "wiskunde-b-vwo-020", "naam": "Functies met een parameter", "items": [9] }
+          ]
+        },
+        "B4": {
+          "items": 4,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-021",
+              "naam": "Formule van de inverse functie",
+              "items": [1, 3]
+            },
+            {
+              "id": "wiskunde-b-vwo-022",
+              "naam": "Grafiek van de inverse functie",
+              "items": [2, 4]
+            }
+          ]
+        },
+        "B5": {
+          "items": 10,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-023",
+              "naam": "Lineaire en kwadratische vergelijkingen",
+              "items": [1, 2]
+            },
+            { "id": "wiskunde-b-vwo-024", "naam": "Machts- en wortelvergelijkingen", "items": [3] },
+            {
+              "id": "wiskunde-b-vwo-025",
+              "naam": "Exponentiële en log. vergelijkingen",
+              "items": [4]
+            },
+            { "id": "wiskunde-b-vwo-026", "naam": "Snijpunten van twee grafieken", "items": [5] },
+            { "id": "wiskunde-b-vwo-027", "naam": "Ongelijkheden", "items": [6, 10] },
+            {
+              "id": "wiskunde-b-vwo-028",
+              "naam": "Stelsels van lineaire vergelijkingen",
+              "items": [7]
+            },
+            {
+              "id": "wiskunde-b-vwo-029",
+              "naam": "Vergelijking opstellen bij een situatie",
+              "items": [8]
+            },
+            { "id": "wiskunde-b-vwo-030", "naam": "Vergelijkingen met een parameter", "items": [9] }
+          ]
+        },
+        "B6": {
+          "items": 3,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-031",
+              "naam": "Horizontale en verticale asymptoten",
+              "items": [1, 2]
+            },
+            { "id": "wiskunde-b-vwo-032", "naam": "Scheve asymptoten", "items": [2] },
+            { "id": "wiskunde-b-vwo-033", "naam": "Limieten en perforaties", "items": [3] }
+          ]
+        },
+        "C1": {
+          "items": 10,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-034", "naam": "Raaklijn aan een grafiek", "items": [1, 9] },
+            { "id": "wiskunde-b-vwo-035", "naam": "Helling in een punt", "items": [2] },
+            {
+              "id": "wiskunde-b-vwo-036",
+              "naam": "Stijgen en dalen met de afgeleide",
+              "items": [3]
+            },
+            { "id": "wiskunde-b-vwo-037", "naam": "Extremen met de afgeleide", "items": [4] },
+            { "id": "wiskunde-b-vwo-038", "naam": "Hellinggrafieken", "items": [5, 6] },
+            {
+              "id": "wiskunde-b-vwo-039",
+              "naam": "Tweede afgeleide en buigpunten",
+              "items": [7, 8]
+            },
+            { "id": "wiskunde-b-vwo-040", "naam": "Optimaliseren", "items": [10] }
+          ]
+        },
+        "C2": {
+          "items": 6,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-041", "naam": "Afgeleide van standaardfuncties", "items": [1] },
+            {
+              "id": "wiskunde-b-vwo-042",
+              "naam": "Afgeleide van e-machten en logaritmen",
+              "items": [2]
+            },
+            {
+              "id": "wiskunde-b-vwo-043",
+              "naam": "Som-, product- en quotiëntregel",
+              "items": [3, 5]
+            },
+            { "id": "wiskunde-b-vwo-044", "naam": "Kettingregel", "items": [3, 4, 6] }
+          ]
+        },
+        "C3": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-045", "naam": "Primitieve functies", "items": [1, 3] },
+            { "id": "wiskunde-b-vwo-046", "naam": "Integralen exact berekenen", "items": [1] },
+            { "id": "wiskunde-b-vwo-047", "naam": "Integralen benaderen met de GR", "items": [2] },
+            { "id": "wiskunde-b-vwo-048", "naam": "Oppervlakte van een vlakdeel", "items": [4] },
+            { "id": "wiskunde-b-vwo-049", "naam": "Inhoud van omwentelingslichamen", "items": [5] },
+            { "id": "wiskunde-b-vwo-050", "naam": "Betekenis van een integraal", "items": [6, 7] }
+          ]
+        },
+        "D": {
+          "items": 14,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-vwo-051",
+              "naam": "Graden, radialen en exacte waarden",
+              "items": [1, 6]
+            },
+            { "id": "wiskunde-b-vwo-052", "naam": "Sinusoïden tekenen", "items": [2] },
+            {
+              "id": "wiskunde-b-vwo-053",
+              "naam": "Formule van een sinusoïde opstellen",
+              "items": [3]
+            },
+            {
+              "id": "wiskunde-b-vwo-054",
+              "naam": "Symmetrie en verschuiving van sin en cos",
+              "items": [4, 5]
+            },
+            {
+              "id": "wiskunde-b-vwo-055",
+              "naam": "Goniometrische vergelijkingen",
+              "items": [6, 7, 8, 14]
+            },
+            { "id": "wiskunde-b-vwo-056", "naam": "Goniometrische ongelijkheden", "items": [9] },
+            { "id": "wiskunde-b-vwo-057", "naam": "Periodieke verschijnselen", "items": [10] },
+            { "id": "wiskunde-b-vwo-058", "naam": "Harmonische trillingen", "items": [11] },
+            { "id": "wiskunde-b-vwo-059", "naam": "Goniometrische formules", "items": [12, 13] }
+          ]
+        },
+        "E1": {
+          "items": 8,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-060", "naam": "Stelling van Pythagoras", "items": [1] },
+            { "id": "wiskunde-b-vwo-061", "naam": "Gelijkvormigheid", "items": [2] },
+            {
+              "id": "wiskunde-b-vwo-062",
+              "naam": "Goniometrie in rechthoekige driehoeken",
+              "items": [3]
+            },
+            { "id": "wiskunde-b-vwo-063", "naam": "Sinus- en cosinusregel", "items": [4] },
+            {
+              "id": "wiskunde-b-vwo-064",
+              "naam": "Figuren tekenen en beschrijven",
+              "items": [5, 6]
+            },
+            {
+              "id": "wiskunde-b-vwo-065",
+              "naam": "Stellingen over cirkels en driehoeken",
+              "items": [7]
+            },
+            { "id": "wiskunde-b-vwo-066", "naam": "Meetkundig bewijzen", "items": [7] },
+            { "id": "wiskunde-b-vwo-067", "naam": "Algebraïsch bewijzen", "items": [8] }
+          ]
+        },
+        "E2": {
+          "items": 13,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-068", "naam": "Vergelijking van een lijn", "items": [3] },
+            { "id": "wiskunde-b-vwo-069", "naam": "Vergelijking van een cirkel", "items": [4] },
+            {
+              "id": "wiskunde-b-vwo-070",
+              "naam": "Middelpunt en straal van een cirkel",
+              "items": [5]
+            },
+            { "id": "wiskunde-b-vwo-071", "naam": "Parametervoorstellingen", "items": [3, 4, 6] },
+            {
+              "id": "wiskunde-b-vwo-072",
+              "naam": "Snijpunten van lijnen en cirkels",
+              "items": [7, 9]
+            },
+            { "id": "wiskunde-b-vwo-073", "naam": "Stelsels en ligging van lijnen", "items": [8] },
+            { "id": "wiskunde-b-vwo-074", "naam": "Hoek tussen twee lijnen", "items": [2] },
+            {
+              "id": "wiskunde-b-vwo-075",
+              "naam": "Afstand tussen punt, lijn en cirkel",
+              "items": [1]
+            },
+            { "id": "wiskunde-b-vwo-076", "naam": "Raaklijnen aan een cirkel", "items": [10, 11] },
+            {
+              "id": "wiskunde-b-vwo-077",
+              "naam": "Transformaties van lijnen en cirkels",
+              "items": [12]
+            },
+            {
+              "id": "wiskunde-b-vwo-078",
+              "naam": "Meetkundige problemen met algebra",
+              "items": [13]
+            }
+          ]
+        },
+        "E3": {
+          "items": 9,
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-079", "naam": "Rekenen met vectoren", "items": [2, 3] },
+            {
+              "id": "wiskunde-b-vwo-080",
+              "naam": "Vectorvoorstelling van een lijn",
+              "items": [1, 5]
+            },
+            { "id": "wiskunde-b-vwo-081", "naam": "Inproduct, hoeken en afstanden", "items": [4] },
+            { "id": "wiskunde-b-vwo-082", "naam": "Zwaartepunten", "items": [9] },
+            { "id": "wiskunde-b-vwo-083", "naam": "Baan van een bewegend punt", "items": [6] },
+            {
+              "id": "wiskunde-b-vwo-084",
+              "naam": "Snelheid en versnelling langs een baan",
+              "items": [7]
+            },
+            { "id": "wiskunde-b-vwo-085", "naam": "Raaklijn aan een baan", "items": [8] }
+          ]
+        },
+        "E4": {
+          "onderwerpen": [
+            { "id": "wiskunde-b-vwo-086", "naam": "Toepassingen in natuur en techniek" }
+          ]
+        },
+        "F": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
+    }
+  }
+}

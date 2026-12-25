@@ -26,6 +26,14 @@ into this branch, no rebase. No new baseline gate: the full gate was green on `1
 - [x] Corrections of decisions 94 (66) and 95 (24), 294 in all; **the exact list is provisional** until the user has seen it:
       `docs/notes/M5.2-catalogue.md`, "The havo and the other programmes".
 
+- [x] Sub-task a: `tools/eindtermen/onderwerpen.mjs` with its hand-kept list `onderwerpen-bron.json`, the reader
+      `eindtermen::onderwerpen` in core, and the guard on ids that disappear (`VERDWENEN` in `tabel.mjs`).
+- [x] Sub-task c, the tool: `tools/eindtermen/verschil.mjs`.
+
+**Names per vak (sub-task b), drafted:**
+
+- wiskunde-b-vwo: 86
+
 **Next action:** sub-task a (the generator), then b to d, then Stop 1: the user reviews the names (`docs/notes/M5.3-onderwerpen.md`). No
 `/step-finish` and no PR before that.
 
