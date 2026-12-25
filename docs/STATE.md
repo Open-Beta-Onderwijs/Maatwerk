@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.4, format approved, decisions up to 117)
+Last updated: 2026-12-25 (M5.4, sub-tasks a-d done)
 Branch: `step/M5.4-data-model`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -35,8 +35,35 @@ decisions 104-117. Anything beyond `docs/reference/data-files-v3.md`, "Eindterme
 - [x] Sub-tasks b and c in core: `crates/maatwerk-core/src/eindtermen/`, the raise in `rubrics::guard_write`, the restore in
       `snapshots.rs`, `validate/eindtermen.rs`, `locks/school.rs`, the schemas, the fixture `school`. In the UI: the types
       (`ui/src/domain/eindtermen.ts`), the longest code of an own vak, the lock on a vak with a list.
+- [x] Sub-task d: the commands in `src-tauri/src/eindtermen.rs` with their rows in `tests/rights/session-commands.json`, the
+      bindings, `rights.md`, `edit-locks.md`. The mock has the rules a second time (`mock-eindtermen.ts`): core and mock run the
+      same steps, `tests/eindtermen/stappen.json`, and must give `uitkomst.json`.
 
-**Next action:** sub-task d: the six commands (`eindtermen_catalogus`, `eindtermen_lijst`, `leerlijn_lijst`,
-`eindtermen_gebruik`, `eindtermen_wijzig`, `onderwerp_namen`) in `src-tauri` on top of `eindtermen::wijzig`, their rows in
-`tests/rights/session-commands.json`, the bindings, the mock with its rights, `rights.md`, `edit-locks.md`. The rights in core
-(`kind_of`, `check_json_write`, `check_school_write`) and their tests are done. Then the full checks. No /step-finish.
+| Command                                                    | Who may use it                                    |
+| ---------------------------------------------------------- | ------------------------------------------------- |
+| `eindtermen_catalogus`                                     | every login                                       |
+| `eindtermen_lijst`, `leerlijn_lijst`, `eindtermen_gebruik` | docent, bestuur and gast of the sectie; the admin |
+| `eindtermen_wijzig`                                        | the bestuur of the sectie; the admin              |
+| `onderwerp_namen`                                          | every login, of opdrachten that it may open       |
+
+**Next action:** `/step-finish` of M5.4 (gate, reviewer, PR), by another agent.
+
+**Gotchas:**
+
+- After a meant change in `eindtermen/wijzig.rs` or what it uses: `MAATWERK_UPDATE_EINDTERMEN=1 cargo test -p maatwerk-core
+the_steps_shared`, then Prettier over `tests/eindtermen/uitkomst.json`, then the mock.
+- The mock does not check the structure of a list or leerlijn before a write (`bestand::check_write`); the core does.
+
+**Provisional choices** (easy to change, not in the approved text):
+
+- A save of a list that drops an id in use is refused (`edit_locked`). A place in a leerlijn counts as use.
+- A loaded suggestion that is deleted counts as "not wanted", so its badge "Nieuw" stays away.
+- A write is refused only for a structural problem that the file did not have yet. An `onder` or link that this version does not
+  know never refuses a save.
+- Splitting gl and tl also splits the leerlijnen; what is archived does not go along. A copy drops `bereidtVoorOp`, a split keeps it.
+- A restored `school.json` gets the highest `minAppVersion` of the disk, the snapshots and what the data needs.
+- The code of a new own vak has at most 40 characters.
+- `periodes` or `onderwerpTelling` with a bad value: refused on a write, a warning in Gegevenscontrole. A question of type `mc`
+  without `opties` is an error there.
+- A hoofdstuk counts at its last periode. The counts per periode come with the admin's `school_usage`.
+- The text and date of "Nieuw in deze versie" 1.5.0; the release notes follow in M5.11.

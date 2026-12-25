@@ -161,6 +161,30 @@ export const commands = {
 	 */
 	vakCatalogue: () => typedError<Value, CommandError>(__TAURI_INVOKE("vak_catalogue")),
 	/**
+	 *  Programmes and suggestions of a vak and schoolsoort: what the app ships, for any login. Typed
+	 *  in the UI as `EindtermenCatalogus`.
+	 */
+	eindtermenCatalogus: (vak: string, schoolsoort: string, schooljaar: string) => typedError<Value, CommandError>(__TAURI_INVOKE("eindtermen_catalogus", { vak, schoolsoort, schooljaar })),
+	/**  The list of a vak with its numbers and badges, for its sectie. Typed as `LijstStand`. */
+	eindtermenLijst: (vak: string, schoolsoort: string, schooljaar: string) => typedError<Value, CommandError>(__TAURI_INVOKE("eindtermen_lijst", { vak, schoolsoort, schooljaar })),
+	/**
+	 *  The leerlijn of a vak with its places, for its sectie; `programma` `None`: a vak without one.
+	 *  Typed as `LeerlijnStand`.
+	 */
+	leerlijnLijst: (vak: string, schoolsoort: string, schooljaar: string, programma: string | null) => typedError<Value, CommandError>(__TAURI_INVOKE("leerlijn_lijst", { vak, schoolsoort, schooljaar, programma })),
+	/**  Where the items of a list are used, for its sectie. Typed as `EindtermenGebruik`. */
+	eindtermenGebruik: (vak: string, schoolsoort: string, schooljaar: string) => typedError<Value, CommandError>(__TAURI_INVOKE("eindtermen_gebruik", { vak, schoolsoort, schooljaar })),
+	/**
+	 *  Loads, copies, removes or splits (`actie` is an `EindtermenActie`): the bestuur of the sectie
+	 *  and the admin. Typed as `EindtermenGewijzigd`.
+	 */
+	eindtermenWijzig: (vak: string, schoolsoort: string, schooljaar: string, actie: Value) => typedError<Value, CommandError>(__TAURI_INVOKE("eindtermen_wijzig", { vak, schoolsoort, schooljaar, actie })),
+	/**
+	 *  Only the names of what these opdrachten link, for any login that may open them: the list of
+	 *  another sectie stays closed (M5 decision 50). Typed as `OpdrachtOnderwerpen[]`.
+	 */
+	onderwerpNamen: (opdrachten: string[]) => typedError<Value, CommandError>(__TAURI_INVOKE("onderwerp_namen", { opdrachten })),
+	/**
 	 *  The new toetsnummers of this school year when `school.json` becomes `school`, or those that put
 	 *  double numbers right (`school` null): the list to confirm (M3 decision 90). Writes nothing.
 	 *  Typed in the UI as `HernummerPlan`.

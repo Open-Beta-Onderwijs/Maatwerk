@@ -50,6 +50,7 @@ berichten by their thread's exam, opdracht or rubric.
 | rubrics                                       | -      | the vak                    | the vak   | all         |
 | opdrachten (folders, preview, print)          | -      | all (decision 136)         | the vak   | all         |
 | RTTI uitleg and leeradvies (`templates/rtti`) | -      | the vak                    | the vak   | all         |
+| eindtermen and leerlijn (1.5)                 | -      | the sectie of the vak      | as docent | all         |
 | `instellingen.json`                           | -      | the AI switch only ⁶       | -         | yes         |
 | Berichten                                     | -      | threads they are part of ⁴ | -         | yes ⁴       |
 | snapshots, `sleutels.json`                    | -      | -                          | -         | list only ⁵ |
@@ -72,6 +73,12 @@ berichten by their thread's exam, opdracht or rubric.
    decision 87).
 6. `ai_school_allows`: whether the school switched AI off (decision 73), for the user menu. The
    AI commands read the switch themselves.
+
+Eindtermen and leerlijn (M5 decision 50): `eindtermen/<vak>_<soort>.json` and
+`leerlijn/<vak>_<soort>_<programma>.json` follow the vak in the name (`Access::reads_eindtermen`;
+another spelling of the name is nobody's). Another sectie gets only the names of what an opdracht
+links, with `onderwerp_namen`, and only of opdrachten the login may open. What the app ships
+(`eindtermen_catalogus`) is for every login.
 
 A folder read (all exams of a year, all groups, all rubrics, all opdrachten) returns only the
 files the session may read; it is never refused as a whole. A single read is refused by the path
@@ -100,7 +107,8 @@ the list of files that do not open (`tampered_files`).
 | own photo `afbeeldingen/<own id>.*`     | yes                                              | yes                                      | yes       | -            |
 | other photos, school logo and watermerk | -                                                | -                                        | yes       | -            |
 | students (`students-<year>.json`)       | -                                                | -                                        | yes       | -            |
-| `school.json` (incl. secties, gast)     | -                                                | the combinations of the own sectie ¹¹    | yes ¹¹    | -            |
+| `school.json` (incl. secties, gast)     | -                                                | two settings of the own sectie ¹¹        | yes ¹¹    | -            |
+| eindtermen and leerlijn (1.5)           | -                                                | of the vakken of the sectie ¹³           | yes ¹³    | -            |
 | `instellingen.json`                     | -                                                | -                                        | yes       | -            |
 | restore from snapshot, accept a stamp   | -                                                | -                                        | yes       | -            |
 | delete printed rapporten                | -                                                | -                                        | yes       | -            |
@@ -126,13 +134,17 @@ file restore on the start-up error screen.
 10. `rights::ADMIN_USER_FIELDS` (names, vakken, actief, isAdmin, colour, schoolsoort) only by the
     admin; the PIN fields only by the PIN flows.
 11. M3 decisions 57 and 61 (1.3): of `school.json` the bestuur changes only
-    `secties.<own>.combinaties` and `combinatiesBevestigd`. A write by anyone, the admin too, that
-    adds a problem to the vakken or secties (`vakken::model::problems`, such as wiskunde A with
-    wiskunde D in one combination) is refused with `invalid_argument`.
+    `secties.<own>.combinaties` and `combinatiesBevestigd`, and from 1.5 `onderwerpTelling` (M5
+    decision 50). A write by anyone, the admin too, that adds a problem to the vakken or secties (`vakken::model::problems`, such as wiskunde A with
+    wiskunde D in one combination, or a `periodes` that is not 3-5) is refused with
+    `invalid_argument`.
 
 12. M3 decision 90: a change of the combinations that touches toetsnummers goes through
     `renumber_plan` and `renumber_apply`, for the admin and the bestuur of that sectie: the rules of
     ¹¹ for `school.json` and those of exams for each exam it numbers.
+13. M5 decision 50: the bestuur of the sectie that has the vak, and the admin (`check_eindtermen_write`).
+    Nobody deletes such a file: exams and opdrachten point to its ids. `eindtermen_wijzig` (load,
+    copy, remove, split) is a write of the list; copying also needs to read the source.
 
 ## PIN and login
 
@@ -156,7 +168,7 @@ Every command is in one of four classes (`every_command_is_classified_for_the_ri
 `src-tauri/src/lib.rs` fails on a new command until it is placed): read through the read rules
 above; write through the write rules (or a core check of its own: PIN flows, Berichten, Kopieer
 naar, presence); a session check only (logged in, the login vak, or the admin: Gegevenscontrole,
-snapshots, the data folder, renders and printing of the session's own data, the AI data of the
+snapshots, the data folder, the eindtermen, renders and printing of the session's own data, the AI data of the
 logged-in user, never of a gast (decision 233)); or no data of the shared folder (the login
 itself, start-up screens, this PC's files, dialogs). `migration_check` and `migration_open_folder`
 are in the last class: they answer only after a failed migration to 1.3, when the folder is closed
@@ -174,7 +186,8 @@ login against the mock backend and fails when a command of the table has no mock
 The shell handlers hold no rule of their own (review 1.0 m12): they ask the core's `Access`
 (`require_login`, `require_admin`, `require_vak`, `require_bestuur_or_admin`, `require_ai`,
 `check_opdracht_read`), `rights::check_own_ai_data`, or a core function that takes the session
-(`locks::students_with_data_for`, `locks::save_exam_family_as`, `rubrics::usage_for`). There is one
+(`locks::students_with_data_for`, `locks::save_exam_family_as`, `rubrics::usage_for`,
+`eindtermen::wijzig`). There is one
 admin rule, `Access::require_admin` (`Auth::require_admin` asks it too): the login's role is
 `beheer` and the user file still says active and `isAdmin`. Every refusal has code `forbidden`,
 except that a write by a gast is `read_only`.

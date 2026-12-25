@@ -135,6 +135,16 @@ import type { PrintName } from '../domain/print';
 import type { VakNumbers } from '../domain/numbers';
 import type { ObsUsage } from '../domain/obs-locks';
 import type {
+  EindtermenActie,
+  EindtermenCatalogus,
+  EindtermenGebruik,
+  EindtermenGewijzigd,
+  EindtermenVraag,
+  LeerlijnStand,
+  LijstStand,
+  OpdrachtOnderwerpen,
+} from '../domain/eindtermen';
+import type {
   HernummerPlan,
   HernummerUitkomst,
   SchoolUsage,
@@ -361,6 +371,18 @@ export interface MaatwerkApi {
   vakCatalogue(): Promise<VakCatalogue>;
   /** What uses each vak and sectie, over every year (M3 decision 70); the admin only. */
   schoolUsage(): Promise<SchoolUsage>;
+  /** The examenprogramma's and suggestions of a vak and schoolsoort (M5.4); any login. */
+  eindtermenCatalogus(vraag: EindtermenVraag): Promise<EindtermenCatalogus>;
+  /** The list of a vak with its numbers and badges; its sectie and the admin (M5 decision 50). */
+  eindtermenLijst(vraag: EindtermenVraag): Promise<LijstStand>;
+  /** The leerlijn of a programme (null: a vak without one); its sectie and the admin. */
+  leerlijnLijst(vraag: EindtermenVraag, programma: string | null): Promise<LeerlijnStand>;
+  /** Where the items of the list are used; its sectie and the admin. */
+  eindtermenGebruik(vraag: EindtermenVraag): Promise<EindtermenGebruik>;
+  /** Loads, copies, removes or splits; the bestuur of the sectie and the admin. */
+  eindtermenWijzig(vraag: EindtermenVraag, actie: EindtermenActie): Promise<EindtermenGewijzigd>;
+  /** Only the names of what these opdrachten link, whatever sectie the lists are of. */
+  onderwerpNamen(opdrachten: string[]): Promise<OpdrachtOnderwerpen[]>;
   /**
    * The new toetsnummers of this school year when `school.json` becomes `school`; null: those that
    * put double numbers right (M3 decision 90). Writes nothing.

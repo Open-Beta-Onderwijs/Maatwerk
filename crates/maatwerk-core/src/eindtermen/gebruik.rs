@@ -38,6 +38,7 @@ pub struct Gebruik {
 
 /// The use of every id that something links.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AlleGebruik {
     pub per_id: BTreeMap<String, Gebruik>,
     /// `false`: a file could not be read, so an id without an entry may be in use all the same.

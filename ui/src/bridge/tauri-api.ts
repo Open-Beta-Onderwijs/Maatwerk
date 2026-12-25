@@ -8,6 +8,14 @@ import { Channel, convertFileSrc } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import type * as Ai from './ai-api';
 import type { VakNumbers } from '../domain/numbers';
+import type {
+  EindtermenCatalogus,
+  EindtermenGebruik,
+  EindtermenGewijzigd,
+  LeerlijnStand,
+  LijstStand,
+  OpdrachtOnderwerpen,
+} from '../domain/eindtermen';
 import type { ObsUsage } from '../domain/obs-locks';
 import type {
   HernummerPlan,
@@ -294,6 +302,28 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
       (await orThrow(c.vakNumbers(year, vak))) as unknown as VakNumbers,
     vakCatalogue: async () => (await orThrow(c.vakCatalogue())) as unknown as VakCatalogue,
     schoolUsage: async () => (await orThrow(c.schoolUsage())) as unknown as SchoolUsage,
+    eindtermenCatalogus: async (v) =>
+      (await orThrow(
+        c.eindtermenCatalogus(v.vak, v.schoolsoort, v.schooljaar),
+      )) as unknown as EindtermenCatalogus,
+    eindtermenLijst: async (v) =>
+      (await orThrow(
+        c.eindtermenLijst(v.vak, v.schoolsoort, v.schooljaar),
+      )) as unknown as LijstStand,
+    leerlijnLijst: async (v, programma) =>
+      (await orThrow(
+        c.leerlijnLijst(v.vak, v.schoolsoort, v.schooljaar, programma),
+      )) as unknown as LeerlijnStand,
+    eindtermenGebruik: async (v) =>
+      (await orThrow(
+        c.eindtermenGebruik(v.vak, v.schoolsoort, v.schooljaar),
+      )) as unknown as EindtermenGebruik,
+    eindtermenWijzig: async (v, actie) =>
+      (await orThrow(
+        c.eindtermenWijzig(v.vak, v.schoolsoort, v.schooljaar, actie),
+      )) as unknown as EindtermenGewijzigd,
+    onderwerpNamen: async (opdrachten) =>
+      (await orThrow(c.onderwerpNamen(opdrachten))) as unknown as OpdrachtOnderwerpen[],
     renumberPlan: async (school) =>
       (await orThrow(c.renumberPlan(school as Value))) as unknown as HernummerPlan,
     renumberApply: async (school, controle) =>

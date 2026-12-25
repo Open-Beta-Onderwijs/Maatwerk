@@ -45,7 +45,7 @@ export interface EindtermenLijst {
 }
 
 /** A hoofdstuk in the plan; without `naam` a loose block of onderwerpen. */
-export interface Hoofdstuk {
+interface Hoofdstuk {
   id: string;
   naam?: string;
   jaarlaag: string;

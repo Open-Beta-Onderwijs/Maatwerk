@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The mock's copy of the core's edit locks (`maatwerk_core::locks`, step 41, edit-locks.md
-// section 6): students, groups, exams (questions, PO scope, delete) and observaties (delete,
-// scope, toetstype). Same rules and Dutch texts; the core is the source and its tests are the
+// section 6): students, groups, exams (questions, PO scope, delete), observaties (delete,
+// scope, toetstype) and the lists of eindtermen (`mock-eindtermen.ts`). Same rules and Dutch texts; the core is the source and its tests are the
 // spec. Not mirrored (accepted in step 53, review 41 m2): the herkansing family rule (single
 // writes and `saveExamFamily`; the UI saves a family through `saveExamFamily`, whose core rules
 // have their own tests) and the fail-closed paths of unreadable files.
 
+import { guardLijst } from './mock-eindtermen';
 import { examCategorie, guardSchool, spans } from './mock-school';
 import { inBothText, newInBoth, type LeerlingGroep } from '../../domain/combined-vakken';
 import { hasData } from '../../domain/has-data';
@@ -463,6 +464,7 @@ export function lockGuard(files: LockFiles, rel: string, next: unknown): string 
   if (exam) return guardExam(files, rel, exam[1]!, exam[2]!, next);
   const obs = /^observaties\/([^/]+)\.json$/.exec(rel);
   if (obs) return guardObs(files, rel, obs[1]!, next);
+  if (/^eindtermen\/[^/]+\.json$/.test(rel)) return guardLijst(files, rel, next);
   if (rel === 'school.json' && next !== null) return guardSchool(files, next);
   return null;
 }

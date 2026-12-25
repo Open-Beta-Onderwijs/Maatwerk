@@ -39,6 +39,8 @@ R/                                         before                               
 │   └── gebr-1756713600001.json            presence, every 15 s                  N enc   C enc
 ├── observaties/obs-1756713600100.json                                           N enc   C enc
 ├── rubrics/rubric-onderzoek.json                                                N enc   C enc
+├── eindtermen/1025_vwo.json               1.5                                   N enc   C enc
+├── leerlijn/1025_vwo_wiskunde-b-vwo.json  1.5                                   N enc   C enc
 ├── templates/rtti/nat_3.json              folders plain                         N enc   C enc
 ├── opdrachten/                            plain folder
 │   └── opdracht_1756713600200/            folder name plain (Q2)                N plain

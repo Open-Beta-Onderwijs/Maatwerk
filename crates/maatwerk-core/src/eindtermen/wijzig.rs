@@ -206,6 +206,7 @@ pub fn lijst(storage: &Storage, access: &Access, vraag: &Vraag) -> Result<LijstS
 
 /// A leerlijn with what follows from it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LeerlijnStand {
     pub id: String,
     pub schoolsoorten: Vec<String>,

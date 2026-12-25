@@ -308,3 +308,143 @@ fn names_for_another_sectie_and_nothing_else() {
     );
     assert_eq!(namen(&s, &n, &ids(&["wi"])).is_ok(), may.is_ok());
 }
+
+/// New ids as `$ow-1`, `$dom-1`, … in the order they appear in the lists and leerlijnen.
+#[derive(Default)]
+struct NewIds(Vec<(String, String)>);
+
+impl NewIds {
+    fn learn(&mut self, data: &Value) {
+        let mut found = Vec::new();
+        let items = |v: &Value, key: &str| v[key].as_array().cloned().unwrap_or_default();
+        for d in items(data, "domeinen") {
+            found.push(d["id"].clone());
+            found.extend(items(&d, "subdomeinen").iter().map(|s| s["id"].clone()));
+        }
+        for key in ["onderwerpen", "hoofdstukken"] {
+            found.extend(items(data, key).iter().map(|o| o["id"].clone()));
+        }
+        for id in found.iter().filter_map(Value::as_str) {
+            let parts: Vec<&str> = id.split('-').collect();
+            let [prefix, time, random] = parts[..] else {
+                continue;
+            };
+            if time.len() != 8 || random.len() != 6 || self.0.iter().any(|(real, _)| real == id) {
+                continue;
+            }
+            let start = format!("${prefix}-");
+            let n = self.0.iter().filter(|(_, n)| n.starts_with(&start)).count() + 1;
+            self.0.push((id.to_owned(), format!("{start}{n}")));
+        }
+    }
+
+    fn hide(&self, v: &Value) -> Value {
+        let text = self
+            .0
+            .iter()
+            .fold(v.to_string(), |t, (real, name)| t.replace(real, name));
+        serde_json::from_str(&text).unwrap()
+    }
+
+    fn fill(&self, v: &Value) -> Value {
+        let text = self.0.iter().fold(v.to_string(), |t, (real, name)| {
+            t.replace(&format!("\"{name}\""), &format!("\"{real}\""))
+        });
+        serde_json::from_str(&text).unwrap()
+    }
+}
+
+/// Without what differs per run; of the catalogue only which items there are.
+fn plain(mut v: Value) -> Value {
+    let ids = |list: &Value| -> Vec<Value> {
+        let list = list.as_array().unwrap();
+        list.iter().map(|x| x["id"].clone()).collect()
+    };
+    if let Some(programmas) = v.get_mut("programmas").and_then(Value::as_array_mut) {
+        for p in programmas {
+            p["domeinen"] = json!(ids(&p["domeinen"]));
+            p["suggesties"] = json!(ids(&p["suggesties"]).len());
+        }
+    }
+    let stand = if v.get("stand").is_some() {
+        &mut v["stand"]
+    } else {
+        &mut v
+    };
+    if stand.get("hash").is_some() {
+        stand["hash"] = json!(stand["hash"].is_string());
+    }
+    if let Some(data) = stand.get_mut("data").and_then(Value::as_object_mut) {
+        data.remove("_meta");
+    }
+    v
+}
+
+/// The mock backend of the UI has these rules a second time; both run the same steps and must
+/// give the same (`ui/src/bridge/mock/mock-eindtermen.test.ts`). After a change here that is
+/// meant: `MAATWERK_UPDATE_EINDTERMEN=1`.
+#[test]
+fn the_steps_shared_with_the_mock() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/eindtermen");
+    let read = |name: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(dir.join(name)).unwrap()).unwrap()
+    };
+    let shared = read("stappen.json");
+    let tmp = tempfile::tempdir().unwrap();
+    let s =
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+    let user = json!({ "id": "admin", "isAdmin": true, "actief": true, "vakken": [] });
+    put(&s, "gebruikers/admin.json", user);
+    put(&s, "school.json", shared["files"]["school.json"].clone());
+    for (path, value) in shared["files"].as_object().unwrap() {
+        if path != "school.json" {
+            put(&s, path, value.clone());
+        }
+    }
+    let admin = session("admin", "beheer");
+    let access = access(&s, &admin);
+    let mut new_ids = NewIds::default();
+    let mut out = Vec::new();
+    for step in shared["stappen"].as_array().unwrap() {
+        let step = new_ids.fill(step);
+        let vraag = || Vraag::deserialize(&step["vraag"]).unwrap();
+        let json = |v: serde_json::Result<Value>| v.unwrap();
+        let result = match step["soort"].as_str().unwrap() {
+            "catalogus" => catalogus(&s, &vraag()).map(|v| json(serde_json::to_value(v))),
+            "lijst" => lijst(&s, &access, &vraag()).map(|v| json(serde_json::to_value(v))),
+            "leerlijn" => {
+                let programma = step["programma"].as_str().map(str::to_owned);
+                leerlijn(&s, &access, &vraag(), programma).map(|v| json(serde_json::to_value(v)))
+            }
+            "gebruik" => gebruik_van(&s, &access, &vraag()).map(|v| json(serde_json::to_value(v))),
+            "namen" => namen(&s, &access, &text_list(step.get("opdrachten")))
+                .map(|v| json(serde_json::to_value(v))),
+            "wijzig" => {
+                let actie = Actie::deserialize(&step["actie"]).unwrap();
+                doe(&s, Some(&admin), &vraag(), actie)
+                    .map(|(stand, weg)| json!({ "stand": stand, "verwijderd": weg }))
+            }
+            other => panic!("{other}"),
+        };
+        out.push(match result {
+            Ok(v) => {
+                new_ids.learn(&v.get("stand").unwrap_or(&v)["data"]);
+                new_ids.hide(&plain(v))
+            }
+            Err(Error::InvalidArgument { message }) => json!({ "fout": message }),
+            Err(e) => panic!("{step}: {e}"),
+        });
+    }
+    let out = Value::Array(out);
+    if std::env::var_os("MAATWERK_UPDATE_EINDTERMEN").is_some() {
+        let text = serde_json::to_string_pretty(&out).unwrap() + "\n";
+        std::fs::write(dir.join("uitkomst.json"), text).unwrap();
+        return;
+    }
+    let expected = read("uitkomst.json");
+    let expected = expected.as_array().unwrap();
+    assert_eq!(expected.len(), out.as_array().unwrap().len());
+    for (i, (want, got)) in expected.iter().zip(out.as_array().unwrap()).enumerate() {
+        assert_eq!(want, got, "step {i}: {}", shared["stappen"][i]);
+    }
+}

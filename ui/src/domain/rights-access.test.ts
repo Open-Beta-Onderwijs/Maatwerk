@@ -63,6 +63,52 @@ describe('mayReadPath (Access::may_read)', () => {
   });
 });
 
+describe('eindtermen and leerlijn (M5 decision 50)', () => {
+  const school = { vakken: {}, secties: { wi: { vakken: ['1025', 'x-wisob'] }, nat: {} } };
+  const as = (role: string) => ({ userId: 'u1', role });
+  const LIJST = 'eindtermen/1025_vwo.json';
+  const PLAN = 'leerlijn/x-wisob_vmbo-gl_eigen.json';
+
+  it('are known by their exact names only', () => {
+    expect(pathKind(LIJST)).toEqual({ kind: 'eindtermen', vak: '1025' });
+    expect(pathKind(PLAN)).toEqual({ kind: 'leerlijn', vak: 'x-wisob' });
+    expect(pathKind('leerlijn/1025_havo_wiskunde-b-havo.json').kind).toBe('leerlijn');
+    for (const p of [
+      'Eindtermen/1025_vwo.json',
+      'eindtermen/1025_Vwo.json',
+      'eindtermen/1025_mavo.json',
+      'eindtermen/1025_vwo_eigen.json',
+      'leerlijn/1025_vwo.json',
+      'eindtermen/a/1025_vwo.json',
+      'eindtermen/x-_vwo.json',
+    ])
+      expect(pathKind(p).kind, p).toBe('other');
+  });
+
+  it('are read by the sectie that has the vak, and the admin', () => {
+    const reads = (login: Parameters<typeof mayReadPath>[0], p: string) =>
+      mayReadPath(login, p, null, () => null, school);
+    for (const p of [LIJST, PLAN]) {
+      for (const role of ['docent:wi', 'docent:WI', 'bestuur:wi', 'gast:wi', 'beheer'])
+        expect(reads(as(role), p), `${role} ${p}`).toBe(true);
+      for (const role of ['docent:nat', 'bestuur:nat', 'gast:nat', 'docent', 'docent:1025'])
+        expect(reads(as(role), p), `${role} ${p}`).toBe(false);
+      expect(reads(null, p)).toBe(false);
+    }
+  });
+
+  it('are changed by its bestuur and the admin, deleted by nobody', () => {
+    const refusal = (role: string, next: unknown) =>
+      otherWriteRefusal(as(role), pathKind(LIJST), {}, next, school);
+    for (const role of ['bestuur:wi', 'beheer']) {
+      expect(refusal(role, {}), role).toBeNull();
+      expect(refusal(role, null), role).toMatch(/niet verwijderd/);
+    }
+    for (const role of ['docent:wi', 'docent:nat', 'bestuur:nat'])
+      expect(refusal(role, {}), role).toMatch(/^Alleen de sectievoorzitter/);
+  });
+});
+
 describe('otherWriteRefusal (check_other_write)', () => {
   const exam = pathKind('2025-2026/exams/t.json');
   const group = pathKind('2025-2026/groups/g.json');
@@ -84,6 +130,7 @@ describe('otherWriteRefusal (check_other_write)', () => {
     const combined = school({ combinaties: { vakken: [['1024', '1026']] } });
     expect(save(school({}), combined)).toBeNull();
     expect(save(school({}), school({ combinatiesBevestigd: true }))).toBeNull();
+    expect(save(school({}), school({ onderwerpTelling: 'vol' }))).toBeNull();
     expect(save(school({}), school({ gast: true }))).toMatch(/beheerder/);
     expect(save(school({}), school({}, 'X'))).toMatch(/beheerder/);
     expect(save(school({}), combined, { userId: 'u1', role: 'bestuur:kt' })).toMatch(/beheerder/);
