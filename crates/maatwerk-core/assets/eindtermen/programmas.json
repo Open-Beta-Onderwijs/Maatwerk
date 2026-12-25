@@ -1,4 +1,4 @@
-{"bron":{"dataset":"Examenprogramma's","maker":"SLO (Stichting Leerplan Ontwikkeling)","url":"https://github.com/slonl/curriculum-examenprogramma","commit":"a8a6a8fb277ab8ec4685758a469c6dd265ed5189","release":"2026.9","licentie":"CC-BY-4.0","licentieUrl":"https://creativecommons.org/licenses/by/4.0/","bewerking":"Selected, normalised and corrected for Maatwerk by tools/eindtermen/examenprogramma.mjs; SLO is not involved.","controle":{"regeling":"Regeling examenprogramma's voortgezet onderwijs","bwb":"BWBR0022061","versie":"2026-10-01"}},"programmas":[
+{"bron":{"dataset":"Examenprogramma's","maker":"SLO (Stichting Leerplan Ontwikkeling)","url":"https://github.com/slonl/curriculum-examenprogramma","commit":"a8a6a8fb277ab8ec4685758a469c6dd265ed5189","release":"2026.9","licentie":"CC-BY-4.0","licentieUrl":"https://creativecommons.org/licenses/by/4.0/","bewerking":"Selected, normalised and corrected for Maatwerk by tools/eindtermen/examenprogramma.mjs; SLO is not involved.","controle":{"regeling":"Regeling examenprogramma's voortgezet onderwijs","bwb":"BWBR0022061","versie":"2026-10-01","omvang":"CE/SE and the lists of domeinen, subdomeinen and exameneenheden of every programme; the eindterm texts in full only of wiskunde and natuurkunde (havo, vwo), roughly in the vmbo, and not of the other havo and vwo programmes."}},"programmas":[
  {"id":"nederlands-havo","naam":"Nederlandse taal en literatuur havo","slo":"05440365-5453-46c1-8b03-dd5e62da21d1","vakcodes":["1001"],"soorten":["havo"],"ingang":"Vanaf CE 2014","vanaf":null,"tm":null,"domeinen":[
   {"id":"42540fd3-a650-41a4-8a3c-abcf8e2f67d1","code":"A","naam":"Leesvaardigheid","examen":"CE","subdomeinen":[
    {"id":"def4323c-792d-42e2-9b16-d0af97c1f147","code":"A1","naam":"Analyseren en interpreteren","examen":"CE","eindtermen":[
@@ -20,9 +20,9 @@
    {"id":"a7d7163d-0ee5-4ce0-a6cd-3a1cda0f818f","code":"5a","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog relevante informatie verzamelen en verwerken.","examen":"SE"},
    {"id":"d2445055-631e-436a-a635-30c92903b36f","code":"5b","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog deze informatie adequaat presenteren met het oog op doel, publiek, tekstsoort en conventies voor geschreven taal","examen":"SE"},
    {"id":"5327dd26-941e-4ebb-9ac9-693bd041ecee","code":"5c","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog concepten van de tekst reviseren op basis van geleverd commentaar.\"","examen":"SE"}]},
-  {"id":"e0f3adf5-2928-47ce-b7b8-22936405684c","code":"D","naam":"Argumentatieve vaardigheden","examen":"CE","eindtermen":[
+  {"id":"e0f3adf5-2928-47ce-b7b8-22936405684c","code":"D","naam":"Argumentatieve vaardigheden","examen":"CE+SE","eindtermen":[
    {"id":"9a0a94af-2015-4d99-b8f3-e2b50539b62b","code":"6a","tekst":"De kandidaat kan een betoog analyseren.","examen":"CE"},
-   {"id":"4163b918-433a-413e-a95f-a896fcad4e13","code":"6a","tekst":"De kandidaat kan zelf opzetten en presenteren, schriftelijk en mondeling.","examen":"CE"},
+   {"id":"4163b918-433a-413e-a95f-a896fcad4e13","code":"6a","tekst":"De kandidaat kan zelf opzetten en presenteren, schriftelijk en mondeling.","examen":"SE"},
    {"id":"fbe82614-0c00-4f6b-945e-e678793ec94a","code":"6b","tekst":"De kandidaat kan beoordelen.","examen":"CE"}]},
   {"id":"4ce887b4-f8c5-4a19-b226-4582f3137c56","code":"E","naam":"Literatuur","examen":"SE","subdomeinen":[
    {"id":"5fb557d1-ff0b-4e65-8ad1-fa9aaa17b099","code":"E1","naam":"Literaire ontwikkeling","examen":"SE","eindtermen":[
@@ -53,10 +53,10 @@
    {"id":"c9388399-f92c-455b-8484-43a0b027b023","code":"5a","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog relevante informatie verzamelen en verwerken.","examen":"SE"},
    {"id":"8a04b5c6-0807-4d61-90d9-d16f4faa0b1e","code":"5b","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog deze informatie adequaat presenteren met het oog op doel, publiek, tekstsoort en conventies voor geschreven taal.","examen":"SE"},
    {"id":"adedf3c1-51de-45f7-a647-ac85b02380aa","code":"5c","tekst":"De kandidaat kan ten behoeve van een gedocumenteerde uiteenzetting, beschouwing en betoog concepten van de tekst reviseren op basis van geleverd commentaar.","examen":"SE"}]},
-  {"id":"d413060c-0390-4c46-9482-6e79d7496e4a","code":"D","naam":"Argumentatieve vaardigheden","examen":"CE","eindtermen":[
+  {"id":"d413060c-0390-4c46-9482-6e79d7496e4a","code":"D","naam":"Argumentatieve vaardigheden","examen":"CE+SE","eindtermen":[
    {"id":"b11c575b-f07d-46d0-a287-a5d83cbad597","code":"6a","tekst":"De kandidaat kan een betoog analyseren.","examen":"CE"},
    {"id":"d4a0eafc-a4c2-4d84-ab70-cf920849a1a2","code":"6b","tekst":"De kandidaat kan beoordelen.","examen":"CE"},
-   {"id":"57253af7-5686-4433-ab52-5ef10663df41","code":"6c","tekst":"De kandidaat kan zelf opzetten en presenteren, schriftelijk en mondeling.","examen":"CE"}]},
+   {"id":"57253af7-5686-4433-ab52-5ef10663df41","code":"6c","tekst":"De kandidaat kan zelf opzetten en presenteren, schriftelijk en mondeling.","examen":"SE"}]},
   {"id":"4c8fdc16-8515-4895-a638-6cb00282bd24","code":"E","naam":"Literatuur","examen":"SE","subdomeinen":[
    {"id":"1f1f6a1b-01ef-4dbf-bad3-6c79fe3246b9","code":"E1","naam":"Literaire ontwikkeling","examen":"SE","eindtermen":[
     {"id":"2144d4d0-3a6a-4274-9adb-7509e211eb8c","code":"7","tekst":"De kandidaat kan beargumenteerd verslag uitbrengen van zijn leeservaringen met een aantal door hem geselecteerde literaire werken. Minimaal 12 literaire werken waarvan minimaal 3 voor 1880. De werken zijn oorspronkelijk geschreven in de Nederlandse taal.","examen":"SE"}]},
@@ -64,8 +64,7 @@
     {"id":"09dcef02-5230-4ab0-8c67-cb1453af6b0d","code":"8","tekst":"De kandidaat kan literaire tekstsoorten herkennen en onderscheiden, en literaire begrippen hanteren in de interpretatie van literaire teksten.","examen":"SE"}]},
    {"id":"4b7a1c3c-797d-448d-9429-a21b5312efbf","code":"E3","naam":"Literatuurgeschiedenis","examen":"SE","eindtermen":[
     {"id":"0c733722-4c38-41bb-a346-2688b1587b6b","code":"9","tekst":"De kandidaat kan een overzicht geven van de hoofdlijnen van de literatuurgeschiedenis, en de gelezen literaire werken plaatsen in dit historisch perspectief.","examen":"SE"}]}]},
-  {"id":"35f3b379-3280-4f0b-a0cc-526289f2602d","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE","eindtermen":[
-   {"id":"c0c55faf-2047-4c12-bfe2-d38239527f8c","code":null,"tekst":"n.v.t.","examen":"SE"}]}]},
+  {"id":"35f3b379-3280-4f0b-a0cc-526289f2602d","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE"}]},
  {"id":"nederlands-vmbo","naam":"Nederlandse taal vmbo","slo":"21c29f89-310c-4584-80fc-430425279937","vakcodes":["0011"],"soorten":["bb","kb","gl","tl"],"ingang":"Vanaf CE 2014","vanaf":null,"tm":null,"domeinen":[
   {"id":"a0d712ff-2be3-4196-a33a-7d0d638cf327","code":"K1","naam":"Oriëntatie op leren en werken","examen":"SE","eindtermen":[
    {"id":"a7461487-a8d2-46b9-b494-1ff3fc8a4a06","code":"1","tekst":"De kandidaat kan zich oriënteren op de eigen loopbaan en het belang van Nederlands in de maatschappij","examen":"SE"}]},
@@ -162,8 +161,7 @@
    {"id":"cb1667a3-57fa-4a34-b32c-b38e2417d328","code":"E2","naam":"Friese cultuur","examen":"SE","eindtermen":[
     {"id":"b8161dfa-df19-493d-96b8-79ac215dcb01","code":"10a","tekst":"De kandidaat kan (door middel van voorbeelden) een overzicht geven van uiteenlopende Friese cultuuruitingen.","examen":"SE"},
     {"id":"a4b3df7f-d977-4392-8c07-756b4e72aede","code":"10b","tekst":"De kandidaat kan beargumenteerd verslag uitbrengen van zijn ervaringen met enkele Friese cultuuruitingen.","examen":"SE"}]}]},
-  {"id":"670c0386-dd39-44b6-ab8d-dac59fa729bc","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE","eindtermen":[
-   {"id":"ec808e0f-557a-4199-a6b4-88852a1ccc09","code":null,"tekst":"Niet van toepassing","examen":"SE"}]}]},
+  {"id":"670c0386-dd39-44b6-ab8d-dac59fa729bc","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE"}]},
  {"id":"fries-vwo","naam":"Friese taal en cultuur vwo","slo":"7c5c3a07-769d-4247-a2bd-b8347e3addeb","vakcodes":["1017"],"soorten":["vwo"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"d9aace06-c7ca-409d-b8d6-4d61d66711ee","code":"A","naam":"Leesvaardigheid","examen":"CE","eindtermen":[
    {"id":"b1213409-271d-47b6-afd8-e69e602eeae4","code":"1a","tekst":"De kandidaat kan van in het Fries geschreven artikelen en verslagen de hoofd gedachte van een tekst(gedeelte) aangeven.","examen":"CE"},
@@ -344,8 +342,7 @@
     {"id":"9bdf22fd-c418-4bd5-be31-dae6c2f4029f","code":"8","tekst":"De kandidaat kan literaire tekstsoorten herkennen en onderscheiden, en literaire begrippen hanteren in de interpretatie van literaire teksten.","examen":"SE"}]},
    {"id":"1d8cd2f9-0646-42f8-9c3f-37f2fc3b5cfb","code":"E3","naam":"Literatuurgeschiedenis","examen":"SE","eindtermen":[
     {"id":"aaebfc92-2dad-4ca3-88e5-ad0527dc57c7","code":"9","tekst":"De kandidaat kan een overzicht geven van de hoofdlijnen van de literatuurgeschiedenis en de gelezen literaire werken plaatsen in dit historisch perspectief.","examen":"SE"}]}]},
-  {"id":"6b0f7930-b74b-4974-a003-3d6c2ef01956","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE","eindtermen":[
-   {"id":"e2d0f277-89dd-4a3b-a3d6-b953f9d2935a","code":"2b","tekst":"n.v.t.","examen":"SE"}]}]},
+  {"id":"6b0f7930-b74b-4974-a003-3d6c2ef01956","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE"}]},
  {"id":"engels-vmbo","naam":"Moderne vreemde talen Engels vmbo","slo":"5917efb3-d24a-48da-93a5-e8d5b09fa1d5","vakcodes":["0071"],"soorten":["bb","kb","gl","tl"],"ingang":"Vanaf CE 2017","vanaf":null,"tm":null,"domeinen":[
   {"id":"955d38c5-fbc7-4ac8-abb7-683d2858f3d4","code":"K1","naam":"Oriëntatie op leren en werken","examen":"SE","eindtermen":[
    {"id":"d5cd7fd1-5e94-429d-9751-8fa92e9c0212","code":"1","tekst":"De kandidaat kan zich oriënteren op de eigen loopbaan en het belang van de Moderne Vreemde talen in de maatschappij.","examen":"SE"}]},
@@ -538,8 +535,7 @@
   {"id":"8cb19cd4-9a48-49a7-9f73-e49f4d6d94ae","code":"E","naam":"Literatuur","examen":"SE","subdomeinen":[
    {"id":"a2db5d7d-fbfe-4939-8c94-e5cce1fef020","code":"E1","naam":"Literaire ontwikkeling","examen":"SE","eindtermen":[
     {"id":"937ebb50-e2f3-43a0-9bc7-31c45cd02a26","code":"7","tekst":"De kandidaat kan beargumenteerd verslag uitbrengen van zijn leeservaringen met tenminste drie literaire werken.","examen":"SE"}]}]},
-  {"id":"ec09b254-a8bc-437d-ae26-67308e6dc600","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE","eindtermen":[
-   {"id":"64b63358-8038-431f-93b5-08d9194e21f8","code":null,"tekst":"n.v.t.","examen":"SE"}]}]},
+  {"id":"ec09b254-a8bc-437d-ae26-67308e6dc600","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE"}]},
  {"id":"duits-vwo","naam":"Moderne vreemde talen Duits vwo","slo":"89f05835-6a6f-4573-9f02-e3ed22c43450","vakcodes":["1004"],"soorten":["vwo"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"126cbc57-b3a8-4e3c-a2f5-f4d295430761","code":"A","naam":"Leesvaardigheid","examen":"CE","eindtermen":[
    {"id":"f0e0ffed-9ee3-49f4-a515-528c803d0ac6","code":"1a","tekst":"De kandidaat kan aangeven welke informatie relevant is, gegeven een vaststaande behoefte.","examen":"CE"},
@@ -579,8 +575,7 @@
     {"id":"de10d946-b469-4bfa-a44b-374328bbd7f5","code":"8","tekst":"De kandidaat kan literaire tekstsoorten herkennen en onderscheiden, en literaire begrippen hanteren in de interpretatie van literaire teksten.","examen":"SE"}]},
    {"id":"8ac0f525-bb29-4ba3-877a-7441913585c9","code":"E3","naam":"Literatuurgeschiedenis","examen":"SE","eindtermen":[
     {"id":"d109212b-bb93-44a8-a1bb-8be31e30a619","code":"9","tekst":"De kandidaat kan een overzicht geven van de hoofdlijnen van de literatuurgeschiedenis en de gelezen literaire werken plaatsen in dit historisch perspectief.","examen":"SE"}]}]},
-  {"id":"825dd3a5-beff-4d90-8c5f-e6aa55ec9ff7","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE","eindtermen":[
-   {"id":"861fcf74-1ab2-4533-903e-3093f567276e","code":null,"tekst":"n.v.t.","examen":"SE"}]}]},
+  {"id":"825dd3a5-beff-4d90-8c5f-e6aa55ec9ff7","code":"F","naam":"Oriëntatie op studie en beroep","examen":"SE"}]},
  {"id":"duits-vmbo","naam":"Moderne vreemde talen Duits vmbo","slo":"a8ded13d-804a-4833-9c47-99130b228d98","vakcodes":["0063"],"soorten":["bb","kb","gl","tl"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"40175655-d16a-4128-b424-05b278bbb010","code":"K1","naam":"Oriëntatie op leren en werken","examen":"SE","eindtermen":[
    {"id":"c94f4790-d239-4710-b866-cad4ba5edc04","code":"1","tekst":"De kandidaat kan zich oriënteren op de eigen loopbaan en het belang van de Moderne Vreemde talen in de maatschappij.","examen":"SE"}]},
@@ -1283,8 +1278,7 @@
     {"id":"af62cdb7-012b-4d4b-be27-13331cff827a","code":"16","tekst":"De kandidaat kan in een probleemsituatie op basis van steekproefgegevens een uitspraak doen over een populatie, de betrouwbaarheid daarvan kwantificeren en het resultaat duiden in termen van de context.","examen":"SE"}]},
    {"id":"c430a10a-a6cc-45fa-a567-609bb5e74a71","code":"E7","naam":"Statistiek met ICT","examen":"SE","eindtermen":[
     {"id":"bbcefe37-71da-4f44-8781-b30f778e6fd9","code":"17","tekst":"De kandidaat beheerst statistisch ICT-gebruik in relatie met de subdomeinen E1, E2, E3, E4, E5 en E6 om grote datasets te interpreteren en te analyseren.","examen":"SE"}]}]},
-  {"id":"aec70e35-7fb5-466e-bfed-929a31d2b975","code":"F","naam":"Keuzeonderwerpen","examen":"SE","eindtermen":[
-   {"id":"d621e4dd-08ca-4a95-92ff-34a1ad6f3ee2","code":null,"tekst":"Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.","examen":"SE"}]}]},
+  {"id":"aec70e35-7fb5-466e-bfed-929a31d2b975","code":"F","naam":"Keuzeonderwerpen","examen":"SE"}]},
  {"id":"wiskunde-b-havo","naam":"Wiskunde B havo","slo":"6a1a0a97-cab1-416d-af69-2c617ce49ad4","vakcodes":["1025"],"soorten":["havo"],"ingang":"Vanaf CE 2017","vanaf":null,"tm":null,"domeinen":[
   {"id":"4f2cd3f0-da16-4ac0-a832-689d32c29d91","code":"A","naam":"Vaardigheden","examen":"CE+SE","subdomeinen":[
    {"id":"e8b63e09-10ed-4f82-aa4f-e3d81e581fd5","code":"A1","naam":"Algemene vaardigheden","examen":"CE+SE","eindtermen":[
@@ -1292,7 +1286,7 @@
    {"id":"258b35ae-4ccb-415f-9d00-8396e7ccea26","code":"A2","naam":"Profielspecifieke vaardigheden","examen":"CE+SE","eindtermen":[
     {"id":"2dce6c64-cb9d-440f-92d8-8c6e2fa33f97","code":"2","tekst":"De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar de betrokken context terugvertalen.","examen":"CE+SE"}]},
    {"id":"6efab482-cd29-4c2f-be79-640a5b65af59","code":"A3","naam":"Wiskundige vaardigheden","examen":"CE+SE","eindtermen":[
-    {"id":"96960ff9-b60b-4cd2-b577-6a84bdfe3442","code":"3","tekst":"De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.","examen":"CE+SE"}]}]},
+    {"id":"96960ff9-b60b-4cd2-b577-6a84bdfe3442","code":"3","tekst":"De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.","examen":"CE+SE"}]}]},
   {"id":"f50b2a30-218e-401f-9560-9dd04afb4e81","code":"B","naam":"Functies, grafieken en vergelijkingen","examen":"CE","subdomeinen":[
    {"id":"aee1c478-c5b1-4eb3-85e3-b2f93d41ad83","code":"B1","naam":"Standaardfuncties","examen":"CE","eindtermen":[
     {"id":"1aed2e82-4724-4557-a390-0926a1349966","code":"4","tekst":"De kandidaat kan standaardfuncties (machtsfuncties, exponentiële en logaritmische functies en goniometrische functies) hanteren, interpreteren binnen een context, de grafieken beschrijven en in een functievoorschrift vastleggen en werken met eenvoudige transformaties.","examen":"CE"}]},
@@ -1323,7 +1317,7 @@
    {"id":"2819b9b7-61bb-4031-a511-85a49ef65264","code":"A2","naam":"Profielspecifieke vaardigheden","examen":"CE+SE","eindtermen":[
     {"id":"9719e14b-68f6-41b2-b48c-726ea70131c5","code":"2","tekst":"De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar het oorspronkelijke probleem terugvertalen.","examen":"CE+SE"}]},
    {"id":"6fd0cc5a-1cb8-493e-8164-4fb1d6976ccf","code":"A3","naam":"Wiskundige vaardigheden","examen":"CE+SE","eindtermen":[
-    {"id":"1bfbbdd6-6e72-4f3d-9089-df70841d07d8","code":"3","tekst":"De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.","examen":"CE+SE"}]}]},
+    {"id":"1bfbbdd6-6e72-4f3d-9089-df70841d07d8","code":"3","tekst":"De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.","examen":"CE+SE"}]}]},
   {"id":"3c13eb24-1776-4144-8400-63e298296db2","code":"B","naam":"Functies, grafieken en vergelijkingen","examen":"CE","subdomeinen":[
    {"id":"2d3f4de2-6790-401f-96a2-58abef8bb3be","code":"B1","naam":"Formules en functies","examen":"CE","eindtermen":[
     {"id":"4e980dee-0890-4fdf-aeed-30170b3a36a4","code":"4","tekst":"De kandidaat kan formules interpreteren en bewerken, bij een verband tussen twee variabelen een grafiek tekenen in een assenstelsel en bepalen of een gegeven formule herschreven kan worden als functievoorschrift.","examen":"CE"}]},
@@ -1355,8 +1349,7 @@
     {"id":"c7ea8cf8-af3e-4d22-815c-02b30bc2a68d","code":"16","tekst":"De kandidaat kan met behulp van vectoren en inproducten eigenschappen van figuren in het vlak afleiden en berekeningen uitvoeren.","examen":"CE"}]},
    {"id":"689dc82c-0162-4704-8c8b-d83193432d47","code":"E4","naam":"Toepassingen","examen":"CE","eindtermen":[
     {"id":"e1f84325-067c-4e04-9c14-e5a6dfa58904","code":"17","tekst":"De kandidaat kan de aangegeven technieken toepassen in geschikte natuurwetenschappelijke en technische situaties.","examen":"CE"}]}]},
-  {"id":"65362343-e7ab-45a3-8015-f2364ce66be3","code":"F","naam":"Keuzeonderwerpen","examen":"SE","eindtermen":[
-   {"id":"a1578b74-8d13-4eef-828d-f87ab3292b4c","code":null,"tekst":"Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.","examen":"SE"}]}]},
+  {"id":"65362343-e7ab-45a3-8015-f2364ce66be3","code":"F","naam":"Keuzeonderwerpen","examen":"SE"}]},
  {"id":"wiskunde-c-vwo","naam":"Wiskunde C vwo","slo":"100ad83f-9d23-46ed-bcb4-e0107ea6cf4a","vakcodes":["1026"],"soorten":["vwo"],"ingang":"Vanaf CE 2018","vanaf":null,"tm":null,"domeinen":[
   {"id":"44f26999-9ee7-40a3-a693-1d06eb9d44e4","code":"A","naam":"Vaardigheden","examen":"CE+SE","subdomeinen":[
    {"id":"c99018ec-4fd9-4c41-9332-a507706433d6","code":"A1","naam":"Algemene vaardigheden","examen":"CE+SE","eindtermen":[
@@ -1391,8 +1384,7 @@
    {"id":"ed45b4e1-abd1-4a38-ab82-a9ba8ce87c9f","code":"14","tekst":"De kandidaat kan logische redeneringen analyseren op correct gebruik.","examen":"CE"}]},
   {"id":"ed54c651-baf4-4e96-8958-aac446644bdc","code":"G","naam":"Vorm en ruimte","examen":"CE","eindtermen":[
    {"id":"23b650c3-7ea6-488a-91e3-500490eccb65","code":"15","tekst":"De kandidaat kan van een ruimtelijk object aanzichten en perspectieftekeningen maken, er berekeningen aan uitvoeren en op basis daarvan conclusies trekken over dit object.","examen":"CE"}]},
-  {"id":"941b0c0d-de6d-428d-aa1e-657e663c7786","code":"H","naam":"Keuzeonderwerpen","examen":"SE","eindtermen":[
-   {"id":"8e92a203-0d9f-4dc1-b66e-7bf9cb5a555d","code":null,"tekst":"Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.","examen":"SE"}]}]},
+  {"id":"941b0c0d-de6d-428d-aa1e-657e663c7786","code":"H","naam":"Keuzeonderwerpen","examen":"SE"}]},
  {"id":"wiskunde-d-havo","naam":"Wiskunde D havo","slo":"3315f017-4613-401a-abc0-96f7207b6543","vakcodes":["1027"],"soorten":["havo"],"ingang":"vanaf schooljaar 2016-2017","vanaf":null,"tm":null,"domeinen":[
   {"id":"aa1972e2-d258-4be3-995d-314c1b64c8a2","code":"A","naam":"Vaardigheden","examen":"SE","subdomeinen":[
    {"id":"c420b5df-4417-4ce7-8629-a51a39e0c442","code":"A1","naam":"Algemene vaardigheden","examen":"SE","eindtermen":[
@@ -1400,7 +1392,7 @@
    {"id":"ad2dee88-76ed-4f68-b6c8-410442f375f3","code":"A2","naam":"Profielspecifieke vaardigheden","examen":"SE","eindtermen":[
     {"id":"aa074dba-9855-4d06-ac74-fde5e331101d","code":"2","tekst":"De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar de betrokken context terugvertalen.","examen":"SE"}]},
    {"id":"2e299327-5c32-47f1-8993-37efd4a816a1","code":"A3","naam":"Wiskundige vaardigheden","examen":"SE","eindtermen":[
-    {"id":"5b1dd35a-adbd-4393-a2fa-5228e1040ac0","code":"3","tekst":"De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.","examen":"SE"}]}]},
+    {"id":"5b1dd35a-adbd-4393-a2fa-5228e1040ac0","code":"3","tekst":"De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.","examen":"SE"}]}]},
   {"id":"a5ed5752-d545-4e9c-a703-11b3dc006e72","code":"B","naam":"Statistiek en kansrekening","examen":"SE","subdomeinen":[
    {"id":"edf7787f-f5eb-419f-adac-b634f6467801","code":"B1","naam":"Visualisatie en interpretatie van data","examen":"SE","eindtermen":[
     {"id":"b00a9280-e204-4e0c-b329-6b62d01cdd57","code":"4","tekst":"De kandidaat kan data verwerken in een geschikte tabel of grafiek, daarbij centrum- en spreidingsmaten hanteren, de statistische relatie tussen twee variabelen uitdrukken in een maat en deze gebruiken bij een voorspelling.","examen":"SE"}]},
@@ -1422,11 +1414,10 @@
    {"id":"a5168de7-b1dd-48ac-aeea-c8f1187dc02c","code":"C3","naam":"Onderlinge ligging van punten, lijnen, vlakken in concrete situaties","examen":"SE","eindtermen":[
     {"id":"d860124d-a074-4e88-9da5-ab7307d4835d","code":"12","tekst":"De kandidaat kan de onderlinge ligging van punten, lijnen en vlakken bepalen en kan daarbij de begrippen kruisen, snijden, evenwijdig en samenvallen hanteren.","examen":"SE"}]},
    {"id":"94c7867d-1392-4fb4-be22-293f0ee2e295","code":"C4","naam":"Coördinaten en vectoren","examen":"SE","eindtermen":[
-    {"id":"06e3a387-c6fc-4510-a563-cb47882803be","code":"13","tekst":"De kandidaat kan eenvoudige berekeningen uitvoeren met coördinaten en vectoren in de twee- en driedimensionale ruimte en kan, ook in een profielspecifieke context, gebruikmaken van het inwendige product..","examen":"SE"}]}]},
+    {"id":"06e3a387-c6fc-4510-a563-cb47882803be","code":"13","tekst":"De kandidaat kan eenvoudige berekeningen uitvoeren met coördinaten en vectoren in de twee- en driedimensionale ruimte en kan, ook in een profielspecifieke context, gebruikmaken van het inwendige product.","examen":"SE"}]}]},
   {"id":"a83b0d48-20e2-4e49-bd43-15d4ca852cc8","code":"D","naam":"Wiskunde in technologie","examen":"SE","eindtermen":[
    {"id":"a0db7dee-cafb-48a0-8526-638ef670230b","code":"14","tekst":"De kandidaat heeft kennis van een profielspecifiek onderwerp dat aansluit bij de wijze waarop wiskunde wordt gebruikt in het hoger onderwijs.","examen":"SE"}]},
-  {"id":"f9ae7f15-3c95-4655-82f7-571852241f7a","code":"E","naam":"Keuzeonderwerpen","examen":"SE","eindtermen":[
-   {"id":"0e17cd85-3a5d-4ee2-8e80-6c004cbfda44","code":null,"tekst":"Indien het bevoegd gezag daarvoor kiest: naast de keuzeonderwerpen bedoeld bij domein E: andere vakonderdelen, die per kandidaat kunnen verschillen.","examen":"SE"}]}]},
+  {"id":"f9ae7f15-3c95-4655-82f7-571852241f7a","code":"E","naam":"Keuzeonderwerpen","examen":"SE"}]},
  {"id":"wiskunde-d-vwo","naam":"Wiskunde D vwo","slo":"d8c88680-be2f-467c-b50b-076f6144b444","vakcodes":["1027"],"soorten":["vwo"],"ingang":"vanaf schooljaar 2017-2018","vanaf":null,"tm":null,"domeinen":[
   {"id":"fdd09e66-80f6-43ac-b91a-0b7f938d6eaa","code":"A","naam":"Vaardigheden","examen":"SE","subdomeinen":[
    {"id":"8850cf7b-c74e-4c91-bd1f-f8385e7b7641","code":"A1","naam":"Algemene vaardigheden","examen":"SE","eindtermen":[
@@ -1434,7 +1425,7 @@
    {"id":"75e934eb-b2a3-4f97-9d96-596fb123bc6e","code":"A2","naam":"Profielspecifieke vaardigheden","examen":"SE","eindtermen":[
     {"id":"07bf8e32-e342-4bd9-980b-49c7e9b28d2a","code":"2","tekst":"De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar het oorspronkelijke probleem terugvertalen.","examen":"SE"}]},
    {"id":"67b33f27-da83-4d99-927f-9e296431d9dc","code":"A3","naam":"Wiskundige vaardigheden","examen":"SE","eindtermen":[
-    {"id":"a5ef86bc-143c-4dab-9c3d-5d40a68dbe7b","code":"3","tekst":"De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.","examen":"SE"}]}]},
+    {"id":"a5ef86bc-143c-4dab-9c3d-5d40a68dbe7b","code":"3","tekst":"De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.","examen":"SE"}]}]},
   {"id":"532621b9-c573-44bc-985f-957375c03d18","code":"B","naam":"Kansrekening en statistiek","examen":"SE","subdomeinen":[
    {"id":"a0715b7e-6e6e-4699-b1d3-94acee96a365","code":"B1","naam":"Combinatoriek","examen":"SE","eindtermen":[
     {"id":"91bf2368-8ab3-45c5-917e-b79284e6feb9","code":"4","tekst":"De kandidaat kan permutaties en combinaties herkennen en toepassen op combinatorische problemen en de bijbehorende formules interpreteren en verklaren.","examen":"SE"}]},
@@ -1473,8 +1464,7 @@
     {"id":"ab6a9878-c564-4958-89af-5fc67fa52f8e","code":"19","tekst":"De kandidaat kan de stof van subdomein E1 gebruiken voor een profielspecifieke verdieping.","examen":"SE"}]}]},
   {"id":"0b93af47-313e-466b-b9a7-7a70e25235c2","code":"F","naam":"Wiskunde in wetenschap","examen":"SE","eindtermen":[
    {"id":"9fdececb-2d38-43c1-bf89-c3da908c97b9","code":"20","tekst":"De kandidaat heeft kennis van een profielspecifiek onderwerp dat aansluit bij de wijze waarop wiskunde wordt gebruikt in het hoger onderwijs.","examen":"SE"}]},
-  {"id":"ddf07b07-9629-4bbe-9a6f-ae2943825095","code":"G","naam":"Keuzeonderwerpen","examen":"SE","eindtermen":[
-   {"id":"19d03ae8-8ae4-4a10-81f6-d2f8256245fa","code":null,"tekst":"Indien het bevoegd gezag daarvoor kiest: naast de keuzeonderwerpen bedoeld bij domein G: andere vakonderdelen, die per kandidaat kunnen verschillen.","examen":"SE"}]}]},
+  {"id":"ddf07b07-9629-4bbe-9a6f-ae2943825095","code":"G","naam":"Keuzeonderwerpen","examen":"SE"}]},
  {"id":"wiskunde-vmbo","naam":"Wiskunde vmbo","slo":"4922f8be-f5db-4648-8fe0-f88b4845da68","vakcodes":["0153"],"soorten":["bb","kb","gl","tl"],"ingang":"Vanaf CE 2017","vanaf":null,"tm":2029,"domeinen":[
   {"id":"59ae47fe-b3b9-4c82-92dd-55d1ba520dfe","code":"K1","naam":"Oriëntatie op leren en werken","examen":"SE","eindtermen":[
    {"id":"a9b12666-fe43-41f3-a85a-680a7486c3f6","code":"1a","tekst":"De kandidaat kan zich oriënteren op het belang van wiskunde voor de eigen loopbaan en voor zijn functioneren in de maatschappij","examen":"SE"},
@@ -3274,8 +3264,7 @@
     {"id":"70572cb4-196a-4d77-b8c2-e759ae964185","code":"25","tekst":"De kandidaat kan voor een dienstverlenende onderneming de verschillende kostensoorten onderscheiden, de winst bepalen en verschillen verklaren.","examen":"CE"}]}]},
   {"id":"309b05db-989a-4488-a282-3d46045502b3","code":"G","naam":"Verslaggeving","examen":"CE","eindtermen":[
    {"id":"da0da3d3-4f74-45dd-a54b-b179990132be","code":"26","tekst":"De kandidaat kan de jaarrekening van een eenvoudige organisatie (zoals een MKB-bedrijf) interpreteren en uitleggen.","examen":"CE"}]},
-  {"id":"b2d72e52-fd9f-4ebe-b981-f0112681b933","code":"H","naam":"Keuze-onderwerpen","examen":"SE","eindtermen":[
-   {"id":"6e27212f-6022-4040-9ce7-7be1596da00d","code":null,"tekst":"Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.","examen":"SE"}]}]},
+  {"id":"b2d72e52-fd9f-4ebe-b981-f0112681b933","code":"H","naam":"Keuze-onderwerpen","examen":"SE"}]},
  {"id":"bedrijfseconomie-vwo","naam":"Bedrijfseconomie vwo","slo":"09bb489b-9f21-4758-9e00-3dc351455a96","vakcodes":["0400"],"soorten":["vwo"],"ingang":"Vanaf CE 2021","vanaf":2021,"tm":null,"domeinen":[
   {"id":"6f06b2e5-d4bc-460c-b0d4-b59fc6911bba","code":"A","naam":"Vaardigheden","examen":"CE+SE","subdomeinen":[
    {"id":"7d06bfa4-81f4-44d7-928b-5dc4310acef6","code":"A1","naam":"Informatievaardigheden gebruiken","examen":"CE+SE","eindtermen":[
@@ -3342,8 +3331,7 @@
     {"id":"e7385703-bde3-4d5f-b6ed-69787b5cdf9b","code":"31","tekst":"De kandidaat kan voor een niet-industriële organisatie de voorcalculatorische en de nacalculatorische resultatenrekening opstellen, verschillen verklaren en passende beheermaatregelen afleiden.","examen":"CE"}]}]},
   {"id":"964af083-aa4e-4932-a5fc-9a8d80b2d53b","code":"G","naam":"Verslaggeving","examen":"CE","eindtermen":[
    {"id":"eaf73c1b-7889-459c-ae4b-6b9d58949585","code":"32","tekst":"De kandidaat kan de jaarrekening van een organisatie (zoals een MKB-bedrijf) analyseren en evalueren.","examen":"CE"}]},
-  {"id":"cad1cb98-4e53-40f0-bf35-b23c6ae1dfef","code":"H","naam":"Keuze-onderwerpen","examen":"SE","eindtermen":[
-   {"id":"b13cf01b-5fda-4ad6-9526-04c79c90555f","code":null,"tekst":"Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.","examen":"SE"}]}]},
+  {"id":"cad1cb98-4e53-40f0-bf35-b23c6ae1dfef","code":"H","naam":"Keuze-onderwerpen","examen":"SE"}]},
  {"id":"maatschappijleer-havo","naam":"Maatschappijleer havo","slo":"bd4ef329-a3c6-4cbc-b043-17fb8ff85703","vakcodes":["1019"],"soorten":["havo"],"ingang":null,"vanaf":null,"tm":null,"domeinen":[
   {"id":"1084fd95-07df-4a71-b85f-0a99e31ad59e","code":"A","naam":"Vaardigheden","examen":"SE","subdomeinen":[
    {"id":"22d8c3a9-396f-4984-af4f-3616df87d7e7","code":"A1","naam":"Informatievaardigheden","examen":"SE","eindtermen":[
@@ -3880,8 +3868,7 @@
   {"id":"a1923ed8-ac58-4c41-867e-a0fd722f90ef","code":"A","naam":"Vaardigheden","examen":"CE","eindtermen":[
    {"id":"65ef86fc-5b40-468d-9c0e-42d7bdbfe23c","code":"1a","tekst":"De kandidaat kan de belangrijkste termen en begrippen hanteren uit de kunstdisciplines beeldende vormgeving, dans, drama en muziek die voorwaardelijk zijn voor adequate receptie en reflectie, en noodzakelijk voor begrip van verbanden tussen kunst en cultuur.","examen":"CE"},
    {"id":"f3f89d54-224d-4166-8184-93332afe3581","code":"1b","tekst":"De kandidaat kan informatie over kunst en cultuur herkennen, benoemen en toepassen om verbanden aan te geven.","examen":"CE"},
-   {"id":"e2375aac-87dc-4655-841f-0e5488fce74a","code":"1c","tekst":"De kandidaat kan bij het reflecteren bronnenmateriaal op een adequate wijze hanteren.","examen":"CE"},
-   {"id":"6216c8f8-8056-48b5-a8f2-60a4c99a23c4","code":"1d","tekst":"De kandidaat kan overeenkomsten en verschillen noemen en beargumenteren met betrekking tot het beschouwingsapparaat bij de vier kunstdisciplines (alleen vwo).","examen":"CE"}]},
+   {"id":"e2375aac-87dc-4655-841f-0e5488fce74a","code":"1c","tekst":"De kandidaat kan bij het reflecteren bronnenmateriaal op een adequate wijze hanteren.","examen":"CE"}]},
   {"id":"deace129-4ee2-445f-9ac3-603eb02b901f","code":"B","naam":"Invalshoeken voor reflectie","examen":"CE","subdomeinen":[
    {"id":"7b6ad021-574a-450f-b7e4-f3162202b0f6","code":"B1","naam":"Kunst en religie, levensbeschouwing","examen":"CE","eindtermen":[
     {"id":"a6d33548-8a2b-403c-8b0f-4b264199f20f","code":"2","tekst":"De kandidaat kan aangeven met welke visies, doelen, middelen en inhouden de kunsten religieuze en/of levensbeschouwelijke uitgangspunten vertolken.","examen":"CE"}]},

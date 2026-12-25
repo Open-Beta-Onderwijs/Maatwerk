@@ -161,6 +161,16 @@ describe('bouw', () => {
     });
   });
 
+  it('drops "n.v.t." and "niet van toepassing", but not a text that has the words', () => {
+    const data = fixture();
+    data.eindtermen[0].title = 'N.v.t.';
+    data.eindtermen[1].title = 'Niet van toepassing';
+    data.eindtermen[3].title = 'De kandidaat kan zeggen wat niet van toepassing is.';
+    const [h, v] = bouw(data, TABEL);
+    assert.equal(h.domeinen[1].subdomeinen[0].eindtermen, undefined);
+    assert.equal(v.domeinen[0].eindtermen.length, 2);
+  });
+
   it('derives CE/SE upward from the parts and downward where a part has none', () => {
     const b = havo.domeinen[1];
     assert.partialDeepStrictEqual(b, { naam: 'Verzinsels', keuze: true, examen: 'CE+SE' });
@@ -260,6 +270,12 @@ describe('corrections', () => {
       /no basis/,
     );
   });
+
+  it('stops when it would change nothing, or names an unknown soort', () => {
+    const examen = { id: 'h-b', veld: 'examen', van: 'CE+SE' };
+    assert.throws(() => metCorrectie({ ...examen, naar: 'CE+SE' }), /changes nothing/);
+    assert.throws(() => metCorrectie({ ...examen, naar: { hav: 'SE' } }), /soort "hav"/);
+  });
 });
 
 describe('render', () => {
@@ -269,6 +285,31 @@ describe('render', () => {
     assert.deepEqual(JSON.parse(text), catalogus);
     assert.equal(text, render({ ...catalogus, programmas: bouw(fixture(), TABEL) }));
     assert.equal(text.split('\n').filter((l) => l.includes('"e-9"')).length, 1);
+  });
+});
+
+describe('the shipped file', () => {
+  const { programmas } = JSON.parse(readFileSync(OUT, 'utf8'));
+  const all = (n) => [
+    n,
+    ...[...(n.domeinen ?? []), ...(n.subdomeinen ?? []), ...(n.eindtermen ?? [])].flatMap(all),
+  ];
+  const items = programmas.flatMap(all);
+
+  it('has every id once', () => {
+    const seen = new Set();
+    assert.deepEqual(
+      items.map((n) => n.id).filter((id) => seen.has(id) || !seen.add(id)),
+      [],
+    );
+  });
+
+  it('has no eindterm that is only a remark (review M5.2 M2)', () => {
+    const remark = /^(n\.v\.t|niet van toepassing|bij dit \(sub\)domein|indien het bevoegd gezag)/i;
+    assert.deepEqual(
+      items.filter((n) => remark.test(n.tekst ?? '')).map((n) => n.id),
+      [],
+    );
   });
 });
 

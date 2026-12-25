@@ -1,5 +1,14 @@
 [
   {
+    "programma": "nederlands-havo",
+    "waar": "D 6a",
+    "id": "4163b918-433a-413e-a95f-a896fcad4e13",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A en domein D voor zover het analyseren en beoordelen betreft\""
+  },
+  {
     "programma": "nederlands-vwo",
     "waar": "F",
     "id": "35f3b379-3280-4f0b-a0cc-526289f2602d",
@@ -7,6 +16,15 @@
     "van": null,
     "naar": "SE",
     "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, \"Het schoolexamen heeft betrekking op [...] de domeinen en subdomeinen waarop het centraal examen geen betrekking heeft\""
+  },
+  {
+    "programma": "nederlands-vwo",
+    "waar": "D 6c",
+    "id": "57253af7-5686-4433-ab52-5ef10663df41",
+    "veld": "examen",
+    "van": "CE",
+    "naar": "SE",
+    "basis": "Bijlage 1, examenprogramma Nederlandse taal en literatuur havo/vwo, \"Het centraal examen heeft betrekking op domein A en domein D voor zover het analyseren en beoordelen betreft\""
   },
   {
     "programma": "nederlands-vmbo",
@@ -310,12 +328,21 @@
     "basis": "Bijlage 1, examenprogramma wiskunde A havo, the centraal examen is on domein C, B1, B2 and E1-E4; the schoolexamen on A, D, B3 and E5"
   },
   {
+    "programma": "wiskunde-a-vwo",
+    "waar": "F -",
+    "id": "d621e4dd-08ca-4a95-92ff-34a1ad6f3ee2",
+    "veld": "weg",
+    "van": "Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma wiskunde A vwo: this is a line of \"Het schoolexamen heeft betrekking op\", not an eindterm; the domein has none"
+  },
+  {
     "programma": "wiskunde-b-havo",
     "waar": "A A3 3",
     "id": "96960ff9-b60b-4cd2-b577-6a84bdfe3442",
     "veld": "tekst",
     "van": "De kandidaat beheerst de bij het examenprogramma passende wiskundige denkactiviteiten, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
-    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.",
     "basis": "Bijlage 1, examenprogramma wiskunde B havo, eindterm 3: \"passende wiskundige vaardigheden, waaronder modelleren\""
   },
   {
@@ -333,8 +360,26 @@
     "id": "1bfbbdd6-6e72-4f3d-9089-df70841d07d8",
     "veld": "tekst",
     "van": "De kandidaat beheerst de bij het examenprogramma passende wiskundige denkactiviteiten, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
-    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.",
     "basis": "Bijlage 1, examenprogramma wiskunde B vwo, eindterm 3: \"passende wiskundige vaardigheden, waaronder modelleren\""
+  },
+  {
+    "programma": "wiskunde-b-vwo",
+    "waar": "F -",
+    "id": "a1578b74-8d13-4eef-828d-f87ab3292b4c",
+    "veld": "weg",
+    "van": "Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma wiskunde B vwo: this is a line of \"Het schoolexamen heeft betrekking op\", not an eindterm; the domein has none"
+  },
+  {
+    "programma": "wiskunde-c-vwo",
+    "waar": "H -",
+    "id": "8e92a203-0d9f-4dc1-b66e-7bf9cb5a555d",
+    "veld": "weg",
+    "van": "Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma wiskunde C vwo: this is a line of \"Het schoolexamen heeft betrekking op\", not an eindterm; the domein has none"
   },
   {
     "programma": "wiskunde-d-havo",
@@ -342,7 +387,7 @@
     "id": "5b1dd35a-adbd-4393-a2fa-5228e1040ac0",
     "veld": "tekst",
     "van": "De kandidaat beheerst de bij het examenprogramma passende wiskundige denkactiviteiten − te weten modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen − en kan daarbij ICT functioneel gebruiken.",
-    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.",
     "basis": "Bijlage 1, examenprogramma wiskunde D havo, eindterm 3: \"passende wiskundige vaardigheden, waaronder modelleren\""
   },
   {
@@ -355,12 +400,30 @@
     "basis": "Bijlage 1, examenprogramma wiskunde D havo, eindterm 2: \"het resultaat naar de betrokken context terugvertalen\""
   },
   {
+    "programma": "wiskunde-d-havo",
+    "waar": "E -",
+    "id": "0e17cd85-3a5d-4ee2-8e80-6c004cbfda44",
+    "veld": "weg",
+    "van": "Indien het bevoegd gezag daarvoor kiest: naast de keuzeonderwerpen bedoeld bij domein E: andere vakonderdelen, die per kandidaat kunnen verschillen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma wiskunde D havo: this is a line of \"Het schoolexamen heeft betrekking op\", not an eindterm; the domein has none"
+  },
+  {
+    "programma": "wiskunde-d-havo",
+    "waar": "C C4 13",
+    "id": "06e3a387-c6fc-4510-a563-cb47882803be",
+    "veld": "tekst",
+    "van": "De kandidaat kan eenvoudige berekeningen uitvoeren met coördinaten en vectoren in de twee- en driedimensionale ruimte en kan, ook in een profielspecifieke context, gebruikmaken van het inwendige product..",
+    "naar": "De kandidaat kan eenvoudige berekeningen uitvoeren met coördinaten en vectoren in de twee- en driedimensionale ruimte en kan, ook in een profielspecifieke context, gebruikmaken van het inwendige product.",
+    "basis": "Bijlage 1, examenprogramma wiskunde D havo, eindterm 13: \"gebruikmaken van het inwendige product.\""
+  },
+  {
     "programma": "wiskunde-d-vwo",
     "waar": "A A3 3",
     "id": "a5ef86bc-143c-4dab-9c3d-5d40a68dbe7b",
     "veld": "tekst",
     "van": "De kandidaat beheerst de bij het examenprogramma passende wiskundige denkactiviteiten − te weten modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen − en kan daarbij ICT functioneel gebruiken.",
-    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen – en kan daarbij ICT functioneel gebruiken.",
+    "naar": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.",
     "basis": "Bijlage 1, examenprogramma wiskunde D vwo, eindterm 3: \"passende wiskundige vaardigheden, waaronder modelleren\""
   },
   {
@@ -371,6 +434,15 @@
     "van": null,
     "naar": "SE",
     "basis": "Bijlage 1, examenprogramma wiskunde D vwo, \"Het eindexamen bestaat uit het schoolexamen\""
+  },
+  {
+    "programma": "wiskunde-d-vwo",
+    "waar": "G -",
+    "id": "19d03ae8-8ae4-4a10-81f6-d2f8256245fa",
+    "veld": "weg",
+    "van": "Indien het bevoegd gezag daarvoor kiest: naast de keuzeonderwerpen bedoeld bij domein G: andere vakonderdelen, die per kandidaat kunnen verschillen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma wiskunde D vwo: this is a line of \"Het schoolexamen heeft betrekking op\", not an eindterm; the domein has none"
   },
   {
     "programma": "wiskunde-vmbo",
@@ -1219,6 +1291,15 @@
     "basis": "Bijlage 1, examenprogramma bedrijfseconomie havo, subdomein B1"
   },
   {
+    "programma": "bedrijfseconomie-havo",
+    "waar": "H -",
+    "id": "6e27212f-6022-4040-9ce7-7be1596da00d",
+    "veld": "weg",
+    "van": "Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma bedrijfseconomie havo: this is a line of \"Het schoolexamen heeft betrekking op\", not an eindterm; the domein has none"
+  },
+  {
     "programma": "bedrijfseconomie-vwo",
     "waar": "B B1",
     "id": "87460ab1-f236-4c92-847f-37f44312afe3",
@@ -1226,6 +1307,15 @@
     "van": "Persoonlijke financiële redzaamheid",
     "naar": "Persoonlijke financiële zelfredzaamheid",
     "basis": "Bijlage 1, examenprogramma bedrijfseconomie vwo, subdomein B1"
+  },
+  {
+    "programma": "bedrijfseconomie-vwo",
+    "waar": "H -",
+    "id": "b13cf01b-5fda-4ad6-9526-04c79c90555f",
+    "veld": "weg",
+    "van": "Indien het bevoegd gezag daarvoor kiest: andere vakonderdelen, die per kandidaat kunnen verschillen.",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma bedrijfseconomie vwo: this is a line of \"Het schoolexamen heeft betrekking op\", not an eindterm; the domein has none"
   },
   {
     "programma": "maatschappijleer-vwo",
@@ -1316,6 +1406,15 @@
     "van": "CE",
     "naar": "CE+SE",
     "basis": "Bijlage 2, 2.0 Leeswijzer: \"Het schoolexamen voor een bepaalde leerweg heeft voor de algemeen vormende vakken in ieder geval betrekking op exameneenheid K3 (Leervaardigheden)\"; the table has CE"
+  },
+  {
+    "programma": "kunst-algemeen-havo",
+    "waar": "A 1d",
+    "id": "6216c8f8-8056-48b5-a8f2-60a4c99a23c4",
+    "veld": "weg",
+    "van": "De kandidaat kan overeenkomsten en verschillen noemen en beargumenteren met betrekking tot het beschouwingsapparaat bij de vier kunstdisciplines (alleen vwo).",
+    "naar": null,
+    "basis": "Bijlage 1, examenprogramma kunst (algemeen), eindterm 1: \"bij de vier kunstdisciplines (alleen vwo)\""
   },
   {
     "programma": "kunst-algemeen-vwo",

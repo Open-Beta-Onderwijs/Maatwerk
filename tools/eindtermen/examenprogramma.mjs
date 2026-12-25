@@ -38,6 +38,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const OUT = resolve(HERE, '../../crates/maatwerk-core/assets/eindtermen/programmas.json');
 const CORRECTIES = join(HERE, 'correcties.json');
 
+/** `controle.omvang`: what was compared with the law (docs/notes/M5.2-catalogue.md, "Method"). */
 export const BRON = {
   dataset: "Examenprogramma's",
   maker: 'SLO (Stichting Leerplan Ontwikkeling)',
@@ -52,6 +53,8 @@ export const BRON = {
     regeling: "Regeling examenprogramma's voortgezet onderwijs",
     bwb: 'BWBR0022061',
     versie: '2026-10-01',
+    omvang:
+      'CE/SE and the lists of domeinen, subdomeinen and exameneenheden of every programme; the eindterm texts in full only of wiskunde and natuurkunde (havo, vwo), roughly in the vmbo, and not of the other havo and vwo programmes.',
   },
 };
 
@@ -67,8 +70,9 @@ export const NIVEAUS = {
 
 /** The general vmbo preamble, a "domein" in every vmbo programme: no exam content. */
 const PREAMBULE = 'PREAMBULE';
-/** The eindterm that stands where the law defines none. */
-const GEEN_EINDTERM = 'Bij dit (sub)domein is geen wettelijke eindterm gedefinieerd';
+/** What stands as an eindterm where the law defines none. */
+const GEEN_EINDTERM =
+  /^(Bij dit \(sub\)domein is geen wettelijke eindterm gedefinieerd.*|n\.v\.t\.?|niet van toepassing\.?)$/i;
 
 const clean = (s) => s.replace(/\s+/g, ' ').trim();
 const last = (prefix) => (prefix ?? '').split('/').at(-1);
@@ -157,7 +161,7 @@ function readProgramma(p, index, [, id, , soorten]) {
   const eindtermen = (ids) =>
     sortByCode(
       all(ids)
-        .filter((e) => !clean(e.title).startsWith(GEEN_EINDTERM))
+        .filter((e) => !GEEN_EINDTERM.test(clean(e.title)))
         .map(eindterm),
     );
   const sub = (x) =>
@@ -274,7 +278,12 @@ function corrigeer(domeinen, correcties, soorten) {
         `${where}: ${c.veld} is ${JSON.stringify(van)}, not ${JSON.stringify(c.van)}`,
       );
     }
+    if (equal(van, c.naar)) throw new Error(`${where}: changes nothing`);
     if (c.veld === 'examen') {
+      const onbekend = Object.keys(typeof c.naar === 'string' ? {} : c.naar).find(
+        (s) => !soorten.includes(s),
+      );
+      if (onbekend) throw new Error(`${where}: soort "${onbekend}"`);
       for (const x of nodes([n])) {
         for (const s of Object.keys(x.examen)) {
           const t = typeof c.naar === 'string' ? c.naar : c.naar[s];
