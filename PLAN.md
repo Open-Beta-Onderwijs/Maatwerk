@@ -100,6 +100,11 @@ number, date, "user" or "Claude (tell the user)".
 | 80  | (2026-12-25, Stop 0 of M5.2) **The check is against the law text,** the Regeling examenprogramma's voortgezet onderwijs (BWBR0022061, version 2026-10-01, XML), not the PDFs on examenblad.nl                                                                                                                                                                                                                  | user                                                   |
 | 81  | (2026-12-25, Stop 0 of M5.2) **The new wiskunde vmbo** (vakcode 1156, Staatscourant 2026, 33642) stays out of M5.2. It is the first catalogue update afterwards and must ship before August 2027 (`ROADMAP.md`, intake)                                                                                                                                                                                        | user                                                   |
 | 82  | (2026-12-25, Stop 0 of M5.2) **Vakken that SLO's dataset lacks** (praktijkgericht, beroepsgericht, elementaire talen and so on) stay out of the catalogue and are listed in `docs/notes/M5.2-catalogue.md`                                                                                                                                                                                                     | user                                                   |
+| 83  | (2026-12-25, Stop 1 of M5.2) **The content of wiskunde A-D and natuurkunde** (havo, vwo) in the catalogue is approved, as shown on the overview of `f5466d9f`                                                                                                                                                                                                                                                  | user                                                   |
+| 84  | (2026-12-25, Stop 1 of M5.2) **The 154 corrections** of SLO's data against the law text (`tools/eindtermen/correcties.json`) are approved. A later change of the content is told to the user separately                                                                                                                                                                                                        | user                                                   |
+| 85  | (2026-12-25, Stop 1 of M5.2) **Filosofie:** the subdomeinen after the first (B2, B3 and so on) stay CE, as SLO has them; the law leaves it open                                                                                                                                                                                                                                                                | user                                                   |
+| 86  | (2026-12-25, Stop 1 of M5.2) **The vakcode table** (`tools/eindtermen/tabel.mjs`) is approved with its doubtful cases as built: languages on 1001-1009 only, beeldende vorming 0417-0422, maatschappijkunde 1127, Fries vmbo for all leerwegen, wiskunde vmbo 0153 up to and including 2029                                                                                                                    | user                                                   |
+| 87  | (2026-12-25, Stop 1 of M5.2) **The eindterm texts of the other havo and vwo vakken** are compared with the law text in the yearly update (M5.3 d), not in M5.2                                                                                                                                                                                                                                                 | user                                                   |
 
 ## 2. Working rules
 
@@ -173,7 +178,7 @@ with folded categories, before and after.
 **Goal:** the domeinen, subdomeinen and eindtermen of every vak of the vakcodetabel that has an
 examenprogramma ship with the app as one checked JSON file, made by a script that can run again.
 
-**Decisions:** 36, 40, 42, 43, 74, 78-82.
+**Decisions:** 36, 40, 42, 43, 74, 78-87.
 
 **Sub-tasks:**
 
@@ -192,7 +197,7 @@ examenprogramma ship with the app as one checked JSON file, made by a script tha
   key, schoolsoort and examenjaar (decision 43) with tests on the first cohorts: vmbo wiskunde 2029, havo 2031,
   vwo 2032. A made-up second programme in the tests shows two programmes side by side. It also says whether two
   schoolsoorten have the same programme (gl and tl, decision 74).
-- **Stop 1:** the summary for the user: counts per schoolsoort, wiskunde A-D and natuurkunde in full, the
+- **Stop 1: answered 2026-12-25** (decisions 83-87): the summary for the user: counts per schoolsoort, wiskunde A-D and natuurkunde in full, the
   differences found, the vakken without a programme.
 - **d. Finish:** `/step-finish`.
 
@@ -203,7 +208,7 @@ examenprogramma ship with the app as one checked JSON file, made by a script tha
 **Goal:** short, concrete onderwerpen for wiskunde and natuurkunde (havo, vwo) from the syllabi, and a written
 procedure to renew them every year.
 
-**Decisions:** 39-41.
+**Decisions:** 39-41, 87.
 
 **Sub-tasks:**
 
@@ -222,7 +227,9 @@ procedure to renew them every year.
 - **Stop 1:** the user reviews the names per vak (`docs/notes/M5.3-onderwerpen.md`).
 - **d. Yearly list:** `docs/process/yearly-update.md`: each July, when the new regeling is out: syllabi and
   onderwerpen, examenprogramma's, and the vakcodetabel (`tools/vakcodes`); who checks what, and that it ships
-  as a normal release. Linked from `docs/process/README.md`.
+  as a normal release. Linked from `docs/process/README.md`. The examenprogramma's part also has the comparison
+  that M5.2 left out (decision 87): the eindterm texts of the havo and vwo vakken other than wiskunde and
+  natuurkunde against the law text (`docs/notes/M5.2-catalogue.md`, "Method").
 - **e. Finish:** `/step-finish`.
 
 **Views touched:** none. **Size:** L (most of it the user's review).

@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.2: sub-tasks a-c, waits for Stop 1)
+Last updated: 2026-12-25 (M5.2: Stop 1 answered, step-finish)
 Branch: `step/M5.2-examenprogramma`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -34,13 +34,11 @@ Done:
       `1023` and is `0173` in the vmbo), schoolsoort and examenjaar; `examenjaar` of a group; whether two
       schoolsoorten have the same programme. No command, no UI, nothing stored.
 
-**Next action:** Stop 1: the user reads the summary (counts, wiskunde A-D and natuurkunde in full, corrections,
-vakken without a programme) and answers. After that `/step-finish`.
+- [x] Stop 1 answered (user, 2026-12-25, on what `f5466d9f` holds): all approved, decisions 83-87 in `PLAN.md`.
+      The other havo and vwo eindterm texts are compared in the yearly update (M5.3 d).
 
-Provisional, for Stop 1: the corrections, the vakcode table, `vanaf`/`tm` only from Bijlage VI, our own
-programme ids, the formula of wiskunde B havo B3 as `a = c · b^d`.
+**Next action:** `/step-finish`. The user wants M5.3 to start as soon as the PR is open, before its merge.
 
 ## Open questions
 
-1. Filosofie: are the subdomeinen after the first (B2, B3 and so on) CE, as the dataset says? The law leaves
-   it open. Recommendation: keep the dataset's value.
+None.

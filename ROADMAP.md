@@ -49,7 +49,7 @@ starting points.
   periode. Both link to opdrachten and exam questions, with results per onderwerp in the
   Toetsoverzicht, the leerlingprofiel and the rapport. Also a new layout of Toets bewerken and Nieuwe
   toets with a Type per question (open, MC), and a yearly update list. Planned 2026-12-24/25
-  (`PLAN.md` decisions 35-77). Later: onderwerpen on observaties and rubrics, opdracht suggestions per
+  (`PLAN.md` decisions 35-87). Later: onderwerpen on observaties and rubrics, opdracht suggestions per
   onderwerp, suggested onderwerpen for other vakken, the new examenprogramma's (first cohorts 2027 and
   2029).
 - **M6 Beoordeling (1.6):** other taxonomies next to RTTI (for example OBIT and Bloom), and
