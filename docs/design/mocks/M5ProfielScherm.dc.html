@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>149 · Bouwsteen: Leerlingprofiel, tab Onderwerpen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px">
+  <div style="padding: 20px 28px 0; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}"><div style="display: flex; align-items: flex-start; gap: 11px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 22px; font-weight: 700; color: {{t.accText}}">Sem Dijkstra</h2><span style="font-size: 13px; color: {{t.muted}}">VG4wisb1 · 4 vwo · wiskunde B</span></div><button aria-label="Sluiten" style="width: 36px; height: 36px; border: 1px solid {{t.border}}; border-radius: 7px; background: transparent; color: {{t.muted}}; font: inherit; cursor: pointer; flex: none">✕</button></div><div role="tablist" style="display: flex; gap: 4px; margin-top: 12px"><sc-for list="{{tabsM}}" as="tb" hint-placeholder-count="2"><button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.kies}}" style="border: 0; background: transparent; padding: 8px 12px 10px; font: inherit; color: {{tb.c}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}; cursor: pointer; white-space: nowrap">{{tb.l}}</button></sc-for></div></div>
+  <div style="padding: 18px 28px"><section aria-label="Onderwerpen" style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 15px 18px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><h3 style="flex: 1; margin: 0; font-size: 15px; font-weight: 600">Onderwerpen</h3><div role="group" aria-label="Schooljaar" style="display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: {{t.surface2}}"><sc-for list="{{jaren}}" as="s" hint-placeholder-count="2"><button onClick="{{s.kies}}" aria-pressed="{{s.on}}" style="height: 28px; border: 0; border-radius: 7px; padding: 0 11px; background: {{s.bg}}; color: {{s.fg}}; font: inherit; font-size: 13px; font-weight: {{s.fw}}; cursor: pointer; white-space: nowrap">{{s.l}}</button></sc-for></div></div>
+    <span style="font-size: 12px; line-height: 1.45; color: {{t.muted}}">{{uitleg}}</span>
+    <sc-if value="{{isA}}" hint-placeholder-val="{{ true }}"><sc-for list="{{sub}}" as="g" hint-placeholder-count="3"><div style="margin-top: 7px; font-size: 13px; font-weight: 650; color: {{g.k}}">{{g.l}}</div><sc-for list="{{g.o}}" as="o" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 230px minmax(0, 1fr) 54px 92px 150px; gap: 14px; align-items: center; min-height: 27px; font-size: 13px"><span style="padding-left: 26px">{{o.l}}</span><span aria-hidden="true" style="height: 13px; border-radius: 4px; background: {{t.surface2}}; overflow: hidden; display: block"><span style="display: block; height: 13px; width: {{o.w}}%; background: {{o.b}}"></span></span><b style="text-align: right; font-weight: 650">{{o.p}}</b><span style="text-align: right">{{o.s}}</span><span style="font-size: 12px; color: {{t.muted}}">{{o.n}}</span></div></sc-for></sc-for></sc-if>
+    <sc-if value="{{isB}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 6px; border: 1px solid {{t.border}}; border-radius: 10px; overflow: hidden"><div style="display: grid; grid-template-columns: 52px repeat(4, minmax(0, 1fr)); background: {{t.surface3}}; font-size: 12px; font-weight: 700; color: {{t.muted}}"><span style="padding: 8px 10px">Klas</span><sc-for list="{{pers}}" as="p" hint-placeholder-count="4"><span style="padding: 8px 10px; border-left: 1px solid {{t.border}}">{{p}}</span></sc-for></div><div style="display: grid; grid-template-columns: 52px repeat(4, minmax(0, 1fr)); border-top: 1px solid {{t.border}}"><span style="padding: 12px 10px; font-size: 20px; font-weight: 700; color: {{t.accText}}">4</span><sc-for list="{{lijn}}" as="p" hint-placeholder-count="4"><div style="border-left: 1px solid {{t.border}}; padding: 10px; display: flex; flex-direction: column; gap: 5px"><sc-for list="{{p.o}}" as="o" hint-placeholder-count="3"><span style="display: flex; gap: 8px; align-items: center; padding: 4px 9px; border-radius: 7px; background: {{o.bg}}; font-size: 12px"><span style="flex: 1">{{o.l}}</span><b>{{o.p}}</b></span></sc-for></div></sc-for></div></div></sc-if>
+  </section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B"],"default":"A"},"periode":{"editor":"enum","options":["2026-2027","Alle jaren"],"default":"2026-2027"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":1120},"h":{"editor":"int","default":720},"$preview":{"width":1120,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { jaar: null }; }
+  renderVals() {
+    const PAGINA = '';
+    const P = this.props, S = this.state;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 1440, H = P.h ?? 1000, wide = W >= 1200;
+    const rol = P.rol ?? 'voorzitter', mag = rol === 'voorzitter';
+    const v = P.variant ?? 'A';
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', surface3: '#22262E', border: '#30363F', line: '#262B33', field: '#434A57', text: '#E7EAF0', muted: '#A3ABB8', accText: '#6E9BE3', accSoft: '#2F6FD633', amberBg: '#3A2E17', amberFg: '#E9B95A', amberBd: '#7A5A1E', logoInk: '#FFFFFF', scrim: 'rgba(0,0,0,.55)', eigen: '#5CC0C6', eigenSoft: '#0F7F8638', eigenBd: '#2F8F95' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', surface3: '#F7F8FA', border: '#E1E4EA', line: '#EEF0F3', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', accText: '#2560BF', accSoft: '#2F6FD61A', amberBg: '#FDF1DC', amberFg: '#8A5A00', amberBd: '#F0C36D', logoInk: '#2E3E50', scrim: 'rgba(16,24,40,.42)', eigen: '#0B6B71', eigenSoft: '#0F7F861F', eigenBd: '#0F7F86' };
+    const tabs = ['Leerlingen', 'Groepen', 'Toetsen', 'Rubrics', 'Observaties', 'Opdrachten', 'Instellingen'].map((l) => { const on = l === 'Instellingen'; return { l, cur: on ? 'page' : 'false', c: on ? t.text : t.muted, fw: on ? 600 : 400, bar: on ? '#2F6FD6' : 'transparent' }; });
+    const nav = (mag ? ['RTTI-uitleg', 'Combinatievakken / -groepen', 'Eindtermen', 'Doorlopende leerlijn'] : ['Eindtermen', 'Doorlopende leerlijn']).map((l) => { const on = l === PAGINA; return { l, cur: on ? 'page' : 'false', bg: on ? t.accSoft : 'transparent', c: on ? t.accText : t.text, fw: on ? 600 : 400, bar: on ? '#2F6FD6' : 'transparent' }; });
+    const seg = (ls, k) => ls.map((l) => ({ l, on: l === k ? 'true' : 'false', bg: l === k ? t.surface : 'transparent', fg: l === k ? t.text : t.muted, fw: l === k ? 600 : 400 }));
+    const OB = (P.vak ?? 'B') === 'OB';
+    const vakken = seg(wide ? ['Wiskunde onderbouw', 'Wiskunde A', 'Wiskunde B', 'Wiskunde C', 'Wiskunde D'] : ['Wis OB', 'Wis A', 'Wis B', 'Wis C', 'Wis D'], OB ? (wide ? 'Wiskunde onderbouw' : 'Wis OB') : (wide ? 'Wiskunde B' : 'Wis B'));
+    const soorten = seg(['Havo', 'Vwo & gymnasium'], 'Vwo & gymnasium');
+    const basis = { t, W, H, wide, mag, lees: !mag, tabs, nav, vakken, soorten, navW: wide ? 270 : 220, tabPad: wide ? 12 : 7, rolNaam: mag ? 'voorzitter' : 'docent', ini: mag ? 'PdL' : 'KvM', isA: v === 'A', isB: v === 'B', dicht: () => this.setState({ dialoog: 'geen' }) };
+    const dialoog = S.dialoog ?? P.dialoog ?? 'geen';
+
+    const OWS = { pr: ['C2', 'Productregel'], qu: ['C2', 'Quotiëntregel'], ke: ['C2', 'Kettingregel'], ra: ['C1', 'Raaklijnen'], ex: ['C1', 'Extremen'], op: ['C1', 'Optimaliseren'], me: ['X1.1', 'Merkwaardige producten'] };
+    const VR = [['I1', 3, 'T1', ['pr']], ['I2', 2, 'R', ['ke']], ['I3', 4, 'T1', ['ke', 'ra']], ['I4', 3, 'T2', ['qu']], ['II5', 3, 'T1', ['ra']], ['II6', 4, 'T2', ['ex']], ['II7', 3, 'T1', ['ex']], ['III8', 4, 'T2', ['ke']], ['III9', 4, 'I', ['op']], ['III10', 3, 'T1', ['pr', 'ke']], ['IV11', 3, 'R', []], ['IV12', 3, 'T2', ['me']]];
+    const LL = { 'VG4wisb1': { 'Daan Visser': [2, 1, 1, 0, 1, 1, 1, 1, 0, 1, 2, 0], 'Emma Kok': [3, 2, 2, 2, 2, 2, 1, 2, 1, 2, 3, 2], 'Fleur de Boer': [3, 2, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3], 'Julia Hendriks': [3, 2, 3, 3, 3, 3, 3, 4, 2, 3, 3, 3], 'Mehmet Yilmaz': [3, 1, 3, 2, 3, 2, 2, 1, 1, 2, 3, 1], 'Sanne de Vries': [2, 2, 3, 3, 2, 1, 1, 3, 1, 2, 3, 3], 'Sem Dijkstra': [3, 1, 2, 2, 3, 3, 2, 1, 2, 1, 2, 2] }, 'VG4wisb2': { 'Amira Haddou': [3, 2, 2, 2, 1, 3, 2, 3, 1, 3, 3, 2], 'Bas Vos': [1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 2, 1], 'Eva Mulder': [3, 2, 4, 2, 3, 3, 2, 3, 2, 2, 3, 3], 'Lars Bakker': [2, 2, 2, 1, 2, 2, 1, 2, 0, 2, 2, 1], 'Noor Jansen': [3, 2, 3, 3, 2, 4, 3, 3, 4, 3, 3, 2] } };
+    const gebruikt = Object.keys(OWS);
+    const punten = (rijen, k) => { let s = 0, m = 0, n = 0; VR.forEach((v, i) => { if (!v[3].includes(k)) return; n += 1; rijen.forEach((r) => { s += r[i] / v[3].length; m += v[1] / v[3].length; }); }); return { s, m, n, pct: Math.round(100 * s / m) }; };
+    const getal = (x) => { const r = Math.round(x * 10) / 10; return String(r).replace('.', ','); };
+    const tint = (p) => dark ? (p >= 80 ? '#1E7B3C55' : p >= 55 ? '#8A6A0055' : '#B4231855') : (p >= 80 ? '#DFF1E5' : p >= 55 ? '#FCF1CF' : '#FBE1DE');
+    const oc = (k) => OWS[k][0][0] === 'X';
+const mkTabs = (ls, k, f) => ls.map((l) => ({ l, on: l === k ? 'true' : 'false', c: l === k ? t.text : t.muted, fw: l === k ? 600 : 400, bar: l === k ? '#2F6FD6' : 'transparent', kies: () => f && f(l) }));
+
+    const jaar = S.jaar ?? P.periode ?? '2026-2027', al = jaar === 'Alle jaren';
+    const sem = LL['VG4wisb1']['Sem Dijkstra'];
+    const balk = (p) => p >= 80 ? '#5DB97B' : p >= 55 ? '#F2C94C' : '#E5736B';
+    // extra: eerdere toetsen van dit jaar en (alle jaren) van vorig jaar: [punten, max, vragen]
+    const jr = { ma: [7, 8, 3], tr: [4, 9, 3], ve: [8, 10, 4], pr: [0, 0, 0] }, vorig = { br: [6, 8, 3], ha: [9, 10, 4], py: [5, 9, 3] };
+    const N = { ma: 'Machtsfuncties', tr: 'Transformaties', ve: 'Vergelijkingen oplossen', br: 'Breuken', ha: 'Haakjes wegwerken', py: 'Stelling van Pythagoras' };
+    const rij = (l, s, m, n) => { const p = Math.round(100 * s / m); return { l, w: p, b: balk(p), bg: tint(p), p: p + '%', s: getal(s) + ' / ' + getal(m) + ' p', n: n === 1 ? '1 vraag' : n + ' vragen' }; };
+    const uit = (k) => { const p = punten([sem], k); return rij(OWS[k][1], p.s, p.m, p.n); }, los = (o, k) => rij(N[k], ...o[k]);
+    const sub = [{ l: 'B Functies, grafieken en vergelijkingen', o: [los(jr, 'ma'), los(jr, 'tr'), los(jr, 've')] }, { l: 'C1 Afgeleide functies', o: ['ra', 'ex', 'op'].map(uit) }, { l: 'C2 Technieken voor differentiëren', o: ['pr', 'qu', 'ke'].map(uit) }, { l: 'X1 Basisvaardigheden', o: [uit('me')] }, ...(al ? [{ l: 'Wiskunde onderbouw · X1 Getallen en rekenen', o: [los(vorig, 'br')] }, { l: 'Wiskunde onderbouw · X2 Algebra', o: [los(vorig, 'ha')] }, { l: 'Wiskunde onderbouw · X3 Meetkunde', o: [los(vorig, 'py')] }] : [])].map((g) => ({ ...g, k: g.l.includes('X') ? t.eigen : t.text }));
+    const lijn = [{ o: [los(jr, 'ma'), los(jr, 'tr'), los(jr, 've'), uit('me')] }, { o: ['pr', 'qu', 'ke', 'ra', 'ex'].map(uit) }, { o: ['pr', 'qu', 'ke', 'ra', 'ex'].slice(0, 0).map(uit) }, { o: [uit('op')] }];
+    return { ...basis, tabsM: mkTabs(['Cijferverloop', 'Analyse', 'Onderwerpen'], 'Onderwerpen'), jaren: seg(['2026-2027', 'Alle jaren'], jaar).map((s) => ({ ...s, kies: () => this.setState({ jaar: s.l }) })), sub, lijn, pers: ['Periode 1', 'Periode 2', 'Periode 3', 'Periode 4'], uitleg: (al ? '3 toetsen uit 2 schooljaren' : '2 toetsen') + ' · beste poging, zonder diagnostische toetsen' };
+  }
+}
+</script>
+</body>
+</html>

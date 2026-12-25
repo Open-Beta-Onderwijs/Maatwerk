@@ -5,7 +5,7 @@
 // same tests (only e2e/grid-driver.ts changed). The new grid fixes U2, U4 and
 // U19, which were pinned here as known failures on Handsontable.
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   EXAMS,
   cell,
@@ -57,6 +57,34 @@ async function storedObservations(page: Page, studentId: string, examId: string)
 }
 
 test.describe('layout', () => {
+  // M5.1c: at the smallest window (900 px) the badge was partly behind the "?" button.
+  for (const width of [900, 1000]) {
+    test(`the badge and the header buttons do not overlap at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      const path = `${YEAR}/exams/${EXAMS.h2}.json`;
+      await page.goto('/');
+      const exam = await readMockJson<Record<string, unknown>>(page, path);
+      await seedFiles(page, { [path]: { ...exam, volgnummer: 101 } });
+      await openGrid(page, EXAMS.h2);
+      const dlg = page.locator('.dlg.modal-scores');
+      const badge = dlg.locator('.dlg-head-text .test-badge');
+      await expect(badge).toHaveText('HV101');
+      const box = async (l: Locator) => (await l.boundingBox())!;
+      const [b, help, close, modal] = [
+        await box(badge),
+        await box(dlg.locator('#sc-help')),
+        await box(dlg.getByRole('button', { name: 'Sluiten' })),
+        await box(dlg),
+      ];
+      const apart =
+        b.x + b.width <= help.x || b.y + b.height <= help.y || b.y >= help.y + help.height;
+      expect(apart, `badge ${JSON.stringify(b)}, help ${JSON.stringify(help)}`).toBe(true);
+      expect(close.x + close.width).toBeLessThanOrEqual(modal.x + modal.width);
+      // The name keeps room for a few words.
+      expect((await box(dlg.locator('.sc-exam-name'))).width).toBeGreaterThan(60);
+    });
+  }
+
   test('G01 columns', async ({ page }) => {
     await openGrid(page, EXAMS.empty);
     const h = await headerTexts(page);

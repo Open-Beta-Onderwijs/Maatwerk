@@ -625,6 +625,16 @@ fn driver_reports_external_writes_but_not_own_writes() {
     let tmp = tempfile::tempdir().unwrap();
     let locks = tempfile::tempdir().unwrap();
     let mut storage = Storage::create_with_lock_dir(tmp.path(), locks.path()).unwrap();
+    // The new folder's own files are from long before the start: macOS may deliver their events
+    // late (see the next test). This test is about writes after the start.
+    let old = std::time::SystemTime::now() - Duration::from_secs(3_600);
+    for entry in std::fs::read_dir(tmp.path()).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_file() {
+            let file = std::fs::File::options().write(true).open(path).unwrap();
+            file.set_modified(old).unwrap();
+        }
+    }
     let (tx, rx) = mpsc::channel();
     let watcher = Watcher::start(
         storage.data_dir().clone(),
@@ -648,6 +658,33 @@ fn driver_reports_external_writes_but_not_own_writes() {
     let got = recv_until(&rx, "extern.json");
     watcher.close();
     assert_eq!(got, [change("extern.json", ChangeKind::Added, None)]);
+}
+
+/// The cause of a flaky run of the test above on macOS (M5.1d): FSEvents may still deliver the
+/// event of a write from just before the watch started. The snapshot has no hash of that file and
+/// its mtime is recent, so the engine cannot tell it from a colleague's write within the same
+/// mtime tick (m4) and reports it once. Writes after the start are never reported.
+#[test]
+fn a_late_event_of_a_write_before_the_start_is_reported_once() {
+    let tmp = tempfile::tempdir().unwrap();
+    let locks = tempfile::tempdir().unwrap();
+    let storage = Storage::create_with_lock_dir(tmp.path(), locks.path()).unwrap();
+    let config = RelPath::parse("config.json").unwrap();
+    let mut engine = Engine::new(storage.data_dir().clone(), storage.codec().clone());
+    // Every mtime counts as recent (as in the m4 test).
+    engine.wall = || std::time::SystemTime::UNIX_EPOCH;
+    engine.snapshot();
+    let physical = storage.codec().physical(&config).unwrap();
+    let path = storage.data_dir().resolve(&physical).unwrap();
+    let t0 = Instant::now();
+    let settle = DEBOUNCE + FLUSH;
+    engine.on_event(&path, t0);
+    let first = engine.advance(t0 + settle).concat();
+    assert_eq!(first.len(), 1);
+    assert_eq!(first[0].rel_path, "config.json");
+    assert_eq!(first[0].kind, ChangeKind::Changed);
+    engine.on_event(&path, t0 + settle);
+    assert!(engine.advance(t0 + settle * 2).is_empty());
 }
 
 // ── Review 4b ────────────────────────────────────────────────────────────────

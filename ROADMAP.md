@@ -10,16 +10,16 @@ table and the intake list. How work runs: `docs/process/README.md`.
 
 ## Milestones
 
-| Milestone | Version | Theme                                         | Status                                                 |
-| --------- | ------- | --------------------------------------------- | ------------------------------------------------------ |
-| M1        | 1.1     | README and demo                               | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`) |
-| M2        | 1.2     | Second admin login                            | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`) |
-| M3        | 1.3     | Vakken (with the layout of M4)                | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`) |
-| M4        | -       | Layout of Leerlingen, Groepen and Toetsen     | merged into M3 (2026-12-20, M3 decision 31)            |
-| M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | current: M5.1 (maintenance) planned, the rest to plan  |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                                                |
-| M7        | 1.7     | Exam composer                                 | to plan                                                |
-| M8        | 1.8     | Exam versions, answer sheets and scan grading | to plan                                                |
+| Milestone | Version | Theme                                         | Status                                                    |
+| --------- | ------- | --------------------------------------------- | --------------------------------------------------------- |
+| M1        | 1.1     | README and demo                               | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`)    |
+| M2        | 1.2     | Second admin login                            | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`)    |
+| M3        | 1.3     | Vakken (with the layout of M4)                | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`)    |
+| M4        | -       | Layout of Leerlingen, Groepen and Toetsen     | merged into M3 (2026-12-20, M3 decision 31)               |
+| M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | current: planned 2026-12-25, steps M5.1-M5.11 (`PLAN.md`) |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                                                   |
+| M7        | 1.7     | Exam composer                                 | to plan                                                   |
+| M8        | 1.8     | Exam versions, answer sheets and scan grading | to plan                                                   |
 
 Order set in the intake chat of 2026-12-19 (`docs/archive/M1/PLAN.md` decision 20). Each
 milestone's details are worked out in its own planning chat; the scopes below are the user's
@@ -42,18 +42,21 @@ starting points.
 - **M4 Layout of Leerlingen, Groepen and Toetsen (1.4):** today everything sorts by jaarlaag
   only. Sort by subcategory as well, and consider a separation by schoolsoort. Merged into M3
   on 2026-12-20 (M3 decision 31).
-- **M5 Eindtermen and Doorlopende leerlijn (1.5):** from the examenprogramma, eindtermen and
-  syllabus of each vak. Two new Instellingen menus, editable by the sectievoorzitter and
-  secretaris only; docenten can see but not change them. **Eindtermen:** domeinen,
-  subdomeinen and onderwerpen, which can be linked to opdrachten. **Doorlopende leerlijn:**
-  which onderwerpen and domeinen are taught in which period and year, so opdrachten are
-  indirectly linked to periods too. Onderwerpen can be linked to exam questions in the
-  grading part, to show where students' learning opportunities lie. Specifics in its
-  planning chat.
+- **M5 Eindtermen and Doorlopende leerlijn (1.5):** two new Instellingen menus, changed by the
+  sectievoorzitter and secretaris, read by docenten. **Eindtermen:** the domeinen and subdomeinen of
+  the examenprogramma ship with the app; the sectie adds onderwerpen (suggestions from the syllabi)
+  and own domeinen. **Doorlopende leerlijn:** which onderwerpen, per hoofdstuk, in which jaarlaag and
+  periode. Both link to opdrachten and exam questions, with results per onderwerp in the
+  Toetsoverzicht, the leerlingprofiel and the rapport. Also a new layout of Toets bewerken and Nieuwe
+  toets with a Type per question (open, MC), and a yearly update list. Planned 2026-12-24/25
+  (`PLAN.md` decisions 35-77). Later: onderwerpen on observaties and rubrics, opdracht suggestions per
+  onderwerp, suggested onderwerpen for other vakken, the new examenprogramma's (first cohorts 2027 and
+  2029).
 - **M6 Beoordeling (1.6):** other taxonomies next to RTTI (for example OBIT and Bloom), and
   other grading schemes next to the N-term (for example cesuur, goed per punt, fout per punt,
   and two marks per student for mixed havo/vwo classes). Changes numbers: `/numbers-diff`
-  throughout. Before the composer, so questions can carry any taxonomy.
+  throughout. Before the composer, so questions can carry any taxonomy. M5 leaves
+  greyed places for OBIT, Bloom, Geen and Cesuur in Nieuwe toets (M5 decision 61).
 - **M7 Exam composer (1.7):** compose exam questions and whole exams with the existing editor.
   Questions carry metadata (points, taxonomy level, onderwerp from M5, and more), so an exam
   is imported into the grading part automatically. Design in its planning chat.

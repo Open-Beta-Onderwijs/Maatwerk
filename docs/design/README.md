@@ -265,9 +265,10 @@ One component, replacing every existing button style (including the PIN buttons)
   admin's) the cards stand under a heading per category: "Vwo & gymnasium 4 wiskunde A & wiskunde
   C", 11 px capitals in accent text with a chevron and the counts in muted 12 px. Order: jaarlaag,
   schoolsoort, vak, an unknown vak last; 34 px above the first heading of a jaarlaag, 18 px above
-  the others. A click folds the section; "Alles inklappen" / "Alles uitklappen" stands after the
-  count in the title row. What is folded is remembered per user and tab on this PC; a search shows
-  every section open. The admin's Groepen over all secties names the vak in every heading.
+  the others; under a folded section 16 and 6 px (M5.1e). A click folds the section; "Alles
+  inklappen" / "Alles uitklappen" stands after the count in the title row. What is folded is
+  remembered per user and tab on this PC; a search shows every section open. The admin's Groepen
+  over all secties names the vak in every heading.
 - **M3.6, Leerlingen per group (M3 decisions 46, 107):** a teacher's cards stand per group of the
   sectie, under "<group> <docent> · <n> leerlingen" (13 px bold, the rest 12 px muted). A student in
   two groups has a card in each, with the numbers of that vak and a grey pill "ook <group>". At the
@@ -724,7 +725,7 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
   (3.3), content **centred** horizontally (tests with few questions look natural).
 - Header row: title "Scores invoeren" + test badge + name; then **?** (help: shortcuts and
   explanation, on click or hover), undo, redo, ". → N" toggle, "Toets bewerken", N-term stepper,
-  close.
+  close. In a narrow dialog (up to 1130 px) the actions stand on a second row (M5.1c).
 - Grid as today, restyled: question headings show RTTI tag and max points; cells tinted by score
   (full `#DFF1E5`, partial `#FCF1CF`, zero `#FBE1DE`, N `#EEF0F3`); focused cell 2 px accent ring;
   observatie columns with emoji headings and checkboxes; Totaal "18 / 23"; Cijfer per 2.3 (grade

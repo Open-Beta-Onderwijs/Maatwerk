@@ -480,13 +480,15 @@ jobs:
 
   # A version tag: a draft GitHub release with the three platforms' files and the notes from
   # docs/release-notes/<version>.md (decision 253). The user checks and publishes it. The files are
-  # those of the main run that `packages` found, else those of this run.
+  # those of the main run that `packages` found, else those of this run. No draft without a green
+  # policy job (M5 decision 32); it always runs on a tag.
   release:
     name: Draft release
-    needs: [changes, packages, windows, macos, linux]
+    needs: [changes, packages, policy, windows, macos, linux]
     if: >-
       ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v')
       && needs.changes.result == 'success' && needs.packages.result == 'success'
+      && needs.policy.result == 'success'
       && (needs.packages.outputs.run_id != '' || (needs.windows.result == 'success'
       && needs.macos.result == 'success' && needs.linux.result == 'success')) }}
     runs-on: ubuntu-latest

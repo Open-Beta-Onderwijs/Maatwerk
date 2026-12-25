@@ -181,6 +181,11 @@ test('Leerlingen zonder groep: folded in klas 4, open again once opened, none in
   await loginAgain(page, TEACHER);
   await tab(page, 'leerlingen');
   await expect(card).toBeVisible();
+  // M5.1e, here too: 16 px under a folded section, above a new jaarlaag.
+  expect(await spaces(page, 'leerlingen')).toEqual([34]);
+  await foldAll(page, 'leerlingen').click();
+  await expect(foldAll(page, 'leerlingen')).toHaveText('Alles uitklappen');
+  expect(await spaces(page, 'leerlingen')).toEqual([16]);
 });
 
 test('Toetsen: an open stack is laid out when its section unfolds', async ({ page }) => {
@@ -200,4 +205,58 @@ test('Toetsen: an open stack is laid out when its section unfolds', async ({ pag
   await expect(foldAll(page, 'toetsen')).toHaveText('Alles uitklappen');
   await foldAll(page, 'toetsen').click();
   await expect(page.locator('.ttray--open').first()).toHaveCSS('height', height);
+});
+
+/** The space above every section but the first, in px. */
+const spaces = (page: Page, screen: string) =>
+  page.locator(`#screen-${screen} .cat`).evaluateAll((els) =>
+    els.slice(1).map((el) => {
+      const above = el.previousElementSibling!.getBoundingClientRect().bottom;
+      return Math.round(el.getBoundingClientRect().top - above);
+    }),
+  );
+
+// M5.1e: under a folded heading the next one stands closer; under cards nothing changed.
+test('Groepen: the space under a folded heading is smaller, under an open one it stays', async ({
+  page,
+}) => {
+  await wiskunde(page);
+  await login(page, 'nat', 'admin');
+  await tab(page, 'groepen');
+  await page
+    .locator('#screen-groepen')
+    .getByRole('radio', { name: 'Wiskunde', exact: true })
+    .check();
+  await expect(toggles(page, 'groepen')).toHaveCount(4);
+  expect(await spaces(page, 'groepen')).toEqual([18, 18, 18]);
+  // Only the heading after the folded one moves up; the folded one itself stays put.
+  await toggles(page, 'groepen').nth(1).click();
+  expect(await spaces(page, 'groepen')).toEqual([18, 6, 18]);
+  await foldAll(page, 'groepen').click();
+  await foldAll(page, 'groepen').click();
+  expect(await spaces(page, 'groepen')).toEqual([6, 6, 6]);
+});
+
+test('Toetsen: folded headings stand as close as on the other tabs', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  const h2 = await withMock(
+    page,
+    (m, p) => m.readJson(p),
+    `${YEAR}/exams/nat-toets-h2-${YEAR}.json`,
+  );
+  const exam = (id: string, jaarlaag: string, soort: string) => ({
+    [`${YEAR}/exams/${id}.json`]: {
+      ...(h2 as Record<string, unknown>),
+      ...{ id, title: id, jaarlaag, schoolsoort: [soort], groepen: undefined },
+    },
+  });
+  await seedFiles(page, { ...exam('x4h', '4', 'Havo'), ...exam('x4v', '4', 'Vwo') });
+  await login(page);
+  await tab(page, 'toetsen');
+  await expect(toggles(page, 'toetsen')).toHaveCount(3);
+  expect(await spaces(page, 'toetsen')).toEqual([40, 24]);
+  await foldAll(page, 'toetsen').click();
+  // 16 px above a new jaarlaag, 6 px above the rest.
+  expect(await spaces(page, 'toetsen')).toEqual([16, 6]);
 });

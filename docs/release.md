@@ -125,9 +125,13 @@ notes promise (`docs/manual-test.md`).
      in the tag's run.
 
    Packages of a run are kept for 90 days, the repository's setting and GitHub's maximum here.
-   Then the job **Draft release** checks the checksums and creates a **draft** GitHub
-   release for the tag (title `Maatwerk X.Y.Z`, notes from `docs/release-notes/X.Y.Z.md`, a
-   pre-release for `-rc` versions) with these files:
+   Then, once the policy job is green too, the job **Draft release** checks the checksums and
+   creates a **draft** GitHub release for the tag (title `Maatwerk X.Y.Z`, notes from
+   `docs/release-notes/X.Y.Z.md`, a pre-release for `-rc` versions) with the files below.
+
+   No draft and a red policy job: `cargo deny` and `npm audit` read live advisory lists, so the job can
+   fail on a commit that was green on `main`. After a network or runner fault, "Re-run failed jobs"
+   is enough. A real advisory needs a fix on `main` and a new version with its own tag.
 
    | File                                                         | From                                                               |
    | ------------------------------------------------------------ | ------------------------------------------------------------------ |
@@ -156,7 +160,7 @@ The draft is visible only to maintainers until it is published.
 1. Download the files from the draft; check the checksums:
    `(Get-FileHash maatwerk.exe -Algorithm SHA256).Hash.ToLower()` equals the first word of
    `maatwerk.exe.sha256`; on Linux `sha256sum -c SHA256SUMS-linux.txt`.
-   Also check that `CI result` of the tag run is green: the draft does not wait for the policy job.
+   Also check that `CI result` of the tag run is green.
 2. Start it once on a copy of the data (`MAATWERK_DATA_DIR`), check "Over Maatwerk" shows the
    version and build (`vX.Y.Z-<commit>`, the commit of the tag).
    On a Mac: open the `.dmg`, drag the app to Applications, allow it once (`docs/install.md` "macOS"),
