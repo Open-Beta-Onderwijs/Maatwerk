@@ -2,6 +2,233 @@
   "syllabi": [2027, 2028],
   "verwijderd": {},
   "programmas": {
+    "wiskunde-b-havo": {
+      "onderdelen": {
+        "A1": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 3,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 12,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 15,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-001", "naam": "Lineaire functies", "items": [3] },
+            {
+              "id": "wiskunde-b-havo-002",
+              "naam": "Kwadratische functies en parabolen",
+              "items": [2, 3]
+            },
+            {
+              "id": "wiskunde-b-havo-003",
+              "naam": "Machts- en wortelfuncties",
+              "items": [1, 3, 4]
+            },
+            {
+              "id": "wiskunde-b-havo-004",
+              "naam": "Gebroken lineaire functies",
+              "items": [1, 3, 4]
+            },
+            { "id": "wiskunde-b-havo-005", "naam": "Exponentiële functies", "items": [1, 3, 4, 5] },
+            {
+              "id": "wiskunde-b-havo-006",
+              "naam": "Halverings- en verdubbelingstijd",
+              "items": [11]
+            },
+            { "id": "wiskunde-b-havo-007", "naam": "Logaritmische functies", "items": [1, 3, 4] },
+            { "id": "wiskunde-b-havo-008", "naam": "Goniometrische functies", "items": [1, 3, 4] },
+            {
+              "id": "wiskunde-b-havo-009",
+              "naam": "Rekenregels voor machten en logaritmen",
+              "items": [6, 7]
+            },
+            { "id": "wiskunde-b-havo-010", "naam": "Variabele vrijmaken", "items": [6, 7, 15] },
+            {
+              "id": "wiskunde-b-havo-011",
+              "naam": "Transformaties van grafieken",
+              "items": [8, 9]
+            },
+            { "id": "wiskunde-b-havo-012", "naam": "Som- en verschilfuncties", "items": [10] },
+            { "id": "wiskunde-b-havo-013", "naam": "Samengestelde functies", "items": [12, 13] },
+            {
+              "id": "wiskunde-b-havo-014",
+              "naam": "Functievoorschrift bij een situatie",
+              "items": [14]
+            }
+          ]
+        },
+        "B2": {
+          "items": 10,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-havo-015",
+              "naam": "Lineaire en kwadratische vergelijkingen",
+              "items": [1, 2]
+            },
+            {
+              "id": "wiskunde-b-havo-016",
+              "naam": "Machts- en wortelvergelijkingen",
+              "items": [3]
+            },
+            {
+              "id": "wiskunde-b-havo-017",
+              "naam": "Exponentiële en log. vergelijkingen",
+              "items": [4]
+            },
+            { "id": "wiskunde-b-havo-018", "naam": "Snijpunten van twee grafieken", "items": [5] },
+            { "id": "wiskunde-b-havo-019", "naam": "Ongelijkheden", "items": [7, 10] },
+            {
+              "id": "wiskunde-b-havo-020",
+              "naam": "Stelsels van lineaire vergelijkingen",
+              "items": [6]
+            },
+            {
+              "id": "wiskunde-b-havo-021",
+              "naam": "Vergelijking opstellen bij een situatie",
+              "items": [8]
+            },
+            {
+              "id": "wiskunde-b-havo-022",
+              "naam": "Vergelijkingen met een parameter",
+              "items": [9]
+            }
+          ]
+        },
+        "B3": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-023", "naam": "Recht en omgekeerd evenredig", "items": [1] },
+            { "id": "wiskunde-b-havo-024", "naam": "Machtsverbanden", "items": [2] },
+            {
+              "id": "wiskunde-b-havo-025",
+              "naam": "Formule van een machtsverband opstellen",
+              "items": [3, 4]
+            }
+          ]
+        },
+        "B4": {
+          "items": 5,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-b-havo-026",
+              "naam": "Graden, radialen en exacte waarden",
+              "items": [1, 3]
+            },
+            { "id": "wiskunde-b-havo-027", "naam": "Sinusoïden tekenen", "items": [2] },
+            {
+              "id": "wiskunde-b-havo-028",
+              "naam": "Formule van een sinusoïde opstellen",
+              "items": [4]
+            },
+            { "id": "wiskunde-b-havo-029", "naam": "Goniometrische vergelijkingen", "items": [3] },
+            { "id": "wiskunde-b-havo-030", "naam": "Periodieke verschijnselen", "items": [5] }
+          ]
+        },
+        "C1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-031", "naam": "Stelling van Pythagoras", "items": [2] },
+            { "id": "wiskunde-b-havo-032", "naam": "Gelijkvormigheid", "items": [4] },
+            {
+              "id": "wiskunde-b-havo-033",
+              "naam": "Goniometrie in rechthoekige driehoeken",
+              "items": [1]
+            },
+            { "id": "wiskunde-b-havo-034", "naam": "Sinus- en cosinusregel", "items": [3] },
+            { "id": "wiskunde-b-havo-035", "naam": "Meetkundige problemen oplossen", "items": [5] }
+          ]
+        },
+        "C2": {
+          "items": 11,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-036", "naam": "Vergelijking van een lijn", "items": [1] },
+            { "id": "wiskunde-b-havo-037", "naam": "Loodlijnen", "items": [3] },
+            { "id": "wiskunde-b-havo-038", "naam": "Vergelijking van een cirkel", "items": [1] },
+            {
+              "id": "wiskunde-b-havo-039",
+              "naam": "Middelpunt en straal van een cirkel",
+              "items": [4]
+            },
+            {
+              "id": "wiskunde-b-havo-040",
+              "naam": "Snijpunten van lijnen en cirkels",
+              "items": [6, 9, 11]
+            },
+            { "id": "wiskunde-b-havo-041", "naam": "Stelsels en ligging van lijnen", "items": [7] },
+            { "id": "wiskunde-b-havo-042", "naam": "Hoek tussen twee lijnen", "items": [2] },
+            {
+              "id": "wiskunde-b-havo-043",
+              "naam": "Afstand tussen punt, lijn en cirkel",
+              "items": [8, 10]
+            },
+            { "id": "wiskunde-b-havo-044", "naam": "Raaklijnen aan een cirkel", "items": [5] }
+          ]
+        },
+        "D1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-045", "naam": "Toenamediagrammen", "items": [1, 2] },
+            { "id": "wiskunde-b-havo-046", "naam": "Gemiddelde verandering", "items": [3, 4] },
+            { "id": "wiskunde-b-havo-047", "naam": "Veranderingsgedrag beschrijven", "items": [5] }
+          ]
+        },
+        "D2": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-048", "naam": "Helling in een punt", "items": [1, 2] },
+            { "id": "wiskunde-b-havo-049", "naam": "Hellinggrafieken", "items": [3, 4] },
+            {
+              "id": "wiskunde-b-havo-050",
+              "naam": "Stijgen en dalen met de afgeleide",
+              "items": [5]
+            }
+          ]
+        },
+        "D3": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-051", "naam": "Afgeleide van machtsfuncties", "items": [1] },
+            { "id": "wiskunde-b-havo-052", "naam": "Som- en verschilregel", "items": [2, 5] },
+            { "id": "wiskunde-b-havo-053", "naam": "Kettingregel", "items": [3, 4, 5] }
+          ]
+        },
+        "D4": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-b-havo-054", "naam": "Raaklijn aan een grafiek", "items": [1, 3] },
+            { "id": "wiskunde-b-havo-055", "naam": "Extremen met de afgeleide", "items": [2] },
+            { "id": "wiskunde-b-havo-056", "naam": "Optimaliseren", "items": [4, 5] }
+          ]
+        }
+      }
+    },
     "wiskunde-b-vwo": {
       "onderdelen": {
         "A1": {
