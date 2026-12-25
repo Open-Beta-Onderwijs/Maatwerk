@@ -2,26 +2,32 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.4 finished, PR open)
-Branch: `step/M5.4-data-model`
+Last updated: 2026-12-25 (M5.5 in progress)
+Branch: `step/M5.5-eindtermen`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
-1.3.0 on 2026-12-24. Stop 2 of M3.7 (the check of 1.3 on a copy of real data) is done (user, 2026-12-24);
-the archived STATE of M3.7 still says "not done".
+1.3.0 on 2026-12-24.
 
-## Open questions
+## Current step: M5.5 Instellingen › Eindtermen
 
-None. Decisions 123-131 are to be told to the user, in the PR of M5.4.
+The branch starts at `f8929c15`, the head of `step/M5.4-data-model` (user, 2026-12-25: M5.5 starts while PR #36 of
+M5.4 is open). The gate was green on that commit the same day, so there is no new baseline.
 
-## Next: M5.5 Instellingen › Eindtermen
+After the merge of PR #36: tag the merge commit `step-M5.4` and merge `origin/main` into this branch, no rebase.
+Never push to the branch of M5.4 from here.
 
-M5.4 is finished: `docs/archive/M5/state/M5.4.md`, review `docs/reviews/M5.4.md`.
+### Done
 
-The user decided (2026-12-25) that M5.5 starts as soon as the PR of M5.4 is open, from the head of
-`step/M5.4-data-model`, without waiting for the merge. After the merge of M5.4: tag the merge commit `step-M5.4` and merge
-`origin/main` into the M5.5 branch, no rebase.
+- Open point m8 of the review of M5.4: a removal looks up the use before the commit lock.
 
-What the review left for M5.5 stands in `PLAN.md`, M5.5, "Open points".
+### Next action
 
-**The provisional choices** are decisions now: the user confirmed 118-122 ("All fine", 2026-12-25). Decisions 123-131 are Claude's
-and were not put to the user one by one ("tell the user"); 128-131 come from the review.
+The page itself: rules (`ui/src/domain/eindtermen-lijst.ts`), page and navigation per role, editing, loading and
+copying, badges, the warning, then e2e, ARIA, catalogue, design spec and images.
+
+### Waits for the user
+
+- **The screens are not approved.** Three parts are in no mock and are built in the style of the existing windows:
+  "Komt onder" when copying, "Bereidt voor op" and the warning before the save that makes 1.3 read-only. The user
+  looks at the screens before the merge.
+- Decisions 123-131 are choices of Claude that the user is being told about.

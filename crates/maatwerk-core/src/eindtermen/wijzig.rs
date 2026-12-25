@@ -18,7 +18,9 @@ use super::bestand::{
     soort_van,
 };
 use super::catalogue::{Domein, Programma, catalogue, examenjaar, items};
-use super::gebruik::{AlleGebruik, Gebruik, Verwijderd, alle, gebruik, links, verwijder};
+use super::gebruik::{
+    AlleGebruik, Blik, Gebruik, Verwijderd, alle, gebruik, links, met_blik, verwijder,
+};
 use super::kopie::{TeKopieren, kopieer, laad, splits_leerlijn, splits_lijst};
 use super::leerlijn::{Plaats, niet_ingepland, plaatsen};
 use super::nummers::nummers;
@@ -262,7 +264,7 @@ pub fn gebruik_van(storage: &Storage, access: &Access, vraag: &Vraag) -> Result<
     let context = Context::of(storage, vraag)?;
     let own = load(storage, &context.naam)?.unwrap_or_else(|| context.leeg());
     let ids: BTreeSet<&str> = own.ids().collect();
-    let mut out = gebruik(storage)?;
+    let mut out = gebruik(storage);
     out.per_id.retain(|id, _| {
         ids.contains(id.as_str())
             || items().get(id.as_str()).is_some_and(|i| {
@@ -379,16 +381,31 @@ pub fn wijzig(
             change(&mut |lijst| kopieer(lijst, &source, wat, kent))?;
         }
         Actie::Verwijder { id } => {
-            change(&mut |lijst| {
-                let used = gebruik(storage)?;
-                removed = verwijder(lijst, id, &|id| used.houdt(id));
-                match removed {
-                    Some(_) => Ok(()),
-                    None => Err(invalid(
-                        "Dit onderwerp of domein staat niet meer in de lijst: een collega was je voor.",
-                    )),
+            // Looked up before the commit lock; under it the guard reads only what changed since. A
+            // link that came in between refuses the save: then once more, with that link.
+            let mut blik = Blik::neem(storage);
+            for last in [false, false, true] {
+                let used = blik.tel(storage);
+                let saved;
+                (saved, blik) = met_blik(blik, || {
+                    change(&mut |lijst| {
+                        removed = verwijder(lijst, id, &|id| used.houdt(id));
+                        match removed {
+                            Some(_) => Ok(()),
+                            None => Err(invalid(
+                                "Dit onderwerp of domein staat niet meer in de lijst: een collega was je voor.",
+                            )),
+                        }
+                    })
+                });
+                match saved {
+                    Err(Error::EditLocked { .. }) if !last => {}
+                    saved => {
+                        saved?;
+                        break;
+                    }
                 }
-            })?;
+            }
         }
         Actie::Splits => splits(storage, &vraag.vak, user, now)?,
     }

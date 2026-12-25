@@ -236,6 +236,8 @@ that id; copies between other lists (havo and vwo) do not count for each other.
 - What is under a removed own domein goes the same way; the domein stays in the archive while
   something below it does.
 - Moving a vak to another sectie is free: the files are named after the vak, and go along.
+- A removal looks up the use before the commit lock (`gebruik::Blik`); under the lock the guard reads only the
+  files that changed since, so a link that a colleague saved in between still counts.
 - Restoring from a snapshot does not look at these rules, as with every lock.
 
 ## 3. Summary of gaps
