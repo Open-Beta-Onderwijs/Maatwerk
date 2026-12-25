@@ -12,6 +12,7 @@ mod commands;
 mod data;
 pub mod debug_env;
 mod editor;
+mod eindtermen;
 mod error;
 mod migration;
 mod opdrachten;
@@ -140,6 +141,12 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             data::observatie_usage,
             data::school_usage,
             data::vak_catalogue,
+            eindtermen::eindtermen_catalogus,
+            eindtermen::eindtermen_lijst,
+            eindtermen::leerlijn_lijst,
+            eindtermen::eindtermen_gebruik,
+            eindtermen::eindtermen_wijzig,
+            eindtermen::onderwerp_namen,
             data::renumber_plan,
             data::renumber_apply,
             data::tampered_files,
@@ -440,13 +447,20 @@ pub(crate) mod tests {
     use super::*;
 
     /// The commands that check only the session (`every_command_is_classified_for_the_rights`):
-    /// `require_login`, `require_vak`, `require_admin`, or the AI data of the logged-in user only
+    /// `require_login`, `require_vak`, `require_admin`, the sectie of a vak or its bestuur
+    /// (`eindtermen::wijzig`), or the AI data of the logged-in user only
     /// (`ai::layout`). `command_tests` calls each one with every kind of login.
     pub(crate) const SESSION_CHECKED: &[&str] = &[
         "ensure_year",
         "vak_numbers",
         "observatie_usage",
         "school_usage",
+        "eindtermen_catalogus",
+        "eindtermen_lijst",
+        "leerlijn_lijst",
+        "eindtermen_gebruik",
+        "eindtermen_wijzig",
+        "onderwerp_namen",
         "exam_has_data",
         "students_with_data",
         "validate_data_folder",
@@ -534,6 +548,11 @@ pub(crate) mod tests {
             "observatie_usage",
             "school_usage",
             "vak_catalogue",
+            "eindtermen_catalogus",
+            "eindtermen_lijst",
+            "leerlijn_lijst",
+            "eindtermen_gebruik",
+            "onderwerp_namen",
             "renumber_plan",
             "tampered_files",
             "verify_pin",
@@ -606,6 +625,7 @@ pub(crate) mod tests {
             "ai_undo_images",
             "print_pdf",
             "save_exam_family",
+            "eindtermen_wijzig",
             "renumber_apply",
             "rapporten_cleanup",
             "berichten_post",

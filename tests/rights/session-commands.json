@@ -14,7 +14,16 @@
       "secties": {
         "nat": {
           "voorzitter": "gebr-voorzitter",
-          "gast": true
+          "gast": true,
+          "vakken": ["1023"]
+        }
+      },
+      "vakken": {
+        "1023": {
+          "naam": "Natuurkunde",
+          "codes": { "havoVwo": "1023" },
+          "jaarlagen": ["4", "5", "6"],
+          "schoolsoorten": ["Havo", "Vwo", "Gymnasium"]
         }
       }
     },
@@ -78,6 +87,73 @@
       "command": "school_usage",
       "args": {},
       "allowed": ["beheer"]
+    },
+    {
+      "command": "eindtermen_catalogus",
+      "args": {
+        "vak": "1023",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2025-2026"
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "note": "shipped with the app"
+    },
+    {
+      "command": "eindtermen_lijst",
+      "args": {
+        "vak": "1023",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2025-2026"
+      },
+      "allowed": ["docent:nat", "bestuur:nat", "gast:nat", "beheer"]
+    },
+    {
+      "command": "leerlijn_lijst",
+      "args": {
+        "vak": "1023",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2025-2026",
+        "programma": "natuurkunde-vwo"
+      },
+      "allowed": ["docent:nat", "bestuur:nat", "gast:nat", "beheer"]
+    },
+    {
+      "command": "eindtermen_gebruik",
+      "args": {
+        "vak": "1023",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2025-2026"
+      },
+      "allowed": ["docent:nat", "bestuur:nat", "gast:nat", "beheer"]
+    },
+    {
+      "command": "eindtermen_wijzig",
+      "args": {
+        "vak": "1023",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2025-2026",
+        "actie": { "soort": "laad", "programma": "natuurkunde-vwo", "gekozen": [] }
+      },
+      "allowed": ["bestuur:nat", "beheer"]
+    },
+    {
+      "command": "eindtermen_wijzig",
+      "args": {
+        "vak": "1023",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2025-2026",
+        "actie": { "soort": "splits" }
+      },
+      "allowed": ["bestuur:nat", "beheer"],
+      "then": "invalid_argument"
+    },
+    {
+      "command": "onderwerp_namen",
+      "args": {
+        "opdrachten": ["opdracht_1756713600200"]
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "note": "an opdracht the login may not open is left out"
     },
     {
       "command": "vak_numbers",

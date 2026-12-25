@@ -39,6 +39,8 @@ interface Sectie {
   combinaties?: Combinaties;
   /** Absent or false: derived by the migration, not accepted yet (M3 decision 52). */
   combinatiesBevestigd?: boolean;
+  /** 1.5 (M5 decision 51): how a question with several onderwerpen counts; absent: `verdeeld`. */
+  onderwerpTelling?: 'verdeeld' | 'vol';
   [key: string]: unknown;
 }
 
@@ -47,6 +49,8 @@ export interface School {
   /** 1.3: the vakken of the school by key. */
   vakken?: Partial<Record<string, Vak>>;
   secties?: Partial<Record<string, Sectie>>;
+  /** 1.5 (M5 decision 49): 3 to 5; absent: 5. */
+  periodes?: number;
   /** The school's own schoolsoorten. */
   schoolsoort?: string[];
   _meta?: Meta;

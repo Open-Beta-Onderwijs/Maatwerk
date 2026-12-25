@@ -170,6 +170,13 @@ impl SchoolVakken {
         })
     }
 
+    /// Whether `vak` is one of the vakken of `sectie`; unlike [`Self::owns`] never by the name of
+    /// the sectie itself.
+    pub(crate) fn is_van(&self, sectie: &str, vak: &str) -> bool {
+        self.sectie_of(vak)
+            .is_some_and(|s| s.eq_ignore_ascii_case(sectie))
+    }
+
     /// The name of a vak for a message; an unknown one is named by its key.
     pub(crate) fn naam<'a>(&'a self, vak: &'a str) -> &'a str {
         self.vakken.get(vak).map_or(vak, |v| v.naam.as_str())

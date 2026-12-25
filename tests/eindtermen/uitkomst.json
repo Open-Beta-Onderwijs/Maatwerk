@@ -1,0 +1,4958 @@
+[
+  {
+    "programmas": [
+      {
+        "id": "wiskunde-b-vwo",
+        "naam": "Wiskunde B vwo",
+        "tm": null,
+        "jaarlagen": ["4", "5", "6"],
+        "domeinen": [
+          "ede6da36-50c0-49bf-9d2c-1d882618c95f",
+          "3c13eb24-1776-4144-8400-63e298296db2",
+          "3d9e6694-5fc0-4c3f-97a5-1487c0f217ea",
+          "0789fc82-4503-4b72-97d3-7d3dae3d6171",
+          "46632e44-98f7-4030-b5eb-22a212b6f5e3",
+          "65362343-e7ab-45a3-8015-f2364ce66be3"
+        ],
+        "suggesties": 86,
+        "eerste": [
+          {
+            "id": "ede6da36-50c0-49bf-9d2c-1d882618c95f",
+            "code": "A",
+            "naam": "Vaardigheden",
+            "keuze": false,
+            "examen": "CE+SE",
+            "subdomeinen": [
+              {
+                "id": "9d4af4bd-c2ee-4b04-bd4c-432974252720",
+                "code": "A1",
+                "naam": "Algemene vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "44e6dd13-b90e-4cad-9471-8d08d3368ce0",
+                    "code": "1",
+                    "tekst": "De kandidaat heeft kennis van de rol van wiskunde in de maatschappij, kan hierover gericht informatie verzamelen en de resultaten communiceren met anderen.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              },
+              {
+                "id": "2819b9b7-61bb-4031-a511-85a49ef65264",
+                "code": "A2",
+                "naam": "Profielspecifieke vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "9719e14b-68f6-41b2-b48c-726ea70131c5",
+                    "code": "2",
+                    "tekst": "De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar het oorspronkelijke probleem terugvertalen.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              },
+              {
+                "id": "6fd0cc5a-1cb8-493e-8164-4fb1d6976ccf",
+                "code": "A3",
+                "naam": "Wiskundige vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "1bfbbdd6-6e72-4f3d-9089-df70841d07d8",
+                    "code": "3",
+                    "tekst": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              }
+            ],
+            "eindtermen": []
+          },
+          {
+            "id": "wiskunde-b-vwo-001",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Formules herleiden",
+            "syllabus": ["B1.1", "B1.2"],
+            "vanaf": null,
+            "tm": null
+          }
+        ]
+      }
+    ],
+    "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
+  },
+  {
+    "programmas": [
+      {
+        "id": "wiskunde-b-havo",
+        "naam": "Wiskunde B havo",
+        "tm": null,
+        "jaarlagen": ["4", "5"],
+        "domeinen": [
+          "4f2cd3f0-da16-4ac0-a832-689d32c29d91",
+          "f50b2a30-218e-401f-9560-9dd04afb4e81",
+          "a4f1e313-13c4-4310-aa3b-34d0937f0b2b",
+          "822dc1d0-0ba8-4a78-a36c-edbfe84dcf8f"
+        ],
+        "suggesties": 56,
+        "eerste": [
+          {
+            "id": "4f2cd3f0-da16-4ac0-a832-689d32c29d91",
+            "code": "A",
+            "naam": "Vaardigheden",
+            "keuze": false,
+            "examen": "CE+SE",
+            "subdomeinen": [
+              {
+                "id": "e8b63e09-10ed-4f82-aa4f-e3d81e581fd5",
+                "code": "A1",
+                "naam": "Algemene vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "0b2c4c30-051e-4730-b2c9-d72a1b413338",
+                    "code": "1",
+                    "tekst": "De kandidaat heeft kennis van de rol van wiskunde in de maatschappij, kan hierover gericht informatie verzamelen en de resultaten communiceren met anderen.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              },
+              {
+                "id": "258b35ae-4ccb-415f-9d00-8396e7ccea26",
+                "code": "A2",
+                "naam": "Profielspecifieke vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "2dce6c64-cb9d-440f-92d8-8c6e2fa33f97",
+                    "code": "2",
+                    "tekst": "De kandidaat kan profielspecifieke probleemsituaties in wiskundige termen analyseren, oplossen en het resultaat naar de betrokken context terugvertalen.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              },
+              {
+                "id": "6efab482-cd29-4c2f-be79-640a5b65af59",
+                "code": "A3",
+                "naam": "Wiskundige vaardigheden",
+                "keuze": false,
+                "examen": "CE+SE",
+                "subdomeinen": [],
+                "eindtermen": [
+                  {
+                    "id": "96960ff9-b60b-4cd2-b577-6a84bdfe3442",
+                    "code": "3",
+                    "tekst": "De kandidaat beheerst de bij het examenprogramma passende wiskundige vaardigheden, waaronder modelleren en algebraïseren, ordenen en structureren, analytisch denken en probleemoplossen, formules manipuleren, abstraheren, en logisch redeneren en bewijzen - en kan daarbij ICT functioneel gebruiken.",
+                    "examen": "CE+SE"
+                  }
+                ]
+              }
+            ],
+            "eindtermen": []
+          },
+          {
+            "id": "wiskunde-b-havo-001",
+            "onder": "aee1c478-c5b1-4eb3-85e3-b2f93d41ad83",
+            "naam": "Lineaire functies",
+            "syllabus": ["B1.3"],
+            "vanaf": null,
+            "tm": null
+          }
+        ]
+      }
+    ],
+    "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
+  },
+  {
+    "programmas": [],
+    "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
+  },
+  {
+    "programmas": [
+      {
+        "id": "wiskunde-vmbo",
+        "naam": "Wiskunde vmbo",
+        "tm": 2029,
+        "jaarlagen": ["1", "2", "3", "4"],
+        "domeinen": [
+          "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+          "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "436fe1c5-1673-45fd-874a-057ac89207ff",
+          "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+          "136ad79b-887b-4889-8850-9155fafae02f",
+          "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+          "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+          "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+          "bd1e20ec-930f-4ca8-92cd-48ed40ab8d67",
+          "7bd4112d-cda1-473f-aef3-0c03dd03d8c5",
+          "254b5655-1677-4dac-87ab-d569eca56306",
+          "60fdc8d5-cceb-4fe1-ab29-b33b13746b19"
+        ],
+        "suggesties": 0,
+        "eerste": [
+          {
+            "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+            "code": "K1",
+            "naam": "Oriëntatie op leren en werken",
+            "keuze": false,
+            "examen": "SE",
+            "subdomeinen": [],
+            "eindtermen": [
+              {
+                "id": "a9b12666-fe43-41f3-a85a-680a7486c3f6",
+                "code": "1a",
+                "tekst": "De kandidaat kan zich oriënteren op het belang van wiskunde voor de eigen loopbaan en voor zijn functioneren in de maatschappij",
+                "examen": "SE"
+              },
+              {
+                "id": "a446511a-f71c-49fd-a66e-440fabd6d756",
+                "code": "1b",
+                "tekst": "De kandidaat kan een relatie leggen tussen wiskundige kennis en vaardigheden en de beroepspraktijk",
+                "examen": "SE"
+              }
+            ]
+          },
+          null
+        ]
+      }
+    ],
+    "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
+  },
+  {
+    "programmas": [
+      {
+        "id": "wiskunde-vmbo",
+        "naam": "Wiskunde vmbo",
+        "tm": 2029,
+        "jaarlagen": ["1", "2", "3", "4"],
+        "domeinen": [
+          "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+          "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "436fe1c5-1673-45fd-874a-057ac89207ff",
+          "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+          "136ad79b-887b-4889-8850-9155fafae02f",
+          "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+          "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+          "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+          "bd1e20ec-930f-4ca8-92cd-48ed40ab8d67",
+          "7bd4112d-cda1-473f-aef3-0c03dd03d8c5",
+          "254b5655-1677-4dac-87ab-d569eca56306",
+          "60fdc8d5-cceb-4fe1-ab29-b33b13746b19"
+        ],
+        "suggesties": 0,
+        "eerste": [
+          {
+            "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+            "code": "K1",
+            "naam": "Oriëntatie op leren en werken",
+            "keuze": false,
+            "examen": "SE",
+            "subdomeinen": [],
+            "eindtermen": [
+              {
+                "id": "a9b12666-fe43-41f3-a85a-680a7486c3f6",
+                "code": "1a",
+                "tekst": "De kandidaat kan zich oriënteren op het belang van wiskunde voor de eigen loopbaan en voor zijn functioneren in de maatschappij",
+                "examen": "SE"
+              },
+              {
+                "id": "a446511a-f71c-49fd-a66e-440fabd6d756",
+                "code": "1b",
+                "tekst": "De kandidaat kan een relatie leggen tussen wiskundige kennis en vaardigheden en de beroepspraktijk",
+                "examen": "SE"
+              }
+            ]
+          },
+          null
+        ]
+      }
+    ],
+    "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
+  },
+  {
+    "programmas": [
+      {
+        "id": "wiskunde-vmbo",
+        "naam": "Wiskunde vmbo",
+        "tm": 2029,
+        "jaarlagen": ["1", "2", "3", "4"],
+        "domeinen": [
+          "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+          "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "436fe1c5-1673-45fd-874a-057ac89207ff",
+          "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+          "136ad79b-887b-4889-8850-9155fafae02f",
+          "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+          "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+          "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5"
+        ],
+        "suggesties": 0,
+        "eerste": [
+          {
+            "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+            "code": "K1",
+            "naam": "Oriëntatie op leren en werken",
+            "keuze": false,
+            "examen": "SE",
+            "subdomeinen": [],
+            "eindtermen": [
+              {
+                "id": "a9b12666-fe43-41f3-a85a-680a7486c3f6",
+                "code": "1a",
+                "tekst": "De kandidaat kan zich oriënteren op het belang van wiskunde voor de eigen loopbaan en voor zijn functioneren in de maatschappij",
+                "examen": "SE"
+              },
+              {
+                "id": "a446511a-f71c-49fd-a66e-440fabd6d756",
+                "code": "1b",
+                "tekst": "De kandidaat kan een relatie leggen tussen wiskundige kennis en vaardigheden en de beroepspraktijk",
+                "examen": "SE"
+              }
+            ]
+          },
+          null
+        ]
+      }
+    ],
+    "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
+  },
+  {
+    "fout": "Vak 9999 bestaat niet."
+  },
+  {
+    "fout": "Onbekende schoolsoort Mavo."
+  },
+  {
+    "programmas": [],
+    "vermelding": "De namen van de onderwerpen zijn van Maatwerk. De nummers verwijzen naar de syllabi centraal examen 2027 en 2028 van het College voor Toetsen en Examens (examenblad.nl). Het CvTE is niet betrokken bij Maatwerk."
+  },
+  {
+    "id": "1025_vwo",
+    "schoolsoorten": ["Vwo", "Gymnasium"],
+    "data": {
+      "id": "1025_vwo",
+      "vak": "1025",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "nieuwVeld": {
+        "a": 1
+      },
+      "domeinen": [
+        {
+          "id": "dom-1",
+          "naam": "Basisvaardigheden",
+          "subdomeinen": [
+            {
+              "id": "sub-1",
+              "naam": "Herhaling onderbouw",
+              "later": true
+            },
+            {
+              "id": "sub-2",
+              "naam": "Studievaardigheden"
+            },
+            {
+              "id": "sub-3",
+              "naam": "Oud",
+              "archief": true
+            }
+          ]
+        },
+        {
+          "id": "dom-2",
+          "naam": "Weg",
+          "archief": true
+        },
+        {
+          "id": "dom-3",
+          "naam": "Projecten"
+        }
+      ],
+      "onderwerpen": [
+        {
+          "id": "ow-ketting",
+          "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+          "naam": "Kettingregel",
+          "bron": "wiskunde-b-vwo-044"
+        },
+        {
+          "id": "ow-raak",
+          "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+          "naam": "Raaklijnen"
+        },
+        {
+          "id": "ow-merk",
+          "onder": "sub-1",
+          "naam": "Merkwaardige producten",
+          "herkomst": "ow-elders",
+          "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"]
+        },
+        {
+          "id": "ow-oud",
+          "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+          "naam": "Oud onderwerp",
+          "archief": true
+        },
+        {
+          "id": "ow-proj",
+          "onder": "dom-3",
+          "naam": "Onderzoek doen"
+        },
+        {
+          "id": "ow-los",
+          "onder": "dom-3",
+          "naam": "Presenteren"
+        }
+      ],
+      "afgehandeld": {
+        "wiskunde-b-vwo-001": {
+          "nieuw": true
+        }
+      }
+    },
+    "hash": true,
+    "nummers": {
+      "dom-1": "X1",
+      "dom-3": "X2",
+      "sub-1": "X1.1",
+      "sub-2": "X1.2"
+    },
+    "meldingen": [
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-002"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-003"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-004"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-005"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-006"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-007"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-008"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-009"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-010"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-011"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-012"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-013"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-014"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-015"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-016"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-017"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-018"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-019"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-020"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-021"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-022"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-023"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-024"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-025"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-026"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-027"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-028"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-029"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-030"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-031"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-032"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-033"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-034"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-035"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-036"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-037"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-038"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-039"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-040"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-041"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-042"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-043"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-045"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-046"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-047"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-048"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-049"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-050"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-051"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-052"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-053"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-054"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-055"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-056"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-057"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-058"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-059"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-060"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-061"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-062"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-063"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-064"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-065"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-066"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-067"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-068"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-069"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-070"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-071"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-072"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-073"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-074"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-075"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-076"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-077"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-078"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-079"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-080"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-081"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-082"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-083"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-084"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-085"
+      },
+      {
+        "soort": "nieuw",
+        "id": "wiskunde-b-vwo-086"
+      }
+    ]
+  },
+  {
+    "id": "1025_havo",
+    "schoolsoorten": ["Havo"],
+    "data": null,
+    "hash": false,
+    "nummers": {},
+    "meldingen": []
+  },
+  {
+    "id": "x-wisob_vwo",
+    "schoolsoorten": ["Vwo", "Gymnasium"],
+    "data": null,
+    "hash": false,
+    "nummers": {},
+    "meldingen": []
+  },
+  {
+    "id": "0153_vmbo-gl",
+    "schoolsoorten": ["Vmbo-gl", "Vmbo-tl"],
+    "data": {
+      "id": "0153_vmbo-gl",
+      "vak": "0153",
+      "schoolsoorten": ["Vmbo-gl", "Vmbo-tl"],
+      "domeinen": [
+        {
+          "id": "dom-v",
+          "naam": "Rekenen",
+          "subdomeinen": [
+            {
+              "id": "sub-v",
+              "naam": "Breuken"
+            }
+          ],
+          "kleur": "rood"
+        }
+      ],
+      "onderwerpen": [
+        {
+          "id": "ow-v1",
+          "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "naam": "Formules lezen",
+          "bereidtVoorOp": ["436fe1c5-1673-45fd-874a-057ac89207ff"],
+          "bron": "voorstel-1"
+        },
+        {
+          "id": "ow-v2",
+          "onder": "sub-v",
+          "naam": "Breuken optellen",
+          "herkomst": "ow-elders"
+        },
+        {
+          "id": "ow-v3",
+          "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "naam": "Vervallen",
+          "archief": true
+        },
+        {
+          "id": "ow-v4",
+          "onder": "436fe1c5-1673-45fd-874a-057ac89207ff",
+          "naam": "Breuken in formules",
+          "herkomst": "ow-elders"
+        }
+      ],
+      "later": 1,
+      "afgehandeld": {
+        "voorstel-2": {
+          "nieuw": true
+        }
+      }
+    },
+    "hash": true,
+    "nummers": {
+      "dom-v": "X1",
+      "sub-v": "X1.1"
+    },
+    "meldingen": [
+      {
+        "soort": "vervalt",
+        "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "ff2b12cd-f333-4654-adb3-176332b11a45",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "436fe1c5-1673-45fd-874a-057ac89207ff",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "136ad79b-887b-4889-8850-9155fafae02f",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "bd1e20ec-930f-4ca8-92cd-48ed40ab8d67",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "7bd4112d-cda1-473f-aef3-0c03dd03d8c5",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "254b5655-1677-4dac-87ab-d569eca56306",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "60fdc8d5-cceb-4fe1-ab29-b33b13746b19",
+        "onderwerp": null,
+        "tm": 2029
+      }
+    ]
+  },
+  {
+    "id": "0153_vmbo-gl",
+    "schoolsoorten": ["Vmbo-gl", "Vmbo-tl"],
+    "data": {
+      "id": "0153_vmbo-gl",
+      "vak": "0153",
+      "schoolsoorten": ["Vmbo-gl", "Vmbo-tl"],
+      "domeinen": [
+        {
+          "id": "dom-v",
+          "naam": "Rekenen",
+          "subdomeinen": [
+            {
+              "id": "sub-v",
+              "naam": "Breuken"
+            }
+          ],
+          "kleur": "rood"
+        }
+      ],
+      "onderwerpen": [
+        {
+          "id": "ow-v1",
+          "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "naam": "Formules lezen",
+          "bereidtVoorOp": ["436fe1c5-1673-45fd-874a-057ac89207ff"],
+          "bron": "voorstel-1"
+        },
+        {
+          "id": "ow-v2",
+          "onder": "sub-v",
+          "naam": "Breuken optellen",
+          "herkomst": "ow-elders"
+        },
+        {
+          "id": "ow-v3",
+          "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "naam": "Vervallen",
+          "archief": true
+        },
+        {
+          "id": "ow-v4",
+          "onder": "436fe1c5-1673-45fd-874a-057ac89207ff",
+          "naam": "Breuken in formules",
+          "herkomst": "ow-elders"
+        }
+      ],
+      "later": 1,
+      "afgehandeld": {
+        "voorstel-2": {
+          "nieuw": true
+        }
+      }
+    },
+    "hash": true,
+    "nummers": {
+      "dom-v": "X1",
+      "sub-v": "X1.1"
+    },
+    "meldingen": [
+      {
+        "soort": "vervalt",
+        "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "ff2b12cd-f333-4654-adb3-176332b11a45",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "436fe1c5-1673-45fd-874a-057ac89207ff",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "136ad79b-887b-4889-8850-9155fafae02f",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "bd1e20ec-930f-4ca8-92cd-48ed40ab8d67",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "7bd4112d-cda1-473f-aef3-0c03dd03d8c5",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "254b5655-1677-4dac-87ab-d569eca56306",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "60fdc8d5-cceb-4fe1-ab29-b33b13746b19",
+        "onderwerp": null,
+        "tm": 2029
+      }
+    ]
+  },
+  {
+    "id": "0153_vmbo-bb",
+    "schoolsoorten": ["Vmbo-bb"],
+    "data": null,
+    "hash": false,
+    "nummers": {},
+    "meldingen": [
+      {
+        "soort": "vervalt",
+        "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "ff2b12cd-f333-4654-adb3-176332b11a45",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "436fe1c5-1673-45fd-874a-057ac89207ff",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "136ad79b-887b-4889-8850-9155fafae02f",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+        "onderwerp": null,
+        "tm": 2029
+      }
+    ]
+  },
+  {
+    "id": "1025_vwo_wiskunde-b-vwo",
+    "schoolsoorten": ["Vwo", "Gymnasium"],
+    "data": {
+      "id": "1025_vwo_wiskunde-b-vwo",
+      "vak": "1025",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "programma": "wiskunde-b-vwo",
+      "hoofdstukken": [
+        {
+          "id": "hs-3",
+          "naam": "Examentraining",
+          "jaarlaag": "6",
+          "periodes": [3],
+          "items": ["3d9e6694-5fc0-4c3f-97a5-1487c0f217ea", "ow-raak"]
+        },
+        {
+          "id": "hs-1",
+          "naam": "H6 Differentiëren",
+          "jaarlaag": "4",
+          "periodes": [2, 3],
+          "items": ["ow-ketting", "ow-oud"]
+        },
+        {
+          "id": "hs-2",
+          "jaarlaag": "5",
+          "periodes": [2],
+          "items": ["ow-merk", "sub-1", "onbekend"]
+        }
+      ]
+    },
+    "hash": true,
+    "plaatsen": [
+      {
+        "hoofdstuk": "hs-1",
+        "item": "ow-ketting",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "hs-2",
+        "item": "ow-merk",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "hs-2",
+        "item": "sub-1",
+        "herhaling": true
+      },
+      {
+        "hoofdstuk": "hs-3",
+        "item": "3d9e6694-5fc0-4c3f-97a5-1487c0f217ea",
+        "herhaling": true
+      },
+      {
+        "hoofdstuk": "hs-3",
+        "item": "ow-raak",
+        "herhaling": true
+      }
+    ],
+    "nietIngepland": [
+      "9d4af4bd-c2ee-4b04-bd4c-432974252720",
+      "2819b9b7-61bb-4031-a511-85a49ef65264",
+      "6fd0cc5a-1cb8-493e-8164-4fb1d6976ccf",
+      "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+      "f8d1d870-e67c-4a71-b3ee-0e29005695c2",
+      "21daf89b-1606-45ed-9b6a-2a030ccf6d45",
+      "68144a11-d2a6-4d47-91b9-1fb5f84efa45",
+      "9469eb83-4ec8-4727-9fed-7e9de825cd17",
+      "86cdda4f-5c2e-477f-a5f3-0cd0c2892178",
+      "0789fc82-4503-4b72-97d3-7d3dae3d6171",
+      "fa4bdc1d-ada8-4874-b8a9-1c124bf55bc6",
+      "cb0f02e8-8ab3-4d26-8a6c-d56ee2b7777e",
+      "14b3cbfa-a564-486d-bb5c-419737ee8e73",
+      "689dc82c-0162-4704-8c8b-d83193432d47",
+      "65362343-e7ab-45a3-8015-f2364ce66be3",
+      "sub-2",
+      "ow-proj",
+      "ow-los"
+    ]
+  },
+  {
+    "id": "x-wisob_vwo_eigen",
+    "schoolsoorten": ["Vwo", "Gymnasium"],
+    "data": null,
+    "hash": false,
+    "plaatsen": [],
+    "nietIngepland": []
+  },
+  {
+    "id": "0153_vmbo-gl_wiskunde-vmbo",
+    "schoolsoorten": ["Vmbo-gl", "Vmbo-tl"],
+    "data": {
+      "id": "0153_vmbo-gl_wiskunde-vmbo",
+      "vak": "0153",
+      "schoolsoorten": ["Vmbo-gl", "Vmbo-tl"],
+      "programma": "wiskunde-vmbo",
+      "hoofdstukken": [
+        {
+          "id": "hs-v",
+          "naam": "H1",
+          "jaarlaag": "3",
+          "periodes": [1],
+          "items": [
+            "ow-v1",
+            "ow-v4",
+            "ow-v2",
+            "dom-v",
+            "ow-v3",
+            "436fe1c5-1673-45fd-874a-057ac89207ff"
+          ]
+        }
+      ]
+    },
+    "hash": true,
+    "plaatsen": [
+      {
+        "hoofdstuk": "hs-v",
+        "item": "ow-v1",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "hs-v",
+        "item": "ow-v4",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "hs-v",
+        "item": "ow-v2",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "hs-v",
+        "item": "dom-v",
+        "herhaling": true
+      },
+      {
+        "hoofdstuk": "hs-v",
+        "item": "436fe1c5-1673-45fd-874a-057ac89207ff",
+        "herhaling": true
+      }
+    ],
+    "nietIngepland": [
+      "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+      "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+      "136ad79b-887b-4889-8850-9155fafae02f",
+      "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+      "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+      "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+      "bd1e20ec-930f-4ca8-92cd-48ed40ab8d67",
+      "7bd4112d-cda1-473f-aef3-0c03dd03d8c5",
+      "254b5655-1677-4dac-87ab-d569eca56306",
+      "60fdc8d5-cceb-4fe1-ab29-b33b13746b19"
+    ]
+  },
+  {
+    "fout": "Onbekend examenprogramma."
+  },
+  {
+    "perId": {
+      "3d9e6694-5fc0-4c3f-97a5-1487c0f217ea": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "1025_vwo",
+            "programma": "wiskunde-b-vwo",
+            "jaarlaag": "6",
+            "periodes": [3],
+            "hoofdstuk": "Examentraining"
+          }
+        ]
+      },
+      "ad110dd1-e8b6-4f94-89e0-03a74df98ac6": {
+        "toetsen": 1,
+        "vragen": 1,
+        "opdrachten": 1,
+        "leerlijn": []
+      },
+      "ow-ketting": {
+        "toetsen": 2,
+        "vragen": 3,
+        "opdrachten": 1,
+        "leerlijn": [
+          {
+            "lijst": "1025_vwo",
+            "programma": "wiskunde-b-vwo",
+            "jaarlaag": "4",
+            "periodes": [2, 3],
+            "hoofdstuk": "H6 Differentiëren"
+          }
+        ]
+      },
+      "ow-merk": {
+        "toetsen": 1,
+        "vragen": 1,
+        "opdrachten": 1,
+        "leerlijn": [
+          {
+            "lijst": "1025_vwo",
+            "programma": "wiskunde-b-vwo",
+            "jaarlaag": "5",
+            "periodes": [2],
+            "hoofdstuk": null
+          }
+        ]
+      },
+      "ow-oud": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "1025_vwo",
+            "programma": "wiskunde-b-vwo",
+            "jaarlaag": "4",
+            "periodes": [2, 3],
+            "hoofdstuk": "H6 Differentiëren"
+          }
+        ]
+      },
+      "ow-raak": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "1025_vwo",
+            "programma": "wiskunde-b-vwo",
+            "jaarlaag": "6",
+            "periodes": [3],
+            "hoofdstuk": "Examentraining"
+          }
+        ]
+      },
+      "sub-1": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "1025_vwo",
+            "programma": "wiskunde-b-vwo",
+            "jaarlaag": "5",
+            "periodes": [2],
+            "hoofdstuk": null
+          }
+        ]
+      }
+    },
+    "compleet": true
+  },
+  {
+    "perId": {},
+    "compleet": true
+  },
+  {
+    "perId": {
+      "436fe1c5-1673-45fd-874a-057ac89207ff": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "dom-v": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v1": {
+        "toetsen": 1,
+        "vragen": 1,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v2": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v3": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v4": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      }
+    },
+    "compleet": true
+  },
+  [
+    {
+      "opdracht": "opdracht_1",
+      "onderwerpen": [
+        {
+          "id": "ow-merk",
+          "naam": "Merkwaardige producten"
+        },
+        {
+          "id": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+          "naam": "Technieken voor differentiëren"
+        },
+        {
+          "id": "ow-ketting",
+          "naam": "Kettingregel"
+        }
+      ]
+    }
+  ],
+  {
+    "stand": {
+      "id": "1025_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "1025_vwo",
+        "vak": "1025",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "dom-1",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "sub-1",
+                "naam": "Herhaling onderbouw",
+                "later": true
+              },
+              {
+                "id": "sub-2",
+                "naam": "Studievaardigheden"
+              },
+              {
+                "id": "sub-3",
+                "naam": "Oud",
+                "archief": true
+              }
+            ]
+          },
+          {
+            "id": "dom-2",
+            "naam": "Weg",
+            "archief": true
+          },
+          {
+            "id": "dom-3",
+            "naam": "Projecten"
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "ow-ketting",
+            "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+            "naam": "Kettingregel",
+            "bron": "wiskunde-b-vwo-044"
+          },
+          {
+            "id": "ow-raak",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Raaklijnen"
+          },
+          {
+            "id": "ow-merk",
+            "onder": "sub-1",
+            "naam": "Merkwaardige producten",
+            "herkomst": "ow-elders",
+            "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"]
+          },
+          {
+            "id": "ow-oud",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Oud onderwerp",
+            "archief": true
+          },
+          {
+            "id": "ow-proj",
+            "onder": "dom-3",
+            "naam": "Onderzoek doen"
+          },
+          {
+            "id": "ow-los",
+            "onder": "dom-3",
+            "naam": "Presenteren"
+          },
+          {
+            "id": "$ow-1",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Formules herleiden",
+            "bron": "wiskunde-b-vwo-001"
+          },
+          {
+            "id": "$ow-2",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Rekenregels voor machten en logaritmen",
+            "bron": "wiskunde-b-vwo-002"
+          }
+        ],
+        "afgehandeld": {
+          "wiskunde-b-vwo-003": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-004": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-005": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-006": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-007": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-008": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-009": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-010": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-011": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-012": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-013": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-014": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-015": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-016": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-017": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-018": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-019": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-020": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-021": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-022": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-023": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-024": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-025": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-026": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-027": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-028": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-029": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-030": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-031": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-032": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-033": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-034": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-035": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-036": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-037": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-038": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-039": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-040": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-041": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-042": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-043": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-045": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-046": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-047": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-048": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-049": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-050": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-051": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-052": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-053": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-054": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-055": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-056": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-057": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-058": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-059": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-060": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-061": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-062": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-063": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-064": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-065": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-066": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-067": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-068": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-069": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-070": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-071": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-072": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-073": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-074": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-075": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-076": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-077": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-078": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-079": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-080": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-081": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-082": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-083": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-084": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-085": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-086": {
+            "nieuw": true
+          }
+        },
+        "nieuwVeld": {
+          "a": 1
+        }
+      },
+      "hash": true,
+      "nummers": {
+        "dom-1": "X1",
+        "dom-3": "X2",
+        "sub-1": "X1.1",
+        "sub-2": "X1.2"
+      },
+      "meldingen": []
+    },
+    "verwijderd": null
+  },
+  {
+    "fout": "Deze voorgestelde onderwerpen bestaan niet."
+  },
+  {
+    "fout": "Deze voorgestelde onderwerpen bestaan niet."
+  },
+  {
+    "stand": {
+      "id": "1025_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "1025_vwo",
+        "vak": "1025",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "dom-1",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "sub-1",
+                "naam": "Herhaling onderbouw",
+                "later": true
+              },
+              {
+                "id": "sub-2",
+                "naam": "Studievaardigheden"
+              },
+              {
+                "id": "sub-3",
+                "naam": "Oud",
+                "archief": true
+              }
+            ]
+          },
+          {
+            "id": "dom-2",
+            "naam": "Weg",
+            "archief": true
+          },
+          {
+            "id": "dom-3",
+            "naam": "Projecten"
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "ow-ketting",
+            "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+            "naam": "Kettingregel",
+            "bron": "wiskunde-b-vwo-044",
+            "archief": true
+          },
+          {
+            "id": "ow-raak",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Raaklijnen"
+          },
+          {
+            "id": "ow-merk",
+            "onder": "sub-1",
+            "naam": "Merkwaardige producten",
+            "herkomst": "ow-elders",
+            "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"]
+          },
+          {
+            "id": "ow-oud",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Oud onderwerp",
+            "archief": true
+          },
+          {
+            "id": "ow-proj",
+            "onder": "dom-3",
+            "naam": "Onderzoek doen"
+          },
+          {
+            "id": "ow-los",
+            "onder": "dom-3",
+            "naam": "Presenteren"
+          },
+          {
+            "id": "$ow-1",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Formules herleiden",
+            "bron": "wiskunde-b-vwo-001"
+          },
+          {
+            "id": "$ow-2",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Rekenregels voor machten en logaritmen",
+            "bron": "wiskunde-b-vwo-002"
+          }
+        ],
+        "afgehandeld": {
+          "wiskunde-b-vwo-003": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-004": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-005": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-006": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-007": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-008": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-009": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-010": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-011": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-012": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-013": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-014": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-015": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-016": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-017": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-018": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-019": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-020": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-021": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-022": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-023": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-024": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-025": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-026": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-027": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-028": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-029": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-030": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-031": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-032": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-033": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-034": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-035": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-036": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-037": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-038": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-039": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-040": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-041": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-042": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-043": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-045": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-046": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-047": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-048": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-049": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-050": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-051": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-052": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-053": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-054": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-055": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-056": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-057": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-058": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-059": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-060": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-061": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-062": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-063": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-064": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-065": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-066": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-067": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-068": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-069": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-070": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-071": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-072": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-073": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-074": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-075": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-076": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-077": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-078": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-079": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-080": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-081": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-082": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-083": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-084": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-085": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-086": {
+            "nieuw": true
+          }
+        },
+        "nieuwVeld": {
+          "a": 1
+        }
+      },
+      "hash": true,
+      "nummers": {
+        "dom-1": "X1",
+        "dom-3": "X2",
+        "sub-1": "X1.1",
+        "sub-2": "X1.2"
+      },
+      "meldingen": []
+    },
+    "verwijderd": "archief"
+  },
+  {
+    "stand": {
+      "id": "1025_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "1025_vwo",
+        "vak": "1025",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "dom-1",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "sub-1",
+                "naam": "Herhaling onderbouw",
+                "later": true
+              },
+              {
+                "id": "sub-2",
+                "naam": "Studievaardigheden"
+              },
+              {
+                "id": "sub-3",
+                "naam": "Oud",
+                "archief": true
+              }
+            ]
+          },
+          {
+            "id": "dom-2",
+            "naam": "Weg",
+            "archief": true
+          },
+          {
+            "id": "dom-3",
+            "naam": "Projecten"
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "ow-ketting",
+            "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+            "naam": "Kettingregel",
+            "bron": "wiskunde-b-vwo-044",
+            "archief": true
+          },
+          {
+            "id": "ow-raak",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Raaklijnen"
+          },
+          {
+            "id": "ow-merk",
+            "onder": "sub-1",
+            "naam": "Merkwaardige producten",
+            "herkomst": "ow-elders",
+            "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"]
+          },
+          {
+            "id": "ow-oud",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Oud onderwerp",
+            "archief": true
+          },
+          {
+            "id": "ow-proj",
+            "onder": "dom-3",
+            "naam": "Onderzoek doen"
+          },
+          {
+            "id": "$ow-1",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Formules herleiden",
+            "bron": "wiskunde-b-vwo-001"
+          },
+          {
+            "id": "$ow-2",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Rekenregels voor machten en logaritmen",
+            "bron": "wiskunde-b-vwo-002"
+          }
+        ],
+        "afgehandeld": {
+          "wiskunde-b-vwo-003": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-004": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-005": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-006": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-007": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-008": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-009": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-010": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-011": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-012": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-013": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-014": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-015": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-016": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-017": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-018": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-019": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-020": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-021": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-022": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-023": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-024": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-025": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-026": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-027": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-028": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-029": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-030": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-031": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-032": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-033": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-034": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-035": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-036": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-037": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-038": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-039": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-040": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-041": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-042": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-043": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-045": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-046": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-047": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-048": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-049": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-050": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-051": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-052": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-053": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-054": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-055": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-056": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-057": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-058": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-059": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-060": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-061": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-062": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-063": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-064": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-065": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-066": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-067": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-068": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-069": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-070": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-071": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-072": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-073": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-074": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-075": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-076": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-077": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-078": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-079": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-080": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-081": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-082": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-083": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-084": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-085": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-086": {
+            "nieuw": true
+          }
+        },
+        "nieuwVeld": {
+          "a": 1
+        }
+      },
+      "hash": true,
+      "nummers": {
+        "dom-1": "X1",
+        "dom-3": "X2",
+        "sub-1": "X1.1",
+        "sub-2": "X1.2"
+      },
+      "meldingen": []
+    },
+    "verwijderd": "weg"
+  },
+  {
+    "stand": {
+      "id": "1025_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "1025_vwo",
+        "vak": "1025",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "dom-1",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "sub-1",
+                "naam": "Herhaling onderbouw",
+                "later": true
+              },
+              {
+                "id": "sub-2",
+                "naam": "Studievaardigheden"
+              },
+              {
+                "id": "sub-3",
+                "naam": "Oud",
+                "archief": true
+              }
+            ]
+          },
+          {
+            "id": "dom-2",
+            "naam": "Weg",
+            "archief": true
+          },
+          {
+            "id": "dom-3",
+            "naam": "Projecten"
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "ow-ketting",
+            "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+            "naam": "Kettingregel",
+            "bron": "wiskunde-b-vwo-044",
+            "archief": true
+          },
+          {
+            "id": "ow-raak",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Raaklijnen"
+          },
+          {
+            "id": "ow-merk",
+            "onder": "sub-1",
+            "naam": "Merkwaardige producten",
+            "herkomst": "ow-elders",
+            "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"]
+          },
+          {
+            "id": "ow-oud",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Oud onderwerp",
+            "archief": true
+          },
+          {
+            "id": "ow-proj",
+            "onder": "dom-3",
+            "naam": "Onderzoek doen"
+          },
+          {
+            "id": "$ow-2",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Rekenregels voor machten en logaritmen",
+            "bron": "wiskunde-b-vwo-002"
+          }
+        ],
+        "afgehandeld": {
+          "wiskunde-b-vwo-001": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-003": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-004": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-005": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-006": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-007": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-008": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-009": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-010": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-011": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-012": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-013": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-014": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-015": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-016": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-017": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-018": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-019": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-020": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-021": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-022": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-023": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-024": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-025": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-026": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-027": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-028": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-029": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-030": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-031": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-032": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-033": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-034": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-035": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-036": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-037": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-038": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-039": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-040": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-041": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-042": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-043": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-045": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-046": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-047": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-048": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-049": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-050": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-051": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-052": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-053": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-054": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-055": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-056": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-057": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-058": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-059": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-060": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-061": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-062": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-063": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-064": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-065": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-066": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-067": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-068": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-069": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-070": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-071": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-072": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-073": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-074": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-075": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-076": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-077": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-078": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-079": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-080": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-081": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-082": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-083": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-084": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-085": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-086": {
+            "nieuw": true
+          }
+        },
+        "nieuwVeld": {
+          "a": 1
+        }
+      },
+      "hash": true,
+      "nummers": {
+        "dom-1": "X1",
+        "dom-3": "X2",
+        "sub-1": "X1.1",
+        "sub-2": "X1.2"
+      },
+      "meldingen": []
+    },
+    "verwijderd": "weg"
+  },
+  {
+    "stand": {
+      "id": "1025_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "1025_vwo",
+        "vak": "1025",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "dom-1",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "sub-1",
+                "naam": "Herhaling onderbouw",
+                "archief": true,
+                "later": true
+              },
+              {
+                "id": "sub-2",
+                "naam": "Studievaardigheden"
+              },
+              {
+                "id": "sub-3",
+                "naam": "Oud",
+                "archief": true
+              }
+            ]
+          },
+          {
+            "id": "dom-2",
+            "naam": "Weg",
+            "archief": true
+          },
+          {
+            "id": "dom-3",
+            "naam": "Projecten"
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "ow-ketting",
+            "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+            "naam": "Kettingregel",
+            "bron": "wiskunde-b-vwo-044",
+            "archief": true
+          },
+          {
+            "id": "ow-raak",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Raaklijnen"
+          },
+          {
+            "id": "ow-merk",
+            "onder": "sub-1",
+            "naam": "Merkwaardige producten",
+            "herkomst": "ow-elders",
+            "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"],
+            "archief": true
+          },
+          {
+            "id": "ow-oud",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Oud onderwerp",
+            "archief": true
+          },
+          {
+            "id": "ow-proj",
+            "onder": "dom-3",
+            "naam": "Onderzoek doen"
+          },
+          {
+            "id": "$ow-2",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Rekenregels voor machten en logaritmen",
+            "bron": "wiskunde-b-vwo-002"
+          }
+        ],
+        "afgehandeld": {
+          "wiskunde-b-vwo-001": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-003": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-004": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-005": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-006": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-007": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-008": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-009": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-010": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-011": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-012": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-013": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-014": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-015": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-016": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-017": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-018": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-019": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-020": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-021": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-022": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-023": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-024": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-025": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-026": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-027": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-028": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-029": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-030": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-031": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-032": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-033": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-034": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-035": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-036": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-037": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-038": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-039": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-040": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-041": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-042": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-043": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-045": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-046": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-047": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-048": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-049": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-050": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-051": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-052": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-053": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-054": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-055": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-056": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-057": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-058": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-059": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-060": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-061": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-062": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-063": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-064": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-065": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-066": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-067": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-068": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-069": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-070": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-071": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-072": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-073": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-074": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-075": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-076": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-077": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-078": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-079": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-080": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-081": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-082": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-083": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-084": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-085": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-086": {
+            "nieuw": true
+          }
+        },
+        "nieuwVeld": {
+          "a": 1
+        }
+      },
+      "hash": true,
+      "nummers": {
+        "dom-1": "X1",
+        "dom-3": "X2",
+        "sub-2": "X1.1"
+      },
+      "meldingen": []
+    },
+    "verwijderd": "archief"
+  },
+  {
+    "fout": "Dit onderwerp of domein staat niet meer in de lijst: een collega was je voor."
+  },
+  {
+    "stand": {
+      "id": "x-wisob_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "x-wisob_vwo",
+        "vak": "x-wisob",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "$dom-1",
+            "naam": "Projecten",
+            "herkomst": "dom-3"
+          },
+          {
+            "id": "$dom-2",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "$sub-1",
+                "naam": "Studievaardigheden",
+                "herkomst": "sub-2"
+              }
+            ],
+            "herkomst": "dom-1"
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "$ow-3",
+            "onder": "$dom-1",
+            "naam": "Onderzoek doen",
+            "herkomst": "ow-proj"
+          }
+        ]
+      },
+      "hash": true,
+      "nummers": {
+        "$dom-1": "X1",
+        "$dom-2": "X2",
+        "$sub-1": "X2.1"
+      },
+      "meldingen": []
+    },
+    "verwijderd": null
+  },
+  {
+    "fout": "Kies eerst onder welk subdomein \"Raaklijnen\" komt."
+  },
+  {
+    "stand": {
+      "id": "x-wisob_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "x-wisob_vwo",
+        "vak": "x-wisob",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "$dom-1",
+            "naam": "Projecten",
+            "herkomst": "dom-3"
+          },
+          {
+            "id": "$dom-2",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "$sub-1",
+                "naam": "Studievaardigheden",
+                "herkomst": "sub-2"
+              }
+            ],
+            "herkomst": "dom-1"
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "$ow-3",
+            "onder": "$dom-1",
+            "naam": "Onderzoek doen",
+            "herkomst": "ow-proj"
+          },
+          {
+            "id": "$ow-4",
+            "onder": "$dom-1",
+            "naam": "Raaklijnen",
+            "herkomst": "ow-raak"
+          }
+        ]
+      },
+      "hash": true,
+      "nummers": {
+        "$dom-1": "X1",
+        "$dom-2": "X2",
+        "$sub-1": "X2.1"
+      },
+      "meldingen": []
+    },
+    "verwijderd": null
+  },
+  {
+    "fout": "Een gekozen onderwerp staat niet meer in de lijst. Open het venster opnieuw."
+  },
+  {
+    "fout": "Kies een andere lijst om van te kopiëren."
+  },
+  {
+    "fout": "Die lijst heeft nog geen onderwerpen."
+  },
+  {
+    "stand": {
+      "id": "1025_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "1025_vwo",
+        "vak": "1025",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "dom-1",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "sub-1",
+                "naam": "Herhaling onderbouw",
+                "archief": true,
+                "later": true
+              },
+              {
+                "id": "sub-2",
+                "naam": "Studievaardigheden"
+              },
+              {
+                "id": "sub-3",
+                "naam": "Oud",
+                "archief": true
+              }
+            ]
+          },
+          {
+            "id": "dom-2",
+            "naam": "Weg",
+            "archief": true
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "ow-ketting",
+            "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+            "naam": "Kettingregel",
+            "bron": "wiskunde-b-vwo-044",
+            "archief": true
+          },
+          {
+            "id": "ow-raak",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Raaklijnen"
+          },
+          {
+            "id": "ow-merk",
+            "onder": "sub-1",
+            "naam": "Merkwaardige producten",
+            "herkomst": "ow-elders",
+            "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"],
+            "archief": true
+          },
+          {
+            "id": "ow-oud",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Oud onderwerp",
+            "archief": true
+          },
+          {
+            "id": "$ow-2",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Rekenregels voor machten en logaritmen",
+            "bron": "wiskunde-b-vwo-002"
+          }
+        ],
+        "afgehandeld": {
+          "wiskunde-b-vwo-001": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-003": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-004": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-005": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-006": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-007": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-008": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-009": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-010": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-011": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-012": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-013": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-014": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-015": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-016": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-017": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-018": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-019": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-020": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-021": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-022": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-023": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-024": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-025": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-026": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-027": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-028": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-029": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-030": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-031": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-032": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-033": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-034": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-035": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-036": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-037": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-038": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-039": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-040": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-041": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-042": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-043": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-045": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-046": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-047": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-048": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-049": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-050": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-051": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-052": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-053": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-054": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-055": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-056": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-057": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-058": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-059": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-060": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-061": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-062": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-063": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-064": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-065": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-066": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-067": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-068": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-069": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-070": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-071": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-072": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-073": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-074": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-075": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-076": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-077": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-078": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-079": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-080": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-081": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-082": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-083": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-084": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-085": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-086": {
+            "nieuw": true
+          }
+        },
+        "nieuwVeld": {
+          "a": 1
+        }
+      },
+      "hash": true,
+      "nummers": {
+        "dom-1": "X1",
+        "sub-2": "X1.1"
+      },
+      "meldingen": []
+    },
+    "verwijderd": "weg"
+  },
+  {
+    "stand": {
+      "id": "1025_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "1025_vwo",
+        "vak": "1025",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "dom-1",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "sub-1",
+                "naam": "Herhaling onderbouw",
+                "archief": true,
+                "later": true
+              }
+            ],
+            "archief": true
+          },
+          {
+            "id": "dom-2",
+            "naam": "Weg",
+            "archief": true
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "ow-ketting",
+            "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+            "naam": "Kettingregel",
+            "bron": "wiskunde-b-vwo-044",
+            "archief": true
+          },
+          {
+            "id": "ow-raak",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Raaklijnen"
+          },
+          {
+            "id": "ow-merk",
+            "onder": "sub-1",
+            "naam": "Merkwaardige producten",
+            "herkomst": "ow-elders",
+            "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"],
+            "archief": true
+          },
+          {
+            "id": "ow-oud",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Oud onderwerp",
+            "archief": true
+          },
+          {
+            "id": "$ow-2",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Rekenregels voor machten en logaritmen",
+            "bron": "wiskunde-b-vwo-002"
+          }
+        ],
+        "afgehandeld": {
+          "wiskunde-b-vwo-001": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-003": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-004": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-005": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-006": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-007": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-008": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-009": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-010": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-011": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-012": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-013": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-014": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-015": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-016": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-017": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-018": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-019": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-020": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-021": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-022": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-023": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-024": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-025": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-026": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-027": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-028": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-029": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-030": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-031": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-032": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-033": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-034": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-035": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-036": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-037": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-038": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-039": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-040": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-041": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-042": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-043": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-045": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-046": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-047": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-048": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-049": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-050": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-051": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-052": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-053": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-054": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-055": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-056": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-057": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-058": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-059": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-060": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-061": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-062": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-063": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-064": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-065": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-066": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-067": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-068": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-069": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-070": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-071": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-072": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-073": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-074": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-075": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-076": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-077": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-078": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-079": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-080": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-081": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-082": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-083": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-084": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-085": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-086": {
+            "nieuw": true
+          }
+        },
+        "nieuwVeld": {
+          "a": 1
+        }
+      },
+      "hash": true,
+      "nummers": {},
+      "meldingen": []
+    },
+    "verwijderd": "archief"
+  },
+  {
+    "stand": {
+      "id": "1025_vwo",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "data": {
+        "id": "1025_vwo",
+        "vak": "1025",
+        "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [
+          {
+            "id": "dom-1",
+            "naam": "Basisvaardigheden",
+            "subdomeinen": [
+              {
+                "id": "sub-1",
+                "naam": "Herhaling onderbouw",
+                "archief": true,
+                "later": true
+              }
+            ],
+            "archief": true
+          },
+          {
+            "id": "dom-2",
+            "naam": "Weg",
+            "archief": true
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "ow-ketting",
+            "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+            "naam": "Kettingregel",
+            "bron": "wiskunde-b-vwo-044"
+          },
+          {
+            "id": "ow-raak",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Raaklijnen"
+          },
+          {
+            "id": "ow-merk",
+            "onder": "sub-1",
+            "naam": "Merkwaardige producten",
+            "herkomst": "ow-elders",
+            "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"],
+            "archief": true
+          },
+          {
+            "id": "ow-oud",
+            "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+            "naam": "Oud onderwerp",
+            "archief": true
+          },
+          {
+            "id": "$ow-2",
+            "onder": "2d3f4de2-6790-401f-96a2-58abef8bb3be",
+            "naam": "Rekenregels voor machten en logaritmen",
+            "bron": "wiskunde-b-vwo-002"
+          }
+        ],
+        "afgehandeld": {
+          "wiskunde-b-vwo-001": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-003": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-004": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-005": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-006": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-007": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-008": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-009": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-010": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-011": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-012": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-013": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-014": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-015": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-016": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-017": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-018": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-019": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-020": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-021": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-022": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-023": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-024": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-025": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-026": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-027": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-028": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-029": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-030": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-031": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-032": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-033": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-034": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-035": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-036": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-037": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-038": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-039": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-040": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-041": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-042": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-043": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-045": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-046": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-047": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-048": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-049": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-050": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-051": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-052": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-053": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-054": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-055": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-056": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-057": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-058": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-059": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-060": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-061": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-062": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-063": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-064": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-065": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-066": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-067": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-068": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-069": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-070": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-071": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-072": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-073": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-074": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-075": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-076": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-077": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-078": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-079": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-080": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-081": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-082": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-083": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-084": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-085": {
+            "nieuw": true
+          },
+          "wiskunde-b-vwo-086": {
+            "nieuw": true
+          }
+        },
+        "nieuwVeld": {
+          "a": 1
+        }
+      },
+      "hash": true,
+      "nummers": {},
+      "meldingen": []
+    },
+    "verwijderd": null
+  },
+  {
+    "fout": "Er is geen gedeelde lijst van vmbo-gl en vmbo-tl."
+  },
+  {
+    "stand": {
+      "id": "0153_vmbo-gl",
+      "schoolsoorten": ["Vmbo-gl"],
+      "data": {
+        "id": "0153_vmbo-gl",
+        "vak": "0153",
+        "schoolsoorten": ["Vmbo-gl"],
+        "domeinen": [
+          {
+            "id": "dom-v",
+            "naam": "Rekenen",
+            "subdomeinen": [
+              {
+                "id": "sub-v",
+                "naam": "Breuken"
+              }
+            ],
+            "kleur": "rood"
+          }
+        ],
+        "onderwerpen": [
+          {
+            "id": "ow-v1",
+            "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
+            "naam": "Formules lezen",
+            "bereidtVoorOp": ["436fe1c5-1673-45fd-874a-057ac89207ff"],
+            "bron": "voorstel-1"
+          },
+          {
+            "id": "ow-v2",
+            "onder": "sub-v",
+            "naam": "Breuken optellen",
+            "herkomst": "ow-elders"
+          },
+          {
+            "id": "ow-v3",
+            "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
+            "naam": "Vervallen",
+            "archief": true
+          },
+          {
+            "id": "ow-v4",
+            "onder": "436fe1c5-1673-45fd-874a-057ac89207ff",
+            "naam": "Breuken in formules",
+            "herkomst": "ow-elders"
+          }
+        ],
+        "later": 1,
+        "afgehandeld": {
+          "voorstel-2": {
+            "nieuw": true
+          }
+        }
+      },
+      "hash": true,
+      "nummers": {
+        "dom-v": "X1",
+        "sub-v": "X1.1"
+      },
+      "meldingen": [
+        {
+          "soort": "vervalt",
+          "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "436fe1c5-1673-45fd-874a-057ac89207ff",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "136ad79b-887b-4889-8850-9155fafae02f",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "bd1e20ec-930f-4ca8-92cd-48ed40ab8d67",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "7bd4112d-cda1-473f-aef3-0c03dd03d8c5",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "254b5655-1677-4dac-87ab-d569eca56306",
+          "onderwerp": null,
+          "tm": 2029
+        },
+        {
+          "soort": "vervalt",
+          "id": "60fdc8d5-cceb-4fe1-ab29-b33b13746b19",
+          "onderwerp": null,
+          "tm": 2029
+        }
+      ]
+    },
+    "verwijderd": null
+  },
+  {
+    "id": "0153_vmbo-tl",
+    "schoolsoorten": ["Vmbo-tl"],
+    "data": {
+      "id": "0153_vmbo-tl",
+      "vak": "0153",
+      "schoolsoorten": ["Vmbo-tl"],
+      "domeinen": [
+        {
+          "id": "$dom-3",
+          "naam": "Rekenen",
+          "subdomeinen": [
+            {
+              "id": "$sub-2",
+              "naam": "Breuken",
+              "herkomst": "sub-v"
+            }
+          ],
+          "herkomst": "dom-v",
+          "kleur": "rood"
+        }
+      ],
+      "onderwerpen": [
+        {
+          "id": "$ow-5",
+          "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "naam": "Formules lezen",
+          "herkomst": "ow-v1",
+          "bereidtVoorOp": ["436fe1c5-1673-45fd-874a-057ac89207ff"]
+        },
+        {
+          "id": "$ow-6",
+          "onder": "$sub-2",
+          "naam": "Breuken optellen",
+          "herkomst": "ow-elders"
+        },
+        {
+          "id": "$ow-7",
+          "onder": "436fe1c5-1673-45fd-874a-057ac89207ff",
+          "naam": "Breuken in formules",
+          "herkomst": "ow-elders"
+        }
+      ],
+      "afgehandeld": {
+        "voorstel-1": {
+          "nieuw": true
+        },
+        "voorstel-2": {
+          "nieuw": true
+        }
+      },
+      "later": 1
+    },
+    "hash": true,
+    "nummers": {
+      "$dom-3": "X1",
+      "$sub-2": "X1.1"
+    },
+    "meldingen": [
+      {
+        "soort": "vervalt",
+        "id": "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "ff2b12cd-f333-4654-adb3-176332b11a45",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "436fe1c5-1673-45fd-874a-057ac89207ff",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "136ad79b-887b-4889-8850-9155fafae02f",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "bd1e20ec-930f-4ca8-92cd-48ed40ab8d67",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "7bd4112d-cda1-473f-aef3-0c03dd03d8c5",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "254b5655-1677-4dac-87ab-d569eca56306",
+        "onderwerp": null,
+        "tm": 2029
+      },
+      {
+        "soort": "vervalt",
+        "id": "60fdc8d5-cceb-4fe1-ab29-b33b13746b19",
+        "onderwerp": null,
+        "tm": 2029
+      }
+    ]
+  },
+  {
+    "perId": {
+      "436fe1c5-1673-45fd-874a-057ac89207ff": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-tl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "$dom-3": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-tl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "$ow-5": {
+        "toetsen": 1,
+        "vragen": 1,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-tl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "$ow-6": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-tl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "$ow-7": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-tl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      }
+    },
+    "compleet": true
+  },
+  {
+    "perId": {
+      "436fe1c5-1673-45fd-874a-057ac89207ff": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "dom-v": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v1": {
+        "toetsen": 1,
+        "vragen": 1,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v2": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v3": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      },
+      "ow-v4": {
+        "toetsen": 0,
+        "vragen": 0,
+        "opdrachten": 0,
+        "leerlijn": [
+          {
+            "lijst": "0153_vmbo-gl",
+            "programma": "wiskunde-vmbo",
+            "jaarlaag": "3",
+            "periodes": [1],
+            "hoofdstuk": "H1"
+          }
+        ]
+      }
+    },
+    "compleet": true
+  },
+  {
+    "id": "0153_vmbo-tl_wiskunde-vmbo",
+    "schoolsoorten": ["Vmbo-tl"],
+    "data": {
+      "id": "0153_vmbo-tl_wiskunde-vmbo",
+      "vak": "0153",
+      "schoolsoorten": ["Vmbo-tl"],
+      "programma": "wiskunde-vmbo",
+      "hoofdstukken": [
+        {
+          "id": "$hs-1",
+          "naam": "H1",
+          "jaarlaag": "3",
+          "periodes": [1],
+          "items": ["$ow-5", "$ow-7", "$ow-6", "$dom-3", "436fe1c5-1673-45fd-874a-057ac89207ff"]
+        }
+      ]
+    },
+    "hash": true,
+    "plaatsen": [
+      {
+        "hoofdstuk": "$hs-1",
+        "item": "$ow-5",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "$hs-1",
+        "item": "$ow-7",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "$hs-1",
+        "item": "$ow-6",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "$hs-1",
+        "item": "$dom-3",
+        "herhaling": true
+      },
+      {
+        "hoofdstuk": "$hs-1",
+        "item": "436fe1c5-1673-45fd-874a-057ac89207ff",
+        "herhaling": true
+      }
+    ],
+    "nietIngepland": [
+      "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+      "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+      "136ad79b-887b-4889-8850-9155fafae02f",
+      "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+      "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+      "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+      "bd1e20ec-930f-4ca8-92cd-48ed40ab8d67",
+      "7bd4112d-cda1-473f-aef3-0c03dd03d8c5",
+      "254b5655-1677-4dac-87ab-d569eca56306",
+      "60fdc8d5-cceb-4fe1-ab29-b33b13746b19"
+    ]
+  },
+  {
+    "id": "0153_vmbo-gl_wiskunde-vmbo",
+    "schoolsoorten": ["Vmbo-gl"],
+    "data": {
+      "id": "0153_vmbo-gl_wiskunde-vmbo",
+      "vak": "0153",
+      "schoolsoorten": ["Vmbo-gl"],
+      "programma": "wiskunde-vmbo",
+      "hoofdstukken": [
+        {
+          "id": "hs-v",
+          "naam": "H1",
+          "jaarlaag": "3",
+          "periodes": [1],
+          "items": [
+            "ow-v1",
+            "ow-v4",
+            "ow-v2",
+            "dom-v",
+            "ow-v3",
+            "436fe1c5-1673-45fd-874a-057ac89207ff"
+          ]
+        }
+      ]
+    },
+    "hash": true,
+    "plaatsen": [
+      {
+        "hoofdstuk": "hs-v",
+        "item": "ow-v1",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "hs-v",
+        "item": "ow-v4",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "hs-v",
+        "item": "ow-v2",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "hs-v",
+        "item": "dom-v",
+        "herhaling": true
+      },
+      {
+        "hoofdstuk": "hs-v",
+        "item": "436fe1c5-1673-45fd-874a-057ac89207ff",
+        "herhaling": true
+      }
+    ],
+    "nietIngepland": [
+      "59ae47fe-b3b9-4c82-92dd-55d1ba520dfe",
+      "e659b3dc-f4cf-4ccc-9c8b-c6c618811610",
+      "136ad79b-887b-4889-8850-9155fafae02f",
+      "2af345ce-9ef0-444d-9e6d-51f11dbddbe9",
+      "a6f1131d-9215-444e-ab70-a6e41889ce8b",
+      "b28a3cd5-d6ca-4a19-8213-fb5dc5de8aa5",
+      "bd1e20ec-930f-4ca8-92cd-48ed40ab8d67",
+      "7bd4112d-cda1-473f-aef3-0c03dd03d8c5",
+      "254b5655-1677-4dac-87ab-d569eca56306",
+      "60fdc8d5-cceb-4fe1-ab29-b33b13746b19"
+    ]
+  },
+  {
+    "id": "1025_vwo_wiskunde-b-vwo",
+    "schoolsoorten": ["Vwo", "Gymnasium"],
+    "data": {
+      "id": "1025_vwo_wiskunde-b-vwo",
+      "vak": "1025",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "programma": "wiskunde-b-vwo",
+      "hoofdstukken": [
+        {
+          "id": "hs-3",
+          "naam": "Examentraining",
+          "jaarlaag": "6",
+          "periodes": [3],
+          "items": ["3d9e6694-5fc0-4c3f-97a5-1487c0f217ea", "ow-raak"]
+        },
+        {
+          "id": "hs-1",
+          "naam": "H6 Differentiëren",
+          "jaarlaag": "4",
+          "periodes": [2, 3],
+          "items": ["ow-ketting", "ow-oud"]
+        },
+        {
+          "id": "hs-2",
+          "jaarlaag": "5",
+          "periodes": [2],
+          "items": ["ow-merk", "sub-1", "onbekend"]
+        }
+      ]
+    },
+    "hash": true,
+    "plaatsen": [
+      {
+        "hoofdstuk": "hs-1",
+        "item": "ow-ketting",
+        "herhaling": false
+      },
+      {
+        "hoofdstuk": "hs-3",
+        "item": "3d9e6694-5fc0-4c3f-97a5-1487c0f217ea",
+        "herhaling": true
+      },
+      {
+        "hoofdstuk": "hs-3",
+        "item": "ow-raak",
+        "herhaling": true
+      }
+    ],
+    "nietIngepland": [
+      "9d4af4bd-c2ee-4b04-bd4c-432974252720",
+      "2819b9b7-61bb-4031-a511-85a49ef65264",
+      "6fd0cc5a-1cb8-493e-8164-4fb1d6976ccf",
+      "$ow-2",
+      "f8d1d870-e67c-4a71-b3ee-0e29005695c2",
+      "21daf89b-1606-45ed-9b6a-2a030ccf6d45",
+      "68144a11-d2a6-4d47-91b9-1fb5f84efa45",
+      "9469eb83-4ec8-4727-9fed-7e9de825cd17",
+      "86cdda4f-5c2e-477f-a5f3-0cd0c2892178",
+      "0789fc82-4503-4b72-97d3-7d3dae3d6171",
+      "fa4bdc1d-ada8-4874-b8a9-1c124bf55bc6",
+      "cb0f02e8-8ab3-4d26-8a6c-d56ee2b7777e",
+      "14b3cbfa-a564-486d-bb5c-419737ee8e73",
+      "689dc82c-0162-4704-8c8b-d83193432d47",
+      "65362343-e7ab-45a3-8015-f2364ce66be3"
+    ]
+  }
+]

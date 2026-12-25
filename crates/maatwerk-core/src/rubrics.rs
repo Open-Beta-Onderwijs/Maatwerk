@@ -10,7 +10,9 @@
 //!   `school.json` `minAppVersion` to [`PO_MIN_APP_VERSION`] first (an additive change within v3:
 //!   an older app would list PO observaties in its test screens and know nothing of rubrics).
 //!   Since decision 228 every folder this app opens has `minAppVersion` 0.47.0 at least, so
-//!   these raises (0.12-0.45) are skipped: [`ensure_min_app_version`] acts only above it.
+//!   these raises (0.12-0.45) are skipped: [`ensure_min_app_version`] acts only above it. The one
+//!   raise above it is that of 1.5: the first list of eindtermen, leerlijn, link to an onderwerp,
+//!   MC question or eleventh opgave (M5 decision 107).
 //! - [`guard_delete`]: a rubric in use cannot be deleted.
 //!
 //! The rules themselves are in `maatwerk_grades::rubric` (also compiled for the UI).
@@ -275,8 +277,17 @@ pub(crate) fn guard_write(
     } else {
         None
     };
-    // Every raise here is below the folder floor (decision 228): no CAS check, no
-    // `school.json` read (review 1.0 m31). Kept for a later raise above it.
+    let needs_1_5 = crate::eindtermen::bestand::check_write(storage, rel, value)?
+        || (is_exam_path(rel.as_str()) && crate::eindtermen::bestand::exam_needs_1_5(value))
+        || (crate::versies::opdracht_json_id(rel.as_str()).is_some()
+            && crate::eindtermen::bestand::has_onderwerpen(value));
+    let raise = if needs_1_5 {
+        Some(crate::eindtermen::bestand::MIN_APP_VERSION)
+    } else {
+        raise
+    };
+    // Every other raise is below the folder floor (decision 228): no CAS check, no
+    // `school.json` read (review 1.0 m31).
     if let Some(min) = raise.filter(|min| app_version::above_floor(min)) {
         // A write that will fail its CAS raises nothing (review 21 m1); the commit checks again.
         if !storage.expect_holds(rel, expect)? {
@@ -285,7 +296,18 @@ pub(crate) fn guard_write(
                 updated_by: None,
             });
         }
-        ensure_min_app_version(storage, min)?;
+        if raises(storage, min)? {
+            // The raise cannot be undone: what the commit refuses under its lock is asked before it
+            // too (review M5.4 M1). The commit checks again.
+            if expect != Expect::Unreadable
+                && let Err(e @ Error::Tampered { .. }) = storage.read_bytes(rel)
+            {
+                return Err(e);
+            }
+            guard_under_lock(storage, rel, value, expect)?;
+            crate::locks::guard_write(storage, rel, value)?;
+            ensure_min_app_version(storage, min)?;
+        }
     }
     Ok(())
 }
@@ -428,6 +450,16 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
         "Deze rubric is in gebruik bij {} en kan niet verwijderd worden",
         pos_text(&pos, subject)
     )))
+}
+
+/// Whether [`ensure_min_app_version`] would write now.
+fn raises(storage: &Storage, min: &str) -> Result<bool> {
+    let school = storage.read_json(&RelPath::parse("school.json")?)?;
+    Ok(match school {
+        Some(Value::Object(school)) => app_version::below(&school, min),
+        // Missing: it says so in the log.
+        school => school.is_none(),
+    })
 }
 
 /// Raises `school.json` `minAppVersion` to `min` when it is absent, empty or lower. A missing

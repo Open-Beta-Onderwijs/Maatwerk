@@ -9,6 +9,7 @@
 use serde_json::{Map, Value};
 
 use super::{Role, Session, effective_role, forbidden, rtti_template_vak, score_file};
+use crate::eindtermen::bestand::{LeerlijnNaam, LijstNaam};
 use crate::error::{Error, Result};
 use crate::ids::text_list;
 use crate::paths::{RelPath, is_year_name as is_year};
@@ -47,6 +48,10 @@ pub enum Kind {
     Opdracht { id: String, json: bool },
     /// `templates/rtti/<vakcode>_<jaar>.json`: the vakcode.
     Rtti(String),
+    /// `eindtermen/<vak>_<soort>.json`: the vak.
+    Eindtermen(String),
+    /// `leerlijn/<vak>_<soort>_<programma>.json`: the vak.
+    Leerlijn(String),
     /// Berichten and their read state: only through the berichten commands.
     Berichten,
     /// Anything else: `sleutels.json`, `snapshots/**`, unknown paths. Nobody through the UI.
@@ -96,6 +101,12 @@ pub fn kind_of(rel: &str) -> Kind {
             }
             if let Some(vak) = rtti_template_vak(rel) {
                 return Kind::Rtti(vak);
+            }
+            if let Some(naam) = LijstNaam::of_path(rel) {
+                return Kind::Eindtermen(naam.vak);
+            }
+            if let Some(naam) = LeerlijnNaam::of_path(rel) {
+                return Kind::Leerlijn(naam.lijst.vak);
             }
             Kind::Other
         }
@@ -179,6 +190,25 @@ impl Access {
                 .is_some_and(|sectie| SchoolVakken::of(storage).owns(sectie, vakken))
     }
 
+    /// Whether the session reads the eindtermen and leerlijn of a vak (M5 decisions 50 and 77):
+    /// the sectie that has it, its gast too, and the admin.
+    fn reads_eindtermen(&self, storage: &Storage, vak: &str) -> bool {
+        self.is_admin()
+            || self
+                .vak()
+                .is_some_and(|sectie| SchoolVakken::of(storage).is_van(sectie, vak))
+    }
+
+    /// [`Self::reads_eindtermen`] as an error, for the commands about one vak.
+    pub(crate) fn check_eindtermen_read(&self, storage: &Storage, vak: &str) -> Result<()> {
+        self.require_login()?;
+        if self.reads_eindtermen(storage, vak) {
+            Ok(())
+        } else {
+            Err(forbidden("Dit vak hoort niet bij je inlog."))
+        }
+    }
+
     /// Whether the session may read `rel`, whose content is `value` when the rule depends on
     /// it (`None`: not read, or the file does not exist). A rule that needs the content and
     /// gets none allows: a missing file reads as nothing anyway, and a caller that could not
@@ -206,6 +236,7 @@ impl Access {
             Kind::Group | Kind::Exam | Kind::Rubric => subject_fits(value),
             Kind::Score(vak) => self.reads_vak(&vak),
             Kind::Rtti(vak) => self.owns(storage, &[vak]),
+            Kind::Eindtermen(vak) | Kind::Leerlijn(vak) => self.reads_eindtermen(storage, &vak),
             Kind::Settings => self.is_admin(),
             Kind::Opdracht { id, json } => match &self.role {
                 Some(Role::Gast(vak)) => {
@@ -493,7 +524,8 @@ pub(super) fn check_other_write(
 }
 
 /// `school.json` is the admin's; the bestuur of a sectie changes the combinations of that sectie
-/// and accepts them (M3 decision 57), once the school has the vakken of 1.3. Nobody writes vakken
+/// and accepts them (M3 decision 57), and how a question with several onderwerpen counts (M5
+/// decision 51), once the school has the vakken of 1.3. Nobody writes vakken
 /// or secties with a problem that was not there yet, such as two vakken a student can take
 /// together in one combination (M3 decision 61), or takes the vakken away: the school would read
 /// as one of 1.2.
@@ -503,8 +535,8 @@ fn check_school_write(
     role: &Role,
     new: Option<&Value>,
 ) -> Result<()> {
-    use crate::vakken::model::{has_vakken, problems};
-    const BESTUUR_FIELDS: [&str; 2] = ["combinaties", "combinatiesBevestigd"];
+    use crate::vakken::model::{MAX_OWN_KEY, has_vakken, problems};
+    const BESTUUR_FIELDS: [&str; 3] = ["combinaties", "combinatiesBevestigd", "onderwerpTelling"];
 
     let old = storage.read_json(rel)?;
     if *role != Role::Beheer {
@@ -531,7 +563,7 @@ fn check_school_write(
         if !allowed {
             return Err(forbidden(
                 "Alleen de beheerder mag dit wijzigen; de sectievoorzitter of -secretaris wijzigt \
-                 alleen de combinaties van de eigen sectie.",
+                 alleen de combinaties en de onderwerptelling van de eigen sectie.",
             ));
         }
     }
@@ -540,7 +572,25 @@ fn check_school_write(
             message: "school.json heeft geen vakken meer".into(),
         });
     }
+    let problems = |school: &Value| {
+        let mut out = problems(school);
+        out.extend(crate::vakken::model::instelling_problems(school));
+        out
+    };
     let known = old.as_ref().map(problems).unwrap_or_default();
+    let too_long = |school: &Value| {
+        let vakken = school.get("vakken").and_then(Value::as_object);
+        let is_known = |key: &str| old.as_ref().is_some_and(|o| o["vakken"].get(key).is_some());
+        vakken
+            .into_iter()
+            .flatten()
+            .map(|(key, _)| key)
+            .find(|key| key.len() > MAX_OWN_KEY && !is_known(key))
+            .map(|key| format!("De code {key} is te lang: hoogstens {MAX_OWN_KEY} tekens."))
+    };
+    if let Some(message) = new.and_then(too_long) {
+        return Err(Error::InvalidArgument { message });
+    }
     match new
         .map(problems)
         .unwrap_or_default()

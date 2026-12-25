@@ -180,6 +180,22 @@ fn s29_meta_null_is_reported_as_none() {
     );
 }
 
+/// M5 decision 117: the folders of 1.5 need no change here.
+#[test]
+fn a_list_of_eindtermen_and_a_leerlijn_are_reported() {
+    use crate::eindtermen::testdata::{LEERLIJN, LIJST};
+    for path in [LIJST, LEERLIJN] {
+        let mut rig = Rig::new();
+        rig.write(path, r#"{"_meta":{"rev":1}}"#);
+        rig.event(path, 0);
+        let meta = Some(json!({"rev": 1}));
+        assert_eq!(
+            rig.changes_to(SETTLE),
+            [change(path, ChangeKind::Added, meta)]
+        );
+    }
+}
+
 #[test]
 fn s30_own_writes_and_deletes_are_never_reported() {
     let mut rig = Rig::with_files(&[("b.json", "{}")]);

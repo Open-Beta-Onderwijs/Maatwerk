@@ -73,6 +73,12 @@
         }
       }
     },
+    "periodes": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 5,
+      "description": "1.5 (M5 decision 49): the number of periodes; absent = 5."
+    },
     "secties": {
       "type": "object",
       "description": "Per sectie key (wi, nat, bio, schk, or a slug): who leads it (steps 7b, 35), and from 1.3 its name, vakken and combinations.",
@@ -110,6 +116,10 @@
                 "items": { "type": "array", "minItems": 2, "items": { "type": "string" } }
               }
             }
+          },
+          "onderwerpTelling": {
+            "enum": ["verdeeld", "vol"],
+            "description": "1.5 (M5 decision 51): how a question with several onderwerpen counts; absent = verdeeld."
           },
           "combinatiesBevestigd": {
             "type": "boolean",

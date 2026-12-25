@@ -29,6 +29,7 @@ guards that do exist:
 | Rubric validity         | `rubrics.rs` `guard_write` -> `check_rubric_valid`                           | An invalid rubric, or an id that does not match the file name.                                |
 | Rubric lock             | `rubrics.rs` `guard_under_lock` -> `maatwerk_grades::rubric::locked_changes` | For a rubric used by >= 1 PO: a category removed or added, a category's max or soort changed. |
 | Rubric delete           | `rubrics.rs` `guard_delete`                                                  | Deleting a rubric used by >= 1 PO.                                                            |
+| Eindtermen              | `locks.rs` -> `eindtermen::gebruik::guard_lijst`                             | A list that drops an id in use (2.11).                                                        |
 | `minAppVersion`         | `rubrics.rs`, `rights.rs` `after_login`                                      | Not a lock: raises the version so older apps open read-only.                                  |
 
 "Used by a PO" is computed over every year's `exams/` (`rubrics::uses_of`), fail-closed.
@@ -215,6 +216,27 @@ verzamelkaart, and a student would be on it twice.
   snapshot do not look at the rule. `validate-data` warns about them.
 - A write that lets no student in reads no other file for this rule. One that does is refused while
   `school.json` or a group file of the year cannot be read.
+
+### 2.11 Eindtermen and leerlijn (1.5, M5.4)
+
+An onderwerp, own domein or own subdomein is **in use** when a question of an exam of any year, an
+opdracht or a hoofdstuk of a leerlijn names its id (`eindtermen::gebruik`, M5 decisions 71 and 105).
+When a file cannot be read, every id counts as used. After a split of vmbo-gl and vmbo-tl a link to an
+id of gl also counts for its copy in the list of tl, because exams and opdrachten of before the split keep
+that id; copies between other lists (havo and vwo) do not count for each other.
+
+| Action                                         | Condition                 | Enforced | Where                                        |
+| ---------------------------------------------- | ------------------------- | -------- | -------------------------------------------- |
+| Remove an onderwerp, own domein or subdomein   | in use                    | **core** | archived, not deleted (`gebruik::verwijder`) |
+| Save a list without an id that it had          | that id is in use         | **core** | `locks.rs` -> `gebruik::guard_lijst`         |
+| Delete a list or leerlijn                      | always                    | **core** | `rights.rs` `check_eindtermen_write`         |
+| Rename, move, order, archive                   | in use                    | allowed  | links hold ids, not names                    |
+| Remove a vak, or change the code of an own vak | it has a list or leerlijn | **core** | `locks/school.rs`, as 2.8                    |
+
+- What is under a removed own domein goes the same way; the domein stays in the archive while
+  something below it does.
+- Moving a vak to another sectie is free: the files are named after the vak, and go along.
+- Restoring from a snapshot does not look at these rules, as with every lock.
 
 ## 3. Summary of gaps
 

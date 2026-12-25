@@ -523,6 +523,111 @@ fn a_file_saved_through_maatwerk_since_the_check_is_not_restored() {
     assert_eq!(s.read_json(&g).unwrap().unwrap()["naam"], "Nieuw");
 }
 
+/// M5 decision 114: an older `school.json` that comes back keeps the highest `minAppVersion`, so
+/// no older app can write over what it does not know.
+#[test]
+fn restoring_an_older_school_keeps_the_highest_version() {
+    use crate::eindtermen::testdata::{LIJST, lijst_json};
+    let g = rel("school.json");
+    let old = json!({ "naam": "Oud", "minAppVersion": "1.3.0" });
+    let start = || {
+        let (t, s) = setup();
+        s.write_json(&g, &old, Expect::Any).unwrap();
+        run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap();
+        (t, s)
+    };
+    let restore = |s: &Storage| {
+        let at = SystemTime::now();
+        restore_file(s, "2026-10-30 0800.zip", &g, Some("admin"), at).unwrap();
+        let back = s.read_json(&g).unwrap().unwrap();
+        assert_eq!(back["naam"], "Oud");
+        back["minAppVersion"].as_str().unwrap().to_owned()
+    };
+    let by_hand =
+        |s: &Storage, v: serde_json::Value| put(s, "school.json", v.to_string().as_bytes());
+
+    // Nothing of 1.5: as it was.
+    let (_t, s) = start();
+    by_hand(&s, json!({ "naam": "Hand" }));
+    assert_eq!(restore(&s), "1.3.0");
+    // The file on disk says 1.5.0.
+    let (_t, s) = start();
+    by_hand(&s, json!({ "naam": "Hand", "minAppVersion": "1.5.0" }));
+    assert_eq!(restore(&s), "1.5.0");
+    // It lost its version, but there is a list.
+    let (_t, s) = start();
+    s.write_json(&rel(LIJST), &lijst_json(), Expect::Any)
+        .unwrap();
+    by_hand(&s, json!({ "naam": "Hand" }));
+    assert_eq!(restore(&s), "1.5.0");
+    // It does not open at all, and a newer snapshot has the higher one.
+    let (_t, s) = start();
+    let newer = json!({ "naam": "Nieuw", "minAppVersion": "1.5.0" });
+    s.write_json(&g, &newer, Expect::Any).unwrap();
+    run_if_due(&s, datetime!(2026-10-31 09:00 UTC), "PC-1").unwrap();
+    let path = s.physical_path(&g).unwrap();
+    let mut bytes = fs::read(&path).unwrap();
+    bytes[40] ^= 1;
+    fs::write(&path, bytes).unwrap();
+    assert_eq!(restore(&s), "1.5.0");
+}
+
+/// Review M5.4 m2: with `school.json` damaged as well, a file that does not open may hold what 1.3
+/// does not know. While `school.json` can be read, its version is the answer.
+#[test]
+fn a_file_that_does_not_open_keeps_the_version_up() {
+    use crate::eindtermen::testdata::opdracht;
+    let g = rel("school.json");
+    let path = rel("opdrachten/o1/opdracht.json");
+    let damage = |s: &Storage, rel: &RelPath| {
+        let physical = s.physical_path(rel).unwrap();
+        let mut bytes = fs::read(&physical).unwrap();
+        bytes[40] ^= 1;
+        fs::write(&physical, bytes).unwrap();
+    };
+    for (school_damaged, expected) in [(true, "1.5.0"), (false, "1.3.0")] {
+        let (_t, s) = setup();
+        let old = json!({ "naam": "Oud", "minAppVersion": "1.3.0" });
+        s.write_json(&g, &old, Expect::Any).unwrap();
+        run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap();
+        let links = if school_damaged {
+            json!(["ow-1"])
+        } else {
+            json!([])
+        };
+        s.write_json(&path, &opdracht("o1", "1025", links), Expect::Any)
+            .unwrap();
+        damage(&s, &path);
+        if school_damaged {
+            damage(&s, &g);
+        } else {
+            put(&s, "school.json", old.to_string().as_bytes());
+        }
+        let at = SystemTime::now();
+        restore_file(&s, "2026-10-30 0800.zip", &g, Some("admin"), at).unwrap();
+        assert_eq!(s.read_json(&g).unwrap().unwrap()["minAppVersion"], expected);
+    }
+}
+
+/// Review M5.4 m1: a damaged list comes back as it was, an old problem included.
+#[test]
+fn a_damaged_list_with_an_old_problem_can_be_restored() {
+    use crate::eindtermen::testdata::{LIJST, lijst_json};
+    let (_t, s) = setup();
+    let mut l = lijst_json();
+    l["onderwerpen"][0]["onder"] = "sub-weg".into();
+    put(&s, LIJST, l.to_string().as_bytes());
+    run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap();
+    let physical = s.physical_path(&rel(LIJST)).unwrap();
+    let mut bytes = fs::read(&physical).unwrap();
+    bytes[40] ^= 1;
+    fs::write(&physical, bytes).unwrap();
+    let at = SystemTime::now();
+    restore_file(&s, "2026-10-30 0800.zip", &rel(LIJST), Some("admin"), at).unwrap();
+    let back = s.read_json(&rel(LIJST)).unwrap().unwrap();
+    assert_eq!(back["onderwerpen"], l["onderwerpen"]);
+}
+
 #[test]
 fn a_snapshot_dated_far_ahead_does_not_block_new_ones() {
     let (_t, s) = setup();
@@ -794,4 +899,71 @@ fn a_snapshot_from_before_047_is_not_restored_from() {
     assert_eq!(find_intact_copy(&s, &g).unwrap(), None);
     let err = restore_file(&s, "2026-10-30 0800.zip", &g, None, SystemTime::now()).unwrap_err();
     assert!(matches!(err, Error::NotFound { .. }), "{err}");
+}
+
+/// What an app does that is older than `minAppVersion` with files of a newer one (M5.4): it reads a
+/// field and a folder it does not know, changes nothing, makes no snapshot and restores none.
+#[test]
+fn a_too_old_app_leaves_what_a_newer_app_wrote() {
+    let (_tmp, mut s) = setup();
+    s.set_app_version("1.3.0");
+    let file = rel("opdrachten/op-1/opdracht.json");
+    let unknown = rel("later/x.json");
+    let school = |min: &str| format!(r#"{{"naam":"Testschool","minAppVersion":"{min}"}}"#);
+    put(&s, "school.json", school("1.3.0").as_bytes());
+    put(
+        &s,
+        file.as_str(),
+        br#"{"id":"op-1","naam":"Een","_meta":{"rev":1}}"#,
+    );
+    let Outcome::Written { name, .. } =
+        run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap()
+    else {
+        panic!("a snapshot while the app may write");
+    };
+
+    // A newer app on another PC writes a new field and a new folder, and raises the minimum.
+    let newer = br#"{"id":"op-1","naam":"Twee","later":["a"],"_meta":{"rev":2}}"#;
+    put(&s, file.as_str(), newer);
+    put(&s, unknown.as_str(), br#"{"id":"x"}"#);
+    put(&s, "school.json", school("1.5.0").as_bytes());
+
+    let raw = |p: &RelPath| fs::read(s.physical_path(p).unwrap()).unwrap();
+    let before = (raw(&file), raw(&unknown), raw(&rel("school.json")));
+    assert_eq!(
+        s.read_json(&file).unwrap().unwrap()["later"],
+        json!(["a"]),
+        "reading goes on"
+    );
+
+    let code = |e: Error| e.code().to_owned();
+    let without = json!({ "id": "op-1", "naam": "Drie" });
+    let hash = s.read_json_versioned(&file).unwrap().unwrap().hash;
+    for expect in [Expect::Any, Expect::Hash(&hash)] {
+        let e = s.write_json(&file, &without, expect).unwrap_err();
+        assert_eq!(code(e), "read_only");
+    }
+    assert_eq!(code(s.delete(&file).unwrap_err()), "read_only");
+    assert_eq!(code(s.delete(&unknown).unwrap_err()), "read_only");
+    let e = restore_file(&s, &name, &file, Some("admin"), SystemTime::now()).unwrap_err();
+    assert_eq!(code(e), "read_only");
+    // Else the old minimum, and with it writing, would come back.
+    let e = restore_file(
+        &s,
+        &name,
+        &rel("school.json"),
+        Some("admin"),
+        SystemTime::now(),
+    )
+    .unwrap_err();
+    assert_eq!(code(e), "read_only");
+    let e = run_if_due(&s, datetime!(2026-12-30 08:00 UTC), "PC-1").unwrap_err();
+    assert_eq!(code(e), "read_only");
+    assert_eq!(names(&s), [name]);
+
+    assert_eq!(
+        (raw(&file), raw(&unknown), raw(&rel("school.json"))),
+        before,
+        "every file as the newer app wrote it"
+    );
 }

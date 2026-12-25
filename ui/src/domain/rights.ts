@@ -291,9 +291,12 @@ export type PathKind =
   | { kind: 'config' | 'school' | 'settings' | 'user' | 'presence' | 'students' }
   | { kind: 'group' | 'exam' | 'observatie' | 'rubric' | 'berichten' | 'other' }
   | { kind: 'photo'; stem: string }
-  | { kind: 'score' | 'rtti'; vak: string }
+  | { kind: 'score' | 'rtti' | 'eindtermen' | 'leerlijn'; vak: string }
   | { kind: 'opdracht'; id: string; json: boolean };
 
+/** `eindtermen/<vak>_<soort>.json` and `leerlijn/<vak>_<soort>_<programma>.json`. */
+const EINDTERMEN_RE =
+  /^(eindtermen|leerlijn)\/(\d{4}|x-[a-z0-9]+(?:-+[a-z0-9]+)*)_(?:vmbo-(?:bb|kb|gl|tl)|havo|vwo)(?:_([a-z0-9]+(?:-+[a-z0-9]+)*))?\.json$/;
 const YEAR_RE = /^\d{4}-\d{4}$/;
 const isJson = (f: string): boolean => f.length > 5 && f.toLowerCase().endsWith('.json');
 
@@ -331,6 +334,10 @@ export function pathKind(relPath: string): PathKind {
   if (score) return { kind: 'score', vak: score[1] };
   const rtti = rttiTemplateVak(relPath);
   if (rtti) return { kind: 'rtti', vak: rtti };
+  // Only the exact name (`bestand::LijstNaam::of_path`): another spelling is nobody's.
+  const [, dir, vak = '', programma] = EINDTERMEN_RE.exec(relPath) ?? [];
+  if (dir === 'eindtermen' && !programma) return { kind: 'eindtermen', vak };
+  if (dir === 'leerlijn' && programma) return { kind: 'leerlijn', vak };
   return { kind: 'other' };
 }
 
@@ -347,6 +354,12 @@ export function roleVak(role: string): string | null {
 
 const readsVak = (role: string, vak: string): boolean =>
   role === 'beheer' || roleVak(role)?.toLowerCase() === vak.toLowerCase();
+
+/** As `Access::reads_eindtermen`: the sectie that has the vak, and the admin (M5 decision 50). */
+export function readsEindtermen(role: string, vak: string, school = vakSchool()): boolean {
+  const sectie = sectieOf(vak, school)?.toLowerCase();
+  return role === 'beheer' || (!!sectie && roleVak(role)?.toLowerCase() === sectie);
+}
 
 const subjectOf = (v: unknown): string | null => {
   const s = (v as { subject?: unknown } | null | undefined)?.subject;
@@ -386,6 +399,9 @@ export function mayReadPath(
       return readsVak(role, k.vak);
     case 'rtti':
       return readsVak(role, sectieOf(k.vak, school) ?? k.vak);
+    case 'eindtermen':
+    case 'leerlijn':
+      return readsEindtermen(role, k.vak, school);
     case 'settings':
       return role === 'beheer';
     case 'opdracht': {
@@ -417,7 +433,7 @@ const withoutCombinaties = (v: unknown, sectie: string): string => {
   const secties = isObj(school.secties) ? school.secties : {};
   const own = secties[sectie];
   if (!isObj(own)) return sortedJson(school);
-  const rest = without(own, ['combinaties', 'combinatiesBevestigd']);
+  const rest = without(own, ['combinaties', 'combinatiesBevestigd', 'onderwerpTelling']);
   return sortedJson({ ...school, secties: { ...secties, [sectie]: rest } });
 };
 
@@ -431,9 +447,19 @@ export function otherWriteRefusal(
   kind: PathKind,
   old: unknown,
   next: unknown,
+  school = vakSchool(),
 ): string | null {
   if (kind.kind === 'config' || kind.kind === 'other')
     return 'Dit bestand wijzigt Maatwerk alleen zelf.';
+  if (kind.kind === 'eindtermen' || kind.kind === 'leerlijn') {
+    // As `check_eindtermen_write` (M5 decision 50).
+    if (next == null)
+      return 'Eindtermen en een doorlopende leerlijn worden niet verwijderd: toetsen en opdrachten verwijzen ernaar.';
+    const bestuur = login.role === 'beheer' || login.role.startsWith('bestuur:');
+    return bestuur && readsEindtermen(login.role, kind.vak, school)
+      ? null
+      : 'Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de eindtermen en de doorlopende leerlijn van een vak.';
+  }
   if (login.role === 'beheer') return null;
   const vak = roleVak(login.role) ?? '';
   const fitsVak = (v: unknown) => subjectOf(v)?.toLowerCase() === vak.toLowerCase();
@@ -451,7 +477,7 @@ export function otherWriteRefusal(
         withoutCombinaties(old, vak) === withoutCombinaties(next, vak);
       return ok
         ? null
-        : 'Alleen de beheerder mag dit wijzigen; de sectievoorzitter of -secretaris wijzigt alleen de combinaties van de eigen sectie.';
+        : 'Alleen de beheerder mag dit wijzigen; de sectievoorzitter of -secretaris wijzigt alleen de combinaties en de onderwerptelling van de eigen sectie.';
     }
     case 'students':
     case 'settings':

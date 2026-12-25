@@ -21,6 +21,7 @@ import {
   otherWriteRefusal,
   ownStudentIds,
   pathKind,
+  readsEindtermen,
   roleVak,
   type Login,
   type PathKind,
@@ -95,6 +96,12 @@ export class MockRights {
   requireVak(vak: string): void {
     const { role } = this.requireLogin();
     if (role !== 'beheer' && roleVak(role)?.toLowerCase() !== vak.toLowerCase())
+      throw forbidden('Dit vak hoort niet bij je inlog.');
+  }
+
+  /** As `Access::check_eindtermen_read`: the sectie that has the vak, or the admin. */
+  requireEindtermen(vak: string): void {
+    if (!readsEindtermen(this.requireLogin().role, vak, this.vakSchool()))
       throw forbidden('Dit vak hoort niet bij je inlog.');
   }
 
@@ -252,7 +259,13 @@ export class MockRights {
     if (!userId) return null;
     const { role, refusal } = this.writer();
     if (refusal !== null) return refusal;
-    return otherWriteRefusal({ userId, role }, pathKind(relPath), this.json(relPath), next);
+    return otherWriteRefusal(
+      { userId, role },
+      pathKind(relPath),
+      this.json(relPath),
+      next,
+      this.vakSchool(),
+    );
   }
 
   readUserOrNull(userId: string): UserRecord | null {

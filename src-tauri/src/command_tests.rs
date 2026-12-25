@@ -84,6 +84,12 @@ impl Rig {
                 crate::data::vak_numbers,
                 crate::data::observatie_usage,
                 crate::data::school_usage,
+                crate::eindtermen::eindtermen_catalogus,
+                crate::eindtermen::eindtermen_lijst,
+                crate::eindtermen::leerlijn_lijst,
+                crate::eindtermen::eindtermen_gebruik,
+                crate::eindtermen::eindtermen_wijzig,
+                crate::eindtermen::onderwerp_namen,
                 crate::data::exam_has_data,
                 crate::data::students_with_data,
                 crate::data::validate_data_folder,
@@ -716,6 +722,89 @@ fn m2_1_a_second_admin_starts_with_a_temporary_pin() {
     rig.invoke("logout", json!({})).unwrap();
     rig.login_teacher("nat");
     assert_eq!(rig.error_code("create_admin", new_admin), "forbidden");
+}
+
+/// M5.4 (M5 decisions 50 and 107): logging in, reading eindtermen and saving an ordinary exam
+/// writes nothing new in a folder of 1.3 and leaves it open for 1.3. A docent of another sectie
+/// gets the names on an opdracht and not the list; a gast not those of an opdracht it may not open.
+#[test]
+fn eindtermen_raise_nothing_until_they_are_used_and_stay_with_their_sectie() {
+    let rig = Rig::new();
+    let storage = rig.core.storage().unwrap();
+    let rel = |s: &str| RelPath::parse(s).unwrap();
+    let min = || storage.read_json(&rel("school.json")).unwrap().unwrap()["minAppVersion"].clone();
+    let vraag = json!({ "vak": "1023", "schoolsoort": "Vwo", "schooljaar": "2025-2026" });
+    rig.login_teacher("nat");
+    for cmd in [
+        "eindtermen_catalogus",
+        "eindtermen_lijst",
+        "eindtermen_gebruik",
+    ] {
+        rig.invoke(cmd, vraag.clone()).unwrap();
+    }
+    rig.invoke(
+        "write_json",
+        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat", "vakken": ["1023"] },
+                "cas": true, "expectedHash": null }),
+    )
+    .unwrap();
+    assert_eq!(min(), "1.3.0");
+    for dir in ["eindtermen", "leerlijn"] {
+        assert!(storage.read_all_json(&rel(dir)).unwrap().is_empty());
+    }
+
+    let lijst = json!({ "id": "1023_vwo", "vak": "1023", "schoolsoorten": ["Vwo", "Gymnasium"],
+        "domeinen": [{ "id": "dom-1", "naam": "Practicum" }],
+        "onderwerpen": [{ "id": "ow-1", "onder": "dom-1", "naam": "Meten" }] });
+    let path = "eindtermen/1023_vwo.json";
+    storage.write_json(&rel(path), &lijst, Expect::Any).unwrap();
+    assert_eq!(min(), "1.5.0");
+    let o =
+        json!({ "id": OPDRACHT, "naam": "Kracht", "vakken": ["1023"], "onderwerpen": ["ow-1"] });
+    let opdracht = rel(&format!("opdrachten/{OPDRACHT}/opdracht.json"));
+    storage.write_json(&opdracht, &o, Expect::Any).unwrap();
+    let bio = json!({ "id": "op-bio", "naam": "Cel", "vakken": ["bio"], "onderwerpen": ["ow-1"] });
+    storage
+        .write_json(&rel("opdrachten/op-bio/opdracht.json"), &bio, Expect::Any)
+        .unwrap();
+    let names = json!({ "opdrachten": [OPDRACHT] });
+    let expected = json!([{ "opdracht": OPDRACHT,
+        "onderwerpen": [{ "id": "ow-1", "naam": "Meten" }] }]);
+    let read = json!({ "relPath": path });
+
+    assert_eq!(
+        rig.invoke("read_json", read.clone()).unwrap()["id"],
+        "1023_vwo"
+    );
+    let hash = rig.invoke("eindtermen_lijst", vraag.clone()).unwrap()["hash"].clone();
+    let write = json!({ "relPath": path, "data": lijst, "cas": true, "expectedHash": hash });
+    assert_eq!(rig.error_code("write_json", write), "forbidden");
+    rig.login_teacher("bio");
+    assert_eq!(
+        rig.invoke("onderwerp_namen", names.clone()).unwrap(),
+        expected
+    );
+    assert_eq!(rig.error_code("read_json", read.clone()), "forbidden");
+    assert_eq!(
+        rig.error_code("eindtermen_lijst", vraag.clone()),
+        "forbidden"
+    );
+
+    rig.invoke("login_gast", json!({ "vak": "nat" })).unwrap();
+    assert_eq!(
+        rig.invoke("onderwerp_namen", names.clone()).unwrap(),
+        expected
+    );
+    let of_bio = json!({ "opdrachten": [OPDRACHT, "op-bio"] });
+    assert_eq!(rig.invoke("onderwerp_namen", of_bio).unwrap(), expected);
+
+    // A change that is no change the core knows.
+    let mut args = vraag;
+    args["actie"] = json!({ "soort": "wis" });
+    assert_eq!(
+        rig.error_code("eindtermen_wijzig", args),
+        "invalid_argument"
+    );
 }
 
 /// Which login may call which session-checked command: `tests/rights/session-commands.json`,

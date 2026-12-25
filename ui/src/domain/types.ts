@@ -12,6 +12,11 @@ export interface Question {
   /** Empty for a question without RTTI: every question of a total exam (decision 99). */
   rtti: Rtti | '';
   kind?: QuestionKind;
+  /** 1.5 (M5 decision 106): a meerkeuzevraag with `opties` 2-6; an open vraag has neither. */
+  type?: 'mc';
+  opties?: number;
+  /** 1.5: ids of onderwerpen and subdomeinen; absent when empty. */
+  onderwerpen?: string[];
   [key: string]: unknown;
 }
 
@@ -229,6 +234,8 @@ export interface Opdracht {
   jaarlagen?: (string | number)[];
   schoolsoort?: string[];
   observaties?: string[];
+  /** 1.5: ids of onderwerpen and subdomeinen; absent when empty. */
+  onderwerpen?: string[];
   /** Step 52: one letter A-Z (domain/versies.ts). */
   versie?: string;
   /** Step 52: the id of the opdracht that started the version group. */

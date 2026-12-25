@@ -5,7 +5,13 @@ import { currentSchoolYear } from '../../domain/ids';
 import type { VakSchool } from '../../domain/vakken';
 import { TEST_SCHOOL } from '../../../tests/test-school';
 import type { LockFiles } from './mock-locks';
-import { guardSchool, renumberDraft, schoolUsage, vakCatalogue } from './mock-school';
+import {
+  guardSchool,
+  instellingProblem,
+  renumberDraft,
+  schoolUsage,
+  vakCatalogue,
+} from './mock-school';
 
 // The cases of maatwerk-core `locks::school`, `renumber` and `vakken::catalogue`.
 const Y = '2025-2026';
@@ -70,6 +76,23 @@ describe('the vak catalogue', () => {
   });
 });
 
+describe('instellingProblem', () => {
+  it('refuses a new bad value and leaves an old one', () => {
+    const change = (f: (s: Record<string, unknown>) => void) =>
+      school((s) => f(s as unknown as Record<string, unknown>));
+    const of = (next: unknown, old: unknown = school()) =>
+      instellingProblem(files({ 'school.json': old }), next);
+    const six = change((s) => (s.periodes = 6));
+    expect(of(change((s) => (s.periodes = 4)))).toBeNull();
+    expect(of(six)).toMatch(/^Het aantal periodes/);
+    expect(of(six, six)).toBeNull();
+    expect(of(change((s) => (s.secties = { wi: { onderwerpTelling: 'half' } })))).toBe(
+      'Sectie wi: onbekende onderwerptelling "half"',
+    );
+    expect(of(change((s) => (s.vakken = { ['x-' + 'a'.repeat(39)]: {} })))).toMatch(/te lang/);
+  });
+});
+
 describe('guardSchool', () => {
   it('keeps a vak in use in its sectie and a sectie that something hangs on', () => {
     const f = files({ [`${Y}/groups/g.json`]: { id: 'g', subject: 'wi', vak: '1024' } });
@@ -107,6 +130,26 @@ describe('guardSchool', () => {
       s.secties!.leeg!.vakken = ['x-wisob'];
     });
     expect(guardSchool(full, elsewhere)).toBeNull();
+  });
+
+  it('keeps a vak with onderwerpen or a leerlijn under its code (M5 decision 113)', () => {
+    const f = files({
+      'eindtermen/1024_vwo.json': { onderwerpen: [{ id: 'ow-1' }], domeinen: [] },
+      'leerlijn/1024_vwo_x.json': { hoofdstukken: [{ id: 'hs-1', periodes: [3, 4] }] },
+    });
+    const elsewhere = school((s) => {
+      s.secties!.wi!.vakken = s.secties!.wi!.vakken!.filter((v) => v !== '1024');
+      s.secties!.leeg!.vakken = ['1024'];
+    });
+    expect(guardSchool(f, elsewhere)).toBeNull();
+    const gone = school((s) => {
+      delete s.vakken!['1024'];
+      s.secties!.wi!.vakken = s.secties!.wi!.vakken!.filter((v) => v !== '1024');
+    });
+    expect(guardSchool(f, gone)).toMatch(/doorlopende leerlijn .*Naar een andere sectie kan wel/);
+    const used = schoolUsage(f);
+    expect(used.vakken['1024']).toMatchObject({ onderwerpen: 1, hoofdstukken: 1 });
+    expect(used.periodes).toEqual({ 4: { toetsen: 0, hoofdstukken: 1 } });
   });
 
   it('refuses a direct write that moves an exam to another category', () => {

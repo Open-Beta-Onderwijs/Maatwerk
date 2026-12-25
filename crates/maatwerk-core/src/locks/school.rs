@@ -17,6 +17,8 @@ use serde_json::Value;
 
 use super::{groups_of, refuse, unreadable};
 use crate::Result;
+use crate::eindtermen::bestand::LEERLIJN_DIR;
+use crate::eindtermen::gebruik::per_vak;
 use crate::ids::{text, text_list, text_or_number};
 use crate::migrate_13::exams::stored_number;
 use crate::paths::RelPath;
@@ -34,6 +36,11 @@ pub struct VakUse {
     /// The jaarlagen an own vak has RTTI-uitleg or leeradvies for (M3 decision 96). It keeps the
     /// vak and its code, not its sectie, so it is no "use".
     pub uitleg: Vec<String>,
+    /// Its onderwerpen and own domeinen, archived ones too, and the hoofdstukken of its leerlijnen.
+    /// They hang on the vak: it can go to another sectie, not away or to another code (M5
+    /// decision 113).
+    pub onderwerpen: u32,
+    pub hoofdstukken: u32,
 }
 
 impl VakUse {
@@ -68,10 +75,21 @@ pub struct SectieUse {
     pub items: u32,
 }
 
+/// What sits in one periode, over every year.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct PeriodeUse {
+    pub toetsen: u32,
+    /// Each at its last periode.
+    pub hoofdstukken: u32,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct SchoolUsage {
     pub vakken: BTreeMap<String, VakUse>,
     pub secties: BTreeMap<String, SectieUse>,
+    /// Per periode: what stays above the number of periodes when that is lowered (M5 decision
+    /// 49). It stays there and stays visible.
+    pub periodes: BTreeMap<u8, PeriodeUse>,
 }
 
 pub(crate) struct Year {
@@ -149,6 +167,10 @@ fn usage(storage: &Storage, years: &[Year]) -> Result<SchoolUsage> {
             for vak in once(exam_vakken(e)) {
                 out.vakken.entry(vak).or_default().toetsen += 1;
             }
+            let periode = e.get("periode").and_then(text_or_number);
+            if let Some(p) = periode.and_then(|p| p.parse().ok()) {
+                out.periodes.entry(p).or_default().toetsen += 1;
+            }
         }
         for item in year.groups.iter().chain(&year.exams) {
             sectie_use(&mut out, &text(item, "subject")).items += 1;
@@ -178,6 +200,24 @@ fn usage(storage: &Storage, years: &[Year]) -> Result<SchoolUsage> {
     }
     for (vak, jaarlaag) in uitleg(storage)? {
         out.vakken.entry(vak).or_default().uitleg.push(jaarlaag);
+    }
+    for (vak, (onderwerpen, hoofdstukken)) in per_vak(storage)? {
+        let used = out.vakken.entry(vak).or_default();
+        (used.onderwerpen, used.hoofdstukken) = (onderwerpen, hoofdstukken);
+    }
+    for leerlijn in all_json(storage, LEERLIJN_DIR)? {
+        let hoofdstukken = leerlijn.get("hoofdstukken").and_then(Value::as_array);
+        for h in hoofdstukken.into_iter().flatten() {
+            let periodes = h.get("periodes").and_then(Value::as_array);
+            let last = periodes
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_u64)
+                .max();
+            if let Some(p) = last.and_then(|p| u8::try_from(p).ok()) {
+                out.periodes.entry(p).or_default().hoofdstukken += 1;
+            }
+        }
     }
     for r in all_json(storage, crate::rubrics::RUBRICS_DIR)? {
         sectie_use(&mut out, &text(&r, "subject")).items += 1;
@@ -350,6 +390,14 @@ fn vak_moved(old: &SchoolVakken, new: &SchoolVakken, usage: &SchoolUsage) -> Opt
             return None;
         }
         let used = usage.vakken.get(key)?;
+        let listed = used.onderwerpen + used.hoofdstukken > 0;
+        if removed && listed && !used.is_used() {
+            return Some(format!(
+                "{} heeft eindtermen of een doorlopende leerlijn van de sectie. De code kan daarom \
+                 niet wijzigen en het vak kan niet worden verwijderd. Naar een andere sectie kan wel.",
+                old.naam(key)
+            ));
+        }
         if !used.is_used() {
             return (removed && !used.uitleg.is_empty()).then(|| {
                 // Instellingen shows only the jaarlagen the vak has.
@@ -785,6 +833,53 @@ mod tests {
         school["secties"].as_object_mut().unwrap().remove("leeg");
         assert!(locked(write(&s, &school)).contains("onleesbaar"));
         assert!(school_usage(&s).is_err());
+    }
+
+    /// M5 decision 113: a list or leerlijn holds the vak and its code, not its sectie.
+    #[test]
+    fn a_vak_with_onderwerpen_moves_but_does_not_go() {
+        use crate::eindtermen::testdata::{LEERLIJN, LIJST, leerlijn_json, lijst_json};
+        for (path, value) in [(LIJST, lijst_json()), (LEERLIJN, leerlijn_json())] {
+            let (_t, s, school) = start();
+            put(&s, path, value);
+            let mut moved = school.clone();
+            drop_from(&mut moved, "wi", "1025");
+            moved["secties"]["nat"]["vakken"]
+                .as_array_mut()
+                .unwrap()
+                .push("1025".into());
+            write(&s, &moved).unwrap();
+            let mut gone = moved.clone();
+            drop_from(&mut gone, "nat", "1025");
+            gone["vakken"].as_object_mut().unwrap().remove("1025");
+            let err = write(&s, &gone).unwrap_err();
+            assert_eq!(err.code(), "edit_locked");
+            assert!(err.to_string().contains("doorlopende leerlijn"), "{err}");
+        }
+    }
+
+    /// M5 decision 49: lowering the periodes says how much is above the new number.
+    #[test]
+    fn the_usage_counts_per_periode() {
+        use crate::eindtermen::testdata::{LEERLIJN, leerlijn_json};
+        let (_t, s, _) = start();
+        put(&s, LEERLIJN, leerlijn_json());
+        for (id, periode) in [("a", json!(4)), ("b", json!("4")), ("c", json!(null))] {
+            let mut e = exam(id, "Vwo", &["1025"], 401);
+            e["periode"] = periode;
+            put_old(&s, &format!("2025-2026/exams/{id}.json"), e);
+        }
+        let used = school_usage(&s).unwrap();
+        let of = |toetsen, hoofdstukken| PeriodeUse {
+            toetsen,
+            hoofdstukken,
+        };
+        // Of a hoofdstuk over two periodes the last one counts.
+        assert_eq!(
+            used.periodes,
+            BTreeMap::from([(2, of(0, 1)), (3, of(0, 2)), (4, of(2, 0))])
+        );
+        assert_eq!(used.vakken["1025"].hoofdstukken, 3);
     }
 
     #[test]

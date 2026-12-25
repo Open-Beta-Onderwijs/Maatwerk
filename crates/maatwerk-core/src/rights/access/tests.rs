@@ -210,6 +210,133 @@ fn the_bestuur_changes_only_its_own_combinations() {
     put(&admin, renamed).unwrap();
 }
 
+/// M5 decision 51: how a question with several onderwerpen counts is of the sectie.
+#[test]
+fn the_bestuur_sets_the_onderwerptelling_of_its_own_sectie() {
+    use crate::eindtermen::testdata;
+    let (_t, s) = testdata::setup();
+    let school = testdata::get(&s, "school.json");
+    let change = |sectie: &str, value: &str| {
+        let mut new = school.clone();
+        new["secties"][sectie]["onderwerpTelling"] = value.into();
+        new
+    };
+    let put = |who: &Session, new: Value| write(&s, Some(who), "school.json", Some(new));
+    let (wi, admin) = (testdata::bestuur(), session("admin", "beheer"));
+    put(&wi, change("wi", "vol")).unwrap();
+    put(&admin, change("nat", "verdeeld")).unwrap();
+    assert!(refused(put(&wi, change("nat", "vol"))));
+    assert!(refused(put(
+        &session("gebr-d", "docent:wi"),
+        change("wi", "vol")
+    )));
+    assert!(refused(put(
+        &session("gast-wi", "gast:wi"),
+        change("wi", "vol")
+    )));
+    // A value that no app reads is refused for everybody.
+    for who in [&wi, &admin] {
+        let r = put(who, change("wi", "half"));
+        assert!(matches!(r, Err(Error::InvalidArgument { .. })), "{r:?}");
+    }
+    // The periodes are the admin's.
+    let periodes = |n: i64| {
+        let mut new = school.clone();
+        new["periodes"] = n.into();
+        new
+    };
+    assert!(refused(put(&wi, periodes(4))));
+    put(&admin, periodes(4)).unwrap();
+    for n in [2, 6] {
+        assert!(matches!(
+            put(&admin, periodes(n)),
+            Err(Error::InvalidArgument { .. })
+        ));
+    }
+}
+
+/// The names of the new files have to fit; one of before 1.5 may be longer.
+#[test]
+fn a_new_own_vak_has_a_code_of_at_most_40() {
+    use crate::eindtermen::testdata;
+    let (_t, s) = testdata::setup();
+    let admin = session("admin", "beheer");
+    let with = |keys: &[String]| {
+        let mut school = testdata::get(&s, "school.json");
+        for key in keys {
+            school["vakken"][key.as_str()] = school["vakken"]["x-wisob"].clone();
+        }
+        school
+    };
+    let key = |n: usize| format!("x-{}", "a".repeat(n - 2));
+    write(&s, Some(&admin), "school.json", Some(with(&[key(40)]))).unwrap();
+    let r = write(&s, Some(&admin), "school.json", Some(with(&[key(41)])));
+    assert!(matches!(&r, Err(Error::InvalidArgument { message }) if message.contains("te lang")));
+    testdata::put(&s, "school.json", with(&[key(41)]));
+    write(
+        &s,
+        Some(&admin),
+        "school.json",
+        Some(with(&[key(41), key(40)])),
+    )
+    .unwrap();
+}
+
+/// M5 decisions 50 and 77: a list and a leerlijn, read by their sectie and its gast, written by its
+/// bestuur, and by the admin; deleted by nobody.
+#[test]
+fn eindtermen_and_leerlijn_are_of_the_sectie_of_the_vak() {
+    use crate::eindtermen::testdata::{self, LEERLIJN, LIJST, leerlijn_json, lijst_json};
+    let (_t, s) = testdata::setup();
+    for (path, value) in [(LIJST, lijst_json()), (LEERLIJN, leerlijn_json())] {
+        testdata::put(&s, path, value.clone());
+        for (user, role, may_read, may_write) in [
+            ("admin", "beheer", true, true),
+            ("gebr-w", "bestuur:wi", true, true),
+            ("gebr-d", "docent:wi", true, false),
+            ("gast-wi", "gast:wi", true, false),
+            ("gebr-n", "docent:nat", false, false),
+            ("gebr-n", "bestuur:nat", false, false),
+            // Claims a role that school.json does not give.
+            ("gebr-d", "bestuur:wi", true, false),
+        ] {
+            let who = session(user, role);
+            assert_eq!(reads(&s, Some(&who), path), may_read, "{role} {path}");
+            let r = write(&s, Some(&who), path, Some(value.clone()));
+            assert_eq!(r.is_ok(), may_write, "{role} {path} {r:?}");
+            assert!(may_write || refused(r));
+            assert!(refused(write(&s, Some(&who), path, None)), "delete {role}");
+        }
+        assert!(!reads(&s, None, path));
+        assert!(refused(write(&s, None, path, Some(value))));
+    }
+    // Another spelling is nobody's, also not the admin's.
+    let admin = session("admin", "beheer");
+    for path in [
+        "Eindtermen/1025_vwo.json",
+        "eindtermen/1025_VWO.json",
+        "leerlijn/x.json",
+    ] {
+        assert!(
+            refused(write(&s, Some(&admin), path, Some(lijst_json()))),
+            "{path}"
+        );
+    }
+    // The rights go along with the vak.
+    let mut school = testdata::get(&s, "school.json");
+    let vakken = school["secties"]["wi"]["vakken"].as_array_mut().unwrap();
+    vakken.retain(|v| v != "1025");
+    school["secties"]["nat"]["vakken"]
+        .as_array_mut()
+        .unwrap()
+        .push("1025".into());
+    testdata::put(&s, "school.json", school);
+    let n = session("gebr-n", "bestuur:nat");
+    assert!(reads(&s, Some(&n), LIJST));
+    write(&s, Some(&n), LIJST, Some(lijst_json())).unwrap();
+    assert!(!reads(&s, Some(&testdata::bestuur()), LIJST));
+}
+
 #[test]
 fn paths_are_classified() {
     let cases = [

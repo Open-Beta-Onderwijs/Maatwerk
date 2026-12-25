@@ -20,6 +20,7 @@ use time::{Date, OffsetDateTime, PrimitiveDateTime, Time};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
+use crate::app_version;
 use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
 use crate::paths::{RelPath, display_path};
@@ -677,6 +678,36 @@ pub fn find_intact_copy(storage: &Storage, rel: &RelPath) -> Result<Option<Snaps
 /// used recovery codes or an old PIN (review 7b M2).
 const KEPT_USER_FIELDS: [&str; 2] = [crate::auth::PIN_FIELD, crate::auth::RECOVERY_FIELD];
 
+/// A `school.json` to restore, with the highest `minAppVersion` that is known (M5 decision 114):
+/// that of the file it replaces, of any snapshot, or what the data asks for. An older one would
+/// let an older app write over data it does not know.
+fn with_highest_min_version(storage: &Storage, mut value: Value) -> Result<Value> {
+    let rel = RelPath::parse("school.json")?;
+    let mut known: Vec<Value> = storage.read_json(&rel).ok().flatten().into_iter().collect();
+    // Without a version on disk, a file that does not open may be what raised it.
+    let lost = !(known.iter()).any(|v| v.get(app_version::MIN_APP_VERSION_FIELD).is_some());
+    for s in list(storage)? {
+        known.extend(read_entry(storage, &s.name, &rel).ok().flatten());
+    }
+    let mut versions: Vec<String> = known
+        .iter()
+        .filter_map(|v| v.get(app_version::MIN_APP_VERSION_FIELD)?.as_str())
+        .map(|v| v.trim().to_owned())
+        .collect();
+    if crate::eindtermen::gebruik::needs_1_5(storage, lost)? {
+        versions.push(crate::eindtermen::bestand::MIN_APP_VERSION.into());
+    }
+    let highest = (versions.into_iter())
+        .filter_map(|v| Some((app_version::parse(&v)?, v)))
+        .max();
+    if let (Some(school), Some((_, min))) = (value.as_object_mut(), highest)
+        && app_version::below(school, &min)
+    {
+        school.insert(app_version::MIN_APP_VERSION_FIELD.into(), min.into());
+    }
+    Ok(value)
+}
+
 /// "Herstellen uit snapshot": writes the snapshot's copy of the JSON file `rel` back, as a
 /// compare-and-swap update that only goes ahead while the file on disk still has a missing or
 /// wrong stamp (a save through Maatwerk since the check is kept: error `conflict`; a file
@@ -715,6 +746,11 @@ pub fn restore_file(
     let value = read_entry(storage, snapshot, rel)?.ok_or_else(|| Error::NotFound {
         path: rel.to_string(),
     })?;
+    let value = if rel.as_str() == "school.json" {
+        with_highest_min_version(storage, value)?
+    } else {
+        value
+    };
     let is_user = rel.as_str().starts_with("gebruikers/");
     if matches!(storage.read_bytes(rel), Err(Error::Tampered { .. })) {
         let Value::Object(obj) = value.clone() else {

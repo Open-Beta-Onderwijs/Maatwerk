@@ -6,7 +6,9 @@
   "vakken": {
     "1023": {
       "naam": "Natuurkunde",
-      "codes": { "havoVwo": "1023" },
+      "codes": {
+        "havoVwo": "1023"
+      },
       "jaarlagen": ["2", "3", "4", "5", "6"],
       "schoolsoorten": ["Havo", "Vwo"]
     },
@@ -18,15 +20,23 @@
     }
   },
   "secties": {
-    "nat": { "naam": "Natuurkunde", "vakken": ["1023"], "voorzitter": "gebr-1700000000001" },
+    "nat": {
+      "naam": "Natuurkunde",
+      "vakken": ["1023"],
+      "voorzitter": "gebr-1700000000001"
+    },
     "wi": {
       "naam": "Wiskunde",
       "emoji": "📐",
       "vakken": ["x-wisob"],
-      "combinaties": { "schoolsoorten": [["Havo", "Vwo"]], "vakken": [] },
+      "combinaties": {
+        "schoolsoorten": [["Havo", "Vwo"]],
+        "vakken": []
+      },
       "combinatiesBevestigd": true
     }
   },
   "logo": "fotos/school-logo.png",
-  "watermerk": "fotos/school-watermerk.svg"
+  "watermerk": "fotos/school-watermerk.svg",
+  "periodes": 4
 }

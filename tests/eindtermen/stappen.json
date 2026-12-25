@@ -1,0 +1,836 @@
+{
+  "about": "Steps through the commands of eindtermen and leerlijn, run by the core (`wijzig/tests.rs`) and by the mock backend (`mock-eindtermen.test.ts`); both must give `uitkomst.json`. New ids are `$ow-1`, `$dom-1`, … in the order they appear. Synthetic data.",
+  "files": {
+    "school.json": {
+      "naam": "Synthetisch College",
+      "minAppVersion": "1.3.0",
+      "schoolsoort": ["Vmbo-bb", "Vmbo-kb", "Vmbo-gl", "Vmbo-tl", "Havo", "Vwo", "Gymnasium"],
+      "vakken": {
+        "1025": {
+          "naam": "Wiskunde B",
+          "codes": {
+            "havoVwo": "1025"
+          },
+          "jaarlagen": ["4", "5", "6"],
+          "schoolsoorten": ["Havo", "Vwo", "Gymnasium"],
+          "letter": "B"
+        },
+        "0153": {
+          "naam": "Wiskunde",
+          "codes": {
+            "vmbo": "0153"
+          },
+          "jaarlagen": ["1", "2", "3", "4"],
+          "schoolsoorten": ["Vmbo-bb", "Vmbo-kb", "Vmbo-gl", "Vmbo-tl"],
+          "letter": null
+        },
+        "x-wisob": {
+          "naam": "Wiskunde onderbouw",
+          "jaarlagen": ["1", "2", "3"],
+          "schoolsoorten": ["Havo", "Vwo", "Gymnasium"],
+          "letter": null
+        }
+      },
+      "secties": {
+        "wi": {
+          "naam": "Wiskunde",
+          "vakken": ["1025", "0153", "x-wisob"]
+        }
+      }
+    },
+    "eindtermen/1025_vwo.json": {
+      "id": "1025_vwo",
+      "vak": "1025",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "nieuwVeld": {
+        "a": 1
+      },
+      "domeinen": [
+        {
+          "id": "dom-1",
+          "naam": "Basisvaardigheden",
+          "subdomeinen": [
+            {
+              "id": "sub-1",
+              "naam": "Herhaling onderbouw",
+              "later": true
+            },
+            {
+              "id": "sub-2",
+              "naam": "Studievaardigheden"
+            },
+            {
+              "id": "sub-3",
+              "naam": "Oud",
+              "archief": true
+            }
+          ]
+        },
+        {
+          "id": "dom-2",
+          "naam": "Weg",
+          "archief": true
+        },
+        {
+          "id": "dom-3",
+          "naam": "Projecten"
+        }
+      ],
+      "onderwerpen": [
+        {
+          "id": "ow-ketting",
+          "onder": "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+          "naam": "Kettingregel",
+          "bron": "wiskunde-b-vwo-044"
+        },
+        {
+          "id": "ow-raak",
+          "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+          "naam": "Raaklijnen"
+        },
+        {
+          "id": "ow-merk",
+          "onder": "sub-1",
+          "naam": "Merkwaardige producten",
+          "herkomst": "ow-elders",
+          "bereidtVoorOp": ["2d3f4de2-6790-401f-96a2-58abef8bb3be"]
+        },
+        {
+          "id": "ow-oud",
+          "onder": "39127359-db66-4404-bcd7-124048a8c0d1",
+          "naam": "Oud onderwerp",
+          "archief": true
+        },
+        {
+          "id": "ow-proj",
+          "onder": "dom-3",
+          "naam": "Onderzoek doen"
+        },
+        {
+          "id": "ow-los",
+          "onder": "dom-3",
+          "naam": "Presenteren"
+        }
+      ],
+      "afgehandeld": {
+        "wiskunde-b-vwo-001": {
+          "nieuw": true
+        }
+      }
+    },
+    "eindtermen/0153_vmbo-gl.json": {
+      "id": "0153_vmbo-gl",
+      "vak": "0153",
+      "schoolsoorten": ["Vmbo-gl", "Vmbo-tl"],
+      "domeinen": [
+        {
+          "id": "dom-v",
+          "naam": "Rekenen",
+          "subdomeinen": [
+            {
+              "id": "sub-v",
+              "naam": "Breuken"
+            }
+          ],
+          "kleur": "rood"
+        }
+      ],
+      "onderwerpen": [
+        {
+          "id": "ow-v1",
+          "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "naam": "Formules lezen",
+          "bereidtVoorOp": ["436fe1c5-1673-45fd-874a-057ac89207ff"],
+          "bron": "voorstel-1"
+        },
+        {
+          "id": "ow-v2",
+          "onder": "sub-v",
+          "naam": "Breuken optellen",
+          "herkomst": "ow-elders"
+        },
+        {
+          "id": "ow-v3",
+          "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
+          "naam": "Vervallen",
+          "archief": true
+        },
+        {
+          "id": "ow-v4",
+          "onder": "436fe1c5-1673-45fd-874a-057ac89207ff",
+          "naam": "Breuken in formules",
+          "herkomst": "ow-elders"
+        }
+      ],
+      "later": 1,
+      "afgehandeld": {
+        "voorstel-2": {
+          "nieuw": true
+        }
+      }
+    },
+    "leerlijn/1025_vwo_wiskunde-b-vwo.json": {
+      "id": "1025_vwo_wiskunde-b-vwo",
+      "vak": "1025",
+      "schoolsoorten": ["Vwo", "Gymnasium"],
+      "programma": "wiskunde-b-vwo",
+      "hoofdstukken": [
+        {
+          "id": "hs-3",
+          "naam": "Examentraining",
+          "jaarlaag": "6",
+          "periodes": [3],
+          "items": ["3d9e6694-5fc0-4c3f-97a5-1487c0f217ea", "ow-raak"]
+        },
+        {
+          "id": "hs-1",
+          "naam": "H6 Differentiëren",
+          "jaarlaag": "4",
+          "periodes": [2, 3],
+          "items": ["ow-ketting", "ow-oud"]
+        },
+        {
+          "id": "hs-2",
+          "jaarlaag": "5",
+          "periodes": [2],
+          "items": ["ow-merk", "sub-1", "onbekend"]
+        }
+      ]
+    },
+    "leerlijn/0153_vmbo-gl_wiskunde-vmbo.json": {
+      "id": "0153_vmbo-gl_wiskunde-vmbo",
+      "vak": "0153",
+      "schoolsoorten": ["Vmbo-gl", "Vmbo-tl"],
+      "programma": "wiskunde-vmbo",
+      "hoofdstukken": [
+        {
+          "id": "hs-v",
+          "naam": "H1",
+          "jaarlaag": "3",
+          "periodes": [1],
+          "items": [
+            "ow-v1",
+            "ow-v4",
+            "ow-v2",
+            "dom-v",
+            "ow-v3",
+            "436fe1c5-1673-45fd-874a-057ac89207ff"
+          ]
+        }
+      ]
+    },
+    "2026-2027/exams/t1.json": {
+      "id": "t1",
+      "title": "t1",
+      "subject": "wi",
+      "vakken": ["1025"],
+      "jaarlaag": "4",
+      "schoolsoort": ["Vwo"],
+      "kind": "toets",
+      "diagnostic": false,
+      "n_term": 1,
+      "structureMode": "roman",
+      "volgnummer": 1,
+      "obs_ids": [],
+      "questions": [
+        {
+          "id": "q1",
+          "section": "I",
+          "number": 1,
+          "max_points": 2,
+          "rtti": "R",
+          "kind": "normal",
+          "onderwerpen": ["ow-ketting", "ow-merk"]
+        },
+        {
+          "id": "q2",
+          "section": "I",
+          "number": 1,
+          "max_points": 2,
+          "rtti": "R",
+          "kind": "normal",
+          "onderwerpen": ["ow-ketting"]
+        }
+      ]
+    },
+    "2025-2026/exams/t2.json": {
+      "id": "t2",
+      "title": "t2",
+      "subject": "wi",
+      "vakken": ["1025"],
+      "jaarlaag": "4",
+      "schoolsoort": ["Vwo"],
+      "kind": "toets",
+      "diagnostic": false,
+      "n_term": 1,
+      "structureMode": "roman",
+      "volgnummer": 2,
+      "obs_ids": [],
+      "questions": [
+        {
+          "id": "q1",
+          "section": "I",
+          "number": 1,
+          "max_points": 2,
+          "rtti": "R",
+          "kind": "normal",
+          "onderwerpen": ["ow-ketting", "ad110dd1-e8b6-4f94-89e0-03a74df98ac6"]
+        }
+      ]
+    },
+    "2025-2026/exams/t3.json": {
+      "id": "t3",
+      "title": "t3",
+      "subject": "wi",
+      "vakken": ["0153"],
+      "jaarlaag": "3",
+      "schoolsoort": ["Vmbo-gl", "Vmbo-tl"],
+      "kind": "toets",
+      "diagnostic": false,
+      "n_term": 1,
+      "structureMode": "roman",
+      "volgnummer": 3,
+      "obs_ids": [],
+      "questions": [
+        {
+          "id": "q1",
+          "section": "I",
+          "number": 1,
+          "max_points": 2,
+          "rtti": "R",
+          "kind": "normal",
+          "onderwerpen": ["ow-v1"]
+        }
+      ]
+    },
+    "opdrachten/opdracht_1/opdracht.json": {
+      "id": "opdracht_1",
+      "naam": "Oefenen",
+      "vakken": ["1025"],
+      "jaarlagen": ["4"],
+      "schoolsoort": ["Vwo"],
+      "observaties": [],
+      "onderwerpen": [
+        "ow-merk",
+        "ad110dd1-e8b6-4f94-89e0-03a74df98ac6",
+        "ow-onbekend",
+        "ow-ketting"
+      ]
+    },
+    "opdrachten/opdracht_2/opdracht.json": {
+      "id": "opdracht_2",
+      "naam": "Zonder",
+      "vakken": ["1025"],
+      "jaarlagen": ["4"],
+      "schoolsoort": ["Vwo"],
+      "observaties": []
+    }
+  },
+  "stappen": [
+    {
+      "soort": "catalogus",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "catalogus",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Havo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "catalogus",
+      "vraag": {
+        "vak": "x-wisob",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "catalogus",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-gl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "catalogus",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-tl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "catalogus",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-kb",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "catalogus",
+      "vraag": {
+        "vak": "9999",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "catalogus",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Mavo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "catalogus",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026"
+      }
+    },
+    {
+      "soort": "lijst",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "lijst",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Havo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "lijst",
+      "vraag": {
+        "vak": "x-wisob",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "lijst",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-gl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "lijst",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-tl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "lijst",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-bb",
+        "schooljaar": "2028-2029"
+      }
+    },
+    {
+      "soort": "leerlijn",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "programma": "wiskunde-b-vwo"
+    },
+    {
+      "soort": "leerlijn",
+      "vraag": {
+        "vak": "x-wisob",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "programma": null
+    },
+    {
+      "soort": "leerlijn",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-tl",
+        "schooljaar": "2026-2027"
+      },
+      "programma": "wiskunde-vmbo"
+    },
+    {
+      "soort": "leerlijn",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "programma": "../x"
+    },
+    {
+      "soort": "gebruik",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "gebruik",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Havo",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "gebruik",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-gl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "namen",
+      "opdrachten": ["opdracht_1", "opdracht_2", "opdracht_3"]
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "laad",
+        "programma": "wiskunde-b-vwo",
+        "gekozen": ["wiskunde-b-vwo-001", "wiskunde-b-vwo-002"]
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "laad",
+        "programma": "wiskunde-b-vwo",
+        "gekozen": ["bestaat-niet"]
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "laad",
+        "programma": "wiskunde-a-vwo",
+        "gekozen": []
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "verwijder",
+        "id": "ow-ketting"
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "verwijder",
+        "id": "ow-los"
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "verwijder",
+        "id": "$ow-1"
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "verwijder",
+        "id": "sub-1"
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "verwijder",
+        "id": "ow-los"
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "x-wisob",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "kopieer",
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "wat": [
+          {
+            "id": "dom-3",
+            "onder": null
+          },
+          {
+            "id": "dom-1",
+            "onder": null
+          }
+        ]
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "x-wisob",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "kopieer",
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "wat": [
+          {
+            "id": "ow-raak",
+            "onder": null
+          }
+        ]
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "x-wisob",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "kopieer",
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "wat": [
+          {
+            "id": "ow-raak",
+            "onder": "$dom-1"
+          },
+          {
+            "id": "dom-3",
+            "onder": null
+          }
+        ]
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Havo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "kopieer",
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "wat": [
+          {
+            "id": "ow-weg",
+            "onder": null
+          }
+        ]
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "kopieer",
+        "vak": "1025",
+        "schoolsoort": "Gymnasium",
+        "wat": []
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Havo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "kopieer",
+        "vak": "x-wisob",
+        "schoolsoort": "Havo",
+        "wat": []
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "verwijder",
+        "id": "dom-3"
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "verwijder",
+        "id": "dom-1"
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "laad",
+        "programma": "wiskunde-b-vwo",
+        "gekozen": ["wiskunde-b-vwo-044"]
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "splits"
+      }
+    },
+    {
+      "soort": "wijzig",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-gl",
+        "schooljaar": "2026-2027"
+      },
+      "actie": {
+        "soort": "splits"
+      }
+    },
+    {
+      "soort": "lijst",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-tl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "gebruik",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-tl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "gebruik",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-gl",
+        "schooljaar": "2026-2027"
+      }
+    },
+    {
+      "soort": "leerlijn",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-tl",
+        "schooljaar": "2026-2027"
+      },
+      "programma": "wiskunde-vmbo"
+    },
+    {
+      "soort": "leerlijn",
+      "vraag": {
+        "vak": "0153",
+        "schoolsoort": "Vmbo-gl",
+        "schooljaar": "2026-2027"
+      },
+      "programma": "wiskunde-vmbo"
+    },
+    {
+      "soort": "leerlijn",
+      "vraag": {
+        "vak": "1025",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2026-2027"
+      },
+      "programma": "wiskunde-b-vwo"
+    }
+  ]
+}

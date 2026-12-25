@@ -13,7 +13,8 @@ import type { Vak } from '../domain/types';
 import {
   codesText,
   inGebruik,
-  uitlegSlot,
+  codeSlot,
+  MAX_EIGEN_CODE,
   isSlug,
   lastJaarlaag,
   letterClash,
@@ -102,7 +103,7 @@ export function openVakModal(o: VakModalOptions): void {
   const old = key === undefined ? undefined : school.vakken?.[key];
   const own = !old?.codes?.havoVwo && !old?.codes?.vmbo;
   const used = key !== undefined && (!usage || inGebruik(usage.vakken[key]));
-  const uitleg = key === undefined || !usage ? null : uitlegSlot(usage.vakken[key], old);
+  const uitleg = key === undefined || !usage ? null : codeSlot(usage.vakken[key], old);
   const vast = usage
     ? 'Ligt vast: het vak is in gebruik.'
     : 'Ligt vast: Maatwerk kan nu niet nagaan of het vak in gebruik is.';
@@ -206,6 +207,8 @@ export function openVakModal(o: VakModalOptions): void {
     if (!vak.naam) return ['Vul een naam in.', naam];
     if (own && !isSlug(newKey().slice(2)))
       return ['Vul een code in met kleine letters en cijfers.', code];
+    if (newKey() !== key && newKey().length > MAX_EIGEN_CODE)
+      return [`Kies een kortere code: hoogstens ${MAX_EIGEN_CODE - 2} tekens na x-.`, code];
     if (newKey() !== key && school.vakken?.[newKey()])
       return [`De code ${newKey()} is al van ${vakNaam(newKey(), school)}.`, code];
     if (!vak.schoolsoorten.length) return ['Kies minstens één schoolsoort.', soorten.element];

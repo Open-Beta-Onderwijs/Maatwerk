@@ -124,11 +124,7 @@
               "items": [12, 14]
             },
             { "id": "wiskunde-a-havo-022", "naam": "Gebieden tussen grafieken", "items": [13] },
-            {
-              "id": "wiskunde-a-havo-023",
-              "naam": "Maximum en minimum van een formule",
-              "items": [15]
-            }
+            { "id": "wiskunde-a-havo-023", "naam": "Extremen", "items": [15] }
           ]
         },
         "C3": {

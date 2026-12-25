@@ -149,6 +149,10 @@ pub(crate) fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     f()
 }
 
+pub(crate) fn is_unlocked() -> bool {
+    UNLOCKED.with(std::cell::Cell::get)
+}
+
 fn refuse(rel: &RelPath, message: String) -> Error {
     Error::EditLocked {
         path: rel.to_string(),
@@ -163,6 +167,7 @@ enum Kind<'a> {
     Exam { year: &'a str, id: &'a str },
     Observatie { id: &'a str },
     School,
+    Eindtermen,
     Other,
 }
 
@@ -182,13 +187,14 @@ fn kind(rel: &str) -> Kind<'_> {
             Some(id) if !id.is_empty() => Kind::Observatie { id },
             _ => Kind::Other,
         },
+        _ if crate::eindtermen::bestand::LijstNaam::of_path(rel).is_some() => Kind::Eindtermen,
         _ => Kind::Other,
     }
 }
 
 /// Runs under the commit lock, before a JSON write (`Storage::write_json`).
 pub(crate) fn guard_write(storage: &Storage, rel: &RelPath, new: &Value) -> Result<()> {
-    if UNLOCKED.with(std::cell::Cell::get) {
+    if is_unlocked() {
         return Ok(());
     }
     crate::auth::admins::guard_write(storage, rel, new)?;
@@ -198,13 +204,17 @@ pub(crate) fn guard_write(storage: &Storage, rel: &RelPath, new: &Value) -> Resu
         Kind::Exam { year, id } => guard_exam(storage, rel, year, id, new),
         Kind::Observatie { id } => guard_obs(storage, rel, id, new),
         Kind::School => school::guard_school(storage, rel, new),
+        Kind::Eindtermen => match crate::eindtermen::gebruik::guard_lijst(storage, rel, new)? {
+            Some(message) => Err(refuse(rel, message)),
+            None => Ok(()),
+        },
         Kind::Other => Ok(()),
     }
 }
 
 /// Runs under the commit lock, before a delete (`Storage::delete`).
 pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
-    if UNLOCKED.with(std::cell::Cell::get) {
+    if is_unlocked() {
         return Ok(());
     }
     crate::auth::admins::guard_delete(storage, rel)?;
@@ -217,7 +227,8 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
             "Het leerlingenbestand van een schooljaar wordt niet verwijderd.".into(),
         )),
         // `rights::check_school_write` refuses a delete once the school has vakken.
-        Kind::School | Kind::Other => Ok(()),
+        // A list is never deleted (`rights::check_json_write`).
+        Kind::School | Kind::Eindtermen | Kind::Other => Ok(()),
     }
 }
 

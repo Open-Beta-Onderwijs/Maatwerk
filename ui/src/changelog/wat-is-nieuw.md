@@ -3,6 +3,12 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
+## 1.5.0 (25 december 2026)
+
+- Maatwerk 1.5 kan **eindtermen en een doorlopende leerlijn** van je sectie bewaren. Zodra iemand die
+  opslaat, kunnen collega's met Maatwerk 1.3 alleen nog lezen. Zorg dat **iedereen** de nieuwe versie
+  gebruikt.
+
 ## 1.3.0 (24 december 2026)
 
 - Vakken hebben nu hun **wettelijke vakcode**. Bij de eerste start werkt Maatwerk de gegevensmap

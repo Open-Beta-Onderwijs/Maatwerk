@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import sessionCommands from '../../../../tests/rights/session-commands.json';
 import type { AiApi } from '../ai-api';
 import type { DataChange, Json, PrintName } from '../api';
+import type { EindtermenActie, EindtermenVraag } from '../../domain/eindtermen';
 import { errorCode } from '../errors';
 import { MockApi } from './mock-api';
 
@@ -27,6 +28,7 @@ const table = sessionCommands as unknown as Table;
 
 const s = (v: unknown) => v as string;
 const o = (v: unknown) => v as Record<string, unknown>;
+const vraag = (a: Case['args']) => a as unknown as EindtermenVraag;
 const key = (a: Case['args']) => [s(a.gebruiker), s(a.opdrachtId), 'claude'] as const;
 
 /** The command's bridge method; a command of the table without one here fails the test. */
@@ -34,6 +36,12 @@ const CALLS: Record<string, (m: MockApi, a: Case['args']) => Promise<unknown>> =
   ensure_year: (m, a) => m.ensureYear(s(a.year)),
   observatie_usage: (m) => m.observatieUsage(),
   school_usage: (m) => m.schoolUsage(),
+  eindtermen_catalogus: (m, a) => m.eindtermenCatalogus(vraag(a)),
+  eindtermen_lijst: (m, a) => m.eindtermenLijst(vraag(a)),
+  leerlijn_lijst: (m, a) => m.leerlijnLijst(vraag(a), s(a.programma)),
+  eindtermen_gebruik: (m, a) => m.eindtermenGebruik(vraag(a)),
+  eindtermen_wijzig: (m, a) => m.eindtermenWijzig(vraag(a), a.actie as EindtermenActie),
+  onderwerp_namen: (m, a) => m.onderwerpNamen(a.opdrachten as string[]),
   vak_numbers: (m, a) => m.vakNumbers(s(a.year), s(a.vak)),
   exam_has_data: (m, a) => m.examHasData(s(a.year), s(a.vak), s(a.examId)),
   students_with_data: (m, a) => m.studentsWithData(s(a.year)),

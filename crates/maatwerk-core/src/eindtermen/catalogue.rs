@@ -8,7 +8,7 @@
 //! `kb`, `gl`, `tl`). Which one a group has follows from its examenjaar ([`examenjaar`]), so an old
 //! and a new programme stand side by side for as long as both have cohorts.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
@@ -161,6 +161,14 @@ fn column(schoolsoort: &str) -> Option<&'static str> {
         .find(|c| column_schoolsoorten(c).contains(&schoolsoort))
 }
 
+/// The code of a vak in the table a column is in.
+fn code_of<'a>(codes: &'a Codes, column: &str) -> Option<&'a str> {
+    match column {
+        "havo" | "vwo" => codes.havo_vwo.as_deref(),
+        _ => codes.vmbo.as_deref(),
+    }
+}
+
 impl PerSoort {
     fn of(&self, column: &str) -> Option<Examen> {
         match self {
@@ -168,6 +176,23 @@ impl PerSoort {
             PerSoort::Each(m) => m.get(column).copied().flatten(),
         }
     }
+}
+
+/// A domein or subdomein, found by its id.
+#[derive(Debug, Clone, Copy)]
+pub struct Item<'a> {
+    pub programma: &'a Programma,
+    pub code: &'a str,
+    pub naam: &'a str,
+    /// The domein a subdomein is in.
+    pub ouder: Option<&'a str>,
+    pub heeft_subdomeinen: bool,
+}
+
+/// Every domein and subdomein of the shipped catalogue by its id; an id is in one programme only.
+pub fn items() -> &'static HashMap<&'static str, Item<'static>> {
+    static ITEMS: OnceLock<HashMap<&'static str, Item<'static>>> = OnceLock::new();
+    ITEMS.get_or_init(|| catalogue().items())
 }
 
 /// Whether an item with this `soorten` (`None`: all of its programme) is for `column`.
@@ -201,6 +226,13 @@ fn domeinen_for<'a>(list: &'a [RawDomein], column: &str) -> Vec<Domein<'a>> {
 }
 
 impl Programma {
+    /// Whether it is a programme of a vak with these codes.
+    pub fn is_van(&self, codes: &Codes) -> bool {
+        self.soorten
+            .iter()
+            .any(|s| code_of(codes, s).is_some_and(|code| self.vakcodes.iter().any(|c| c == code)))
+    }
+
     /// The domeinen as `schoolsoort` has them: only its own eindtermen, with its CE/SE. Empty when
     /// the programme is not for it.
     pub fn domeinen(&self, schoolsoort: &str) -> Vec<Domein<'_>> {
@@ -225,16 +257,87 @@ impl Catalogue {
         schoolsoort: &str,
         examenjaar: u16,
     ) -> Option<&Programma> {
-        let column = column(schoolsoort)?;
-        let code = match column {
-            "havo" | "vwo" => codes.havo_vwo.as_deref()?,
-            _ => codes.vmbo.as_deref()?,
-        };
-        self.programmas.iter().find(|p| {
-            p.vakcodes.iter().any(|c| c == code)
-                && p.soorten.iter().any(|s| s == column)
-                && p.has_examenjaar(examenjaar)
+        self.van(codes, schoolsoort)
+            .find(|p| p.has_examenjaar(examenjaar))
+    }
+
+    /// The programmes of a vak for a schoolsoort, of every examenjaar.
+    fn van<'a>(
+        &'a self,
+        codes: &Codes,
+        schoolsoort: &str,
+    ) -> impl Iterator<Item = &'a Programma> + use<'a> {
+        let column = column(schoolsoort);
+        let code = column.and_then(|c| code_of(codes, c)).map(str::to_owned);
+        self.programmas.iter().filter(move |p| {
+            code.as_ref().is_some_and(|c| p.vakcodes.contains(c))
+                && column.is_some_and(|c| p.soorten.iter().any(|s| s == c))
         })
+    }
+
+    /// [`Self::programma`], or the last one before it when the catalogue has none (yet) for this
+    /// examenjaar, as wiskunde vmbo after 2029: what the screens show.
+    pub fn programma_of_laatste(
+        &self,
+        codes: &Codes,
+        schoolsoort: &str,
+        examenjaar: u16,
+    ) -> Option<&Programma> {
+        self.programma(codes, schoolsoort, examenjaar).or_else(|| {
+            self.van(codes, schoolsoort)
+                .filter(|p| p.tm.is_some_and(|t| t < examenjaar))
+                .max_by_key(|p| p.tm)
+        })
+    }
+
+    /// The programmes that the jaarlagen of a schoolsoort have in `schooljaar`, each with its
+    /// jaarlagen, that of the highest jaarlaag (the oldest cohort) first.
+    pub fn programmas_in(
+        &self,
+        codes: &Codes,
+        schoolsoort: &str,
+        schooljaar: &str,
+        jaarlagen: &[String],
+    ) -> Vec<(&Programma, Vec<String>)> {
+        let mut out: Vec<(&Programma, Vec<String>)> = Vec::new();
+        for jaarlaag in (1..=last_jaarlaag(schoolsoort))
+            .rev()
+            .map(|j| j.to_string())
+        {
+            let programma = examenjaar(schooljaar, &jaarlaag, schoolsoort)
+                .filter(|_| jaarlagen.contains(&jaarlaag))
+                .and_then(|e| self.programma_of_laatste(codes, schoolsoort, e));
+            let Some(programma) = programma else { continue };
+            match out.iter_mut().find(|(p, _)| p.id == programma.id) {
+                Some((_, j)) => j.insert(0, jaarlaag),
+                None => out.push((programma, vec![jaarlaag])),
+            }
+        }
+        out
+    }
+
+    /// Every domein and subdomein by its id.
+    pub fn items<'a>(&'a self) -> HashMap<&'a str, Item<'a>> {
+        let mut out = HashMap::new();
+        for programma in &self.programmas {
+            let mut add = |d: &'a RawDomein, ouder| {
+                let item = Item {
+                    programma,
+                    code: &d.code,
+                    naam: &d.naam,
+                    ouder,
+                    heeft_subdomeinen: !d.subdomeinen.is_empty(),
+                };
+                out.insert(d.id.as_str(), item);
+            };
+            for d in &programma.domeinen {
+                add(d, None);
+                for sub in &d.subdomeinen {
+                    add(sub, Some(d.id.as_str()));
+                }
+            }
+        }
+        out
     }
 
     /// Whether two schoolsoorten have the same programme for a vak, item for item, so that they
@@ -252,4 +355,4 @@ impl Catalogue {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

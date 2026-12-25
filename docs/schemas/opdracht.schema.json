@@ -44,6 +44,11 @@
       },
       "description": "observatie ids"
     },
+    "onderwerpen": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "1.5 (M5 decision 105): ids of onderwerpen, subdomeinen or domeinen without subdomeinen; absent when empty."
+    },
     "typFile": {
       "type": "string",
       "pattern": "^[^/\\\\]+\\.typ$",

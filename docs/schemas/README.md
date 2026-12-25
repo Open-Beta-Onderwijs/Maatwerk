@@ -15,6 +15,8 @@ with `file:line` sources, is [../archive/phase-1/reference/data-files.md](../arc
 | `observatie.schema.json`    | `data/observaties/<obsId>.json`                                     |
 | `opdracht.schema.json`      | `data/opdrachten/<opdrachtId>.json`                                 |
 | `rtti-template.schema.json` | `data/templates/RTTI explanations and advices/rtti_expl_adv_*.json` |
+| `eindtermen.schema.json`    | `data/eindtermen/<vak>_<soort>.json` (1.5)                          |
+| `leerlijn.schema.json`      | `data/leerlijn/<vak>_<soort>_<programma>.json` (1.5)                |
 | `students.schema.json`      | `data/<year>/students-<year>.json`                                  |
 | `exam.schema.json`          | `data/<year>/exams/<examId>.json`                                   |
 | `group.schema.json`         | `data/<year>/groups/<groupId>.json`                                 |
@@ -50,5 +52,5 @@ for f in *.schema.json; do
 done
 ```
 
-Result (2026-10-25): all 13 samples `valid`, all 12 schemas compile in strict mode
+Result (2026-12-25, with the two of 1.5): all 16 samples `valid`, all 15 schemas compile in strict mode
 (`--allow-union-types` is needed because of the union types above).

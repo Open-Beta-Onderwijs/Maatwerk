@@ -28,6 +28,10 @@ pub const SCHOOLSOORTEN: [&str; 7] = [
 /// What the key of an own vak starts with (M3 decision 37).
 pub const OWN_PREFIX: &str = "x-";
 
+/// The longest code for a new own vak: the names of its files with eindtermen and leerlijn have to
+/// fit (`crate::eindtermen::bestand`). One of before 1.5 may be longer.
+pub const MAX_OWN_KEY: usize = 40;
+
 /// The legal codes of a vak, one per table of Bijlage VI; an own vak has none.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -277,6 +281,34 @@ pub fn problems(school: &Value) -> Vec<String> {
         combination_problems(&model, key, &sectie.combinaties, &mut out);
     }
     out
+}
+
+/// The settings of 1.5 in a `school.json` that this app cannot use: they count as absent.
+pub(crate) fn instelling_problems(school: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(p) = school.get("periodes")
+        && !p.as_u64().is_some_and(|n| (3..=5).contains(&n))
+    {
+        out.push("Het aantal periodes is geen getal van 3 tot 5".to_owned());
+    }
+    let secties = school.get("secties").and_then(Value::as_object);
+    for (key, sectie) in secties.into_iter().flatten() {
+        if let Some(t) = sectie.get("onderwerpTelling")
+            && !matches!(t.as_str(), Some("verdeeld" | "vol"))
+        {
+            out.push(format!("Sectie {key}: onbekende onderwerptelling {t}"));
+        }
+    }
+    out
+}
+
+/// The number of periodes of the school (M5 decision 49); 5 without a usable setting.
+pub fn periodes(school: &Value) -> u8 {
+    school
+        .get("periodes")
+        .and_then(Value::as_u64)
+        .filter(|n| (3..=5).contains(n))
+        .map_or(5, |n| n as u8)
 }
 
 fn unreadable<T: serde::de::DeserializeOwned>(

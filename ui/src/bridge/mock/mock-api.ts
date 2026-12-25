@@ -62,6 +62,16 @@ import type {
 import { MockAi } from './mock-ai';
 import { vakNumbersInSteps } from './mock-numbers';
 import { readFormats, type VakNumbers } from '../../domain/numbers';
+import type {
+  EindtermenActie,
+  EindtermenCatalogus,
+  EindtermenGebruik,
+  EindtermenGewijzigd,
+  EindtermenVraag,
+  LeerlijnStand,
+  LijstStand,
+  OpdrachtOnderwerpen,
+} from '../../domain/eindtermen';
 import { obsUsageOf, type ObsUsage } from '../../domain/obs-locks';
 import type {
   HernummerPlan,
@@ -69,7 +79,8 @@ import type {
   SchoolUsage,
   VakCatalogue,
 } from '../../domain/vak-catalogue';
-import { renumberDraft, schoolUsage, vakCatalogue } from './mock-school';
+import * as eindtermen from './mock-eindtermen';
+import { instellingProblem, renumberDraft, schoolUsage, vakCatalogue } from './mock-school';
 import { MockEditor } from './mock-editor';
 import { cannedPdf } from './pdf';
 import { currentSchoolYear, stampMeta } from '../../domain/ids';
@@ -125,7 +136,7 @@ function dropObsLink(rubric: Record<string, unknown>, id: string): void {
 }
 
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '1.3.0';
+export const MOCK_APP_VERSION = '1.5.0';
 /** `migrate_13::MIN_APP_VERSION`: what a new folder asks for. */
 export const NEW_FOLDER_MIN_APP_VERSION = '1.3.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
@@ -553,6 +564,8 @@ export class MockApi implements MaatwerkApi {
     if (rubric) throw backendError('invalid_argument', rubric);
     const forbidden = this.rights.writeGuard(relPath, next);
     if (forbidden) throw backendError('forbidden', forbidden);
+    const problem = relPath === 'school.json' && instellingProblem(this.lockFiles(), next);
+    if (problem) throw backendError('invalid_argument', problem);
     const locked = lockGuard(this.lockFiles(), relPath, next);
     if (locked) throw backendError('edit_locked', locked, { path: relPath });
     this.refuseLastAdmin(relPath, next);
@@ -1371,6 +1384,91 @@ export class MockApi implements MaatwerkApi {
     return schoolUsage(this.lockFiles());
   }
 
+  /** As `eindtermen::eindtermen_catalogus`: shipped with the app, for any login. */
+  async eindtermenCatalogus(vraag: EindtermenVraag): Promise<EindtermenCatalogus> {
+    this.record('eindtermenCatalogus', [vraag]);
+    this.rights.requireLogin();
+    return eindtermen.catalogus(await eindtermen.eindtermenKennis(), this.lockFiles(), vraag);
+  }
+
+  /** `stand` with the CAS token of its file. */
+  private async withHash<T extends { path: string }>(
+    stand: T,
+  ): Promise<Omit<T, 'path'> & { hash: string | null }> {
+    const { path, ...rest } = stand;
+    const bytes = this.files.get(path);
+    return { ...rest, hash: bytes ? await sha1(bytes) : null };
+  }
+
+  /** As `wijzig::lijst`, for the sectie of the vak. */
+  async eindtermenLijst(vraag: EindtermenVraag): Promise<LijstStand> {
+    this.record('eindtermenLijst', [vraag]);
+    this.rights.requireEindtermen(vraag.vak);
+    return this.withHash(
+      eindtermen.lijst(await eindtermen.eindtermenKennis(), this.lockFiles(), vraag),
+    );
+  }
+
+  /** As `wijzig::leerlijn`, for the sectie of the vak. */
+  async leerlijnLijst(vraag: EindtermenVraag, programma: string | null): Promise<LeerlijnStand> {
+    this.record('leerlijnLijst', [vraag, programma]);
+    this.rights.requireEindtermen(vraag.vak);
+    const kennis = await eindtermen.eindtermenKennis();
+    return this.withHash(eindtermen.leerlijn(kennis, this.lockFiles(), vraag, programma));
+  }
+
+  /** As `wijzig::gebruik_van`, for the sectie of the vak. */
+  async eindtermenGebruik(vraag: EindtermenVraag): Promise<EindtermenGebruik> {
+    this.record('eindtermenGebruik', [vraag]);
+    this.rights.requireEindtermen(vraag.vak);
+    return eindtermen.gebruikVan(await eindtermen.eindtermenKennis(), this.lockFiles(), vraag);
+  }
+
+  /** As `wijzig::wijzig`: a write of the list, so its rights and `minAppVersion`. */
+  async eindtermenWijzig(
+    vraag: EindtermenVraag,
+    actie: EindtermenActie,
+  ): Promise<EindtermenGewijzigd> {
+    this.record('eindtermenWijzig', [vraag, actie]);
+    this.refuseIfReadOnly();
+    this.rights.requireLogin();
+    const kennis = await eindtermen.eindtermenKennis();
+    const files = this.lockFiles();
+    // The rights go by the vak alone.
+    const refusal = this.rights.writeGuard(`eindtermen/${vraag.vak}_vwo.json`, {});
+    if (refusal) throw backendError('forbidden', refusal);
+    if (actie.soort === 'kopieer') this.rights.requireEindtermen(actie.vak);
+    const verwijderd = eindtermen.wijzig(kennis, files, vraag, actie, (rel, value) => {
+      const fault = this.faultFor('writeJson', [rel]);
+      if (fault) throw faultError(fault, [rel]);
+      this.putStamped(rel, value as Record<string, unknown>, files.json(rel));
+    });
+    return {
+      stand: await this.withHash(eindtermen.lijst(kennis, files, vraag)),
+      verwijderd,
+    };
+  }
+
+  /** As `wijzig::namen`: names only, of opdrachten that the login may open. */
+  async onderwerpNamen(opdrachten: string[]): Promise<OpdrachtOnderwerpen[]> {
+    this.record('onderwerpNamen', [opdrachten]);
+    this.rights.requireLogin();
+    const files = this.lockFiles();
+    const found = opdrachten.flatMap((id) => {
+      checkOpdrachtId(id);
+      const rel = `opdrachten/${id}/opdracht.json`;
+      const data = files.json(rel);
+      if (data === null) return [];
+      try {
+        this.rights.refuseRead(rel, data);
+      } catch {
+        return [];
+      }
+      return [{ id, data }];
+    });
+    return eindtermen.namen(await eindtermen.eindtermenKennis(), files, found);
+  }
+
   /** As `maatwerk_core::renumber::plan` (M3 decision 90). */
   async renumberPlan(school: Json | null): Promise<HernummerPlan> {
     this.record('renumberPlan', [school]);
@@ -1531,6 +1629,7 @@ export class MockApi implements MaatwerkApi {
    * (step 23), a total exam 0.40.0 (step 47); null for anything else.
    */
   private raisesPoVersion(relPath: string, data: Json): string | null {
+    if (eindtermen.needs15(relPath, data)) return eindtermen.EINDTERMEN_MIN_APP_VERSION;
     const versie = (data as { versie?: unknown } | null)?.versie;
     if (
       /^opdrachten\/[^/]+\/opdracht\.json$/i.test(relPath) &&

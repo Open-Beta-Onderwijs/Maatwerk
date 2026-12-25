@@ -233,6 +233,16 @@ pub fn check_json_write(
         Kind::Settings => check_settings_write(storage, session),
         Kind::User => check_user_write(storage, session, rel, new),
         Kind::Rtti(vak) => check_rtti_write(storage, session, vak),
+        Kind::Eindtermen(vak) | Kind::Leerlijn(vak) => {
+            access::writer(storage, session)?;
+            if new.is_none() {
+                return Err(forbidden(
+                    "Eindtermen en een doorlopende leerlijn worden niet verwijderd: toetsen en \
+                     opdrachten verwijzen ernaar.",
+                ));
+            }
+            check_eindtermen_write(storage, session, vak)
+        }
         Kind::Opdracht { id, json } => {
             check_opdracht_folder(storage, session, id)?;
             if *json
@@ -347,6 +357,23 @@ fn check_rtti_write(storage: &Storage, session: Option<&Session>, vak: &str) -> 
         _ => Err(forbidden(
             "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI \
              uitleg en het leeradvies (Instellingen › RTTI uitleg).",
+        )),
+    }
+}
+
+/// M5 decision 50: the lists of eindtermen and the leerlijnen of a vak are changed by the bestuur
+/// of the sectie that has it, and by the admin.
+pub(crate) fn check_eindtermen_write(
+    storage: &Storage,
+    session: Option<&Session>,
+    vak: &str,
+) -> Result<()> {
+    match access::writer(storage, session)? {
+        Role::Beheer => Ok(()),
+        Role::Bestuur(sectie) if SchoolVakken::of(storage).is_van(&sectie, vak) => Ok(()),
+        _ => Err(forbidden(
+            "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de eindtermen \
+             en de doorlopende leerlijn van een vak.",
         )),
     }
 }
