@@ -5,7 +5,7 @@
 
 import { openDialog } from '../../components/dialog';
 import type { EindtermenLijst, EindtermenMelding } from '../../domain/eindtermen';
-import { bladNaam, handelAf, neemVoorstel } from '../../domain/eindtermen-lijst';
+import { handelAf, neemVoorstel, plekNaam } from '../../domain/eindtermen-lijst';
 import { h } from '../../utils/dom';
 import { plekVan, programmasDieVervallen } from './meldingen';
 import type { EindtermenPagina } from './pagina';
@@ -56,7 +56,7 @@ export function openWijzigingen(p: EindtermenPagina): void {
     );
   const plek = (id: string) => {
     const b = plekVan(p, id);
-    return b ? bladNaam(b) : 'Onbekende plek';
+    return b ? plekNaam(b) : 'Onbekende plek';
   };
 
   function teken(): void {

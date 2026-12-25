@@ -8,11 +8,11 @@ import { openDialog } from '../../components/dialog';
 import type { EindtermenCatalogus, EindtermenVraag, LijstStand } from '../../domain/eindtermen';
 import {
   bladen,
-  bladNaam,
   kopieVoorstel,
   lijstVan,
   live,
   naamBezet,
+  plekNaam,
   type KopieDomein,
   type KopieGroep,
   type KopieVoorstel,
@@ -36,6 +36,8 @@ export interface KopieBronnen {
 
 interface Groep extends KopieGroep {
   gekozen: Set<string>;
+  /** What the user unticked: another place does not tick it again. */
+  uit: Set<string>;
 }
 
 export function openKopieren(p: EindtermenPagina, api: KopieBronnen): void {
@@ -68,13 +70,15 @@ export function openKopieren(p: EindtermenPagina, api: KopieBronnen): void {
   /** What is ticked when the place changes: not what the target has, by itself or by name. */
   const vulIn = (g: Groep) => {
     g.gekozen = new Set(
-      g.rijen.flatMap((r) => (r.staatEr || naamBezet(p.lijst, g.naar, r.naam) ? [] : [r.id])),
+      g.rijen.flatMap((r) =>
+        r.staatEr || g.uit.has(r.id) || naamBezet(p.lijst, g.naar, r.naam) ? [] : [r.id],
+      ),
     );
   };
 
   function groepEl(g: Groep, i: number): HTMLElement {
     const id = `et-onder-${i}`;
-    const kop = g.van ? bladNaam(g.van) : 'Zonder subdomein';
+    const kop = g.van ? plekNaam(g.van) : 'Zonder subdomein';
     const vast = g.rijen.every((r) => r.staatEr);
     const zelfde = p.bladen.filter((b) => g.zelfdeNaam.includes(b.id));
     const kies = h(
@@ -85,7 +89,7 @@ export function openKopieren(p: EindtermenPagina, api: KopieBronnen): void {
         h(
           'optgroup',
           { label: 'Zelfde naam' },
-          ...zelfde.map((b) => h('option', { value: b.id }, bladNaam(b))),
+          ...zelfde.map((b) => h('option', { value: b.id }, plekNaam(b))),
         ),
       ...plekOpties(p.bladen),
     );
@@ -103,8 +107,9 @@ export function openKopieren(p: EindtermenPagina, api: KopieBronnen): void {
             disabled: r.staatEr,
           });
           box.addEventListener('change', () => {
-            if (box.checked) g.gekozen.add(r.id);
-            else g.gekozen.delete(r.id);
+            const [bij, af] = box.checked ? [g.gekozen, g.uit] : [g.uit, g.gekozen];
+            bij.add(r.id);
+            af.delete(r.id);
             tel();
           });
           const hint = r.staatEr
@@ -155,27 +160,35 @@ export function openKopieren(p: EindtermenPagina, api: KopieBronnen): void {
       x.gekozen = box.checked;
       tel();
     });
+    const { subdomeinen, onderwerpen } = x.deels ?? x;
     const wat = [
-      ...(x.subdomeinen ? [aantal(x.subdomeinen, 'subdomein', 'subdomeinen')] : []),
-      aantal(x.onderwerpen, 'onderwerp', 'onderwerpen'),
+      ...(subdomeinen ? [aantal(subdomeinen, 'subdomein', 'subdomeinen')] : []),
+      ...(onderwerpen || !x.deels ? [aantal(onderwerpen, 'onderwerp', 'onderwerpen')] : []),
     ].join(', ');
+    const hint = x.staatEr
+      ? ' (staat er al)'
+      : x.deels
+        ? ' (staat er deels al)'
+        : x.naamBezet
+          ? ' (deze naam staat er al)'
+          : '';
     return h(
       'label',
       { class: `et-keuze${x.staatEr ? ' et-keuze--vast' : ''}` },
       box,
       h('span', { class: 'et-code' }, x.code),
-      h('span', { class: 'et-keuze__naam' }, `${x.naam}${x.staatEr ? ' (staat er al)' : ''}`),
-      h('span', { class: 'et-keuze__nr' }, wat),
+      h('span', { class: 'et-keuze__naam' }, `${x.naam}${hint}`),
+      h('span', { class: 'et-keuze__nr' }, x.deels ? `nog ${wat}` : wat),
     );
   }
 
   function teken(voorstel: KopieVoorstel): void {
     groepen = voorstel.groepen.map((g) => {
-      const groep = { ...g, gekozen: new Set<string>() };
+      const groep = { ...g, gekozen: new Set<string>(), uit: new Set<string>() };
       vulIn(groep);
       return groep;
     });
-    domeinen = voorstel.domeinen.map((x) => ({ ...x, gekozen: !x.staatEr }));
+    domeinen = voorstel.domeinen.map((x) => ({ ...x, gekozen: !x.staatEr && !x.naamBezet }));
     // What still needs a choice first: with many onderwerpen it is otherwise easily missed.
     const klaar = (g: Groep) => !!g.naar || g.rijen.every((r) => r.staatEr);
     const kies = groepen.filter((g) => !klaar(g));
@@ -206,7 +219,10 @@ export function openKopieren(p: EindtermenPagina, api: KopieBronnen): void {
       ),
       deel(
         'Eigen domeinen',
-        'Gaan als geheel mee, met hun subdomeinen en onderwerpen.',
+        'Gaan als geheel mee, met hun subdomeinen en onderwerpen.' +
+          (domeinen.some((x) => x.deels)
+            ? ' Van een domein dat er deels al staat komt de rest erbij, ook wat je hier eerder hebt verwijderd.'
+            : ''),
         domeinen.length ? [h('div', { class: 'et-domeinkeuzes' }, ...domeinen.map(domeinEl))] : [],
       ),
     ].filter((x) => x !== false);

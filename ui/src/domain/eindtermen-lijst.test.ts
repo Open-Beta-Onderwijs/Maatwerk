@@ -12,6 +12,7 @@ import {
   naamBezet,
   neemVoorstel,
   onder,
+  plekNaam,
   programmaBladen,
   schuifEigen,
   schuifOnderwerp,
@@ -289,6 +290,71 @@ describe('copying', () => {
     expect(at(copy).staatEr).toBe(false);
     copy.onderwerpen.push(ow('8', 'sub-9', 'B', { herkomst: '2' }));
     expect(at(copy).staatEr).toBe(true);
+  });
+
+  it('says of an own domein what still comes in, and that its name is taken', () => {
+    const l = lijst({
+      domeinen: [
+        {
+          id: 'dom-1',
+          naam: 'Eigen',
+          subdomeinen: [
+            { id: 'sub-1', naam: 's' },
+            { id: 'sub-2', naam: 't' },
+          ],
+        },
+        { id: 'dom-2', naam: 'Practicum' },
+      ],
+      onderwerpen: [ow('1', 'sub-1', 'A'), ow('2', 'sub-1', 'B'), ow('3', 'sub-2', 'C')],
+    });
+    const doel = lijst({
+      domeinen: [
+        {
+          id: 'dom-9',
+          naam: 'Eigen',
+          herkomst: 'dom-1',
+          subdomeinen: [{ id: 'sub-9', naam: 's', herkomst: 'sub-1' }],
+        },
+        { id: 'dom-8', naam: 'practicum ' },
+      ],
+      onderwerpen: [
+        ow('9', 'sub-9', 'A', { herkomst: '1' }),
+        ow('8', 'sub-9', 'B', { herkomst: '2', archief: true }),
+      ],
+    });
+    const { domeinen } = kopieVoorstel(bron(l), { lijst: doel, bladen: [] });
+    expect(domeinen).toMatchObject([
+      { deels: { subdomeinen: 1, onderwerpen: 2 }, naamBezet: false, staatEr: false },
+      { deels: null, naamBezet: true, staatEr: false },
+    ]);
+  });
+
+  it('two programmes with the same subdomein: the place has the programme, and none is filled in', () => {
+    const programma = (id: string, jaarlagen: string[]) => ({
+      id,
+      naam: 'Wiskunde B',
+      tm: null,
+      jaarlagen,
+      domeinen: [cat(`${id}-b`, 'B', 'Functies', [cat(`${id}-b1`, 'B1', 'Formules')])],
+      suggesties: [],
+    });
+    const twee = bladen(
+      { programmas: [programma('oud', ['5', '6']), programma('nieuw', ['4'])] },
+      lijst(),
+      {},
+    );
+    expect(twee.map(plekNaam)).toEqual([
+      'B1 Formules (Wiskunde B, klas 5, 6)',
+      'B1 Formules (Wiskunde B, klas 4)',
+    ]);
+    const een = bladen({ programmas: [programma('oud', ['4'])] }, lijst(), {});
+    expect(een.map(plekNaam)).toEqual(['B1 Formules']);
+
+    const l = lijst({ onderwerpen: [ow('1', 'b1', 'A')] });
+    const naar = (doelBladen: typeof twee) =>
+      kopieVoorstel(bron(l), { lijst: lijst(), bladen: doelBladen }).groepen[0]!;
+    expect(naar(twee)).toMatchObject({ naar: null, zelfdeNaam: ['oud-b1', 'nieuw-b1'] });
+    expect(naar(een).naar).toBe('oud-b1');
   });
 });
 

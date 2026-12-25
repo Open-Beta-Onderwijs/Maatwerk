@@ -27,6 +27,8 @@ export interface Blad {
   eigen: boolean;
   /** The domein it belongs to; itself when that has no subdomeinen. */
   domein: { id: string; code: string; naam: string };
+  /** `Wiskunde B, klas 5, 6`: only while a vak has several programmes side by side. */
+  programma?: string;
 }
 
 export const live = <T extends { archief?: boolean }>(list: readonly T[] | undefined): T[] =>
@@ -61,6 +63,15 @@ export function programmaBladen(domeinen: readonly CatalogusDomein[]): Blad[] {
   });
 }
 
+/** The places in every programme of a vak; with more than one each says of which (M5 decision 42). */
+export function catalogusBladen({ programmas }: Pick<EindtermenCatalogus, 'programmas'>): Blad[] {
+  return programmas.flatMap((p) => {
+    const list = programmaBladen(p.domeinen);
+    if (programmas.length < 2) return list;
+    return list.map((b) => ({ ...b, programma: `${p.naam}, klas ${p.jaarlagen.join(', ')}` }));
+  });
+}
+
 /**
  * The places in the own domeinen. A domein of which every subdomein is in the archive has none:
  * its archived onderwerpen still stand under those.
@@ -86,12 +97,15 @@ export function bladen(
   l: EindtermenLijst,
   nummers: LijstStand['nummers'],
 ): Blad[] {
-  const all = catalogus.programmas.flatMap((p) => programmaBladen(p.domeinen));
-  return [...all, ...eigenBladen(l, nummers)];
+  return [...catalogusBladen(catalogus), ...eigenBladen(l, nummers)];
 }
 
 /** `B1 Formules en functies`. */
 export const bladNaam = (b: Pick<Blad, 'code' | 'naam'>): string => `${b.code} ${b.naam}`;
+
+/** The same where the places of several programmes can stand in one list. */
+export const plekNaam = (b: Pick<Blad, 'code' | 'naam' | 'programma'>): string =>
+  b.programma === undefined ? bladNaam(b) : `${bladNaam(b)} (${b.programma})`;
 
 /** What stands under a place, in the order of the list. */
 export const onder = (l: EindtermenLijst, blad: string): Onderwerp[] =>
@@ -268,11 +282,11 @@ interface KopieRij {
 
 /** The onderwerpen of one place in the source. */
 export interface KopieGroep {
-  van: Pick<Blad, 'id' | 'code' | 'naam'> | null;
+  van: Pick<Blad, 'id' | 'code' | 'naam' | 'programma'> | null;
   rijen: KopieRij[];
-  /** Where they go: only when code and name agree, else null and the user says. */
+  /** Where they go: only when code and name agree with one place, else null and the user says. */
   naar: string | null;
-  /** Places with the same name but another code, offered first. */
+  /** Places with the same name, offered first. */
   zelfdeNaam: string[];
 }
 
@@ -280,6 +294,10 @@ export interface KopieDomein extends KopieRij {
   code: string;
   subdomeinen: number;
   onderwerpen: number;
+  /** Copied before, but not all of it is in the target (any more): what comes in now. */
+  deels: { subdomeinen: number; onderwerpen: number } | null;
+  /** The target has another own domein with this name. */
+  naamBezet: boolean;
 }
 
 export interface KopieVoorstel {
@@ -300,11 +318,13 @@ export function kopieVoorstel(
   });
   const groep = (van: KopieGroep['van'], list: Onderwerp[]): KopieGroep => {
     const same = van ? doel.bladen.filter((b) => gelijk(b.naam, van.naam)) : [];
+    // An item can be in both, as when two vakken have one programme.
+    const zelf = same.find((b) => b.id === van!.id);
+    const code = same.filter((b) => b.code === van!.code);
     return {
       van,
       rijen: list.map(rij),
-      // An item can be in both, as when two vakken have one programme.
-      naar: same.find((b) => b.id === van!.id || b.code === van!.code)?.id ?? null,
+      naar: (zelf ?? (code.length === 1 ? code[0] : undefined))?.id ?? null,
       zelfdeNaam: same.map((b) => b.id),
     };
   };
@@ -318,16 +338,20 @@ export function kopieVoorstel(
     const items = [d.id, ...subs.map((s) => s.id)].flatMap((id) => onder(bron.lijst, id));
     const same = live(doel.lijst.domeinen).find((x) => sleutel(x) === sleutel(d));
     const subsHere = new Set(live(same?.subdomeinen).map(sleutel));
+    const nieuw = {
+      subdomeinen: subs.filter((s) => !subsHere.has(sleutel(s))).length,
+      onderwerpen: items.filter((o) => !here.has(sleutel(o))).length,
+    };
+    const staatEr = !!same && !nieuw.subdomeinen && !nieuw.onderwerpen;
     return {
       id: d.id,
       code: bron.nummers[d.id] ?? 'X',
       naam: d.naam,
       subdomeinen: subs.length,
       onderwerpen: items.length,
-      staatEr:
-        !!same &&
-        subs.every((s) => subsHere.has(sleutel(s))) &&
-        items.every((o) => here.has(sleutel(o))),
+      staatEr,
+      deels: same && !staatEr ? nieuw : null,
+      naamBezet: !same && live(doel.lijst.domeinen).some((x) => gelijk(x.naam, d.naam)),
     };
   });
   return { groepen, domeinen };

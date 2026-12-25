@@ -464,6 +464,54 @@ test('copying: the place is filled in where code and name agree, the rest is ask
   expect(errors).toEqual([]);
 });
 
+test('copying: what the user unticked stays so, a name that is taken and a part that is there say so', async ({
+  page,
+}) => {
+  const vaardig = { id: 'dom-1', naam: 'Practicum' };
+  const rekenen = { id: 'dom-2', naam: 'Rekenen' };
+  await seed(page, {
+    [HAVO]: lijst({
+      domeinen: [vaardig, rekenen],
+      onderwerpen: [
+        { id: 'ow-1', onder: C2, naam: 'Een' },
+        { id: 'ow-2', onder: C2, naam: 'Twee' },
+        { id: 'ow-3', onder: 'dom-2', naam: 'Machten' },
+        { id: 'ow-4', onder: 'dom-2', naam: 'Breuken' },
+      ],
+    }),
+    'eindtermen/1023_vwo.json': lijst({
+      id: '1023_vwo',
+      schoolsoorten: ['Vwo', 'Gymnasium'],
+      domeinen: [
+        { id: 'dom-8', naam: 'Practicum' },
+        { id: 'dom-9', naam: 'Rekenen', herkomst: 'dom-2' },
+      ],
+      onderwerpen: [{ id: 'ow-9', onder: 'dom-9', naam: 'Machten', herkomst: 'ow-3' }],
+    }),
+  });
+  const p = await voorzitter(page);
+  await p.getByRole('button', { name: /^Vwo/ }).click();
+  await p.getByRole('button', { name: 'Kopieer onderwerpen van…' }).click();
+  const d = page.getByRole('dialog', { name: 'Onderwerpen kopiëren' });
+  const c2 = d.getByRole('group', { name: /^C2 / });
+  await c2.getByRole('checkbox', { name: 'Twee' }).uncheck();
+  await c2.getByLabel('Komt onder').selectOption(VWO_C2);
+  await expect(c2.getByRole('checkbox', { name: 'Een' })).toBeChecked();
+  await expect(c2.getByRole('checkbox', { name: 'Twee' })).not.toBeChecked();
+
+  await expect(
+    d.getByRole('checkbox', { name: 'Practicum (deze naam staat er al)' }),
+  ).not.toBeChecked();
+  const deels = d.getByRole('checkbox', { name: 'Rekenen (staat er deels al) nog 1 onderwerp' });
+  await expect(deels).toBeChecked();
+  await expect(d).toContainText('ook wat je hier eerder hebt verwijderd');
+  await d.getByRole('button', { name: 'Kopiëren' }).click();
+  await expect(d).toHaveCount(0);
+  const vwo = await stored(page, 'eindtermen/1023_vwo.json');
+  expect(vwo.domeinen.map((x) => x.id)).toEqual(['dom-8', 'dom-9']);
+  expect(vwo.onderwerpen.map((o) => o.naam).sort()).toEqual(['Breuken', 'Een', 'Machten']);
+});
+
 test('copying with no other list says so', async ({ page }) => {
   await seed(page, { [HAVO]: GEVULD });
   const p = await voorzitter(page);

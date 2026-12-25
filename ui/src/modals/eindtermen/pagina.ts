@@ -13,7 +13,7 @@ import type {
   LijstStand,
 } from '../../domain/eindtermen';
 import type { Blad } from '../../domain/eindtermen-lijst';
-import { bladNaam } from '../../domain/eindtermen-lijst';
+import { plekNaam } from '../../domain/eindtermen-lijst';
 import { Store, type School } from '../../store';
 import { h } from '../../utils/dom';
 
@@ -70,14 +70,14 @@ export function plekOpties(bladen: readonly Blad[]): HTMLElement[] {
   const groups = new Map<string, HTMLOptGroupElement>();
   const out: HTMLElement[] = [];
   for (const b of bladen) {
-    const option = h('option', { value: b.id }, bladNaam(b));
+    const option = h('option', { value: b.id }, plekNaam(b));
     if (b.id === b.domein.id) {
       out.push(option);
       continue;
     }
     let group = groups.get(b.domein.id);
     if (!group) {
-      group = h('optgroup', { label: bladNaam(b.domein) });
+      group = h('optgroup', { label: plekNaam({ ...b, ...b.domein }) });
       groups.set(b.domein.id, group);
       out.push(group);
     }

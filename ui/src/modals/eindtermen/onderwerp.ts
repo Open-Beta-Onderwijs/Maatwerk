@@ -6,7 +6,7 @@
 
 import { openDialog, type Dialog } from '../../components/dialog';
 import type { EindtermenLijst, Onderwerp } from '../../domain/eindtermen';
-import { bladNaam, wijzigOnderwerp, type Blad } from '../../domain/eindtermen-lijst';
+import { plekNaam, wijzigOnderwerp, type Blad } from '../../domain/eindtermen-lijst';
 import { formRow } from '../../screens/instellingen/card';
 import { h } from '../../utils/dom';
 import { plekOpties, probleem, type EindtermenPagina } from './pagina';
@@ -48,7 +48,7 @@ export function openOnderwerp(
       h(
         'optgroup',
         { label: v.vak },
-        ...v.bladen.map((b) => h('option', { value: b.id }, bladNaam(b))),
+        ...v.bladen.map((b) => h('option', { value: b.id }, plekNaam(b))),
       ),
     ),
   );
