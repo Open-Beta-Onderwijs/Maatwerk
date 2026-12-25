@@ -1415,6 +1415,344 @@
         }
       }
     },
+    "natuurkunde-havo": {
+      "onderdelen": {
+        "A1": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A4": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A5": {
+          "items": 11,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A6": {
+          "items": 10,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A7": {
+          "items": 8,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A8": {
+          "items": 5,
+          "weggelaten": [
+            {
+              "items": [4, 5],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-001", "naam": "Grafieken en diagrammen", "items": [1, 2] },
+            { "id": "natuurkunde-havo-002", "naam": "Significante cijfers", "items": [3] }
+          ]
+        },
+        "A9": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A10": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A11": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A12": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A13": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A14": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A15": {
+          "items": 5,
+          "weggelaten": [
+            {
+              "items": [3, 4, 5],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-havo-003",
+              "naam": "Eenheden omrekenen en afleiden",
+              "items": [2]
+            },
+            {
+              "id": "natuurkunde-havo-004",
+              "naam": "Helling en oppervlakte bij een grafiek",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-005", "naam": "Orde van grootte schatten", "items": [1, 2] }
+          ]
+        },
+        "B1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-006", "naam": "Harmonische trillingen", "items": [1] },
+            {
+              "id": "natuurkunde-havo-007",
+              "naam": "Massa-veersysteem en resonantie",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-008", "naam": "Lopende golven en geluid", "items": [3] },
+            { "id": "natuurkunde-havo-009", "naam": "Staande golven", "items": [4] },
+            { "id": "natuurkunde-havo-010", "naam": "Trillings- en golfdiagrammen", "items": [5] }
+          ]
+        },
+        "B2": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-011", "naam": "Elektromagnetisch spectrum", "items": [1] },
+            { "id": "natuurkunde-havo-012", "naam": "Soorten ioniserende straling", "items": [2] },
+            { "id": "natuurkunde-havo-013", "naam": "Vervalvergelijkingen", "items": [2] },
+            {
+              "id": "natuurkunde-havo-014",
+              "naam": "Activiteit en halveringstijd",
+              "items": [2, 3]
+            },
+            { "id": "natuurkunde-havo-015", "naam": "Halveringsdikte", "items": [3] },
+            { "id": "natuurkunde-havo-016", "naam": "Dosis en stralingsbescherming", "items": [2] },
+            { "id": "natuurkunde-havo-017", "naam": "Röntgenfoto en CT-scan", "items": [4] },
+            { "id": "natuurkunde-havo-018", "naam": "Nucleaire diagnostiek", "items": [4] },
+            { "id": "natuurkunde-havo-019", "naam": "Echografie", "items": [4] }
+          ]
+        },
+        "B3": {
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-020", "naam": "Spiegeling en breking" },
+            { "id": "natuurkunde-havo-021", "naam": "Lenzen en beeldvorming" },
+            { "id": "natuurkunde-havo-022", "naam": "Interferentie van licht" }
+          ]
+        },
+        "C1": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-023", "naam": "Eenparige beweging", "items": [1] },
+            {
+              "id": "natuurkunde-havo-024",
+              "naam": "Versnelde beweging en vrije val",
+              "items": [2]
+            },
+            {
+              "id": "natuurkunde-havo-025",
+              "naam": "Plaats-tijd- en snelheid-tijddiagrammen",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-026", "naam": "Soorten krachten", "items": [3] },
+            {
+              "id": "natuurkunde-havo-027",
+              "naam": "Krachten samenstellen en ontbinden",
+              "items": [3]
+            },
+            { "id": "natuurkunde-havo-028", "naam": "Eerste wet van Newton", "items": [4] },
+            { "id": "natuurkunde-havo-029", "naam": "Tweede wet van Newton", "items": [5] },
+            { "id": "natuurkunde-havo-030", "naam": "Derde wet van Newton", "items": [6] },
+            { "id": "natuurkunde-havo-031", "naam": "Momenten en hefbomen", "items": [7] }
+          ]
+        },
+        "C2": {
+          "items": 3,
+          "onderwerpen": [
+            {
+              "id": "natuurkunde-havo-032",
+              "naam": "Arbeid en kinetische energie",
+              "items": [1, 2]
+            },
+            { "id": "natuurkunde-havo-033", "naam": "Vermogen en snelheid", "items": [1] },
+            {
+              "id": "natuurkunde-havo-034",
+              "naam": "Kinetische energie en zwaarte-energie",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-035", "naam": "Energiebehoud", "items": [2] },
+            {
+              "id": "natuurkunde-havo-036",
+              "naam": "Chemische energie en rendement",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-037", "naam": "Warmtepomp", "items": [3] }
+          ]
+        },
+        "D1": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-038", "naam": "Fasen en faseovergangen", "items": [1] },
+            { "id": "natuurkunde-havo-039", "naam": "Warmtetransport en isolatie", "items": [2] },
+            {
+              "id": "natuurkunde-havo-040",
+              "naam": "Temperatuur en absoluut nulpunt",
+              "items": [3]
+            },
+            { "id": "natuurkunde-havo-041", "naam": "Soortelijke warmte", "items": [3] },
+            { "id": "natuurkunde-havo-042", "naam": "Debiet", "items": [4] }
+          ]
+        },
+        "D2": {
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-043", "naam": "Toepassingen van functionele materialen" }
+          ]
+        },
+        "E1": {
+          "items": 4,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-044", "naam": "Zonnestelsel en hemelbanen", "items": [1] },
+            { "id": "natuurkunde-havo-045", "naam": "Cirkelbewegingen", "items": [2] },
+            {
+              "id": "natuurkunde-havo-046",
+              "naam": "Gravitatiekracht en valversnelling",
+              "items": [3]
+            },
+            {
+              "id": "natuurkunde-havo-047",
+              "naam": "Banen van planeten en satellieten",
+              "items": [2, 3]
+            },
+            {
+              "id": "natuurkunde-havo-048",
+              "naam": "Ontstaan en bouw van het heelal",
+              "items": [4]
+            },
+            { "id": "natuurkunde-havo-049", "naam": "Afstand en lichtjaar", "items": [4] },
+            { "id": "natuurkunde-havo-050", "naam": "Wet van Wien", "items": [4] }
+          ]
+        },
+        "E2": {
+          "reden": "the law names no content; the school fills it in",
+          "onderwerpen": []
+        },
+        "F": {
+          "reden": "the law names no content; the school fills it in",
+          "onderwerpen": []
+        },
+        "G1": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-051", "naam": "Lading, stroom en spanning", "items": [1] },
+            { "id": "natuurkunde-havo-052", "naam": "Soortelijke weerstand", "items": [1] },
+            {
+              "id": "natuurkunde-havo-053",
+              "naam": "Serie- en parallelschakelingen",
+              "items": [2]
+            },
+            { "id": "natuurkunde-havo-054", "naam": "Componenten in een schakeling", "items": [2] },
+            {
+              "id": "natuurkunde-havo-055",
+              "naam": "Elektrisch vermogen en rendement",
+              "items": [3]
+            },
+            { "id": "natuurkunde-havo-056", "naam": "Elektriciteit opwekken", "items": [4] },
+            {
+              "id": "natuurkunde-havo-057",
+              "naam": "Energiedichtheid en duurzaamheid",
+              "items": [4, 5]
+            },
+            {
+              "id": "natuurkunde-havo-058",
+              "naam": "Elektriciteit opslaan en vervoeren",
+              "items": [5]
+            }
+          ]
+        },
+        "G2": {
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-059", "naam": "Sensoren en verwerkers" },
+            { "id": "natuurkunde-havo-060", "naam": "Meet-, stuur- en regelsystemen" },
+            { "id": "natuurkunde-havo-061", "naam": "Automatisch systeem ontwerpen" }
+          ]
+        },
+        "H": {
+          "items": 2,
+          "onderwerpen": [
+            { "id": "natuurkunde-havo-062", "naam": "Technologie en natuurkunde", "items": [1] },
+            {
+              "id": "natuurkunde-havo-063",
+              "naam": "Natuurkundige principes in techniek",
+              "items": [2]
+            }
+          ]
+        },
+        "I1": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        },
+        "I2": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        },
+        "I3": {
+          "reden": "the name of the subdomein says it; link to the subdomein",
+          "onderwerpen": []
+        }
+      }
+    },
     "natuurkunde-vwo": {
       "onderdelen": {
         "A1": {
