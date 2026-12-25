@@ -125,7 +125,7 @@ function dropObsLink(rubric: Record<string, unknown>, id: string): void {
 }
 
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '1.3.0';
+export const MOCK_APP_VERSION = '1.5.0';
 /** `migrate_13::MIN_APP_VERSION`: what a new folder asks for. */
 export const NEW_FOLDER_MIN_APP_VERSION = '1.3.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
