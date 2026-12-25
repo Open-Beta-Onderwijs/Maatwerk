@@ -13,11 +13,9 @@ the archived STATE of M3.7 still says "not done".
 
 Plan: `PLAN.md` section 4, "M5.2" (sub-tasks a-d, size L; M5 decisions 36, 40, 42, 43, 74).
 
-Branched from `step/M5.1-maintenance` (`8a400b16`), not from `main`: PR #33 (M5.1) is still open and the
-user chose to continue (2026-12-25). After its merge, before anything else:
-
-1. tag the merge commit on `origin/main` as `step-M5.1` and push that tag;
-2. merge `origin/main` into this branch (no rebase).
+Branched from `step/M5.1-maintenance` (`8a400b16`) before its merge. PR #33 (M5.1) is merged (user,
+2026-12-25, `e769c71d`) and tagged `step-M5.1`; `origin/main` is merged into this branch, without content
+changes. Nothing is left to do for M5.1.
 
 Done:
 
