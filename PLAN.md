@@ -173,7 +173,7 @@ number, date, "user" or "Claude (tell the user)".
 | M5.2  | Examenprogramma catalogue               | L    | done    |
 | M5.3  | Suggested onderwerpen, yearly update    | L    | done    |
 | M5.4  | Data model, rights and periodes (core)  | L    | done    |
-| M5.5  | Instellingen › Eindtermen               | L    | started |
+| M5.5  | Instellingen › Eindtermen               | L    | done    |
 | M5.6  | Instellingen › Doorlopende leerlijn     | L    | planned |
 | M5.7  | Toets bewerken and Nieuwe toets         | L    | planned |
 | M5.8  | Onderwerpen on questions and opdrachten | L    | planned |

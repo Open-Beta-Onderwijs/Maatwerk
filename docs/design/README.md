@@ -784,7 +784,8 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
 
 Boards 16-18. Decisions: `docs/archive/phase-2/PLAN-2.md` 16-25.
 
-- **Tab bar:** a sixth teacher tab **Rubrics** between Toetsen and Observaties, icon a table
+- **Tab bar:** a teacher tab **Rubrics** between Toetsen and Observaties (the sixth; since M5.5 a docent has a
+  seventh, Instellingen, see 4.21), icon a table
   (rounded rectangle with two horizontal lines and one vertical line). Not for the admin.
 - **Rubrics screen:** title, "+ Rubric toevoegen", filters (schoolsoort, jaarlaag, vak). Cards
   (`minmax(420px, 1fr)`): name (link, accent), "Gymnasium · Natuurkunde · jaarlaag 4, 5, 6",
@@ -1031,18 +1032,26 @@ onderwerpen laden…" (only with suggestions). Every change saves at once.
 - A click on a chip opens its use under the chips: opdrachten, toetsvragen, place in the leerlijn.
 - New suggestions are dashed chips with "Nieuw" and "Toevoegen"; an amber bar counts what is new or ends and opens
   "Wijzigingen bekijken". A docent sees "Vervalt", not what is new.
-- A colleague changed the list: an amber bar with "Opnieuw laden". Saving without it works on the newest list.
+- A colleague changed the list: an amber bar with "Opnieuw laden", which keeps what is typed. Saving without it works on
+  the newest list.
 
 **Windows.** All `form` size, the primary button on the right.
 
 - "Voorgestelde onderwerpen laden": per subdomein, two columns, the syllabus numbers on the right; what is there is ticked
   and locked. At the end the line on the origin (M5 decision 90).
 - "Onderwerpen kopiëren": per subdomein of the source "Komt onder". It is filled in only where code and name agree;
-  the others come first in an amber frame and stay behind without a choice, which the footer counts. Own domeinen go whole.
+  the others come first in an amber frame and stay behind without a choice, which the footer counts. Own domeinen go whole;
+  one that is there in part says what still comes in, one with a name that is taken is not ticked at first.
 - "Onderwerp wijzigen": Naam, Staat onder and, for an own domein, "Bereidt voor op" (optional).
 - "Heeft iedereen Maatwerk 1.5?": before the save that makes older apps read-only for the whole school (M5 decision 107).
   Annuleren has the focus and writes nothing.
 - Verwijderen says what happens: in use, to the archive; else deleted.
+
+With two programmes side by side the choices of a place name the programme and its klassen.
+
+Other texts than in the mock: the bar of new suggestions does not start with "Syllabus examenjaar 2028:", the load window
+does not say "uit de syllabus van examenjaar 2028" (the line on the origin names the syllabi), and its explanation about
+parts without suggestions is worded differently.
 
 The top bar has a seventh tab for a docent. When the names do not fit, the tabs first stand closer together
 (`topbar--tight`), then only show their icon.
