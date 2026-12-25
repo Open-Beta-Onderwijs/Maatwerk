@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-25 (M5.1: a done; M5 planned and checked, decisions 35-77)
+Last updated: 2026-12-25 (M5.1: a, b done; M5 planned and checked, decisions 35-77)
 Branch: `step/M5.1-maintenance`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -17,13 +17,13 @@ was still in CI (user, 2026-12-24).
 Baseline: the full local gate was green on `0a7f3ed8` on 2026-12-24; since then only documents changed.
 
 - [x] a. cross-spawn 7.0.6 -> 7.1.2; `npm audit` is clean.
-- [ ] b. The draft release waits for the policy job.
+- [x] b. The draft release waits for the policy job (`needs` and `if`). Its first real run is the next `v*` tag.
 - [ ] c. The badge in Scores invoeren.
 - [ ] d. The flaky watcher test on macOS.
 - [ ] e. Less space between folded category headers (Leerlingen, Groepen, Toetsen).
 - [ ] `/step-finish`.
 
-**Next action:** sub-task b, the draft release.
+**Next action:** sub-task c, the badge.
 
 PR #32 is merged (`04deed43`). Still to do: tag its merge commit `closeout-M3`, push the tag, and merge `origin/main` into this
 branch (no rebase). Do that before the PR of M5.1 is opened.
