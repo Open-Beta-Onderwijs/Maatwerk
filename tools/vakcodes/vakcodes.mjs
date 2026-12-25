@@ -5,8 +5,8 @@
 // crates/maatwerk-core/assets/vakcodes/bijlage-vi.json. Law texts carry no copyright (Auteurswet
 // art. 11). Run it when the regeling changes; the JSON ships with the next release.
 //
-//   node tools/vakcodes/vakcodes.mjs                  # the version in force today
-//   node tools/vakcodes/vakcodes.mjs --datum 2026-10-22
+//   node tools/vakcodes/vakcodes.mjs                  # the latest one the manifest names, not always the newest
+//   node tools/vakcodes/vakcodes.mjs --datum 2026-10-22   # the version in force on that date
 //   node tools/vakcodes/vakcodes.mjs --xml <file>     # a downloaded BWB XML, offline
 //
 // The XML comes from the BWB repository (the same text as wetten.overheid.nl). The parser checks
