@@ -28,6 +28,21 @@
 .cat:first-child {
   margin-top: 0;
 }
+/* Under a folded heading there are no cards to keep apart (M5.1e). Only the section above counts,
+   so a heading does not move when it is clicked itself. */
+.cat:has(> .cat-head > .cat-toggle[aria-expanded='false']) + .cat {
+  margin-top: 6px;
+}
+.cat:has(> .cat-head > .cat-toggle[aria-expanded='false']) + .cat--jaarlaag {
+  margin-top: 16px;
+}
+/* The list of Toetsen (.card-list) has a gap of 6 px of its own: the same space as elsewhere. */
+.card-list > .cat:has(> .cat-head > .cat-toggle[aria-expanded='false']) + .cat {
+  margin-top: 0;
+}
+.card-list > .cat:has(> .cat-head > .cat-toggle[aria-expanded='false']) + .cat--jaarlaag {
+  margin-top: 10px;
+}
 .cat-head {
   margin: 0;
 }

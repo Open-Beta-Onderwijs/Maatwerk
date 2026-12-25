@@ -265,7 +265,7 @@ One component, replacing every existing button style (including the PIN buttons)
   admin's) the cards stand under a heading per category: "Vwo & gymnasium 4 wiskunde A & wiskunde
   C", 11 px capitals in accent text with a chevron and the counts in muted 12 px. Order: jaarlaag,
   schoolsoort, vak, an unknown vak last; 34 px above the first heading of a jaarlaag, 18 px above
-  the others. A click folds the section; "Alles inklappen" / "Alles uitklappen" stands after the
+  the others; under a folded section 16 and 6 px (M5.1e). A click folds the section; "Alles inklappen" / "Alles uitklappen" stands after the
   count in the title row. What is folded is remembered per user and tab on this PC; a search shows
   every section open. The admin's Groepen over all secties names the vak in every heading.
 - **M3.6, Leerlingen per group (M3 decisions 46, 107):** a teacher's cards stand per group of the
