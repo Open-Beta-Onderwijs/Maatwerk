@@ -14,7 +14,8 @@ use serde_json::Value;
 
 use super::badges::{Melding, geldt, meldingen};
 use super::bestand::{
-    LEERLIJN_DIR, LIJST_DIR, Leerlijn, LeerlijnNaam, Lijst, LijstNaam, Soort, soort_van,
+    LEERLIJN_DIR, LIJST_DIR, Leerlijn, LeerlijnNaam, Lijst, LijstNaam, Soort, gedeelde_leerlijn,
+    soort_van,
 };
 use super::catalogue::{Domein, Programma, catalogue, examenjaar, items};
 use super::gebruik::{AlleGebruik, Gebruik, Verwijderd, alle, gebruik, links, verwijder};
@@ -415,7 +416,20 @@ fn splits(storage: &Storage, vak: &str, user: Option<&str>, now: SystemTime) -> 
         soort,
     };
     let (gl_naam, tl_naam) = (naam(Soort::VmboGl), naam(Soort::VmboTl));
-    let gl = load(storage, &gl_naam)?
+    let mut gl = load(storage, &gl_naam)?;
+    if gl.is_none() && gedeelde_leerlijn(storage, vak)? {
+        // Only the leerlijn is there: an empty shared list, so that what follows is the same.
+        let leeg = Lijst {
+            id: gl_naam.id(),
+            vak: vak.to_owned(),
+            schoolsoorten: ["Vmbo-gl", "Vmbo-tl"].map(str::to_owned).to_vec(),
+            ..Lijst::default()
+        };
+        let value = stamped(&leeg, None, user, now)?;
+        storage.write_json(&gl_naam.path()?, &value, Expect::Missing)?;
+        gl = Some(leeg);
+    }
+    let gl = gl
         .filter(|l| l.schoolsoorten.iter().any(|s| s == "Vmbo-tl"))
         .ok_or_else(|| invalid("Er is geen gedeelde lijst van vmbo-gl en vmbo-tl."))?;
     let tl = match load(storage, &tl_naam)? {

@@ -191,6 +191,15 @@ function programmaOfLaatste(
 const lijstPath = (id: string): string => `eindtermen/${id}.json`;
 const leerlijnPath = (id: string): string => `leerlijn/${id}.json`;
 
+/** As `gedeelde_leerlijn`: it can be there before the list. */
+const gedeeldeLeerlijn = (files: LockFiles, vak: string): boolean =>
+  files
+    .dir('leerlijn')
+    .some(
+      ({ name, data }) =>
+        name.startsWith(`${vak}_vmbo-gl_`) && strList(obj(data).schoolsoorten).includes('Vmbo-tl'),
+    );
+
 /** As `soort_van`: the soort in the file name, with the schoolsoorten of a new file. */
 function soortVan(
   k: Kennis,
@@ -209,15 +218,17 @@ function soortVan(
   if (files.json(lijstPath(`${vak}_vmbo-tl`)) !== null) shared = false;
   else if (gl !== null) shared = strList(obj(gl).schoolsoorten).includes('Vmbo-tl');
   else
-    shared = ['1', '2', '3', '4'].every((j) => {
-      const jaar = examenjaar(v.schooljaar, j, 'Vmbo-gl');
-      if (jaar === null) return true;
-      const a = programmaOfLaatste(k, codes, 'Vmbo-gl', jaar);
-      const b = programmaOfLaatste(k, codes, 'Vmbo-tl', jaar);
-      if (!a || !b) return a === b;
-      const of = (p: Programma, s: string) => JSON.stringify(domeinen(p, s));
-      return a.id === b.id && of(a, 'Vmbo-gl') === of(b, 'Vmbo-tl');
-    });
+    shared =
+      gedeeldeLeerlijn(files, vak) ||
+      ['1', '2', '3', '4'].every((j) => {
+        const jaar = examenjaar(v.schooljaar, j, 'Vmbo-gl');
+        if (jaar === null) return true;
+        const a = programmaOfLaatste(k, codes, 'Vmbo-gl', jaar);
+        const b = programmaOfLaatste(k, codes, 'Vmbo-tl', jaar);
+        if (!a || !b) return a === b;
+        const of = (p: Programma, s: string) => JSON.stringify(domeinen(p, s));
+        return a.id === b.id && of(a, 'Vmbo-gl') === of(b, 'Vmbo-tl');
+      });
   return shared ? ['vmbo-gl', ['Vmbo-gl', 'Vmbo-tl']] : own;
 }
 
@@ -707,15 +718,36 @@ function verwijder(
   return kept.has(id) ? 'archief' : 'weg';
 }
 
+/** As `gaat_mee`: what of the shared list goes to tl, nothing archived or under what is. */
+function gaatMee(gl: EindtermenLijst): (EigenDomein | Onderwerp)[] {
+  const eigen = live(gl.domeinen).flatMap((d) => [d, ...live(d.subdomeinen)]);
+  const gone = (id: string) =>
+    eigenItems(gl).some((d) => d.id === id) && !eigen.some((d) => d.id === id);
+  return [...eigen, ...live(gl.onderwerpen).filter((o) => !gone(o.onder))];
+}
+
 function splitsLijst(gl: EindtermenLijst, id: string): EindtermenLijst {
-  const tl = leeg({ id, vak: gl.vak, schoolsoorten: ['Vmbo-tl'] });
-  for (const d of live(gl.domeinen)) neemDomeinOver(tl, gl, d);
-  for (const o of live(gl.onderwerpen))
-    if (!eigenItems(gl).some((d) => d.id === o.onder)) neemOver(tl, o, o.onder);
-  for (const o of tl.onderwerpen) {
-    const from = gl.onderwerpen.find((x) => sleutel(x) === sleutel(o));
-    if (from?.bereidtVoorOp?.length) o.bereidtVoorOp = from.bereidtVoorOp;
-  }
+  const nieuw = new Map(gaatMee(gl).map((x) => [x.id, opaqueId(x.id.split('-')[0]!)]));
+  const take = <T extends { id: string; herkomst?: string }>(list: readonly T[]): T[] =>
+    list.flatMap((x) => {
+      const own = nieuw.get(x.id);
+      return own === undefined ? [] : [{ ...x, id: own, herkomst: sleutel(x) }];
+    });
+  const { _meta, ...rest } = structuredClone(gl);
+  void _meta;
+  const tl: EindtermenLijst = {
+    ...rest,
+    id,
+    schoolsoorten: ['Vmbo-tl'],
+    domeinen: take(rest.domeinen).map((d) =>
+      d.subdomeinen ? { ...d, subdomeinen: take(d.subdomeinen) } : d,
+    ),
+    onderwerpen: take(rest.onderwerpen).map(({ bron, ...o }) => {
+      void bron;
+      return { ...o, onder: nieuw.get(o.onder) ?? o.onder };
+    }),
+  };
+  for (const { bron } of gl.onderwerpen) if (bron !== undefined) nietGewenst(tl, bron);
   return tl;
 }
 
@@ -725,8 +757,16 @@ function splitsLeerlijn(
   tl: EindtermenLijst,
   id: string,
 ): Leerlijn {
-  const all = (l: EindtermenLijst) => [...eigenItems(l), ...l.onderwerpen];
-  const keys = new Map(all(tl).map((x) => [sleutel(x), x.id]));
+  const naar = new Map<string, string>();
+  const nth = new Map<string, number>();
+  for (const x of gaatMee(van)) {
+    const copies = [...eigenItems(tl), ...tl.onderwerpen].filter((y) => sleutel(y) === sleutel(x));
+    const n = nth.get(sleutel(x)) ?? 0;
+    nth.set(sleutel(x), n + 1);
+    const copy = copies[n] ?? copies[0];
+    if (copy) naar.set(x.id, copy.id);
+  }
+  const own = new Set(idsOf(van));
   const rest = structuredClone(gl);
   delete rest._meta;
   return {
@@ -736,10 +776,7 @@ function splitsLeerlijn(
     hoofdstukken: rest.hoofdstukken.map((h) => ({
       ...h,
       id: opaqueId('hs'),
-      items: h.items.flatMap((item) => {
-        const own = all(van).find((x) => x.id === item);
-        return own ? (keys.get(sleutel(own)) ?? []) : [item];
-      }),
+      items: h.items.flatMap((item) => naar.get(item) ?? (own.has(item) ? [] : [item])),
     })),
   };
 }
@@ -750,7 +787,11 @@ type Put = (rel: string, value: object) => void;
 function splits(files: LockFiles, vak: string, put: Put): void {
   const glId = `${vak}_vmbo-gl`;
   const tlId = `${vak}_vmbo-tl`;
-  const gl = loadLijst(files, glId);
+  let gl = loadLijst(files, glId);
+  if (!gl && gedeeldeLeerlijn(files, vak)) {
+    gl = leeg({ id: glId, vak, schoolsoorten: ['Vmbo-gl', 'Vmbo-tl'] });
+    put(lijstPath(glId), gl);
+  }
   if (!gl?.schoolsoorten.includes('Vmbo-tl'))
     throw invalid('Er is geen gedeelde lijst van vmbo-gl en vmbo-tl.');
   let tl = loadLijst(files, tlId);

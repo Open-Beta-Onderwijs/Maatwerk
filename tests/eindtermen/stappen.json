@@ -131,7 +131,8 @@
               "id": "sub-v",
               "naam": "Breuken"
             }
-          ]
+          ],
+          "kleur": "rood"
         }
       ],
       "onderwerpen": [
@@ -139,20 +140,34 @@
           "id": "ow-v1",
           "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
           "naam": "Formules lezen",
-          "bereidtVoorOp": ["436fe1c5-1673-45fd-874a-057ac89207ff"]
+          "bereidtVoorOp": ["436fe1c5-1673-45fd-874a-057ac89207ff"],
+          "bron": "voorstel-1"
         },
         {
           "id": "ow-v2",
           "onder": "sub-v",
-          "naam": "Breuken optellen"
+          "naam": "Breuken optellen",
+          "herkomst": "ow-elders"
         },
         {
           "id": "ow-v3",
           "onder": "ff2b12cd-f333-4654-adb3-176332b11a45",
           "naam": "Vervallen",
           "archief": true
+        },
+        {
+          "id": "ow-v4",
+          "onder": "436fe1c5-1673-45fd-874a-057ac89207ff",
+          "naam": "Breuken in formules",
+          "herkomst": "ow-elders"
         }
-      ]
+      ],
+      "later": 1,
+      "afgehandeld": {
+        "voorstel-2": {
+          "nieuw": true
+        }
+      }
     },
     "leerlijn/1025_vwo_wiskunde-b-vwo.json": {
       "id": "1025_vwo_wiskunde-b-vwo",
@@ -193,7 +208,14 @@
           "naam": "H1",
           "jaarlaag": "3",
           "periodes": [1],
-          "items": ["ow-v1", "dom-v", "ow-v3", "436fe1c5-1673-45fd-874a-057ac89207ff"]
+          "items": [
+            "ow-v1",
+            "ow-v4",
+            "ow-v2",
+            "dom-v",
+            "ow-v3",
+            "436fe1c5-1673-45fd-874a-057ac89207ff"
+          ]
         }
       ]
     },

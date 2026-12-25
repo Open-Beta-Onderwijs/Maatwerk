@@ -170,3 +170,31 @@ fn a_split_takes_what_is_not_archived_and_the_plan_follows() {
     );
     assert_ne!(plan.hoofdstukken[0].id, "hs-3");
 }
+
+/// Review M5.4 m6: only what is archived stays behind.
+#[test]
+fn a_split_keeps_what_was_handled_doubles_and_unknown_fields() {
+    let mut gl = lijst();
+    gl.rest.insert("later".into(), 1.into());
+    gl.rest
+        .insert("_meta".into(), serde_json::json!({ "rev": 7 }));
+    gl.onderwerpen[1].rest.insert("uren".into(), 3.into());
+    gl.domeinen[0].rest.insert("kleur".into(), "rood".into());
+    // Two programmes of one list may each have a copy of the same onderwerp.
+    gl.onderwerpen[0].herkomst = Some("ow-elders".into());
+    gl.afgehandeld.entry(C.into()).or_default().tm = Some(2031);
+    let tl = splits_lijst(&gl, "0173_vmbo-tl".into()).unwrap();
+    assert_eq!(tl.onderwerpen.len(), 3);
+    assert_eq!(tl.rest.len(), 1, "no _meta");
+    assert_eq!(tl.onderwerpen[1].rest["uren"], 3);
+    assert_eq!(tl.domeinen[0].rest["kleur"], "rood");
+    assert_eq!(tl.afgehandeld[C].tm, Some(2031));
+    // A copy has no `bron`; its suggestion is handled, so it is not "Nieuw" for tl.
+    assert!(tl.onderwerpen.iter().all(|o| o.bron.is_none()));
+    assert!(tl.afgehandeld["wiskunde-b-vwo-044"].nieuw);
+    // Each place in the plan goes to its own copy.
+    let plan = splits_leerlijn(&leerlijn(), &gl, &tl, "0173_vmbo-tl_x".into()).unwrap();
+    let naam = |h: usize| tl.naam_van(&plan.hoofdstukken[h].items[0]);
+    assert_eq!(naam(1), Some("Kettingregel"));
+    assert_eq!(naam(2), Some("Merkwaardige producten"));
+}

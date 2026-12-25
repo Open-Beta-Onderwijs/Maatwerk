@@ -267,6 +267,38 @@ fn splitting_gives_tl_its_own_list_and_leerlijn() {
     assert!(doe(&s, Some(&n), &v, Actie::Splits).is_err(), "once");
 }
 
+/// Review M5.4 m7: a plan of whole subdomeinen needs no onderwerpen, so there may be no list yet.
+#[test]
+fn a_shared_leerlijn_without_a_list_stays_shared_until_it_is_split() {
+    let (_t, s) = setup();
+    let path = "leerlijn/0173_vmbo-gl_eigen.json";
+    let both = json!(["Vmbo-gl", "Vmbo-tl"]);
+    put(
+        &s,
+        path,
+        json!({ "id": "0173_vmbo-gl_eigen", "vak": "0173", "programma": null, "schoolsoorten": both,
+                "hoofdstukken": [{ "id": "hs-v", "jaarlaag": "3", "periodes": [1], "items": [C1] }] }),
+    );
+    // A catalogue that gives gl and tl different programmes.
+    let c = super::super::catalogue::tests::made_up();
+    let codes = super::super::catalogue::tests::codes("", "9002");
+    let of = || {
+        soort_van(&s, &c, "0173", &codes, "Vmbo-tl", "2026-2027")
+            .unwrap()
+            .unwrap()
+            .0
+    };
+    assert_eq!(of(), Soort::VmboGl);
+    let n = session("gebr-n", "bestuur:nat");
+    let (stand, _) = doe(&s, Some(&n), &vraag("0173", "Vmbo-tl"), Actie::Splits).unwrap();
+    assert_eq!(stand.id, "0173_vmbo-tl");
+    assert_eq!(of(), Soort::VmboTl);
+    assert_eq!(get(&s, path)["schoolsoorten"], json!(["Vmbo-gl"]));
+    assert_eq!(get(&s, GL)["id"], "0173_vmbo-gl");
+    let tl = get(&s, "leerlijn/0173_vmbo-tl_eigen.json");
+    assert_eq!(tl["hoofdstukken"][0]["items"], json!([C1]));
+}
+
 /// Stopped after the list of tl: splitting again finishes it and keeps what is there.
 #[test]
 fn a_split_that_stopped_halfway_is_finished() {

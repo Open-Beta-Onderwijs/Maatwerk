@@ -179,29 +179,69 @@ pub fn kopieer(
     Ok(())
 }
 
-/// The list of tl out of the shared one: everything that is not archived, under new ids. Exams and
-/// opdrachten keep their ids, which are "the same" as these.
-pub(super) fn splits_lijst(gl: &Lijst, id: String) -> Result<Lijst> {
-    let mut tl = Lijst {
-        id,
-        vak: gl.vak.clone(),
-        schoolsoorten: vec!["Vmbo-tl".to_owned()],
-        ..Lijst::default()
+/// What of the shared list goes to tl, in its order: everything that is not archived, nor under
+/// something that is. Per id "the same" key.
+fn gaat_mee(gl: &Lijst) -> Vec<(&str, &str)> {
+    let eigen: Vec<(&str, &str)> = (gl.domeinen.iter().filter(|d| !d.archief))
+        .flat_map(|d| std::iter::once(d).chain(d.subs().iter().filter(|s| !s.archief)))
+        .map(|d| (d.id.as_str(), d.sleutel()))
+        .collect();
+    let gone = |id: &str| {
+        gl.eigen_items().any(|d| d.id == id) && eigen.iter().all(|(live, _)| *live != id)
     };
-    for d in gl.domeinen.iter().filter(|d| !d.archief) {
-        neem_domein_over(&mut tl, gl, d)?;
+    let onderwerpen = (gl.onderwerpen.iter())
+        .filter(|o| !o.archief && !gone(&o.onder))
+        .map(|o| (o.id.as_str(), o.sleutel()));
+    let onderwerpen: Vec<_> = onderwerpen.collect();
+    eigen.into_iter().chain(onderwerpen).collect()
+}
+
+/// The list of tl out of the shared one: everything that is not archived, under new ids, with what
+/// was handled and the fields of a later version. Exams and opdrachten keep their ids, which are
+/// "the same" as these.
+pub(super) fn splits_lijst(gl: &Lijst, id: String) -> Result<Lijst> {
+    let mut nieuw: BTreeMap<&str, (String, &str)> = BTreeMap::new();
+    for (old, sleutel) in gaat_mee(gl) {
+        let prefix = old.split('-').next().unwrap_or("ow");
+        nieuw.insert(old, (new_id(prefix)?, sleutel));
     }
-    for o in gl.onderwerpen.iter().filter(|o| !o.archief) {
-        // Those under an own domein came along with it.
-        if !gl.eigen_items().any(|d| d.id == o.onder) {
-            neem_over(&mut tl, o, &o.onder)?;
+    let mut tl = gl.clone();
+    tl.id = id;
+    tl.schoolsoorten = vec!["Vmbo-tl".to_owned()];
+    tl.rest.remove("_meta");
+    let take = |list: &mut Vec<EigenDomein>| {
+        list.retain_mut(|d| {
+            let Some((id, sleutel)) = nieuw.get(d.id.as_str()) else {
+                return false;
+            };
+            d.herkomst = Some((*sleutel).to_owned());
+            d.id.clone_from(id);
+            true
+        });
+    };
+    for d in &mut tl.domeinen {
+        if let Some(subs) = &mut d.subdomeinen {
+            take(subs);
         }
     }
-    // "Bereidt voor op" is about the same programme here, unlike in a copy between schoolsoorten.
+    take(&mut tl.domeinen);
+    tl.onderwerpen.retain_mut(|o| {
+        let Some((id, sleutel)) = nieuw.get(o.id.as_str()) else {
+            return false;
+        };
+        o.herkomst = Some((*sleutel).to_owned());
+        o.id.clone_from(id);
+        if let Some((onder, _)) = nieuw.get(o.onder.as_str()) {
+            o.onder.clone_from(onder);
+        }
+        true
+    });
+    // A copy has no `bron`; without this each loaded suggestion would be "Nieuw" for tl.
     for o in &mut tl.onderwerpen {
-        if let Some(from) = gl.onderwerpen.iter().find(|x| x.sleutel() == o.sleutel()) {
-            o.bereidt_voor_op.clone_from(&from.bereidt_voor_op);
-        }
+        o.bron = None;
+    }
+    for bron in gl.onderwerpen.iter().filter_map(|o| o.bron.as_ref()) {
+        tl.afgehandeld.entry(bron.clone()).or_default().nieuw = true;
     }
     Ok(tl)
 }
@@ -213,16 +253,20 @@ pub(super) fn splits_leerlijn(
     tl: &Lijst,
     id: String,
 ) -> Result<Leerlijn> {
-    let keys: BTreeMap<&str, &str> = (tl.eigen_items().map(|d| (d.sleutel(), d.id.as_str())))
-        .chain(tl.onderwerpen.iter().map(|o| (o.sleutel(), o.id.as_str())))
-        .collect();
-    let sleutel = |id: &str| -> Option<&str> {
-        let own = van.eigen_items().find(|d| d.id == id);
-        own.map(EigenDomein::sleutel).or_else(|| {
-            let o = van.onderwerpen.iter().find(|o| o.id == id);
-            o.map(Onderwerp::sleutel)
-        })
-    };
+    let mut copies: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (id, sleutel) in tl.sleutels() {
+        copies.entry(sleutel).or_default().push(id);
+    }
+    // Two of one origin: the first goes to the first copy, the second to the second.
+    let mut nth: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut naar: BTreeMap<&str, &str> = BTreeMap::new();
+    for (id, sleutel) in gaat_mee(van) {
+        let n = nth.entry(sleutel).or_default();
+        if let Some(ids) = copies.get(sleutel) {
+            naar.insert(id, ids.get(*n).unwrap_or(&ids[0]));
+        }
+        *n += 1;
+    }
     let mut out = gl.clone();
     out.id = id;
     out.schoolsoorten = vec!["Vmbo-tl".to_owned()];
@@ -232,9 +276,9 @@ pub(super) fn splits_leerlijn(
         // What is archived did not come along.
         h.items = std::mem::take(&mut h.items)
             .into_iter()
-            .filter_map(|item| match sleutel(&item) {
-                Some(key) => keys.get(key).map(|id| (*id).to_owned()),
-                None => Some(item),
+            .filter_map(|item| match naar.get(item.as_str()) {
+                Some(id) => Some((*id).to_owned()),
+                None => van.ids().all(|own| own != item).then_some(item),
             })
             .collect();
     }

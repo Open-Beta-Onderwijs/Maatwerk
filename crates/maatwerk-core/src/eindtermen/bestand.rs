@@ -13,6 +13,7 @@ use serde_json::{Map, Value};
 
 use super::catalogue::{Catalogue, examenjaar, items};
 use crate::error::{Error, Result};
+use crate::ids::text_list;
 use crate::paths::RelPath;
 use crate::storage::Storage;
 use crate::vakken::model::{Codes, OWN_PREFIX, is_own_key, last_jaarlaag};
@@ -408,15 +409,33 @@ pub fn soort_van(
     let shared = if read(Soort::VmboTl)?.is_some() {
         false
     } else if let Some(gl) = read(Soort::VmboGl)? {
-        crate::ids::text_list(gl.get("schoolsoorten")).contains(&"Vmbo-tl".to_owned())
+        text_list(gl.get("schoolsoorten")).contains(&"Vmbo-tl".to_owned())
     } else {
-        share_programma(catalogue, codes, schooljaar)
+        gedeelde_leerlijn(storage, vak)? || share_programma(catalogue, codes, schooljaar)
     };
     match (named, shared) {
         (_, true) => of(Soort::VmboGl, 0),
         (Soort::VmboGl, false) => of(Soort::VmboGl, 1),
         (_, false) => of(Soort::VmboTl, 0),
     }
+}
+
+/// Whether a vak has a leerlijn for gl and tl together. It can be there before the list: a plan of
+/// whole subdomeinen needs no onderwerpen.
+pub(super) fn gedeelde_leerlijn(storage: &Storage, vak: &str) -> Result<bool> {
+    for file in storage.list_dir(&RelPath::parse(LEERLIJN_DIR)?, false)? {
+        let Some(naam) = file.strip_suffix(".json").and_then(LeerlijnNaam::parse) else {
+            continue;
+        };
+        if naam.lijst.vak != vak || naam.lijst.soort != Soort::VmboGl {
+            continue;
+        }
+        let value = storage.read_json(&naam.path()?)?.unwrap_or_default();
+        if text_list(value.get("schoolsoorten")).contains(&"Vmbo-tl".to_owned()) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// Whether gl and tl have the same programme in every jaarlaag, or none.
