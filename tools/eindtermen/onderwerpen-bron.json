@@ -1208,6 +1208,93 @@
           "onderwerpen": []
         }
       }
+    },
+    "wiskunde-d-havo": {
+      "onderdelen": {
+        "A1": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-001", "naam": "Tabellen en diagrammen" },
+            { "id": "wiskunde-d-havo-002", "naam": "Centrummaten" },
+            { "id": "wiskunde-d-havo-003", "naam": "Spreidingsmaten" },
+            { "id": "wiskunde-d-havo-004", "naam": "Correlatie en voorspellen" }
+          ]
+        },
+        "B2": {
+          "onderwerpen": [{ "id": "wiskunde-d-havo-005", "naam": "Permutaties en combinaties" }]
+        },
+        "B3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-006", "naam": "Kansen met een diagram" },
+            { "id": "wiskunde-d-havo-007", "naam": "Kansen met combinatoriek" },
+            { "id": "wiskunde-d-havo-008", "naam": "Kansregels" },
+            { "id": "wiskunde-d-havo-009", "naam": "Simuleren van kansen" }
+          ]
+        },
+        "B4": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-010", "naam": "Binomiale verdeling" },
+            { "id": "wiskunde-d-havo-011", "naam": "Normale verdeling" },
+            { "id": "wiskunde-d-havo-012", "naam": "Verwachtingswaarde en standaardafwijking" }
+          ]
+        },
+        "B5": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-013", "naam": "Hypothesen toetsen" },
+            { "id": "wiskunde-d-havo-014", "naam": "Correlatie en regressie" },
+            { "id": "wiskunde-d-havo-015", "naam": "Statistische software" }
+          ]
+        },
+        "B6": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "C1": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-016", "naam": "Oppervlakte" },
+            { "id": "wiskunde-d-havo-017", "naam": "Inhoud" },
+            { "id": "wiskunde-d-havo-018", "naam": "Vergroten van oppervlakte en inhoud" }
+          ]
+        },
+        "C2": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-019", "naam": "Aanzichten" },
+            { "id": "wiskunde-d-havo-020", "naam": "Uitslagen" },
+            { "id": "wiskunde-d-havo-021", "naam": "Doorsneden" }
+          ]
+        },
+        "C3": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-022", "naam": "Ligging van punten, lijnen en vlakken" }
+          ]
+        },
+        "C4": {
+          "onderwerpen": [
+            { "id": "wiskunde-d-havo-023", "naam": "Rekenen met coördinaten" },
+            { "id": "wiskunde-d-havo-024", "naam": "Rekenen met vectoren" },
+            { "id": "wiskunde-d-havo-025", "naam": "Inproduct" }
+          ]
+        },
+        "D": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        },
+        "E": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
     }
   }
 }

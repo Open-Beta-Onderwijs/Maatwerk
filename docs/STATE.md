@@ -37,6 +37,7 @@ into this branch, no rebase. No new baseline gate: the full gate was green on `1
 - wiskunde-a-vwo: 55
 - wiskunde-c-vwo: 57
 - wiskunde-a-havo: 61
+- wiskunde-d-havo: 25
 
 **Next action:** sub-task a (the generator), then b to d, then Stop 1: the user reviews the names (`docs/notes/M5.3-onderwerpen.md`). No
 `/step-finish` and no PR before that.
