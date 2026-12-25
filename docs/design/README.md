@@ -724,7 +724,7 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
   (3.3), content **centred** horizontally (tests with few questions look natural).
 - Header row: title "Scores invoeren" + test badge + name; then **?** (help: shortcuts and
   explanation, on click or hover), undo, redo, ". → N" toggle, "Toets bewerken", N-term stepper,
-  close.
+  close. In a narrow dialog (up to 1130 px) the actions stand on a second row (M5.1c).
 - Grid as today, restyled: question headings show RTTI tag and max points; cells tinted by score
   (full `#DFF1E5`, partial `#FCF1CF`, zero `#FBE1DE`, N `#EEF0F3`); focused cell 2 px accent ring;
   observatie columns with emoji headings and checkboxes; Totaal "18 / 23"; Cijfer per 2.3 (grade
