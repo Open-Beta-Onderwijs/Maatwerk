@@ -83,9 +83,10 @@ Downloads (PDF, XML, the dataset) are untrusted and not ours to spread: a folder
    | changed, unsure     | read both; keep the name if it still fits. Another subject: end the old one, add a new one                                  |
 
    `tm` is the last examenjaar with the old item, `vanaf` the first one with the new item. A number that moved is
-   right for one of the two examenjaren only: which one holds is not decided yet (review M5.3 m7), so ask the user.
+   right for one of the two examenjaren only: take that of the newest syllabus (M5 decision 115).
 
-   Change `items` (the count) and `syllabi` (the examenjaren) too. The examenjaren also stand in
+   Change `items` (the count) and `syllabi` too: both examenjaren while every number is the same in the two, only the
+   newest once one differs (M5 decision 115). The examenjaren also stand in
    `THIRD_PARTY_LICENSES.md` and in the test `crates/maatwerk-core/src/eindtermen/onderwerpen/tests.rs`. The source line in the app follows from `syllabi`;
    the user approved its words (decision 90), so ask when they have to change.
 
