@@ -2,6 +2,209 @@
   "syllabi": [2027, 2028],
   "verwijderd": {},
   "programmas": {
+    "wiskunde-a-vwo": {
+      "onderdelen": {
+        "A1": {
+          "items": 4,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A2": {
+          "items": 2,
+          "weggelaten": [
+            {
+              "items": [1, 2],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "A3": {
+          "items": 11,
+          "weggelaten": [
+            {
+              "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+              "reden": "a skill, not a topic of an exam question; link to the subdomein where needed"
+            }
+          ],
+          "reden": "a skill, not a topic of an exam question; link to the subdomein where needed",
+          "onderwerpen": []
+        },
+        "B1": {
+          "items": 6,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-vwo-001",
+              "naam": "Rekenregels voor machten en wortels",
+              "items": [1]
+            },
+            {
+              "id": "wiskunde-a-vwo-002",
+              "naam": "Verhoudingen, procenten en breuken",
+              "items": [2, 5]
+            },
+            {
+              "id": "wiskunde-a-vwo-003",
+              "naam": "Haakjes wegwerken en herleiden",
+              "items": [3, 4]
+            },
+            { "id": "wiskunde-a-vwo-004", "naam": "Grootheden en eenheden", "items": [6] }
+          ]
+        },
+        "B2": {
+          "items": 5,
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-005", "naam": "Permutaties en combinaties", "items": [1, 3] },
+            { "id": "wiskunde-a-vwo-006", "naam": "Boom-, wegendiagram en rooster", "items": [2] },
+            { "id": "wiskunde-a-vwo-007", "naam": "Telproblemen oplossen", "items": [4, 5] }
+          ]
+        },
+        "C1": {
+          "items": 2,
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-008", "naam": "Lineaire functies", "items": [1] },
+            {
+              "id": "wiskunde-a-vwo-009",
+              "naam": "Kwadratische functies en parabolen",
+              "items": [1]
+            },
+            { "id": "wiskunde-a-vwo-010", "naam": "Machtsfuncties", "items": [1] },
+            { "id": "wiskunde-a-vwo-011", "naam": "Exponentiële functies", "items": [1] },
+            { "id": "wiskunde-a-vwo-012", "naam": "Logaritmische functies", "items": [1] },
+            { "id": "wiskunde-a-vwo-013", "naam": "Sinusfuncties", "items": [1] },
+            { "id": "wiskunde-a-vwo-014", "naam": "Tabel, grafiek, formule en tekst", "items": [2] }
+          ]
+        },
+        "C2": {
+          "items": 13,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-vwo-015",
+              "naam": "Waarden berekenen met een formule",
+              "items": [1]
+            },
+            { "id": "wiskunde-a-vwo-016", "naam": "Formules herleiden", "items": [2] },
+            { "id": "wiskunde-a-vwo-017", "naam": "Rekenregels voor logaritmen", "items": [3] },
+            {
+              "id": "wiskunde-a-vwo-018",
+              "naam": "Formule opstellen bij een situatie",
+              "items": [4]
+            },
+            {
+              "id": "wiskunde-a-vwo-019",
+              "naam": "Grafieken verschuiven en herschalen",
+              "items": [5]
+            },
+            { "id": "wiskunde-a-vwo-020", "naam": "Recht en omgekeerd evenredig", "items": [6] },
+            {
+              "id": "wiskunde-a-vwo-021",
+              "naam": "Vergelijking opstellen bij een situatie",
+              "items": [7]
+            },
+            { "id": "wiskunde-a-vwo-022", "naam": "Vergelijkingen en ongelijkheden", "items": [8] },
+            { "id": "wiskunde-a-vwo-023", "naam": "Interpoleren en extrapoleren", "items": [9] },
+            { "id": "wiskunde-a-vwo-024", "naam": "Functies combineren", "items": [10, 11] },
+            { "id": "wiskunde-a-vwo-025", "naam": "Logaritmische schaalverdeling", "items": [12] },
+            { "id": "wiskunde-a-vwo-026", "naam": "Formules met meer variabelen", "items": [13] }
+          ]
+        },
+        "D1": {
+          "items": 7,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-vwo-027",
+              "naam": "Rekenkundige en meetkundige rijen",
+              "items": [1]
+            },
+            { "id": "wiskunde-a-vwo-028", "naam": "Directe formule van een rij", "items": [2, 6] },
+            {
+              "id": "wiskunde-a-vwo-029",
+              "naam": "Recursieve formule van een rij",
+              "items": [2, 6, 7]
+            },
+            { "id": "wiskunde-a-vwo-030", "naam": "Som- en verschilrijen", "items": [3, 4, 5] }
+          ]
+        },
+        "D2": {
+          "items": 8,
+          "onderwerpen": [
+            {
+              "id": "wiskunde-a-vwo-031",
+              "naam": "Stijgen, dalen en veranderingsgedrag",
+              "items": [1, 6]
+            },
+            { "id": "wiskunde-a-vwo-032", "naam": "Gemiddelde verandering", "items": [5] },
+            { "id": "wiskunde-a-vwo-033", "naam": "Toenamediagrammen", "items": [4] },
+            { "id": "wiskunde-a-vwo-034", "naam": "Helling in een punt", "items": [2, 7] },
+            { "id": "wiskunde-a-vwo-035", "naam": "Hellinggrafieken", "items": [8] },
+            { "id": "wiskunde-a-vwo-036", "naam": "Extremen", "items": [3] }
+          ]
+        },
+        "D3": {
+          "items": 7,
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-037", "naam": "Afgeleide van standaardfuncties", "items": [1] },
+            { "id": "wiskunde-a-vwo-038", "naam": "Som-, product- en quotiëntregel", "items": [2] },
+            { "id": "wiskunde-a-vwo-039", "naam": "Kettingregel", "items": [3] },
+            {
+              "id": "wiskunde-a-vwo-040",
+              "naam": "Helling en betekenis van de afgeleide",
+              "items": [4, 7]
+            },
+            { "id": "wiskunde-a-vwo-041", "naam": "Extremen met de afgeleide", "items": [5] },
+            { "id": "wiskunde-a-vwo-042", "naam": "Optimaliseren", "items": [6] }
+          ]
+        },
+        "E1": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-043", "naam": "Onderzoeksvraag en onderzoeksplan" }
+          ]
+        },
+        "E2": {
+          "onderwerpen": [{ "id": "wiskunde-a-vwo-044", "naam": "Tabellen en diagrammen" }]
+        },
+        "E3": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-045", "naam": "Centrummaten" },
+            { "id": "wiskunde-a-vwo-046", "naam": "Spreidingsmaten" }
+          ]
+        },
+        "E4": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-047", "naam": "Kansen met een diagram" },
+            { "id": "wiskunde-a-vwo-048", "naam": "Kansen met combinatoriek" },
+            { "id": "wiskunde-a-vwo-049", "naam": "Kansregels" },
+            { "id": "wiskunde-a-vwo-050", "naam": "Simuleren van kansen" }
+          ]
+        },
+        "E5": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-051", "naam": "Soorten kansverdelingen" },
+            { "id": "wiskunde-a-vwo-052", "naam": "Verwachtingswaarde en standaardafwijking" }
+          ]
+        },
+        "E6": {
+          "onderwerpen": [
+            { "id": "wiskunde-a-vwo-053", "naam": "Van steekproef naar populatie" },
+            { "id": "wiskunde-a-vwo-054", "naam": "Betrouwbaarheid" }
+          ]
+        },
+        "E7": {
+          "onderwerpen": [{ "id": "wiskunde-a-vwo-055", "naam": "Grote datasets met ICT" }]
+        },
+        "F": {
+          "reden": "the school chooses the content itself",
+          "onderwerpen": []
+        }
+      }
+    },
     "wiskunde-b-havo": {
       "onderdelen": {
         "A1": {
