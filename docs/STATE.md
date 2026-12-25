@@ -26,13 +26,32 @@ Never push to the branch of M5.4 from here.
 - The top bar: a step between "no wordmark" and "icons only" with the tabs closer together, so a docent keeps all
   seven names at 960 px.
 
+- ARIA snapshots, CSP walkthrough and catalogue section `eindtermen` (`ui/e2e/eindtermen-seed.ts`); design spec 4.21.
+
 ### Next action
 
-ARIA snapshots and catalogue views of the page, design spec 4.21, `rights.md`, images, the full checks, push.
+The user looks at the screens; then `/step-finish`. Before the PR: the merge of PR #36 as above.
 
 ### Waits for the user
 
 - **The screens are not approved.** Three parts are in no mock and are built in the style of the existing windows:
-  "Komt onder" when copying, "Bereidt voor op" and the warning before the save that makes 1.3 read-only. The user
-  looks at the screens before the merge.
+  "Komt onder" when copying, "Bereidt voor op" and the question before the save that makes older apps read-only.
+- The ARIA diffs of `admin-instellingen-*` and `user-menu-teacher`: the new menu item and tab (and two menu items of M3
+  that were not in seven of the files).
 - Decisions 123-131 are choices of Claude that the user is being told about.
+
+### Provisional choices
+
+- The wording of the question before the first save, and Annuleren as the default there.
+- One "Bereidt voor op" per onderwerp on screen; the format takes more, and what a list has is kept.
+- A docent sees "Vervalt" but not new suggestions, which only the sectiebestuur can handle.
+- No screen yet to split a list that gl and tl share, nor to get an onderwerp back from the archive.
+- The use of an onderwerp shows numbers; names of opdrachten and toetsvragen come with M5.8. The card "Toetsvragen met
+  meer onderwerpen" of the mock is M5.9's.
+- The tabs of the top bar closer together before their names go.
+
+### Gotchas
+
+- Playwright's ARIA match is partial: an extra tab or menu item does not fail an old snapshot. The other pages of a docent
+  have no "Instellingen" tab in their file and are not re-recorded.
+- In e2e a seeded `school.json` with a newer `minAppVersion` goes last: the mock refuses the files after it.

@@ -1,7 +1,7 @@
 - dialog "Wijzigingen bekijken":
   - banner:
     - heading "Wijzigingen bekijken" [level=2]
-    - paragraph: Natuurkunde · havo. Bestaande koppelingen blijven werken.
+    - paragraph: Natuurkunde · havo
     - button "Sluiten"
   - region "Nieuwe voorstellen":
     - heading "Nieuwe voorstellen" [level=3]

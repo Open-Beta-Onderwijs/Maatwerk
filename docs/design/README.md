@@ -62,6 +62,7 @@ UI text stays Dutch, decimal comma, as everywhere in the app.
 | 88-99 Versie*, Voorbeeld*    | Opdracht versions (step 52): variants, building blocks (95, 96, 99), the chosen design (board 97), the shared preview panel and its loading state (board 98); spec in [`step-52-versies.md`](../archive/phase-2/design/step-52-versies.md) | F-44                               |
 | 100-109 R1*                  | Release polish (step 53b): login spacing, filter separator, verzamelkaart and jaarlaag overview, presence dot, rapport checkbox, Opdrachten genereren B and its footer, filter animation, Instellingen; see 4.19                           | -                                  |
 | 110-138 M3*                  | Vakken, secties and the layout per category (M3, design round 21): the choices per board are in [`M3-design-round-21.md`](../archive/M3/notes/M3-design-round-21.md); the admin screens, the login and the vak chips in 4.20               | -                                  |
+| 139, 141 M5EindtermenScherm  | Instellingen › Eindtermen (M5, variant A), in 4.21; the other boards of M5 follow with their steps                                                                                                                                         | -                                  |
 
 ## 2. Design tokens
 
@@ -1009,6 +1010,42 @@ button per group that opens Groep bewerken.
 
 Groups per exam (136) are in 4.11, the badge (114) in 2.5, the header and filters of the tabs (131 D, 133) in 3.2; the category
 headings (133) follow in M3.6; the migration screen (117) is M3.2's.
+
+### 4.21 Eindtermen en leerlijn (M5, boards 139 and 141 A)
+
+Mock: `docs/design/mocks/M5EindtermenScherm.dc.html`. Three parts are in no mock and wait for the user's look: "Komt
+onder" when copying, "Bereidt voor op", and the question before the first save of 1.5.
+
+**Instellingen › Eindtermen.** The admin picks the sectie; the voorzitter and secretaris have their own; a docent has the
+Instellingen tab with only this page and the pill "Alleen lezen"; a gast has no Instellingen (M5 decision 50). Segmented
+controls for the vak (hidden when the sectie has one) and the schoolsoort; schoolsoorten that share a list are one choice
+("Vwo & gymnasium"). Under them the count line, "Alles openklappen", "Kopieer onderwerpen van…" and "Voorgestelde
+onderwerpen laden…" (only with suggestions). Every change saves at once.
+
+- Domeinen are cards that fold open, under "Examenprogramma" (fixed) and "Van de sectie" (own: teal, `--eigen`, with the
+  numbers X1, X1.2). At first the own domeinen and the first domein with an onderwerp are open. More than one programme at
+  the same time: a heading per programme with its jaarlagen.
+- A subdomein shows code, name, CE / SE, "Keuze" and its eindtermen; more than three fold away. Onderwerpen are chips with
+  a ⋮ menu: Hernoemen, Naar voren, Naar achteren, Verplaatsen, "Bereidt voor op…" (own domeinen), Verwijderen. "+ Onderwerp"
+  becomes a field: Enter adds and stays, Escape closes.
+- A click on a chip opens its use under the chips: opdrachten, toetsvragen, place in the leerlijn.
+- New suggestions are dashed chips with "Nieuw" and "Toevoegen"; an amber bar counts what is new or ends and opens
+  "Wijzigingen bekijken". A docent sees "Vervalt", not what is new.
+- A colleague changed the list: an amber bar with "Opnieuw laden". Saving without it works on the newest list.
+
+**Windows.** All `form` size, the primary button on the right.
+
+- "Voorgestelde onderwerpen laden": per subdomein, two columns, the syllabus numbers on the right; what is there is ticked
+  and locked. At the end the line on the origin (M5 decision 90).
+- "Onderwerpen kopiëren": per subdomein of the source "Komt onder". It is filled in only where code and name agree;
+  the others come first in an amber frame and stay behind without a choice, which the footer counts. Own domeinen go whole.
+- "Onderwerp wijzigen": Naam, Staat onder and, for an own domein, "Bereidt voor op" (optional).
+- "Heeft iedereen Maatwerk 1.5?": before the save that makes older apps read-only for the whole school (M5 decision 107).
+  Annuleren has the focus and writes nothing.
+- Verwijderen says what happens: in use, to the archive; else deleted.
+
+The top bar has a seventh tab for a docent. When the names do not fit, the tabs first stand closer together
+(`topbar--tight`), then only show their icon.
 
 ## 5. Logo (V-12)
 

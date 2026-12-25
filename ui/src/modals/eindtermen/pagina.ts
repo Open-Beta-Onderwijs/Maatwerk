@@ -50,7 +50,7 @@ export async function magOpslaan(): Promise<boolean> {
   if (!(await Store.eersteEindtermen().catch(() => true))) return true;
   return confirmDialog(
     'Er zijn op school nog geen eindtermen opgeslagen. Zodra je dit opslaat, kan iedereen met ' +
-      'Maatwerk 1.3 of ouder alleen nog lezen. Dat geldt voor de hele school, ook voor andere secties.',
+      'een oudere versie van Maatwerk alleen nog lezen. Dat geldt voor de hele school, ook voor andere secties.',
     {
       title: 'Heeft iedereen Maatwerk 1.5?',
       okLabel: 'Toch opslaan',
@@ -58,7 +58,7 @@ export async function magOpslaan(): Promise<boolean> {
       focus: 'cancel',
       detailsHtml:
         '<ul class="et-waarschuwing">' +
-        '<li>Collega’s met een oudere versie kunnen dan geen scores, toetsen en opdrachten meer opslaan.</li>' +
+        '<li>Zij kunnen dan geen scores, toetsen en opdrachten meer opslaan.</li>' +
         '<li>Je kunt dit niet terugdraaien.</li>' +
         '<li>Installeer daarom eerst Maatwerk 1.5 op elke computer. Weet je het niet zeker? Vraag het de beheerder.</li>' +
         '</ul>',

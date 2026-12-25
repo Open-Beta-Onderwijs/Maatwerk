@@ -22,9 +22,14 @@
   align-items: center;
   gap: 8px;
 }
+.et-regel__knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .et-regel__tel {
-  flex: 1;
-  min-width: 200px;
+  flex: 1 1 320px;
   color: var(--muted);
   font-size: 13px;
 }
@@ -117,6 +122,10 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+.et-domein__knop[aria-expanded='true'] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .et-domein__knop:hover {
   background: var(--surface-hover);

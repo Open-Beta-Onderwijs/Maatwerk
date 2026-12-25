@@ -55,6 +55,8 @@ interface Soort {
 
 const soortNaam = (soorten: readonly string[]): string =>
   soorten.map((s, i) => (i ? s.charAt(0).toLowerCase() + s.slice(1) : s)).join(' & ');
+/** A number stays on the line of its word. */
+const NBSP = String.fromCharCode(160);
 const klein = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** A list that did not open: the schoolsoorten that normally share one. */
@@ -390,7 +392,9 @@ class Pagina implements Kaarten {
       ...(vast ? [aantal(vast, 'domein', 'domeinen')] : []),
       ...(eigen || !vast ? [aantal(eigen, 'eigen domein', 'eigen domeinen')] : []),
       aantal(live(this.lijst.onderwerpen).length, 'onderwerp', 'onderwerpen'),
-    ].join(', ');
+    ]
+      .map((x) => x.replaceAll(' ', NBSP))
+      .join(', ');
     const soort =
       programmas.length > 1
         ? `${programmas.length} programma’s naast elkaar`
@@ -428,9 +432,13 @@ class Pagina implements Kaarten {
       'div',
       { class: 'et-regel' },
       h('span', { class: 'et-regel__tel' }, `${soort} · ${tellen}`),
-      ids.length > 1 && klap,
-      this.mag && kopieer,
-      this.mag && programmas.some((x) => x.suggesties.length) && laden,
+      h(
+        'div',
+        { class: 'et-regel__knoppen' },
+        ids.length > 1 && klap,
+        this.mag && kopieer,
+        this.mag && programmas.some((x) => x.suggesties.length) && laden,
+      ),
     );
   }
 

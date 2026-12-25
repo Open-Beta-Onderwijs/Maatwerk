@@ -104,7 +104,7 @@ export function openWijzigingen(p: EindtermenPagina): void {
       ),
       blok(
         'Onderwerpen die vervallen',
-        'Ze horen na dat examenjaar niet meer bij het examenprogramma. Ze blijven in de lijst tot de sectie ze verwijdert.',
+        'Ze horen na dat examenjaar niet meer bij het examenprogramma. Ze blijven in de lijst tot de sectie ze verwijdert. Bestaande koppelingen blijven werken.',
         weg,
       ),
       blok(
@@ -125,7 +125,7 @@ export function openWijzigingen(p: EindtermenPagina): void {
   teken();
   d = openDialog({
     title: 'Wijzigingen bekijken',
-    subtitle: `${p.titel}. Bestaande koppelingen blijven werken.`,
+    subtitle: p.titel,
     size: 'form',
     dialogId: 'et-wijzigingen',
     body,
