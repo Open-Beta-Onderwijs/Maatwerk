@@ -9,6 +9,7 @@ import {
   closeModal,
   formSnapshot,
   guardModalClose,
+  onModalCleanup,
   onModalSync,
   openModal,
   showReloadNotice,
@@ -30,6 +31,7 @@ import { testBadgeHtml } from '../components/test-badge';
 import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
+import { laadOnderwerpen, type OnderwerpStand } from '../store/onderwerpen';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
   chosenSoort,
@@ -41,6 +43,7 @@ import {
   chosenPeriode,
   wirePeriode,
 } from './exam-fields';
+import { sluitOnderwerpKiezer } from './onderwerp-kiezer';
 import { openNewExamModal } from './toets-nieuw';
 import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
 import { VRAGEN_HTML, type VragenControls, wireVragen } from './toets-edit-vragen';
@@ -368,6 +371,9 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         return changeOk;
       };
 
+      /** The lists for the onderwerpen, of the vakken that are chosen. */
+      let lijsten: { key: string; stand: Promise<OnderwerpStand> } | null = null;
+      onModalCleanup(sluitOnderwerpKiezer, d);
       // After `wireSpinners`: the steppers in the table are the table's own.
       if (!total)
         vragen = wireVragen(el, questions, {
@@ -375,6 +381,39 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           hasScores,
           highest,
           mayChange,
+          onderwerpen: {
+            in: d.el,
+            jaarlagen: [String(exam.jaarlaag ?? '')],
+            periode: () => {
+              const nu = el.querySelector('.per-btn') ? chosenPeriode(el) : exam.periode;
+              return nu ? Number(nu) : null;
+            },
+            laad: (ids) => {
+              const vakken = vakkenNow();
+              const key = JSON.stringify(vakken);
+              if (lijsten?.key !== key) {
+                const stand = laadOnderwerpen(
+                  {
+                    sectie: withVak.subject ?? '',
+                    vakken,
+                    schoolsoorten: exam.schoolsoort ?? [],
+                    jaarlagen: [String(exam.jaarlaag ?? '')],
+                    schooljaar: toetsYear,
+                  },
+                  ids,
+                );
+                lijsten = { key, stand };
+                stand.catch(() => (lijsten = null));
+              }
+              return lijsten!.stand;
+            },
+            bijWijziging: (fn) =>
+              onModalSync('other', (ev) => {
+                if (!/^(eindtermen|leerlijn)\//.test(ev.relPath)) return;
+                lijsten = null;
+                fn();
+              }),
+          },
           onChange: refreshSummary,
         });
       refreshSummary();
@@ -537,8 +576,8 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         JSON.stringify([
           vragen?.read(),
           ...[...el.querySelectorAll<HTMLInputElement>('.q-punten .spin-val')].map((i) => i.value),
-          ...[...el.querySelectorAll('.exam-gegevens, #f-total-points, #f-obs-group')].map(
-            formSnapshot,
+          ...[...el.querySelectorAll('.exam-gegevens, #f-total-points, #f-obs-group')].map((x) =>
+            formSnapshot(x),
           ),
         ]);
       const initial = state();

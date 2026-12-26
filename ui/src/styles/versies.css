@@ -258,6 +258,15 @@ html[data-theme='dark'] .icard--stack {
 .ttray--open .vfit .vfit-chip {
   display: inline-block;
 }
+/* With onderwerpen (M5.8) the card has no room for the description too; the chips stay at the bottom. */
+.icard--stack-open.vfit.icard--ow .icard-desc,
+.ttray--open .vfit.icard--ow .icard-desc {
+  display: none;
+}
+.icard--stack-open.vfit .icard-ow,
+.ttray--open .vfit .icard-ow {
+  margin-top: auto;
+}
 .icard--stack-open.vfit--yes,
 .ttray--open .vfit--yes {
   border-color: var(--accent);

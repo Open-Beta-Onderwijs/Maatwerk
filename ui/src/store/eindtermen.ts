@@ -17,8 +17,17 @@ import type {
 import { lijstVan } from '../domain/eindtermen-lijst';
 import { planVan } from '../domain/leerlijn';
 import { compareVersions } from '../domain/changelog';
+import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { changed } from './cache';
 import { serialize, stampMeta, update } from './io';
+
+let versie = 0;
+
+/** Grows when a list or leerlijn changes, here or at a colleague's. */
+export const lijstVersie = (): number => versie;
+export function lijstGewijzigd(): void {
+  versie++;
+}
 
 const pathOf = (stand: Pick<LijstStand, 'id'>): string => `eindtermen/${stand.id}.json`;
 
@@ -31,7 +40,7 @@ export function updateEindtermen(
     const lijst = structuredClone(lijstVan({ ...stand, data: onDisk }));
     change(lijst);
     return stampMeta(lijst, onDisk);
-  });
+  }).finally(lijstGewijzigd);
 }
 
 /** The same for a leerlijn (step M5.6); `programma` null: a vak without one. */
@@ -44,7 +53,7 @@ export function updateLeerlijn(
     const plan = structuredClone(planVan({ ...stand, data: onDisk }, programma));
     change(plan);
     return stampMeta(plan, onDisk);
-  });
+  }).finally(lijstGewijzigd);
 }
 
 /** Loading, copying and removing; after the page's own queued saves of the list. */
@@ -57,7 +66,26 @@ export function wijzigEindtermen(
     const result = await window.maatwerk.eindtermenWijzig(vraag, actie);
     changed();
     return result;
-  });
+  }).finally(lijstGewijzigd);
+}
+
+/**
+ * The ids of every domein and subdomein in the examenprogramma's of these vakken, of every schoolsoort
+ * as the core has it for "Kopieer naar…" (`koppelingen_naar`), also one that the school does not have.
+ */
+export async function catalogusIds(
+  vakken: readonly string[],
+  schooljaar: string,
+): Promise<Set<string>> {
+  const all = await Promise.all(
+    vakken.flatMap((vak) =>
+      SCHOOLSOORTEN.map((schoolsoort) =>
+        window.maatwerk.eindtermenCatalogus({ vak, schoolsoort, schooljaar }),
+      ),
+    ),
+  );
+  const domeinen = all.flatMap((c) => c.programmas.flatMap((p) => p.domeinen));
+  return new Set(domeinen.flatMap((d) => [d.id, ...d.subdomeinen.map((s) => s.id)]));
 }
 
 /** `EINDTERMEN_MIN_APP_VERSION` of the core. */

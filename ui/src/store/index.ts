@@ -165,4 +165,6 @@ export const Store = {
   updateLeerlijn: eindtermen.updateLeerlijn,
   wijzigEindtermen: eindtermen.wijzigEindtermen,
   eersteEindtermen: eindtermen.eersteEindtermen,
+  catalogusIds: eindtermen.catalogusIds,
+  lijstVersie: eindtermen.lijstVersie,
 };

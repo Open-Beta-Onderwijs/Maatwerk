@@ -27,7 +27,7 @@ const obs: MultiGroup = {
   pinned: { key: 'z', label: 'Zonder observatie' },
   selected: new Set(['z', 'a', 'b']),
   noneLabel: 'Observatie: geen',
-  search: true,
+  search: { label: 'Zoek observatie', meer: 'observaties', geen: 'Geen observatie gevonden' },
 };
 const eigen: FilterGroup = {
   kind: 'single',

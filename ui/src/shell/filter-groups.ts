@@ -9,7 +9,9 @@ import {
   KLAS_OPTIONS,
   type ObservatieOption,
   sectieOptions,
+  type OnderwerpGroepen,
   ZONDER_OBSERVATIE,
+  ZONDER_ONDERWERP,
 } from './filter-labels';
 import { TEST_KINDS, testKindBadgeClass, type TestKind } from '../domain/test-type';
 import {
@@ -34,6 +36,9 @@ interface GroupState {
   periodes: ReadonlySet<string>;
   eigenOnly: boolean;
   observaties: ReadonlySet<string> | null;
+  /** Opdrachten (M5.8): null is every onderwerp; the periodes of the leerlijn. */
+  onderwerpen: ReadonlySet<string> | null;
+  leerlijnPeriodes: ReadonlySet<string>;
   alleVakken: boolean;
   toetstype: 'alle' | 'toets' | 'po';
 }
@@ -57,6 +62,9 @@ export interface GroupInputs {
   vakOpts: readonly FilterOption[];
   periodeOpts: readonly FilterOption[];
   observatieOptions: readonly ObservatieOption[];
+  /** Null: no opdracht on the tab has an onderwerp, so nothing to filter. */
+  onderwerpen: OnderwerpGroepen | null;
+  leerlijnPeriodeOpts: readonly FilterOption[];
   /** Of a list tab: its choices, and the options of its Schoolsoort and Vak (empty: no group). */
   tab: TabGroups | null;
   /** Every observatie key, "Zonder observatie" first (all on when nothing is chosen). */
@@ -201,6 +209,34 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
       return multi('jaarlaag', 'Jaarlaag', KLAS_OPTIONS, state.jaarlagen, 'Geen jaarlaag');
     case 'periode':
       return multi('periode', 'Periode', g.periodeOpts, state.periodes, 'Geen periode');
+    // Of the leerlijn, not of the opdracht: the legend says so.
+    case 'leerlijnperiode':
+      if (!g.onderwerpen?.periodes.length) return null;
+      return multi(
+        'leerlijnperiode',
+        'Periode in de leerlijn',
+        g.leerlijnPeriodeOpts,
+        state.leerlijnPeriodes,
+        'Geen periode',
+      );
+    case 'onderwerp': {
+      if (!g.onderwerpen) return null;
+      const options = g.onderwerpen.opties.map((o) => ({ key: o.id, label: o.naam }));
+      return {
+        kind: 'multi',
+        id: 'onderwerp',
+        legend: 'Onderwerp',
+        options,
+        pinned: { key: ZONDER_ONDERWERP, label: 'Zonder onderwerp' },
+        selected: state.onderwerpen ?? new Set([ZONDER_ONDERWERP, ...options.map((o) => o.key)]),
+        noneLabel: 'Onderwerp: geen',
+        search: {
+          label: 'Zoek onderwerp',
+          meer: 'onderwerpen',
+          geen: 'Geen onderwerp gevonden',
+        },
+      };
+    }
     case 'observatie': {
       const keys = g.allObservatieKeys;
       return {
@@ -215,7 +251,11 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
         pinned: { key: ZONDER_OBSERVATIE, label: 'Zonder observatie' },
         selected: state.observaties ?? new Set(keys),
         noneLabel: 'Observatie: geen',
-        search: true,
+        search: {
+          label: 'Zoek observatie',
+          meer: 'observaties',
+          geen: 'Geen observatie gevonden',
+        },
       };
     }
     default:

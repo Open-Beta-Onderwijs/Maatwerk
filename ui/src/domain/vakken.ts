@@ -367,17 +367,41 @@ export function sectieCopyVakken(
 
 /**
  * "Kopiëren naar mijn vak" (decision 136): the copy gets `vakken` (`sectieCopyVakken`) and keeps
- * only the observatie links `keep` allows (the own sectie's); `dropped` counts the others.
+ * only the observatie links `keep` allows (the own sectie's); `dropped` counts the others. Of the
+ * onderwerpen it keeps those of the examenprogramma's of its vakken (`catalogus`, M5.8).
  */
 export function ownVakCopy(
-  o: { observaties?: string[] },
+  o: { observaties?: string[]; onderwerpen?: string[] },
   vakken: string[],
   keep: (observatieId: string) => boolean,
-): { fields: { vakken: string[]; observaties: string[] }; dropped: number } {
+  catalogus: ReadonlySet<string> = new Set(),
+): {
+  fields: { vakken: string[]; observaties: string[]; onderwerpen?: string[] | undefined };
+  dropped: number;
+  /** The ids of the onderwerpen that stay behind. */
+  onderwerpen: string[];
+} {
   const all = o.observaties ?? [];
   const observaties = all.filter(keep);
-  return { fields: { vakken, observaties }, dropped: all.length - observaties.length };
+  const links = o.onderwerpen ?? [];
+  const mee = links.filter((id) => catalogus.has(id));
+  return {
+    // Undefined: the field goes, as the file has none when it is empty.
+    fields: {
+      vakken,
+      observaties,
+      ...(links.length ? { onderwerpen: mee.length ? mee : undefined } : {}),
+    },
+    dropped: all.length - observaties.length,
+    onderwerpen: links.filter((id) => !catalogus.has(id)),
+  };
 }
+
+/** The onderwerpen of another sectie that a copy leaves behind, for the message after it (M5.8). */
+export const nietMee = (namen: readonly string[]): string =>
+  namen.length
+    ? ` Niet meegegaan: ${namen.length === 1 ? 'het onderwerp' : 'de onderwerpen'} ${namen.join(', ')}.`
+    : '';
 
 /** The secties a gast may copy an opdracht to: not its own, not one the opdracht is in yet. */
 export function copyTargets(

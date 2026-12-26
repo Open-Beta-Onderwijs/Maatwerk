@@ -80,10 +80,23 @@ describe('ownVakCopy (decision 136)', () => {
     expect(ownVakCopy(o, ['1023'], (id) => own.has(id))).toEqual({
       fields: { vakken: ['1023'], observaties: ['b'] },
       dropped: 2,
+      onderwerpen: [],
     });
     expect(ownVakCopy({}, ['1024', '1025'], () => true)).toEqual({
       fields: { vakken: ['1024', '1025'], observaties: [] },
       dropped: 0,
+      onderwerpen: [],
+    });
+  });
+  it('keeps the onderwerpen of its own examenprogramma and names the rest (M5.8)', () => {
+    const o = { onderwerpen: ['ow-1', 'c1', 'ow-2'] };
+    const some = ownVakCopy(o, ['1023'], () => true, new Set(['c1', 'c2']));
+    expect([some.fields.onderwerpen, some.onderwerpen]).toEqual([['c1'], ['ow-1', 'ow-2']]);
+    const none = ownVakCopy(o, ['1023'], () => true);
+    expect('onderwerpen' in none.fields).toBe(true);
+    expect(JSON.parse(JSON.stringify({ ...o, ...none.fields }))).toEqual({
+      vakken: ['1023'],
+      observaties: [],
     });
   });
 });

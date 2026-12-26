@@ -48,6 +48,9 @@
     - button "4"
     - button "5"
     - button "6"
+  - text: Onderwerpen · optioneel
+  - group "Onderwerpen · optioneel":
+    - button "+ Onderwerp"
   - text: Observaties · deze opdracht past bij
   - group "Observaties · deze opdracht past bij":
     - button "Bronnen ontbreken"

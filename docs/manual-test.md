@@ -178,8 +178,12 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-15** (1.5, stop 2 of M5.7) A **combined toets** (wiskunde A & C, or havo / vwo): the vakken and groepen are right in
       Toets bewerken; a vak with scores is locked. Then a **toets with only a total**: the second tab is called Punten, and a poging takes its
       points over.
-- [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
-      Do this last on the copy: after it Maatwerk 1.3 can only read the folder.
+- [ ] **M-TOE-17** (1.5, stop 2 of M5.8) Toets bewerken of a toets **with scores**: note three grades. Link an onderwerp to one vraag, and one to
+      several at once: no question about the scores, and the grades are the same. The first group of the picker is what the leerlijn has for the klas and
+      periode. In a havo / vwo toets an onderwerp of both stands there once. A new poging with "Vragen van het origineel overnemen" has them too.
+- [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, with onderwerpen, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
+      After "Toch opslaan" Maatwerk 1.3 can only read the folder, and it does not ask again. Any save of a list, a leerlijn or an
+      onderwerp is that first one, so do this last, with M-OPD-13, on a fresh copy (after M-TOE-17, M-OPD-12 and M-OPD-14).
 
 ## Observaties (M-OBS)
 
@@ -349,6 +353,13 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       and add `#for i in range(50000000) { }`: after about 2 s the editor says "Het compileren
       duurde langer dan 2 seconden …", the preview stays; remove the line: the preview updates
       again. Set the limit back to 30.
+- [ ] **M-OPD-12** (1.5, stop 2 of M5.8) Opdracht bewerken: link two onderwerpen and save; the card names them. Change only the
+      description and save: they are still there. "Versie toevoegen" gives the new version the same ones. On an opdracht shared with another sectie,
+      log in as a teacher of that sectie: the first ones are grey without ✕, and stay after a save. Filter on Onderwerp and on "Periode in de leerlijn".
+- [ ] **M-OPD-13** (1.5, stop 2 of M5.8) With Maatwerk 1.3 open on the same copy: after the first save with onderwerpen 1.3 can still
+      open the opdrachten, toetsen and grades, and says that it can only read. Nothing in the folder changes when 1.3 is closed.
+- [ ] **M-OPD-14** (1.5, stop 2 of M5.8) Instellingen › Eindtermen: click an onderwerp that is linked. Under it stand the toetsen with their
+      vragen (also of a poging and of an earlier schooljaar) and the opdrachten with their version. As a docent the same names are there to read.
 
 ## Gebruikers and School (admin) (M-ADM)
 

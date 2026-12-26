@@ -21,10 +21,27 @@ export const isListTab = (screen: string | null): screen is ListTab =>
   (LIST_TABS as readonly (string | null)[]).includes(screen);
 
 export type MultiGroupId =
-  'schoolsoort' | 'subvak' | 'soort' | 'jaarlaag' | 'periode' | 'observatie';
+  | 'schoolsoort'
+  | 'subvak'
+  | 'soort'
+  | 'jaarlaag'
+  | 'periode'
+  | 'leerlijnperiode'
+  | 'onderwerp'
+  | 'observatie';
 /** `schoolsoort` and `subvak` are radios on the list tabs, checkboxes elsewhere. */
 export type SingleGroupId = 'vak' | 'vakscope' | 'toetstype' | 'eigen' | 'schoolsoort' | 'subvak';
 export type SlotGroupId = 'search' | 'schooljaar';
+
+/** The words of a searchable list. */
+interface GroupSearch {
+  /** "Zoek observatie". */
+  label: string;
+  /** "observaties", for the count. */
+  meer: string;
+  /** "Geen observatie gevonden". */
+  geen: string;
+}
 
 /** A checkbox group; `pinned` ("Zonder observatie") stays above the searchable list. */
 export interface MultiGroup {
@@ -36,7 +53,7 @@ export interface MultiGroup {
   /** The chip when nothing is on: "Geen klas", "Observatie: geen". */
   noneLabel: string;
   pinned?: ModelOption;
-  search?: boolean;
+  search?: GroupSearch;
 }
 
 /** A radio group; a chip when the value is not the default (Eigen only on the list tabs). */
@@ -164,7 +181,18 @@ const TAB_GROUPS: Partial<Record<ScreenName, readonly string[]>> = {
   ],
   rubrics: ['search', 'schoolsoort', 'subvak', 'jaarlaag'],
   observaties: ['search', 'toetstype', 'eigen', 'schoolsoort', 'subvak', 'jaarlaag'],
-  opdrachten: ['search', 'vak', 'vakscope', 'schoolsoort', 'subvak', 'jaarlaag', 'observatie'],
+  // `leerlijnperiode` and `onderwerp` when an opdracht has onderwerpen (`groupFor`, M5.8).
+  opdrachten: [
+    'search',
+    'vak',
+    'vakscope',
+    'schoolsoort',
+    'subvak',
+    'jaarlaag',
+    'leerlijnperiode',
+    'onderwerp',
+    'observatie',
+  ],
   gebruikers: ['vak'],
 };
 

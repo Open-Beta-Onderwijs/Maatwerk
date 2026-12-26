@@ -40,6 +40,7 @@ const CALLS: Record<string, (m: MockApi, a: Case['args']) => Promise<unknown>> =
   eindtermen_lijst: (m, a) => m.eindtermenLijst(vraag(a)),
   leerlijn_lijst: (m, a) => m.leerlijnLijst(vraag(a), s(a.programma)),
   eindtermen_gebruik: (m, a) => m.eindtermenGebruik(vraag(a)),
+  onderwerp_plekken: (m, a) => m.onderwerpPlekken(vraag(a), s(a.onderwerp)),
   eindtermen_wijzig: (m, a) => m.eindtermenWijzig(vraag(a), a.actie as EindtermenActie),
   onderwerp_namen: (m, a) => m.onderwerpNamen(a.opdrachten as string[]),
   vak_numbers: (m, a) => m.vakNumbers(s(a.year), s(a.vak)),

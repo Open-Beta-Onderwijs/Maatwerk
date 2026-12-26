@@ -101,8 +101,6 @@ export class MockAi implements AiApi {
   stepDelayMs = 0;
   /** The next run waits for Stop after its events (consumed; review 32 m12: no race). */
   untilStopped = false;
-  /** Delay of `apply` (ms), to type during the round trip (review 32 m3). */
-  applyDelayMs = 0;
   /** `commitImages` fails (review 40 m4). */
   failCommit = false;
   /** Images every proposal holds (review 32 m4, m5). */
@@ -400,7 +398,6 @@ export class MockAi implements AiApi {
   ): Promise<ApplyResult> {
     this.record('apply', [gebruiker, opdrachtId, provider, current, hunks, images]);
     this.rights.requireOwnAi(gebruiker);
-    if (this.applyDelayMs) await new Promise((r) => setTimeout(r, this.applyDelayMs));
     const placed = this.saved(gebruiker, opdrachtId, provider);
     const text = current['opdracht.typ'] ?? placed.base;
     const chosen = hunks['opdracht.typ']?.includes(0) ?? false;

@@ -42,13 +42,25 @@ const BIO = {
   vakken: ['1018'],
   jaarlagen: [],
   observaties: [],
+  onderwerpen: ['ow-foto', 'ow-weg'],
+};
+const BIO_LIJST = {
+  id: '1018_havo',
+  vak: '1018',
+  schoolsoorten: ['Havo'],
+  domeinen: [{ id: 'dom-p', naam: 'Planten' }],
+  onderwerpen: [{ id: 'ow-foto', onder: 'dom-p', naam: 'Fotosynthese' }],
 };
 
 test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and copies it', async ({
   page,
 }) => {
   const errors = watchErrors(page);
-  await seedFiles(page, { ...SEED, [`opdrachten/${BIO_ID}/opdracht.json`]: BIO });
+  await seedFiles(page, {
+    ...SEED,
+    'eindtermen/1018_havo.json': BIO_LIJST,
+    [`opdrachten/${BIO_ID}/opdracht.json`]: BIO,
+  });
   await login(page, 'wi', WI_TEACHER);
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
   const bio = page.locator(`#opdracht-list [data-opd-card="${BIO_ID}"]`);
@@ -109,6 +121,11 @@ test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and co
     ),
   );
   expect(copy?.vakken).toEqual(['x-wisob', '1026']);
+  // The onderwerp of biologie stays behind (M5.8).
+  await expect(page.locator('.toast').last()).toContainText(
+    'Niet meegegaan: de onderwerpen Fotosynthese, Onbekend onderwerp.',
+  );
+  expect(copy).not.toHaveProperty('onderwerpen');
 
   // Back to the own vak: the copy is there, the original is not.
   await filterOption(page, 'vakscope', 'Mijn vak').check();

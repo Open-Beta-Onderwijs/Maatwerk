@@ -18,7 +18,7 @@ import type { Rubric } from '../domain/rubric';
 import { errorMessage, holdOff } from '../screens/pin';
 import { Store } from '../store';
 import { fullName } from '../domain/ids';
-import { copyTargets, sectieKeys, sectieNaam, vakNaam } from '../domain/vakken';
+import { copyTargets, nietMee, sectieKeys, sectieNaam, vakNaam } from '../domain/vakken';
 import { versionName } from '../domain/versies';
 import { asksVakken, copyVakkenField, readCopyVakken, wireCopyVakken } from './copy-vakken';
 import { readVersionPick, versionPickHtml, wireVersionPick } from './version-pick';
@@ -228,6 +228,7 @@ export async function openKopieerNaar(
     ),
   ];
   let copied = 0;
+  let achter: string[] = [];
   openSectieDialog(users, {
     title: 'Kopieer naar…',
     subtitle: versionName(opdracht),
@@ -249,12 +250,14 @@ export async function openKopieerNaar(
         a.pin,
       );
       copied = done.opdrachten.length;
+      achter = done.droppedOnderwerpen;
       return { ...done, done: copied > 0 };
     },
+    // The onderwerpen of the source's own lists do not exist there (M5.8).
     success: (vak, teacher) =>
-      copied > 1
+      (copied > 1
         ? `${copied} versies gekopieerd naar ${vak}, op naam van ${teacher}.`
-        : `Gekopieerd naar ${vak}, op naam van ${teacher}.`,
+        : `Gekopieerd naar ${vak}, op naam van ${teacher}.`) + nietMee(achter),
   });
 }
 

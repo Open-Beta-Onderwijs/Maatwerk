@@ -70,7 +70,7 @@ export function opgaveRow(
     : '';
   return `
     <tr class="q-kop">
-      <th scope="rowgroup" colspan="7"><div class="q-kop__rij">
+      <th scope="rowgroup" colspan="8"><div class="q-kop__rij">
         <span class="q-kop__naam">Opgave ${esc(o.label)}</span>
         <span class="q-kop__som">${esc(opgaveSummary(questions))}</span>
         ${merge}
@@ -120,6 +120,10 @@ export function questionRow(q: NumberedQuestion, i: number, o: RijOpties): strin
       ).join('')}</select></td>
       <td>${buttons('q-rtti', `RTTI van vraag ${o.label}`, RTTI_KEUZES, (v) => v, q.rtti)}</td>
       <td>${buttons('q-soort', `Bonus of diagnostisch, vraag ${o.label}`, SOORT_KEUZES, (v) => v[0]!.toUpperCase(), q.kind ?? 'normal')}</td>
+      <td class="q-ow"><div>
+        <ul class="q-chips" role="list" aria-label="Onderwerpen van vraag ${l}" hidden></ul>
+        <button type="button" class="q-ow__plus" aria-label="+ Onderwerp bij vraag ${l}" aria-haspopup="dialog" aria-expanded="false" title="Onderwerp kiezen">+ Onderwerp</button>
+      </div></td>
       <td class="q-acties"><div>
         ${o.seq ? '' : `<button type="button" class="btn btn--icon q-split" aria-label="Nieuwe opgave vanaf vraag ${l}"${off(split, 'Nieuwe opgave vanaf deze vraag')}>${ICONS.split}</button>`}
         <button type="button" class="btn btn--icon btn--icon-danger qi-del" aria-label="Vraag ${l} verwijderen"${off(weg, 'Vraag verwijderen')}>${ICONS.trash}</button>

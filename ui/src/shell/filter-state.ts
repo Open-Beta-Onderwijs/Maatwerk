@@ -14,7 +14,9 @@ import {
   type FilterOption,
   KLAS_OPTIONS,
   type ObservatieOption,
+  type OnderwerpGroepen,
   ZONDER_OBSERVATIE,
+  ZONDER_ONDERWERP,
   allePeriodes,
   matchesJaarlaag,
   periodeOptions,
@@ -64,6 +66,9 @@ const state = {
   eigenOnly: false,
   /** null: every observatie (no filtering), else the selected ids (and `ZONDER_OBSERVATIE`). */
   observaties: null as Set<string> | null,
+  /** Opdrachten's Onderwerp and Periode (M5.8), as the observaties and Toetsen's periodes. */
+  onderwerpen: null as Set<string> | null,
+  leerlijnPeriodes: allePeriodes(),
   /** A teacher's Opdrachten show every vak, not only their own (decision 136; reset at login). */
   alleVakken: false,
   /** Observaties: Alle toetstypes / Toets / PO (F-23; reset at logout). */
@@ -76,6 +81,8 @@ let vakOpts: readonly FilterOption[] = [];
 /** The saved vakken of a sectie with several, kept while the login is for another one. */
 let savedVakken: string[] | undefined;
 let observatieOptions: ObservatieOption[] = [];
+/** What the opdrachten on the tab have; null: none has an onderwerp. */
+let onderwerpGroepen: OnderwerpGroepen | null = null;
 /** The periodes above the school's number that the tests of the shown year have. */
 let hogere: number[] = [];
 let activeUserId: string | null = null;
@@ -159,6 +166,26 @@ export function getObservatieFilter(): Set<string> | null {
   );
 }
 
+const leerlijnPeriodeOpts = (): readonly FilterOption[] => {
+  const n = aantalPeriodes(Store.getSchoolSync());
+  return periodeOptions(n, hogerePeriodes(n, onderwerpGroepen?.periodes ?? []));
+};
+const onderwerpKeys = (): string[] => [
+  ZONDER_ONDERWERP,
+  ...(onderwerpGroepen?.opties ?? []).map((o) => o.id),
+];
+
+/** The onderwerpen that are on, `ZONDER_ONDERWERP` too; null: no filtering. */
+export function getOnderwerpFilter(): Set<string> | null {
+  const selected = state.onderwerpen;
+  if (!selected || !onderwerpGroepen) return null;
+  return new Set(onderwerpKeys().filter((id) => selected.has(id)));
+}
+/** The periodes of the leerlijn that are on; null: the filter is not there. */
+export function getLeerlijnPeriodeFilter(): Set<string> | null {
+  return onderwerpGroepen?.periodes.length ? state.leerlijnPeriodes : null;
+}
+
 // ── Groups (filter-groups.ts) ─────────────────────────────────────────────────
 /** The groups of a tab for the logged-in user; the student search only in the sidebar. */
 export function groupsFor(screen: ScreenName, wide: boolean): FilterGroup[] {
@@ -173,6 +200,8 @@ export function groupsFor(screen: ScreenName, wide: boolean): FilterGroup[] {
         vakOpts,
         periodeOpts: periodeOpts(),
         observatieOptions,
+        onderwerpen: onderwerpGroepen,
+        leerlijnPeriodeOpts: leerlijnPeriodeOpts(),
         tab: isListTab(screen) ? tabGroups(screen, tabSectie(screen)) : null,
         allObservatieKeys: allObservatieOptions().map((o) => o.id),
       }),
@@ -220,6 +249,10 @@ function selectionOf(id: MultiGroupId): Set<string> {
       return state.vakken;
     case 'periode':
       return state.periodes;
+    case 'leerlijnperiode':
+      return state.leerlijnPeriodes;
+    case 'onderwerp':
+      return new Set(state.onderwerpen ?? onderwerpKeys());
     case 'soort':
       return new Set(tabGroups('toetsen', null).state.soorten);
     case 'observatie':
@@ -232,6 +265,10 @@ function storeSelection(id: MultiGroupId, sel: Set<string>): void {
   else if (id === 'jaarlaag') state.jaarlagen = sel;
   else if (id === 'subvak') state.vakken = sel;
   else if (id === 'periode') state.periodes = periodeSelectie(periodeOpts(), sel);
+  else if (id === 'leerlijnperiode')
+    state.leerlijnPeriodes = periodeSelectie(leerlijnPeriodeOpts(), sel);
+  else if (id === 'onderwerp')
+    state.onderwerpen = onderwerpKeys().every((k) => sel.has(k)) ? null : sel;
   else if (id === 'soort') chooseInTab('toetsen', { soorten: sel as Set<TestKind> });
   else {
     // Everything selected again: back to "no filtering".
@@ -263,8 +300,9 @@ export function chooseFilter(id: SingleGroupId, value: string, screen: ScreenNam
   else if (id === 'vak') setAdminSubject(value || null);
   else if (id === 'vakscope') {
     state.alleVakken = value === 'alle';
-    // The observatie options follow the vak scope: the old selection may not fit.
+    // The observatie and onderwerp options follow the vak scope: the old selection may not fit.
     state.observaties = null;
+    state.onderwerpen = null;
   } else if (id === 'toetstype') state.toetstype = value as ToetstypeFilter;
   else if (id === 'eigen') state.eigenOnly = value === 'eigen';
 }
@@ -277,6 +315,7 @@ export function removeFilterChip(chip: Chip, screen: ScreenName | null): void {
   else if (chip.group === 'vakscope') {
     state.alleVakken = false;
     state.observaties = null;
+    state.onderwerpen = null;
   } else if (chip.group === 'toetstype') state.toetstype = 'alle';
   else if (chip.group === 'eigen' && chip.key) setZonderGroep(true);
   else if (g?.kind === 'single') chooseFilter(g.id, g.defaultValue, screen);
@@ -302,8 +341,17 @@ export function resetFiltersToAll(screen: ScreenName | null): void {
   state.jaarlagen = new Set(KLAS_OPTIONS.map((o) => o.key));
   state.periodes = allePeriodes();
   state.observaties = null;
+  state.onderwerpen = null;
+  state.leerlijnPeriodes = allePeriodes();
   state.alleVakken = false;
   state.toetstype = 'alle';
+}
+
+/** What the opdrachten on the tab have (the Opdrachten screen). Returns whether it changed. */
+export function storeOnderwerpGroepen(next: OnderwerpGroepen | null): boolean {
+  const same = JSON.stringify(next) === JSON.stringify(onderwerpGroepen);
+  onderwerpGroepen = next;
+  return !same;
 }
 
 // The Observatie options come from the Opdrachten screen (observaties matching the other
@@ -357,7 +405,9 @@ export async function loadFilters(user: User, subject: string | null): Promise<v
   // Decision 136: every login starts at the own vak.
   state.alleVakken = false;
   state.observaties = null;
+  state.onderwerpen = null;
   state.periodes = allePeriodes();
+  state.leerlijnPeriodes = allePeriodes();
 }
 
 /** After logout: nothing of this user is left for the next one (the toetstype too). */
@@ -367,6 +417,8 @@ export function forgetFilters(): void {
   state.alleVakken = false;
   state.toetstype = 'alle';
   observatieOptions = [];
+  state.onderwerpen = null;
+  onderwerpGroepen = null;
   hogere = [];
   forgetTabs();
   activeUserId = null;

@@ -4,7 +4,7 @@
 // Vakken, Jaarlagen and the observaties it fits as emoji chips; footer "Inhoud bewerken in de
 // editor" (left), Annuleren, Opslaan. Only the observaties that fit the chosen schoolsoort, vak
 // and jaarlaag are offered (a field without a choice does not filter). Not filtered by toetstype
-// (decision 23).
+// (decision 23). Since M5.8 the onderwerpen (opdracht-onderwerpen.ts), above the observaties.
 //
 // Step 52 (spec section 7, decisions 151-155): a Versie field right of Naam, one letter A-Z.
 // Optional for a lone opdracht; required in a group, with the group's other letters (other vakken
@@ -12,7 +12,15 @@
 // is kept from the opdracht as it is.
 
 import { compareNames } from '../domain/ids';
-import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import {
+  closeModal,
+  formSnapshot,
+  guardModalClose,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../shell/modals';
+import { changedByName } from '../sync';
 import { runSave } from '../components/button';
 import { esc } from '../utils/html';
 import { openEditor } from './editor';
@@ -21,6 +29,9 @@ import type { Observatie, Opdracht } from '../domain/types';
 import { onlyVak } from '../domain/vakken';
 import { duplicateProblem, groupLetters, groupOf } from '../domain/versies';
 import { Store } from '../store';
+import { vraagVoor15 } from './eindtermen/pagina';
+import { ONDERWERPEN_VELD, wireOnderwerpenVeld } from './opdracht-onderwerpen';
+import { metOnderwerpen } from '../domain/onderwerp-keuze';
 import { aiStartCard, type AiStartCard } from './opdracht-ai';
 import {
   jaarlagenField,
@@ -154,6 +165,7 @@ export async function openOpdrachtModal(
     ${schoolsoortField('op-ss-group', data.schoolsoort ?? [])}
     ${vakkenField('op-vak-group', data.vakken ?? [])}
     ${jaarlagenField('op-jl-group', data.jaarlagen ?? [])}
+    ${ONDERWERPEN_VELD}
     <div class="form-group">
       <span class="form-label" id="op-obs-label">Observaties <span class="form-label-hint">· deze opdracht past bij</span></span>
       <div id="op-obs-group" class="opd-obs-group" role="group" aria-labelledby="op-obs-label"></div>
@@ -161,6 +173,23 @@ export async function openOpdrachtModal(
     <div id="op-ai-slot"></div>
     `,
     onShow: (el, d) => {
+      // Someone else changed or removed this opdracht: the save would be refused, so it loads again
+      // with their version (as Toets bewerken). Another sectie can link its onderwerpen here too.
+      if (existing)
+        onModalSync('opdracht', async (ev) => {
+          if (ev.id !== existing.id) return;
+          const who = await changedByName(ev);
+          if (!ev.after)
+            showReloadNotice('Deze opdracht is verwijderd door een collega.', () => {
+              closeModal();
+              onSaved();
+            });
+          else
+            showReloadNotice(
+              `Deze opdracht is gewijzigd door ${who}. Het venster wordt opnieuw geladen.`,
+              () => openOpdrachtModal(existing.id, onSaved),
+            );
+        });
       const group = el.querySelector<HTMLElement>('#op-obs-group')!;
       const chosen = () => ({
         ss: readChips(el, 'op-ss-group', 'ss'),
@@ -175,8 +204,13 @@ export async function openOpdrachtModal(
         );
       };
       renderObs();
-      wireVakken(el, 'op-vak-group', { onChange: renderObs });
-      wireChips(el, ['op-ss-group', 'op-jl-group'], renderObs);
+      const onderwerpen = wireOnderwerpenVeld(d, existing, chosen);
+      const onKeuze = () => {
+        renderObs();
+        onderwerpen.ververs();
+      };
+      wireVakken(el, 'op-vak-group', { onChange: onKeuze });
+      wireChips(el, ['op-ss-group', 'op-jl-group'], onKeuze);
       group.addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>('.opd-obs-chip');
         if (!b) return;
@@ -229,7 +263,7 @@ export async function openOpdrachtModal(
           allObs.filter((o) => obsFitsSelection(o, schoolsoort, vakken, jl)).map((o) => o.id),
         );
         const id = existing?.id ?? newId;
-        const saved: OpdrachtForm = {
+        const velden: OpdrachtForm = {
           id,
           naam,
           beschrijving: el.querySelector<HTMLTextAreaElement>('#f-opbes')!.value.trim(),
@@ -240,7 +274,15 @@ export async function openOpdrachtModal(
           // Step 52: the letter from the field, the group as it is (decision 151-156).
           ...(versie ? { versie } : {}),
           ...(versieGroep ? { versieGroep } : {}),
+          // The version that this window shows: a newer file is a conflict, also when the cache has it.
+          ...(existing ? { _meta: existing._meta ?? ({ rev: 0 } as Opdracht['_meta']) } : {}),
         };
+        const saved = metOnderwerpen(velden, onderwerpen.ids());
+        // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
+        if (saved.onderwerpen && !(await vraagVoor15('Deze opdracht heeft onderwerpen.')))
+          return null;
+        // The window went meanwhile: a colleague changed or removed the opdracht.
+        if (!d.isOpen) return null;
         // C14: a new opdracht gets its folder, after its record claimed the id (review 1.0 m10).
         if (existing) await Store.upsertOpdracht(saved);
         else await Store.createOpdracht(saved);
@@ -303,7 +345,8 @@ export async function openOpdrachtModal(
         });
       });
 
-      const snapshot = () => `${formSnapshot(el)}${[...selectedObs].sort().join()}`;
+      const snapshot = () =>
+        `${formSnapshot(el, '#op-ow-group')}${[...selectedObs].sort().join()}|${onderwerpen.ids().sort().join()}`;
       const initial = snapshot();
       guardModalClose(() => snapshot() !== initial);
     },

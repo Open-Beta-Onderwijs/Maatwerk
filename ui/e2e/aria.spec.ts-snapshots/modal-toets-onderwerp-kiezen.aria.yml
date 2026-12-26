@@ -1,0 +1,273 @@
+- dialog "Lege toets":
+  - banner:
+    - text: HV303
+    - heading "Lege toets" [level=2]
+    - paragraph: /Toets bewerken · Jaarlaag 3 · Havo \/ Vwo · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Gegevens en groepen"
+      - tab "Vragen" [selected]
+      - tab "Observaties"
+  - tabpanel:
+    - table "Vragen":
+      - rowgroup:
+        - row "Alle vragen kiezen Vraag Punten Type RTTI Bonus / diag Onderwerpen Acties":
+          - columnheader "Alle vragen kiezen":
+            - checkbox "Alle vragen kiezen"
+          - columnheader "Vraag"
+          - columnheader "Punten"
+          - columnheader "Type"
+          - columnheader "RTTI"
+          - columnheader "Bonus / diag"
+          - columnheader "Onderwerpen"
+          - columnheader "Acties"
+      - rowgroup:
+        - row "Opgave I 1 vraag · 5 punten + Vraag toevoegen aan opgave I":
+          - rowheader "Opgave I 1 vraag · 5 punten + Vraag toevoegen aan opgave I":
+            - text: ""
+            - button "+ Vraag toevoegen aan opgave I"
+        - row "Vraag I1 kiezen I1 Punten van vraag I1 lager 5 Punten van vraag I1 hoger Open vraag RTTI van vraag I1 Bonus of diagnostisch, vraag I1 Onderwerpen van vraag I1 + Onderwerp bij vraag I1 Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
+          - cell "Vraag I1 kiezen":
+            - checkbox "Vraag I1 kiezen"
+          - rowheader "I1"
+          - cell "Punten van vraag I1 lager 5 Punten van vraag I1 hoger":
+            - button "Punten van vraag I1 lager": −
+            - textbox "Punten van vraag I1": "5"
+            - button "Punten van vraag I1 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag I1":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag I1":
+            - group "RTTI van vraag I1":
+              - button "R (reproductie)" [pressed]
+              - button "T1 (training)"
+              - button "T2 (transfer)"
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag I1":
+            - group "Bonus of diagnostisch, vraag I1":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Onderwerpen van vraag I1 + Onderwerp bij vraag I1":
+            - list "Onderwerpen van vraag I1":
+              - listitem "C1 Eenparige beweging":
+                - text: ""
+                - button "Eenparige beweging loskoppelen van vraag I1": ✕
+            - button "+ Onderwerp bij vraag I1" [expanded]
+          - cell "Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
+            - button "Nieuwe opgave vanaf vraag I1" [disabled]
+            - button "Vraag I1 verwijderen"
+      - rowgroup:
+        - 'row "Opgave II 1 vraag · 5 punten Samenvoegen met vorige: opgave II bij opgave I + Vraag toevoegen aan opgave II"':
+          - 'rowheader "Opgave II 1 vraag · 5 punten Samenvoegen met vorige: opgave II bij opgave I + Vraag toevoegen aan opgave II"':
+            - text: ""
+            - 'button "Samenvoegen met vorige: opgave II bij opgave I"'
+            - button "+ Vraag toevoegen aan opgave II"
+        - row "Vraag II2 kiezen II2 Punten van vraag II2 lager 5 Punten van vraag II2 hoger Open vraag RTTI van vraag II2 Bonus of diagnostisch, vraag II2 Onderwerpen van vraag II2 + Onderwerp bij vraag II2 Nieuwe opgave vanaf vraag II2 Vraag II2 verwijderen":
+          - cell "Vraag II2 kiezen":
+            - checkbox "Vraag II2 kiezen"
+          - rowheader "II2"
+          - cell "Punten van vraag II2 lager 5 Punten van vraag II2 hoger":
+            - button "Punten van vraag II2 lager": −
+            - textbox "Punten van vraag II2": "5"
+            - button "Punten van vraag II2 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag II2":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag II2":
+            - group "RTTI van vraag II2":
+              - button "R (reproductie)"
+              - button "T1 (training)" [pressed]
+              - button "T2 (transfer)"
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag II2":
+            - group "Bonus of diagnostisch, vraag II2":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Onderwerpen van vraag II2 + Onderwerp bij vraag II2":
+            - list "Onderwerpen van vraag II2":
+              - 'listitem "C1 Luchtwrijving: niet meer te kiezen, het is uit de lijst verwijderd. De koppeling blijft staan."':
+                - text: C1 Luchtwrijving (verwijderd uit de lijst)
+                - button "Luchtwrijving loskoppelen van vraag II2": ✕
+              - listitem "Dit onderwerp staat in geen enkele lijst van de sectie. Het blijft gekoppeld tot je het loskoppelt.":
+                - text: Onbekend onderwerp
+                - button "Onbekend onderwerp loskoppelen van vraag II2": ✕
+            - button "+ Onderwerp bij vraag II2"
+          - cell "Nieuwe opgave vanaf vraag II2 Vraag II2 verwijderen":
+            - button "Nieuwe opgave vanaf vraag II2" [disabled]
+            - button "Vraag II2 verwijderen"
+      - rowgroup:
+        - 'row "Opgave III 1 vraag · 4 punten Samenvoegen met vorige: opgave III bij opgave II + Vraag toevoegen aan opgave III"':
+          - 'rowheader "Opgave III 1 vraag · 4 punten Samenvoegen met vorige: opgave III bij opgave II + Vraag toevoegen aan opgave III"':
+            - text: ""
+            - 'button "Samenvoegen met vorige: opgave III bij opgave II"'
+            - button "+ Vraag toevoegen aan opgave III"
+        - row "Vraag III3 kiezen III3 Punten van vraag III3 lager 4 Punten van vraag III3 hoger Open vraag RTTI van vraag III3 Bonus of diagnostisch, vraag III3 + Onderwerp bij vraag III3 Nieuwe opgave vanaf vraag III3 Vraag III3 verwijderen":
+          - cell "Vraag III3 kiezen":
+            - checkbox "Vraag III3 kiezen"
+          - rowheader "III3"
+          - cell "Punten van vraag III3 lager 4 Punten van vraag III3 hoger":
+            - button "Punten van vraag III3 lager": −
+            - textbox "Punten van vraag III3": "4"
+            - button "Punten van vraag III3 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag III3":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag III3":
+            - group "RTTI van vraag III3":
+              - button "R (reproductie)"
+              - button "T1 (training)"
+              - button "T2 (transfer)" [pressed]
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag III3":
+            - group "Bonus of diagnostisch, vraag III3":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "+ Onderwerp bij vraag III3":
+            - button "+ Onderwerp bij vraag III3"
+          - cell "Nieuwe opgave vanaf vraag III3 Vraag III3 verwijderen":
+            - button "Nieuwe opgave vanaf vraag III3" [disabled]
+            - button "Vraag III3 verwijderen"
+    - button "+ Vraag"
+    - button "+ Opgave"
+  - contentinfo:
+    - text: "/3 vragen · \\d+ punten · R: 5 \\(\\d+%\\) · T1: 5 \\(\\d+%\\) · T2: 4 \\(\\d+%\\) · I: 0 \\(0%\\)/"
+    - button "Annuleren"
+    - button "Opslaan"
+  - dialog "Onderwerp kiezen voor vraag I1":
+    - textbox "Zoek onderwerp":
+      - /placeholder: Zoek onderwerp of subdomein…
+    - 'group "In de leerlijn: klas 3 · periode 2"':
+      - paragraph: "In de leerlijn: klas 3 · periode 2"
+      - checkbox "C1 Eenparige beweging havo en vwo" [checked]
+      - text: C1 Eenparige beweging havo en vwo
+      - checkbox "C1 Wetten van Newton havo en vwo"
+      - text: C1 Wetten van Newton havo en vwo
+      - checkbox "C3 Cirkelbaan van een satelliet vwo"
+      - text: C3 Cirkelbaan van een satelliet vwo
+    - group "C1 Kracht en beweging":
+      - paragraph: C1 Kracht en beweging
+      - checkbox "Heel subdomein C1 havo en vwo"
+      - text: Heel subdomein C1 havo en vwo
+      - checkbox "Eenparige beweging havo en vwo" [checked]
+      - text: Eenparige beweging havo en vwo
+      - checkbox "Wetten van Newton havo en vwo"
+      - text: Wetten van Newton havo en vwo
+    - group "C2 Energieomzettingen":
+      - paragraph: C2 Energieomzettingen
+      - checkbox "Heel subdomein C2 havo"
+      - text: Heel subdomein C2 havo
+      - checkbox "Arbeid en energie havo"
+      - text: Arbeid en energie havo
+      - checkbox "Remweg en stopafstand havo"
+      - text: Remweg en stopafstand havo
+    - group "C3 Gravitatie":
+      - paragraph: C3 Gravitatie
+      - checkbox "Heel subdomein C3 vwo"
+      - text: Heel subdomein C3 vwo
+      - checkbox "Cirkelbaan van een satelliet vwo"
+      - text: Cirkelbaan van een satelliet vwo
+    - group "X1 Practicum":
+      - paragraph: X1 Practicum
+      - checkbox "Heel domein X1 havo"
+      - text: Heel domein X1 havo
+      - checkbox "Meetverslag schrijven havo"
+      - text: Meetverslag schrijven havo
+    - group "Hele subdomeinen zonder onderwerpen":
+      - paragraph: Hele subdomeinen zonder onderwerpen
+      - checkbox "A1 Informatievaardigheden gebruiken havo en vwo"
+      - text: A1 Informatievaardigheden gebruiken havo en vwo
+      - checkbox "A2 Communiceren havo en vwo"
+      - text: A2 Communiceren havo en vwo
+      - checkbox "A3 Reflecteren op leren havo en vwo"
+      - text: A3 Reflecteren op leren havo en vwo
+      - checkbox "A4 Studie en beroep havo en vwo"
+      - text: A4 Studie en beroep havo en vwo
+      - checkbox "A5 Onderzoeken havo en vwo"
+      - text: A5 Onderzoeken havo en vwo
+      - checkbox "A6 Ontwerpen havo en vwo"
+      - text: A6 Ontwerpen havo en vwo
+      - checkbox "A7 Modelvorming havo en vwo"
+      - text: A7 Modelvorming havo en vwo
+      - checkbox "A8 Natuurwetenschappelijk instrumentarium havo en vwo"
+      - text: A8 Natuurwetenschappelijk instrumentarium havo en vwo
+      - checkbox "A9 Waarderen en oordelen havo en vwo"
+      - text: A9 Waarderen en oordelen havo en vwo
+      - checkbox "A10 Kennisontwikkeling en -toepassing havo en vwo"
+      - text: A10 Kennisontwikkeling en -toepassing havo en vwo
+      - checkbox "A11 Technisch-instrumentele vaardigheden havo en vwo"
+      - text: A11 Technisch-instrumentele vaardigheden havo en vwo
+      - checkbox "A12 Rekenkundige en wiskundige vaardigheden havo en vwo"
+      - text: A12 Rekenkundige en wiskundige vaardigheden havo en vwo
+      - checkbox "A13 Vaktaal havo en vwo"
+      - text: A13 Vaktaal havo en vwo
+      - checkbox "A14 Vakspecifiek gebruik van de computer havo en vwo"
+      - text: A14 Vakspecifiek gebruik van de computer havo en vwo
+      - checkbox "A15 Kwantificeren en interpreteren havo en vwo"
+      - text: A15 Kwantificeren en interpreteren havo en vwo
+      - checkbox "B1 Informatieoverdracht havo en vwo"
+      - text: B1 Informatieoverdracht havo en vwo
+      - checkbox "B2 Medische beeldvorming havo en vwo"
+      - text: B2 Medische beeldvorming havo en vwo
+      - checkbox "B3 Optica havo"
+      - text: B3 Optica havo
+      - checkbox "D1 / E1 Eigenschappen van stoffen en materialen havo en vwo"
+      - text: D1 / E1 Eigenschappen van stoffen en materialen havo en vwo
+      - checkbox "D2 Functionele materialen havo"
+      - text: D2 Functionele materialen havo
+      - checkbox "E1 Zonnestelsel en heelal havo"
+      - text: E1 Zonnestelsel en heelal havo
+      - checkbox "E2 Aarde en klimaat havo"
+      - text: E2 Aarde en klimaat havo
+      - checkbox "F Menselijk lichaam havo"
+      - text: F Menselijk lichaam havo
+      - checkbox "G1 Gebruik van elektriciteit havo"
+      - text: G1 Gebruik van elektriciteit havo
+      - checkbox "G2 Technische automatisering havo"
+      - text: G2 Technische automatisering havo
+      - checkbox "H Natuurkunde en technologie havo"
+      - text: H Natuurkunde en technologie havo
+      - checkbox "I1 Experiment havo en vwo"
+      - text: I1 Experiment havo en vwo
+      - checkbox "I2 Modelstudie havo en vwo"
+      - text: I2 Modelstudie havo en vwo
+      - checkbox "I3 Ontwerp havo en vwo"
+      - text: I3 Ontwerp havo en vwo
+      - checkbox "C2 Energie en wisselwerking vwo"
+      - text: C2 Energie en wisselwerking vwo
+      - checkbox "D1 Elektrische systemen vwo"
+      - text: D1 Elektrische systemen vwo
+      - checkbox "D2 Elektrische en magnetische velden vwo"
+      - text: D2 Elektrische en magnetische velden vwo
+      - checkbox "E2 Elektromagnetische straling en materie vwo"
+      - text: E2 Elektromagnetische straling en materie vwo
+      - checkbox "E3 Kern- en deeltjesprocessen vwo"
+      - text: E3 Kern- en deeltjesprocessen vwo
+      - checkbox "F1 Quantumwereld vwo"
+      - text: F1 Quantumwereld vwo
+      - checkbox "F2 Relativiteitstheorie vwo"
+      - text: F2 Relativiteitstheorie vwo
+      - checkbox "G1 Biofysica vwo"
+      - text: G1 Biofysica vwo
+      - checkbox "G2 Geofysica vwo"
+      - text: G2 Geofysica vwo
+      - checkbox "H Natuurwetten en modellen vwo"
+      - text: H Natuurwetten en modellen vwo
+    - status

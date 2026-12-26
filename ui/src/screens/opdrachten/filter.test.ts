@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
+import { matchesPeriodes, ZONDER_ONDERWERP } from '../../shell/filter-labels';
 import {
   ZONDER_OBSERVATIE,
   filterOpdrachten,
+  matchesOnderwerp,
   matchesSchoolsoort,
   matchesVak,
   type OpdFilters,
@@ -77,6 +79,22 @@ describe('Opdrachten filters (review 34 m6)', () => {
     expect(ids(['o1'])).toEqual(['a']);
     expect(ids(['o1', ZONDER_OBSERVATIE])).toEqual(['a', 'b', 'c']);
     expect(ids([])).toEqual([]);
+  });
+
+  it('onderwerp: one ticked is enough; without any only with "Zonder onderwerp" (M5.8)', () => {
+    expect(matchesOnderwerp(['a', 'b'], new Set(['b']))).toBe(true);
+    expect(matchesOnderwerp(['a'], new Set(['b', ZONDER_ONDERWERP]))).toBe(false);
+    expect(matchesOnderwerp([], new Set(['b']))).toBe(false);
+    expect(matchesOnderwerp([], new Set([ZONDER_ONDERWERP]))).toBe(true);
+    expect(matchesOnderwerp([], null)).toBe(true);
+  });
+
+  it('periode of the leerlijn: one ticked is enough; in none only with "Zonder periode"', () => {
+    expect(matchesPeriodes(new Set([1, 2]), new Set(['2']))).toBe(true);
+    expect(matchesPeriodes(new Set([1]), new Set(['2', 'geen']))).toBe(false);
+    expect(matchesPeriodes(new Set(), new Set(['2']))).toBe(false);
+    expect(matchesPeriodes(new Set(), new Set(['geen']))).toBe(true);
+    expect(matchesPeriodes(new Set(), null)).toBe(true);
   });
 
   it('the jaarlaag filter gets the vakken too (decision 138)', () => {

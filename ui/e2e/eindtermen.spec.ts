@@ -6,6 +6,7 @@
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { EindtermenLijst } from '../src/domain/eindtermen';
+import { gebruikSeed, openEindtermen, openGebruik } from './eindtermen-seed';
 import {
   PIN,
   TEACHER,
@@ -19,6 +20,7 @@ import {
   watchErrors,
   withMock,
   withRoles,
+  YEAR,
 } from './helpers';
 
 const HAVO = 'eindtermen/1023_havo.json';
@@ -657,6 +659,48 @@ test('the first save asks; Annuleren writes nothing, and it is asked once', asyn
   await veld.press('Enter');
   await expect(chip(page, 'Tweede')).toBeVisible();
   await expect(vraag).toHaveCount(0);
+});
+
+// ── The use of an onderwerp ───────────────────────────────────────────────────────────────────
+
+test('the use names the toetsen with their questions and the opdrachten', async ({ page }) => {
+  const errors = watchErrors(page);
+  await seedFiles(page, await gebruikSeed(page));
+  await openEindtermen(page);
+  const gebruik = await openGebruik(page);
+  await expect(gebruik.getByRole('listitem')).toHaveText([
+    'Remweg meten · Versie A',
+    'Remweg meten · Versie B',
+    `Remmen en botsen 1${YEAR} · vragen I1, II2`,
+    `Remmen en botsen 1 · Herkansing${YEAR} · vraag II2`,
+    'Klas 4 · periode 1-2 · H2 Beweging',
+  ]);
+  await expect(gebruik).toContainText('Opdrachten (2)');
+  await expect(gebruik).toContainText('Toetsvragen (3)');
+  expect(errors).toEqual([]);
+});
+
+test('more than five names fold away; what the login may not open is a number', async ({
+  page,
+}) => {
+  const files = await gebruikSeed(page, 7, 7);
+  const dicht = `${YEAR}/exams/gebruik-7.json`;
+  files[dicht] = {
+    ...(files[dicht] as Json),
+    title: 'Geheime toets',
+    subject: 'bio',
+    vakken: ['1018'],
+    groepen: undefined,
+  };
+  await seedFiles(page, files);
+  await openEindtermen(page);
+  const gebruik = await openGebruik(page);
+  await expect(gebruik.locator('summary')).toHaveText(['Nog 2', 'Nog 2']);
+  await expect(gebruik.getByText('Remweg meten · Versie B')).toBeHidden();
+  await gebruik.locator('summary').first().click();
+  await expect(gebruik.getByText('Remweg meten · Versie B')).toBeVisible();
+  await expect(gebruik).toContainText('1 toets die je niet kunt openen');
+  await expect(gebruik).not.toContainText('Geheime toets');
 });
 
 // ── Removing ──────────────────────────────────────────────────────────────────────────────────

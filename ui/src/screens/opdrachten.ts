@@ -21,11 +21,23 @@ import { confirmDialog, esc } from '../components/dialog';
 import {
   getAdminSubjectFilter,
   getAlleVakken,
+  getJaarlagFilter,
+  getLeerlijnPeriodeFilter,
   getObservatieFilter,
+  getOnderwerpFilter,
   getSchoolsoortFilter,
   matchesJaarlaagFilter,
   setObservatieFilterOptions,
+  setOnderwerpGroepen,
 } from '../shell/filter-bar';
+import { matchesPeriodes } from '../shell/filter-labels';
+import {
+  filterSleutel,
+  onderwerpOpties,
+  opdrachtKoppelingen,
+  type OpdrachtKoppeling,
+  opdrachtPeriodes,
+} from '../domain/opdracht-onderwerpen';
 import { openEditor } from '../modals/editor';
 import { toast } from '../shell/toast';
 import { toggleOpdrachtMenu } from './opdrachten/menu';
@@ -38,7 +50,7 @@ import {
   letterOf,
   versionName,
 } from '../domain/versies';
-import { ownVakCopy, sectieCopyVakken, vakkenFit } from '../domain/vakken';
+import { nietMee, ownVakCopy, sectieCopyVakken, vakkenFit } from '../domain/vakken';
 import { pickOwnVakCopy } from '../modals/copy-vakken';
 import { versionPickHtml } from '../modals/version-pick';
 import { openKopieerNaar } from '../modals/kopieer-naar';
@@ -52,11 +64,19 @@ import {
   fitOf,
   opdCardHtml,
   versionTrayHtml,
+  type CardBron,
   type OpdFields,
   type StackInfo,
 } from './opdrachten/card';
-import { filterOpdrachten, matchesSchoolsoort, matchesVak } from './opdrachten/filter';
+import {
+  filterOpdrachten,
+  matchesOnderwerp,
+  matchesSchoolsoort,
+  matchesVak,
+} from './opdrachten/filter';
+import { watchOnderwerpen } from './opdrachten/fit-onderwerpen';
 import { watchVakken } from './opdrachten/fit-vakken';
+import { opdrachtLijsten } from './opdrachten/lijsten';
 import { closeVersions, initVersions, toggleVersions } from './opdrachten/versions';
 import {
   closePreview,
@@ -118,6 +138,7 @@ async function copyOpdracht(id: string): Promise<void> {
     const vak = Store.getActiveSubject();
     const original = opdracht(id);
     let dropped = 0;
+    let weg = new Set<string>();
     let copies: Opdracht[];
     if (!owns(id) && vak && original) {
       const ownObs = new Set(
@@ -132,11 +153,22 @@ async function copyOpdracht(id: string): Promise<void> {
       if (!pick) return;
       const vakken = sectieCopyVakken(vak, pick.vakken);
       if (typeof vakken === 'string') throw new Error(vakken);
+      const linked = pick.ids.some((x) => opdracht(x)?.onderwerpen?.length);
+      const [catalogus, namen] = linked
+        ? await Promise.all([
+            Store.catalogusIds(vakken, Store.getConfigSync().activeYear),
+            window.maatwerk.onderwerpNamen(pick.ids),
+          ])
+        : [new Set<string>(), []];
+      const naam = new Map(namen.flatMap((x) => x.onderwerpen.map((y) => [y.id, y.naam] as const)));
+      const achter: string[] = [];
       copies = await Store.copyOpdrachtVersions(pick.ids, (o) => {
-        const copy = ownVakCopy(o, vakken, (obsId) => ownObs.has(obsId));
+        const copy = ownVakCopy(o, vakken, (obsId) => ownObs.has(obsId), catalogus);
         dropped += copy.dropped;
+        achter.push(...copy.onderwerpen);
         return copy.fields;
       });
+      weg = new Set(achter.map((x) => naam.get(x) ?? 'Onbekend onderwerp'));
     } else {
       copies = [await Store.copyOpdracht(id)];
     }
@@ -145,7 +177,7 @@ async function copyOpdracht(id: string): Promise<void> {
       ? ` ${dropped === 1 ? 'Eén koppeling' : `${dropped} koppelingen`} met observaties van een ander vak ${dropped === 1 ? 'is' : 'zijn'} weggelaten.`
       : '';
     const what = copies.length > 1 ? `${copies.length} versies` : 'Opdracht';
-    toast(`${what} gekopieerd als "${copy.naam}".${note}`, 'success');
+    toast(`${what} gekopieerd als "${copy.naam}".${note}${nietMee([...weg])}`, 'success');
     void renderOpdrachten();
   } catch (e) {
     toast(`Kopiëren mislukt. ${userMessage(e)}`, 'error');
@@ -266,7 +298,7 @@ const host: PreviewHost = {
 
 /** The groups of the last render (in scope, letter order), by group id. */
 let lastGroups = new Map<string, OpdFields[]>();
-let lastObsById = new Map<string, Observatie>();
+let lastBron: CardBron = { obs: new Map() };
 let lastStacks = new Map<string, StackInfo>();
 
 /**
@@ -286,7 +318,7 @@ function swapFace(id: string): void {
     : null;
   if (!o || !info || !list || !face || face.dataset.opdCard === id) return;
   const tmp = document.createElement('div');
-  tmp.innerHTML = opdCardHtml(o, lastObsById, info, fitOf(info, id));
+  tmp.innerHTML = opdCardHtml(o, lastBron, info, fitOf(info, id));
   const fresh = tmp.firstElementChild as HTMLElement;
   const selected = face.classList.contains('icard--selected');
   face.innerHTML = fresh.innerHTML;
@@ -300,7 +332,7 @@ function swapFace(id: string): void {
       owns(id) && !Store.isGast() ? { letter: addLetter(Store.getOpdrachtenSync(), o) } : null;
     tmp.innerHTML = versionTrayHtml(
       list.filter((v) => v.id !== id),
-      lastObsById,
+      lastBron,
       o as OpdFields,
       info,
       add,
@@ -308,7 +340,7 @@ function swapFace(id: string): void {
     tray.replaceWith(tmp.firstElementChild as HTMLElement);
   }
   const container = document.getElementById('opdracht-list');
-  if (container) watchVakken(container);
+  if (container) watchCards(container);
 }
 
 /**
@@ -369,6 +401,12 @@ function wireList(container: HTMLElement): void {
   });
 }
 
+/** The lines of the cards that are shortened to what fits. */
+function watchCards(container: HTMLElement): void {
+  watchVakken(container);
+  watchOnderwerpen(container);
+}
+
 /** Bumped per render: an older render that is still loading must not draw over a newer one. */
 let renderGen = 0;
 
@@ -412,21 +450,64 @@ export async function renderOpdrachten(): Promise<void> {
   setObservatieFilterOptions(obsOptions);
   const obsFilter: Set<string> | null = getObservatieFilter();
 
+  // Onderwerp and Periode (M5.8): what the opdrachten of the vak scope have, through the lists and
+  // leerlijnen of their vakken. No list is read while none has an onderwerp.
+  const inScope = allOpdrachten.filter((o) => matchesVak(o, subject, admin));
+  const lijsten = await opdrachtLijsten(inScope);
+  if (gen !== renderGen) return;
+  const gelezen = new Map<string, readonly OpdrachtKoppeling[]>();
+  const koppelingen = (o: OpdFields): readonly OpdrachtKoppeling[] => {
+    let k = gelezen.get(o.id);
+    if (!k)
+      gelezen.set(
+        o.id,
+        (k = lijsten
+          ? opdrachtKoppelingen(lijsten.onderwerpen, o.onderwerpen ?? [], lijsten.namen)
+          : []),
+      );
+    return k;
+  };
+  const periodesOf = (o: OpdFields, aan: Parameters<typeof opdrachtPeriodes>[2]) =>
+    lijsten ? opdrachtPeriodes(lijsten.onderwerpen, o, aan) : new Set<number>();
+  const aan = { schoolsoorten: schoolsoortFilter, jaarlagen: getJaarlagFilter() };
+  setOnderwerpGroepen(
+    lijsten && {
+      opties: onderwerpOpties(
+        inScope
+          .filter(
+            (o) =>
+              matchesSchoolsoort(o, schoolsoortFilter) &&
+              matchesJaarlaagFilter(o.jaarlagen, o.vakken),
+          )
+          .map(koppelingen),
+      ),
+      // Of every schoolsoort and jaarlaag: the group does not come and go with those filters.
+      periodes: [...new Set(inScope.flatMap((o) => [...periodesOf(o, null)]))].sort(),
+    },
+  );
+  const onderwerpFilter = getOnderwerpFilter();
+  const periodeFilter = getLeerlijnPeriodeFilter();
+
   const unsearched = filterOpdrachten(allOpdrachten, {
     schoolsoort: schoolsoortFilter,
     subject,
     admin,
     jaarlaag: matchesJaarlaagFilter,
     observaties: obsFilter,
-  }).sort(compareOpdrachten);
+  })
+    .filter(
+      (o) =>
+        matchesOnderwerp(koppelingen(o).map(filterSleutel), onderwerpFilter) &&
+        (!periodeFilter || matchesPeriodes(periodesOf(o, aan), periodeFilter)),
+    )
+    .sort(compareOpdrachten);
   // The search (step 53): the opdracht's name; a group shows when any version matches.
   const query = searchQuery('opdracht-search', renderOpdrachten);
   const opdrachten = unsearched.filter((o) => matchesQuery(query, o.naam));
   // Groups (step 52): the versions in the vak scope, shown when any matches the filters.
-  const inScope = allOpdrachten.filter((o) => matchesVak(o, subject, admin));
   const matching = new Set(opdrachten.map((o) => o.id));
   const scopedGroups = new Map<string, OpdFields[]>();
-  const scopedLists = groupVersions(inScope.sort(compareOpdrachten));
+  const scopedLists = groupVersions([...inScope].sort(compareOpdrachten));
   for (const list of scopedLists) {
     const g = groupOf(list[0]);
     if (g) scopedGroups.set(g, list);
@@ -451,13 +532,16 @@ export async function renderOpdrachten(): Promise<void> {
     restorePreview(host);
     return;
   }
-  const obsById = new Map(allObs.map((o) => [o.id, o]));
-  lastObsById = obsById;
+  const bron: CardBron = {
+    obs: new Map(allObs.map((o) => [o.id, o])),
+    ...(lijsten ? { onderwerpen: koppelingen } : {}),
+  };
+  lastBron = bron;
   lastStacks = new Map();
   const shown = previewOpen();
   const html = items.map((list) => {
     const group = groupOf(list[0]);
-    if (!group || list.length < 2) return opdCardHtml(list[0]!, obsById);
+    if (!group || list.length < 2) return opdCardHtml(list[0]!, bron);
     // The face: the version in the preview, else the lowest letter (spec 3-4).
     const face = list.find((o) => o.id === shown) ?? list[0]!;
     const info: StackInfo = {
@@ -474,10 +558,10 @@ export async function renderOpdrachten(): Promise<void> {
         ? { letter: addLetter(Store.getOpdrachtenSync(), face) }
         : null;
     return (
-      opdCardHtml(face, obsById, info, fitOf(info, face.id)) +
+      opdCardHtml(face, bron, info, fitOf(info, face.id)) +
       versionTrayHtml(
         list.filter((o) => o !== face),
-        obsById,
+        bron,
         face,
         info,
         add,
@@ -486,7 +570,7 @@ export async function renderOpdrachten(): Promise<void> {
   });
   cardsHost(container).innerHTML = `<div class="igrid igrid--versions">${html.join('')}</div>`;
   initVersions(container);
-  watchVakken(container);
+  watchCards(container);
   restorePreview(host);
   fillOpdrachtMarkers();
 }

@@ -102,11 +102,12 @@ function multiGroup(g: MultiGroup, h: SidebarHandlers): HTMLFieldSetElement {
     fs.append(...allOptions(g).map(row));
     return fs;
   }
-  // The Observatie list: a search box, its count, the pinned option, the scrolling list.
+  // The Observatie and Onderwerp lists: a search box, its count, the pinned option, the scrolling list.
   const search = el('input', 'fs-search');
   search.type = 'search';
-  search.placeholder = 'Zoek observatie';
-  search.setAttribute('aria-label', 'Zoek observatie');
+  const woorden = g.search;
+  search.placeholder = woorden.label;
+  search.setAttribute('aria-label', woorden.label);
   search.dataset.focusKey = `${g.id}:search`;
   search.value = queries.get(g.id) ?? '';
   const count = el('div', 'fs-search-count');
@@ -115,7 +116,7 @@ function multiGroup(g: MultiGroup, h: SidebarHandlers): HTMLFieldSetElement {
   list.dataset.scrollKey = g.id;
   const rows = g.options.map((o) => ({ o, r: row(o) }));
   list.append(...rows.map((x) => x.r));
-  const empty = el('div', 'fs-empty', 'Geen observatie gevonden');
+  const empty = el('div', 'fs-empty', woorden.geen);
   list.append(empty);
   const apply = () => {
     const q = search.value.trim().toLocaleLowerCase('nl');
@@ -126,7 +127,7 @@ function multiGroup(g: MultiGroup, h: SidebarHandlers): HTMLFieldSetElement {
       if (hit) shown++;
     }
     empty.hidden = shown > 0;
-    count.textContent = `${shown} van ${g.options.length} observaties`;
+    count.textContent = `${shown} van ${g.options.length} ${woorden.meer}`;
   };
   search.addEventListener('input', () => {
     queries.set(g.id, search.value);

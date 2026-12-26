@@ -119,7 +119,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
         ? ''
         : `<label class="attempt-overnemen">
       <input type="checkbox" id="f-resit-overnemen" aria-labelledby="f-resit-over-naam" aria-describedby="f-resit-over-uitleg" />
-      <span><span id="f-resit-over-naam">Vragen van het origineel overnemen</span><span class="muted" id="f-resit-over-uitleg">Met de punten, het type, RTTI en bonus / diagnostisch van elke vraag. Daarna kun je ze nog aanpassen.</span></span>
+      <span><span id="f-resit-over-naam">Vragen van het origineel overnemen</span><span class="muted" id="f-resit-over-uitleg">Met de punten, het type, RTTI, de onderwerpen en bonus / diagnostisch van elke vraag. Daarna kun je ze nog aanpassen.</span></span>
     </label>`
     }
     <div class="form-row exam-gegevens__rij">

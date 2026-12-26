@@ -93,9 +93,9 @@ export function guardModalClose(
 /**
  * The state of every form control in `root` as a string, to compare against a snapshot taken
  * when the modal opened: input values, toggle buttons (.selected / data-checked) and
- * CustomSelect labels.
+ * CustomSelect labels. Buttons in `zonder` do not count: they come and go without a change.
  */
-export function formSnapshot(root: ParentNode): string {
+export function formSnapshot(root: ParentNode, zonder?: string): string {
   const parts: unknown[] = [];
   root
     .querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
@@ -109,6 +109,7 @@ export function formSnapshot(root: ParentNode): string {
       );
     });
   root.querySelectorAll<HTMLElement>('button').forEach((b) => {
+    if (zonder && b.closest(zonder)) return;
     parts.push(`${b.classList.contains('selected')}${b.dataset.checked ?? ''}`);
   });
   root.querySelectorAll('.csel-trigger').forEach((t) => parts.push(t.textContent));

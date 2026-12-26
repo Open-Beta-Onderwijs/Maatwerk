@@ -95,7 +95,11 @@ installScreenRefresh({
     year: () => Store.getConfigSync().activeYear,
     render: () => renderObservaties(),
   },
-  opdrachten: { types: ['opdracht', 'observatie'], render: () => renderOpdrachten() },
+  opdrachten: {
+    types: ['opdracht', 'observatie'],
+    paths: /^(eindtermen|leerlijn)\//,
+    render: () => renderOpdrachten(),
+  },
   gebruikers: { types: ['gebruikers'], render: () => renderGebruikers() },
 });
 

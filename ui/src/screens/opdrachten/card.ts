@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The Opdracht card (design spec 4.17, board 58, PLAN-2 decision 47): name and ⋮, the description,
-// "<schoolsoort> · <vakken>", and a bottom row with the jaarlagen and the linked observaties'
+// the onderwerpen (M5.8, one line: fit-onderwerpen.ts), "<schoolsoort> · <vakken>", and a bottom row with the jaarlagen and the linked observaties'
 // icons. Pure: the screen (opdrachten.ts) wires the clicks.
 //
 // Versions (step 52, spec docs/archive/phase-2/design/step-52-versies.md section 3, board 88 B): a card
@@ -13,12 +13,37 @@ import { compareNames } from '../../domain/ids';
 import { cardMenuButton } from '../../components/card-menu';
 import { esc } from '../../components/dialog';
 import { subjectDisplayName } from '../../domain/rapport';
+import { koppelingNaam } from '../../domain/onderwerp-keuze';
+import type { OpdrachtKoppeling } from '../../domain/opdracht-onderwerpen';
 import type { Observatie, Opdracht } from '../../domain/types';
 import { letterOf } from '../../domain/versies';
 import { jaarlagenBoxes, metaLine } from '../cards/item-card';
 
 export interface OpdFields extends Opdracht {
   beschrijving?: string;
+}
+
+/** What the cards name. */
+export interface CardBron {
+  obs: ReadonlyMap<string, Observatie>;
+  /** Left out: no opdracht has an onderwerp. */
+  onderwerpen?: (o: OpdFields) => readonly OpdrachtKoppeling[];
+}
+
+/** One chip per onderwerp; "+3" for what does not fit is filled in by fit-onderwerpen.ts. */
+function onderwerpenHtml(koppelingen: readonly OpdrachtKoppeling[]): string {
+  if (!koppelingen.length) return '';
+  const chips = koppelingen.map((k) => {
+    const soort = k.elders ? 'vast' : k.onbekend || k.archief ? 'oud' : k.eigen ? 'eigen' : '';
+    const uitleg = k.elders
+      ? `${k.naam} (van een andere sectie)`
+      : k.archief
+        ? `${koppelingNaam(k)} (verwijderd uit de lijst)`
+        : koppelingNaam(k);
+    const code = k.code ? `<b>${k.soort === 'onderwerp' ? '' : 'heel '}${esc(k.code)} </b>` : '';
+    return `<li class="q-chip${soort && ` q-chip--${soort}`}" title="${esc(uitleg)}"><span class="q-chip__naam">${code}${esc(k.naam)}</span></li>`;
+  });
+  return `<div class="icard-ow"><ul class="q-chips" role="list" aria-label="Onderwerpen">${chips.join('')}</ul><span class="icard-ow-rest" aria-hidden="true" hidden></span></div>`;
 }
 
 /** "Havo, Vwo · Natuurkunde, Scheikunde"; a missing part is left out, both missing: "". */
@@ -96,11 +121,14 @@ export function pillText(open: boolean, n: number, matching: number): string {
 
 export function opdCardHtml(
   o: OpdFields,
-  obsById: ReadonlyMap<string, Observatie>,
+  bron: CardBron,
   stack?: StackInfo,
   fit: boolean | null = null,
 ): string {
-  const linked = (o.observaties ?? []).map((id) => obsById.get(id)).filter(Boolean) as Observatie[];
+  const onderwerpen = onderwerpenHtml(bron.onderwerpen?.(o) ?? []);
+  const linked = (o.observaties ?? [])
+    .map((id) => bron.obs.get(id))
+    .filter(Boolean) as Observatie[];
   const icons = linked.length
     ? `<span class="icard-obs" role="img" aria-label="${esc(`Observaties: ${linked.map((x) => x.naam ?? '').join(', ')}`)}">${linked
         .map((x) => `<span title="${esc(x.naam ?? '')}">${esc(x.icon ?? '')}</span>`)
@@ -108,13 +136,14 @@ export function opdCardHtml(
     : '';
   const meta = opdMetaLine(o);
   return `
-    <article class="icard icard--opd${stack ? ` icard--stack${stack.n > 2 ? ' icard--stack3' : ''}` : ''}${fit === null ? '' : ` vfit vfit--${fit ? 'yes' : 'no'}`}" data-opd-card="${esc(o.id)}"${stack ? ` data-group="${esc(stack.group)}" data-versions="${esc(stack.ids.join(' '))}"` : ''} title="Klik voor een voorbeeld">
+    <article class="icard icard--opd${onderwerpen && ' icard--ow'}${stack ? ` icard--stack${stack.n > 2 ? ' icard--stack3' : ''}` : ''}${fit === null ? '' : ` vfit vfit--${fit ? 'yes' : 'no'}`}" data-opd-card="${esc(o.id)}"${stack ? ` data-group="${esc(stack.group)}" data-versions="${esc(stack.ids.join(' '))}"` : ''} title="Klik voor een voorbeeld">
       <div class="icard-head">
         ${versionBadge(o)}<button type="button" class="icard-title" data-action="preview" data-id="${esc(o.id)}" title="${esc(o.naam ?? '')}" aria-controls="opd-preview" aria-expanded="false">${esc(o.naam ?? '')}</button>
         ${cardMenuButton({ action: 'opd-menu', id: o.id })}
       </div>
       ${fitChip(fit)}
       <div class="icard-desc">${esc(o.beschrijving ?? '')}</div>
+      ${onderwerpen}
       <div class="icard-meta"${fitAttrs(o)}>${meta ? esc(meta) : '—'}</div>
       <div class="icard-foot">
         ${jaarlagenBoxes(o.jaarlagen)}
@@ -136,7 +165,7 @@ export function opdCardHtml(
  */
 export function versionTrayHtml(
   others: OpdFields[],
-  obsById: ReadonlyMap<string, Observatie>,
+  bron: CardBron,
   face: OpdFields,
   info: StackInfo,
   add: { letter: string | null } | null,
@@ -144,7 +173,7 @@ export function versionTrayHtml(
   const title = trayTitle(face.naam ?? '', info);
   const cards = others.map(
     (o, k) =>
-      `<div class="ttray-card" data-k="${k}" inert>${opdCardHtml(o, obsById, undefined, fitOf(info, o.id))}</div>`,
+      `<div class="ttray-card" data-k="${k}" inert>${opdCardHtml(o, bron, undefined, fitOf(info, o.id))}</div>`,
   );
   if (add)
     cards.push(

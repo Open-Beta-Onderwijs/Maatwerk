@@ -279,6 +279,10 @@ One component, replacing every existing button style (including the PIN buttons)
 - **M3.6, verzamelkaart:** one per category, first in its section, with the heading as its title; the
   overview it opens has that title and no schoolsoort pill. A test of the other vak of a combination
   is an empty cell for a student.
+- **M5.8, Opdrachten:** two groups after Jaarlaag, shown once an opdracht in the chosen vakken has an onderwerp. **Periode in de leerlijn**
+  (only when the leerlijn has one of the onderwerpen): Periode 1 to 5 and "Zonder periode". It looks in the leerlijnen of the opdracht's
+  own klassen and schoolsoorten, within the ticked ones; a whole subdomein counts in every periode that has a part of it. **Onderwerp**: "Zonder
+  onderwerp" first, then what the opdrachten have, with search. Neither is remembered after the login.
 
 ### 3.3 Modal (R-02, V-08, V-09, V-10)
 
@@ -754,9 +758,17 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
   change. In a family the shared fields are locked, with a line that names the Verzamelkaart.
 - **Question table** (both windows): grouped per opgave, with the number of questions and points in the heading, "+ Vraag" and
   "Samenvoegen met vorige". Columns, 24 px apart: checkbox, Vraag, Punten (spinner, 0-10), Type (Open vraag, MC 2-6 opties), RTTI,
-  Bonus / diag (N, B, D), "Nieuwe opgave vanaf deze vraag", delete. The heading is sticky. Opgaven always count up, at most 20.
-  Under the table "+ Vraag" and "+ Opgave". With questions ticked a bar sets their Punten, Type, RTTI and Bonus / diag at once.
-  "Alleen totaal" has three steppers instead, on a tab called Punten.
+  Bonus / diag (N, B, D), Onderwerpen, "Nieuwe opgave vanaf deze vraag", delete. The heading is sticky. Opgaven always count up, at most 20.
+  Under the table "+ Vraag" and "+ Opgave". With questions ticked a bar sets their Punten, Type, RTTI, Bonus / diag and
+  Onderwerpen at once. "Alleen totaal" has three steppers instead, on a tab called Punten, and no onderwerpen.
+- **Onderwerpen** (M5.8, board 143 A, M5 decisions 38, 45, 46, 139; `modals/onderwerp-kiezer.ts`): a chip per onderwerp with its code
+  and ✕, "heel C1 …" for a whole subdomein, the `--eigen` colours for an own domein, dashed for what is in the archive or unknown
+  ("Onbekend onderwerp"); after them "+", or "+ Onderwerp" when there is none. Below 1100 px the columns stand 12 px apart.
+  The button opens a popover of 340 px, at most 430 px high: search, then "In de leerlijn: klas 4 · periode 2" (without a periode the
+  whole year), a group per subdomein with onderwerpen that starts with "Heel subdomein C1", and last the subdomeinen without
+  onderwerpen, a line each. What the lists of havo and vwo both have stands there once, "havo en vwo"; the rest says "havo" or "vwo". A
+  combined toets has a heading per vak. A tick counts at once; for several questions a dash means some of them. The arrow keys go
+  through the rows; Escape closes only the popover. Without a list or leerlijn a line says what is missing and who makes it.
 - **Nieuwe poging (inhaal/herkansing):** "van <badge> <name>"; Soort poging as three cards
   (Inhaal, Herkansing, Anders). Inhaal/Herkansing fill Beschrijving with INHAAL/HERKANSING and
   disable it; Anders makes it editable. Jaarlaag, periode, weging read-only from the original.
@@ -786,6 +798,10 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
   200+ emoji, F-15). Fixed height.
 - **Opdracht:** Naam, Beschrijving, Schoolsoort, Vakken, Jaarlagen, Observaties (emoji chips);
   footer "Inhoud bewerken in de editor" (left), Annuleren, Opslaan.
+  - **Onderwerpen · optioneel** (M5.8, M5 decisions 38, 50, 53; `modals/opdracht-onderwerpen.ts`), between Jaarlagen and Observaties: the chips
+    and the picker of the question table (4.11), for all chosen klassen and without a periode ("In de leerlijn: klas 3 en 4"; nothing
+    chosen is "alle klassen"). It offers the lists of the own sectie. A chip of another sectie is grey without ✕, and its
+    tooltip says why; so is an unknown one on an opdracht that another sectie has too. The admin can remove all of them.
 
 - **Toetstype (F-23):** the observatie form gets TOETSTYPE chips "Toets" and "PO" (one or both,
   never none; new observaties default to Toets). Test screens list only Toets observaties, PO
@@ -940,6 +956,8 @@ body; footer "← Vorige (<naam>)" and "Volgende (<naam>) →". Header: name, st
   (15/650, accent text), ⋮ (Openen in de editor, Bewerken, Kopiëren, Verwijderen); the
   description (at most three lines); "<schoolsoort> · <vakken>"; bottom row: the jaarlagen
   boxes (as 4.16) and the linked observatie icons on the right (tooltip with the names).
+  **Onderwerpen** (M5.8): a line of chips above "<schoolsoort> · <vakken>", as many as fit and then "+3" with the rest as its tooltip; the
+  description then has two lines, and none in an open group whose cards say "Past bij de filters". Filters: 3.2.
 - **Preview:** a click on a card opens a preview of the opdracht:
   - the cards move to the left half in two narrower columns (description at most two lines);
     left, top and width animate (240 ms ease-out since step 53b, together with the filter column,
@@ -1041,7 +1059,9 @@ onderwerpen laden…" (only with suggestions). Every change saves at once.
 - A subdomein shows code, name, CE / SE, "Keuze" and its eindtermen; more than three fold away. Onderwerpen are chips with
   a ⋮ menu: Hernoemen, Naar voren, Naar achteren, Verplaatsen, "Bereidt voor op…" (own domeinen), Verwijderen. "+ Onderwerp"
   becomes a field: Enter adds and stays, Escape closes.
-- A click on a chip opens its use under the chips: opdrachten, toetsvragen, place in the leerlijn.
+- A click on a chip opens its use under the chips: opdrachten by name and version, toetsen with the schooljaar and their
+  vragen, and the place in the leerlijn. More than five in a column fold away ("Nog 4"); what the login may not open is only
+  counted (M5 decision 141).
 - New suggestions are dashed chips with "Nieuw" and "Toevoegen"; an amber bar counts what is new or ends and opens
   "Wijzigingen bekijken". A docent sees "Vervalt", not what is new.
 - A colleague changed the list: an amber bar with "Opnieuw laden", which keeps what is typed. Saving without it works on

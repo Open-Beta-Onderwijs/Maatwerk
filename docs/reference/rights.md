@@ -78,7 +78,8 @@ Eindtermen and leerlijn (M5 decision 50): `eindtermen/<vak>_<soort>.json` and
 `leerlijn/<vak>_<soort>_<programma>.json` follow the vak in the name (`Access::reads_eindtermen`;
 another spelling of the name is nobody's). Another sectie gets only the names of what an opdracht
 links, with `onderwerp_namen`; an opdracht that the login may not open is left out. What the app ships
-(`eindtermen_catalogus`) is for every login.
+(`eindtermen_catalogus`) is for every login. `onderwerp_plekken` names the toetsen and opdrachten that use an onderwerp of a list
+the login may read; each one by the read rules above, and one it may not open is only counted (M5 decision 141).
 
 A folder read (all exams of a year, all groups, all rubrics, all opdrachten) returns only the
 files the session may read; it is never refused as a whole. A single read is refused by the path

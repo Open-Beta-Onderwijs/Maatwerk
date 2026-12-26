@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it } from 'vitest';
+import type { OpdrachtKoppeling } from '../../domain/opdracht-onderwerpen';
 import type { Observatie } from '../../domain/types';
 import {
   compareOpdrachten,
@@ -51,7 +52,7 @@ describe('opdCardHtml', () => {
         jaarlagen: ['2'],
         observaties: ['b', 'gone', 'a'],
       },
-      obs,
+      { obs },
     );
     expect(html).toMatch(/data-action="preview" data-id="op-1" title="Machten"[^>]*>Machten</);
     expect(html).toContain('<div class="icard-desc">Oefenen.</div>');
@@ -67,12 +68,51 @@ describe('opdCardHtml', () => {
   it('names every vak, and gives their names to the fit of the line', () => {
     const o = { id: 'op-1', schoolsoort: ['Havo'], vakken: ['a"<b>', 'c'] };
     const tmp = document.createElement('div');
-    tmp.innerHTML = opdCardHtml(o, new Map());
+    tmp.innerHTML = opdCardHtml(o, { obs: new Map() });
     const line = tmp.querySelector<HTMLElement>('.icard-meta')!;
     expect(line.textContent).toBe('Havo · a"<b>, c');
     expect(line.dataset.soorten).toBe('Havo');
     expect(JSON.parse(line.dataset.vakken!)).toEqual(['a"<b>', 'c']);
-    expect(opdCardHtml({ ...o, vakken: ['c'] }, new Map())).not.toContain('data-vakken');
+    expect(opdCardHtml({ ...o, vakken: ['c'] }, { obs: new Map() })).not.toContain('data-vakken');
+  });
+
+  it('one chip per onderwerp: whole, own, archived, of another sectie; none without', () => {
+    const k = (naam: string, over: Partial<OpdrachtKoppeling> = {}): OpdrachtKoppeling => ({
+      sleutel: naam,
+      ids: [naam],
+      code: 'C1',
+      naam,
+      eigen: false,
+      soort: 'onderwerp',
+      archief: false,
+      onbekend: false,
+      elders: false,
+      ...over,
+    });
+    const onderwerpen = () => [
+      k('Kracht <b>'),
+      k('Beweging', { soort: 'subdomein' }),
+      k('Practicum', { code: '', eigen: true, soort: 'domein' }),
+      k('Oud', { archief: true }),
+      k('Cel', { code: '', elders: true }),
+    ];
+    const tmp = document.createElement('div');
+    tmp.innerHTML = opdCardHtml({ id: 'op-1' }, { obs: new Map(), onderwerpen });
+    expect(
+      [...tmp.querySelectorAll<HTMLElement>('li')].map((x) => [
+        x.textContent,
+        x.title,
+        x.className,
+      ]),
+    ).toEqual([
+      ['C1 Kracht <b>', 'C1 Kracht <b>', 'q-chip'],
+      ['heel C1 Beweging', 'heel subdomein C1 Beweging', 'q-chip'],
+      ['Practicum', 'heel domein Practicum', 'q-chip q-chip--eigen'],
+      ['C1 Oud', 'C1 Oud (verwijderd uit de lijst)', 'q-chip q-chip--oud'],
+      ['Cel', 'Cel (van een andere sectie)', 'q-chip q-chip--vast'],
+    ]);
+    const zonder = opdCardHtml({ id: 'op-1' }, { obs: new Map(), onderwerpen: () => [] });
+    expect(zonder).not.toContain('icard-ow');
   });
 
   // Review 34 m6: names, descriptions and icons with < and " stay text.
@@ -80,7 +120,7 @@ describe('opdCardHtml', () => {
     const obs = new Map<string, Observatie>([['a', { id: 'a', naam: 'Fout "x"', icon: '<i>' }]]);
     const html = opdCardHtml(
       { id: 'op-1', naam: '<b>Machten "2"</b>', beschrijving: '<img src=x>', observaties: ['a'] },
-      obs,
+      { obs },
     );
     expect(html).not.toMatch(/<(b|img|i)[ >]/);
     expect(html).toContain('title="&lt;b&gt;Machten &quot;2&quot;&lt;/b&gt;"');
@@ -113,9 +153,9 @@ describe('filter marks of a group (step 52, spec 8)', () => {
   });
 
   it('puts the chip in the card, never colour alone', () => {
-    const html = opdCardHtml({ id: 'a', naam: 'Vallen' }, new Map(), undefined, false);
+    const html = opdCardHtml({ id: 'a', naam: 'Vallen' }, { obs: new Map() }, undefined, false);
     expect(html).toContain('vfit--no');
     expect(html).toContain('Past niet bij de filters');
-    expect(opdCardHtml({ id: 'a', naam: 'Vallen' }, new Map())).not.toContain('vfit');
+    expect(opdCardHtml({ id: 'a', naam: 'Vallen' }, { obs: new Map() })).not.toContain('vfit');
   });
 });

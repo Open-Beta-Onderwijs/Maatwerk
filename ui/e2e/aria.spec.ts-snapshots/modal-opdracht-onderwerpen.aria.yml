@@ -1,0 +1,73 @@
+- dialog "Opdracht bewerken":
+  - banner:
+    - heading "Opdracht bewerken" [level=2]
+    - button "Sluiten"
+  - text: Naam
+  - textbox "Naam":
+    - /placeholder: bijv. Krachten analyseren
+    - text: Opdracht nat 1 (images)
+  - text: Versie · optioneel
+  - textbox "Versie · optioneel"
+  - text: Leeg laten voor een losse opdracht. Vul je een letter in, dan toont de kaart die. Beschrijving
+  - textbox "Beschrijving":
+    - /placeholder: Korte omschrijving van de opdracht...
+    - text: Synthetische opdracht, soort images.
+  - text: Schoolsoort
+  - group "Schoolsoort":
+    - button "Vmbo-bb" [disabled]
+    - button "Vmbo-kb" [disabled]
+    - button "Vmbo-gl" [disabled]
+    - button "Vmbo-tl" [disabled]
+    - button "Havo" [pressed]
+    - button "Vwo" [pressed]
+    - button "Gymnasium" [disabled]
+  - text: Vakken
+  - group "Vakken":
+    - text: Natuurkunde · eigen sectie
+    - group "Natuurkunde · eigen sectie":
+      - button "Natuurkunde" [disabled] [pressed]
+    - text: Biologie
+    - group "Biologie":
+      - button "Biologie" [pressed]
+    - text: Scheikunde
+    - group "Scheikunde":
+      - button "Scheikunde"
+    - text: Wiskunde
+    - group "Wiskunde":
+      - button "Wiskunde onderbouw"
+      - button "Wiskunde A"
+      - button "Wiskunde B"
+      - button "Wiskunde C"
+      - button "Wiskunde D"
+  - paragraph: Je eigen sectie blijft altijd gekozen. Een vak van een andere sectie mag erbij; die sectie kan dit dan ook gebruiken.
+  - text: Jaarlagen
+  - group "Jaarlagen":
+    - button "1"
+    - button "2"
+    - button "3" [pressed]
+    - button "4"
+    - button "5"
+    - button "6"
+  - text: Onderwerpen · optioneel
+  - group "Onderwerpen · optioneel":
+    - list "Gekozen onderwerpen":
+      - listitem "C1 Eenparige beweging":
+        - text: ""
+        - button "Eenparige beweging loskoppelen": ✕
+      - listitem "Osmose. Dit onderwerp is van een andere sectie. Alleen die sectie kan het loskoppelen."
+      - listitem "Onbekend onderwerp. Maatwerk kent dit onderwerp niet. Het kan van een andere sectie zijn en blijft daarom gekoppeld."
+    - button "+ Onderwerp"
+  - text: Observaties · deze opdracht past bij
+  - group "Observaties · deze opdracht past bij":
+    - button "Bronnen ontbreken"
+    - button "Eenheden vergeten" [pressed]
+    - button "Formule niet genoteerd"
+    - button "Goed samengewerkt"
+    - button "Netjes gewerkt"
+    - button "Planning niet gehaald"
+    - button "Rekenfout"
+    - button "Significantie"
+  - contentinfo:
+    - button "Inhoud bewerken in de editor"
+    - button "Annuleren"
+    - button "Opslaan"

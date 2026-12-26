@@ -11,6 +11,7 @@ import type {
   EindtermenActie,
   EindtermenCatalogus,
   EindtermenGebruik,
+  OnderwerpPlekken,
   EindtermenGewijzigd,
   EindtermenLijst,
   EindtermenMelding,
@@ -554,6 +555,62 @@ export function gebruikVan(k: Kennis, files: LockFiles, v: EindtermenVraag): Ein
   return { perId, compleet: true };
 }
 
+/** An object with only these fields, as far as they are there. */
+const velden = (item: Record<string, unknown>, keys: readonly string[]) =>
+  Object.fromEntries(keys.filter((k) => item[k] !== undefined).map((k) => [k, item[k]]));
+
+/** As `wijzig::plekken_van`; `mag` is the read rule of the login. */
+export function plekkenVan(
+  k: Kennis,
+  files: LockFiles,
+  v: EindtermenVraag,
+  id: string,
+  mag: (rel: string, value: unknown) => boolean,
+): OnderwerpPlekken {
+  const c = contextOf(k, files, v);
+  if (!idsOf(loadLijst(files, c.id) ?? leeg(c)).includes(id))
+    throw invalid('Dit onderwerp staat niet meer in de lijst.');
+  const zelfde = naSplitsing(files);
+  const telt = (item: unknown) =>
+    [...links(item)].some((x) => x === id || zelfde.get(x)?.includes(id));
+  const out = { toetsen: [] as unknown[], opdrachten: [] as unknown[] };
+  let dichteToetsen = 0;
+  let dichteOpdrachten = 0;
+  for (const schooljaar of files.years())
+    for (const { name, data } of files.dir(`${schooljaar}/exams`)) {
+      const toets = obj(data);
+      const questions = (Array.isArray(toets.questions) ? toets.questions : []) as Record<
+        string,
+        unknown
+      >[];
+      const vragen = questions.filter(telt).map((q) => q.id ?? '');
+      if (!vragen.length) continue;
+      if (!mag(`${schooljaar}/exams/${name}`, data)) {
+        dichteToetsen++;
+        continue;
+      }
+      const head = velden(toets, ['id', 'title', 'parent_id', 'description', 'structureMode']);
+      out.toetsen.push({
+        schooljaar,
+        toets: {
+          ...head,
+          questions: questions.map((q) => velden(q, ['id', 'section', 'number'])),
+        },
+        vragen,
+      });
+    }
+  for (const o of files.opdrachten().filter(telt)) {
+    if (mag(`opdrachten/${String(obj(o).id)}/opdracht.json`, o))
+      out.opdrachten.push(velden(obj(o), ['id', 'naam', 'versie', 'versieGroep']));
+    else dichteOpdrachten++;
+  }
+  return {
+    ...(out as Pick<OnderwerpPlekken, 'toetsen' | 'opdrachten'>),
+    dichteToetsen,
+    dichteOpdrachten,
+  };
+}
+
 /** As `guard_lijst`: an id in use does not disappear from a list. */
 export function guardLijst(files: LockFiles, rel: string, next: unknown): string | null {
   const old = files.json(rel);
@@ -855,6 +912,34 @@ export function wijzig(
   }
   put(lijstPath(c.id), l);
   return removed;
+}
+
+/** As `wijzig::koppelingen_naar`: what goes along to these vakken, and the names of what does not. */
+export function koppelingenNaar(
+  k: Kennis,
+  files: LockFiles,
+  ids: readonly string[],
+  vakken: readonly string[],
+): { mee: string[]; weg: string[] } {
+  const school = obj(files.json('school.json')) as VakSchool;
+  const gaatMee = (id: string) => {
+    const p = k.items.get(id)?.programma;
+    return vakken.some((vak) =>
+      p?.soorten.some((s) => {
+        const code = codeOf(school.vakken?.[vak]?.codes, s);
+        return code !== undefined && p.vakcodes.includes(code);
+      }),
+    );
+  };
+  const lijsten = files.dir('eindtermen').map((f) => lijstOf(f.data));
+  const naam = (id: string) =>
+    lijsten.map((l) => naamVan(l, id)).find((n) => n !== undefined) ??
+    k.items.get(id)?.naam ??
+    'Onbekend onderwerp';
+  return {
+    mee: ids.filter(gaatMee),
+    weg: [...new Set(ids.filter((id) => !gaatMee(id)).map(naam))],
+  };
 }
 
 /** As `wijzig::namen`; `opdrachten` are those that the login may open. */

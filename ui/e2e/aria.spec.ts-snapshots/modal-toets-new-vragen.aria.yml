@@ -11,7 +11,7 @@
   - tabpanel:
     - table "Vragen":
       - rowgroup:
-        - row "Alle vragen kiezen Vraag Punten Type RTTI Bonus / diag Acties":
+        - row "Alle vragen kiezen Vraag Punten Type RTTI Bonus / diag Onderwerpen Acties":
           - columnheader "Alle vragen kiezen":
             - checkbox "Alle vragen kiezen"
           - columnheader "Vraag"
@@ -19,13 +19,14 @@
           - columnheader "Type"
           - columnheader "RTTI"
           - columnheader "Bonus / diag"
+          - columnheader "Onderwerpen"
           - columnheader "Acties"
       - rowgroup:
         - row "Opgave I 1 vraag · 2 punten + Vraag toevoegen aan opgave I":
           - rowheader "Opgave I 1 vraag · 2 punten + Vraag toevoegen aan opgave I":
             - text: ""
             - button "+ Vraag toevoegen aan opgave I"
-        - row "Vraag I1 kiezen I1 Punten van vraag I1 lager 2 Punten van vraag I1 hoger Open vraag RTTI van vraag I1 Bonus of diagnostisch, vraag I1 Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
+        - row "Vraag I1 kiezen I1 Punten van vraag I1 lager 2 Punten van vraag I1 hoger Open vraag RTTI van vraag I1 Bonus of diagnostisch, vraag I1 + Onderwerp bij vraag I1 Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
           - cell "Vraag I1 kiezen":
             - checkbox "Vraag I1 kiezen"
           - rowheader "I1"
@@ -52,6 +53,8 @@
               - button "Normaal" [pressed]
               - button "Bonus"
               - button "Diagnostisch"
+          - cell "+ Onderwerp bij vraag I1":
+            - button "+ Onderwerp bij vraag I1"
           - cell "Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
             - button "Nieuwe opgave vanaf vraag I1" [disabled]
             - button "Vraag I1 verwijderen" [disabled]

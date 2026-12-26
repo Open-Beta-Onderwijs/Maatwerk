@@ -192,6 +192,17 @@ fn versie_toevoegen_on_a_lone_opdracht_makes_a_and_b() {
     assert_eq!(min_app(&s), None, "below the folder floor");
 }
 
+/// M5.8: the onderwerpen come along, those of another sectie too.
+#[test]
+fn a_version_has_the_onderwerpen_of_its_source() {
+    let (_t, s) = setup();
+    let onderwerpen = json!(["ow-1", "van-een-andere-sectie"]);
+    opdracht(&s, "op-1", json!({ "onderwerpen": onderwerpen }));
+    let added = add_version(&s, Some(&nat()), "op-1", at(0)).unwrap();
+    assert_eq!(added.opdracht["onderwerpen"], onderwerpen);
+    assert_eq!(read(&s, "op-1")["onderwerpen"], onderwerpen);
+}
+
 #[test]
 fn a_lone_letter_is_kept_and_the_next_is_after_the_highest() {
     let (_t, s) = setup();

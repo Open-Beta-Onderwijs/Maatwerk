@@ -215,7 +215,21 @@ test('Kopieer naar… wiskunde asks for the vakken (step 50.0b)', async ({ page 
   const errors = watchErrors(page);
   // The fixture's wiskunde teacher is inactive: seed switches them on with a PIN.
   const WI = 'gebr-1756713600003';
-  await seed(page, true, { [WI]: '13579' });
+  // An onderwerp of the list of natuurkunde, and subdomein C2 of wiskunde B vwo (M5.8).
+  const C2 = 'ad110dd1-e8b6-4f94-89e0-03a74df98ac6';
+  const OPD = 'opdrachten/opdracht_1756713600200/opdracht.json';
+  const list = {
+    id: '1023_havo',
+    vak: '1023',
+    schoolsoorten: ['Havo'],
+    domeinen: [{ id: 'dom-x', naam: 'Practicum' }],
+    onderwerpen: [{ id: 'ow-x', onder: 'dom-x', naam: 'Meetverslag' }],
+  };
+  await seed(page, true, { [WI]: '13579' }, async (files) => {
+    const source = await readMockJson<Record<string, unknown>>(page, OPD);
+    files['eindtermen/1023_havo.json'] = list;
+    files[OPD] = { ...source, onderwerpen: ['ow-x', C2] };
+  });
   await loginGast(page);
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
   await page.locator('[data-action="opd-menu"][data-id="opdracht_1756713600200"]').click();
@@ -239,11 +253,16 @@ test('Kopieer naar… wiskunde asks for the vakken (step 50.0b)', async ({ page 
   await d.locator('#kn-pin').fill('13579');
   await d.locator('#kn-ok').click();
   await expect(page.locator('.toast').last()).toContainText('Gekopieerd naar Wiskunde');
+  await expect(page.locator('.toast').last()).toContainText(
+    'Niet meegegaan: het onderwerp Meetverslag.',
+  );
   const all = (await withMock(page, (m) => m.allOpdrachten())) as {
     vakken?: string[];
+    onderwerpen?: string[];
     _meta?: { createdBy?: string };
   }[];
   expect(all.find((c) => c._meta?.createdBy === WI)?.vakken).toEqual(['1025']);
+  expect(all.find((c) => c._meta?.createdBy === WI)?.onderwerpen).toEqual([C2]);
   expect(errors).toEqual([]);
 });
 

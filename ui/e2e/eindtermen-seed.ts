@@ -8,7 +8,17 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import type { EindtermenLijst, Leerlijn } from '../src/domain/eindtermen';
-import { chooseVak, enterPin, openSettings, readMockJson, TEACHER, withRoles } from './helpers';
+import type { Exam, Opdracht } from '../src/domain/types';
+import {
+  chooseVak,
+  enterPin,
+  openSettings,
+  readMockJson,
+  settledBeforeLogin,
+  TEACHER,
+  withRoles,
+  YEAR,
+} from './helpers';
 
 // Read from disk: the mock answers only after a login.
 const asset = <T>(name: string): T =>
@@ -29,11 +39,11 @@ const { lijsten } = asset<{
 }>('onderwerpen');
 const HAVO = 'natuurkunde-havo';
 
-/** The id of a domein or subdomein of natuurkunde havo by its code. */
-export function itemVan(code: string): string {
-  const { domeinen } = programmas.find((x) => x.id === HAVO)!;
+/** The id of a domein or subdomein by its code; of natuurkunde havo. */
+export function itemVan(code: string, programma = HAVO): string {
+  const { domeinen } = programmas.find((x) => x.id === programma)!;
   const found = domeinen.flatMap((d) => [d, ...(d.subdomeinen ?? [])]).find((x) => x.code === code);
-  if (!found) throw new Error(`${code} is not in ${HAVO}`);
+  if (!found) throw new Error(`${code} is not in ${programma}`);
   return found.id;
 }
 
@@ -118,6 +128,51 @@ export async function eindtermenSeed(
       minAppVersion,
     },
   };
+}
+
+/** "Remproef op het schoolplein" on `toetsen` toetsen, the first with a herkansing, and `opdrachten`. */
+export async function gebruikSeed(
+  page: Page,
+  toetsen = 1,
+  opdrachten = 2,
+): Promise<Record<string, unknown>> {
+  const files = await eindtermenSeed(page);
+  await settledBeforeLogin(page);
+  const exam = await readMockJson<Exam>(page, `${YEAR}/exams/nat-lege-toets-${YEAR}.json`);
+  const opdracht = await readMockJson<Opdracht>(
+    page,
+    'opdrachten/opdracht_1756713600200/opdracht.json',
+  );
+  const questions = exam.questions.map((q, i) => (i < 2 ? { ...q, onderwerpen: ['ow-e1'] } : q));
+  const toets = (id: string, over: object) =>
+    (files[`${YEAR}/exams/${id}.json`] = { ...exam, id, questions, ...over });
+  for (let i = 1; i <= toetsen; i++) toets(`gebruik-${i}`, { title: `Remmen en botsen ${i}` });
+  if (toetsen)
+    toets('gebruik-h', {
+      title: 'Remmen en botsen 1',
+      parent_id: 'gebruik-1',
+      description: 'HERKANSING',
+      questions: questions.slice(1),
+    });
+  for (let i = 1; i <= opdrachten; i++)
+    files[`opdrachten/gebruik_${i}/opdracht.json`] = {
+      ...opdracht,
+      id: `gebruik_${i}`,
+      naam: i < 3 ? 'Remweg meten' : `Oefenen met remwegen ${i}`,
+      ...(i < 3 ? { versie: 'AB'[i - 1], versieGroep: 'gebruik_1' } : {}),
+      onderwerpen: ['ow-e1'],
+    };
+  return files;
+}
+
+/** Opens the use of one onderwerp. */
+export async function openGebruik(page: Page, naam = 'Remproef op het schoolplein') {
+  const alles = page.getByRole('button', { name: /^Alles (open|dicht)klappen$/ });
+  if ((await alles.textContent())?.includes('open')) await alles.click();
+  await page.getByRole('button', { name: naam, exact: true }).click();
+  const paneel = page.getByRole('region', { name: `Gebruik van ${naam}` });
+  await expect(paneel).not.toContainText('Laden');
+  return paneel;
 }
 
 /** Logs in as the voorzitter of natuurkunde and opens the page (or that of the leerlijn). */
