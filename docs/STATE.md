@@ -98,8 +98,13 @@ nothing about the screens or the wording as such. The choices of d and of the na
 - `eindtermen.spec:977` timed out once in a full run, waiting to click "Eindtermen", and passed 10 of 10 alone; no cause found. If it fails again, look for it.
 - `modals.ts` `formSnapshot` counts buttons: chips that load after opening made "Onopgeslagen wijzigingen" appear; its second argument leaves a part out.
 
+- `ai-panel.spec:415` in WebKit types within a delay of 600 ms and fails when several workers run (3 of 8 with the default workers, 0 of 20
+  with one). M5.8 changes nothing in the editor.
 - WebKit gives a clicked button no focus: set it before the focus is moved on.
 - `onderwerpen-seed.ts` takes nothing from `grid-driver.ts`: that one imports `views.ts`, which imports the seeds.
+
+**Gate** (2026-12-26, on `692d735d`; after it only this file changed): all checks and e2e in Chromium (945) are green. WebKit on this PC: 940
+passed, 5 failed: the three known drag tests, `ai-panel.spec:415` (above) and `periodes.spec:172` (24 of 24 when run again).
 
 **Next action:** `/step-finish` for M5.8 (gate, reviewer, PR), after what the user says about the choices of d and of the names.
 Stop 2 is the user's: M-TOE-16, M-TOE-17, M-OPD-12, M-OPD-13 and M-OPD-14 on a copy of real data, with a 1.3 app next to it.
