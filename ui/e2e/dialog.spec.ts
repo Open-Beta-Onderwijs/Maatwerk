@@ -249,7 +249,7 @@ test('a profile opened from a group overview stacks on it; closing returns there
 });
 
 test.describe('form rules (spec 3.7, 3.9)', () => {
-  for (const name of ['modal-toets-new', 'modal-toets-edit', 'modal-verzamelkaart']) {
+  for (const name of ['modal-toets-new', 'modal-toets-edit-gegevens', 'modal-verzamelkaart']) {
     test(`${name}: labels in a row share one top`, async ({ page }) => {
       await openView(page, view(name));
       const rows = topDialog(page).locator('.form-row');

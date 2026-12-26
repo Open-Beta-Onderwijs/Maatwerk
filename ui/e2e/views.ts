@@ -12,6 +12,7 @@ import {
   openOpdrachtEditor,
   seedFiles,
   openSettings,
+  toetsTab,
 } from './helpers';
 import { eindtermenSeed, openEindtermen, VENSTERS } from './eindtermen-seed';
 import { LEERLIJN_VENSTERS, leerlijnSeed, openLeerlijn } from './leerlijn-seed';
@@ -278,6 +279,16 @@ export const VIEWS: View[] = [
       ['groep-leerlingen', click('groepen', '[data-action="open-group"]')],
       ['toets-new', click('toetsen', '#btn-add-exam')],
       ['toets-edit', (p: Page) => examMenu(p, 'Toets bewerken')],
+      ...(['gegevens', 'observaties'] as const).map(
+        (tab) =>
+          [
+            `toets-edit-${tab}`,
+            async (p: Page) => {
+              await examMenu(p, 'Toets bewerken');
+              await toetsTab(p, tab);
+            },
+          ] as const,
+      ),
       ['scores', (p: Page) => examMenu(p, 'Scores invoeren')],
       ['rapport', (p: Page) => examMenu(p, 'Rapport genereren')],
       ['opdrachten-genereren', (p: Page) => examMenu(p, 'Opdrachten genereren')],

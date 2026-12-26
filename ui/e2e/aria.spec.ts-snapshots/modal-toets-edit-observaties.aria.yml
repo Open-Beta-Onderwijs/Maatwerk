@@ -1,0 +1,19 @@
+- dialog "Toets H2":
+  - banner:
+    - text: HV302
+    - heading "Toets H2" [level=2]
+    - paragraph: /Toets bewerken · Jaarlaag 3 · Havo \/ Vwo · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Vragen"
+      - tab "Gegevens en groepen"
+      - tab "Observaties (2)" [selected]
+  - tabpanel:
+    - paragraph: Aangevinkte observaties kun je bij het invoeren van de scores per leerling geven.
+    - button "Formule niet genoteerd" [pressed]
+    - button "Rekenfout" [pressed]
+    - button "Significantie"
+  - contentinfo:
+    - text: "/\\d+ vragen · \\d+ punten · R: 9 \\(\\d+%\\) · T1: 9 \\(\\d+%\\) · T2: 5 \\(\\d+%\\) · I: 7 \\(\\d+%\\)/"
+    - button "Annuleren"
+    - button "Opslaan"

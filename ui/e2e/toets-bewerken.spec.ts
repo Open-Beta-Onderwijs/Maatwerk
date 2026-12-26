@@ -7,9 +7,12 @@ import { expect, test, type Page } from '@playwright/test';
 import type { Question } from '../src/domain/types';
 import {
   examMenuItem,
+  examMenuPick,
   login,
+  openStackOf,
   readMockJson,
   seedFiles,
+  toetsTab,
   typePunten,
   vraag,
   watchErrors,
@@ -150,6 +153,7 @@ test('at most 20 opgaven: the buttons that add one are off, with the reason', as
   expect((await koppen(page)).at(-1)).toBe('Opgave XX');
   await expect(erbij).toBeDisabled();
   await expect(page.locator('#q-vol')).toHaveText('Een toets heeft hoogstens 20 opgaven.');
+  await expect(page.locator('#q-vol')).toBeInViewport();
   const split = vraag(page, 1).locator('.q-split');
   await expect(split).toBeDisabled();
   await expect(split).toHaveAttribute('title', 'Een toets heeft hoogstens 20 opgaven.');
@@ -380,4 +384,187 @@ test.describe('several questions at once', () => {
     const after = await readMockJson<typeof data>(page, `${YEAR}/scores/nat/${rec.name}`);
     expect(after.scores![EMPTY]).toEqual({ q1: 5, q2: 1 });
   });
+});
+
+// ── The tabs (M5.7d) ─────────────────────────────────────────────────────────
+
+const tab = (page: Page, naam: string | RegExp) => page.getByRole('tab', { name: naam });
+/** The text of a file: byte for byte. */
+const bytes = (page: Page, rel: string) => withMock(page, (m, f) => m.peek(f), rel);
+const soort = (page: Page, naam: string) => page.getByRole('button', { name: naam, exact: true });
+
+test('three tabs; Gegevens en groepen has the fields, with what cannot change as text', async ({
+  page,
+}) => {
+  await open(page, { questions: FIVE, structureMode: 'roman', type: 'regular', weging: 2 });
+  await expect(page.locator('.dlg-tab')).toHaveText([
+    'Vragen',
+    'Gegevens en groepen',
+    /^Observaties/,
+  ]);
+  await toetsTab(page, 'gegevens');
+  await expect(page.locator('.questions-table')).toBeHidden();
+  const vast = page.locator('.exam-vast');
+  await expect(vast.locator('dt')).toHaveText(['Schoolsoort', 'Jaarlaag', 'Nummering']);
+  await expect(vast.locator('dd').first()).toHaveText('Havo');
+  await expect(vast).toContainText('kunnen na het maken van de toets niet meer veranderen');
+
+  // Soort as one choice: Diagnostisch sets Weging to 0, PTA opens Weging SE.
+  const weging = page.locator('#f-eweging2 .spin-val');
+  const wegingSe = page.locator('#f-eweging-se2 .spin-val');
+  await expect(wegingSe).toHaveValue('—');
+  await expect(soort(page, 'Toets')).toHaveAttribute('aria-pressed', 'true');
+  await soort(page, 'Diagnostisch').click();
+  await expect(soort(page, 'Toets')).toHaveAttribute('aria-pressed', 'false');
+  await expect(weging).toHaveValue('0');
+  await expect(weging).toBeDisabled();
+  await expect(page.locator('#f-diag-note')).toContainText('telt niet mee voor rapport of SE');
+  await soort(page, 'PTA').click();
+  await expect(weging).toHaveValue('2');
+  await expect(wegingSe).toBeEnabled();
+  await expect(page.locator('#f-diag-note')).toBeHidden();
+  // The footer is there on every tab.
+  await expect(page.locator('#f-exam-summary')).toContainText('5 vragen · 10 punten');
+  await save(page);
+  await expect(async () =>
+    expect(await read(page)).toMatchObject({ type: 'pta', diagnostic: false, weging: 2 }),
+  ).toPass();
+});
+
+test('the tab Observaties counts the ticks', async ({ page }) => {
+  const exam = await open(page);
+  const n = ((exam.obs_ids as string[] | undefined) ?? []).length;
+  await toetsTab(page, 'observaties');
+  await page.locator('.obs-sel-btn:not(.selected)').first().click();
+  await expect(tab(page, `Observaties (${n + 1})`)).toHaveAttribute('aria-selected', 'true');
+  // A change on this tab counts as unsaved work.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.dlg--confirm')).toBeVisible();
+});
+
+test('something missing: the save opens the tab with the field', async ({ page }) => {
+  await open(page);
+  await toetsTab(page, 'gegevens');
+  await page.locator('#f-etitle2').fill('  ');
+  await toetsTab(page, 'vragen');
+  await page.locator('#f-esave').click();
+  await expect(page.locator('.toast').last()).toContainText('Vul alle velden in');
+  await expect(page.locator('#f-etitle2')).toBeFocused();
+  await page.locator('#f-etitle2').fill('Weer een naam');
+  await page.getByRole('button', { name: 'Niets', exact: true }).click();
+  await toetsTab(page, 'vragen');
+  await page.locator('#f-esave').click();
+  await expect(page.locator('.toast').last()).toContainText('Kies minstens één groep.');
+  await expect(page.locator('#groepen-list')).toBeVisible();
+  await expect(page.locator('.dlg--exam-edit')).toBeVisible();
+});
+
+/** Exams that differ from what the window would write itself. */
+const oud: [string, (e: Toets) => Record<string, unknown>][] = [
+  [
+    'an exam that skips an opgave',
+    (e) => ({ ...e, questions: [q(1, 'I'), q(2, 'III'), q(3, 'I')], structureMode: 'roman' }),
+  ],
+  [
+    'an old exam without the later fields, with spaces and an unknown field',
+    (e) => {
+      const old: Record<string, unknown> = { ...e, title: ' Oude toets ', periode: 2, extra: [1] };
+      for (const k of ['weging', 'weging_se', 'kind', 'structureMode', 'obs_ids', 'diagnostic'])
+        delete old[k];
+      return { ...old, questions: FIVE };
+    },
+  ],
+  [
+    'questions without a number',
+    (e) => ({ ...e, questions: [{ id: 'q1', max_points: 12, rtti: 'R', kind: 'normal' }] }),
+  ],
+];
+for (const [naam, maak] of oud) {
+  test(`saving without a change leaves the file as it was: ${naam}`, async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.subject-card').first()).toBeVisible();
+    await seedFiles(page, { [file(EMPTY)]: maak(await read(page)) });
+    await login(page);
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    const before = await bytes(page, file(EMPTY));
+    const stored = await read(page);
+    await examMenuItem(page, EMPTY, 'Toets bewerken');
+    await toetsTab(page, 'gegevens');
+    await save(page);
+    await expect(page.locator('.toast').last()).toContainText('Toets opgeslagen.');
+    expect(await bytes(page, file(EMPTY))).toBe(before);
+
+    // One change writes that field and leaves the others.
+    await examMenuItem(page, EMPTY, 'Toets bewerken');
+    await toetsTab(page, 'gegevens');
+    await page.locator('#f-enterm2 .spin-plus').click();
+    await save(page);
+    const after = await read(page);
+    expect(after.n_term).not.toEqual(stored.n_term);
+    const bare = (e: Toets) => ({ ...e, n_term: 0, _meta: 0 });
+    // The store fills in the soort of an older exam, as it always did.
+    expect(bare(after)).toEqual({ kind: 'toets', diagnostic: false, ...bare(stored) });
+  });
+}
+
+test('a family: the shared fields and groepen are locked, Naam and N-term are not', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  const resit = await withMock(
+    page,
+    async (m, y) =>
+      ((await m.readAllJson(`${y}/exams`)) as unknown as Toets[]).find(
+        (e) => e.parent_id && e.subject === 'nat',
+      )!,
+    YEAR,
+  );
+  await login(page);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  const before = await bytes(page, file(resit.id));
+  await openStackOf(page, resit.id);
+  await examMenuPick(
+    page,
+    `[data-action="exam-menu"][data-id="${resit.id}"][data-kind="attempt"]`,
+    'Toets bewerken',
+  );
+  await toetsTab(page, 'gegevens');
+  const form = page.locator('.exam-gegevens');
+  await expect(form).toContainText('wijzig je via de verzamelkaart, voor alle pogingen tegelijk');
+  for (const knop of [
+    '.soort-btn',
+    '.per-btn',
+    '#f-eweging2 .spin-btn',
+    '#f-eweging-se2 .spin-btn',
+  ])
+    await expect(form.locator(`${knop}:enabled`)).toHaveCount(0);
+  await expect(form.locator('.groepen-list input:enabled')).toHaveCount(0);
+  await expect(form.locator('.groepen-all')).toBeHidden();
+  await expect(form.locator('#f-etitle2')).toBeEnabled();
+  await expect(form.locator('#f-enterm2 .spin-val')).toBeEnabled();
+  await toetsTab(page, 'observaties');
+  await expect(page.locator('#f-obs-locked')).toContainText('overgenomen van het origineel');
+  await save(page);
+  expect(await bytes(page, file(resit.id))).toBe(before);
+});
+
+test('a colleague changes the exam: the notice names it and loads the window again', async ({
+  page,
+}) => {
+  await open(page, { questions: FIVE, structureMode: 'roman' });
+  const exam = await read(page);
+  await withMock(page, (m, [f, e]) => m.externalWrite(f as string, e as never), [
+    file(EMPTY),
+    { ...exam, title: 'Van een collega' },
+  ] as const);
+  const notice = page.locator('.dlg', { hasText: 'Het venster wordt opnieuw geladen.' }).last();
+  await expect(notice).toBeVisible();
+  await notice.getByRole('button', { name: 'OK' }).click();
+  await expect(page.locator('.dlg--exam-edit .dlg-title')).toHaveText('Van een collega');
+  // Deleted by a colleague: the window closes.
+  await withMock(page, (m, f) => m.externalDelete(f), file(EMPTY));
+  await expect(page.locator('.dlg').last()).toContainText('verwijderd door een collega');
+  await page.locator('.dlg').last().getByRole('button', { name: 'OK' }).click();
+  await expect(page.locator('.dlg-backdrop')).toBeHidden();
 });

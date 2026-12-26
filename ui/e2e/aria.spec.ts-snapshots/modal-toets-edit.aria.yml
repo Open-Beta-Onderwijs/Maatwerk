@@ -4,375 +4,341 @@
     - heading "Toets H2" [level=2]
     - paragraph: /Toets bewerken · Jaarlaag 3 · Havo \/ Vwo · \d+-\d+/
     - button "Sluiten"
-  - text: Naam
-  - textbox "Naam": Toets H2
-  - text: PTA
-  - 'button "PTA: de toets hoort bij het Programma van Toetsing en Afsluiting" [pressed]'
-  - text: D
-  - 'button "Diagnostisch: telt niet mee voor rapport of SE"'
-  - text: Periode
-  - group "Periode":
-    - button "1"
-    - button "2" [pressed]
-    - button "3"
-    - button "4"
-    - button "5"
-  - text: Weging
-  - button "Lager": −
-  - textbox "Weging": "2"
-  - button "Hoger": +
-  - text: Weging SE
-  - button "Lager": −
-  - textbox "Weging SE": "2"
-  - button "Hoger": +
-  - text: N-term
-  - button "Lager": −
-  - textbox "N-term": /\d+,\d+/
-  - button "Hoger": +
-  - region "Groepen":
-    - heading "Groepen" [level=3]
-    - text: 2 van 2 groepen · 8 leerlingen
-    - paragraph: De groepen die bij schoolsoort, jaarlaag en vak passen. Een groep met scores voor deze toets ligt vast.
-    - checkbox "3 nat cluster Havo, Vwo Geen docent · 3 leerlingen · Natuurkunde · heeft scores Vast" [checked] [disabled]
-    - text: 3 nat cluster Havo, Vwo Geen docent · 3 leerlingen · Natuurkunde · heeft scores
-    - img "Vast"
-    - checkbox "3a nat Havo, Vwo Docent van Natuur · 8 leerlingen · Natuurkunde · heeft scores Vast" [checked] [disabled]
-    - text: 3a nat Havo, Vwo Docent van Natuur · 8 leerlingen · Natuurkunde · heeft scores
-    - img "Vast"
-  - table "Vragen":
-    - rowgroup:
-      - row "Alle vragen kiezen Vraag Punten Type RTTI Bonus / diag Acties":
-        - columnheader "Alle vragen kiezen":
-          - checkbox "Alle vragen kiezen"
-        - columnheader "Vraag"
-        - columnheader "Punten"
-        - columnheader "Type"
-        - columnheader "RTTI"
-        - columnheader "Bonus / diag"
-        - columnheader "Acties"
-    - rowgroup:
-      - row /Opgave I 4 vragen · \d+ punten \+ Vraag toevoegen aan opgave I/:
-        - rowheader /Opgave I 4 vragen · \d+ punten \+ Vraag toevoegen aan opgave I/:
-          - text: ""
-          - button "+ Vraag toevoegen aan opgave I"
-      - row "Vraag I1 kiezen I1 Punten van vraag I1 lager 4 Punten van vraag I1 hoger Open vraag RTTI van vraag I1 Bonus of diagnostisch, vraag I1 Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
-        - cell "Vraag I1 kiezen":
-          - checkbox "Vraag I1 kiezen"
-        - rowheader "I1"
-        - cell "Punten van vraag I1 lager 4 Punten van vraag I1 hoger":
-          - button "Punten van vraag I1 lager" [disabled]: −
-          - textbox "Punten van vraag I1": "4"
-          - button "Punten van vraag I1 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag I1":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag I1":
-          - group "RTTI van vraag I1":
-            - button "R (reproductie)" [pressed]
-            - button "T1 (training)"
-            - button "T2 (transfer)"
-            - button "I (inzicht)"
-        - cell "Bonus of diagnostisch, vraag I1":
-          - group "Bonus of diagnostisch, vraag I1":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
-          - button "Nieuwe opgave vanaf vraag I1" [disabled]
-          - button "Vraag I1 verwijderen" [disabled]
-      - row "Vraag I2 kiezen I2 Punten van vraag I2 lager 3 Punten van vraag I2 hoger Open vraag RTTI van vraag I2 Bonus of diagnostisch, vraag I2 Nieuwe opgave vanaf vraag I2 Vraag I2 verwijderen":
-        - cell "Vraag I2 kiezen":
-          - checkbox "Vraag I2 kiezen"
-        - rowheader "I2"
-        - cell "Punten van vraag I2 lager 3 Punten van vraag I2 hoger":
-          - button "Punten van vraag I2 lager" [disabled]: −
-          - textbox "Punten van vraag I2": "3"
-          - button "Punten van vraag I2 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag I2":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag I2":
-          - group "RTTI van vraag I2":
-            - button "R (reproductie)"
-            - button "T1 (training)" [pressed]
-            - button "T2 (transfer)"
-            - button "I (inzicht)"
-        - cell "Bonus of diagnostisch, vraag I2":
-          - group "Bonus of diagnostisch, vraag I2":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag I2 Vraag I2 verwijderen":
-          - button "Nieuwe opgave vanaf vraag I2"
-          - button "Vraag I2 verwijderen" [disabled]
-      - row "Vraag I3 kiezen I3 Punten van vraag I3 lager 4 Punten van vraag I3 hoger Open vraag RTTI van vraag I3 Bonus of diagnostisch, vraag I3 Nieuwe opgave vanaf vraag I3 Vraag I3 verwijderen":
-        - cell "Vraag I3 kiezen":
-          - checkbox "Vraag I3 kiezen"
-        - rowheader "I3"
-        - cell "Punten van vraag I3 lager 4 Punten van vraag I3 hoger":
-          - button "Punten van vraag I3 lager" [disabled]: −
-          - textbox "Punten van vraag I3": "4"
-          - button "Punten van vraag I3 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag I3":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag I3":
-          - group "RTTI van vraag I3":
-            - button "R (reproductie)"
-            - button "T1 (training)"
-            - button "T2 (transfer)" [pressed]
-            - button "I (inzicht)"
-        - cell "Bonus of diagnostisch, vraag I3":
-          - group "Bonus of diagnostisch, vraag I3":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag I3 Vraag I3 verwijderen":
-          - button "Nieuwe opgave vanaf vraag I3"
-          - button "Vraag I3 verwijderen" [disabled]
-      - row "Vraag I4 kiezen I4 Punten van vraag I4 lager 5 Punten van vraag I4 hoger Open vraag RTTI van vraag I4 Bonus of diagnostisch, vraag I4 Nieuwe opgave vanaf vraag I4 Vraag I4 verwijderen":
-        - cell "Vraag I4 kiezen":
-          - checkbox "Vraag I4 kiezen"
-        - rowheader "I4"
-        - cell "Punten van vraag I4 lager 5 Punten van vraag I4 hoger":
-          - button "Punten van vraag I4 lager" [disabled]: −
-          - textbox "Punten van vraag I4": "5"
-          - button "Punten van vraag I4 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag I4":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag I4":
-          - group "RTTI van vraag I4":
-            - button "R (reproductie)"
-            - button "T1 (training)"
-            - button "T2 (transfer)"
-            - button "I (inzicht)" [pressed]
-        - cell "Bonus of diagnostisch, vraag I4":
-          - group "Bonus of diagnostisch, vraag I4":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag I4 Vraag I4 verwijderen":
-          - button "Nieuwe opgave vanaf vraag I4"
-          - button "Vraag I4 verwijderen" [disabled]
-    - rowgroup:
-      - 'row "Opgave II 3 vragen · 7 punten Samenvoegen met vorige: opgave II bij opgave I + Vraag toevoegen aan opgave II"':
-        - 'rowheader "Opgave II 3 vragen · 7 punten Samenvoegen met vorige: opgave II bij opgave I + Vraag toevoegen aan opgave II"':
-          - text: ""
-          - 'button "Samenvoegen met vorige: opgave II bij opgave I"'
-          - button "+ Vraag toevoegen aan opgave II"
-      - row "Vraag II5 kiezen II5 Punten van vraag II5 lager 2 Punten van vraag II5 hoger Open vraag RTTI van vraag II5 Bonus of diagnostisch, vraag II5 Nieuwe opgave vanaf vraag II5 Vraag II5 verwijderen":
-        - cell "Vraag II5 kiezen":
-          - checkbox "Vraag II5 kiezen"
-        - rowheader "II5"
-        - cell "Punten van vraag II5 lager 2 Punten van vraag II5 hoger":
-          - button "Punten van vraag II5 lager" [disabled]: −
-          - textbox "Punten van vraag II5": "2"
-          - button "Punten van vraag II5 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag II5":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag II5":
-          - group "RTTI van vraag II5":
-            - button "R (reproductie)" [pressed]
-            - button "T1 (training)"
-            - button "T2 (transfer)"
-            - button "I (inzicht)"
-        - cell "Bonus of diagnostisch, vraag II5":
-          - group "Bonus of diagnostisch, vraag II5":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag II5 Vraag II5 verwijderen":
-          - button "Nieuwe opgave vanaf vraag II5" [disabled]
-          - button "Vraag II5 verwijderen" [disabled]
-      - row "Vraag II6 kiezen II6 Punten van vraag II6 lager 4 Punten van vraag II6 hoger Open vraag RTTI van vraag II6 Bonus of diagnostisch, vraag II6 Nieuwe opgave vanaf vraag II6 Vraag II6 verwijderen":
-        - cell "Vraag II6 kiezen":
-          - checkbox "Vraag II6 kiezen"
-        - rowheader "II6"
-        - cell "Punten van vraag II6 lager 4 Punten van vraag II6 hoger":
-          - button "Punten van vraag II6 lager" [disabled]: −
-          - textbox "Punten van vraag II6": "4"
-          - button "Punten van vraag II6 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag II6":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag II6":
-          - group "RTTI van vraag II6":
-            - button "R (reproductie)"
-            - button "T1 (training)" [pressed]
-            - button "T2 (transfer)"
-            - button "I (inzicht)"
-        - cell "Bonus of diagnostisch, vraag II6":
-          - group "Bonus of diagnostisch, vraag II6":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag II6 Vraag II6 verwijderen":
-          - button "Nieuwe opgave vanaf vraag II6"
-          - button "Vraag II6 verwijderen" [disabled]
-      - row "Vraag II7 kiezen II7 Punten van vraag II7 lager 1 Punten van vraag II7 hoger Open vraag RTTI van vraag II7 Bonus of diagnostisch, vraag II7 Nieuwe opgave vanaf vraag II7 Vraag II7 verwijderen":
-        - cell "Vraag II7 kiezen":
-          - checkbox "Vraag II7 kiezen"
-        - rowheader "II7"
-        - cell "Punten van vraag II7 lager 1 Punten van vraag II7 hoger":
-          - button "Punten van vraag II7 lager" [disabled]: −
-          - textbox "Punten van vraag II7": "1"
-          - button "Punten van vraag II7 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag II7":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag II7":
-          - group "RTTI van vraag II7":
-            - button "R (reproductie)"
-            - button "T1 (training)"
-            - button "T2 (transfer)" [pressed]
-            - button "I (inzicht)"
-        - cell "Bonus of diagnostisch, vraag II7":
-          - group "Bonus of diagnostisch, vraag II7":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag II7 Vraag II7 verwijderen":
-          - button "Nieuwe opgave vanaf vraag II7"
-          - button "Vraag II7 verwijderen" [disabled]
-    - rowgroup:
-      - 'row "Opgave III 3 vragen · 7 punten Samenvoegen met vorige: opgave III bij opgave II + Vraag toevoegen aan opgave III"':
-        - 'rowheader "Opgave III 3 vragen · 7 punten Samenvoegen met vorige: opgave III bij opgave II + Vraag toevoegen aan opgave III"':
-          - text: ""
-          - 'button "Samenvoegen met vorige: opgave III bij opgave II"'
-          - button "+ Vraag toevoegen aan opgave III"
-      - row "Vraag III8 kiezen III8 Punten van vraag III8 lager 2 Punten van vraag III8 hoger Open vraag RTTI van vraag III8 Bonus of diagnostisch, vraag III8 Nieuwe opgave vanaf vraag III8 Vraag III8 verwijderen":
-        - cell "Vraag III8 kiezen":
-          - checkbox "Vraag III8 kiezen"
-        - rowheader "III8"
-        - cell "Punten van vraag III8 lager 2 Punten van vraag III8 hoger":
-          - button "Punten van vraag III8 lager" [disabled]: −
-          - textbox "Punten van vraag III8": "2"
-          - button "Punten van vraag III8 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag III8":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag III8":
-          - group "RTTI van vraag III8":
-            - button "R (reproductie)"
-            - button "T1 (training)"
-            - button "T2 (transfer)"
-            - button "I (inzicht)" [pressed]
-        - cell "Bonus of diagnostisch, vraag III8":
-          - group "Bonus of diagnostisch, vraag III8":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag III8 Vraag III8 verwijderen":
-          - button "Nieuwe opgave vanaf vraag III8" [disabled]
-          - button "Vraag III8 verwijderen" [disabled]
-      - row "Vraag III9 kiezen III9 Punten van vraag III9 lager 3 Punten van vraag III9 hoger Open vraag RTTI van vraag III9 Bonus of diagnostisch, vraag III9 Nieuwe opgave vanaf vraag III9 Vraag III9 verwijderen":
-        - cell "Vraag III9 kiezen":
-          - checkbox "Vraag III9 kiezen"
-        - rowheader "III9"
-        - cell "Punten van vraag III9 lager 3 Punten van vraag III9 hoger":
-          - button "Punten van vraag III9 lager": −
-          - textbox "Punten van vraag III9": "3"
-          - button "Punten van vraag III9 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag III9":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag III9":
-          - group "RTTI van vraag III9":
-            - button "R (reproductie)" [pressed]
-            - button "T1 (training)"
-            - button "T2 (transfer)"
-            - button "I (inzicht)"
-        - cell "Bonus of diagnostisch, vraag III9":
-          - group "Bonus of diagnostisch, vraag III9":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag III9 Vraag III9 verwijderen":
-          - button "Nieuwe opgave vanaf vraag III9"
-          - button "Vraag III9 verwijderen" [disabled]
-      - row "Vraag III10 kiezen III10 Punten van vraag III10 lager 2 Punten van vraag III10 hoger Open vraag RTTI van vraag III10 Bonus of diagnostisch, vraag III10 Nieuwe opgave vanaf vraag III10 Vraag III10 verwijderen":
-        - cell "Vraag III10 kiezen":
-          - checkbox "Vraag III10 kiezen"
-        - rowheader "III10"
-        - cell "Punten van vraag III10 lager 2 Punten van vraag III10 hoger":
-          - button "Punten van vraag III10 lager" [disabled]: −
-          - textbox "Punten van vraag III10": "2"
-          - button "Punten van vraag III10 hoger": +
-        - cell "Open vraag":
-          - combobox "Type van vraag III10":
-            - option "Open vraag" [selected]
-            - option "MC 2 opties"
-            - option "MC 3 opties"
-            - option "MC 4 opties"
-            - option "MC 5 opties"
-            - option "MC 6 opties"
-        - cell "RTTI van vraag III10":
-          - group "RTTI van vraag III10":
-            - button "R (reproductie)"
-            - button "T1 (training)" [pressed]
-            - button "T2 (transfer)"
-            - button "I (inzicht)"
-        - cell "Bonus of diagnostisch, vraag III10":
-          - group "Bonus of diagnostisch, vraag III10":
-            - button "Normaal" [pressed]
-            - button "Bonus"
-            - button "Diagnostisch"
-        - cell "Nieuwe opgave vanaf vraag III10 Vraag III10 verwijderen":
-          - button "Nieuwe opgave vanaf vraag III10"
-          - button "Vraag III10 verwijderen" [disabled]
-  - button "+ Vraag"
-  - button "+ Opgave"
-  - text: Observaties bij deze toets
-  - button "Formule niet genoteerd" [pressed]
-  - button "Rekenfout" [pressed]
-  - button "Significantie"
+    - tablist:
+      - tab "Vragen" [selected]
+      - tab "Gegevens en groepen"
+      - tab "Observaties (2)"
+  - tabpanel:
+    - table "Vragen":
+      - rowgroup:
+        - row "Alle vragen kiezen Vraag Punten Type RTTI Bonus / diag Acties":
+          - columnheader "Alle vragen kiezen":
+            - checkbox "Alle vragen kiezen"
+          - columnheader "Vraag"
+          - columnheader "Punten"
+          - columnheader "Type"
+          - columnheader "RTTI"
+          - columnheader "Bonus / diag"
+          - columnheader "Acties"
+      - rowgroup:
+        - row /Opgave I 4 vragen · \d+ punten \+ Vraag toevoegen aan opgave I/:
+          - rowheader /Opgave I 4 vragen · \d+ punten \+ Vraag toevoegen aan opgave I/:
+            - text: ""
+            - button "+ Vraag toevoegen aan opgave I"
+        - row "Vraag I1 kiezen I1 Punten van vraag I1 lager 4 Punten van vraag I1 hoger Open vraag RTTI van vraag I1 Bonus of diagnostisch, vraag I1 Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
+          - cell "Vraag I1 kiezen":
+            - checkbox "Vraag I1 kiezen"
+          - rowheader "I1"
+          - cell "Punten van vraag I1 lager 4 Punten van vraag I1 hoger":
+            - button "Punten van vraag I1 lager" [disabled]: −
+            - textbox "Punten van vraag I1": "4"
+            - button "Punten van vraag I1 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag I1":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag I1":
+            - group "RTTI van vraag I1":
+              - button "R (reproductie)" [pressed]
+              - button "T1 (training)"
+              - button "T2 (transfer)"
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag I1":
+            - group "Bonus of diagnostisch, vraag I1":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
+            - button "Nieuwe opgave vanaf vraag I1" [disabled]
+            - button "Vraag I1 verwijderen" [disabled]
+        - row "Vraag I2 kiezen I2 Punten van vraag I2 lager 3 Punten van vraag I2 hoger Open vraag RTTI van vraag I2 Bonus of diagnostisch, vraag I2 Nieuwe opgave vanaf vraag I2 Vraag I2 verwijderen":
+          - cell "Vraag I2 kiezen":
+            - checkbox "Vraag I2 kiezen"
+          - rowheader "I2"
+          - cell "Punten van vraag I2 lager 3 Punten van vraag I2 hoger":
+            - button "Punten van vraag I2 lager" [disabled]: −
+            - textbox "Punten van vraag I2": "3"
+            - button "Punten van vraag I2 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag I2":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag I2":
+            - group "RTTI van vraag I2":
+              - button "R (reproductie)"
+              - button "T1 (training)" [pressed]
+              - button "T2 (transfer)"
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag I2":
+            - group "Bonus of diagnostisch, vraag I2":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag I2 Vraag I2 verwijderen":
+            - button "Nieuwe opgave vanaf vraag I2"
+            - button "Vraag I2 verwijderen" [disabled]
+        - row "Vraag I3 kiezen I3 Punten van vraag I3 lager 4 Punten van vraag I3 hoger Open vraag RTTI van vraag I3 Bonus of diagnostisch, vraag I3 Nieuwe opgave vanaf vraag I3 Vraag I3 verwijderen":
+          - cell "Vraag I3 kiezen":
+            - checkbox "Vraag I3 kiezen"
+          - rowheader "I3"
+          - cell "Punten van vraag I3 lager 4 Punten van vraag I3 hoger":
+            - button "Punten van vraag I3 lager" [disabled]: −
+            - textbox "Punten van vraag I3": "4"
+            - button "Punten van vraag I3 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag I3":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag I3":
+            - group "RTTI van vraag I3":
+              - button "R (reproductie)"
+              - button "T1 (training)"
+              - button "T2 (transfer)" [pressed]
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag I3":
+            - group "Bonus of diagnostisch, vraag I3":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag I3 Vraag I3 verwijderen":
+            - button "Nieuwe opgave vanaf vraag I3"
+            - button "Vraag I3 verwijderen" [disabled]
+        - row "Vraag I4 kiezen I4 Punten van vraag I4 lager 5 Punten van vraag I4 hoger Open vraag RTTI van vraag I4 Bonus of diagnostisch, vraag I4 Nieuwe opgave vanaf vraag I4 Vraag I4 verwijderen":
+          - cell "Vraag I4 kiezen":
+            - checkbox "Vraag I4 kiezen"
+          - rowheader "I4"
+          - cell "Punten van vraag I4 lager 5 Punten van vraag I4 hoger":
+            - button "Punten van vraag I4 lager" [disabled]: −
+            - textbox "Punten van vraag I4": "5"
+            - button "Punten van vraag I4 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag I4":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag I4":
+            - group "RTTI van vraag I4":
+              - button "R (reproductie)"
+              - button "T1 (training)"
+              - button "T2 (transfer)"
+              - button "I (inzicht)" [pressed]
+          - cell "Bonus of diagnostisch, vraag I4":
+            - group "Bonus of diagnostisch, vraag I4":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag I4 Vraag I4 verwijderen":
+            - button "Nieuwe opgave vanaf vraag I4"
+            - button "Vraag I4 verwijderen" [disabled]
+      - rowgroup:
+        - 'row "Opgave II 3 vragen · 7 punten Samenvoegen met vorige: opgave II bij opgave I + Vraag toevoegen aan opgave II"':
+          - 'rowheader "Opgave II 3 vragen · 7 punten Samenvoegen met vorige: opgave II bij opgave I + Vraag toevoegen aan opgave II"':
+            - text: ""
+            - 'button "Samenvoegen met vorige: opgave II bij opgave I"'
+            - button "+ Vraag toevoegen aan opgave II"
+        - row "Vraag II5 kiezen II5 Punten van vraag II5 lager 2 Punten van vraag II5 hoger Open vraag RTTI van vraag II5 Bonus of diagnostisch, vraag II5 Nieuwe opgave vanaf vraag II5 Vraag II5 verwijderen":
+          - cell "Vraag II5 kiezen":
+            - checkbox "Vraag II5 kiezen"
+          - rowheader "II5"
+          - cell "Punten van vraag II5 lager 2 Punten van vraag II5 hoger":
+            - button "Punten van vraag II5 lager" [disabled]: −
+            - textbox "Punten van vraag II5": "2"
+            - button "Punten van vraag II5 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag II5":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag II5":
+            - group "RTTI van vraag II5":
+              - button "R (reproductie)" [pressed]
+              - button "T1 (training)"
+              - button "T2 (transfer)"
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag II5":
+            - group "Bonus of diagnostisch, vraag II5":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag II5 Vraag II5 verwijderen":
+            - button "Nieuwe opgave vanaf vraag II5" [disabled]
+            - button "Vraag II5 verwijderen" [disabled]
+        - row "Vraag II6 kiezen II6 Punten van vraag II6 lager 4 Punten van vraag II6 hoger Open vraag RTTI van vraag II6 Bonus of diagnostisch, vraag II6 Nieuwe opgave vanaf vraag II6 Vraag II6 verwijderen":
+          - cell "Vraag II6 kiezen":
+            - checkbox "Vraag II6 kiezen"
+          - rowheader "II6"
+          - cell "Punten van vraag II6 lager 4 Punten van vraag II6 hoger":
+            - button "Punten van vraag II6 lager" [disabled]: −
+            - textbox "Punten van vraag II6": "4"
+            - button "Punten van vraag II6 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag II6":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag II6":
+            - group "RTTI van vraag II6":
+              - button "R (reproductie)"
+              - button "T1 (training)" [pressed]
+              - button "T2 (transfer)"
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag II6":
+            - group "Bonus of diagnostisch, vraag II6":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag II6 Vraag II6 verwijderen":
+            - button "Nieuwe opgave vanaf vraag II6"
+            - button "Vraag II6 verwijderen" [disabled]
+        - row "Vraag II7 kiezen II7 Punten van vraag II7 lager 1 Punten van vraag II7 hoger Open vraag RTTI van vraag II7 Bonus of diagnostisch, vraag II7 Nieuwe opgave vanaf vraag II7 Vraag II7 verwijderen":
+          - cell "Vraag II7 kiezen":
+            - checkbox "Vraag II7 kiezen"
+          - rowheader "II7"
+          - cell "Punten van vraag II7 lager 1 Punten van vraag II7 hoger":
+            - button "Punten van vraag II7 lager" [disabled]: −
+            - textbox "Punten van vraag II7": "1"
+            - button "Punten van vraag II7 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag II7":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag II7":
+            - group "RTTI van vraag II7":
+              - button "R (reproductie)"
+              - button "T1 (training)"
+              - button "T2 (transfer)" [pressed]
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag II7":
+            - group "Bonus of diagnostisch, vraag II7":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag II7 Vraag II7 verwijderen":
+            - button "Nieuwe opgave vanaf vraag II7"
+            - button "Vraag II7 verwijderen" [disabled]
+      - rowgroup:
+        - 'row "Opgave III 3 vragen · 7 punten Samenvoegen met vorige: opgave III bij opgave II + Vraag toevoegen aan opgave III"':
+          - 'rowheader "Opgave III 3 vragen · 7 punten Samenvoegen met vorige: opgave III bij opgave II + Vraag toevoegen aan opgave III"':
+            - text: ""
+            - 'button "Samenvoegen met vorige: opgave III bij opgave II"'
+            - button "+ Vraag toevoegen aan opgave III"
+        - row "Vraag III8 kiezen III8 Punten van vraag III8 lager 2 Punten van vraag III8 hoger Open vraag RTTI van vraag III8 Bonus of diagnostisch, vraag III8 Nieuwe opgave vanaf vraag III8 Vraag III8 verwijderen":
+          - cell "Vraag III8 kiezen":
+            - checkbox "Vraag III8 kiezen"
+          - rowheader "III8"
+          - cell "Punten van vraag III8 lager 2 Punten van vraag III8 hoger":
+            - button "Punten van vraag III8 lager" [disabled]: −
+            - textbox "Punten van vraag III8": "2"
+            - button "Punten van vraag III8 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag III8":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag III8":
+            - group "RTTI van vraag III8":
+              - button "R (reproductie)"
+              - button "T1 (training)"
+              - button "T2 (transfer)"
+              - button "I (inzicht)" [pressed]
+          - cell "Bonus of diagnostisch, vraag III8":
+            - group "Bonus of diagnostisch, vraag III8":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag III8 Vraag III8 verwijderen":
+            - button "Nieuwe opgave vanaf vraag III8" [disabled]
+            - button "Vraag III8 verwijderen" [disabled]
+        - row "Vraag III9 kiezen III9 Punten van vraag III9 lager 3 Punten van vraag III9 hoger Open vraag RTTI van vraag III9 Bonus of diagnostisch, vraag III9 Nieuwe opgave vanaf vraag III9 Vraag III9 verwijderen":
+          - cell "Vraag III9 kiezen":
+            - checkbox "Vraag III9 kiezen"
+          - rowheader "III9"
+          - cell "Punten van vraag III9 lager 3 Punten van vraag III9 hoger":
+            - button "Punten van vraag III9 lager": −
+            - textbox "Punten van vraag III9": "3"
+            - button "Punten van vraag III9 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag III9":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag III9":
+            - group "RTTI van vraag III9":
+              - button "R (reproductie)" [pressed]
+              - button "T1 (training)"
+              - button "T2 (transfer)"
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag III9":
+            - group "Bonus of diagnostisch, vraag III9":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag III9 Vraag III9 verwijderen":
+            - button "Nieuwe opgave vanaf vraag III9"
+            - button "Vraag III9 verwijderen" [disabled]
+        - row "Vraag III10 kiezen III10 Punten van vraag III10 lager 2 Punten van vraag III10 hoger Open vraag RTTI van vraag III10 Bonus of diagnostisch, vraag III10 Nieuwe opgave vanaf vraag III10 Vraag III10 verwijderen":
+          - cell "Vraag III10 kiezen":
+            - checkbox "Vraag III10 kiezen"
+          - rowheader "III10"
+          - cell "Punten van vraag III10 lager 2 Punten van vraag III10 hoger":
+            - button "Punten van vraag III10 lager" [disabled]: −
+            - textbox "Punten van vraag III10": "2"
+            - button "Punten van vraag III10 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag III10":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag III10":
+            - group "RTTI van vraag III10":
+              - button "R (reproductie)"
+              - button "T1 (training)" [pressed]
+              - button "T2 (transfer)"
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag III10":
+            - group "Bonus of diagnostisch, vraag III10":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag III10 Vraag III10 verwijderen":
+            - button "Nieuwe opgave vanaf vraag III10"
+            - button "Vraag III10 verwijderen" [disabled]
+    - button "+ Vraag"
+    - button "+ Opgave"
   - contentinfo:
     - text: "/\\d+ vragen · \\d+ punten · R: 9 \\(\\d+%\\) · T1: 9 \\(\\d+%\\) · T2: 5 \\(\\d+%\\) · I: 7 \\(\\d+%\\)/"
     - button "Annuleren"

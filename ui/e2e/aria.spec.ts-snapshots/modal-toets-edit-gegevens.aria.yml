@@ -1,0 +1,58 @@
+- dialog "Toets H2":
+  - banner:
+    - text: HV302
+    - heading "Toets H2" [level=2]
+    - paragraph: /Toets bewerken · Jaarlaag 3 · Havo \/ Vwo · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Vragen"
+      - tab "Gegevens en groepen" [selected]
+      - tab "Observaties (2)"
+  - tabpanel:
+    - text: Naam
+    - textbox "Naam": Toets H2
+    - text: Soort
+    - group "Soort":
+      - button "Toets"
+      - button "PTA" [pressed]
+      - button "Diagnostisch"
+    - term: Schoolsoort
+    - definition: Havo / Vwo
+    - term: Jaarlaag
+    - definition: "3"
+    - term: Nummering
+    - definition: I1 I2 II3 … (Romeins cijfer + Volgnummer)
+    - paragraph: Schoolsoort, jaarlaag en nummering kunnen na het maken van de toets niet meer veranderen.
+    - text: Periode
+    - group "Periode":
+      - button "1"
+      - button "2" [pressed]
+      - button "3"
+      - button "4"
+      - button "5"
+    - text: Weging
+    - button "Lager": −
+    - textbox "Weging": "2"
+    - button "Hoger": +
+    - text: Weging SE
+    - button "Lager": −
+    - textbox "Weging SE": "2"
+    - button "Hoger": +
+    - text: N-term
+    - button "Lager": −
+    - textbox "N-term": /\d+,\d+/
+    - button "Hoger": +
+    - region "Groepen":
+      - heading "Groepen" [level=3]
+      - text: 2 van 2 groepen · 8 leerlingen
+      - paragraph: De groepen die bij schoolsoort, jaarlaag en vak passen. Een groep met scores voor deze toets ligt vast.
+      - checkbox "3 nat cluster Havo, Vwo Geen docent · 3 leerlingen · Natuurkunde · heeft scores Vast" [checked] [disabled]
+      - text: 3 nat cluster Havo, Vwo Geen docent · 3 leerlingen · Natuurkunde · heeft scores
+      - img "Vast"
+      - checkbox "3a nat Havo, Vwo Docent van Natuur · 8 leerlingen · Natuurkunde · heeft scores Vast" [checked] [disabled]
+      - text: 3a nat Havo, Vwo Docent van Natuur · 8 leerlingen · Natuurkunde · heeft scores
+      - img "Vast"
+  - contentinfo:
+    - text: "/\\d+ vragen · \\d+ punten · R: 9 \\(\\d+%\\) · T1: 9 \\(\\d+%\\) · T2: 5 \\(\\d+%\\) · I: 7 \\(\\d+%\\)/"
+    - button "Annuleren"
+    - button "Opslaan"

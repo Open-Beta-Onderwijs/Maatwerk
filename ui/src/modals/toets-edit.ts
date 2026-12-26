@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Toets bewerken and the question step of a new test or attempt (design spec
-// 4.11): one top row, the question table with a sticky heading, the observaties
-// and the totals in the footer.
+// Toets bewerken and the question step of a new test or attempt (design spec 4.11): the question
+// table, the fields, the groepen and the observaties, with the totals in the footer. Toets
+// bewerken has them in tabs (M5 decision 58), the question step below each other.
 
 import { changedByName } from '../sync';
 import {
@@ -14,7 +14,7 @@ import {
   showReloadNotice,
 } from '../shell/modals';
 import { runSave } from '../components/button';
-import { confirmDialog } from '../components/dialog';
+import { confirmDialog, type Dialog } from '../components/dialog';
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
 import { toast } from '../shell/toast';
@@ -33,6 +33,7 @@ import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
+  chosenSoort,
   kindBoxFields,
   kindFields,
   LOCKED_TITLE,
@@ -40,6 +41,7 @@ import {
   showLockedWegingSe,
   stepperField,
   wireKindBoxes,
+  wireSoortKeuze,
   chosenPeriode,
   periodeField,
   wirePeriode,
@@ -47,10 +49,10 @@ import {
 import { examSteps, openNewExamModal } from './toets-nieuw';
 import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
 import { VRAGEN_HTML, type VragenControls, wireVragen } from './toets-edit-vragen';
+import { gegevensHtml } from './toets-edit-gegevens';
 import { isTotalExam } from '../domain/total-exam';
 import { examVakken, fitsExamVakken } from '../domain/vakken';
 import {
-  GROEPEN_FIELD,
   GROEPEN_MISSING,
   scoredStudents,
   scoredVakken,
@@ -198,8 +200,6 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
   const context = `Jaarlaag ${exam.jaarlaag} · ${(exam.schoolsoort ?? []).join(' / ') || '—'} · ${toetsYear}`;
   const isPta = exam.type === 'pta';
   const isDiag = !!exam.diagnostic;
-  const weging = exam.weging ?? 1;
-  const wegingSe = exam.weging_se ?? exam.weging ?? 1;
 
   const heading = isEdit
     ? {
@@ -219,7 +219,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     : availableObs.length > 0
       ? `
       <div class="exam-edit-obs">
-        <span class="exam-section-label">Observaties bij deze toets</span>
+        ${isEdit ? '<p class="muted">Aangevinkte observaties kun je bij het invoeren van de scores per leerling geven.</p>' : '<span class="exam-section-label">Observaties bij deze toets</span>'}
         <div id="f-obs-group" class="exam-obs-chips">
           ${availableObs
             .map(
@@ -229,10 +229,47 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             .join('')}
         </div>
       </div>`
-      : '';
+      : isEdit
+        ? '<p class="exam-edit-obs muted">Er zijn geen observaties voor deze schoolsoort, deze jaarlaag en dit vak.</p>'
+        : '';
+  const obsTab = (n: number) => (n ? `Observaties (${n})` : 'Observaties');
+
+  const vragenHtml = total ? totalPointsHtml(exam, highest) : VRAGEN_HTML;
+  const topRow = () => `
+    <div class="form-row exam-edit-top">
+      <div class="exam-edit-name u-mb-0 form-group">
+        <label for="f-etitle2">Naam</label>
+        <input id="f-etitle2" type="text" value="${esc(exam.title)}" />
+      </div>
+      ${kindBoxFields({ pta: 'f-epta-btn', diag: 'f-ediag-btn' }, { pta: isPta, diag: isDiag }, lockTopFields)}
+      ${periodeField(exam.periode, lockTopFields, 'u-flex-none')}
+      ${vakField ? vakFieldHtml(withVak, lockTopFields ? LOCKED_TITLE : null) : ''}
+      ${stepperField('Weging', 'f-eweging2', { value: exam.weging ?? 1, step: 0.5, min: 0, max: 100 }, lockTopFields)}
+      ${stepperField('Weging SE', 'f-eweging-se2', { value: exam.weging_se ?? exam.weging ?? 1, step: 0.5, min: 0, max: 100 }, lockTopFields)}
+      ${stepperField('N-term', 'f-enterm2', { value: exam.n_term ?? 1, shown: formatNTerm(exam.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
+    </div>`;
+  /** Toets bewerken: a panel per tab. */
+  const panels = {
+    vragen: vragenHtml,
+    gegevens: isEdit ? gegevensHtml(withVak, { family: lockTopFields, vakField }) : '',
+    observaties: obsSection,
+  };
 
   openModal({
     ...heading,
+    ...(isEdit
+      ? {
+          tabs: [
+            { id: 'vragen', label: total ? 'Punten' : 'Vragen' },
+            { id: 'gegevens', label: 'Gegevens en groepen' },
+            { id: 'observaties', label: obsTab(0) },
+          ],
+          onTab: (id: string, d: Dialog) =>
+            d.el
+              .querySelectorAll('.exam-edit-pane')
+              .forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${id}`)),
+        }
+      : {}),
     className: 'dlg--exam-edit',
     fixedHeight: true,
     key: 'exam-edit',
@@ -242,23 +279,14 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       <button class="btn btn--primary" id="f-esave">Opslaan</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
-    body: `
-    <div class="form-row exam-edit-top">
-      <div class="exam-edit-name u-mb-0 form-group">
-        <label for="f-etitle2">Naam</label>
-        <input id="f-etitle2" type="text" value="${esc(exam.title)}" />
-      </div>
-      ${kindBoxFields({ pta: 'f-epta-btn', diag: 'f-ediag-btn' }, { pta: isPta, diag: isDiag }, lockTopFields)}
-      ${periodeField(exam.periode, lockTopFields, 'u-flex-none')}
-      ${vakField ? vakFieldHtml(withVak, lockTopFields ? LOCKED_TITLE : null) : ''}
-      ${stepperField('Weging', 'f-eweging2', { value: weging, step: 0.5, min: 0, max: 100 }, lockTopFields)}
-      ${stepperField('Weging SE', 'f-eweging-se2', { value: wegingSe, step: 0.5, min: 0, max: 100 }, lockTopFields)}
-      ${stepperField('N-term', 'f-enterm2', { value: exam.n_term ?? 1, shown: formatNTerm(exam.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
-    </div>
-    ${isEdit ? GROEPEN_FIELD : ''}
-    ${total ? totalPointsHtml(exam, highest) : VRAGEN_HTML}
-    ${obsSection}
-    `,
+    body: isEdit
+      ? Object.entries(panels)
+          .map(
+            ([id, html]) =>
+              `<div class="tab-pane exam-edit-pane" id="tab-${id}" role="tabpanel">${html}</div>`,
+          )
+          .join('')
+      : `${topRow()}${vragenHtml}${obsSection}`,
     onShow: (el: HTMLElement, d) => {
       // Someone else changed or removed this exam while it is being edited
       // (saving would be refused anyway, so reload with their version).
@@ -314,7 +342,6 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             },
             scored,
             locked: lockTopFields ? LOCKED_TITLE : null,
-            next: el.querySelector<HTMLButtonElement>('#f-esave'),
             onChange: () => vakControls?.update(),
           })
         : null;
@@ -330,14 +357,24 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         );
         return { groepen: ids, volgnummer };
       };
-      const ptaBtn = el.querySelector<HTMLElement>('#f-epta-btn')!;
-      const diagBtn = el.querySelector<HTMLElement>('#f-ediag-btn')!;
+      const box = (id: string) => el.querySelector<HTMLElement>(id)!;
+      const soortNow = () =>
+        isEdit
+          ? chosenSoort(el)
+          : { pta: isTicked(box('#f-epta-btn')), diag: isTicked(box('#f-ediag-btn')) };
       const wegingEl = el.querySelector<HTMLElement>('#f-eweging2')!;
       const wegingSeEl = el.querySelector<HTMLElement>('#f-eweging-se2')!;
+      const diagNote = (diag: boolean) => {
+        const note = el.querySelector<HTMLElement>('#f-diag-note');
+        if (note) note.hidden = !diag;
+      };
       if (lockTopFields) {
         showLockedWegingSe(wegingSeEl, isPta);
+        diagNote(isDiag);
       } else {
-        wireKindBoxes({ pta: ptaBtn, diag: diagBtn, weging: wegingEl, wegingSe: wegingSeEl });
+        const wegingen = { weging: wegingEl, wegingSe: wegingSeEl, onChange: diagNote };
+        if (isEdit) wireSoortKeuze(el, wegingen);
+        else wireKindBoxes({ pta: box('#f-epta-btn'), diag: box('#f-ediag-btn'), ...wegingen });
         wirePeriode(el);
       }
 
@@ -365,6 +402,15 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       for (const type of ['click', 'change', 'keyup'])
         totalRow?.addEventListener(type, refreshSummary);
 
+      const chosenObs = () =>
+        [...el.querySelectorAll<HTMLElement>('.obs-sel-btn.selected')].map(
+          (b) => b.dataset.obsId ?? '',
+        );
+      const countObs = () => {
+        const tab = d.el.querySelector('[data-tab="observaties"]');
+        if (tab) tab.textContent = obsTab(obsLocked ? obsBefore.length : chosenObs().length);
+      };
+      if (isEdit) countObs();
       const deselectedObs = new Set<string>();
       const hasAttempts = isEdit && !exam.parent_id && Store.examHasResits(exam.id, toetsYear);
       el.querySelectorAll<HTMLElement>('.obs-sel-btn').forEach((btn) =>
@@ -390,8 +436,68 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           }
           const on = btn.classList.toggle('selected');
           btn.setAttribute('aria-pressed', String(on));
+          if (isEdit) countObs();
         }),
       );
+
+      /** The form as it is now. */
+      const readForm = () => {
+        const { pta, diag } = soortNow();
+        return {
+          title: el.querySelector<HTMLInputElement>('#f-etitle2')!.value.trim(),
+          n_term: spinnerValue(el.querySelector<HTMLElement>('#f-enterm2')),
+          soort: kindFields(diag, pta, spinnerValue(wegingEl)),
+          weging_se: spinnerValue(wegingSeEl),
+          periode: chosenPeriode(el),
+          obs: chosenObs(),
+          vakken: vakControls?.read(),
+          groepen: groepen?.read(),
+          questions: vragen?.read() ?? readTotalQuestions(el, questions),
+        };
+      };
+      type Form = ReturnType<typeof readForm>;
+      const opened = readForm();
+      /**
+       * The exam with what the user changed. An existing one keeps the rest as it is in the file,
+       * also a field that is missing or written in another way (M5.7). For the locked fields of a
+       * family that is a must: the core refuses an attempt that differs (review 41 M1).
+       */
+      const changed = (now: Form): Exam => {
+        const differs = (...keys: (keyof Form)[]) =>
+          !isEdit || keys.some((k) => JSON.stringify(now[k]) !== JSON.stringify(opened[k]));
+        const offered = new Set(availableObs.map((o) => o.id));
+        const obs_ids = obsLocked
+          ? obsBefore
+          : [
+              // Not on offer here (another jaarlaag since): not the teacher's choice to drop (T33).
+              ...obsBefore.filter((id) => !offered.has(id) || now.obs.includes(id)),
+              ...now.obs.filter((id) => !obsBefore.includes(id)),
+            ];
+        return {
+          ...exam,
+          ...(isEdit ? {} : { structureMode: mode }),
+          ...(differs('title') ? { title: now.title } : {}),
+          ...(differs('n_term') ? { n_term: now.n_term } : {}),
+          ...(differs('questions') ? { questions: now.questions } : {}),
+          ...(differs('obs') ? { obs_ids } : {}),
+          ...(lockTopFields
+            ? {}
+            : {
+                ...(differs('soort') ? now.soort : {}),
+                ...(differs('weging_se') ? { weging_se: now.weging_se } : {}),
+                ...(differs('periode') ? { periode: now.periode } : {}),
+                ...(differs('vakken', 'groepen')
+                  ? { ...vakControls?.change(), ...groepenChange(now.groepen) }
+                  : {}),
+              }),
+        };
+      };
+      /** Says what is missing and shows where. */
+      const missing = (text: string, tab: string, field: string) => {
+        if (isEdit) d.selectTab(tab);
+        el.querySelector<HTMLElement>(field)?.focus();
+        toast(text, 'error');
+      };
 
       // One save per click; a refusal keeps the dialog open (review 1.0 M9).
       const saveBtn = el.querySelector<HTMLButtonElement>('#f-esave')!;
@@ -399,76 +505,43 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         'click',
         () =>
           void runSave(saveBtn, async () => {
-            const next = vragen?.read() ?? readTotalQuestions(el, questions);
-            if (total) {
-              // Decision 11: a changed maximum after scores asks first.
-              if (
-                hasScores &&
-                totalMaximaChanged(questions, next) &&
-                !(await mayChange(questions[0]!))
-              )
-                return;
-            }
-            const title = el.querySelector<HTMLInputElement>('#f-etitle2')!.value.trim();
-            const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-enterm2'));
-            if (!title || isNaN(nterm) || next.length === 0) {
-              toast('Vul alle velden in en zorg voor minstens één vraag.', 'error');
+            const now = readForm();
+            const incomplete = 'Vul alle velden in en zorg voor minstens één vraag.';
+            if (!now.questions.length) return missing(incomplete, 'vragen', '#f-addq');
+            if (!now.title || isNaN(now.n_term))
+              return missing(incomplete, 'gegevens', now.title ? '#f-enterm2 input' : '#f-etitle2');
+            if (vakControls && !now.vakken?.length)
+              return missing(VAK_MISSING, 'gegevens', '.vak-btn:enabled');
+            if (groepen && !lockTopFields && !groepen.ok())
+              return missing(GROEPEN_MISSING, 'gegevens', '.groepen-list input:enabled');
+            // Decision 11: a changed maximum after scores asks first.
+            if (
+              total &&
+              hasScores &&
+              totalMaximaChanged(questions, now.questions) &&
+              !(await mayChange(questions[0]!))
+            )
               return;
-            }
-            // Locked top fields stay exactly as the exam has them (`...exam` below): rebuilt from
-            // defaults they could differ from the original's (no `weging_se` in older exams) and the
-            // core's family rule refuses that (review 41 M1).
-            const top = lockTopFields
-              ? {}
-              : {
-                  ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
-                  weging_se: spinnerValue(wegingSeEl),
-                  periode: chosenPeriode(el),
-                };
-            const offered = new Set(availableObs.map((o) => o.id));
-            const obs_ids = obsLocked
-              ? obsBefore
-              : [
-                  ...[...el.querySelectorAll<HTMLElement>('.obs-sel-btn.selected')].map(
-                    (b) => b.dataset.obsId ?? '',
-                  ),
-                  // Not on offer here (another jaarlaag since): not the teacher's choice to drop (T33).
-                  ...obsBefore.filter((id) => !offered.has(id)),
-                ];
-            let original: Exam = {
-              ...exam,
-              title,
-              n_term: nterm,
-              structureMode: mode,
-              questions: next,
-              obs_ids,
-              ...top,
-            };
-            if (vakControls) {
-              if (!vakControls.read().length) {
-                toast(VAK_MISSING, 'error');
-                return;
-              }
-              original = { ...original, ...vakControls.change() };
-            }
-            if (groepen && !lockTopFields) {
-              if (!groepen.ok()) {
-                toast(GROEPEN_MISSING, 'error');
-                return;
-              }
-              original = { ...original, ...groepenChange(groepen.read()) };
-            }
+            const original = changed(now);
+            const obs_ids = original.obs_ids ?? [];
             // Decision 188: linked observaties get the test's missing vakken, after asking;
             // written once the exam is saved (review 1.0 m10).
             const widenObs = obsLocked
               ? null
               : await askMissingVakken({ ...withVak, ...original }, obs_ids);
             if (!obsLocked && !widenObs) return;
-            // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
-            const nieuw = newIn15(original);
-            if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return;
             const resits: Exam[] = hasAttempts ? Store.getResitsSync(exam.id, toetsYear) : [];
-            if (resits.length) {
+            const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+            // Without a change the file stays as it is; an attempt that a failed save left behind
+            // still gets the observaties of its original.
+            const write =
+              !isEdit ||
+              !same(original, exam) ||
+              resits.some((r) => !same(resitObsIds(r.obs_ids ?? [], obs_ids), r.obs_ids ?? []));
+            // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
+            const nieuw = write ? newIn15(original) : null;
+            if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return;
+            if (write && resits.length) {
               // With attempts the family is saved at once (decision 5): the core checks every
               // attempt keeps the original's observaties, then saves the attempts and the original
               // last (resitObsIds can be repeated after a failure halfway).
@@ -483,7 +556,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
                 ],
                 toetsYear,
               );
-            } else {
+            } else if (write) {
               await Store.upsertExam(original, toetsYear);
             }
             await widenObs?.();
@@ -509,7 +582,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           vragen?.read(),
           ...[...el.querySelectorAll<HTMLInputElement>('.q-punten .spin-val')].map((i) => i.value),
           ...[
-            ...el.querySelectorAll('.exam-edit-top, .groepen-field, #f-total-points, #f-obs-group'),
+            ...el.querySelectorAll('.exam-edit-top, .exam-gegevens, #f-total-points, #f-obs-group'),
           ].map(formSnapshot),
         ]);
       const initial = state();

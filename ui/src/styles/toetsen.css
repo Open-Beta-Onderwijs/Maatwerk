@@ -779,13 +779,106 @@ button.tcard-title:hover {
   width: 16px;
   height: 16px;
 }
-/* Toets bewerken: between the fields and the questions, at most two rows of groups. */
-.exam-edit-body .groepen-field {
-  flex: none;
-  margin: 12px var(--dlg-pad-x);
-}
-.exam-edit-body .groepen-list {
-  /* Two rows of a locked group, whose text takes three lines. */
-  max-height: 152px;
+
+/* ── Toets bewerken: a panel per tab (M5 decision 58) ────────────────────── */
+.exam-edit-pane {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   overflow-y: auto;
+}
+.exam-edit-pane > .exam-edit-obs,
+.exam-edit-pane > .exam-lock-block {
+  max-height: none;
+  margin: 0;
+  padding: 18px var(--dlg-pad-x);
+  border: 0;
+  gap: 14px;
+}
+.exam-edit-obs > p {
+  margin: 0;
+}
+/* The gegevens left, the groepen right. */
+.exam-gegevens {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+.exam-gegevens__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px var(--dlg-pad-x);
+}
+.exam-gegevens__rij {
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 0;
+}
+.exam-gegevens__naam {
+  flex: 1 1 260px;
+}
+.exam-gegevens__naam input {
+  width: 100%;
+}
+.exam-gegevens .exam-diag-note {
+  margin: 0;
+}
+.exam-gegevens .groepen-field {
+  margin: 0;
+  padding: 16px 18px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--foot);
+}
+.exam-gegevens .groepen-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.exam-vast {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+}
+.exam-vast dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0;
+}
+.exam-vast dt {
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+.exam-vast dd {
+  margin: 0;
+}
+.exam-vast__uitleg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+.exam-vast__uitleg svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 1000px) {
+  .exam-gegevens {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exam-gegevens .groepen-field {
+    padding: 16px var(--dlg-pad-x);
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
 }

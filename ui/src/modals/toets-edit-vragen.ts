@@ -80,6 +80,7 @@ export interface VragenOpties {
 }
 
 export interface VragenControls {
+  /** The questions as they are now; a later change does not reach the list. */
   read(): NumberedQuestion[];
 }
 
@@ -292,12 +293,17 @@ export function wireVragen(
     void setPunten(i, questions[i]!.max_points + step);
   });
 
-  $('#f-addq').addEventListener('click', () => void add(questions.length - 1, () => '#f-addq'));
+  /** The new row at the end, the buttons under it and why "+ Opgave" is off. */
+  const showEnd = () => $('.q-onder').scrollIntoView({ block: 'nearest' });
+  $('#f-addq').addEventListener('click', async () => {
+    await add(questions.length - 1, () => '#f-addq');
+    showEnd();
+  });
   $('#f-addo').addEventListener('click', async () => {
     if (!(await mayAdd())) return;
     questions = addOpgave(questions, fresh(questions.length - 1), mode);
     draw('#f-addo');
-    show(questions.length - 1);
+    showEnd();
   });
 
   // ── Several questions at once ────────────────────────────────────────────
@@ -380,5 +386,5 @@ export function wireVragen(
   });
 
   draw();
-  return { read: () => questions };
+  return { read: () => [...questions] };
 }

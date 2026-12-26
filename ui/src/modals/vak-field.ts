@@ -75,9 +75,9 @@ function fieldHtml(
       </div>`;
 }
 
-/** The field of an existing exam; `locked` (a reason) disables it. */
-export function vakFieldHtml(exam: VakExam, locked: string | null = null): string {
-  return fieldHtml(exam.subject, offered(exam), examVakken(exam), locked);
+/** The field of an existing exam; `locked` (a reason) disables it, `names` as in `fieldHtml`. */
+export function vakFieldHtml(exam: VakExam, locked: string | null = null, names = false): string {
+  return fieldHtml(exam.subject, offered(exam), examVakken(exam), locked, names);
 }
 
 /** The field of a form that also chooses the jaarlaag and schoolsoort: every vak of the sectie. */

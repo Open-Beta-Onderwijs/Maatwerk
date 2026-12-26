@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Pieces the test modals share (design spec 4.11): PTA and D tick boxes that
-// exclude each other, the steppers and segmented buttons, and the block with
+// exclude each other, Soort as one choice, the steppers and segmented buttons, and the block with
 // an attempt's locked observaties.
 
 import { esc } from '../components/dialog';
@@ -116,25 +116,28 @@ export function kindBoxFields(
   return box('PTA', ids.pta, state.pta, PTA_TITLE) + box('D', ids.diag, state.diag, DIAG_TITLE);
 }
 
-export interface KindBoxControls {
-  pta: HTMLElement;
-  diag: HTMLElement;
+interface WegingControls {
   weging: HTMLElement;
   wegingSe: HTMLElement;
   /** After every change, and once at the start. */
   onChange?: (diagnostic: boolean) => void;
 }
 
+export interface KindBoxControls extends WegingControls {
+  pta: HTMLElement;
+  diag: HTMLElement;
+}
+
 /**
- * PTA and D exclude each other. D sets Weging to 0 and disables it (unticking brings the old value
- * back, or 1). Weging SE applies only with PTA; it keeps its value while it does not (PLAN-2
- * decision 6, spec 4.11).
+ * What the soort does to the weging. D sets Weging to 0 and disables it (another soort brings the
+ * old value back, or 1). Weging SE applies only with PTA; it keeps its value while it does not
+ * (PLAN-2 decision 6, spec 4.11).
  */
-export function wireKindBoxes(c: KindBoxControls): void {
+function followSoort(c: WegingControls, now: () => { pta: boolean; diag: boolean }): () => void {
   let wegingBefore: number | null = null;
-  const sync = () => {
-    const diag = isTicked(c.diag);
-    setSpinnerEnabled(c.wegingSe, isTicked(c.pta), true);
+  return () => {
+    const { pta, diag } = now();
+    setSpinnerEnabled(c.wegingSe, pta, true);
     if (diag) {
       wegingBefore ??= spinnerValue(c.weging);
       setSpinnerValue(c.weging, 0);
@@ -145,6 +148,11 @@ export function wireKindBoxes(c: KindBoxControls): void {
     setSpinnerEnabled(c.weging, !diag);
     c.onChange?.(diag);
   };
+}
+
+/** Wires the PTA and D boxes, which exclude each other. */
+export function wireKindBoxes(c: KindBoxControls): void {
+  const sync = followSoort(c, () => ({ pta: isTicked(c.pta), diag: isTicked(c.diag) }));
   const flip = (box: HTMLElement, other: HTMLElement) =>
     box.addEventListener('click', () => {
       const on = !isTicked(box);
@@ -156,6 +164,55 @@ export function wireKindBoxes(c: KindBoxControls): void {
   flip(c.diag, c.pta);
   sync();
 }
+
+type Soort = 'toets' | 'pta' | 'diag';
+
+const SOORTEN: readonly (readonly [Soort, string, string])[] = [
+  ['toets', 'Toets', 'Toets: telt mee voor het rapport'],
+  ['pta', 'PTA', PTA_TITLE],
+  ['diag', 'Diagnostisch', DIAG_TITLE],
+];
+
+/** Soort as one choice: Toets, PTA or Diagnostisch (M5 decision 60). */
+export function soortKeuzeField(state: { pta: boolean; diag: boolean }, locked = false): string {
+  const now: Soort = state.diag ? 'diag' : state.pta ? 'pta' : 'toets';
+  const buttons = SOORTEN.map(
+    ([value, label, title]) =>
+      `<button type="button" class="tog-btn tog-btn--control soort-btn${value === now ? ' selected' : ''}${locked ? ' tog-btn-disabled' : ''}" data-soort="${value}" aria-pressed="${value === now}"${locked ? ' disabled' : ` title="${esc(title)}"`}>${label}</button>`,
+  ).join('');
+  return `<div class="u-flex-none u-mb-0 form-group"${locked ? ` title="${esc(LOCKED_TITLE)}"` : ''}>
+    <label>Soort</label>
+    <div class="btn-toggle-group exam-seg">${buttons}</div>
+  </div>`;
+}
+
+/** The chosen soort, as the two marks that the file has. */
+export function chosenSoort(root: ParentNode): { pta: boolean; diag: boolean } {
+  const soort = root.querySelector<HTMLElement>('.soort-btn.selected')?.dataset.soort;
+  return { pta: soort === 'pta', diag: soort === 'diag' };
+}
+
+/** Wires {@link soortKeuzeField} with the two wegingen. */
+export function wireSoortKeuze(root: ParentNode, c: WegingControls): void {
+  const sync = followSoort(c, () => chosenSoort(root));
+  const btns = root.querySelectorAll<HTMLElement>('.soort-btn');
+  btns.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      btns.forEach((b) => {
+        b.classList.toggle('selected', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      sync();
+    }),
+  );
+  sync();
+}
+
+/** What Diagnostisch means, under the fields; shown by the caller. */
+export const DIAG_NOTE = `<p class="exam-diag-note" id="f-diag-note" hidden>
+      <span class="test-badge test-badge--diagnostic">D</span>
+      Diagnostische toets: telt niet mee voor rapport of SE. Weging staat op 0.
+    </p>`;
 
 /** Shows a locked Weging SE as a dash when it does not apply. */
 export function showLockedWegingSe(wegingSe: HTMLElement, pta: boolean): void {

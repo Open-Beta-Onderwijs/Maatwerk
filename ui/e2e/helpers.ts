@@ -148,6 +148,15 @@ export async function chooseVak(page: Page, subject: string): Promise<void> {
 export const vraag = (page: Page, i: number): Locator =>
   page.locator(`.questions-table .q-rij[data-qi="${i}"]`);
 
+/** Opens a tab of Toets bewerken. */
+export async function toetsTab(
+  page: Page,
+  tab: 'vragen' | 'gegevens' | 'observaties',
+): Promise<void> {
+  await page.locator(`.dlg--exam-edit .dlg-tab[data-tab="${tab}"]`).click();
+  await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+}
+
 /** Types the maximum of a question in Toets bewerken. */
 export async function typePunten(page: Page, i: number, punten: number): Promise<void> {
   const field = vraag(page, i).locator('.spin-val');

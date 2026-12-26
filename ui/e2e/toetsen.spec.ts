@@ -12,6 +12,7 @@ import {
   readMockJson,
   schoolWithVakken,
   seedFiles,
+  toetsTab,
   typePunten,
   vraag,
   watchErrors,
@@ -511,6 +512,10 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await page.locator('#f-e-next').click();
     // Step 2: the same choices, in one row.
     await expect(page.locator('.dlg-tab--active')).toHaveText('2 · Vragen');
+    const tops = await page
+      .locator('.exam-edit-top .form-group > label')
+      .evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
     await expect(page.locator('#f-ediag-btn')).toHaveAttribute('data-checked', 'true');
     await expect(page.locator('#f-eweging2 .spin-val')).toBeDisabled();
     await page.locator('#f-esave').click();
@@ -534,15 +539,10 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
 test.describe('Toets bewerken (spec 4.11)', () => {
   const EMPTY = `nat-lege-toets-${YEAR}`;
 
-  test('one top row, totals in the footer that follow the table', async ({ page }) => {
+  test('totals in the footer that follow the table', async ({ page }) => {
     await login(page);
     await toetsen(page);
     await menu(page, EMPTY, 'solo', 'Toets bewerken');
-
-    const tops = await page
-      .locator('.exam-edit-top .form-group > label')
-      .evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
 
     const summary = page.locator('#f-exam-summary');
     await expect(summary).toContainText('3 vragen');
@@ -580,7 +580,8 @@ test.describe('Toets bewerken (spec 4.11)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, EMPTY, 'solo', 'Toets bewerken');
-    await page.locator('#f-ediag-btn').click();
+    await toetsTab(page, 'gegevens');
+    await page.getByRole('button', { name: 'Diagnostisch', exact: true }).click();
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
     await expect.poll(async () => (await readExam(page, EMPTY)).diagnostic).toBe(true);
@@ -596,6 +597,7 @@ test.describe('Toets bewerken (spec 4.11)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, EMPTY, 'solo', 'Toets bewerken');
+    await toetsTab(page, 'gegevens');
     await page.locator('#f-etitle2').fill('Andere naam');
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -700,7 +702,9 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
     await toetsen(page);
     await menu(page, resit.id, 'attempt', 'Toets bewerken');
     await expect(page.locator('.obs-sel-btn')).toHaveCount(0);
+    await toetsTab(page, 'observaties');
     await expect(page.locator('#f-obs-locked')).toBeVisible();
+    await toetsTab(page, 'gegevens');
     await page.locator('#f-etitle2').fill('Nieuwe naam');
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -713,6 +717,7 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, original.id, 'attempt', 'Toets bewerken');
+    await toetsTab(page, 'observaties');
     const chip = page.locator('.obs-sel-btn.selected').first();
     const first = (await chip.getAttribute('data-obs-id'))!;
     await chip.click();
@@ -795,6 +800,7 @@ test.describe('removing an observatie from the original (F-12)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, originalId, 'attempt', 'Toets bewerken');
+    await toetsTab(page, 'observaties');
     return (await page.locator('.obs-sel-btn.selected').first().getAttribute('data-obs-id'))!;
   }
 
@@ -1013,6 +1019,7 @@ test('review 41 M1: a family save keeps the locked top fields as the exams have 
   await login(page);
   await toetsen(page);
   await menu(page, original.id, 'attempt', 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await page.locator('#f-etitle2').fill(`${original.title} (bewerkt)`);
   await page.locator('#f-esave').click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -1054,6 +1061,7 @@ test.describe('editing a family (review 20 m6)', () => {
     await page.locator('#f-addq').click();
     await expect(questions).toHaveCount(n + 1);
     await expect(page.locator('.dlg--confirm')).toHaveCount(0);
+    await toetsTab(page, 'observaties');
     await page.locator('.obs-sel-btn.selected').first().click();
     await expect(page.locator('.dlg--confirm')).toContainText('deze toets en al zijn pogingen');
   });
@@ -1063,6 +1071,7 @@ test.describe('editing a family (review 20 m6)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, resit.id, 'attempt', 'Toets bewerken');
+    await toetsTab(page, 'gegevens');
     await page.locator('#f-etitle2').fill(`${resit.title} (bewerkt)`);
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -1083,6 +1092,7 @@ test('review 41 M2: after a family save that failed halfway, saving again works'
   await login(page);
   await toetsen(page);
   await menu(page, original.id, 'attempt', 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await page.locator('#f-etitle2').fill(`${original.title} (bewerkt)`);
   // The attempts are written first; the original then fails.
   await withMock(page, (m, id) => m.fail('writeJson', `/exams/${id}.json`), original.id);
@@ -1145,6 +1155,7 @@ test('wiskunde: adding C to an A test renumbers it and links the observatie to C
   await menu(page, id, 'solo', 'Toets bewerken');
   const field = page.locator('.vak-field');
   await expect(field.locator('.vak-btn[data-vak="1024"]')).toHaveAttribute('aria-pressed', 'true');
+  await toetsTab(page, 'gegevens');
   await field.locator('.vak-btn[data-vak="1026"]').click();
   const note = field.locator('.vak-note');
   await expect(note).toContainText(/van V5A01 in V5AC\d\d\./);
@@ -1203,6 +1214,7 @@ test('wiskunde: Annuleren in the observatie question saves nothing', async ({ pa
   await login(page, 'wi', WI_TEACHER);
   await toetsen(page);
   await menu(page, id, 'solo', 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await page.locator('.vak-field .vak-btn[data-vak="1025"]').click();
   await page.locator('#f-esave').click();
   const ask = page.getByRole('alertdialog', { name: 'Observaties koppelen' });
@@ -1254,6 +1266,7 @@ test('wiskunde: a refused exam save does not widen the observaties', async ({ pa
   await login(page, 'wi', WI_TEACHER);
   await toetsen(page);
   await menu(page, id, 'solo', 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await page.locator('.vak-field .vak-btn[data-vak="1025"]').click();
   await withMock(page, (m, p) => m.fail('writeJson', p), examFile(id));
   await page.locator('#f-esave').click();

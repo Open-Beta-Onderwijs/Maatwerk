@@ -22,6 +22,7 @@ import {
   stepperField,
   wireKindBoxes,
   chosenPeriode,
+  DIAG_NOTE,
   periodeField,
   wirePeriode,
 } from './exam-fields';
@@ -115,10 +116,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       ${stepperField('N-term', 'f-enterm', { value: 1, shown: '1,0', step: 0.1, min: 0, max: 3 })}
     </div>
     ${GROEPEN_FIELD}
-    <p class="exam-diag-note" id="f-diag-note" hidden>
-      <span class="test-badge test-badge--diagnostic">D</span>
-      Diagnostische toets: telt niet mee voor rapport of SE. Weging staat op 0.
-    </p>
+    ${DIAG_NOTE}
     `,
     onShow: (el: HTMLElement) => {
       wireSpinners(el);
