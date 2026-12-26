@@ -1,0 +1,118 @@
+- dialog "Hoofdstuk bewerken":
+  - banner:
+    - heading "Hoofdstuk bewerken" [level=2]
+    - paragraph: Natuurkunde · havo
+    - button "Sluiten"
+  - text: Naam
+  - textbox "Naam": H4 Golven en materialen
+  - text: Klas
+  - combobox "Klas":
+    - option "1"
+    - option "2"
+    - option "3"
+    - option "4"
+    - option "5" [selected]
+  - text: Periode
+  - group "Periode":
+    - button "1" [pressed]
+    - button "2" [pressed]
+    - button "3"
+    - button "4"
+  - paragraph: Eén periode, of twee die op elkaar volgen.
+  - text: Onderwerpen
+  - searchbox "Zoek onderwerp"
+  - group "A Vaardigheden":
+    - checkbox "A Vaardigheden"
+    - text: ""
+    - button "A Vaardigheden openen"
+  - group "B Beeld- en geluidstechniek":
+    - checkbox /B Beeld- en geluidstechniek 4 van \d+/ [checked=mixed]
+    - text: /B Beeld- en geluidstechniek 4 van \d+/
+    - button "B Beeld- en geluidstechniek openen" [expanded]
+    - group "B1 Informatieoverdracht":
+      - checkbox "B1 Informatieoverdracht 4 van 4" [checked]
+      - text: "B1 Informatieoverdracht 4 van 4 Heel subdomein: nieuwe onderwerpen horen er vanzelf bij."
+      - checkbox "Harmonische trillingen" [checked]
+      - text: Harmonische trillingen
+      - checkbox "Massa-veersysteem en resonantie" [checked]
+      - text: Massa-veersysteem en resonantie
+      - checkbox "Lopende golven en geluid" [checked]
+      - text: Lopende golven en geluid
+      - checkbox "Staande golven" [checked]
+      - text: Staande golven
+    - group "B2 Medische beeldvorming":
+      - checkbox "B2 Medische beeldvorming"
+      - text: ""
+      - checkbox "Elektromagnetisch spectrum"
+      - text: Elektromagnetisch spectrum
+      - checkbox "Soorten ioniserende straling"
+      - text: Soorten ioniserende straling
+      - checkbox "Vervalvergelijkingen"
+      - text: Vervalvergelijkingen
+      - checkbox "Activiteit en halveringstijd"
+      - text: Activiteit en halveringstijd
+    - group "B3 Optica":
+      - checkbox "B3 Optica"
+      - text: ""
+      - checkbox "Spiegeling en breking"
+      - text: Spiegeling en breking
+      - checkbox "Lenzen en beeldvorming"
+      - text: Lenzen en beeldvorming
+      - checkbox "Interferentie van licht"
+      - text: Interferentie van licht
+  - group "C Beweging en energie":
+    - checkbox "C Beweging en energie"
+    - text: ""
+    - button "C Beweging en energie openen"
+  - group "D Materialen":
+    - checkbox "D Materialen 2 van 5" [checked=mixed]
+    - text: D Materialen 2 van 5
+    - button "D Materialen openen" [expanded]
+    - group "D1 Eigenschappen van stoffen en materialen":
+      - checkbox "D1 Eigenschappen van stoffen en materialen 2 van 4" [checked=mixed]
+      - text: "D1 Eigenschappen van stoffen en materialen 2 van 4 Een deel: nieuwe onderwerpen komen er niet vanzelf bij. Vink alles aan voor het hele subdomein."
+      - checkbox "Fasen en faseovergangen" [checked]
+      - text: Fasen en faseovergangen
+      - checkbox "Warmtetransport en isolatie"
+      - text: Warmtetransport en isolatie
+      - checkbox "Temperatuur en absoluut nulpunt"
+      - text: Temperatuur en absoluut nulpunt
+      - checkbox "Soortelijke warmte" [checked]
+      - text: Soortelijke warmte
+    - group "D2 Functionele materialen":
+      - checkbox "D2 Functionele materialen"
+      - text: ""
+      - checkbox "Toepassingen van functionele materialen"
+      - text: Toepassingen van functionele materialen
+  - group "E Aarde en heelal":
+    - checkbox "E Aarde en heelal"
+    - text: ""
+    - button "E Aarde en heelal openen"
+  - group "F Menselijk lichaam":
+    - checkbox "F Menselijk lichaam"
+    - text: ""
+    - button "F Menselijk lichaam openen"
+  - group "G Meten en regelen":
+    - checkbox "G Meten en regelen"
+    - text: ""
+    - button "G Meten en regelen openen"
+  - group "H Natuurkunde en technologie":
+    - checkbox "H Natuurkunde en technologie"
+    - text: ""
+    - button "H Natuurkunde en technologie openen"
+  - group "I Onderzoek en ontwerp":
+    - checkbox "I Onderzoek en ontwerp"
+    - text: ""
+    - button "I Onderzoek en ontwerp openen"
+  - group "X1 Rekenen en meten":
+    - checkbox "X1 Rekenen en meten Eigen"
+    - text: X1 Rekenen en meten Eigen
+    - button "X1 Rekenen en meten openen"
+  - group "X2 Practicum":
+    - checkbox "X2 Practicum Eigen"
+    - text: X2 Practicum Eigen
+    - button "X2 Practicum openen"
+  - contentinfo:
+    - status: 6 onderwerpen gekozen
+    - button "Annuleren"
+    - button "Opslaan"

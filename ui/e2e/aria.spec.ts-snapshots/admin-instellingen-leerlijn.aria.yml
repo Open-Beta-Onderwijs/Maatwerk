@@ -1,0 +1,141 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Vakken"
+    - button "Secties"
+    - button "Combinatievakken / -groepen"
+    - button "Eindtermen"
+    - button "Doorlopende leerlijn"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "Doorlopende leerlijn":
+    - heading "Doorlopende leerlijn" [level=3]
+    - paragraph: Welke onderwerpen je in welke jaarlaag en periode behandelt. Een hoofdstuk groepeert onderwerpen en mag over twee periodes lopen. Komt een onderwerp later terug, dan staat het als herhaling.
+    - text: Sectie
+    - combobox "Sectie":
+      - option "Biologie" [selected]
+      - option "Natuurkunde"
+      - option "Scheikunde"
+      - option "Wiskunde"
+    - group "Schoolsoort":
+      - button "Havo" [pressed]
+      - button "Vwo"
+    - text: Introductie Herhaling Eigen Deel van een (sub)domein Huidig programma · 5 periodes · 0 hoofdstukken
+    - button "+ Hoofdstuk"
+    - paragraph: Er staat nog niets in deze leerlijn.
+    - region "Leerlijn per jaarlaag en periode":
+      - text: Klas Periode 1 Periode 2 Periode 3 Periode 4 Periode 5
+      - group "Klas 1"
+      - group "Klas 2"
+      - group "Klas 3"
+      - group "Klas 4"
+      - group "Klas 5"
+    - region "Nog niet ingepland":
+      - heading "Nog niet ingepland" [level=3]
+      - paragraph: Sleep naar een hoofdstuk of een periode, of klik om een plek te kiezen.
+      - heading "A Vaardigheden" [level=4]
+      - list "A Vaardigheden":
+        - listitem:
+          - button "A1 Informatievaardigheden gebruiken"
+        - listitem:
+          - button "A2 Communiceren"
+        - listitem:
+          - button "A3 Reflecteren op leren"
+        - listitem:
+          - button "A4 Studie en beroep"
+        - listitem:
+          - button "A5 Onderzoeken"
+        - listitem:
+          - button "A6 Ontwerpen"
+        - listitem:
+          - button "A7 Modelvorming"
+        - listitem:
+          - button "A8 Natuurwetenschappelijk instrumentarium"
+        - listitem:
+          - button "A9 Waarderen en oordelen"
+        - listitem:
+          - button "A10 Beleven"
+        - listitem:
+          - button "A11 Vorm-functie-denken"
+        - listitem:
+          - button "A12 Ecologisch denken"
+        - listitem:
+          - button "A13 Evolutionair denken"
+        - listitem:
+          - button "A14 Systeemdenken"
+        - listitem:
+          - button "A15 Contexten"
+        - listitem:
+          - button "A16 Kennisontwikkeling en -toepassing"
+      - heading "B Zelfregulatie" [level=4]
+      - list "B Zelfregulatie":
+        - listitem:
+          - button "B1 Eiwitsynthese"
+        - listitem:
+          - button "B2 Stofwisseling van de cel"
+        - listitem:
+          - button "B3 Stofwisseling van het organisme"
+        - listitem:
+          - button "B4 Zelfregulatie van het organisme"
+        - listitem:
+          - button "B5 Afweer van het organisme"
+        - listitem:
+          - button "B6 Beweging van het organisme"
+        - listitem:
+          - button "B7 Waarneming door het organisme"
+        - listitem:
+          - button "B8 Regulatie van ecosystemen"
+      - heading "C Zelforganisatie" [level=4]
+      - list "C Zelforganisatie":
+        - listitem:
+          - button "C1 Zelforganisatie van cellen"
+        - listitem:
+          - button "C2 Zelforganisatie van het organisme"
+        - listitem:
+          - button "C3 Zelforganisatie van ecosystemen"
+      - heading "D Interactie" [level=4]
+      - list "D Interactie":
+        - listitem:
+          - button "D1 Moleculaire interactie"
+        - listitem:
+          - button "D2 Gedrag en interactie"
+        - listitem:
+          - button "D3 Seksualiteit"
+        - listitem:
+          - button "D4 Interactie in ecosystemen"
+      - heading "E Reproductie" [level=4]
+      - list "E Reproductie":
+        - listitem:
+          - button "E1 DNA-replicatie"
+        - listitem:
+          - button "E2 Levenscyclus van de cel"
+        - listitem:
+          - button "E3 Voortplanting van het organisme"
+        - listitem:
+          - button "E4 Erfelijke eigenschap"
+      - heading "F Evolutie" [level=4]
+      - list "F Evolutie":
+        - listitem:
+          - button "F1 Selectie"
+        - listitem:
+          - button "F2 Soortvorming"
+        - listitem:
+          - button "F3 Biodiversiteit"
+    - status

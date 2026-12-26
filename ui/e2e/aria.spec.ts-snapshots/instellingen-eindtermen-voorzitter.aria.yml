@@ -17,6 +17,7 @@
     - button "RTTI-uitleg"
     - button "Combinatievakken / -groepen"
     - button "Eindtermen"
+    - button "Doorlopende leerlijn"
     - button "Sectie"
   - region "Eindtermen":
     - heading "Eindtermen" [level=3]

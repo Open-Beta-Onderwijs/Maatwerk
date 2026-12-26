@@ -30,6 +30,12 @@ Provisional (built as recommended, to put to the user):
    in the hoofdstuk, only that subdomein shows.
 2. A whole (sub)domein shows its name and "heel subdomein" under it; the board has only the code and "Heel subdomein".
 3. With several programmes side by side the page shows one plan at a time, the newest first.
+4. The window stores all onderwerpen ticked as the whole; dragging the last one in does not ("1 van 1", grey).
+5. Docenten do not see "Nog niet ingepland".
+6. A chip in "Nog niet ingepland" opens the window "Inplannen" on a click; up or down past the edge goes to the next klas.
+7. The school year turns over on 1 August: until then exams of the old year still block lowering the periodes.
+8. A periode above the number that is in use stays in the forms and the filter, with a tooltip in the forms.
+9. A failed save under School now shows the reason, not only "Opslaan mislukt.".
 
 ### Done
 
@@ -43,7 +49,8 @@ Provisional (built as recommended, to put to the user):
   hoofdstuk; drag, a menu and the window "Inplannen" or "Verplaatsen" for an onderwerp. `ui/e2e/leerlijn.spec.ts`
   covers a to c, the drag also in WebKit.
 - d. Periodes: 1 to 5 under School, admin only. Core refuses fewer when a toets or PO of this school year or later is in a periode that would go (`locks::school`, message with periode and numbers); the card shows it before. One Periode field (`exam-fields.ts` `periodeField`) for the four forms, which M5.7 reuses, and the filter; a higher periode in use stays and shows. 1.3 keeps the field and shows 5 periodes: no minimum-version guard needed.
+- **e. Views and tests** (2026-12-26): the page and its two windows in the catalogue and the ARIA views, the new menu item in the specs that list the menu, design spec 4.21. The planned Stop was not held: the shots were taken and are not approved yet.
 
 ### Next action
 
-Sub-task e: views and ARIA snapshots, catalogue, the specs that list the menu, WebKit, design spec 4.21; then the shots and the full gate.
+The user looks at the shots and answers the provisional choices above; then `/step-finish`.

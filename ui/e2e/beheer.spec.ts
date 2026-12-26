@@ -69,6 +69,7 @@ test('Instellingen: the admin menu, grouped, one page at a time, remembered (ste
     'Secties',
     'Combinatievakken / -groepen',
     'Eindtermen', // step M5.5
+    'Doorlopende leerlijn',
     'Cijfergemiddelden',
     'RTTI-uitleg',
     'Snapshots',
@@ -85,11 +86,11 @@ test('Instellingen: the admin menu, grouped, one page at a time, remembered (ste
   expect(Math.abs(paneBox.y - navBox.y)).toBeLessThan(40);
   // Every page: a title and its grey line; no Opslaan until something changes (decision 171).
   await expect(page.locator('.settings-menu__pane:visible .settings-menu__intro')).toContainText(
-    'Naam, schoolsoorten, logo en watermerk',
+    'Naam, schoolsoorten, periodes, logo en watermerk',
   );
   await expect(page.locator('#settings-save')).toBeHidden();
   await nav.locator('[aria-current="page"]').focus();
-  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
   await expect(nav.locator('[aria-current="page"]')).toHaveText('Cijfergemiddelden');
   await page.keyboard.press('End');
   await expect(page.locator('.settings-menu__pane[data-item="programma"]')).toBeVisible();

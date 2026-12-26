@@ -68,3 +68,22 @@ const PLANNING = (id: IdVan): Hoofdstuk[] => [
 ];
 
 export const openLeerlijn = (page: Page): Promise<void> => openEindtermen(page, 'leerlijn');
+
+/** The windows of the page, on `leerlijnSeed`. */
+export const LEERLIJN_VENSTERS: { naam: string; open(page: Page): Promise<void> }[] = [
+  {
+    naam: 'hoofdstuk',
+    open: async (p) => {
+      await p.getByRole('button', { name: 'Menu van H4 Golven en materialen' }).click();
+      await p.getByRole('menuitem', { name: 'Bewerken' }).click();
+    },
+  },
+  {
+    naam: 'inplannen',
+    open: (p) =>
+      p
+        .getByRole('region', { name: 'Nog niet ingepland' })
+        .getByRole('button', { name: /Lenzen en beeldvorming/ })
+        .click(),
+  },
+];

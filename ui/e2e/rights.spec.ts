@@ -289,6 +289,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
     'RTTI-uitleg',
     'Combinatievakken / -groepen',
     'Eindtermen', // step M5.5
+    'Doorlopende leerlijn', // step M5.6
     'Sectie',
   ]);
   await expect(nav.locator('.settings-menu__group')).toHaveText('Sectie natuurkunde');
@@ -339,10 +340,13 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await page.locator(`.user-badge[data-user-id="${S}"]`).click();
   await enterPin(page);
   await expect(page.locator('#topbar')).toBeVisible();
-  // The same person logged in as a teacher: only Eindtermen, to read (M5 decision 50), and the
+  // The same person logged in as a teacher: only Eindtermen and the leerlijn, to read (M5 decision 50), and the
   // write is refused.
   await tab.click();
-  await expect(nav.locator('.settings-menu__item')).toHaveText(['Eindtermen']);
+  await expect(nav.locator('.settings-menu__item')).toHaveText([
+    'Eindtermen',
+    'Doorlopende leerlijn',
+  ]);
   await expect(page.locator('.settings-menu__pane:visible')).toHaveCount(1);
   await expect(page.locator('.settings-menu__pane[data-item="eindtermen"]')).toContainText(
     'Alleen lezen',

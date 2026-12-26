@@ -106,12 +106,17 @@ const writes = (page: Page) =>
 
 // ── Who sees what ─────────────────────────────────────────────────────────────────────────────
 
-test('a docent has Instellingen with Eindtermen only, to read', async ({ page }) => {
+test('a docent has Instellingen with Eindtermen and the leerlijn only, to read', async ({
+  page,
+}) => {
   const errors = watchErrors(page);
   await seed(page, { [HAVO]: GEVULD });
   await login(page);
   await page.locator('.nav-btn[data-screen="instellingen"]').click();
-  await expect(page.locator('.settings-menu__item')).toHaveText(['Eindtermen']);
+  await expect(page.locator('.settings-menu__item')).toHaveText([
+    'Eindtermen',
+    'Doorlopende leerlijn', // step M5.6
+  ]);
   const p = paneel(page);
   await expect(p.getByText('Alleen lezen')).toBeVisible();
   await expect(p.getByText('Huidig programma · 9 domeinen, 2 eigen domeinen')).toBeVisible();

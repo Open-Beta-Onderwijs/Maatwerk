@@ -39,6 +39,7 @@ import {
   openMenuAt,
   readMockJson,
   seedFiles,
+  openSettings,
   settingsItem,
   TEACHER,
   viewSettled,
@@ -46,6 +47,7 @@ import {
   withRoles,
 } from './helpers';
 import { eindtermenSeed, openEindtermen, VENSTERS } from './eindtermen-seed';
+import { LEERLIJN_VENSTERS, leerlijnSeed, openLeerlijn } from './leerlijn-seed';
 import { PO_ID, poSeed } from './po-seed';
 import { bootRenders, realRenders, stopRenderer } from './real-renders';
 import { VIEWS } from './views';
@@ -1119,6 +1121,34 @@ test('Eindtermen', { tag: '@eindtermen' }, async ({ page }) => {
     await page.getByRole('button', { name: 'Wiskunde onderbouw' }).click();
     await shot(page, 'Eindtermen: onderbouw');
   });
+});
+
+test('Doorlopende leerlijn', { tag: '@leerlijn' }, async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
+  await seedFiles(page, await leerlijnSeed(page));
+  await step(page, 'docent', async () => {
+    await loginAs(page);
+    await openSettings(page, 'leerlijn');
+    await shot(page, 'Leerlijn: docent');
+  });
+  await step(page, 'voorzitter', async () => {
+    await openLeerlijn(page);
+    await shot(page, 'Leerlijn: voorzitter');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await shot(page, 'Leerlijn: donker');
+    await page.emulateMedia({ colorScheme: 'light' });
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: 1024, height: size.height });
+    await shot(page, 'Leerlijn: 1024 px');
+    await page.setViewportSize(size);
+  });
+  for (const { naam, open } of LEERLIJN_VENSTERS)
+    await step(page, naam, async () => {
+      await openLeerlijn(page);
+      await open(page);
+      await dialog(page).waitFor();
+      await shot(page, `Leerlijn: ${naam}`);
+    });
 });
 
 test('Gast', { tag: '@gast' }, async ({ page }) => {

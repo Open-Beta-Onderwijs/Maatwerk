@@ -1,0 +1,102 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Toetsen"
+    - button "Rubrics"
+    - button "Observaties"
+    - button "Opdrachten"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu"
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: Sectie natuurkunde
+    - button "Eindtermen"
+    - button "Doorlopende leerlijn"
+  - region "Doorlopende leerlijn":
+    - heading "Doorlopende leerlijn" [level=3]
+    - paragraph: Welke onderwerpen je in welke jaarlaag en periode behandelt. Een hoofdstuk groepeert onderwerpen en mag over twee periodes lopen. Komt een onderwerp later terug, dan staat het als herhaling.
+    - group "Schoolsoort":
+      - button "Havo" [pressed]
+      - button "Vwo"
+    - text: Alleen lezen Introductie Herhaling Eigen Deel van een (sub)domein Huidig programma · 4 periodes · 6 hoofdstukken
+    - region "Leerlijn per jaarlaag en periode":
+      - text: Klas Periode 1 Periode 2 Periode 3 Periode 4
+      - group "Klas 1"
+      - group "Klas 2"
+      - group "Klas 3"
+      - group "Klas 4":
+        - text: ""
+        - group "H1 Beweging, klas 4, periode 1":
+          - text: ""
+          - list:
+            - listitem:
+              - note: C1 Kracht en beweging 2 van 5
+              - 'list "C1 Kracht en beweging: 2 van 5 gekozen"':
+                - listitem: Eenparige beweging (introductie)
+                - listitem: Versnelde beweging en vrije val (introductie)
+            - listitem:
+              - note: X1.1 Eenheden 1 van 2
+              - 'list "X1.1 Eenheden: 1 van 2 gekozen"':
+                - listitem: Voorvoegsels (introductie)
+        - group "Zonder hoofdstuk, klas 4, periode 1":
+          - text: ""
+          - list:
+            - listitem:
+              - note: A8 Natuurwetenschappelijk instrumentarium 1 van 2
+              - 'list "A8 Natuurwetenschappelijk instrumentarium: 1 van 2 gekozen"':
+                - listitem: Grafieken en diagrammen (introductie)
+        - group "H2 Krachten, klas 4, periode 2 en 3":
+          - text: ""
+          - list:
+            - listitem:
+              - note: C1 Kracht en beweging 3 van 5
+              - 'list "C1 Kracht en beweging: 3 van 5 gekozen"':
+                - listitem: Plaats-tijd- en snelheid-tijddiagrammen (introductie)
+                - listitem: Soorten krachten (introductie)
+                - listitem: Remproef op het schoolplein (introductie)
+            - listitem:
+              - note: X1.2 Grafieken 1 van 1
+              - 'list "X1.2 Grafieken: 1 van 1 gekozen"':
+                - listitem: Raaklijn tekenen (introductie)
+        - group "H3 Elektriciteit, klas 4, periode 4":
+          - text: ""
+          - list:
+            - listitem:
+              - note: G1 Gebruik van elektriciteit heel subdomein (introductie)
+      - group "Klas 5":
+        - text: ""
+        - group "H4 Golven en materialen, klas 5, periode 1 en 2":
+          - text: ""
+          - list:
+            - listitem:
+              - note: B1 Informatieoverdracht heel subdomein (introductie)
+            - listitem:
+              - note: D1 Eigenschappen van stoffen en materialen 2 van 4
+              - 'list "D1 Eigenschappen van stoffen en materialen: 2 van 4 gekozen"':
+                - listitem: Fasen en faseovergangen (introductie)
+                - listitem: Soortelijke warmte (introductie)
+        - group "H5 Energie, klas 5, periode 3":
+          - text: ""
+          - list:
+            - listitem:
+              - note: C Beweging en energie 6 van 9
+              - 'list "C Beweging en energie: 6 van 9 gekozen"':
+                - listitem:
+                  - note: C2 Energieomzettingen heel subdomein (introductie)
+                - listitem:
+                  - note: C1 Kracht en beweging 2 van 5
+                  - 'list "C1 Kracht en beweging: 2 van 5 gekozen"':
+                    - listitem: Eenparige beweging (herhaling)
+                    - listitem: Remproef op het schoolplein (herhaling)
+        - group "Examentraining, klas 5, periode 4":
+          - text: ""
+          - list:
+            - listitem:
+              - note: C Beweging en energie heel domein (herhaling)
+            - listitem:
+              - note: X1 Rekenen en meten heel domein (herhaling)
+    - status

@@ -76,7 +76,7 @@ export interface InstellingenDeps {
 
 /** The grey line under each page title (board 109). */
 const INTRO = {
-  school: 'Naam, schoolsoorten, logo en watermerk van de school.',
+  school: 'Naam, schoolsoorten, periodes, logo en watermerk van de school.',
   vakken:
     'De vakken van de school, gekozen uit de vakcodetabel. Eén vak kan per schoolsoort een eigen ' +
     'wettelijke code hebben (biologie: 1018 op havo en vwo, 0191 op het vmbo). Onderbouwvakken ' +
