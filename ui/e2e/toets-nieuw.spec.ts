@@ -309,6 +309,36 @@ test('back to step 1 keeps the questions, points and observaties; another number
   });
 });
 
+test('by way of "1 2 3" the opgaven come back, also with a question added there', async ({
+  page,
+}) => {
+  await nieuw(page);
+  await verder(page);
+  await page.locator('#f-addo').click();
+  await page.locator('#f-addo').click();
+  await tab(page, 'gegevens').click();
+  await knop(page, '1 2 3').click();
+  await verder(page);
+  const nummers = page.locator('.questions-table .q-nr');
+  await expect(nummers).toHaveText(['1', '2', '3']);
+  await page.locator('#f-addq').click();
+  await tab(page, 'gegevens').click();
+  await knop(page, 'I1 I2 II3').click();
+  await verder(page);
+  await expect(nummers).toHaveText(['I1', 'II2', 'III3', 'III4']);
+});
+
+test('Weging comes back after Diagnostisch, also by way of step 2', async ({ page }) => {
+  await nieuw(page);
+  await plus(page, '#f-eweging', 4);
+  await knop(page, 'Diagnostisch').click();
+  await verder(page);
+  await tab(page, 'gegevens').click();
+  await expect(page.locator('#f-eweging .spin-val')).toHaveValue('0');
+  await knop(page, 'Toets').click();
+  await expect(page.locator('#f-eweging .spin-val')).toHaveValue('3');
+});
+
 test('a missing field at Verder: the message, and the focus on the field', async ({ page }) => {
   await login(page);
   await openNieuw(page);

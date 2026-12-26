@@ -119,6 +119,8 @@ export function kindBoxFields(
 interface WegingControls {
   weging: HTMLElement;
   wegingSe: HTMLElement;
+  /** The Weging of before Diagnostisch, when the form comes back with that soort. */
+  before?: number | null;
   /** After every change, and once at the start. */
   onChange?: (diagnostic: boolean) => void;
 }
@@ -133,9 +135,12 @@ export interface KindBoxControls extends WegingControls {
  * old value back, or 1). Weging SE applies only with PTA; it keeps its value while it does not
  * (PLAN-2 decision 6, spec 4.11).
  */
-function followSoort(c: WegingControls, now: () => { pta: boolean; diag: boolean }): () => void {
-  let wegingBefore: number | null = null;
-  return () => {
+function followSoort(
+  c: WegingControls,
+  now: () => { pta: boolean; diag: boolean },
+): { sync: () => void; before: () => number | null } {
+  let wegingBefore = c.before ?? null;
+  const sync = () => {
     const { pta, diag } = now();
     setSpinnerEnabled(c.wegingSe, pta, true);
     if (diag) {
@@ -148,11 +153,12 @@ function followSoort(c: WegingControls, now: () => { pta: boolean; diag: boolean
     setSpinnerEnabled(c.weging, !diag);
     c.onChange?.(diag);
   };
+  return { sync, before: () => wegingBefore };
 }
 
 /** Wires the PTA and D boxes, which exclude each other. */
 export function wireKindBoxes(c: KindBoxControls): void {
-  const sync = followSoort(c, () => ({ pta: isTicked(c.pta), diag: isTicked(c.diag) }));
+  const { sync } = followSoort(c, () => ({ pta: isTicked(c.pta), diag: isTicked(c.diag) }));
   const flip = (box: HTMLElement, other: HTMLElement) =>
     box.addEventListener('click', () => {
       const on = !isTicked(box);
@@ -197,9 +203,9 @@ export function chosenSoort(root: ParentNode): { pta: boolean; diag: boolean } {
   return { pta: soort === 'pta', diag: soort === 'diag' };
 }
 
-/** Wires {@link soortKeuzeField} with the two wegingen. */
-export function wireSoortKeuze(root: ParentNode, c: WegingControls): void {
-  const sync = followSoort(c, () => chosenSoort(root));
+/** Wires {@link soortKeuzeField} with the two wegingen; gives the Weging of before Diagnostisch. */
+export function wireSoortKeuze(root: ParentNode, c: WegingControls): () => number | null {
+  const { sync, before } = followSoort(c, () => chosenSoort(root));
   const btns = root.querySelectorAll<HTMLElement>('.soort-btn');
   btns.forEach((btn) =>
     btn.addEventListener('click', () => {
@@ -211,6 +217,7 @@ export function wireSoortKeuze(root: ParentNode, c: WegingControls): void {
     }),
   );
   sync();
+  return before;
 }
 
 /** What Diagnostisch means, under the fields; shown by the caller. */

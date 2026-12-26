@@ -177,13 +177,32 @@ export function removeQuestion(
   return renumber(spliced(questions, i, 1), spliced(blocks, i, 1), mode);
 }
 
+/**
+ * Questions numbered through (`seq`), in the opgaven they had `before` that; a new one is in the
+ * opgave of the one before it.
+ */
+export function withOpgaven(
+  questions: readonly NumberedQuestion[],
+  before: readonly NumberedQuestion[],
+): NumberedQuestion[] {
+  const known = new Map(before.map((q) => [q.id, q.section]));
+  let section = questions.map((q) => known.get(q.id)).find(Boolean) ?? 'I';
+  return questions.map((q) => {
+    section = known.get(q.id) || section;
+    return { ...q, section };
+  });
+}
+
+/** The most points of a question; more than that only when it is stored so. */
+export const MAX_PUNTEN = 10;
+
 /** A new question: the points and type of the one before it, T1 (M5 decision 67). */
 export function freshQuestion(id: string, before: NumberedQuestion | undefined): NumberedQuestion {
   return {
     id,
     section: '',
     number: 0,
-    max_points: before?.max_points ?? 2,
+    max_points: Math.min(before?.max_points ?? 2, MAX_PUNTEN),
     rtti: 'T1',
     ...(before?.type ? { type: before.type, opties: before.opties } : {}),
   };

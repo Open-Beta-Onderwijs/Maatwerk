@@ -7,7 +7,7 @@
 import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
 import { onlyVak, sectieNaam } from '../domain/vakken';
-import { blankQuestions, numbered } from '../domain/question-structure';
+import { blankQuestions, numbered, withOpgaven } from '../domain/question-structure';
 import type { Exam, Question } from '../domain/types';
 import { GROEPEN_FIELD, GROEPEN_MISSING, wireGroepen } from './exam-groepen';
 import { followJaarlaag, readSoorten, soortFieldHtml, wireSoortField } from './soort-field';
@@ -45,11 +45,13 @@ import {
 /** A new test that is not saved yet, back from step 2 or 3. */
 interface Concept {
   exam: Exam;
-  /** The questions and the points of "Alleen totaal": another numbering keeps both. */
+  /** The questions in their opgaven and the points of "Alleen totaal": another numbering keeps both. */
   vragen?: Question[];
   totaal?: Question[];
   /** The vak was filled in by the jaarlaag, not picked: the other jaarlagen stay open. */
   vakFromJaarlaag: boolean;
+  /** The Weging that comes back after Diagnostisch. */
+  wegingBefore: number | null;
 }
 
 /** The steps above a new test; the others cannot be clicked from here. */
@@ -110,9 +112,10 @@ export function openNewExamModal(
       const $ = <T extends HTMLElement = HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
       wireSpinners(el);
       const wegingEl = $('#f-eweging');
-      wireSoortKeuze(el, {
+      const wegingBefore = wireSoortKeuze(el, {
         weging: wegingEl,
         wegingSe: $('#f-eweging-se'),
+        before: concept?.wegingBefore,
         onChange: (diag) => {
           $('#f-diag-note').hidden = !diag;
         },
@@ -206,7 +209,8 @@ export function openNewExamModal(
         if (!groepen.ok()) return missing(GROEPEN_MISSING, '.groepen-list input:enabled');
 
         const { pta, diag } = chosenSoort(el);
-        const vragen = numbered(concept?.vragen ?? blankQuestions(1), mode);
+        const inOpgaven = concept?.vragen ?? blankQuestions(1);
+        const before = wegingBefore();
         const totaal = totalQuestions(points, punten[1], punten[2]);
         const nieuw: Exam = {
           id: concept?.exam.id ?? makeExamId(),
@@ -220,7 +224,7 @@ export function openNewExamModal(
           periode: chosenPeriode(el),
           ...kindFields(diag, pta, spinnerValue(wegingEl)),
           structureMode: mode,
-          questions: mode === 'total' ? totaal : vragen,
+          questions: mode === 'total' ? totaal : numbered(inOpgaven, mode),
           obs_ids: concept?.exam.obs_ids ?? [],
         };
         showExamEditor(nieuw, {
@@ -229,10 +233,15 @@ export function openNewExamModal(
           terug: (now) =>
             openNewExamModal(toetsYear, afterSave, {
               exam: now,
-              vragen: concept?.vragen,
-              totaal: concept?.totaal,
-              ...(mode === 'total' ? { totaal: now.questions } : { vragen: now.questions }),
+              vragen:
+                mode === 'total'
+                  ? concept?.vragen
+                  : mode === 'seq'
+                    ? withOpgaven(now.questions, inOpgaven)
+                    : now.questions,
+              totaal: mode === 'total' ? now.questions : concept?.totaal,
               vakFromJaarlaag,
+              wegingBefore: before,
             }),
         });
       });

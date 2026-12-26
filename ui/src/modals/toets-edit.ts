@@ -18,6 +18,7 @@ import { confirmDialog, type Dialog } from '../components/dialog';
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
 import { toast } from '../shell/toast';
+import { editedExam, type ExamForm } from '../domain/exam-edit';
 import { newIn15 } from '../domain/exam-version';
 import { attemptCode, questionSummary, resitObsIds } from '../domain/exam-info';
 import { compareNames, nextVolgnummer } from '../domain/ids';
@@ -426,7 +427,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       );
 
       /** The form as it is now. */
-      const readForm = () => {
+      const readForm = (): ExamForm => {
         const { pta, diag } = chosenSoort(el);
         return {
           title: el.querySelector<HTMLInputElement>('#f-etitle2')?.value.trim() ?? exam.title,
@@ -440,44 +441,17 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           questions: vragen?.read() ?? readTotalQuestions(el, questions),
         };
       };
-      type Form = ReturnType<typeof readForm>;
       const opened = readForm();
-      /**
-       * The exam with what the user changed. An existing one keeps the rest as it is in the file,
-       * also a field that is missing or written in another way (M5.7). For the locked fields of a
-       * family that is a must: the core refuses an attempt that differs (review 41 M1).
-       */
-      const changed = (now: Form): Exam => {
-        // A new test: step 1 made the rest.
-        if (terug) return { ...exam, questions: now.questions, obs_ids: now.obs };
-        const differs = (...keys: (keyof Form)[]) =>
-          !isEdit || keys.some((k) => JSON.stringify(now[k]) !== JSON.stringify(opened[k]));
-        const offered = new Set(availableObs.map((o) => o.id));
-        const obs_ids = obsLocked
-          ? obsBefore
-          : [
-              // Not on offer here (another jaarlaag since): not the teacher's choice to drop (T33).
-              ...obsBefore.filter((id) => !offered.has(id) || now.obs.includes(id)),
-              ...now.obs.filter((id) => !obsBefore.includes(id)),
-            ];
-        return {
-          ...exam,
-          ...(differs('title') ? { title: now.title } : {}),
-          ...(differs('n_term') ? { n_term: now.n_term } : {}),
-          ...(differs('questions') ? { questions: now.questions } : {}),
-          ...(differs('obs') ? { obs_ids } : {}),
-          ...(lockTopFields
-            ? {}
-            : {
-                ...(differs('soort') ? now.soort : {}),
-                ...(differs('weging_se') ? { weging_se: now.weging_se } : {}),
-                ...(differs('periode') ? { periode: now.periode } : {}),
-                ...(differs('vakken', 'groepen')
-                  ? { ...vakControls?.change(), ...groepenChange(now.groepen) }
-                  : {}),
-              }),
-        };
-      };
+      /** The exam as a save writes it. A new test: step 1 made the rest. */
+      const changed = (now: ExamForm): Exam =>
+        terug
+          ? { ...exam, questions: now.questions, obs_ids: now.obs }
+          : editedExam(exam, opened, now, {
+              nieuw: !isEdit,
+              family: lockTopFields,
+              offered: obsLocked ? null : availableObs.map((o) => o.id),
+              scope: () => ({ ...vakControls?.change(), ...groepenChange(now.groepen) }),
+            });
       if (terug) naarStap1 = () => terug(changed(readForm()));
       /** Says what is missing and shows where. */
       const missing = (text: string, tab: string, field: string) => {
@@ -526,7 +500,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
               !same(original, exam) ||
               resits.some((r) => !same(resitObsIds(r.obs_ids ?? [], obs_ids), r.obs_ids ?? []));
             // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
-            const nieuw = write ? newIn15(original) : null;
+            const nieuw = write ? newIn15(original, ...resits) : null;
             if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return;
             if (write && resits.length) {
               // With attempts the family is saved at once (decision 5): the core checks every

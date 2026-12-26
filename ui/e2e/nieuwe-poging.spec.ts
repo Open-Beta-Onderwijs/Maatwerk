@@ -202,3 +202,43 @@ test('Verzamelkaart of a PO: the first soort is called PO', async ({ page }) => 
     page.getByRole('dialog').getByRole('group', { name: 'Soort' }).getByRole('button'),
   ).toHaveText(['PO', 'PTA', 'Diagnostisch']);
 });
+
+test('Verzamelkaart: a family with something of 1.5 asks about Maatwerk 1.5 first', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  const stored = await read(page, LEEG);
+  // Only the attempt has it, and the older `school.json` was put back after it.
+  const school = await readMockJson(page, 'school.json');
+  await seedFiles(page, {
+    [file('leeg-herkansing')]: {
+      ...stored,
+      id: 'leeg-herkansing',
+      title: `${stored.title} — HERKANSING`,
+      description: 'HERKANSING',
+      attempt: 2,
+      parent_id: LEEG,
+      questions: VRAGEN,
+    },
+    'school.json': school,
+  });
+  await login(page);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await openStackOf(page, LEEG);
+  await examMenuPick(
+    page,
+    `[data-action="exam-menu"][data-id="${LEEG}"][data-kind="summary"]`,
+    'Verzamelkaart bewerken',
+  );
+  await page.locator('#f-sum-naam').fill('Andere naam');
+  await page.locator('#f-sum-save').click();
+  const ask = page.getByRole('alertdialog', { name: 'Heeft iedereen Maatwerk 1.5?' });
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(page.locator('#f-sum-save')).toBeEnabled();
+  expect((await read(page, LEEG)).title).toBe(stored.title);
+  await page.locator('#f-sum-save').click();
+  await ask.getByRole('button', { name: 'Toch opslaan' }).click();
+  await expect(page.locator('.dlg-backdrop')).toBeHidden();
+  expect((await read(page, LEEG)).title).toBe('Andere naam');
+});

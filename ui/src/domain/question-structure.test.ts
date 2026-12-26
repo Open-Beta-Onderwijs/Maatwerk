@@ -16,6 +16,7 @@ import {
   questionLabels,
   removeQuestion,
   splitFrom,
+  withOpgaven,
 } from './question-structure';
 
 /** Questions q1, q2, … in the opgaven `sizes`, numbered through. */
@@ -32,6 +33,22 @@ function exam(sizes: number[], mode: string): NumberedQuestion[] {
 }
 
 describe('question structure', () => {
+  it('gets the opgaven back after 1 2 3, without the ones that went and with new questions', () => {
+    const before = exam([2, 1, 2], 'roman');
+    let seq = numbered(before, 'seq');
+    seq = addQuestion(seq, 2, freshQuestion('q6', undefined), 'seq');
+    seq = removeQuestion(seq, 0, 'seq');
+    const back = numbered(withOpgaven(seq, before), 'alpha');
+    expect(back.map((q) => q.id)).toEqual(['q2', 'q3', 'q6', 'q4', 'q5']);
+    expect(questionLabels(back, 'alpha')).toEqual(['1', '2a', '2b', '3a', '3b']);
+    // The first ones are new: they join the first opgave that is left.
+    const nieuw = numbered(
+      withOpgaven([freshQuestion('q9', undefined), ...before], before),
+      'roman',
+    );
+    expect(questionLabels(nieuw, 'roman')).toEqual(['I1', 'I2', 'I3', 'II4', 'III5', 'III6']);
+  });
+
   it('numbers in each mode from the same opgaven', () => {
     const labels = (mode: string) => exam([2, 1], mode).map((q) => questionLabel(q, mode));
     expect(labels('roman')).toEqual(['I1', 'I2', 'II3']);

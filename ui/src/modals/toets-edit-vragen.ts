@@ -15,6 +15,7 @@ import {
   addQuestion,
   freshQuestion,
   MAX_OPGAVEN,
+  MAX_PUNTEN,
   mergeWithPrevious,
   type NumberedQuestion,
   opgavenOf,
@@ -111,7 +112,7 @@ export function wireVragen(
     const stored = opened.get(q.id)?.max_points;
     return {
       min: Math.min(Math.ceil(highest[q.id] ?? 0), stored ?? 0),
-      max: Math.max(10, stored ?? 0),
+      max: Math.max(MAX_PUNTEN, stored ?? 0),
     };
   };
   const rowOf = (i: number) => table.querySelector<HTMLElement>(`tr.q-rij[data-qi="${i}"]`);
@@ -168,7 +169,10 @@ export function wireVragen(
     $('#q-vol').hidden = !full || seq;
     showChosen();
     o.onChange();
-    if (focus) root.querySelector<HTMLElement>(focus)?.focus();
+    if (!focus) return;
+    // The button that was used can be off now (one vraag left, 20 opgaven).
+    const next = root.querySelector<HTMLElement>(focus);
+    (next && !next.matches(':disabled') ? next : $('#f-addq')).focus();
   }
 
   /** Shows question `i` again after a change of its values. */
@@ -261,7 +265,7 @@ export function wireVragen(
     } else if (btn.matches('.q-erbij')) void add(i, (added) => `.q-erbij[data-qi="${added}"]`);
     else if (btn.matches('.qi-del')) {
       questions = removeQuestion(questions, i, mode);
-      draw(`tr.q-rij[data-qi="${Math.min(i, questions.length - 1)}"] .qi-del:enabled`);
+      draw(`tr.q-rij[data-qi="${Math.min(i, questions.length - 1)}"] .qi-del`);
     }
   });
 

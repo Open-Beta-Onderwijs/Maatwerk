@@ -8,6 +8,7 @@ import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import { runSave } from '../components/button';
 import { attemptCode } from '../domain/exam-info';
+import { newIn15 } from '../domain/exam-version';
 import { formatNTerm, formatNumber } from '../domain/format';
 import { blankQuestions, numbered } from '../domain/question-structure';
 import { testBadgeHtml } from '../components/test-badge';
@@ -15,6 +16,7 @@ import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
+import { vraagVoor15 } from './eindtermen/pagina';
 import {
   chosenPeriode,
   chosenSoort,
@@ -368,6 +370,8 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
               }
             }
 
+            const nieuw = newIn15(parent, ...resits);
+            if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return;
             // The whole family at once (decision 5): the core checks the members agree. Each
             // resit: its title from the new name and its own description.
             // A refusal is reported by runSave; the dialog stays open.

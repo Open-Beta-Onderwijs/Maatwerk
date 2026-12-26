@@ -189,6 +189,22 @@ test('the last question stays; a new one takes the points and type of the one be
   await expect(weg).toBeEnabled();
 });
 
+test('a new question after one of more than 10 points gets 10', async ({ page }) => {
+  await open(page, { questions: [q(1, 'I', { max_points: 14 })], structureMode: 'roman' });
+  await page.locator('#f-addq').click();
+  await expect(vraag(page, 1).locator('.spin-val')).toHaveValue('10');
+});
+
+test('the focus stays in the window when the button that was used goes off', async ({ page }) => {
+  await open(page, { questions: [q(1, 'I'), q(2, 'I')], structureMode: 'roman' });
+  await vraag(page, 1).locator('.qi-del').press('Enter');
+  await expect(vraag(page, 0).locator('.qi-del')).toBeDisabled();
+  await expect(page.locator('#f-addq')).toBeFocused();
+  for (let n = 2; n <= 20; n++) await page.locator('#f-addo').press('Enter');
+  await expect(page.locator('#f-addo')).toBeDisabled();
+  await expect(page.locator('#f-addq')).toBeFocused();
+});
+
 test('Punten: buttons, arrow keys and typing, 0 to 10; a higher one that is stored stays', async ({
   page,
 }) => {
@@ -507,6 +523,20 @@ for (const [naam, maak] of oud) {
     expect(bare(after)).toEqual({ kind: 'toets', diagnostic: false, ...bare(stored) });
   });
 }
+
+test('an old PTA without weging_se: another Weging leaves the Weging SE that the window shows', async ({
+  page,
+}) => {
+  const exam = { ...(await open(page, { type: 'pta', weging: 2, weging_se: undefined })) };
+  expect(exam.weging_se).toBeUndefined();
+  await toetsTab(page, 'gegevens');
+  await page.locator('#f-eweging2 .spin-plus').click();
+  await page.locator('#f-eweging2 .spin-plus').click();
+  await expect(page.locator('#f-eweging2 .spin-val')).toHaveValue('3,0');
+  await expect(page.locator('#f-eweging-se2 .spin-val')).toHaveValue('2');
+  await save(page);
+  expect(await read(page)).toMatchObject({ weging: 3, weging_se: 2 });
+});
 
 test('a family: the shared fields and groepen are locked, Naam and N-term are not', async ({
   page,

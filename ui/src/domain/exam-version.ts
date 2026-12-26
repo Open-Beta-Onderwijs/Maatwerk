@@ -8,8 +8,17 @@
 import { MAX_UP_TO_1_3, opgaveNumber } from './question-structure';
 import type { Exam, Question } from './types';
 
-/** The reason, for the question before the save; null when 1.3 knows everything in it. */
-export function newIn15(exam: Pick<Exam, 'questions' | 'structureMode'>): string | null {
+type Vragen = Pick<Exam, 'questions' | 'structureMode'>;
+
+/**
+ * The reason, for the question before a save of `exams` (a toets, or the whole family); null when
+ * 1.3 knows everything in them.
+ */
+export function newIn15(...exams: Vragen[]): string | null {
+  return exams.map(nieuwIn).find((reden) => reden !== null) ?? null;
+}
+
+function nieuwIn(exam: Vragen): string | null {
   const questions: Question[] = exam.questions ?? [];
   if (questions.some((q) => q.type || q.opties)) return 'een meerkeuzevraag';
   if (questions.some((q) => q.onderwerpen?.length)) return 'onderwerpen';
