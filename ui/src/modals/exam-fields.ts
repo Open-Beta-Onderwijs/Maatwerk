@@ -7,6 +7,7 @@
 import { esc } from '../components/dialog';
 import { field, isTicked, setTick, tickBox } from '../components/form';
 import { formatNumber } from '../domain/format';
+import { aantalPeriodes, periodeKeuzes } from '../domain/periodes';
 import { Store } from '../store';
 import { setSpinnerEnabled, setSpinnerValue, spinnerValue } from '../utils/spinners';
 
@@ -49,21 +50,39 @@ export function stepperField(label: string, id: string, o: StepperOptions, locke
   </div>`;
 }
 
-/** One-of-many buttons (Jaarlaag, Periode). `cls` and `data` name them for lookups. */
+/** One-of-many buttons (Jaarlaag, Periode). `cls` and `data` name them for lookups; `title` per value. */
 export function segmented(
   cls: string,
   data: string,
   values: readonly number[],
   selected: unknown,
   locked = false,
+  title: (n: number) => string = () => '',
 ): string {
   return `<div class="btn-toggle-group exam-seg"${locked ? ` title="${esc(LOCKED_TITLE)}"` : ''}>${values
     .map(
       (n) =>
-        `<button type="button" class="tog-btn tog-btn--square ${cls}${locked ? ' tog-btn-disabled' : ''}${String(selected) === String(n) ? ' selected' : ''}" data-${data}="${n}"${locked ? ' disabled' : ''}>${n}</button>`,
+        `<button type="button" class="tog-btn tog-btn--square ${cls}${locked ? ' tog-btn-disabled' : ''}${String(selected) === String(n) ? ' selected' : ''}" data-${data}="${n}"${title(n) && !locked ? ` title="${esc(title(n))}"` : ''}${locked ? ' disabled' : ''}>${n}</button>`,
     )
     .join('')}</div>`;
 }
+
+/**
+ * Periode (M5 decision 49): the periodes of the school. An exam in a higher one, of before the
+ * school went to fewer, keeps it: it is there as a choice and says why.
+ */
+export function periodeField(selected: unknown, locked = false, className = ''): string {
+  const n = aantalPeriodes(Store.getSchoolSync());
+  const boven = `De school heeft nu ${n} ${n === 1 ? 'periode' : 'periodes'}`;
+  return `<div class="${className ? `${className} ` : ''}u-mb-0 form-group">
+    <label>Periode</label>
+    ${segmented('per-btn', 'per', periodeKeuzes(n, [selected]), selected, locked, (p) => (p > n ? boven : ''))}
+  </div>`;
+}
+
+/** The chosen Periode, as the file has it; null for none. */
+export const chosenPeriode = (root: ParentNode): string | null =>
+  root.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null;
 
 /** A Periode that can be switched off again: a second click clears it. */
 export function wirePeriode(root: ParentNode): void {

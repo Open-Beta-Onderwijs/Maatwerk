@@ -296,13 +296,13 @@ mod tests {
         );
 
         let path = "2026-2027/exams/e1.json";
+        let mut school = get(&s, "school.json");
+        school["periodes"] = 4.into();
+        put(&s, "school.json", school);
         let mut e = exam("e1", json!({ "onderwerpen": ["ow-raak", "ow-weg", C2] }));
         e["vakken"] = json!(["1027"]);
         e["periode"] = 5.into();
         put(&s, path, e);
-        let mut school = get(&s, "school.json");
-        school["periodes"] = 4.into();
-        put(&s, "school.json", school);
         let found: Vec<_> = told(&t, path)
             .into_iter()
             .map(|(s, m)| format!("{s:?} {m}"))

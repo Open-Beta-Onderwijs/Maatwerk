@@ -29,6 +29,14 @@ const { lijsten } = asset<{
 }>('onderwerpen');
 const HAVO = 'natuurkunde-havo';
 
+/** The id of a domein or subdomein of natuurkunde havo by its code. */
+export function itemVan(code: string): string {
+  const { domeinen } = programmas.find((x) => x.id === HAVO)!;
+  const found = domeinen.flatMap((d) => [d, ...(d.subdomeinen ?? [])]).find((x) => x.code === code);
+  if (!found) throw new Error(`${code} is not in ${HAVO}`);
+  return found.id;
+}
+
 const META = { rev: 1, updatedAt: '2026-10-01T08:00:00.000Z', updatedBy: TEACHER } as never;
 
 export async function eindtermenSeed(
@@ -112,13 +120,13 @@ export async function eindtermenSeed(
   };
 }
 
-/** Logs in as the voorzitter of natuurkunde and opens the page. */
-export async function openEindtermen(page: Page): Promise<void> {
+/** Logs in as the voorzitter of natuurkunde and opens the page (or that of the leerlijn). */
+export async function openEindtermen(page: Page, item = 'eindtermen'): Promise<void> {
   await page.goto('/');
   await chooseVak(page, 'nat');
   await page.locator(`.badge-voorzitter[data-voorzitter-id="${TEACHER}"]`).click();
   await enterPin(page);
-  await openSettings(page, 'eindtermen');
+  await openSettings(page, item);
 }
 
 /** The windows of the page, on `eindtermenSeed`; `min` is the version that the folder asks. */

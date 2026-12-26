@@ -62,7 +62,7 @@ UI text stays Dutch, decimal comma, as everywhere in the app.
 | 88-99 Versie*, Voorbeeld*    | Opdracht versions (step 52): variants, building blocks (95, 96, 99), the chosen design (board 97), the shared preview panel and its loading state (board 98); spec in [`step-52-versies.md`](../archive/phase-2/design/step-52-versies.md) | F-44                               |
 | 100-109 R1*                  | Release polish (step 53b): login spacing, filter separator, verzamelkaart and jaarlaag overview, presence dot, rapport checkbox, Opdrachten genereren B and its footer, filter animation, Instellingen; see 4.19                           | -                                  |
 | 110-138 M3*                  | Vakken, secties and the layout per category (M3, design round 21): the choices per board are in [`M3-design-round-21.md`](../archive/M3/notes/M3-design-round-21.md); the admin screens, the login and the vak chips in 4.20               | -                                  |
-| 139, 141 M5EindtermenScherm  | Instellingen › Eindtermen (M5, variant A), in 4.21; the other boards of M5 follow with their steps                                                                                                                                         | -                                  |
+| 139-142 M5Eindtermen/Leerl*  | Instellingen › Eindtermen and Doorlopende leerlijn (M5, variant A), in 4.21; the other boards of M5 follow with their steps                                                                                                                | -                                  |
 
 ## 2. Design tokens
 
@@ -1012,13 +1012,13 @@ button per group that opens Groep bewerken.
 Groups per exam (136) are in 4.11, the badge (114) in 2.5, the header and filters of the tabs (131 D, 133) in 3.2; the category
 headings (133) follow in M3.6; the migration screen (117) is M3.2's.
 
-### 4.21 Eindtermen en leerlijn (M5, boards 139 and 141 A)
+### 4.21 Eindtermen en leerlijn (M5, boards 139 and 141 A, 140 and 142 A)
 
 Mock: `docs/design/mocks/M5EindtermenScherm.dc.html`. Three parts are in no mock; the user approved
 them as built (2026-12-26): "Komt onder" when copying, "Bereidt voor op", and the question before the first save of 1.5.
 
 **Instellingen › Eindtermen.** The admin picks the sectie; the voorzitter and secretaris have their own; a docent has the
-Instellingen tab with only this page and the pill "Alleen lezen"; a gast has no Instellingen (M5 decision 50). Segmented
+Instellingen tab with only this page and the leerlijn, and the pill "Alleen lezen"; a gast has no Instellingen (M5 decision 50). Segmented
 controls for the vak (hidden when the sectie has one) and the schoolsoort; schoolsoorten that share a list are one choice
 ("Vwo & gymnasium"). Under them the count line, "Alles openklappen", "Kopieer onderwerpen van…" and "Voorgestelde
 onderwerpen laden…" (only with suggestions). Every change saves at once.
@@ -1056,6 +1056,34 @@ parts without suggestions is worded differently.
 The top bar has a seventh tab for a docent. When the names do not fit, the tabs first stand closer together
 (`topbar--tight`), then only show their icon (kept by the user, 2026-12-26). How long a docent keeps all seven names depends on
 the font: in Segoe UI (Windows) from 918 px, in the wider DejaVu Sans (likely on Linux) from 986 px; below that the icons come.
+
+**Instellingen › Doorlopende leerlijn** (M5.6; approved by the user, 2026-12-26). Mock: `docs/design/mocks/M5LeerlijnScherm.dc.html`.
+The same choice of sectie, vak and schoolsoort as Eindtermen, and shared with it; with more programmes side by side one plan
+at a time, the newest first. Every change saves at once.
+
+- A grid: a row per jaarlaag of the vak, a column per periode of the school. A hoofdstuk is a card over one or two
+  periodes; without a name it is "Zonder hoofdstuk". Hoofdstukken in a higher periode than the school has get a column of
+  that periode.
+- An onderwerp is a chip: the first time is Introductie, later times Herhaling (dashed); own domeinen are teal. A whole
+  (sub)domein is one chip with "heel subdomein" or "heel domein" under its name.
+- The weak link (M5 decision 133): of a partly chosen (sub)domein the onderwerpen stand in a grey frame with the code, the
+  name and "2 van 4". Its tooltip, also by keyboard, says that new onderwerpen do not come into this hoofdstuk by
+  themselves. It is worked out from the onderwerpen, not saved.
+- "Nog niet ingepland" stands at the right and sticks; a click on a chip there opens "Inplannen". A docent reads
+  the same list, without anything to click or drag.
+- Moving: drag a hoofdstuk by its head or an onderwerp by its chip; the same with the ⋮ menu, and for a hoofdstuk with
+  the arrow keys on its handle. When the last missing onderwerp of a (sub)domein comes in, by any of these, the
+  hoofdstuk gets the whole (sub)domein (user, 2026-12-26), and the message says so. Up or down past the edge goes to the next klas.
+- "Hoofdstuk bewerken" (form): Naam, Klas, Periode (a click next to the chosen one makes two), and the onderwerpen as a
+  tree of domeinen with search. Ticking a (sub)domein ticks all its onderwerpen; while all are ticked the (sub)domein
+  itself is saved, so that later onderwerpen join (M5 decision 132). Only what the user changed is saved over what a
+  colleague did meanwhile; a name, a place or an onderwerp that both changed is refused, and the window stays open.
+
+**Periodes** (M5 decisions 49 and 134). Instellingen › School has a card with 1 to 5. A number that cannot be chosen is
+disabled with the reason as its tooltip, and the line under it says which periode is the lowest and why. Before a save to fewer it says
+how many hoofdstukken and exams of earlier years stay above it. When the use cannot be read, every number can be
+chosen, the line says so and the save checks it. The Periode field of the exam and PO forms and
+the Periode filter show the periodes of the school; a higher one that is in use is there too.
 
 ## 5. Logo (V-12)
 

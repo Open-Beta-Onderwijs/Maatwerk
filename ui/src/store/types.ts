@@ -49,7 +49,7 @@ export interface School {
   /** 1.3: the vakken of the school by key. */
   vakken?: Partial<Record<string, Vak>>;
   secties?: Partial<Record<string, Sectie>>;
-  /** 1.5 (M5 decision 49): 3 to 5; absent: 5. */
+  /** 1.5 (M5 decisions 49 and 134): 1 to 5; absent: 5. */
   periodes?: number;
   /** The school's own schoolsoorten. */
   schoolsoort?: string[];

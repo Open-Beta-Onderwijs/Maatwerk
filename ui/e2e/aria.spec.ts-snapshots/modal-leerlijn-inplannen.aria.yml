@@ -1,0 +1,11 @@
+- dialog "Inplannen":
+  - banner:
+    - heading "Inplannen" [level=2]
+    - paragraph: B3 Lenzen en beeldvorming
+    - button "Sluiten"
+  - text: Plek
+  - combobox "Plek":
+    - option "Kies een plek…" [selected]
+  - contentinfo:
+    - button "Annuleren"
+    - button "Inplannen"

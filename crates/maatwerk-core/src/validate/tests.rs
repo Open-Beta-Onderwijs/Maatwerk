@@ -91,6 +91,48 @@ fn the_golden_folder_has_no_errors_only_its_known_strays() {
     assert!(report.files_checked > 25);
 }
 
+/// M5 decisions 49 and 134: 1 to 5 periodes. What stands above the number is told, and is no error.
+#[test]
+fn the_folder_with_one_to_five_periodes() {
+    let shape = |n: u64| {
+        let (_t, data) = copy();
+        let path = data.join("school.json");
+        let mut school: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        school["periodes"] = n.into();
+        fs::write(&path, school.to_string()).unwrap();
+        // The folder's exams have no periode: they get 1 to 5 in turn.
+        let exams = fs::read_dir(data.join("2025-2026/exams")).unwrap();
+        for (i, exam) in exams.enumerate() {
+            let path = exam.unwrap().path();
+            let mut exam: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+            exam["periode"] = (i as u64 % 5 + 1).into();
+            fs::write(&path, exam.to_string()).unwrap();
+        }
+        let report = check(&data).unwrap();
+        assert_eq!(report.errors(), 0, "{n}: {:#?}", report.issues);
+        let count = |text: &str| {
+            report
+                .issues
+                .iter()
+                .filter(|i| i.message.contains(text))
+                .count()
+        };
+        (
+            count("Het aantal periodes"),
+            count("het aantal van de school"),
+        )
+    };
+    for n in 1..=5 {
+        assert_eq!(shape(n).0, 0, "{n}");
+    }
+    assert!(shape(1).1 > shape(2).1, "exams above the number");
+    assert_eq!(shape(5).1, 0);
+    // Not usable: told, and it counts as 5.
+    for n in [0, 6] {
+        assert_eq!(shape(n), (1, 0), "{n}");
+    }
+}
+
 /// Step 54b (decision 201): a folder from before 0.47 is refused with the 0.47 advice, nothing
 /// else is checked.
 #[test]

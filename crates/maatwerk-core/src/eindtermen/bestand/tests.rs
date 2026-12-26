@@ -326,10 +326,12 @@ fn an_ordinary_save_writes_nothing_new_and_raises_nothing() {
     assert_eq!(get(&s, "school.json"), before);
     // The two settings of 1.5 do not raise either: 1.3 keeps them.
     let mut school = before;
-    school["periodes"] = 4.into();
     school["secties"]["wi"]["onderwerpTelling"] = "vol".into();
-    put(&s, "school.json", school);
-    assert_eq!(min_version(&s), "1.3.0");
+    for periodes in [4, 2, 1] {
+        school["periodes"] = periodes.into();
+        put(&s, "school.json", school.clone());
+        assert_eq!(min_version(&s), "1.3.0");
+    }
 }
 
 #[test]

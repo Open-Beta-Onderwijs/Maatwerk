@@ -25,6 +25,7 @@ import {
 } from '../../domain/vak-catalogue';
 import { namesText, newInBoth, type LeerlingGroep } from '../../domain/combined-vakken';
 import { currentSchoolYear } from '../../domain/ids';
+import { aantalPeriodes, PERIODE_AANTALLEN, verlaagReden } from '../../domain/periodes';
 import { SCHOOLSOORTEN } from '../../domain/schoolsoort';
 import { examVakken, sectieOf, vakNaam, type VakSchool } from '../../domain/vakken';
 import { studentLabel, type LockFiles } from './mock-locks';
@@ -108,14 +109,17 @@ export function schoolUsage(files: LockFiles): SchoolUsage {
       onderwerpen: 0,
       hoofdstukken: 0,
     });
-  const periode = (p: unknown) => (out.periodes[String(p)] ??= { toetsen: 0, hoofdstukken: 0 });
+  const periode = (p: unknown) =>
+    (out.periodes[String(p)] ??= { toetsen: 0, po: 0, eerder: 0, hoofdstukken: 0 });
+  const current = currentSchoolYear();
   const sectie = (k: string) =>
     (out.secties[k.toLowerCase()] ??= { gebruikers: 0, scores: 0, items: 0 });
   for (const year of yearsOf(files)) {
     for (const g of year.groups) if (text(g.vak)) vak(text(g.vak)).groepen++;
     for (const e of year.exams) {
       for (const v of new Set(texts(e.vakken))) vak(v).toetsen++;
-      if (Number(e.periode)) periode(e.periode).toetsen++;
+      if (Number(e.periode))
+        periode(e.periode)[year.name < current ? 'eerder' : e.kind === 'po' ? 'po' : 'toetsen']++;
     }
     for (const i of [...year.groups, ...year.exams]) sectie(text(i.subject)).items++;
     for (const s of files.folders(`${year.name}/scores`))
@@ -214,9 +218,9 @@ export function instellingProblem(files: LockFiles, next: unknown): string | nul
     const secties = Object.entries(obj(s.secties));
     const telling = secties.map(([key, x]) => [key, obj(x).onderwerpTelling] as const);
     return [
-      ...(periodes === undefined || ([3, 4, 5] as unknown[]).includes(periodes)
+      ...(periodes === undefined || (PERIODE_AANTALLEN as readonly unknown[]).includes(periodes)
         ? []
-        : ['Het aantal periodes is geen getal van 3 tot 5']),
+        : ['Het aantal periodes is geen getal van 1 tot 5']),
       ...telling
         .filter(([, t]) => t !== undefined && t !== 'verdeeld' && t !== 'vol')
         .map(([key, t]) => `Sectie ${key}: onbekende onderwerptelling ${JSON.stringify(t)}`),
@@ -234,6 +238,12 @@ export function instellingProblem(files: LockFiles, next: unknown): string | nul
 export function guardSchool(files: LockFiles, next: unknown): string | null {
   const old = obj(files.json('school.json')) as VakSchool;
   const now = obj(next) as VakSchool;
+  const held = verlaagReden(
+    aantalPeriodes(old as Obj),
+    aantalPeriodes(now as Obj),
+    schoolUsage(files).periodes,
+  );
+  if (held) return held;
   if (!old.vakken || !now.vakken || locked(old) === locked(now)) return null;
   const moved = (y: Year) =>
     y.exams.some((e) => keyOf(old, e, y.groups) !== keyOf(now, e, y.groups));

@@ -31,6 +31,8 @@ import {
   segmented,
   stepperField,
   wireKindBoxes,
+  chosenPeriode,
+  periodeField,
   wirePeriode,
 } from './exam-fields';
 import { showProjectgroepen } from './po-groepen';
@@ -115,10 +117,7 @@ function formHtml(d: PoDraft, year: string, locks: Locks): string {
           <label>Jaarlaag</label>
           ${segmented('jl-btn', 'jl', [1, 2, 3, 4, 5, 6], d.jaarlaag ?? null, !!scopeWhy)}
         </div>
-        <div class="u-mb-0 form-group">
-          <label>Periode</label>
-          ${segmented('per-btn', 'per', [1, 2, 3, 4, 5], d.periode ?? null, lockAll)}
-        </div>
+        ${periodeField(d.periode ?? null, lockAll)}
       </div>
       ${stepperField('Weging', 'po-weging', { value: d.weging ?? 1, step: 0.5, min: 0, max: 100 }, lockAll)}
       ${stepperField('Weging SE', 'po-weging-se', { value: d.weging_se ?? d.weging ?? 1, step: 0.5, min: 0, max: 100 }, lockAll)}
@@ -327,7 +326,7 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
         title,
         jaarlaag: scope.jaarlaag ?? undefined,
         schoolsoort: [...(scope.schoolsoort ?? [])],
-        periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null,
+        periode: chosenPeriode(el),
         weging_se: spinnerValue(wegingSeEl),
         ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
         rubric_id: rubricId,

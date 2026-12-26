@@ -2,20 +2,20 @@
 
 # State
 
-Last updated: 2026-12-26 (M5.5 finished, PR open)
-Branch: `step/M5.5-eindtermen`
+Last updated: 2026-12-26 (M5.6 finished, PR open)
+Branch: `step/M5.6-leerlijn`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
 1.3.0 on 2026-12-24.
 
 ## Open questions
 
-None of M5.5: the user approved the screens, the ARIA snapshots and the choices of Claude on 2026-12-26
-(`docs/archive/M5/state/M5.5.md`).
+The user approved the screens of M5.6 on 2026-12-26, with two changes that are built. Still to tell the user: the seven points
+under "Claude (tell the user)" in `docs/archive/M5/state/M5.6.md`.
 
-## Next: M5.6 Instellingen › Doorlopende leerlijn
+## Next: M5.7 Toets bewerken and Nieuwe toets
 
-**Next action:** the user merges PR #37 (M5.5) once CI is green. M5.6 is not started; it starts with `/next-step` after that
-merge, which gets the tag `step-M5.5`.
+**Next action:** the user merges PR #38 (M5.6) once CI is green. M5.7 is not
+started; the merge gets the tag `step-M5.6`.
 
-M5.5 is finished: `docs/archive/M5/state/M5.5.md`, review `docs/reviews/M5.5.md`.
+M5.6 is finished: `docs/archive/M5/state/M5.6.md`, review `docs/reviews/M5.6.md`.

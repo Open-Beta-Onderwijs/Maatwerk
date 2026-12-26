@@ -106,12 +106,17 @@ const writes = (page: Page) =>
 
 // ── Who sees what ─────────────────────────────────────────────────────────────────────────────
 
-test('a docent has Instellingen with Eindtermen only, to read', async ({ page }) => {
+test('a docent has Instellingen with Eindtermen and the leerlijn only, to read', async ({
+  page,
+}) => {
   const errors = watchErrors(page);
   await seed(page, { [HAVO]: GEVULD });
   await login(page);
   await page.locator('.nav-btn[data-screen="instellingen"]').click();
-  await expect(page.locator('.settings-menu__item')).toHaveText(['Eindtermen']);
+  await expect(page.locator('.settings-menu__item')).toHaveText([
+    'Eindtermen',
+    'Doorlopende leerlijn', // step M5.6
+  ]);
   const p = paneel(page);
   await expect(p.getByText('Alleen lezen')).toBeVisible();
   await expect(p.getByText('Huidig programma · 9 domeinen, 2 eigen domeinen')).toBeVisible();
@@ -746,6 +751,26 @@ test('an onderwerp that a colleague removed meanwhile is not brought back', asyn
   await expect(toast(page)).toContainText('een collega was je voor');
   await expect(d).toBeVisible();
   expect((await stored(page)).onderwerpen.map((o) => o.id)).toEqual(['ow-2', 'ow-3']);
+});
+
+test('a name that a colleague gave stays when the window only moves the onderwerp', async ({
+  page,
+}) => {
+  await seed(page, { [HAVO]: GEVULD });
+  await voorzitter(page);
+  await menu(page, 'Vrije val', 'Verplaatsen');
+  const d = page.getByRole('dialog', { name: 'Onderwerp wijzigen' });
+  const [eerste, ...rest] = GEVULD.onderwerpen;
+  await withMock(page, (m, [rel, x]) => m.externalWrite(rel as string, x as never), [
+    HAVO,
+    lijst({ onderwerpen: [{ ...eerste!, naam: 'Van de collega' }, ...rest] }),
+  ] as const);
+  await d.getByLabel('Staat onder').selectOption({ index: 0 });
+  await d.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(d).toHaveCount(0);
+  const o = (await stored(page)).onderwerpen.find((x) => x.id === eerste!.id)!;
+  expect(o.naam).toBe('Van de collega');
+  expect(o.onder).not.toBe(eerste!.onder);
 });
 
 test('a refused save says why and leaves the list as it is', async ({ page }) => {

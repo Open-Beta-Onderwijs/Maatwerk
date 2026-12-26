@@ -13,12 +13,15 @@ import { Store, type User } from '../store';
 import {
   type FilterOption,
   KLAS_OPTIONS,
-  PERIODE_OPTIONS,
   type ObservatieOption,
   ZONDER_OBSERVATIE,
+  allePeriodes,
   matchesJaarlaag,
+  periodeOptions,
+  periodeSelectie,
   vakOptions,
 } from './filter-labels';
+import { aantalPeriodes, hogerePeriodes } from '../domain/periodes';
 import { passesVakFilter, type VakFilter } from '../domain/vakken';
 import { groupFor } from './filter-groups';
 import {
@@ -57,7 +60,7 @@ const state = {
   /** The vakken that are on (`vakOpts`); empty for a sectie with one. */
   vakken: new Set<string>(),
   /** Toetsen's Periode filter (user, 2026-12-10); not saved, every periode at login. */
-  periodes: new Set<string>(PERIODE_OPTIONS.map((o) => o.key)),
+  periodes: allePeriodes(),
   eigenOnly: false,
   /** null: every observatie (no filtering), else the selected ids (and `ZONDER_OBSERVATIE`). */
   observaties: null as Set<string> | null,
@@ -73,6 +76,8 @@ let vakOpts: readonly FilterOption[] = [];
 /** The saved vakken of a sectie with several, kept while the login is for another one. */
 let savedVakken: string[] | undefined;
 let observatieOptions: ObservatieOption[] = [];
+/** The periodes above the school's number that the tests of the shown year have. */
+let hogere: number[] = [];
 let activeUserId: string | null = null;
 let role = { isAdmin: false, gast: false };
 
@@ -132,6 +137,17 @@ function allObservatieOptions(): ObservatieOption[] {
   return [ZONDER, ...observatieOptions];
 }
 
+const periodeOpts = (): readonly FilterOption[] =>
+  periodeOptions(aantalPeriodes(Store.getSchoolSync()), hogere);
+
+/** The periodes of the tests of the shown year. Returns whether the options changed. */
+export function storePeriodes(waarden: Iterable<unknown>): boolean {
+  const next = hogerePeriodes(aantalPeriodes(Store.getSchoolSync()), waarden);
+  const same = next.join() === hogere.join();
+  hogere = next;
+  return !same;
+}
+
 /** Effective observatie filter: null (no filtering) or the selected ids among the options. */
 export function getObservatieFilter(): Set<string> | null {
   const selected = state.observaties;
@@ -155,6 +171,7 @@ export function groupsFor(screen: ScreenName, wide: boolean): FilterGroup[] {
         state,
         schoolsoortOptions,
         vakOpts,
+        periodeOpts: periodeOpts(),
         observatieOptions,
         tab: isListTab(screen) ? tabGroups(screen, tabSectie(screen)) : null,
         allObservatieKeys: allObservatieOptions().map((o) => o.id),
@@ -214,7 +231,7 @@ function storeSelection(id: MultiGroupId, sel: Set<string>): void {
   if (id === 'schoolsoort') state.schoolsoorten = sel;
   else if (id === 'jaarlaag') state.jaarlagen = sel;
   else if (id === 'subvak') state.vakken = sel;
-  else if (id === 'periode') state.periodes = sel;
+  else if (id === 'periode') state.periodes = periodeSelectie(periodeOpts(), sel);
   else if (id === 'soort') chooseInTab('toetsen', { soorten: sel as Set<TestKind> });
   else {
     // Everything selected again: back to "no filtering".
@@ -274,7 +291,7 @@ export function resetFiltersToAll(screen: ScreenName | null): void {
   if (isListTab(screen)) {
     clearTab(screen);
     if (screen === 'groepen' && role.isAdmin) setAdminSubject(null);
-    if (screen === 'toetsen') state.periodes = new Set(PERIODE_OPTIONS.map((o) => o.key));
+    if (screen === 'toetsen') state.periodes = allePeriodes();
     state.jaarlagen = new Set(KLAS_OPTIONS.map((o) => o.key));
     return;
   }
@@ -283,7 +300,7 @@ export function resetFiltersToAll(screen: ScreenName | null): void {
   if (role.isAdmin) setAdminSubject(null);
   state.vakken = new Set(vakOpts.map((o) => o.key));
   state.jaarlagen = new Set(KLAS_OPTIONS.map((o) => o.key));
-  state.periodes = new Set(PERIODE_OPTIONS.map((o) => o.key));
+  state.periodes = allePeriodes();
   state.observaties = null;
   state.alleVakken = false;
   state.toetstype = 'alle';
@@ -340,7 +357,7 @@ export async function loadFilters(user: User, subject: string | null): Promise<v
   // Decision 136: every login starts at the own vak.
   state.alleVakken = false;
   state.observaties = null;
-  state.periodes = new Set(PERIODE_OPTIONS.map((o) => o.key));
+  state.periodes = allePeriodes();
 }
 
 /** After logout: nothing of this user is left for the next one (the toetstype too). */
@@ -350,6 +367,7 @@ export function forgetFilters(): void {
   state.alleVakken = false;
   state.toetstype = 'alle';
   observatieOptions = [];
+  hogere = [];
   forgetTabs();
   activeUserId = null;
 }

@@ -17,6 +17,7 @@
     - button "Secties"
     - button "Combinatievakken / -groepen"
     - button "Eindtermen"
+    - button "Doorlopende leerlijn"
     - button "Cijfergemiddelden"
     - button "RTTI-uitleg"
     - text: Gegevens
@@ -26,7 +27,7 @@
     - button "Editor en AI"
   - region "School":
     - heading "School" [level=3]
-    - paragraph: Naam, schoolsoorten, logo en watermerk van de school.
+    - paragraph: Naam, schoolsoorten, periodes, logo en watermerk van de school.
     - heading "Gegevens" [level=4]
     - text: Naam
     - textbox "Naam": Synthetische School
@@ -43,6 +44,15 @@
     - button "Havo" [pressed]
     - button "Vwo" [pressed]
     - button "Gymnasium"
+    - heading "Periodes" [level=4]
+    - paragraph: Het aantal periodes van een schooljaar. Je ziet ze bij toetsen en PO's, in het filter van Toetsen en in de doorlopende leerlijn.
+    - text: Aantal periodes
+    - group "Aantal periodes":
+      - button "1"
+      - button "2"
+      - button "3"
+      - button "4"
+      - button "5" [pressed]
     - heading "Logo en watermerk" [level=4]
     - text: Logo
     - img "Logo"

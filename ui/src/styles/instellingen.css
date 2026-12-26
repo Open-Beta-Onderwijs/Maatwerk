@@ -541,7 +541,8 @@
         [data-item='vakken'],
         [data-item='secties'],
         [data-item='combinaties'],
-        [data-item='eindtermen']
+        [data-item='eindtermen'],
+        [data-item='leerlijn']
       ):not([hidden])
   ) {
   max-width: 1060px;

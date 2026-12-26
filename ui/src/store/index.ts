@@ -162,6 +162,7 @@ export const Store = {
 
   // Eindtermen
   updateEindtermen: eindtermen.updateEindtermen,
+  updateLeerlijn: eindtermen.updateLeerlijn,
   wijzigEindtermen: eindtermen.wijzigEindtermen,
   eersteEindtermen: eindtermen.eersteEindtermen,
 };

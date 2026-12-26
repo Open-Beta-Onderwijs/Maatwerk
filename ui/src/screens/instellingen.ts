@@ -5,8 +5,8 @@
 // the page right of it (max 900 px; Vakken, Secties and Combinaties 1060). The admin's pages: SCHOOL School, Secties,
 // Cijfergemiddelden, RTTI-uitleg; GEGEVENS Snapshots, Onderhoud; PROGRAMMA Editor en AI. A
 // sectievoorzitter or -secretaris (decisions 96, 116) gets RTTI-uitleg (their sectie), the
-// combinations (step M3.3), Eindtermen and a read-only Sectie page; a docent only Eindtermen, to
-// read (M5 decision 50). Settings are saved with the menu's save bar (no pencils, no Opslaan per
+// combinations (step M3.3), Eindtermen, the leerlijn and a read-only Sectie page; a docent only
+// Eindtermen and the leerlijn, to read (M5 decision 50). Settings are saved with the menu's save bar (no pencils, no Opslaan per
 // page); actions (Herstellen…, Opruimen…, Opnieuw controleren, Map openen) act at once.
 
 import { userMessage } from '../bridge/errors';
@@ -20,7 +20,7 @@ import {
   type SettingsMenu,
   type SettingsPage,
 } from '../components/settings-menu';
-import type { ActiveRole } from '../store';
+import { Store as AppStore, type ActiveRole } from '../store';
 import { setLeaveGuard } from '../shell/nav';
 import type { Toast } from '../shell/toast';
 import { el } from '../utils/dom';
@@ -32,6 +32,9 @@ import { renderRttiUitleg } from './instellingen/rtti-uitleg';
 import { renderSchool } from './instellingen/school';
 import { renderCombinaties } from './instellingen/combinaties';
 import { renderEindtermen } from './instellingen/eindtermen';
+import { renderLeerlijn } from './instellingen/leerlijn';
+import { keuzeVersie } from './instellingen/per-lijst';
+import { aantalPeriodes } from '../domain/periodes';
 import { sectieNaam } from '../domain/vakken';
 import { renderVakken } from './instellingen/vakken';
 import { renderSectiebestuur, renderSectieOverview } from './instellingen/secties';
@@ -52,6 +55,7 @@ type Api = Pick<
   | 'eindtermenCatalogus'
   | 'eindtermenLijst'
   | 'eindtermenGebruik'
+  | 'leerlijnLijst'
 >;
 
 interface Store {
@@ -73,7 +77,7 @@ export interface InstellingenDeps {
 
 /** The grey line under each page title (board 109). */
 const INTRO = {
-  school: 'Naam, schoolsoorten, logo en watermerk van de school.',
+  school: 'Naam, schoolsoorten, periodes, logo en watermerk van de school.',
   vakken:
     'De vakken van de school, gekozen uit de vakcodetabel. Eén vak kan per schoolsoort een eigen ' +
     'wettelijke code hebben (biologie: 1018 op havo en vwo, 0191 op het vmbo). Onderbouwvakken ' +
@@ -92,6 +96,10 @@ const INTRO = {
     'De domeinen en subdomeinen van het examenprogramma liggen vast. De sectie vult de onderwerpen ' +
     'in en maakt eigen domeinen voor stof die er niet in staat. Alles hier kun je in de leerlijn ' +
     'zetten en aan opdrachten en toetsvragen koppelen.',
+  leerlijn: () =>
+    'Welke onderwerpen je in welke jaarlaag en periode behandelt. Een hoofdstuk groepeert ' +
+    `onderwerpen${aantalPeriodes(AppStore.getSchoolSync()) > 1 ? ' en mag over twee periodes lopen' : ''}. ` +
+    'Komt een onderwerp later terug, dan staat het als herhaling.',
   gemiddelden:
     'Hoe het gemiddelde van een leerling wordt getoond, voor de hele school. Jaargemiddelde en ' +
     'SE-gemiddelde hebben elk een eigen instelling.',
@@ -106,6 +114,7 @@ const INTRO = {
 };
 
 const COMBINATIES = 'Combinatievakken / -groepen';
+const LEERLIJN = 'Doorlopende leerlijn';
 
 const revOf = (v: unknown) => (v as { _meta?: { rev?: number } } | null)?._meta?.rev;
 
@@ -212,6 +221,8 @@ export async function renderInstellingen(
 
   /** The pages that show the vakken and secties follow each other's changes. */
   const version = () => store.generation();
+  /** The two that share the choice of the vak and schoolsoort follow that too. */
+  const versionLijst = () => store.generation() + keuzeVersie();
   const items: SettingsItem[] = [
     {
       id: 'school',
@@ -249,8 +260,16 @@ export async function renderInstellingen(
       group: 'School',
       label: 'Eindtermen',
       intro: INTRO.eindtermen,
-      version,
+      version: versionLijst,
       render: (b) => renderEindtermen(b, api, null, true),
+    },
+    {
+      id: 'leerlijn',
+      group: 'School',
+      label: LEERLIJN,
+      intro: INTRO.leerlijn,
+      version: versionLijst,
+      render: (b) => renderLeerlijn(b, api, null, true),
     },
     {
       id: 'gemiddelden',
@@ -306,7 +325,7 @@ export async function renderInstellingen(
 
 /**
  * The Instellingen of a sectie: all of it for its voorzitter and secretaris (decisions 96, 116,
- * 179), Eindtermen to read for its docenten.
+ * 179), Eindtermen and the leerlijn to read for its docenten.
  */
 async function renderSectieInstellingen(
   container: HTMLElement,
@@ -315,14 +334,25 @@ async function renderSectieInstellingen(
   { api, store }: InstellingenDeps,
 ): Promise<void> {
   const group = `Sectie ${sectieNaam(vak).toLowerCase()}`;
-  const eindtermen: SettingsItem = {
-    id: 'eindtermen',
-    group,
-    label: 'Eindtermen',
-    intro: INTRO.eindtermen,
-    version: () => store.generation(),
-    render: (b) => renderEindtermen(b, api, vak, bestuur),
-  };
+  const version = () => store.generation() + keuzeVersie();
+  const lijsten: SettingsItem[] = [
+    {
+      id: 'eindtermen',
+      group,
+      label: 'Eindtermen',
+      intro: INTRO.eindtermen,
+      version,
+      render: (b) => renderEindtermen(b, api, vak, bestuur),
+    },
+    {
+      id: 'leerlijn',
+      group,
+      label: LEERLIJN,
+      intro: INTRO.leerlijn,
+      version,
+      render: (b) => renderLeerlijn(b, api, vak, bestuur),
+    },
+  ];
   const alles: SettingsItem[] = [
     {
       id: 'rtti',
@@ -339,7 +369,7 @@ async function renderSectieInstellingen(
       version: () => store.generation(),
       render: (b) => renderCombinaties(b, api, vak),
     },
-    eindtermen,
+    ...lijsten,
     {
       id: 'sectie',
       group,
@@ -348,7 +378,7 @@ async function renderSectieInstellingen(
       render: (b) => renderSectieOverview(b, vak),
     },
   ];
-  const menu = settingsMenu(SECTIE_SETTINGS, bestuur ? alles : [eindtermen]);
+  const menu = settingsMenu(SECTIE_SETTINGS, bestuur ? alles : lijsten);
   mount(container, menu);
   await menu.ready;
 }

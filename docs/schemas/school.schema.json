@@ -75,9 +75,9 @@
     },
     "periodes": {
       "type": "integer",
-      "minimum": 3,
+      "minimum": 1,
       "maximum": 5,
-      "description": "1.5 (M5 decision 49): the number of periodes; absent = 5."
+      "description": "1.5 (M5 decisions 49 and 134): the number of periodes; absent = 5."
     },
     "secties": {
       "type": "object",

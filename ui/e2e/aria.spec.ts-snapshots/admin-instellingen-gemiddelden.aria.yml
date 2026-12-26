@@ -17,6 +17,7 @@
     - button "Secties"
     - button "Combinatievakken / -groepen"
     - button "Eindtermen"
+    - button "Doorlopende leerlijn"
     - button "Cijfergemiddelden"
     - button "RTTI-uitleg"
     - text: Gegevens

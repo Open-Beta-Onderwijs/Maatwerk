@@ -51,6 +51,17 @@ describe('settingsMenu', () => {
     expect(render).toHaveBeenCalledTimes(1);
   });
 
+  it('asks for the grey line again once the page is built', async () => {
+    let periodes = 2;
+    const menu = settingsMenu('t', [
+      { id: 'a', label: 'A', intro: () => `${periodes}`, render: () => void (periodes = 1) },
+    ]);
+    const intro = menu.element.querySelector('.settings-menu__intro')!;
+    expect(intro.textContent).toBe('2');
+    await menu.ready;
+    expect(intro.textContent).toBe('1');
+  });
+
   it('builds a pane once and keeps it when switching back', async () => {
     const render = vi.fn((id: string, pane: HTMLElement) => {
       pane.append(Object.assign(document.createElement('input'), { value: id }));

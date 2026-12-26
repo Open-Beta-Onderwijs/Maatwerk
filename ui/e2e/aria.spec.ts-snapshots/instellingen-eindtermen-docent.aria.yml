@@ -15,6 +15,7 @@
   - navigation "Instellingen":
     - text: Sectie natuurkunde
     - button "Eindtermen"
+    - button "Doorlopende leerlijn"
   - region "Eindtermen":
     - heading "Eindtermen" [level=3]
     - paragraph: De domeinen en subdomeinen van het examenprogramma liggen vast. De sectie vult de onderwerpen in en maakt eigen domeinen voor stof die er niet in staat. Alles hier kun je in de leerlijn zetten en aan opdrachten en toetsvragen koppelen.

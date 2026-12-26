@@ -37,6 +37,7 @@ import {
   setFilterOptions,
   setZonderGroep,
   storeObservatieOptions,
+  storePeriodes,
 } from './filter-state';
 import { storeTabSoorten } from './filter-tabs';
 import {
@@ -123,6 +124,11 @@ export function setObservatieFilterOptions(options: ObservatieOption[]): void {
  */
 export function setTabSoorten(tab: ListTab, soorten: Iterable<readonly string[]>): void {
   if (storeTabSoorten(tab, soorten) && tab === currentScreen) refresh();
+}
+
+/** The periodes of the tests of the shown year: a higher one than the school has gets an option. */
+export function setToetsPeriodes(periodes: Iterable<unknown>): void {
+  if (storePeriodes(periodes) && currentScreen === 'toetsen') refresh();
 }
 
 // ── The sidebar, button and chips ─────────────────────────────────────────────

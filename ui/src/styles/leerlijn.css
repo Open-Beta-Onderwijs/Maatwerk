@@ -1,0 +1,485 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Instellingen › Doorlopende leerlijn (step M5.6, board 142 A) and its windows. */
+
+.settings-menu__pane[data-item='leerlijn'] > .settings-menu__body {
+  position: relative;
+  gap: 14px;
+}
+.ll-balken {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ll-balken > .et-regel {
+  align-self: stretch;
+}
+.ll-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ll-tel {
+  flex: 1 1 200px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ── The grid ─────────────────────────────────────────────────────────────── */
+.ll-vlak {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+.ll-vlak--rest {
+  grid-template-columns: minmax(0, 1fr) 220px;
+}
+.ll-raster {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card-lg);
+  background: var(--surface);
+}
+.ll-raster__kop,
+.ll-rij {
+  display: grid;
+  min-width: calc(48px + var(--ll-n) * 128px);
+}
+.ll-raster__kop {
+  grid-template-columns: 48px repeat(var(--ll-n), minmax(0, 1fr));
+  background: var(--foot);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ll-raster__kop > span {
+  padding: 9px 10px;
+}
+.ll-raster__kop > span + span {
+  border-left: 1px solid var(--border);
+}
+.ll-raster__hoger {
+  color: var(--warn);
+}
+.ll-rij {
+  grid-template-columns: 48px minmax(0, 1fr);
+  border-top: 1px solid var(--border);
+}
+.ll-klas {
+  padding: 14px 10px;
+  color: var(--accent-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+.ll-cellen {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ll-n), minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  align-content: start;
+  align-items: start;
+  gap: 8px 0;
+  min-height: 64px;
+  padding: 8px 0;
+}
+/* The lines between the periodes; behind the cards. */
+.ll-kolommen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--ll-n), minmax(0, 1fr));
+}
+.ll-kolommen > span {
+  border-left: 1px solid var(--border);
+}
+
+/* ── A hoofdstuk ──────────────────────────────────────────────────────────── */
+.ll-kaart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  margin: 0 6px;
+  padding: 8px 8px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.ll-kaart--los {
+  border-style: dashed;
+}
+.ll-kaart__kop {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.ll-kaart__naam {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.ll-kaart--los .ll-kaart__naam {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ll-kaart__leeg {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ── Onderwerpen ──────────────────────────────────────────────────────────── */
+.ll-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ll-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 1px 8px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.ll-chip--herhaling {
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+}
+.ll-chip--eigen {
+  background: var(--eigen-soft);
+  color: var(--eigen);
+}
+.ll-chip--eigen.ll-chip--herhaling {
+  border-color: var(--eigen-border);
+  background: transparent;
+}
+.ll-chip--rest {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+.ll-chip--rest.ll-chip--eigen {
+  border-color: var(--eigen-border);
+  color: var(--eigen);
+}
+.ll-chip--deel {
+  border-color: var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.ll-chip__naam {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  border-radius: 4px;
+}
+.ll-chip__naam > b {
+  flex: none;
+}
+.ll-chip__tekst {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ll-chip__icoon {
+  display: inline-flex;
+  flex: none;
+}
+/* A whole (sub)domein: as wide as the card, solid edge, and it says so under its name. */
+.ll-chip--heel {
+  flex: 1 1 100%;
+  padding: 4px 7px;
+  border-color: currentcolor;
+  border-radius: 7px;
+}
+.ll-chip--heel > .ll-chip__naam {
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 5px;
+}
+.ll-chip--heel .ll-chip__tekst {
+  flex: 1;
+  min-width: 60px;
+}
+.ll-heel {
+  flex: 1 1 100%;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* A (sub)domein of which a part is chosen, around that part. */
+.ll-deel {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 6px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+.ll-deel .ll-chip {
+  background-color: var(--surface);
+}
+.ll-deel .ll-deel {
+  background: var(--surface);
+}
+.ll-deel__kop {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.ll-deel--eigen > .ll-deel__kop > b {
+  color: var(--eigen);
+}
+.ll-deel__naam {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.ll-deel__tel {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ll-chip__naam:focus-visible,
+.ll-deel__kop:focus-visible {
+  outline: 3px solid var(--accent-ring);
+  outline-offset: 1px;
+}
+
+/* ── Nog niet ingepland ───────────────────────────────────────────────────── */
+.ll-rest {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card-lg);
+  background: var(--surface);
+}
+.ll-rest > h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ll-rest__kop {
+  margin: 4px 0 -2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1200px) {
+  .ll-vlak--rest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Hoofdstuk bewerken ───────────────────────────────────────────────────── */
+.ll-venster .inst-row {
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+#ll-klas {
+  width: 90px;
+}
+.ll-venster .dlg-footer > .et-voet {
+  margin-right: auto;
+}
+.ll-kies {
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+}
+.ll-kies > .et-uitleg {
+  padding: 12px;
+}
+.ll-kies__zoekbalk {
+  position: sticky;
+  z-index: 1;
+  top: -16px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--surface);
+}
+.ll-kies__zoek {
+  width: 100%;
+}
+.ll-kies__domein + .ll-kies__domein {
+  border-top: 1px solid var(--line);
+}
+.ll-kies__balk {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px 5px 12px;
+}
+.ll-kies__kop {
+  flex: 1;
+  font-weight: 700;
+}
+.ll-kies__sub .ll-kies__kop {
+  font-weight: 600;
+}
+.ll-kies__domein--eigen .ll-kies__kop > .et-keuze__naam {
+  color: var(--eigen);
+}
+.ll-kies__klap {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ll-kies__klap > .et-chevron {
+  margin: 0;
+}
+.ll-kies__klap:hover {
+  background: var(--surface-hover);
+}
+.ll-kies__klap:focus-visible {
+  outline: 3px solid var(--accent-ring);
+}
+.ll-kies__in {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 12px 12px 37px;
+}
+.ll-kies__sub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ll-kies__sub > .et-keuzes,
+.ll-kies__sub > .ll-kies__uitleg {
+  padding-left: 25px;
+}
+.ll-kies__uitleg {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ll-kies [hidden] {
+  display: none;
+}
+
+/* The grey label is a button for who may change it. */
+button.ll-deel__kop {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ── Moving ───────────────────────────────────────────────────────────────── */
+.ll-greep {
+  flex: none;
+  padding: 1px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: -2px;
+  cursor: grab;
+}
+.ll-greep:hover {
+  background: var(--surface-hover);
+}
+.ll-greep:focus-visible {
+  outline: 3px solid var(--accent-ring);
+}
+button.ll-chip__naam {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ll-chip:has(> button:hover) {
+  border-color: currentcolor;
+}
+.is-gesleept {
+  opacity: 0.5;
+}
+.ll-kolommen > .is-doel,
+.ll-rest.is-doel {
+  background: var(--accent-soft);
+}
+.ll-kaart.is-doel {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+/* A line where the dragged hoofdstuk comes. */
+.ll-kaart:is(.is-voor, .is-na)::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  content: '';
+}
+.ll-kaart.is-voor::after {
+  top: -6px;
+}
+.ll-kaart.is-na::after {
+  bottom: -6px;
+}
+
+/* What is not planned stays beside the grid while that scrolls. Not when it is only read: nothing in
+   it takes the focus then, so the keyboard could not scroll it. */
+@media (min-width: 1201px) {
+  .ll-rest:not(.ll-rest--lezen) {
+    position: sticky;
+    top: calc(var(--fs-top, 120px) + 4px);
+    max-height: calc(100vh - var(--topbar-h) - var(--fs-top, 120px) - 16px);
+    overflow-y: auto;
+  }
+}
+
+/* No tooltip under a menu or a drag. */
+body:has(.exam-menu, .is-gesleept) > .ov-tip {
+  display: none;
+}

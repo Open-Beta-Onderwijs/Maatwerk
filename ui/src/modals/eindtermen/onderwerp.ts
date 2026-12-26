@@ -67,7 +67,7 @@ export function openOnderwerp(
   const now = () => JSON.stringify([naam.value.trim(), onder.value, bereidt.value]);
   const start = now();
   const change = (l: EindtermenLijst) =>
-    wijzigOnderwerp(l, o.id, {
+    wijzigOnderwerp(l, o, {
       naam: naam.value,
       onder: onder.value,
       ...(bereidt.value === eerste

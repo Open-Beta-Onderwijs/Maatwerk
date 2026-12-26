@@ -669,8 +669,9 @@ never an eindterm, a syllabus number or an examenjaar of an item. So a new editi
   id that is not (yet) known shows as "Onbekend onderwerp", stays, and never refuses a save.
 - An opdracht of several secties holds the ids of all of them; without a vak it can keep what it has. "Kopieer naar…" (another
   sectie) drops the ids of the source's lists and keeps those of the catalogue that the target's vakken also have.
-- **`school.json` `periodes`** 3-5, absent: 5. Lowering changes no exam and no leerlijn: what sits in a higher periode stays
-  and stays visible, and the setting says how many there are.
+- **`school.json` `periodes`** 1-5, absent: 5. Raising is always possible. Lowering is refused while a toets or PO of this
+  school year or later sits in a periode that would go (M5 decision 134, `edit-locks.md` 2.8). It changes no exam and no
+  leerlijn: exams of earlier years and hoofdstukken in a higher periode stay and stay visible, and the setting says how many there are.
 - **`secties.<sectie>.onderwerpTelling`** `"verdeeld"` or `"vol"`, absent: `"verdeeld"`.
 
 ### Sharing a list, and splitting it
@@ -718,7 +719,8 @@ Why it is needed: Opdracht bewerken in 1.3 builds `opdracht.json` from its form 
 `onderwerpen`. The exam window keeps unknown fields of a question, but its herkansing starts blank. An eleventh opgave (M5.7,
 decision 73) also raises: 1.3 reads "XI" as opgave I and would renumber it at the next save.
 
-`periodes` and `onderwerpTelling` do not raise: 1.3 keeps them (it changes the `school.json` it read) and shows 5 periodes.
+`periodes` and `onderwerpTelling` do not raise: 1.3 keeps them (it changes the `school.json` it read) and shows 5 periodes, whatever the
+number, also with 1 or 2. So a teacher on 1.3 can still put an exam in a periode above the number; 1.5 keeps and shows it.
 
 Without the raise, 1.3 neither reads nor writes the two folders (`rights::access::kind_of`: an unknown path is refused) and its Gegevenscontrole
 calls them "Bestand dat Maatwerk niet gebruikt" (a warning; it removes nothing).

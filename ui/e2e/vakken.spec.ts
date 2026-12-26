@@ -411,7 +411,10 @@ test('Combinatievakken: the voorzitter accepts, and finishes an interrupted chan
   await logout(page);
   await login(page);
   await page.locator('.nav-btn[data-screen="instellingen"]').click();
-  await expect(page.locator('.settings-menu__item')).toHaveText(['Eindtermen']);
+  await expect(page.locator('.settings-menu__item')).toHaveText([
+    'Eindtermen',
+    'Doorlopende leerlijn',
+  ]);
 });
 
 test('Combinatievakken: the picker says why vakken cannot be combined', async ({ page }) => {

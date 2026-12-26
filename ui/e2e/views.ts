@@ -14,6 +14,7 @@ import {
   openSettings,
 } from './helpers';
 import { eindtermenSeed, openEindtermen, VENSTERS } from './eindtermen-seed';
+import { LEERLIJN_VENSTERS, leerlijnSeed, openLeerlijn } from './leerlijn-seed';
 import { poSeed } from './po-seed';
 
 export interface View {
@@ -179,6 +180,7 @@ export const VIEWS: View[] = [
     'secties',
     'combinaties',
     'eindtermen',
+    'leerlijn',
     'gemiddelden',
     'rtti',
     'snapshots',
@@ -216,6 +218,32 @@ export const VIEWS: View[] = [
     seed: (p) => eindtermenSeed(p, min),
     open: async (p) => {
       await openEindtermen(p);
+      await open(p);
+      await p.locator('.dlg').last().waitFor();
+    },
+  })),
+  // M5.6: the Doorlopende leerlijn, the same three.
+  {
+    name: 'instellingen-leerlijn-docent',
+    user: 'teacher',
+    target: 'page',
+    seed: (p) => leerlijnSeed(p),
+    open: (p) => openSettings(p, 'leerlijn'),
+  },
+  {
+    name: 'instellingen-leerlijn-voorzitter',
+    user: 'none',
+    target: 'page',
+    seed: (p) => leerlijnSeed(p),
+    open: openLeerlijn,
+  },
+  ...LEERLIJN_VENSTERS.map(({ naam, open }): View => ({
+    name: `modal-leerlijn-${naam}`,
+    user: 'none',
+    target: 'modal',
+    seed: (p) => leerlijnSeed(p),
+    open: async (p) => {
+      await openLeerlijn(p);
       await open(p);
       await p.locator('.dlg').last().waitFor();
     },

@@ -39,8 +39,8 @@ export interface SettingsItem {
   label: string;
   /** Heading the item is listed under; consecutive items with the same group share it. */
   group?: string;
-  /** The grey line under the page title. */
-  intro?: string;
+  /** The grey line under the page title; a function is asked again with every build. */
+  intro?: string | (() => string);
   /** Old ids that open this item (deep links from before step 53b). */
   aliases?: string[];
   /**
@@ -107,6 +107,9 @@ export function forgetSettingsItems(): void {
   remembered.clear();
 }
 
+const introVan = ({ intro }: SettingsItem): string | undefined =>
+  typeof intro === 'function' ? intro() : intro;
+
 /** Builds a menu over `items` (at least one), showing the remembered item or the first. */
 export function settingsMenu(
   key: string,
@@ -151,7 +154,7 @@ export function settingsMenu(
     pane.setAttribute('aria-label', item.label);
     pane.hidden = true;
     pane.append(el('h3', 'settings-menu__title', item.label));
-    if (item.intro) pane.append(el('p', 'settings-menu__intro', item.intro));
+    if (item.intro) pane.append(el('p', 'settings-menu__intro', introVan(item)));
     const body = el('div', 'settings-menu__body');
     pane.append(body);
     // Any edit in a page with settings shows the save bar.
@@ -233,6 +236,9 @@ export function settingsMenu(
         .then((handle) => {
           if (handle) handles.set(item.id, handle);
           else handles.delete(item.id);
+          // After the build: the page has loaded what its line is about.
+          const line = paneById.get(item.id)!.querySelector(':scope > .settings-menu__intro');
+          if (line && typeof item.intro === 'function') line.textContent = item.intro();
           // After the build: what it loaded itself is no change.
           versions.set(item.id, item.version?.() ?? 0);
         })
