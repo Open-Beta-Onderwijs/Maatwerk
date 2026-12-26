@@ -11,6 +11,7 @@ import {
   filterAll,
   filterGroup,
   filterOption,
+  flushTasks,
   readMockJson,
   watchErrors,
   withMock,
@@ -96,6 +97,27 @@ test('a change that comes in while a question is open refuses the save', async (
   await door.evaluate((b: HTMLElement) => b.click());
   await expect(page.locator('.toast').last()).toContainText('gewijzigd');
   expect((await lees(page)).onderwerpen).toEqual(['ow-bio']);
+});
+
+test('an opdracht that a colleague removes while a question is open does not come back', async ({
+  page,
+}) => {
+  await seedOpdrachten(page, {}, { versie: '1.3.0' });
+  await openOpdrachten(page);
+  await bewerk(page);
+  await plus(page).click();
+  await vak(page, /Eenparige/).check();
+  await page.keyboard.press('Escape');
+  await page.locator('#f-opsave').click();
+  const door = page.getByRole('button', { name: 'Toch opslaan' });
+  await expect(door).toBeVisible();
+  await withMock(page, (m, rel) => m.externalDelete(rel), opdrachtBestand());
+  await expect(page.getByText('Deze opdracht is verwijderd door een collega.')).toBeVisible();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await door.click();
+  await expect(door).toHaveCount(0);
+  await flushTasks(page);
+  expect(await lees(page)).toBeNull();
 });
 
 test('what is of another sectie, or may be, has no ✕; the own ones have', async ({ page }) => {

@@ -281,6 +281,8 @@ export async function openOpdrachtModal(
         // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
         if (saved.onderwerpen && !(await vraagVoor15('Deze opdracht heeft onderwerpen.')))
           return null;
+        // The window went meanwhile: a colleague changed or removed the opdracht.
+        if (!d.isOpen) return null;
         // C14: a new opdracht gets its folder, after its record claimed the id (review 1.0 m10).
         if (existing) await Store.upsertOpdracht(saved);
         else await Store.createOpdracht(saved);

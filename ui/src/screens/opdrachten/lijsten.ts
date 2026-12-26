@@ -21,6 +21,7 @@ export function opdrachtLijsten(opdrachten: readonly OpdFields[]): Promise<Opdra
     ? vakkenOf(sectie).flatMap(([key]) => (hun.has(key) ? [key] : []))
     : [...hun].filter((vak) => sectieOf(vak));
   // Not `Store.generation`: that grows with every score too, and these are many files (review M5.8 m4).
+  // A new name in a list of another sectie is not reported to a teacher: it shows after the next change.
   const key = JSON.stringify([
     Store.lijstVersie(),
     Store.getConfigSync().activeYear,
