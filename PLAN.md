@@ -157,6 +157,8 @@ number, date, "user" or "Claude (tell the user)".
 | 137 | (2026-12-26) **Toets bewerken has the order of Nieuwe toets:** Gegevens en groepen, Vragen (or Punten), Observaties; it opens on the first tab. Step 2 of Nieuwe poging has the same order and opens on Vragen. Amends decision 58                                                                                                                                                                                                                                                                                               | user                                                                                             |
 | 138 | (2026-12-26) **The greyed Taxonomie and Cijferbepaling stay in Toets bewerken too,** until M6 (decision 61). For M6: Nieuwe poging gets an option for another cijferbepaling, such as Cesuur, for that poging; the taxonomie is the same for all pogingen of an exam                                                                                                                                                                                                                                                             | user                                                                                             |
 | 139 | (2026-12-26) **The picker of a mixed havo/vwo class (M5.8):** an onderwerp with the same name in both lists stands there once, marked "havo en vwo", also when the two came from separate suggestions and neither is a copy; choosing it links both. Adds to decision 46. A whole subdomein with the same name in both programmes is treated the same way                                                                                                                                                                        | user (the whole subdomein: Claude, tell the user)                                                |
+| 140 | (2026-12-26) **"Nieuwe poging" names the onderwerpen** in the text that says what comes along with "Vragen van het origineel overnemen"                                                                                                                                                                                                                                                                                                                                                                                          | user                                                                                             |
+| 141 | (2026-12-26) **Instellingen › Eindtermen names the toetsvragen and opdrachten that use an onderwerp,** not only their numbers (in M5.8). A toets or opdracht that the reader may not open (`docs/reference/rights.md`) is only counted. No new saved field                                                                                                                                                                                                                                                                       | user (how the names look: Claude, tell the user)                                                 |
 
 ## 2. Working rules
 
@@ -451,7 +453,7 @@ combined exam, a totaal exam).
 
 **Goal:** questions and opdrachten point to onderwerpen, and opdrachten can be found by them.
 
-**Decisions:** 38, 45, 46, 51-53, 63, 70-72, 75, 139.
+**Decisions:** 38, 45, 46, 51-53, 63, 70-72, 75, 139-141.
 
 **Sub-tasks:**
 
@@ -478,7 +480,8 @@ combined exam, a totaal exam).
 
 **Stop 2:** a manual check by the user on a copy of real data, with a 1.3 app next to it.
 
-**Views touched:** Toets bewerken, Nieuwe toets (vragen), Opdracht bewerken, Opdrachten. **Size:** L.
+**Views touched:** Toets bewerken, Nieuwe toets (vragen), Opdracht bewerken, Opdrachten; Nieuwe poging and Instellingen › Eindtermen
+(decisions 140 and 141 only). **Size:** L.
 
 ### M5.9 Results per onderwerp in the Toetsoverzicht
 
@@ -513,6 +516,16 @@ combined exam, a totaal exam).
 **Open points from the check of the format** (M5.4), to settle in this step:
 
 - A question of a mixed class holds the ids of two lists. "Verdeeld" has to divide over the onderwerpen of the student's own list, and count the two ids of one copied onderwerp as one (part of stop 1).
+
+**Open point, before building: the RTTI history graph in the Toetsoverzicht** (user, 2026-12-26: the user looks at it). For a
+havo / vwo exam "RTTI-verloop dit schooljaar, jaarlaag N" still shows havo-only and vwo-only exams, unlike the groepsoverzicht.
+
+- Read in the code at `6c4f76ac`, not tested in the app: `verloopPoints` (`ui/src/modals/exam-overview/rtti-obs.ts`) takes every
+  original exam of the jaarlaag and looks neither at the schoolsoort nor at the chosen groepen of the open exam. `columnsOf`
+  (`ui/src/modals/group-overview/model.ts`) leaves out an exam that none of its classes takes, unless a student has data for it.
+- Proposal, for the user to confirm: only exams that at least one of the open exam's groepen takes, the rule of the groepsoverzicht.
+- It changes which numbers a teacher sees: a failing test first, `/numbers-diff` and the user's OK.
+- The groepsoverzicht and the leerlingprofiel are fine according to the user and stay as they are.
 
 **Stop 2 (numbers):** `/numbers-diff`: today's numbers are identical; a table of the new ones on the fixtures in
 `docs/notes/M5.9-numbers.md`. The user's explicit OK before the merge.

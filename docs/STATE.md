@@ -15,11 +15,10 @@ None that wait. The smaller choices of M5.7 that the user has not seen yet are t
 
 ## M5.8 Onderwerpen on exam questions and opdrachten
 
-Plan: `PLAN.md` section 4, M5.8; decisions 38, 45, 46, 51-53, 63, 70-72, 75, 139.
+Plan: `PLAN.md` section 4, M5.8; decisions 38, 45, 46, 51-53, 63, 70-72, 75, 139-141.
 
-**The branch starts from the open PR #39** (M5.7), at `4e4099fd`, not from `main` (user, 2026-12-26). After the merge of that PR: tag
-the merge commit `step-M5.7`, push the tag, merge `origin/main` into this branch, no rebase. Before that merge the user still tests
-M5.7 on a copy of real data (`docs/manual-test.md`, M-TOE-12 to 16).
+**The branch started from PR #39** (M5.7) before its merge. That PR is merged (2026-12-26, `ec172dc7`, tag `step-M5.7`), and `main` is merged
+into this branch without content changes.
 
 **Baseline:** the gate ran on the same tree today, for PR #39: green, except WebKit on this PC (the three known drag tests, and four that
 failed under load and pass alone).
@@ -27,7 +26,8 @@ failed under load and pass alone).
 **Stop 1 is answered** (user, 2026-12-25): M5 decision 117 is the OK for `questions[].onderwerpen` and `opdracht.json` `onderwerpen`
 as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond that text is a new question.
 
-**Not approved:** the user was sent the screens of b and approved nothing yet; those of d are new. Every choice below is provisional.
+**Approved** (user, 2026-12-26): the nine choices of b, and decisions 140 and 141. **Not approved:** the user got the screens of b and said
+nothing about the screens or the wording as such. The choices of d and of the names (decision 141) are new and provisional.
 
 ### Done
 
@@ -51,8 +51,12 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
 - **e. Rest** (2026-12-26). The mock bridge had what d needs; e2e in `opdracht-onderwerpen.spec.ts`; manual test M-OPD-12 and 13.
   ARIA: `modal-opdracht-edit` has the new field, `modal-opdracht-onderwerpen` and `screen-opdrachten-onderwerpen` are new. No fixture or
   golden changed.
+- **The two answers** (2026-12-26). "Nieuwe poging" names the onderwerpen (decision 140; ARIA `modal-herkansing`). The panel of an onderwerp in
+  Instellingen › Eindtermen names what uses it (decision 141): new command `onderwerp_plekken` (`eindtermen::gebruik::plekken`, rights
+  per file by `Access::may_read`), so `eindtermen_gebruik` and `tests/eindtermen/uitkomst.json` are unchanged. ARIA:
+  `instellingen-eindtermen-gebruik` is new.
 
-### Choices of b, provisional (no answer from the user yet)
+### Choices of b, approved (user, 2026-12-26)
 
 1. Only subdomeinen with onderwerpen get a group; the others stand last, a line each. A programme starts with some fifteen subdomeinen of
    Vaardigheden, which else stand between the leerlijn and the content.
@@ -80,6 +84,15 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
 9. One line of chips on the card, then "+3"; the description gets two lines, and none in an open group with "Past bij de filters".
 10. Both filters are forgotten after the login, unlike Schoolsoort and Vak.
 
+### Choices of the names (decision 141), provisional: Claude (tell the user)
+
+1. A line per toets: the title, with the poging behind it, and in grey under it the schooljaar and the vragen ("2025-2026 · vragen I1, II2").
+   Newest schooljaar first, then by title.
+2. A line per opdracht: the name with its version, by name.
+3. More than five in a column fold away behind "Nog 4".
+4. What the login may not open is one grey line: "1 toets die je niet kunt openen". It counts in the number in the heading.
+5. The names are text only: a click does not open the toets or opdracht.
+
 ### Gotchas
 
 - `eindtermen.spec:977` timed out once in a full run, waiting to click "Eindtermen", and passed 10 of 10 alone; no cause found. If it fails again, look for it.
@@ -88,14 +101,5 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
 - WebKit gives a clicked button no focus: set it before the focus is moved on.
 - `onderwerpen-seed.ts` takes nothing from `grid-driver.ts`: that one imports `views.ts`, which imports the seeds.
 
-### Questions for the user
-
-- "Nieuwe poging" says that the questions come with "de punten, het type, RTTI en bonus / diagnostisch". The onderwerpen come too, but that
-  window is not in the "Views touched" of M5.8, so its text and ARIA snapshot (`modal-herkansing`) are as they were. Recommendation: add
-  "de onderwerpen".
-- Instellingen › Eindtermen counts the toetsvragen and opdrachten that use an onderwerp; a note of M5.5 says that their names come with
-  M5.8, but that page is not in "Views touched" either. Recommendation: do it before step-finish.
-
-**Next action:** `/step-finish` for M5.8 (gate, reviewer, PR), after the answers to the two questions above and what the user says about the
-choices of b and d. First check whether PR #39 is merged: then tag its merge commit `step-M5.7`, push the tag and merge `origin/main` into this
-branch (no rebase). Stop 2 is the user's: M-TOE-16, M-TOE-17, M-OPD-12 and M-OPD-13 on a copy of real data, with a 1.3 app next to it.
+**Next action:** `/step-finish` for M5.8 (gate, reviewer, PR), after what the user says about the choices of d and of the names.
+Stop 2 is the user's: M-TOE-16, M-TOE-17, M-OPD-12, M-OPD-13 and M-OPD-14 on a copy of real data, with a 1.3 app next to it.

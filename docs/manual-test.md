@@ -357,6 +357,8 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       log in as a teacher of that sectie: the first ones are grey without ✕, and stay after a save. Filter on Onderwerp and on "Periode in de leerlijn".
 - [ ] **M-OPD-13** (1.5, stop 2 of M5.8) With Maatwerk 1.3 open on the same copy: after the first save with onderwerpen 1.3 can still
       open the opdrachten, toetsen and grades, and says that it can only read. Nothing in the folder changes when 1.3 is closed.
+- [ ] **M-OPD-14** (1.5, stop 2 of M5.8) Instellingen › Eindtermen: click an onderwerp that is linked. Under it stand the toetsen with their
+      vragen (also of a poging and of an earlier schooljaar) and the opdrachten with their version. As a docent the same names are there to read.
 
 ## Gebruikers and School (admin) (M-ADM)
 

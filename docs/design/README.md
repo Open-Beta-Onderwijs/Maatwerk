@@ -1059,7 +1059,9 @@ onderwerpen laden…" (only with suggestions). Every change saves at once.
 - A subdomein shows code, name, CE / SE, "Keuze" and its eindtermen; more than three fold away. Onderwerpen are chips with
   a ⋮ menu: Hernoemen, Naar voren, Naar achteren, Verplaatsen, "Bereidt voor op…" (own domeinen), Verwijderen. "+ Onderwerp"
   becomes a field: Enter adds and stays, Escape closes.
-- A click on a chip opens its use under the chips: opdrachten, toetsvragen, place in the leerlijn.
+- A click on a chip opens its use under the chips: opdrachten by name and version, toetsen with the schooljaar and their
+  vragen, and the place in the leerlijn. More than five in a column fold away ("Nog 4"); what the login may not open is only
+  counted (M5 decision 141).
 - New suggestions are dashed chips with "Nieuw" and "Toevoegen"; an amber bar counts what is new or ends and opens
   "Wijzigingen bekijken". A docent sees "Vervalt", not what is new.
 - A colleague changed the list: an amber bar with "Opnieuw laden", which keeps what is typed. Saving without it works on
