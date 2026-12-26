@@ -136,24 +136,6 @@ textarea:where(*)::placeholder {
   height: var(--h-control);
 }
 
-/* Dense tables (question editor): 26 px controls, as high as its toggles. */
-.questions-table select,
-.questions-table input:not([type='checkbox']) {
-  height: 26px;
-  padding: 0 4px 0 8px;
-  border-radius: 6px;
-  font-size: var(--fs-secondary);
-}
-table.questions-table .tog-btn {
-  height: 26px;
-  min-width: 24px;
-  padding: 0 6px;
-  font-size: var(--fs-caption);
-}
-table.questions-table .rtti-btn {
-  min-width: 36px;
-}
-
 /* Search field in a screen header: 220 px, magnifier inside. */
 .search-input {
   width: 220px;

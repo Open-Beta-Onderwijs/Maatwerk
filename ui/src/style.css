@@ -5,6 +5,7 @@
 @import './styles/controls.css';
 @import './styles/dialog.css';
 @import './styles/toetsen.css';
+@import './styles/toets-vragen.css';
 @import './styles/rubrics.css';
 @import './styles/po.css';
 @import './styles/scores.css';
@@ -510,63 +511,6 @@ body::after {
   width: 108px;
 }
 
-/* Section (Opgave) buttons in questions editor */
-.sec-btn-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  max-width: 240px;
-}
-.sec-btn {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 3px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  background: var(--bg);
-  cursor: pointer;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text);
-  transition:
-    background 0.08s,
-    color 0.08s;
-  line-height: 20px;
-}
-.sec-btn:hover {
-  background: var(--surface-hover);
-}
-.sec-btn.selected {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-.sec-btn.locked {
-  cursor: default;
-  opacity: 0.6;
-}
-/* seq mode: empty placeholder buttons, fully inactive */
-.sec-btn.sec-btn-inactive {
-  pointer-events: none;
-  opacity: 1;
-}
-
-/* Equal-width RTTI buttons in questions table */
-.rtti-btn {
-  min-width: 36px;
-  text-align: center;
-}
-
-/* Nr display cell in questions table */
-.qi-nr-display {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent-text);
-  min-width: 32px;
-  text-align: center;
-  padding: 0 4px;
-}
-
 /* ── Forms ────────────────────────────────────────────────────────────────── */
 .form-group {
   display: flex;
@@ -602,44 +546,6 @@ body::after {
   display: flex;
   gap: 8px;
   margin-top: 8px;
-}
-
-/* ── Questions table ──────────────────────────────────────────────────────── */
-.questions-scroll {
-  max-height: 420px;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-}
-.questions-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.questions-table th {
-  background: var(--bg);
-  text-align: left;
-  padding: 7px 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-.questions-table td {
-  padding: 5px 6px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: middle;
-}
-.questions-table tr:last-child td {
-  border-bottom: none;
-}
-.questions-table input[type='text'],
-.questions-table input[type='number'] {
-  /* Dense table: height, padding, radius and font as the selects next to them (controls.css,
-   * review 13 m4). */
-  width: 100%;
 }
 
 /* ── CSV preview table ────────────────────────────────────────────────────── */

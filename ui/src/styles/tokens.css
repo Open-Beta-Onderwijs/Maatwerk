@@ -276,6 +276,8 @@ html[data-theme='dark'][data-accent='zwart'] .po-sc-table {
   --trend-strong-down: #d92d20;
   /* The pressed option of a segmented control. */
   --segment-pressed: var(--surface);
+  /* The bar that changes several questions at once (Toets bewerken), with white text. */
+  --q-balk: #2e3e50;
   /* A rendered page: white paper in both themes. */
   --paper: #ffffff;
   /* The AI providers' monograms (editor/ai/dom.ts): a tile with white letters. The letters alone
@@ -301,6 +303,7 @@ html[data-theme='dark'][data-accent='zwart'] .po-sc-table {
   --toast-success: #1e7b3c;
 }
 html[data-theme='dark'] {
+  --q-balk: #3a414c;
   --tip-bg: #e7eaf0;
   --tip-text: #1b2230;
   --tip-mute: #4a5363;

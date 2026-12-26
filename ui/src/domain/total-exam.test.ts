@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { calcResults } from './grades';
-import { cascadeStructure, questionLabel, STRUCTURE_OPTIONS } from './question-structure';
+import { numbered, questionLabel, STRUCTURE_OPTIONS } from './question-structure';
 import { isTotalExam, totalExamProblem, totalMaxima, totalQuestions } from './total-exam';
 import type { Exam, QuestionScores } from './types';
 
@@ -78,8 +78,7 @@ describe('total exam structure', () => {
       value: 'total',
       label: 'Alleen puntentotaal (geen losse opgaven en vragen)',
     });
-    const qs = totalQuestions(28, 4, 0);
-    cascadeStructure(qs, [1, null, null], 'total');
+    const qs = numbered(totalQuestions(28, 4, 0), 'total');
     expect(qs.map((q) => questionLabel(q, 'total'))).toEqual(['P', 'B', 'D']);
     expect(qs.some((q) => 'section' in q || 'number' in q)).toBe(false);
   });

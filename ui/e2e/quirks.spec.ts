@@ -462,7 +462,7 @@ test('B24: a question added after a deletion gets a new id', async ({ page }) =>
   await login(page);
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
   await examMenuItem(page, examId, 'Toets bewerken');
-  await page.locator('.qi-del[data-qi="0"]').click();
+  await page.locator('.q-rij[data-qi="0"] .qi-del').click();
   await page.locator('#f-addq').click();
   await page.locator('#f-esave').click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();

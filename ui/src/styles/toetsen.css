@@ -506,75 +506,6 @@ button.tcard-title:hover {
 .exam-total-row .form-group.exam-stepper {
   width: 120px;
 }
-.exam-edit-body .questions-scroll {
-  flex: 1 1 auto;
-  min-height: 160px;
-  max-height: none;
-  padding: 0 var(--dlg-pad-x);
-  border: 0;
-  border-radius: 0;
-}
-.exam-edit-body .questions-table {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-.exam-edit-body .questions-table th {
-  padding: 12px 6px 8px;
-  background: var(--surface);
-  border-bottom: 2px solid var(--border);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-.exam-edit-body .questions-table td {
-  padding: 5px 6px;
-}
-/* Segmented: light grey unselected, solid accent with white text selected (spec 4.11). */
-.exam-edit-body .sec-btn-group {
-  flex-wrap: nowrap;
-  max-width: none;
-}
-.exam-edit-body .sec-btn,
-.exam-edit-body table.questions-table .tog-btn {
-  min-width: 26px;
-  height: 26px;
-  padding: 0 5px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  font-size: var(--fs-caption);
-  font-weight: 400;
-  line-height: 1;
-}
-.exam-edit-body table.questions-table .rtti-btn {
-  min-width: 32px;
-}
-.exam-edit-body .sec-btn.selected,
-.exam-edit-body table.questions-table .tog-btn.selected {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-}
-.exam-edit-body .sec-btn.sec-btn-inactive {
-  background: transparent;
-}
-.exam-edit-body .kind-sel {
-  width: 116px;
-}
-.exam-edit-body .qi-del {
-  width: 28px;
-  height: 28px;
-}
-.exam-edit-body .qi-del svg {
-  width: 14px;
-  height: 14px;
-}
-.exam-add-q {
-  margin: 12px 0 20px;
-  border-style: dashed;
-  color: var(--accent-text);
-}
 .exam-edit-obs,
 .exam-edit-body > .exam-lock-block {
   flex: none;
@@ -600,8 +531,7 @@ button.tcard-title:hover {
   flex-wrap: wrap;
   gap: 6px;
 }
-.exam-obs-chip,
-table.questions-table .exam-obs-chip {
+.exam-obs-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;

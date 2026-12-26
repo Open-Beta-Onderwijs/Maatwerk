@@ -43,13 +43,17 @@ export interface EindtermenPagina {
  * Before a save that makes Maatwerk 1.3 read-only for the whole school. True: go on. Annuleren has
  * the focus, and nothing is written then.
  */
-export async function magOpslaan(wat = 'eindtermen'): Promise<boolean> {
+export const magOpslaan = (wat = 'eindtermen'): Promise<boolean> =>
+  vraagVoor15(`Er zijn op school nog geen ${wat} opgeslagen.`);
+
+/** The same for a toets with something new; `aanleiding` is the sentence that says what. */
+export async function vraagVoor15(aanleiding: string): Promise<boolean> {
   // The demo has no colleagues and no other version.
   if (__MAATWERK_DEMO__) return true;
   // An unreadable `school.json` asks too: better once too often.
   if (!(await Store.eersteEindtermen().catch(() => true))) return true;
   return confirmDialog(
-    `Er zijn op school nog geen ${wat} opgeslagen. Zodra je dit opslaat, kan iedereen met ` +
+    `${aanleiding} Zodra je dit opslaat, kan iedereen met ` +
       'een oudere versie van Maatwerk alleen nog lezen. Dat geldt voor de hele school, ook voor andere secties.',
     {
       title: 'Heeft iedereen Maatwerk 1.5?',

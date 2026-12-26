@@ -144,6 +144,17 @@ export async function chooseVak(page: Page, subject: string): Promise<void> {
   await expect(tile).toHaveAttribute('aria-pressed', 'true');
 }
 
+/** Row `i` of the question table (Toets bewerken, Nieuwe toets step 2). */
+export const vraag = (page: Page, i: number): Locator =>
+  page.locator(`.questions-table .q-rij[data-qi="${i}"]`);
+
+/** Types the maximum of a question in Toets bewerken. */
+export async function typePunten(page: Page, i: number, punten: number): Promise<void> {
+  const field = vraag(page, i).locator('.spin-val');
+  await field.fill(String(punten));
+  await field.press('Tab');
+}
+
 /** Opens the app and logs in (default: the nat teacher). */
 export async function login(page: Page, subject = 'nat', userId = TEACHER): Promise<void> {
   await page.goto('/');

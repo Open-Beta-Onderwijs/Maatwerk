@@ -5,8 +5,6 @@ import {
   addOpgave,
   addQuestion,
   blankQuestions,
-  cascadeStructure,
-  extractBoundaries,
   examQuestionLabels,
   freshQuestion,
   MAX_OPGAVEN,
@@ -17,34 +15,35 @@ import {
   questionLabel,
   questionLabels,
   removeQuestion,
-  sectionLabels,
   splitFrom,
 } from './question-structure';
 
-describe('question structure', () => {
-  it('a section past the twentieth keeps the last label (review 1.0 n37)', () => {
-    const qs = blankQuestions(2);
-    cascadeStructure(qs, [1, 22], 'roman');
-    expect(qs.map((q) => q.section)).toEqual(['I', 'XX']);
-    cascadeStructure(qs, [1, 22], 'alpha2');
-    expect(qs.map((q) => q.section)).toEqual(['A', 'T']);
+/** Questions q1, q2, … in the opgaven `sizes`, numbered through. */
+function exam(sizes: number[], mode: string): NumberedQuestion[] {
+  let qs: NumberedQuestion[] = [];
+  let n = 0;
+  sizes.forEach((size, o) => {
+    for (let i = 0; i < size; i++) {
+      const q = freshQuestion(`q${++n}`, qs[qs.length - 1]);
+      qs = i === 0 && o > 0 ? addOpgave(qs, q, mode) : addQuestion(qs, qs.length - 1, q, mode);
+    }
   });
+  return qs;
+}
 
-  it('numbers in each mode from the same boundaries', () => {
-    const labels = (mode: string) => {
-      const qs = blankQuestions(3);
-      cascadeStructure(qs, [1, null, 2], mode);
-      return qs.map((q) => questionLabel(q, mode));
-    };
+describe('question structure', () => {
+  it('numbers in each mode from the same opgaven', () => {
+    const labels = (mode: string) => exam([2, 1], mode).map((q) => questionLabel(q, mode));
     expect(labels('roman')).toEqual(['I1', 'I2', 'II3']);
     expect(labels('alpha2')).toEqual(['A1', 'A2', 'B3']);
     expect(labels('alpha')).toEqual(['1a', '1b', '2a']);
-    expect(labels('seq')).toEqual(['1', '2', '3']);
+    const seq = numbered(blankQuestions(3), 'seq');
+    expect(seq.map((q) => questionLabel(q, 'seq'))).toEqual(['1', '2', '3']);
   });
 
   it('shows a lone vraag in an alpha opgave without its letter (user, 2026-12-10)', () => {
-    const qs = blankQuestions(10);
-    cascadeStructure(qs, [1, null, null, 2, 3, 4, null, 5, 6, null], 'alpha');
+    const sizes = [3, 1, 1, 2, 1, 2];
+    const qs = exam(sizes, 'alpha');
     expect(qs.map((q) => questionLabel(q, 'alpha')).join(' ')).toBe(
       '1a 1b 1c 2a 3a 4a 4b 5a 6a 6b',
     );
@@ -52,29 +51,18 @@ describe('question structure', () => {
     // Display only: the saved number keeps its letter.
     expect(qs[3]!.number).toBe('a');
     // Other modes number straight through and do not change.
-    cascadeStructure(qs, [1, null, null, 2, 3, 4, null, 5, 6, null], 'roman');
-    expect(questionLabels(qs, 'roman').slice(2, 5)).toEqual(['I3', 'II4', 'III5']);
+    expect(questionLabels(exam(sizes, 'roman'), 'roman').slice(2, 5)).toEqual([
+      'I3',
+      'II4',
+      'III5',
+    ]);
   });
 
   it('labels an exam by its structure mode', () => {
-    const qs = blankQuestions(3);
-    cascadeStructure(qs, [1, null, 2], 'alpha');
+    const qs = exam([2, 1], 'alpha');
     const labels = examQuestionLabels({ questions: qs, structureMode: 'alpha' });
     expect([...labels.values()]).toEqual(['1a', '1b', '2']);
     expect(examQuestionLabels({ questions: qs, structureMode: 'total' }).get('q1')).toBe('q1');
-  });
-
-  it('reads the boundaries back from numbered questions', () => {
-    const qs = blankQuestions(4);
-    cascadeStructure(qs, [1, null, 3, null], 'roman');
-    expect(extractBoundaries(qs, 'roman')).toEqual([1, null, 3, null]);
-    expect(extractBoundaries([], 'roman')).toEqual([]);
-  });
-
-  it('has ten section buttons in every mode', () => {
-    for (const mode of ['roman', 'alpha2', 'alpha', 'seq']) {
-      expect(sectionLabels(mode)).toHaveLength(10);
-    }
   });
 });
 
@@ -86,18 +74,6 @@ describe('opgaven (M5 decision 59)', () => {
     alpha2: ['A', 'B', 'C', 'D'],
   };
 
-  /** Questions q1, q2, … in the opgaven `sizes`, numbered through. */
-  const exam = (sizes: number[], mode: string) => {
-    let qs: NumberedQuestion[] = [];
-    let n = 0;
-    sizes.forEach((size, o) => {
-      for (let i = 0; i < size; i++) {
-        const q = freshQuestion(`q${++n}`, qs[qs.length - 1]);
-        qs = i === 0 && o > 0 ? addOpgave(qs, q, mode) : addQuestion(qs, qs.length - 1, q, mode);
-      }
-    });
-    return qs;
-  };
   const labels = (qs: NumberedQuestion[], mode: string) => questionLabels(qs, mode).join(' ');
   const ids = (qs: NumberedQuestion[]) => qs.map((q) => q.id).join(' ');
 

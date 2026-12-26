@@ -58,6 +58,14 @@ export function questionSummary(questions: readonly Question[], total = false): 
   return [`${n} ${n === 1 ? 'vraag' : 'vragen'}`, points, ...cats].join(' · ');
 }
 
+/** "3 vragen · 9 punten (+2 bonus)": the heading of an opgave; diagnostic points do not count. */
+export function opgaveSummary(questions: readonly Question[]): string {
+  const t = pointTotals(questions);
+  const n = questions.length;
+  const points = `${formatNumber(t.normal)} ${t.normal === 1 ? 'punt' : 'punten'}`;
+  return `${n} ${n === 1 ? 'vraag' : 'vragen'} · ${points}${t.bonus > 0 ? ` (+${formatNumber(t.bonus)} bonus)` : ''}`;
+}
+
 /**
  * The meta line of a card; a diagnostic test says it does not count instead of its wegingen. A PO
  * has no N-term and ends with its projectgroepen (spec 4.13).

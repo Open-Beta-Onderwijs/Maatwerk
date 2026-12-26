@@ -19,20 +19,16 @@ import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
 import { toast } from '../shell/toast';
 import { isTicked } from '../components/form';
+import { newIn15 } from '../domain/exam-version';
 import { attemptCode, questionSummary, resitObsIds } from '../domain/exam-info';
 import { formatNTerm } from '../domain/format';
-import { compareNames, nextQuestionId } from '../domain/ids';
+import { compareNames } from '../domain/ids';
 import { isPo } from '../domain/po';
 import { CHANGE_AFTER_SCORES } from '../domain/question-locks';
 import { obsHasToetstype } from '../domain/rubric';
-import {
-  cascadeStructure,
-  extractBoundaries,
-  type NumberedQuestion,
-  questionLabels,
-} from '../domain/question-structure';
+import { numbered, type NumberedQuestion } from '../domain/question-structure';
 import { testBadgeHtml } from '../components/test-badge';
-import type { Exam, QuestionKind, Rtti } from '../domain/types';
+import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
@@ -50,7 +46,7 @@ import {
 } from './exam-fields';
 import { examSteps, openNewExamModal } from './toets-nieuw';
 import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
-import { questionRow } from './toets-edit-row';
+import { VRAGEN_HTML, type VragenControls, wireVragen } from './toets-edit-vragen';
 import { isTotalExam } from '../domain/total-exam';
 import { examVakken, fitsExamVakken } from '../domain/vakken';
 import {
@@ -63,6 +59,7 @@ import {
 } from './exam-groepen';
 import { renumberFor } from '../domain/renumber';
 import { removeObsIndications } from './obs-removal';
+import { vraagVoor15 } from './eindtermen/pagina';
 import { askMissingVakken } from './obs-vakken';
 import {
   hasVakField,
@@ -166,12 +163,10 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
   const mode = exam.structureMode ?? 'roman';
   // "Alleen puntentotaal" (step 47): three steppers instead of the question table.
   const total = isTotalExam(exam);
-  const questions = exam.questions as NumberedQuestion[];
-  // Ids the exam had when the editor opened: a colleague may enter scores for them meanwhile,
-  // so a deleted id is never handed out again (review 10 m4).
-  const openedIds = questions.map((q) => ({ id: q.id }));
-  const boundaries = extractBoundaries(questions, mode);
-  cascadeStructure(questions, boundaries, mode);
+  const stored = exam.questions as NumberedQuestion[];
+  // An existing exam keeps the numbers it has until the user changes its opgaven (M5.7b).
+  const unnumbered = !isEdit || stored.some((q) => q.section == null || q.number == null);
+  const questions = unnumbered && !total ? numbered(stored, mode) : stored;
 
   // A new test has no vak yet: the active one (as the Store saves it).
   const withVak: Exam = { ...exam, subject: exam.subject ?? Store.getActiveSubject() ?? undefined };
@@ -261,24 +256,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       ${stepperField('N-term', 'f-enterm2', { value: exam.n_term ?? 1, shown: formatNTerm(exam.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
     </div>
     ${isEdit ? GROEPEN_FIELD : ''}
-    ${
-      total
-        ? totalPointsHtml(exam, highest)
-        : `<div class="questions-scroll">
-      <table class="questions-table">
-        <thead><tr>
-          <th>Opgave</th>
-          <th>Vr.</th>
-          <th>Max punten</th>
-          <th>B / D</th>
-          <th>RTTI</th>
-          <th aria-label="Verwijderen"></th>
-        </tr></thead>
-        <tbody id="f-qbody"></tbody>
-      </table>
-      <button type="button" class="btn btn--secondary exam-add-q" id="f-addq">+ Vraag toevoegen</button>
-    </div>`
-    }
+    ${total ? totalPointsHtml(exam, highest) : VRAGEN_HTML}
     ${obsSection}
     `,
     onShow: (el: HTMLElement, d) => {
@@ -303,10 +281,11 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       }
 
       const summary = el.querySelector<HTMLElement>('#f-exam-summary')!;
+      let vragen: VragenControls | null = null;
       const refreshSummary = () => {
         summary.textContent = total
           ? questionSummary(readTotalQuestions(el, questions), true)
-          : questionSummary(questions);
+          : questionSummary(vragen?.read() ?? questions);
       };
 
       wireSpinners(el);
@@ -362,80 +341,29 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         wirePeriode(el);
       }
 
-      // A total exam: the steppers update the summary; no table to wire.
-      const tbody = el.querySelector<HTMLElement>('#f-qbody');
-      const totalRow = el.querySelector<HTMLElement>('#f-total-points');
-      for (const type of ['click', 'change', 'keyup'])
-        totalRow?.addEventListener(type, refreshSummary);
-
-      function renderQRows() {
-        if (!tbody) {
-          refreshSummary();
-          return;
-        }
-        cascadeStructure(questions, boundaries, mode);
-        const labels = questionLabels(questions, mode);
-        tbody.innerHTML = questions
-          .map((q, i) => questionRow(q, i, mode, labels[i]!, hasScores, highest))
-          .join('');
-        refreshSummary();
-      }
-
-      const select = (btn: Element, cls: string) =>
-        btn
-          .closest('.btn-toggle-group')
-          ?.querySelectorAll(cls)
-          .forEach((b) => b.classList.toggle('selected', b === btn));
-
       // Decision 11: a max or soort change of a question that may have scores asks once.
-      const openedSet = new Set(openedIds.map((q) => q.id));
+      const openedIds = new Set(stored.map((q) => q.id));
       let changeOk = false;
       const mayChange = async (q: NumberedQuestion): Promise<boolean> => {
-        if (!hasScores || !openedSet.has(q.id) || changeOk) return true;
+        if (!hasScores || !openedIds.has(q.id) || changeOk) return true;
         changeOk = await confirmDialog(CHANGE_AFTER_SCORES, { okLabel: 'Doorgaan' });
         return changeOk;
       };
 
-      tbody?.addEventListener('click', async (e) => {
-        const target = e.target as HTMLElement;
-        const btn = target.closest<HTMLElement>('.sec-btn, .pts-btn, .rtti-btn, .qi-del');
-        if (!btn || (btn as HTMLButtonElement).disabled) return;
-        const i = Number(btn.dataset.qi);
-        const q = questions[i];
-        if (!q) return;
-        if (btn.matches('.sec-btn')) {
-          if (i === 0) return;
-          boundaries[i] = Number(btn.dataset.sec);
-          renderQRows();
-        } else if (btn.matches('.pts-btn')) {
-          if (q.max_points === Number(btn.dataset.pts) || !(await mayChange(q))) return;
-          q.max_points = Number(btn.dataset.pts);
-          select(btn, '.pts-btn');
-          refreshSummary();
-        } else if (btn.matches('.rtti-btn')) {
-          q.rtti = btn.dataset.rtti as Rtti;
-          select(btn, '.rtti-btn');
-          refreshSummary();
-        } else {
-          questions.splice(i, 1);
-          boundaries.splice(i, 1);
-          if (boundaries.length > 0) boundaries[0] = 1;
-          renderQRows();
-        }
-      });
-
-      tbody?.addEventListener('change', async (e) => {
-        const target = e.target as HTMLSelectElement;
-        const q = questions[Number(target.dataset.qi)];
-        if (target.matches('.kind-sel') && q) {
-          if (!(await mayChange(q))) {
-            target.value = q.kind ?? 'normal';
-            return;
-          }
-          q.kind = target.value as QuestionKind;
-          refreshSummary();
-        }
-      });
+      // After `wireSpinners`: the steppers in the table are the table's own.
+      if (!total)
+        vragen = wireVragen(el, questions, {
+          mode,
+          hasScores,
+          highest,
+          mayChange,
+          onChange: refreshSummary,
+        });
+      refreshSummary();
+      // A total exam: the steppers update the summary; no table to wire.
+      const totalRow = el.querySelector<HTMLElement>('#f-total-points');
+      for (const type of ['click', 'change', 'keyup'])
+        totalRow?.addEventListener(type, refreshSummary);
 
       const deselectedObs = new Set<string>();
       const hasAttempts = isEdit && !exam.parent_id && Store.examHasResits(exam.id, toetsYear);
@@ -465,35 +393,14 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         }),
       );
 
-      el.querySelector('#f-addq')?.addEventListener('click', async () => {
-        if (
-          hasScores &&
-          !(await confirmDialog(
-            'Er zijn al scores ingevoerd voor deze toets. Een toegevoegde vraag kan achteraf niet meer worden verwijderd. Wil je doorgaan?',
-            { okLabel: 'Doorgaan' },
-          ))
-        )
-          return;
-        const last = questions[questions.length - 1];
-        questions.push({
-          id: nextQuestionId([...questions, ...openedIds]),
-          section: last?.section ?? 'I',
-          number: Number(last?.number ?? 0) + 1,
-          max_points: last?.max_points ?? 2,
-          rtti: 'T1',
-        });
-        boundaries.push(null);
-        renderQRows();
-      });
-
       // One save per click; a refusal keeps the dialog open (review 1.0 M9).
       const saveBtn = el.querySelector<HTMLButtonElement>('#f-esave')!;
       saveBtn.addEventListener(
         'click',
         () =>
           void runSave(saveBtn, async () => {
+            const next = vragen?.read() ?? readTotalQuestions(el, questions);
             if (total) {
-              const next = readTotalQuestions(el, questions);
               // Decision 11: a changed maximum after scores asks first.
               if (
                 hasScores &&
@@ -501,12 +408,10 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
                 !(await mayChange(questions[0]!))
               )
                 return;
-              questions.splice(0, questions.length, ...next);
             }
-            cascadeStructure(questions, boundaries, mode);
             const title = el.querySelector<HTMLInputElement>('#f-etitle2')!.value.trim();
             const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-enterm2'));
-            if (!title || isNaN(nterm) || questions.length === 0) {
+            if (!title || isNaN(nterm) || next.length === 0) {
               toast('Vul alle velden in en zorg voor minstens één vraag.', 'error');
               return;
             }
@@ -535,6 +440,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
               title,
               n_term: nterm,
               structureMode: mode,
+              questions: next,
               obs_ids,
               ...top,
             };
@@ -558,6 +464,9 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
               ? null
               : await askMissingVakken({ ...withVak, ...original }, obs_ids);
             if (!obsLocked && !widenObs) return;
+            // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
+            const nieuw = newIn15(original);
+            if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return;
             const resits: Exam[] = hasAttempts ? Store.getResitsSync(exam.id, toetsYear) : [];
             if (resits.length) {
               // With attempts the family is saved at once (decision 5): the core checks every
@@ -592,11 +501,19 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             else void renderToetsen();
           }),
       );
-      renderQRows();
 
       // A new exam (step 2) is unsaved as a whole; an existing one once its form changed.
-      const initialForm = formSnapshot(el);
-      guardModalClose(() => !isEdit || formSnapshot(el) !== initialForm);
+      // Choosing questions for the bar is no change, so the table counts by what it would save.
+      const state = () =>
+        JSON.stringify([
+          vragen?.read(),
+          ...[...el.querySelectorAll<HTMLInputElement>('.q-punten .spin-val')].map((i) => i.value),
+          ...[
+            ...el.querySelectorAll('.exam-edit-top, .groepen-field, #f-total-points, #f-obs-group'),
+          ].map(formSnapshot),
+        ]);
+      const initial = state();
+      guardModalClose(() => !isEdit || state() !== initial);
     },
   });
 }

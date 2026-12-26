@@ -12,6 +12,8 @@ import {
   readMockJson,
   schoolWithVakken,
   seedFiles,
+  typePunten,
+  vraag,
   watchErrors,
   withMock,
   YEAR,
@@ -544,16 +546,16 @@ test.describe('Toets bewerken (spec 4.11)', () => {
 
     const summary = page.locator('#f-exam-summary');
     await expect(summary).toContainText('3 vragen');
-    await page.locator('.pts-btn[data-qi="0"][data-pts="10"]').click();
-    await page.locator('.rtti-btn[data-qi="0"][data-rtti="I"]').click();
+    await typePunten(page, 0, 10);
+    const row = vraag(page, 0);
+    await row.getByRole('button', { name: 'I (inzicht)' }).click();
     await expect(summary).toContainText(/I: 10 \(\d+%\)/);
     // Review 20 m5: the row buttons expose their state.
-    for (const sel of [
-      '.rtti-btn[data-qi="0"][data-rtti="I"]',
-      '.pts-btn[data-qi="0"][data-pts="10"]',
-    ])
-      await expect(page.locator(sel)).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('.kind-sel[data-qi="0"]').selectOption('bonus');
+    await expect(row.getByRole('button', { name: 'I (inzicht)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await row.getByRole('button', { name: 'Bonus' }).click();
     await expect(summary).toContainText('(+10 bonus)');
     await expect(summary).toContainText('I: 0 (0%)');
   });
@@ -953,25 +955,31 @@ test('after scores a max or soort change asks once; a max below an entered score
   await login(page);
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
   await examMenuItem(page, examId, 'Toets bewerken');
-  const pts = (qi: number, n: number) => page.locator(`.pts-btn[data-qi="${qi}"][data-pts="${n}"]`);
-  await expect(pts(1, m1 - 1)).toBeDisabled();
-  await expect(pts(1, m1 - 1)).toHaveAttribute('title', new RegExp(`score van ${m1} ingevoerd`));
-  await expect(pts(0, 0)).toBeDisabled();
-  await expect(pts(0, 1)).toBeEnabled();
+  const punten = (i: number) => vraag(page, i).locator('.spin-val');
+  const lager = (i: number) => vraag(page, i).locator('.spin-minus');
+  await expect(lager(1)).toBeDisabled();
+  await expect(vraag(page, 1).locator('.q-punten')).toHaveAttribute(
+    'title',
+    new RegExp(`score van ${m1} ingevoerd`),
+  );
+  // Typing below it: refused with the reason.
+  await typePunten(page, 1, m1 - 1);
+  await expect(punten(1)).toHaveValue(String(m1));
+  await expect(page.locator('.toast').last()).toContainText(`score van ${m1} ingevoerd`);
+  await expect(lager(0)).toBeEnabled();
 
   const next = m0 === 10 ? 9 : m0 + 1;
-  await pts(0, next).click();
+  await typePunten(page, 0, next);
   const ask = page.locator('.dlg', { hasText: 'veranderen de cijfers' });
   await expect(ask).toBeVisible();
   await ask.getByRole('button', { name: 'Annuleren' }).click();
   await expect(ask).toHaveCount(0);
-  await expect(pts(0, m0)).toHaveClass(/selected/);
-  await expect(pts(0, next)).not.toHaveClass(/selected/);
-  await pts(0, next).click();
+  await expect(punten(0)).toHaveValue(String(m0));
+  await typePunten(page, 0, next);
   await ask.getByRole('button', { name: 'Doorgaan' }).click();
-  await expect(pts(0, next)).toHaveClass(/selected/);
+  await expect(punten(0)).toHaveValue(String(next));
   // Asked once per editor: the soort change goes straight through.
-  await page.locator('.kind-sel[data-qi="2"]').selectOption('bonus');
+  await vraag(page, 2).getByRole('button', { name: 'Bonus' }).click();
   await expect(ask).toHaveCount(0);
   await page.locator('#f-esave').click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -1041,7 +1049,7 @@ test.describe('editing a family (review 20 m6)', () => {
     await toetsen(page);
     await menu(page, original.id, 'attempt', 'Toets bewerken');
     // The original itself has no scores: adding a question does not ask.
-    const questions = page.locator('.questions-table tbody tr');
+    const questions = page.locator('.questions-table .q-rij');
     const n = await questions.count();
     await page.locator('#f-addq').click();
     await expect(questions).toHaveCount(n + 1);

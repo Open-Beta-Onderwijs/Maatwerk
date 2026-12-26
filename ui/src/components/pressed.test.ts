@@ -35,11 +35,11 @@ describe('mirrorPressed (review 20 m5)', () => {
     // A question row added later.
     root.insertAdjacentHTML(
       'beforeend',
-      '<div class="sec-btn-group"><button class="sec-btn selected">A</button></div>',
+      '<div class="exam-chips"><button class="tog-btn q-rtti selected">R</button></div>',
     );
     await tick();
-    expect(root.querySelector('.sec-btn')!.getAttribute('aria-pressed')).toBe('true');
-    expect(root.querySelector('.sec-btn-group')!.getAttribute('role')).toBe('group');
+    expect(root.querySelector('.q-rtti')!.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('.exam-chips')!.getAttribute('role')).toBe('group');
 
     stop();
     two!.classList.remove('selected');

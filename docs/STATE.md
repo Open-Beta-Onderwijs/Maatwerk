@@ -29,4 +29,9 @@ settings" (M5 decisions 104-117). Anything beyond that text is a new question.
 
 - **a. Inventory** (2026-12-26): `docs/notes/M5.7-inventory.md`, 67 functions of today's windows.
 
-**Next action:** sub-task b, the opgaven in `ui/src/domain/question-structure.ts`, failing tests first.
+- **b. Opgaven** (2026-12-26): `question-structure.ts`: opgaven that always count up, at most 20; split, merge, add,
+  remove. An exam that skips an opgave stays as stored until the user changes its opgaven.
+- **c. Question table** (2026-12-26): `toets-edit-vragen.ts` and `toets-edit-row.ts`: headings per opgave, Type with
+  opties, the bar for several questions. A save that 1.3 cannot read asks first (`vraagVoor15`).
+
+**Next action:** sub-task d, the tabs of Toets bewerken in `ui/src/modals/toets-edit.ts`.
