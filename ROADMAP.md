@@ -110,7 +110,8 @@ that maintenance step; everything else stays open for later.
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real
   programs (ADR-0009 _verify_ rows); they carry the "bèta" tag.
 - **WebKit on Windows (38, 23):** three projectgroepen drag-and-drop tests fail locally under
-  `--project webkit` (Playwright `dragTo`); CI runs WebKit on Linux and macOS.
+  `--project webkit` (Playwright `dragTo`); CI runs WebKit on Linux and macOS. Under load one to three tests in a full run time out: the browser gives
+  the page no animation frames until the next input (M5.8, `docs/archive/M5/state/M5.8.md`, Gotchas). Look again after a Playwright update.
 
 ### Robustness and performance
 
@@ -151,6 +152,9 @@ that maintenance step; everything else stays open for later.
 - **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
   save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
   cannot be put right by choosing that; an exam with more than 20 runs of questions gets the last label more than once at a change.
+- **M5.8 m3 (with the first examenprogramma that replaces another):** a linked subdomein of the old programme shows on an opdracht as "van een
+  andere sectie", without ✕. Decide that by the vak of the id. **M5.8 n1:** a click on an onderwerp in Instellingen › Eindtermen reads the exams
+  twice. **M5.8 n2:** when a list does not open, the filter Periode counts its opdrachten as "Zonder periode" and does not say so.
 - **`u-*` utilities cleanup:** consolidate the `!important` one-declaration utilities into
   component classes.
 - **Review 1.0 n62:** 144 Rust lines and about 320 TS lines over 100 columns.
