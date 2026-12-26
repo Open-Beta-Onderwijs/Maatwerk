@@ -5,12 +5,6 @@
 
 import { userMessage } from '../../bridge/errors';
 import { reportSave } from '../../components/button';
-import {
-  isCardMenuOpen,
-  closeCardMenu,
-  showCardMenu,
-  type MenuItem,
-} from '../../components/card-menu';
 import type {
   CatalogusDomein,
   EigenDomein,
@@ -46,6 +40,7 @@ import { aantal, probleem, type EindtermenPagina } from '../../modals/eindtermen
 import { toast } from '../../shell/toast';
 import { h } from '../../utils/dom';
 import { ICONS } from '../../utils/icons';
+import { menuKnop, PIJL, type MenuItem } from './menu-knop';
 
 /** The page as the cards see it. */
 export interface Kaarten extends EindtermenPagina {
@@ -94,24 +89,6 @@ function eindtermen(d: Pick<CatalogusDomein, 'eindtermen'>): HTMLElement[] {
   ];
 }
 
-/** The button of a ⋮ menu. */
-function menuKnop(naam: string, f: string, items: () => MenuItem[], cls = ''): HTMLButtonElement {
-  const b = h('button', {
-    type: 'button',
-    class: `et-menu${cls}`,
-    'aria-label': `Menu van ${naam}`,
-    'aria-haspopup': 'menu',
-    'aria-expanded': 'false',
-    'data-f': f,
-  });
-  b.innerHTML = ICONS.dots;
-  b.addEventListener('click', () => {
-    if (isCardMenuOpen(b)) closeCardMenu();
-    else void showCardMenu(b, items());
-  });
-  return b;
-}
-
 /** Saves a move; the focus stays at the menu of what moved. */
 function schuif(p: Kaarten, f: string, naam: string, change: (l: EindtermenLijst) => void): void {
   void p.bewaar(change).then((ok) => {
@@ -119,9 +96,6 @@ function schuif(p: Kaarten, f: string, naam: string, change: (l: EindtermenLijst
     if (ok) p.zeg(`"${naam}" verplaatst.`);
   });
 }
-
-const pijl = (x: string): string => `<span aria-hidden="true">${x}</span>`;
-const PIJL = { op: pijl('↑'), neer: pijl('↓'), links: pijl('←'), rechts: pijl('→') };
 
 /** The items that move something one place; at the end they say why not. */
 function schuifItems(

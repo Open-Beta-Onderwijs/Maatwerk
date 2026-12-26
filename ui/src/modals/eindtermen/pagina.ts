@@ -43,13 +43,13 @@ export interface EindtermenPagina {
  * Before a save that makes Maatwerk 1.3 read-only for the whole school. True: go on. Annuleren has
  * the focus, and nothing is written then.
  */
-export async function magOpslaan(): Promise<boolean> {
+export async function magOpslaan(wat = 'eindtermen'): Promise<boolean> {
   // The demo has no colleagues and no other version.
   if (__MAATWERK_DEMO__) return true;
   // An unreadable `school.json` asks too: better once too often.
   if (!(await Store.eersteEindtermen().catch(() => true))) return true;
   return confirmDialog(
-    'Er zijn op school nog geen eindtermen opgeslagen. Zodra je dit opslaat, kan iedereen met ' +
+    `Er zijn op school nog geen ${wat} opgeslagen. Zodra je dit opslaat, kan iedereen met ` +
       'een oudere versie van Maatwerk alleen nog lezen. Dat geldt voor de hele school, ook voor andere secties.',
     {
       title: 'Heeft iedereen Maatwerk 1.5?',
@@ -91,9 +91,14 @@ export const aantal = (n: number, een: string, meer: string): string =>
   `${n} ${n === 1 ? een : meer}`;
 
 /** Runs a change on a copy: what is wrong with it, or null. */
-export function probleem(p: EindtermenPagina, change: (l: EindtermenLijst) => void): string | null {
+export const probleem = (
+  p: EindtermenPagina,
+  change: (l: EindtermenLijst) => void,
+): string | null => probleemVan(p.lijst, change);
+
+export function probleemVan<T>(data: T, change: (data: T) => void): string | null {
   try {
-    change(structuredClone(p.lijst));
+    change(structuredClone(data));
     return null;
   } catch (e) {
     return e instanceof Error ? e.message : String(e);

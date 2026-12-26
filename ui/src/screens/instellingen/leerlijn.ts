@@ -9,12 +9,13 @@ import type { MaatwerkApi } from '../../bridge/api';
 import type {
   EindtermenCatalogus,
   EindtermenLijst,
+  Hoofdstuk,
   Leerlijn,
   LeerlijnStand,
   LijstStand,
 } from '../../domain/eindtermen';
 import { lijstVan } from '../../domain/eindtermen-lijst';
-import { planVan } from '../../domain/leerlijn';
+import { hoofdstukNaam, planVan, verwijderHoofdstuk } from '../../domain/leerlijn';
 import {
   keuzeBoom,
   leerlijnItems,
@@ -22,10 +23,14 @@ import {
   type LeerlijnItems,
 } from '../../domain/leerlijn-items';
 import { aantalPeriodes } from '../../domain/periodes';
+import { confirmDialog } from '../../components/dialog';
 import { aantal } from '../../modals/eindtermen/pagina';
+import { openHoofdstuk } from '../../modals/leerlijn/hoofdstuk';
+import { Store } from '../../store';
 import { installGradeTips } from '../../overview/tooltip';
 import { h } from '../../utils/dom';
 import { legenda, raster, rest, tip, type Raster } from './leerlijn-raster';
+import { cardButton } from './card';
 import { PaginaBasis } from './pagina-basis';
 import {
   kiesProgramma,
@@ -66,6 +71,7 @@ export const renderLeerlijn = (
 class Pagina extends PaginaBasis implements Raster {
   readonly paden: readonly string[];
   readonly periodes: number;
+  readonly titel: string;
   readonly vak;
   readonly schoolsoorten: readonly string[];
   readonly programma: string | null;
@@ -75,6 +81,7 @@ class Pagina extends PaginaBasis implements Raster {
   items!: LeerlijnItems;
   boom!: KeuzeDomein[];
   protected readonly naHerladen = ['nieuw'];
+  protected override readonly wat = 'eindtermen en geen leerlijn';
   private tips: (() => void) | null = null;
 
   constructor(
@@ -86,6 +93,7 @@ class Pagina extends PaginaBasis implements Raster {
   ) {
     super(body, keuze);
     this.periodes = aantalPeriodes(keuze.school);
+    this.titel = keuze.titel;
     this.vak = keuze.vak;
     this.schoolsoorten = keuze.soorten;
     this.programma = gekozen?.id ?? null;
@@ -138,6 +146,36 @@ class Pagina extends PaginaBasis implements Raster {
     ];
   }
 
+  bewaar(change: (plan: Leerlijn) => void, done?: string): Promise<boolean> {
+    return this.sla(
+      () => Store.updateLeerlijn(this.stand, this.programma, change),
+      (data) => {
+        this.plan = data;
+      },
+      done,
+    );
+  }
+
+  bewerk(hs: Hoofdstuk | null, bij?: string): void {
+    openHoofdstuk(this, { hs, ...(bij === undefined ? {} : { bij }) });
+  }
+
+  async verwijder(hs: Hoofdstuk): Promise<void> {
+    const los = hs.naam === undefined;
+    const ok = await confirmDialog(
+      'De onderwerpen zelf blijven bestaan. Wat nergens anders in de leerlijn staat, komt bij ' +
+        '“Nog niet ingepland”.',
+      {
+        title: los ? 'Dit blok verwijderen?' : `“${hoofdstukNaam(hs)}” verwijderen?`,
+        okLabel: 'Verwijderen',
+        danger: true,
+      },
+    );
+    if (!ok) return this.terug();
+    if (await this.bewaar((plan) => verwijderHoofdstuk(plan, hs.id), 'Hoofdstuk verwijderd.'))
+      this.focus('nieuw');
+  }
+
   private leeg(): HTMLElement {
     const tekst = !this.mag
       ? 'Er is nog geen leerlijn gemaakt. De voorzitter of secretaris van de sectie doet dat.'
@@ -145,6 +183,13 @@ class Pagina extends PaginaBasis implements Raster {
         ? 'Er staat nog niets in deze leerlijn.'
         : 'Er staat nog niets in deze leerlijn. Vul eerst bij Eindtermen eigen domeinen met onderwerpen in.';
     return h('p', { class: 'et-leeg' }, tekst);
+  }
+
+  private nieuw(): HTMLElement {
+    const knop = cardButton('+ Hoofdstuk', 'btn btn--primary btn--sm');
+    knop.dataset.f = 'nieuw';
+    knop.addEventListener('click', () => this.bewerk(null));
+    return knop;
   }
 
   /** The programmes side by side (a choice), what the marks mean, and what there is. */
@@ -176,6 +221,7 @@ class Pagina extends PaginaBasis implements Raster {
         { class: 'et-regel' },
         legenda(),
         h('span', { class: 'll-tel' }, tellen.join(' · ')),
+        this.mag && this.nieuw(),
       ),
     );
   }

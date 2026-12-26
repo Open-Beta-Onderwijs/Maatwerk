@@ -5,33 +5,29 @@
 // is partly chosen stands in grey around its onderwerpen (user, 2026-12-26); a whole one looks as
 // an onderwerp does and says "heel". The tooltip tells where a new onderwerp goes.
 
-import type { Hoofdstuk, Leerlijn, LeerlijnStand } from '../../domain/eindtermen';
-import { hoofdstukNaam, inTijd, jaarlagenVan, periodeTekst } from '../../domain/leerlijn';
+import type { Hoofdstuk, LeerlijnStand } from '../../domain/eindtermen';
+import { hoofdstukNaam, inTijd, periodeTekst } from '../../domain/leerlijn';
 import {
   blokken,
   geheel,
   waarHeel,
   type Blok,
-  type KeuzeDomein,
   type LeerlijnItem,
-  type LeerlijnItems,
 } from '../../domain/leerlijn-items';
 import { hogerePeriodes } from '../../domain/periodes';
-import type { Vak } from '../../domain/types';
+import { ICONS } from '../../utils/icons';
+import { menuKnop, type MenuItem } from './menu-knop';
+import { jaarlagen, type LeerlijnPagina } from '../../modals/leerlijn/pagina';
 import type { TipContent } from '../../overview/tooltip';
 import { h } from '../../utils/dom';
 
 /** The page as the grid sees it. */
-export interface Raster {
+export interface Raster extends LeerlijnPagina {
   readonly mag: boolean;
-  /** How many the school has. */
-  readonly periodes: number;
-  readonly vak: Vak;
-  readonly schoolsoorten: readonly string[];
-  readonly plan: Leerlijn;
   readonly stand: LeerlijnStand;
-  readonly items: LeerlijnItems;
-  readonly boom: readonly KeuzeDomein[];
+  /** "Hoofdstuk bewerken", at the (sub)domein `bij`; null: a new one. */
+  bewerk(hs: Hoofdstuk | null, bij?: string): void;
+  verwijder(hs: Hoofdstuk): Promise<void>;
 }
 
 const HERHALING =
@@ -99,11 +95,16 @@ function deel(p: Raster, hs: Hoofdstuk, b: Extract<Blok, { deel: string }>): HTM
     'li',
     { class: `ll-deel ll-deel--${x.soort}${x.eigen ? ' ll-deel--eigen' : ''}` },
     h(
-      'span',
+      p.mag ? 'button' : 'span',
       {
         class: 'll-deel__kop',
-        tabindex: 0,
-        role: 'note',
+        ...(p.mag
+          ? {
+              type: 'button',
+              'data-f': `deel:${hs.id}:${x.id}`,
+              onclick: () => p.bewerk(hs, x.id),
+            }
+          : { tabindex: 0, role: 'note' }),
         'data-tip': `deel|${hs.id}|${x.id}`,
         'aria-description': uitlegDeel(p, x, b),
       },
@@ -219,6 +220,14 @@ function zichtbaar(p: Raster, hs: Hoofdstuk): Blok[] {
   );
 }
 
+function kaartMenu(p: Raster, hs: Hoofdstuk): MenuItem[] {
+  return [
+    { icon: ICONS.pen, label: 'Bewerken', run: () => p.bewerk(hs) },
+    'sep',
+    { icon: ICONS.trash, label: 'Verwijderen', danger: true, run: () => void p.verwijder(hs) },
+  ];
+}
+
 function kaart(p: Raster, hs: Hoofdstuk): HTMLElement {
   const naam = hoofdstukNaam(hs);
   const los = hs.naam === undefined;
@@ -231,7 +240,12 @@ function kaart(p: Raster, hs: Hoofdstuk): HTMLElement {
       'aria-label': `${naam}, klas ${hs.jaarlaag}, ${periodeTekst(hs.periodes)}`,
       'data-hs': hs.id,
     },
-    h('div', { class: 'll-kaart__kop' }, h('span', { class: 'll-kaart__naam' }, naam)),
+    h(
+      'div',
+      { class: 'll-kaart__kop' },
+      h('span', { class: 'll-kaart__naam' }, naam),
+      p.mag && menuKnop(naam, `menu:${hs.id}`, () => kaartMenu(p, hs), ' et-menu--chip'),
+    ),
     list.length
       ? h('ul', { class: 'll-chips' }, ...inhoud(p, hs, list, null))
       : h('span', { class: 'll-kaart__leeg' }, 'Nog geen onderwerpen'),
@@ -268,7 +282,7 @@ export function raster(p: Raster): HTMLElement {
         ),
       ),
     ),
-    ...jaarlagenVan(p.vak.jaarlagen, p.schoolsoorten, p.plan).map((j) =>
+    ...jaarlagen(p).map((j) =>
       h(
         'div',
         { class: 'll-rij', role: 'group', 'aria-label': `Klas ${j}` },

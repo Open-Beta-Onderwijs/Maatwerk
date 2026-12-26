@@ -40,6 +40,8 @@ export abstract class PaginaBasis implements LijstPagina {
   protected abstract readonly naHerladen: readonly string[];
   /** `heeft deze lijst intussen gewijzigd`, for a file of `paden`. */
   protected abstract gewijzigd(pad: string): string;
+  /** What was not saved yet, in the question before the first save of 1.5. */
+  protected readonly wat: string = 'eindtermen';
   /** What the page forgets once it shows the newest files. */
   protected bijgewerkt(): void {}
 
@@ -157,7 +159,7 @@ export abstract class PaginaBasis implements LijstPagina {
     alsnog: (data: T) => void,
     done?: string,
   ): Promise<boolean> {
-    if (!(await magOpslaan())) return false;
+    if (!(await magOpslaan(this.wat))) return false;
     let data: T;
     try {
       data = await schrijf();

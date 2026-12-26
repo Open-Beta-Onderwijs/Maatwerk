@@ -78,7 +78,7 @@ export const boven = (items: LeerlijnItems, id: string): readonly string[] =>
 // ── What a hoofdstuk holds, as ticks ──────────────────────────────────────────────────────────
 
 /** A subdomein, or a domein without any, with its onderwerpen. */
-interface KeuzeBlad {
+export interface KeuzeBlad {
   id: string;
   code: string;
   naam: string;

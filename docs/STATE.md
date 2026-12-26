@@ -36,8 +36,10 @@ Provisional (built as recommended, to put to the user):
 - **a. The grid** (2026-12-26): the page for the admin, the voorzitter and secretaris, and docenten (to read);
   Eindtermen and this page share the choice of the vak and schoolsoort (`per-lijst.ts`) and their base
   (`pagina-basis.ts`). Rules in `ui/src/domain/leerlijn.ts` and `leerlijn-items.ts`.
+- **b. Hoofdstuk bewerken** (2026-12-26): "+ Hoofdstuk", the window with name, klas, periodes and the tree with search
+  (`ui/src/modals/leerlijn/hoofdstuk.ts`), and removing after a question. Saving a hoofdstuk stores what is all ticked
+  as the whole, also when its onderwerpen were added one by one.
 
 ### Next action
 
-Sub-task b, Hoofdstuk bewerken. The e2e tests and ARIA snapshots of the new menu item come with sub-task e; until then
-the snapshots of the settings menus differ.
+Sub-task c, moving. The e2e tests and ARIA snapshots come with sub-task e.

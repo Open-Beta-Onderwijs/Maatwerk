@@ -302,3 +302,110 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── Hoofdstuk bewerken ───────────────────────────────────────────────────── */
+.ll-venster .inst-row {
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+#ll-klas {
+  width: 90px;
+}
+.ll-venster .dlg-footer > .et-voet {
+  margin-right: auto;
+}
+.ll-kies {
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+}
+.ll-kies > .et-uitleg {
+  padding: 12px;
+}
+.ll-kies__zoekbalk {
+  position: sticky;
+  z-index: 1;
+  top: -16px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--surface);
+}
+.ll-kies__zoek {
+  width: 100%;
+}
+.ll-kies__domein + .ll-kies__domein {
+  border-top: 1px solid var(--line);
+}
+.ll-kies__balk {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px 5px 12px;
+}
+.ll-kies__kop {
+  flex: 1;
+  font-weight: 700;
+}
+.ll-kies__sub .ll-kies__kop {
+  font-weight: 600;
+}
+.ll-kies__domein--eigen .ll-kies__kop > .et-keuze__naam {
+  color: var(--eigen);
+}
+.ll-kies__klap {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ll-kies__klap > .et-chevron {
+  margin: 0;
+}
+.ll-kies__klap:hover {
+  background: var(--surface-hover);
+}
+.ll-kies__klap:focus-visible {
+  outline: 3px solid var(--accent-ring);
+}
+.ll-kies__in {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 12px 12px 37px;
+}
+.ll-kies__sub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ll-kies__sub > .et-keuzes,
+.ll-kies__sub > .ll-kies__uitleg {
+  padding-left: 25px;
+}
+.ll-kies__uitleg {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ll-kies [hidden] {
+  display: none;
+}
+
+/* The grey label is a button for who may change it. */
+button.ll-deel__kop {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
