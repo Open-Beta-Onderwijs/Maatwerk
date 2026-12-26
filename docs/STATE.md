@@ -2,20 +2,31 @@
 
 # State
 
-Last updated: 2026-12-26 (M5.6 finished, PR open)
-Branch: `step/M5.6-leerlijn`
+Last updated: 2026-12-26 (M5.7 started)
+Branch: `step/M5.7-toets-bewerken`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
 1.3.0 on 2026-12-24.
 
 ## Open questions
 
-The user approved the screens of M5.6 on 2026-12-26, with two changes that are built. Still to tell the user: the seven points
-under "Claude (tell the user)" in `docs/archive/M5/state/M5.6.md`.
+None yet.
 
-## Next: M5.7 Toets bewerken and Nieuwe toets
+## M5.7 Toets bewerken and Nieuwe toets
 
-**Next action:** the user merges PR #38 (M5.6) once CI is green. M5.7 is not
-started; the merge gets the tag `step-M5.6`.
+Plan: `PLAN.md` section 4, M5.7; decisions 58-62, 66, 67, 70, 72, 73. The branch starts at `91b7b849` (`main`, the
+merge of PR #38, tag `step-M5.6`).
 
-M5.6 is finished: `docs/archive/M5/state/M5.6.md`, review `docs/reviews/M5.6.md`.
+**Baseline** (2026-12-26): fmt, lint, typecheck and `npm test` rerun and green. Clippy, `cargo test` and e2e not rerun: the
+tree is the same as `aff3ae24`, where the local gate and CI were green.
+
+**Stop 1 is answered** (user, 2026-12-25, stop 1 of M5.4): `type` and `opties` as in `docs/reference/data-files-v3.md`, "Links and
+settings" (M5 decisions 104-117). Anything beyond that text is a new question.
+
+**Not approved:** the screens, the wording, the ARIA snapshots and Claude's own choices of this step.
+
+### Done
+
+- **a. Inventory** (2026-12-26): `docs/notes/M5.7-inventory.md`, 67 functions of today's windows.
+
+**Next action:** sub-task b, the opgaven in `ui/src/domain/question-structure.ts`, failing tests first.
