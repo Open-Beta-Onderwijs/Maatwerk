@@ -66,6 +66,7 @@ import type {
   EindtermenActie,
   EindtermenCatalogus,
   EindtermenGebruik,
+  OnderwerpPlekken,
   EindtermenGewijzigd,
   EindtermenVraag,
   LeerlijnStand,
@@ -1423,6 +1424,19 @@ export class MockApi implements MaatwerkApi {
     this.record('eindtermenGebruik', [vraag]);
     this.rights.requireEindtermen(vraag.vak);
     return eindtermen.gebruikVan(await eindtermen.eindtermenKennis(), this.lockFiles(), vraag);
+  }
+
+  /** As `wijzig::plekken_van`, for the sectie of the vak. */
+  async onderwerpPlekken(vraag: EindtermenVraag, onderwerp: string): Promise<OnderwerpPlekken> {
+    this.record('onderwerpPlekken', [vraag, onderwerp]);
+    this.rights.requireEindtermen(vraag.vak);
+    return eindtermen.plekkenVan(
+      await eindtermen.eindtermenKennis(),
+      this.lockFiles(),
+      vraag,
+      onderwerp,
+      (rel, value) => this.rights.mayRead(rel, value),
+    );
   }
 
   /** As `wijzig::wijzig`: a write of the list, so its rights and `minAppVersion`. */

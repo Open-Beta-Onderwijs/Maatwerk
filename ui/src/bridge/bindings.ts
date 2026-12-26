@@ -175,6 +175,11 @@ export const commands = {
 	/**  Where the items of a list are used, for its sectie. Typed as `EindtermenGebruik`. */
 	eindtermenGebruik: (vak: string, schoolsoort: string, schooljaar: string) => typedError<Value, CommandError>(__TAURI_INVOKE("eindtermen_gebruik", { vak, schoolsoort, schooljaar })),
 	/**
+	 *  The names of the toetsen and opdrachten that use one onderwerp, for the sectie of the list; of
+	 *  what the login may not open only the number. Typed as `OnderwerpPlekken`.
+	 */
+	onderwerpPlekken: (vak: string, schoolsoort: string, schooljaar: string, onderwerp: string) => typedError<Value, CommandError>(__TAURI_INVOKE("onderwerp_plekken", { vak, schoolsoort, schooljaar, onderwerp })),
+	/**
 	 *  Loads, copies, removes or splits (`actie` is an `EindtermenActie`): the bestuur of the sectie
 	 *  and the admin. Typed as `EindtermenGewijzigd`.
 	 */

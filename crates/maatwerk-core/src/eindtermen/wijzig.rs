@@ -19,7 +19,8 @@ use super::bestand::{
 };
 use super::catalogue::{Domein, Programma, catalogue, examenjaar, items};
 use super::gebruik::{
-    AlleGebruik, Blik, Gebruik, Verwijderd, alle, gebruik, links, met_blik, verwijder,
+    AlleGebruik, Blik, Gebruik, Plekken, Verwijderd, alle, gebruik, links, met_blik, plekken,
+    verwijder,
 };
 use super::kopie::{TeKopieren, kopieer, laad, splits_leerlijn, splits_lijst};
 use super::leerlijn::{Plaats, niet_ingepland, plaatsen};
@@ -280,6 +281,23 @@ pub fn gebruik_van(storage: &Storage, access: &Access, vraag: &Vraag) -> Result<
     }
     out.per_id.retain(|_, g| *g != Gebruik::default());
     Ok(out)
+}
+
+/// The toetsen and opdrachten that use one onderwerp of the list, by name; those that the session
+/// may not open only as a number (M5 decision 141).
+pub fn plekken_van(
+    storage: &Storage,
+    access: &Access,
+    vraag: &Vraag,
+    onderwerp: &str,
+) -> Result<Plekken> {
+    access.check_eindtermen_read(storage, &vraag.vak)?;
+    let context = Context::of(storage, vraag)?;
+    let own = load(storage, &context.naam)?.unwrap_or_else(|| context.leeg());
+    if !own.ids().any(|id| id == onderwerp) {
+        return Err(invalid("Dit onderwerp staat niet meer in de lijst."));
+    }
+    plekken(storage, access, onderwerp)
 }
 
 /// A change that needs more than the list itself.

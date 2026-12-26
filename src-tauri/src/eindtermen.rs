@@ -106,6 +106,33 @@ pub async fn eindtermen_gebruik(
     .await
 }
 
+/// The names of the toetsen and opdrachten that use one onderwerp, for the sectie of the list; of
+/// what the login may not open only the number. Typed as `OnderwerpPlekken`.
+#[tauri::command]
+#[specta::specta]
+pub async fn onderwerp_plekken(
+    state: State<'_, Shared>,
+    vak: String,
+    schoolsoort: String,
+    schooljaar: String,
+    onderwerp: String,
+) -> Res<Value> {
+    let vraag = Vraag {
+        vak,
+        schoolsoort,
+        schooljaar,
+    };
+    blocking(state, move |c| {
+        out(wijzig::plekken_van(
+            c.storage()?,
+            &access(c)?,
+            &vraag,
+            &onderwerp,
+        )?)
+    })
+    .await
+}
+
 /// Loads, copies, removes or splits (`actie` is an `EindtermenActie`): the bestuur of the sectie
 /// and the admin. Typed as `EindtermenGewijzigd`.
 #[tauri::command]

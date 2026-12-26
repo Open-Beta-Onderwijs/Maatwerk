@@ -9,6 +9,7 @@ import type {
   CatalogusDomein,
   EigenDomein,
   EindtermenGebruik,
+  OnderwerpPlekken,
   EindtermenLijst,
   EindtermenMelding,
   Onderwerp,
@@ -29,7 +30,8 @@ import {
   type Blad,
 } from '../../domain/eindtermen-lijst';
 import { openNaam } from '../../modals/eindtermen/domein';
-import { plaatsTekst, verwijder, vragenTekst } from '../../modals/eindtermen/gebruik';
+import { plaatsTekst, verwijder } from '../../modals/eindtermen/gebruik';
+import { opdrachtRegels, toetsRegels, type Regel } from '../../modals/eindtermen/plekken';
 import { programmasDieVervallen } from '../../modals/eindtermen/meldingen';
 import {
   openOnderwerp,
@@ -57,6 +59,7 @@ export interface Kaarten extends EindtermenPagina {
   /** The focus to the first of these that is there, unless the user went on elsewhere. */
   verder(...fs: string[]): void;
   gebruik(): Promise<EindtermenGebruik>;
+  plekken(onderwerp: string): Promise<OnderwerpPlekken>;
   bovenbouw(): Promise<VakBladen[]>;
   doe(
     knop: HTMLButtonElement,
@@ -317,27 +320,60 @@ function erbij(p: Kaarten, b: Blad): HTMLElement {
 
 // ── The use of one onderwerp ──────────────────────────────────────────────────────────────────
 
+/** More names than this in a column fold away. */
+const MAX_REGELS = 5;
+
+function gebruikLijst(regels: readonly Regel[]): HTMLElement[] {
+  const ul = (rows: readonly Regel[]) =>
+    h(
+      'ul',
+      { class: 'et-gebruik__lijst' },
+      ...rows.map((r) =>
+        h('li', {}, h('span', {}, r.naam), r.meer && h('span', { class: 'et-uitleg' }, r.meer)),
+      ),
+    );
+  const rest = regels.slice(MAX_REGELS);
+  return [
+    ...(regels.length ? [ul(regels.slice(0, MAX_REGELS))] : []),
+    ...(rest.length
+      ? [h('details', { class: 'et-eindtermen' }, h('summary', {}, `Nog ${rest.length}`), ul(rest))]
+      : []),
+  ];
+}
+
 function gebruikPaneel(p: Kaarten, b: Blad | null, o: Onderwerp): HTMLElement {
-  const kolom = (kop: string, regels: readonly string[]) =>
+  const kolom = (kop: string, regels: readonly Regel[], leeg: string, dicht = '') =>
     h(
       'div',
       { class: 'et-gebruik__kolom' },
       h('span', { class: 'et-gebruik__kop' }, kop),
-      ...regels.map((r) => h('span', {}, r)),
+      ...gebruikLijst(regels),
+      (dicht || !regels.length) && h('span', { class: 'et-uitleg' }, dicht || leeg),
     );
+  const dicht = (n: number, een: string, meer: string) =>
+    n ? `${aantal(n, een, meer)} die je niet kunt openen` : '';
   const cijfers = h('div', { class: 'et-gebruik__kolommen', 'aria-busy': 'true' }, 'Laden…');
-  p.gebruik().then(
-    ({ perId, compleet }) => {
+  Promise.all([p.gebruik(), p.plekken(o.id)]).then(
+    ([{ perId, compleet }, plekken]) => {
       const g = perId[o.id] ?? { toetsen: 0, vragen: 0, opdrachten: 0, leerlijn: [] };
       cijfers.removeAttribute('aria-busy');
       cijfers.replaceChildren(
-        kolom(`Opdrachten (${g.opdrachten})`, [
-          g.opdrachten ? aantal(g.opdrachten, 'opdracht', 'opdrachten') : 'Nog geen opdrachten',
-        ]),
-        kolom(`Toetsvragen (${g.vragen})`, [g.vragen ? vragenTekst(g) : 'Nog geen toetsvragen']),
+        kolom(
+          `Opdrachten (${g.opdrachten})`,
+          opdrachtRegels(plekken),
+          'Nog geen opdrachten',
+          dicht(plekken.dichteOpdrachten, 'opdracht', 'opdrachten'),
+        ),
+        kolom(
+          `Toetsvragen (${g.vragen})`,
+          toetsRegels(plekken),
+          'Nog geen toetsvragen',
+          dicht(plekken.dichteToetsen, 'toets', 'toetsen'),
+        ),
         kolom(
           'Doorlopende leerlijn',
-          g.leerlijn.length ? g.leerlijn.map(plaatsTekst) : ['Nog niet ingepland'],
+          g.leerlijn.map((x) => ({ naam: plaatsTekst(x) })),
+          'Nog niet ingepland',
         ),
       );
       if (!compleet)

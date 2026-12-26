@@ -11,6 +11,7 @@ import type { VakNumbers } from '../domain/numbers';
 import type {
   EindtermenCatalogus,
   EindtermenGebruik,
+  OnderwerpPlekken,
   EindtermenGewijzigd,
   LeerlijnStand,
   LijstStand,
@@ -318,6 +319,10 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
       (await orThrow(
         c.eindtermenGebruik(v.vak, v.schoolsoort, v.schooljaar),
       )) as unknown as EindtermenGebruik,
+    onderwerpPlekken: async (v, onderwerp) =>
+      (await orThrow(
+        c.onderwerpPlekken(v.vak, v.schoolsoort, v.schooljaar, onderwerp),
+      )) as unknown as OnderwerpPlekken,
     eindtermenWijzig: async (v, actie) =>
       (await orThrow(
         c.eindtermenWijzig(v.vak, v.schoolsoort, v.schooljaar, actie),

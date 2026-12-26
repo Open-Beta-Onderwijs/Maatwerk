@@ -55,6 +55,7 @@ type Api = Pick<
   | 'eindtermenCatalogus'
   | 'eindtermenLijst'
   | 'eindtermenGebruik'
+  | 'onderwerpPlekken'
   | 'leerlijnLijst'
 >;
 

@@ -138,6 +138,7 @@ import type {
   EindtermenActie,
   EindtermenCatalogus,
   EindtermenGebruik,
+  OnderwerpPlekken,
   EindtermenGewijzigd,
   EindtermenVraag,
   LeerlijnStand,
@@ -379,6 +380,8 @@ export interface MaatwerkApi {
   leerlijnLijst(vraag: EindtermenVraag, programma: string | null): Promise<LeerlijnStand>;
   /** Where the items of the list are used; its sectie and the admin. */
   eindtermenGebruik(vraag: EindtermenVraag): Promise<EindtermenGebruik>;
+  /** The names of the toetsen and opdrachten that use one onderwerp of the list; as above. */
+  onderwerpPlekken(vraag: EindtermenVraag, onderwerp: string): Promise<OnderwerpPlekken>;
   /** Loads, copies, removes or splits; the bestuur of the sectie and the admin. */
   eindtermenWijzig(vraag: EindtermenVraag, actie: EindtermenActie): Promise<EindtermenGewijzigd>;
   /** Only the names of what these opdrachten link, whatever sectie the lists are of. */

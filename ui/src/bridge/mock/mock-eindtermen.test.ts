@@ -170,3 +170,45 @@ describe('writes', () => {
     );
   });
 });
+
+describe('the names of what uses an onderwerp', () => {
+  // As the core's `the_names_of_what_uses_an_onderwerp_follow_the_rights`.
+  const link = { onderwerpen: ['ow-merk'] };
+  const exam = (id: string, subject: string) => ({
+    id,
+    title: id,
+    subject,
+    kind: 'toets',
+    questions: [{ id: 'q1', section: 'I', number: 1, max_points: 2, ...link }],
+  });
+  const change = {
+    '2026-2027/exams/geheim.json': exam('geheim', 'nat'),
+    'opdrachten/nat/opdracht.json': { id: 'nat', naam: 'Van nat', vakken: ['1023'], ...link },
+    'gebruikers/gebr-n.json': { id: 'gebr-n', actief: true, isAdmin: false, vakken: ['nat'] },
+  };
+
+  it('are those that the login may open; the rest is a number', async () => {
+    const docent = await (await rig('gebr-w', 'docent:wi', change)).onderwerpPlekken(B, 'ow-merk');
+    expect(docent.toetsen.map((t) => [t.schooljaar, t.toets.title, t.vragen])).toEqual([
+      ['2026-2027', 't1', ['q1']],
+    ]);
+    expect(docent.opdrachten.map((o) => o.naam).sort()).toEqual(['Oefenen', 'Van nat']);
+    expect([docent.dichteToetsen, docent.dichteOpdrachten]).toEqual([1, 0]);
+    expect(Object.keys(docent.toetsen[0]!.toets.questions[0]!)).toEqual([
+      'id',
+      'section',
+      'number',
+    ]);
+    const admin = await (await rig('admin', 'beheer', change)).onderwerpPlekken(B, 'ow-merk');
+    expect([admin.toetsen.length, admin.dichteToetsen]).toEqual([2, 0]);
+  });
+
+  it('are closed for another sectie and for an id outside the list', async () => {
+    const nat = await rig('gebr-n', 'docent:nat', change);
+    await expect(nat.onderwerpPlekken(B, 'ow-merk')).rejects.toMatchObject({ code: 'forbidden' });
+    const wi = await rig('gebr-w', 'docent:wi', change);
+    await expect(wi.onderwerpPlekken(B, 'ow-elders')).rejects.toMatchObject({
+      code: 'invalid_argument',
+    });
+  });
+});

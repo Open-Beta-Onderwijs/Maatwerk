@@ -11,6 +11,7 @@ import type {
   EindtermenActie,
   EindtermenCatalogus,
   EindtermenGebruik,
+  OnderwerpPlekken,
   EindtermenGewijzigd,
   EindtermenLijst,
   EindtermenMelding,
@@ -552,6 +553,62 @@ export function gebruikVan(k: Kennis, files: LockFiles, v: EindtermenVraag): Ein
       .filter(([, g]) => g.toetsen + g.opdrachten + g.leerlijn.length > 0),
   );
   return { perId, compleet: true };
+}
+
+/** An object with only these fields, as far as they are there. */
+const velden = (item: Record<string, unknown>, keys: readonly string[]) =>
+  Object.fromEntries(keys.filter((k) => item[k] !== undefined).map((k) => [k, item[k]]));
+
+/** As `wijzig::plekken_van`; `mag` is the read rule of the login. */
+export function plekkenVan(
+  k: Kennis,
+  files: LockFiles,
+  v: EindtermenVraag,
+  id: string,
+  mag: (rel: string, value: unknown) => boolean,
+): OnderwerpPlekken {
+  const c = contextOf(k, files, v);
+  if (!idsOf(loadLijst(files, c.id) ?? leeg(c)).includes(id))
+    throw invalid('Dit onderwerp staat niet meer in de lijst.');
+  const zelfde = naSplitsing(files);
+  const telt = (item: unknown) =>
+    [...links(item)].some((x) => x === id || zelfde.get(x)?.includes(id));
+  const out = { toetsen: [] as unknown[], opdrachten: [] as unknown[] };
+  let dichteToetsen = 0;
+  let dichteOpdrachten = 0;
+  for (const schooljaar of files.years())
+    for (const { name, data } of files.dir(`${schooljaar}/exams`)) {
+      const toets = obj(data);
+      const questions = (Array.isArray(toets.questions) ? toets.questions : []) as Record<
+        string,
+        unknown
+      >[];
+      const vragen = questions.filter(telt).map((q) => q.id ?? '');
+      if (!vragen.length) continue;
+      if (!mag(`${schooljaar}/exams/${name}`, data)) {
+        dichteToetsen++;
+        continue;
+      }
+      const head = velden(toets, ['id', 'title', 'parent_id', 'description', 'structureMode']);
+      out.toetsen.push({
+        schooljaar,
+        toets: {
+          ...head,
+          questions: questions.map((q) => velden(q, ['id', 'section', 'number'])),
+        },
+        vragen,
+      });
+    }
+  for (const o of files.opdrachten().filter(telt)) {
+    if (mag(`opdrachten/${String(obj(o).id)}/opdracht.json`, o))
+      out.opdrachten.push(velden(obj(o), ['id', 'naam', 'versie', 'versieGroep']));
+    else dichteOpdrachten++;
+  }
+  return {
+    ...(out as Pick<OnderwerpPlekken, 'toetsen' | 'opdrachten'>),
+    dichteToetsen,
+    dichteOpdrachten,
+  };
 }
 
 /** As `guard_lijst`: an id in use does not disappear from a list. */

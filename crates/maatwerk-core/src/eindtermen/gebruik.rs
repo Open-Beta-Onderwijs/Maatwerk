@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, SystemTime};
 
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use super::bestand::{
     EigenDomein, LEERLIJN_DIR, LIJST_DIR, Leerlijn, LeerlijnNaam, Lijst, LijstNaam, Soort,
@@ -17,6 +17,7 @@ use super::bestand::{
 use crate::error::Result;
 use crate::ids::text_list;
 use crate::paths::RelPath;
+use crate::rights::Access;
 use crate::storage::Storage;
 
 /// A place in a leerlijn.
@@ -249,6 +250,99 @@ fn inhoud(storage: &Storage, rel: &RelPath) -> Inhoud {
 /// One pass over the exams of every year, the opdrachten and the leerlijnen.
 pub fn gebruik(storage: &Storage) -> AlleGebruik {
     Blik::neem(storage).tel(storage)
+}
+
+/// A toets with the questions that link one onderwerp.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct InToets {
+    pub schooljaar: String,
+    /// Only what its title and the labels of its questions need.
+    pub toets: Value,
+    /// The ids of the questions.
+    pub vragen: Vec<String>,
+}
+
+/// The toetsen and opdrachten that link one onderwerp, for the names on the screen. What the reader
+/// may not open is only counted.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Plekken {
+    pub toetsen: Vec<InToets>,
+    /// Only the fields that the name needs.
+    pub opdrachten: Vec<Value>,
+    pub dichte_toetsen: u32,
+    pub dichte_opdrachten: u32,
+}
+
+/// Where `id` is used, counted as [`gebruik`] does. A file that cannot be read is left out: the
+/// counts say that something is missing.
+pub(crate) fn plekken(storage: &Storage, access: &Access, id: &str) -> Result<Plekken> {
+    let (zelfde, _) = na_splitsing(storage);
+    let telt = |item: &Value| {
+        links(item).iter().any(|x| {
+            x == id
+                || zelfde
+                    .get(x)
+                    .is_some_and(|copies| copies.iter().any(|c| c == id))
+        })
+    };
+    let mut out = Plekken::default();
+    for rel in bronnen(storage).0 {
+        let path = rel.as_str();
+        if path.starts_with(LEERLIJN_DIR) {
+            continue;
+        }
+        let Ok(Some(value)) = storage.read_json(&rel) else {
+            continue;
+        };
+        let Some((schooljaar, _)) = path.split_once("/exams/") else {
+            if !telt(&value) {
+                continue;
+            }
+            if access.may_read(storage, path, Some(&value))? {
+                out.opdrachten
+                    .push(velden(&value, &["id", "naam", "versie", "versieGroep"]));
+            } else {
+                out.dichte_opdrachten += 1;
+            }
+            continue;
+        };
+        let questions = value.get("questions").and_then(Value::as_array);
+        let questions = questions.map_or(&[][..], Vec::as_slice);
+        let vragen: Vec<String> = questions
+            .iter()
+            .filter(|q| telt(q))
+            .map(|q| q.get("id").and_then(Value::as_str).unwrap_or_default())
+            .map(str::to_owned)
+            .collect();
+        if vragen.is_empty() {
+            continue;
+        }
+        if !access.may_read(storage, path, Some(&value))? {
+            out.dichte_toetsen += 1;
+            continue;
+        }
+        let mut toets = velden(
+            &value,
+            &["id", "title", "parent_id", "description", "structureMode"],
+        );
+        let numbers = questions
+            .iter()
+            .map(|q| velden(q, &["id", "section", "number"]));
+        toets["questions"] = numbers.collect();
+        out.toetsen.push(InToets {
+            schooljaar: schooljaar.to_owned(),
+            toets,
+            vragen,
+        });
+    }
+    Ok(out)
+}
+
+/// An object with only these fields, as far as they are there.
+fn velden(item: &Value, keys: &[&str]) -> Value {
+    let pick = |key: &&str| Some(((*key).to_owned(), item.get(*key)?.clone()));
+    Value::Object(keys.iter().filter_map(pick).collect::<Map<_, _>>())
 }
 
 thread_local! {

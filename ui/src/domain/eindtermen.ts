@@ -5,7 +5,9 @@
  * commands about them give back (`maatwerk_core::eindtermen::wijzig`).
  */
 
+import type { NumberedQuestion } from './question-structure';
 import type { Meta } from './types';
+import type { Versioned } from './versies';
 
 /** An onderwerp of the sectie. */
 export interface Onderwerp {
@@ -154,6 +156,29 @@ export interface OnderwerpGebruik {
 export interface EindtermenGebruik {
   perId: Partial<Record<string, OnderwerpGebruik>>;
   compleet: boolean;
+}
+
+/**
+ * `onderwerp_plekken`: the toetsen and opdrachten that use one onderwerp, with only the fields for
+ * their names; what the login may not open is only counted (M5 decision 141).
+ */
+export interface OnderwerpPlekken {
+  toetsen: {
+    schooljaar: string;
+    toets: {
+      id?: string;
+      title?: string;
+      parent_id?: string;
+      description?: string;
+      structureMode?: string;
+      questions: NumberedQuestion[];
+    };
+    /** The ids of the questions. */
+    vragen: string[];
+  }[];
+  opdrachten: Versioned[];
+  dichteToetsen: number;
+  dichteOpdrachten: number;
 }
 
 /** `eindtermen_wijzig`: the changes that need more than the list itself. */

@@ -11,6 +11,7 @@ import { runSave } from '../../components/button';
 import type {
   EindtermenActie,
   EindtermenGebruik,
+  OnderwerpPlekken,
   EindtermenGewijzigd,
   EindtermenLijst,
   LijstStand,
@@ -34,7 +35,7 @@ import { klein, laadSoorten, renderPerLijst, soortNaam, type LijstKeuze } from '
 
 export type EindtermenApi = Pick<
   MaatwerkApi,
-  'eindtermenCatalogus' | 'eindtermenLijst' | 'eindtermenGebruik'
+  'eindtermenCatalogus' | 'eindtermenLijst' | 'eindtermenGebruik' | 'onderwerpPlekken'
 >;
 
 /** Per list the domeinen that are open. */
@@ -223,6 +224,10 @@ class Pagina extends PaginaBasis implements Kaarten {
 
   gebruik(): Promise<EindtermenGebruik> {
     return this.api.eindtermenGebruik(this.vraag);
+  }
+
+  plekken(onderwerp: string): Promise<OnderwerpPlekken> {
+    return this.api.onderwerpPlekken(this.vraag, onderwerp);
   }
 
   private bovenbouwen: Promise<VakBladen[]> | null = null;

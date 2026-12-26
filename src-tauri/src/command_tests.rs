@@ -88,6 +88,7 @@ impl Rig {
                 crate::eindtermen::eindtermen_lijst,
                 crate::eindtermen::leerlijn_lijst,
                 crate::eindtermen::eindtermen_gebruik,
+                crate::eindtermen::onderwerp_plekken,
                 crate::eindtermen::eindtermen_wijzig,
                 crate::eindtermen::onderwerp_namen,
                 crate::data::exam_has_data,

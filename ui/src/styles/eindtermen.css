@@ -403,6 +403,24 @@ span.et-chip__naam {
   font-size: 12px;
   font-weight: 700;
 }
+.et-gebruik__kolom > .et-gebruik__kop ~ span,
+.et-gebruik__lijst span {
+  overflow-wrap: anywhere;
+}
+.et-gebruik__lijst {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.et-gebruik__lijst span {
+  display: block;
+}
+details > .et-gebruik__lijst {
+  margin-top: 5px;
+}
 .et-gebruik__bereidt {
   margin: 0;
   font-size: 13px;

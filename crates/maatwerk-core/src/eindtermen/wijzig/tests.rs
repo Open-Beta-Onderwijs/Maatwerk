@@ -359,6 +359,8 @@ fn after_a_split_the_earlier_links_count_for_tl_too() {
     let used = gebruik_van(&s, &access(&s, &n), &v).unwrap();
     let g = &used.per_id[id];
     assert_eq!((g.toetsen, g.vragen, g.leerlijn.len()), (2, 2, 1));
+    let plekken = plekken_van(&s, &access(&s, &n), &v, id).unwrap();
+    assert_eq!(plekken.toetsen.len(), 2);
     let gl = gebruik_van(&s, &access(&s, &n), &vraag("0173", "Vmbo-gl")).unwrap();
     assert_eq!(gl.per_id["ow-v"].toetsen, 2);
     // Neither a write nor a removal takes it away.
@@ -373,6 +375,76 @@ fn after_a_split_the_earlier_links_count_for_tl_too() {
         doe(&s, Some(&n), &v, weg).unwrap().1,
         Some(Verwijderd::Archief)
     );
+}
+
+/// M5 decision 141: names of what the reader may open, of the rest only how many.
+#[test]
+fn the_names_of_what_uses_an_onderwerp_follow_the_rights() {
+    let (_t, s) = setup();
+    put(&s, LIJST, lijst_json());
+    let mut e = exam("e1", json!({ "onderwerpen": ["ow-raak"] }));
+    let mut second = e["questions"][0].clone();
+    second["id"] = "q2".into();
+    second["onderwerpen"] = json!(["ow-merk"]);
+    e["questions"].as_array_mut().unwrap().push(second);
+    put(&s, "2025-2026/exams/e1.json", e);
+    let mut other = exam("geheim", json!({ "onderwerpen": ["ow-raak"] }));
+    (other["subject"], other["vakken"]) = (json!("nat"), json!(["1023"]));
+    put(&s, "2026-2027/exams/geheim.json", other);
+    let mut o = opdracht("o1", "1025", json!(["ow-raak"]));
+    o["versie"] = "A".into();
+    put(&s, "opdrachten/o1/opdracht.json", o);
+    put(
+        &s,
+        "opdrachten/o2/opdracht.json",
+        opdracht("o2", "1023", json!(["ow-raak"])),
+    );
+    let v = vraag("1025", "Vwo");
+    let of = |user: &str, role: &str| {
+        let a = access(&s, &session(user, role));
+        plekken_van(&s, &a, &v, "ow-raak").unwrap()
+    };
+    let names = |p: &Plekken| {
+        let toetsen = p.toetsen.iter().map(|t| t.toets["title"].clone());
+        let opdrachten = p.opdrachten.iter().map(|o| o["naam"].clone());
+        (toetsen.collect::<Value>(), opdrachten.collect::<Value>())
+    };
+
+    // A docent opens every opdracht (rights.md), and the toetsen of the own sectie.
+    let docent = of("gebr-d", "docent:wi");
+    assert_eq!(names(&docent), (json!(["e1"]), json!(["o1", "o2"])));
+    assert_eq!((docent.dichte_toetsen, docent.dichte_opdrachten), (1, 0));
+    assert_eq!(docent.toetsen[0].schooljaar, "2025-2026");
+    assert_eq!(docent.toetsen[0].vragen, ["q1"]);
+    // Nothing of the file but what the names need.
+    assert_eq!(
+        docent.toetsen[0].toets,
+        json!({ "id": "e1", "title": "e1", "structureMode": "roman",
+                "questions": [{ "id": "q1", "section": "I", "number": 1 },
+                              { "id": "q2", "section": "I", "number": 1 }] })
+    );
+    assert_eq!(
+        docent.opdrachten[0],
+        json!({ "id": "o1", "naam": "o1", "versie": "A" })
+    );
+
+    let gast = of("gast-wi", "gast:wi");
+    assert_eq!(names(&gast), (json!(["e1"]), json!(["o1"])));
+    assert_eq!((gast.dichte_toetsen, gast.dichte_opdrachten), (1, 1));
+
+    let admin = of("admin", "beheer");
+    assert_eq!(
+        names(&admin),
+        (json!(["geheim", "e1"]), json!(["o1", "o2"]))
+    );
+    assert_eq!((admin.dichte_toetsen, admin.dichte_opdrachten), (0, 0));
+
+    // The list itself stays with its sectie, and only what is in it can be asked.
+    let nat = access(&s, &session("gebr-n", "bestuur:nat"));
+    let err = plekken_van(&s, &nat, &v, "ow-raak").unwrap_err();
+    assert_eq!(err.code(), "forbidden");
+    let wi = access(&s, &bestuur());
+    assert!(plekken_van(&s, &wi, &v, "ow-elders").is_err());
 }
 
 /// Only what is used has an entry (review M5.4 n5).

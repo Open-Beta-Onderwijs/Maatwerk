@@ -22,7 +22,13 @@ import {
   onderwerpenSeed,
   opdrachtenSeed,
 } from './onderwerpen-seed';
-import { eindtermenSeed, openEindtermen, VENSTERS } from './eindtermen-seed';
+import {
+  eindtermenSeed,
+  gebruikSeed,
+  openEindtermen,
+  openGebruik,
+  VENSTERS,
+} from './eindtermen-seed';
 import { LEERLIJN_VENSTERS, leerlijnSeed, openLeerlijn } from './leerlijn-seed';
 import { poSeed } from './po-seed';
 
@@ -254,6 +260,17 @@ export const VIEWS: View[] = [
     target: 'page',
     seed: (p) => eindtermenSeed(p),
     open: openEindtermen,
+  },
+  // M5.8: the names of what uses an onderwerp.
+  {
+    name: 'instellingen-eindtermen-gebruik',
+    user: 'none',
+    target: 'page',
+    seed: (p) => gebruikSeed(p),
+    open: async (p) => {
+      await openEindtermen(p);
+      await openGebruik(p);
+    },
   },
   ...VENSTERS.map(({ naam, min, open }): View => ({
     name: `modal-eindtermen-${naam}`,

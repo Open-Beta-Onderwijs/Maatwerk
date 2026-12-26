@@ -127,6 +127,18 @@
       "allowed": ["docent:nat", "bestuur:nat", "gast:nat", "beheer"]
     },
     {
+      "command": "onderwerp_plekken",
+      "args": {
+        "vak": "1023",
+        "schoolsoort": "Vwo",
+        "schooljaar": "2025-2026",
+        "onderwerp": "ow-1"
+      },
+      "allowed": ["docent:nat", "bestuur:nat", "gast:nat", "beheer"],
+      "then": "invalid_argument",
+      "note": "an onderwerp that is not in the list; what the login may not open is only counted"
+    },
+    {
       "command": "eindtermen_wijzig",
       "args": {
         "vak": "1023",

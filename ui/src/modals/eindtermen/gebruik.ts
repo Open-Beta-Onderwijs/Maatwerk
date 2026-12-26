@@ -16,7 +16,7 @@ export const plaatsTekst = (x: OnderwerpGebruik['leerlijn'][number]): string =>
   ].join(' · ');
 
 /** `8 vragen in 3 toetsen`. */
-export const vragenTekst = (g: OnderwerpGebruik): string =>
+const vragenTekst = (g: OnderwerpGebruik): string =>
   `${aantal(g.vragen, 'vraag', 'vragen')} in ${aantal(g.toetsen, 'toets', 'toetsen')}`;
 
 function samen(g: OnderwerpGebruik): string {
