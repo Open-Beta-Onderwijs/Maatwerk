@@ -82,7 +82,7 @@ export interface HoofdstukGegevens {
 }
 
 /** One periode, or two that follow each other. */
-export const goedePeriodes = ([a, b, ...rest]: readonly number[]): boolean =>
+const goedePeriodes = ([a, b, ...rest]: readonly number[]): boolean =>
   a !== undefined && !rest.length && (b === undefined || b === a + 1);
 
 /** Takes out `eraf`; what came in its place (a part, or what holds it) stands where it stood. */

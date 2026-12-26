@@ -32,7 +32,7 @@ export const periodeKeuzes = (n: number, inGebruik: Iterable<unknown> = []): num
 const telling = (n: number, een: string, meer: string): string => `${n} ${n === 1 ? een : meer}`;
 
 /** "2 toetsen en 1 PO": what holds a periode; '' when nothing does. */
-export const vastInPeriode = (u: PeriodeGebruik | undefined): string =>
+const vastInPeriode = (u: PeriodeGebruik | undefined): string =>
   [
     ...(u?.toetsen ? [telling(u.toetsen, 'toets', 'toetsen')] : []),
     ...(u?.po ? [telling(u.po, 'PO', "PO's")] : []),
