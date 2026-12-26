@@ -1013,7 +1013,12 @@ test('90 onderwerpen with long names fit in a narrow window, without scrolling s
   expect(breed).toEqual([]);
 });
 
-test('the keyboard opens a domein, its menu and the use of an onderwerp', async ({ page }) => {
+test('the keyboard opens a domein, its menu and the use of an onderwerp', async ({
+  page,
+  browserName,
+}) => {
+  // WebKit on macOS follows Safari: Tab skips buttons, Option+Tab does not (see login.spec.ts).
+  const mac = browserName === 'webkit' && process.platform === 'darwin';
   await seed(page, { [HAVO]: GEVULD });
   const p = await voorzitter(page);
   await settingsItem(page, 'eindtermen');
@@ -1022,10 +1027,13 @@ test('the keyboard opens a domein, its menu and the use of an onderwerp', async 
   await page.keyboard.press('Enter');
   await expect(b).toHaveAttribute('aria-expanded', 'true');
   await expect(b).toBeFocused();
-  await chip(page, 'Remweg').getByRole('button').first().focus();
+  const remweg = chip(page, 'Remweg').getByRole('button').first();
+  await remweg.focus();
   await page.keyboard.press('Enter');
   await expect(p.getByRole('region', { name: 'Gebruik van Remweg' })).toBeVisible();
-  await page.keyboard.press('Tab');
+  // The page was drawn again: the focus is still there, and the menu is the next stop.
+  await expect(remweg).toBeFocused();
+  await page.keyboard.press(mac ? 'Alt+Tab' : 'Tab');
   await expect(p.getByRole('button', { name: 'Menu van Remweg' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menuitem', { name: 'Hernoemen' })).toBeFocused();

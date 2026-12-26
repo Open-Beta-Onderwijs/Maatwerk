@@ -96,11 +96,13 @@ test('still too narrow: inactive tabs show only their icon, the active tab its n
   await expect(gebruikers).not.toHaveAttribute('title', /./);
 });
 
-// 900 px until step 48b: the Berichten button (38 px) left 26 px to spare locally, too little for
-// Linux WebKit's wider fallback font (CI run 47545612061). The bar still falls back to icons.
-test('a teacher at 960 px keeps every tab name', async ({ page }) => {
+// The width depends on the font. With the seventh tab (Instellingen, M5.5) and the tabs closer
+// together the names fit from 918 px in Segoe UI and from 986 px in DejaVu Sans, the likely fallback
+// of WebKit on Linux in CI: at 960 px that one had icons (run 51867261402), which is as meant. At
+// 1000 px the names still need the closer tabs in both fonts.
+test('a teacher at 1000 px keeps every tab name', async ({ page }) => {
   await login(page);
-  await page.setViewportSize({ width: 960, height: 700 });
+  await page.setViewportSize({ width: 1000, height: 700 });
   await expect(wordmark(page)).toHaveCount(0);
   expect(await navFits(page)).toBe(true);
   await expect(page.locator('#topbar.topbar--icons')).toHaveCount(0);
