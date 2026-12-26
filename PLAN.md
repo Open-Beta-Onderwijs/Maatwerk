@@ -159,6 +159,8 @@ number, date, "user" or "Claude (tell the user)".
 | 139 | (2026-12-26) **The picker of a mixed havo/vwo class (M5.8):** an onderwerp with the same name in both lists stands there once, marked "havo en vwo", also when the two came from separate suggestions and neither is a copy; choosing it links both. Adds to decision 46. A whole subdomein with the same name in both programmes is treated the same way                                                                                                                                                                        | user (the whole subdomein: Claude, tell the user)                                                |
 | 140 | (2026-12-26) **"Nieuwe poging" names the onderwerpen** in the text that says what comes along with "Vragen van het origineel overnemen"                                                                                                                                                                                                                                                                                                                                                                                          | user                                                                                             |
 | 141 | (2026-12-26) **Instellingen › Eindtermen names the toetsvragen and opdrachten that use an onderwerp,** not only their numbers (in M5.8). A toets or opdracht that the reader may not open (`docs/reference/rights.md`) is only counted. No new saved field                                                                                                                                                                                                                                                                       | user (how the names look: Claude, tell the user)                                                 |
+| 142 | (2026-12-27) **RTTI-verloop in the Toetsoverzicht (M5.9):** only the exams that at least one of the groepen of the open exam takes, the rule of the groepsoverzicht. The groepsoverzicht and the leerlingprofiel stay as they are                                                                                                                                                                                                                                                                                                | user                                                                                             |
+| 143 | (2026-12-27) **Results per onderwerp, the base rules:** the user approved the example in section 4, M5.9 (Kettingregel 75% / 67%, Raaklijnen 50% / 50%; Verdeelde punten is the default, the sectie chooses) and the rules: N and an invalid score are 0 points, empty is left out, bonus and diagnostic questions do not count, grades do not change. The special cases are not settled: they come as worked examples and need the user's OK before `maatwerk-grades` changes. Confirms decisions 51 and 54                     | user                                                                                             |
 
 ## 2. Working rules
 
@@ -487,12 +489,13 @@ combined exam, a totaal exam).
 
 **Goal:** the new numbers, and where a group and its students can still gain within one exam (board 144 A).
 
-**Decisions:** 51, 52, 54-56, 75.
+**Decisions:** 51, 52, 54-56, 75, 142, 143.
 
 **Sub-tasks:**
 
 - **Stop 1 (new grade functions), before `maatwerk-grades` changes:** the proposal with worked examples, and the
-  user's explicit OK. Starting point: question 1 (max 4, Kettingregel and Raaklijnen) scored 2, question 2
+  user's explicit OK. The user approved the starting point and the base rules (decision 143); the special cases under
+  "Also" still need the OK. Starting point: question 1 (max 4, Kettingregel and Raaklijnen) scored 2, question 2
   (max 2, Kettingregel) scored 2.
 
   | Result       | Verdeelde punten | Volle punten |
@@ -517,13 +520,13 @@ combined exam, a totaal exam).
 
 - A question of a mixed class holds the ids of two lists. "Verdeeld" has to divide over the onderwerpen of the student's own list, and count the two ids of one copied onderwerp as one (part of stop 1).
 
-**Open point, before building: the RTTI history graph in the Toetsoverzicht** (user, 2026-12-26: the user looks at it). For a
+**The RTTI history graph in the Toetsoverzicht** (user, 2026-12-26; the rule: decision 142). For a
 havo / vwo exam "RTTI-verloop dit schooljaar, jaarlaag N" still shows havo-only and vwo-only exams, unlike the groepsoverzicht.
 
 - Read in the code at `6c4f76ac`, not tested in the app: `verloopPoints` (`ui/src/modals/exam-overview/rtti-obs.ts`) takes every
   original exam of the jaarlaag and looks neither at the schoolsoort nor at the chosen groepen of the open exam. `columnsOf`
   (`ui/src/modals/group-overview/model.ts`) leaves out an exam that none of its classes takes, unless a student has data for it.
-- Proposal, for the user to confirm: only exams that at least one of the open exam's groepen takes, the rule of the groepsoverzicht.
+- The rule (decision 142): only exams that at least one of the open exam's groepen takes, as in the groepsoverzicht.
 - It changes which numbers a teacher sees: a failing test first, `/numbers-diff` and the user's OK.
 - The groepsoverzicht and the leerlingprofiel are fine according to the user and stay as they are.
 
