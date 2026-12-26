@@ -128,21 +128,14 @@ async function pickStructure(page: Page, host: string, value: string) {
 const field = (page: Page, id: string) => page.locator(`#${id}`).locator('xpath=..');
 
 test.describe('Alleen puntentotaal (F-37)', () => {
-  test('Nieuwe toets: Puntentotaal instead of Aantal vragen, then P, B, D in one row', async ({
-    page,
-  }) => {
+  test('Nieuwe toets: Puntentotaal in step 1, then P, B, D in one row', async ({ page }) => {
     const errors = watchErrors(page);
     await login(page);
     await toetsen(page);
     await page.locator('#btn-add-exam').click();
-    await expect(field(page, 'f-enum')).toBeVisible();
     await expect(field(page, 'f-etotal')).toBeHidden();
 
-    await pickStructure(page, '#f-struct-host', 'total');
-    await expect(page.locator('#f-struct-host .csel-label')).toHaveText(
-      'Alleen puntentotaal (geen losse opgaven en vragen)',
-    );
-    await expect(field(page, 'f-enum')).toBeHidden();
+    await page.getByRole('button', { name: 'Alleen totaal', exact: true }).click();
     await expect(field(page, 'f-etotal')).toBeVisible();
     await page.locator('#f-etotal .spin-val').fill('28');
     await page.locator('#f-etotal .spin-val').press('Tab');
@@ -153,14 +146,14 @@ test.describe('Alleen puntentotaal (F-37)', () => {
     await page.locator('.jl-btn[data-jl="3"]').click();
     await page.locator('#f-e-next').click();
 
-    // Step 2: three steppers instead of the question table; top row and summary stay.
-    await expect(page.locator('.dlg-tab--active')).toHaveText('2 · Vragen');
+    // Step 2: three steppers instead of the question table; the summary stays.
+    await expect(page.locator('.dlg-tab--active')).toHaveText('2 · Punten');
     await expect(page.locator('.questions-table')).toHaveCount(0);
     await expect(page.locator('#f-addq')).toHaveCount(0);
     const row = page.locator('#f-total-points');
     await expect(row.locator('label')).toHaveText(['Puntentotaal', 'Bonuspunten', 'Diag. punten']);
     await expect(page.locator('#f-etot-P .spin-val')).toHaveValue('28');
-    await expect(page.locator('#f-etitle2')).toHaveValue('Puntentoets H4');
+    await expect(page.locator('.dlg-title')).toHaveText('Puntentoets H4');
     await expect(page.locator('#f-exam-summary')).toHaveText('28 punten');
     for (let i = 0; i < 4; i++) await page.locator('#f-etot-B .spin-plus').click();
     await expect(page.locator('#f-exam-summary')).toHaveText('28 punten (+4 bonus)');

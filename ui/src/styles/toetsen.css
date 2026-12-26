@@ -462,25 +462,9 @@ button.tcard-title:hover {
   padding: 0;
   overflow-y: auto;
 }
-.exam-edit-top {
-  flex: none;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin: 0;
-  padding: 16px var(--dlg-pad-x);
-  border-bottom: 1px solid var(--border);
-}
-.exam-edit-name {
-  flex: 1 1 150px;
-  min-width: 150px;
-  max-width: 220px;
-}
-.exam-edit-name input {
-  width: 100%;
-}
-/* "Alleen puntentotaal" (step 47): the structure select shows Aantal vragen or Puntentotaal, and
-   the question table becomes one row of three steppers. */
-.exam-count-swap > .form-group[hidden] {
+/* "Alleen puntentotaal" (step 47): the numbering shows the Puntentotaal, and the question table
+   becomes one row of three steppers. */
+.form-group.exam-stepper[hidden] {
   display: none;
 }
 .exam-total-row {
@@ -506,25 +490,10 @@ button.tcard-title:hover {
 .exam-total-row .form-group.exam-stepper {
   width: 120px;
 }
-.exam-edit-obs,
-.exam-edit-body > .exam-lock-block {
-  flex: none;
-  max-height: 30vh;
-  overflow-y: auto;
-  padding: 14px var(--dlg-pad-x);
-  border-top: 1px solid var(--border);
-}
 .exam-edit-obs {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-.exam-section-label {
-  color: var(--muted);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
 }
 .exam-obs-chips {
   display: flex;
@@ -620,12 +589,6 @@ button.tcard-title:hover {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-}
-.dlg-body.exam-edit-body > .exam-lock-block {
-  margin-top: 0;
-  border-width: 1px 0 0;
-  border-radius: 0;
-  padding: 14px var(--dlg-pad-x);
 }
 .exam-lock-title {
   display: inline-flex;
@@ -790,10 +753,8 @@ button.tcard-title:hover {
 }
 .exam-edit-pane > .exam-edit-obs,
 .exam-edit-pane > .exam-lock-block {
-  max-height: none;
   margin: 0;
   padding: 18px var(--dlg-pad-x);
-  border: 0;
   gap: 14px;
 }
 .exam-edit-obs > p {
@@ -811,7 +772,7 @@ button.tcard-title:hover {
   gap: 20px;
   padding: 20px var(--dlg-pad-x);
 }
-.exam-gegevens__rij {
+.form-row.exam-gegevens__rij {
   flex-wrap: wrap;
   gap: 16px 24px;
   margin: 0;
@@ -833,8 +794,42 @@ button.tcard-title:hover {
   border-radius: 0;
   background: var(--foot);
 }
+/* The count on its own line: next to the heading it does not fit. */
+.exam-gegevens .groepen-head {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.exam-gegevens #groepen-count {
+  order: 1;
+  width: 100%;
+}
 .exam-gegevens .groepen-list {
   grid-template-columns: minmax(0, 1fr);
+}
+/* The choices of a new test, with their labels on the left. */
+.exam-keuzes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.exam-keuzes > .form-group {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+}
+.exam-keuzes > .form-group > label {
+  margin: 0;
+  line-height: var(--h-control);
+}
+.exam-keuzes > .form-group > :not(label) {
+  grid-column: 2;
+}
+.exam-cesuur {
+  gap: 8px;
+}
+.exam-cesuur .num-spinner {
+  width: 96px;
 }
 .exam-vast {
   display: flex;

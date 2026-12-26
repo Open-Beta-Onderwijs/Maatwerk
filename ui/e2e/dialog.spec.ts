@@ -267,8 +267,8 @@ test.describe('form rules (spec 3.7, 3.9)', () => {
   }
 
   test('the PTA tick box is 36×36 and toggles aria-pressed', async ({ page }) => {
-    await openView(page, view('modal-toets-new'));
-    const box = page.locator('#f-epta-btn');
+    await openView(page, view('modal-po-new'));
+    const box = page.locator('#po-pta');
     expect(await box.boundingBox()).toMatchObject({ width: 36, height: 36 });
     await expect(box).toHaveAttribute('aria-pressed', 'false');
     await expect(box).toHaveAttribute('title', /Programma van Toetsing/);
@@ -401,12 +401,12 @@ test('U12: opening and closing a dialog with a dropdown leaves no document liste
   const count = () =>
     page.evaluate(() => (window as unknown as { __docListeners: () => number }).__docListeners());
   const openAndClose = async (): Promise<number> => {
-    await page.locator('#btn-add-exam').click();
-    await page.locator('#f-struct-host .csel-trigger').click();
-    await expect(page.locator('#f-struct-host')).toHaveClass(/csel--open/);
+    await page.locator('#btn-add-po').click();
+    await page.locator('#po-rubric-host .csel-trigger').click();
+    await expect(page.locator('#po-rubric-host')).toHaveClass(/csel--open/);
     const open = await count();
     await page.keyboard.press('Escape'); // closes the list
-    await expect(page.locator('#f-struct-host')).not.toHaveClass(/csel--open/);
+    await expect(page.locator('#po-rubric-host')).not.toHaveClass(/csel--open/);
     await page.keyboard.press('Escape'); // closes the dialog
     await expect(page.locator('.dlg')).toHaveCount(0);
     return open;

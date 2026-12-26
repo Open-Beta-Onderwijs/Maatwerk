@@ -11,7 +11,7 @@ import { isTicked } from '../components/form';
 import { CustomSelect } from '../custom-select';
 import { attemptCode } from '../domain/exam-info';
 import { formatNTerm, formatNumber } from '../domain/format';
-import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
+import { blankQuestions, numbered, STRUCTURE_OPTIONS } from '../domain/question-structure';
 import { testBadgeHtml } from '../components/test-badge';
 import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
@@ -28,7 +28,6 @@ import {
   wirePeriode,
 } from './exam-fields';
 import { showExamEditor } from './toets-edit';
-import { countFields, showCountField } from './toets-nieuw';
 import { isTotalExam, totalMaxima, totalQuestions } from '../domain/total-exam';
 import { openExamOverviewModal } from './exam-overview';
 import { makeExamId } from '../domain/ids';
@@ -56,6 +55,26 @@ const ATTEMPT_KINDS = [
   },
   { id: 'anders', label: 'Anders', help: 'Eigen omschrijving', word: '' },
 ] as const;
+
+/**
+ * "Aantal vragen", or "Puntentotaal" for an "alleen puntentotaal" exam (step 47): both steppers
+ * are there, the structure select shows one (`showCountField`).
+ */
+function countFields(countId: string, count: number, totalId: string, points: number) {
+  return `<div class="exam-count-swap">
+      ${stepperField('Aantal vragen', countId, { value: count, step: 1, min: 1, max: 40 })}
+      ${stepperField('Puntentotaal', totalId, { value: points, step: 1, min: 1, max: 999 })}
+    </div>`;
+}
+
+/** Shows the stepper of the chosen structure; the other is hidden. */
+function showCountField(root: ParentNode, countId: string, totalId: string, mode: string) {
+  const total = mode === 'total';
+  root.querySelector<HTMLElement>(`#${countId}`)!.closest<HTMLElement>('.form-group')!.hidden =
+    total;
+  root.querySelector<HTMLElement>(`#${totalId}`)!.closest<HTMLElement>('.form-group')!.hidden =
+    !total;
+}
 
 export async function openResitModal(parentId: string, year: string): Promise<void> {
   const all: Exam[] = await Store.getExams(year);
@@ -189,7 +208,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
           questions:
             mode === 'total'
               ? totalQuestions(points, parentMax[1], parentMax[2])
-              : blankQuestions(count),
+              : numbered(blankQuestions(count), mode),
         };
         showExamEditor(resitExam, {
           year,

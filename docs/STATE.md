@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-26 (M5.7 halfway)
+Last updated: 2026-12-26 (M5.7, sub-task e done)
 Branch: `step/M5.7-toets-bewerken`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -41,26 +41,35 @@ settings" (M5 decisions 104-117). Anything beyond that text is a new question.
 **Halfway** (M5 decision 72): Toets bewerken is done. New ARIA files: `modal-toets-edit-gegevens`,
 `modal-toets-edit-observaties`; changed: `modal-toets-edit`.
 
+- **e. Nieuwe toets** (2026-12-26): `toets-nieuw.ts` has step 1 in two columns; steps 2 and 3 are the tabs of
+  `toets-edit.ts` (option `terug`), which goes back to step 1 with everything filled in. The rows are shared with Toets
+  bewerken (`naamRij`, `cijferRijen`, `nummeringField` in `toets-edit-gegevens.ts`). What a new exam stores equals the
+  window at `91b7b849` for each numbering, PTA, Diagnostisch, "Alleen totaal" and two vakken
+  (`toets-nieuw.spec.ts`). ARIA: `modal-toets-new` changed, `modal-toets-new-vragen` new.
+
 ### Claude's choices, provisional (tell the user)
 
 1. "Alleen totaal": the first tab is called Punten.
 2. Schoolsoort, jaarlaag and nummering are text with the reason, not greyed buttons. "Jaarlaag", not "Klas" as on the board.
 3. Something missing at the save: a message, and the tab with the field opens. Opslaan stays on without a group (it was off).
-4. The greyed Taxonomie and Cijferbepaling (decision 61) are not in Toets bewerken yet; decide at e.
+4. The greyed Taxonomie and Cijferbepaling (decision 61) are in Toets bewerken too, so both windows have the same rows.
 5. Bonus / diag: N stands in grey, so that B and D stand out.
 6. The bar for several questions leaves a question alone whose score is higher than the new maximum, and names it.
 7. The limit and other reasons: "Een toets heeft hoogstens 20 opgaven.", "Een toets heeft minstens één vraag.", "Hier begint al een opgave."
 8. A question can no longer be put in any opgave by hand: split and merge replace that (decision 59).
+9. Nieuwe toets: the steps are tabs in the look of Toets bewerken, and "1 · Gegevens" goes back. There is no second
+   button for step 3. Steps 2 and 3 do not repeat the fields.
+10. Another numbering after going back keeps the questions and counts them again; "Alleen totaal" and back loses nothing.
+11. The number that the exam gets is in the heading of step 2 as a badge.
+12. Nummering is a row of buttons with short examples; the longer text is the tooltip.
+13. Without a group Verder stays off, as before; every other missing field gives a message and the focus.
 
 ### Gotchas
 
-- `showExamEditor` serves three windows: `isEdit` has the tabs, the question step of Nieuwe toets and Nieuwe poging
-  still stacks its parts with `kindBoxFields`. Sub-tasks e and f replace that.
+- `showExamEditor` serves three windows: an existing exam (`isEdit`), a new attempt (`newAttemptOf`) and steps 2 and 3
+  of a new test (`terug`, without the panel with the fields).
 - `wireVragen` comes after `wireSpinners`: the steppers of the table are its own.
 - e2e: `toetsTab(page, 'gegevens')` before a field on another tab; `.dlg-tab[data-tab=…]`, as `.dlg` has `data-tab` too.
-- `soortKeuzeField`, `wireSoortKeuze` and `DIAG_NOTE` in `exam-fields.ts`, and the styles `.exam-gegevens`, are ready for e.
 
-**Next action:** sub-task e, Nieuwe toets (board 152 B): in `ui/src/modals/toets-nieuw.ts` replace `kindBoxFields` with
-`soortKeuzeField` and lay the form out in two columns as `.exam-gegevens`, with the rows of decision 60 and the greyed parts of
-decision 61; then step 2 with one opgave and one vraag, and Observaties as step 3 (decision 67). The first test to write: a new exam
-starts with one vraag and has no Aantal vragen.
+**Next action:** sub-task f in `ui/src/modals/herkansing.ts`: `nummeringField` for the dropdown, "Vragen van het origineel
+overnemen" (decision 70), Soort as one choice in Verzamelkaart bewerken; inventory 61-67.

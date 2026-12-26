@@ -278,6 +278,16 @@ export const VIEWS: View[] = [
     [
       ['groep-leerlingen', click('groepen', '[data-action="open-group"]')],
       ['toets-new', click('toetsen', '#btn-add-exam')],
+      [
+        'toets-new-vragen',
+        async (p: Page) => {
+          await click('toetsen', '#btn-add-exam')(p);
+          await p.locator('#f-etitle').fill('Toets H5 Licht');
+          await p.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
+          await p.locator('.jl-btn[data-jl="3"]').click();
+          await p.locator('#f-e-next').click();
+        },
+      ],
       ['toets-edit', (p: Page) => examMenu(p, 'Toets bewerken')],
       ...(['gegevens', 'observaties'] as const).map(
         (tab) =>

@@ -77,6 +77,7 @@ describe('total exam structure', () => {
     expect(STRUCTURE_OPTIONS.at(-1)).toEqual({
       value: 'total',
       label: 'Alleen puntentotaal (geen losse opgaven en vragen)',
+      kort: 'Alleen totaal',
     });
     const qs = numbered(totalQuestions(28, 4, 0), 'total');
     expect(qs.map((q) => questionLabel(q, 'total'))).toEqual(['P', 'B', 'D']);

@@ -11,6 +11,7 @@ import {
   login,
   openStackOf,
   readMockJson,
+  schoolWithVakken,
   seedFiles,
   toetsTab,
   typePunten,
@@ -567,4 +568,95 @@ test('a colleague changes the exam: the notice names it and loads the window aga
   await expect(page.locator('.dlg').last()).toContainText('verwijderd door een collega');
   await page.locator('.dlg').last().getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
+});
+
+test('a save over a newer version is refused: the file of the colleague and the window stay', async ({
+  page,
+}) => {
+  await open(page, { questions: FIVE, structureMode: 'roman' });
+  await typePunten(page, 0, 7);
+  const exam = await read(page);
+  const rev = (exam._meta as { rev: number }).rev;
+  // It lands between the check of the revision and the write.
+  await withMock(
+    page,
+    (m, [f, e]) => m.beforeWrite(f as string, () => m.externalWrite(f as string, e as never)),
+    [
+      file(EMPTY),
+      { ...exam, title: 'Van een collega', _meta: { ...(exam._meta as object), rev: rev + 1 } },
+    ] as const,
+  );
+  await page.locator('#f-esave').click();
+  const notice = page.getByRole('alertdialog').filter({ hasText: 'Gewijzigd door een collega' });
+  await expect(notice).toBeVisible();
+  await expect(page.locator('#f-esave')).toBeVisible();
+  await expect(vraag(page, 0).getByRole('textbox')).toHaveValue('7');
+  const now = await read(page);
+  expect(now.title).toBe('Van een collega');
+  expect(now.questions).toEqual(FIVE);
+  // OK shows the version of the colleague.
+  await notice.getByRole('button', { name: 'OK' }).click();
+  await expect(page.locator('.dlg--exam-edit .dlg-title')).toHaveText('Van een collega');
+  await expect(vraag(page, 0).getByRole('textbox')).toHaveValue('2');
+});
+
+test('Vak: one with scores stays, one that is not combined with it is off, both with the reason', async ({
+  page,
+}) => {
+  const teacher = 'gebr-1756713600003';
+  const id = 'wi-vak-met-scores';
+  await page.goto('/');
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  const user = await readMockJson<object>(page, `gebruikers/${teacher}.json`);
+  await seedFiles(page, {
+    ...(await schoolWithVakken(page, 'wi', [['1024', '1026']])),
+    [`gebruikers/${teacher}.json`]: { ...user, actief: true },
+    [`${YEAR}/groups/wi-a.json`]: {
+      id: 'wi-a',
+      name: '5 wisA',
+      subject: 'wi',
+      vak: '1024',
+      jaarlaag: '5',
+      schoolsoort: ['Vwo'],
+      docenten: [teacher],
+      student_ids: ['900101'],
+    },
+    [file(id)]: {
+      id,
+      title: 'Kansrekening',
+      subject: 'wi',
+      kind: 'toets',
+      jaarlaag: '5',
+      schoolsoort: ['Vwo'],
+      vakken: ['1024'],
+      groepen: ['wi-a'],
+      volgnummer: 501,
+      type: 'regular',
+      diagnostic: false,
+      weging: 1,
+      weging_se: 1,
+      n_term: 1,
+      structureMode: 'roman',
+      obs_ids: [],
+      questions: [q(1, 'I')],
+    },
+    [`${YEAR}/scores/wi/900101.json`]: { student_id: '900101', scores: { [id]: { q1: 1 } } },
+  });
+  await login(page, 'wi', teacher);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await examMenuItem(page, id, 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
+  const vak = (key: string) => page.locator(`.vak-btn[data-vak="${key}"]`);
+  await expect(vak('1024')).toBeDisabled();
+  await expect(vak('1024')).toHaveAttribute('aria-pressed', 'true');
+  await expect(vak('1024')).toHaveAttribute('title', /scores/);
+  await expect(vak('1025')).toBeDisabled();
+  await expect(vak('1025')).toHaveAttribute(
+    'title',
+    'Wiskunde B is niet gecombineerd met Wiskunde A, waar al scores van zijn.',
+  );
+  // The combined one can still be added.
+  await vak('1026').click();
+  await save(page);
+  await expect.poll(async () => (await read(page, id)).vakken).toEqual(['1024', '1026']);
 });

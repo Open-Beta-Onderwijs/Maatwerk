@@ -22,12 +22,17 @@ const SEC_ALPHA2 = Array.from({ length: MAX_OPGAVEN }, (_, i) => String.fromChar
  */
 export type StructureMode = 'roman' | 'alpha' | 'alpha2' | 'seq' | 'total';
 
-export const STRUCTURE_OPTIONS: readonly { value: StructureMode; label: string }[] = [
-  { value: 'roman', label: 'I1 I2 II3 … (Romeins cijfer + Volgnummer)' },
-  { value: 'alpha', label: '1a 1b 2a … (Opgave + Letter)' },
-  { value: 'alpha2', label: 'A1 A2 B3 … (Sectieletter + Volgnummer)' },
-  { value: 'seq', label: '1, 2, 3, … (Volgnummer)' },
-  { value: 'total', label: 'Alleen puntentotaal (geen losse opgaven en vragen)' },
+/** `kort` on the buttons of a new test, `label` in full. */
+export const STRUCTURE_OPTIONS: readonly { value: StructureMode; kort: string; label: string }[] = [
+  { value: 'roman', kort: 'I1 I2 II3', label: 'I1 I2 II3 … (Romeins cijfer + Volgnummer)' },
+  { value: 'alpha', kort: '1a 1b 2a', label: '1a 1b 2a … (Opgave + Letter)' },
+  { value: 'alpha2', kort: 'A1 A2 B3', label: 'A1 A2 B3 … (Sectieletter + Volgnummer)' },
+  { value: 'seq', kort: '1 2 3', label: '1, 2, 3, … (Volgnummer)' },
+  {
+    value: 'total',
+    kort: 'Alleen totaal',
+    label: 'Alleen puntentotaal (geen losse opgaven en vragen)',
+  },
 ];
 
 /** A question with its place in the exam. */

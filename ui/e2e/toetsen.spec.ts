@@ -463,14 +463,15 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeEnabled();
   });
 
-  test('D and PTA exclude each other; D sets Weging to 0, unticking brings it back', async ({
+  test('Soort is one choice; Diagnostisch sets Weging to 0, another soort brings it back', async ({
     page,
   }) => {
     await login(page);
     await toetsen(page);
     await page.locator('#btn-add-exam').click();
-    const pta = page.locator('#f-epta-btn');
-    const diag = page.locator('#f-ediag-btn');
+    const soort = page.getByRole('dialog').getByRole('group', { name: 'Soort', exact: true });
+    const pta = soort.getByRole('button', { name: 'PTA' });
+    const diag = soort.getByRole('button', { name: 'Diagnostisch' });
     const weging = page.locator('#f-eweging .spin-val');
     const wegingSe = page.locator('#f-eweging-se .spin-val');
     const note = page.locator('#f-diag-note');
@@ -487,14 +488,14 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await expect(wegingSe).toHaveValue('1');
 
     await diag.click();
-    await expect(pta).toHaveAttribute('data-checked', 'false');
+    await expect(soort.getByRole('button', { pressed: true })).toHaveText('Diagnostisch');
     await expect(weging).toHaveValue('0');
     await expect(weging).toBeDisabled();
     await expect(wegingSe).toHaveValue('—');
     await expect(note).toBeVisible();
 
     await pta.click();
-    await expect(diag).toHaveAttribute('data-checked', 'false');
+    await expect(soort.getByRole('button', { pressed: true })).toHaveText('PTA');
     await expect(weging).toHaveValue('1,5');
     await expect(weging).toBeEnabled();
     await expect(note).toBeHidden();
@@ -508,16 +509,9 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await page.locator('#f-etitle').fill('Diagnose H2');
     await page.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
     await page.locator('.jl-btn[data-jl="3"]').click();
-    await page.locator('#f-ediag-btn').click();
+    await page.getByRole('button', { name: 'Diagnostisch', exact: true }).click();
     await page.locator('#f-e-next').click();
-    // Step 2: the same choices, in one row.
     await expect(page.locator('.dlg-tab--active')).toHaveText('2 · Vragen');
-    const tops = await page
-      .locator('.exam-edit-top .form-group > label')
-      .evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
-    await expect(page.locator('#f-ediag-btn')).toHaveAttribute('data-checked', 'true');
-    await expect(page.locator('#f-eweging2 .spin-val')).toBeDisabled();
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
 
