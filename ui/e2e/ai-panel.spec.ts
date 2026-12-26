@@ -420,14 +420,27 @@ test('Toepassen keeps what the teacher typed while it applied', async ({ page })
   await panel.getByRole('button', { name: 'Versturen' }).click();
   const card = panel.locator('.ai-diff-card');
   await expect(card.getByRole('button', { name: 'Toepassen' })).toBeVisible();
+  // The first apply waits until the typing is done, however long that takes. With a fixed delay a
+  // slow browser was still typing during every try, and the card then rightly gives up.
   await withMock(page, (m) => {
-    m.ai.applyDelayMs = 600;
+    const w = window as unknown as { __los: () => void };
+    const wacht = new Promise<void>((r) => (w.__los = r));
+    const real = m.ai.apply.bind(m.ai);
+    m.ai.apply = async (...a) => {
+      m.ai.apply = real;
+      const result = await real(...a);
+      await wacht;
+      return result;
+    };
   });
   await card.getByRole('button', { name: 'Toepassen' }).click();
   // During the round trip: type at the start of the text.
   await frame.locator('.cm-content').click();
   await page.keyboard.press('Control+Home');
   await page.keyboard.type('// getypt tijdens toepassen\n');
+  await expect(frame.locator('.cm-content')).toContainText('getypt tijdens toepassen');
+  await expect(card).not.toContainText('Toegepast');
+  await page.evaluate(() => (window as unknown as { __los: () => void }).__los());
   await expect(card).toContainText('Toegepast: 1 wijziging');
   await expect(frame.locator('.cm-content')).toContainText('getypt tijdens toepassen');
   await expect(frame.locator('.cm-content')).toContainText('Voorgesteld door de AI (mock)');
