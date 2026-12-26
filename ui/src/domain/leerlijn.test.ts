@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { describe, expect, it } from 'vitest';
+import type { Hoofdstuk, Leerlijn } from './eindtermen';
+import {
+  bewaarHoofdstuk,
+  haalWeg,
+  inTijd,
+  jaarlagenVan,
+  kiesPeriode,
+  ordenItems,
+  periodesVanaf,
+  plaatsHoofdstuk,
+  plaatsItem,
+  planVan,
+  stap,
+  verwijderHoofdstuk,
+  type Richting,
+} from './leerlijn';
+import type { LeerlijnItem } from './leerlijn-items';
+
+const it_ = (id: string, soort: LeerlijnItem['soort'], ...boven: string[]): LeerlijnItem => ({
+  id,
+  soort,
+  code: id.toUpperCase(),
+  naam: id,
+  eigen: false,
+  boven,
+  inhoud: [],
+});
+const items = new Map(
+  [
+    it_('c', 'domein'),
+    it_('c1', 'subdomein', 'c'),
+    it_('c2', 'subdomein', 'c'),
+    it_('r', 'onderwerp', 'c1', 'c'),
+    it_('e', 'onderwerp', 'c1', 'c'),
+    it_('p', 'onderwerp', 'c2', 'c'),
+  ].map((x) => [x.id, x]),
+);
+const hs = (id: string, jaarlaag: string, periodes: number[], ...ids: string[]): Hoofdstuk => ({
+  id,
+  naam: id.toUpperCase(),
+  jaarlaag,
+  periodes,
+  items: ids,
+});
+const plan = (...hoofdstukken: Hoofdstuk[]): Leerlijn => ({
+  id: 'wisb_vwo_nu',
+  vak: 'wisb',
+  schoolsoorten: ['Vwo'],
+  programma: 'nu',
+  hoofdstukken,
+});
+/** `h1 4.1-2 [r e]` in the order of time. */
+const tekst = (p: Leerlijn) =>
+  inTijd(p).map((x) => `${x.id} ${x.jaarlaag}.${x.periodes.join('-')} [${x.items.join(' ')}]`);
+
+describe('the grid', () => {
+  it('has the jaarlagen of the vak for the schoolsoort, and those of the plan', () => {
+    expect(jaarlagenVan(['4', '5', '6'], ['Havo'], plan())).toEqual(['4', '5']);
+    expect(jaarlagenVan(['4', '5', '6'], ['Havo'], plan(hs('h', '6', [1])))).toEqual([
+      '4',
+      '5',
+      '6',
+    ]);
+  });
+  it('is empty without a file', () => {
+    expect(planVan({ id: 'wisb_vwo_nu', schoolsoorten: ['Vwo'], data: null }, 'nu')).toEqual(
+      plan(),
+    );
+  });
+});
+
+describe('Hoofdstuk bewerken', () => {
+  const g = { naam: 'H1', jaarlaag: '4', periodes: [2], erbij: [], eraf: [] };
+  it('makes a new one at the end of its periode', () => {
+    const p = plan(hs('a', '4', [2]));
+    const id = bewaarHoofdstuk(p, null, { ...g, naam: '  H1   Rekenen ', erbij: ['r'] }, items);
+    expect(tekst(p)).toEqual(['a 4.2 []', `${id} 4.2 [r]`]);
+    expect(p.hoofdstukken[1]!.naam).toBe('H1 Rekenen');
+  });
+  it('puts a part where the whole stood, and the whole where its parts stood', () => {
+    const p = plan(hs('a', '4', [2], 'p', 'c1', 'oud'));
+    bewaarHoofdstuk(p, 'a', { ...g, erbij: ['r'], eraf: ['c1'] }, items);
+    expect(p.hoofdstukken[0]!.items).toEqual(['p', 'r', 'oud']);
+    bewaarHoofdstuk(p, 'a', { ...g, erbij: ['c1'], eraf: ['r'] }, items);
+    expect(p.hoofdstukken[0]!.items).toEqual(['p', 'c1', 'oud']);
+  });
+  it('asks for a name, except for a block that has none', () => {
+    const los = { id: 'los', jaarlaag: '4', periodes: [1], items: ['r'] };
+    const p = plan(hs('a', '4', [1]), los);
+    expect(() => bewaarHoofdstuk(p, 'a', { ...g, naam: ' ' }, items)).toThrow('Vul een naam in.');
+    bewaarHoofdstuk(p, 'los', { ...g, naam: '', eraf: ['r'] }, items);
+    expect(tekst(p)).toEqual(['a 4.1 []']);
+  });
+  it('refuses periodes that do not follow each other', () => {
+    for (const periodes of [[], [1, 3], [1, 2, 3]])
+      expect(() => bewaarHoofdstuk(plan(), null, { ...g, periodes }, items)).toThrow(
+        'Kies een periode.',
+      );
+  });
+  it('says that a colleague removed it', () => {
+    expect(() => bewaarHoofdstuk(plan(), 'weg', g, items)).toThrow('een collega was je voor');
+    expect(() => verwijderHoofdstuk(plan(), 'weg')).toThrow('een collega was je voor');
+  });
+  it('one periode, or a second one next to it', () => {
+    expect(kiesPeriode([2], 3)).toEqual([2, 3]);
+    expect(kiesPeriode([2, 3], 2)).toEqual([3]);
+    expect(kiesPeriode([1], 4)).toEqual([4]);
+    expect(kiesPeriode([1], 1)).toEqual([1]);
+  });
+});
+
+describe('moving a hoofdstuk', () => {
+  const p = () =>
+    plan(hs('a', '4', [1]), hs('b', '4', [1]), hs('w', '4', [3, 4]), hs('v', '5', [1]));
+  const na = (id: string, r: Richting, start = p()) => {
+    const naar = stap(start, id, r, { jaarlagen: ['4', '5'], aantal: 4 });
+    if (naar) plaatsHoofdstuk(start, id, naar);
+    return naar && tekst(start);
+  };
+  it('a step to another periode keeps its length and stops at the edge', () => {
+    expect(na('w', 'eerder')).toContain('w 4.2-3 []');
+    expect(na('w', 'later')).toBeNull();
+    expect(na('a', 'eerder')).toBeNull();
+  });
+  it('up and down goes past its neighbour, then to the next jaarlaag', () => {
+    expect(na('b', 'omhoog')!.slice(0, 2)).toEqual(['b 4.1 []', 'a 4.1 []']);
+    expect(na('b', 'omlaag')!.slice(2)).toEqual(['b 5.1 []', 'v 5.1 []']);
+    expect(na('v', 'omhoog')!.slice(0, 3)).toEqual(['a 4.1 []', 'b 4.1 []', 'v 4.1 []']);
+    expect(na('a', 'omhoog')).toBeNull();
+  });
+  it('one in a periode that the school no longer has can only go back', () => {
+    const hoog = () => plan(hs('h', '4', [5]));
+    expect(na('h', 'later', hoog())).toBeNull();
+    expect(na('h', 'eerder', hoog())).toEqual(['h 4.4 []']);
+  });
+  it('dropped with its second periode past the edge it stands against it', () => {
+    expect(periodesVanaf(2, 4, 4)).toEqual([3, 4]);
+    expect(periodesVanaf(2, 0, 4)).toEqual([1, 2]);
+    expect(periodesVanaf(2, 1, 1)).toEqual([1]);
+  });
+});
+
+describe('moving an onderwerp', () => {
+  it('to another hoofdstuk, before the one under the pointer', () => {
+    const p = plan(hs('a', '4', [1], 'r'), hs('b', '4', [2], 'e', 'p'));
+    plaatsItem(p, items, 'r', 'a', { hoofdstuk: 'b' }, 'p');
+    expect(tekst(p)).toEqual(['a 4.1 []', 'b 4.2 [e r p]']);
+  });
+  it('to a periode without a hoofdstuk; an emptied block without a name goes', () => {
+    const p = plan();
+    plaatsItem(p, items, 'r', null, { jaarlaag: '4', periode: 2 });
+    plaatsItem(p, items, 'e', null, { jaarlaag: '4', periode: 2 });
+    expect(p.hoofdstukken.map((x) => x.items)).toEqual([['r', 'e']]);
+    haalWeg(p, p.hoofdstukken[0]!.id, 'r');
+    haalWeg(p, p.hoofdstukken[0]!.id, 'e');
+    expect(p.hoofdstukken).toEqual([]);
+  });
+  it('a whole subdomein takes the place of its parts; a part of a whole one is refused', () => {
+    const p = plan(hs('a', '4', [1], 'r', 'p'), hs('b', '4', [2], 'c'));
+    plaatsItem(p, items, 'c1', null, { hoofdstuk: 'a' });
+    expect(p.hoofdstukken[0]!.items).toEqual(['p', 'c1']);
+    expect(() => plaatsItem(p, items, 'p', 'a', { hoofdstuk: 'b' })).toThrow(
+      'Dat hoofdstuk heeft al het hele domein C c.',
+    );
+    expect(() => plaatsItem(p, items, 'c1', null, { hoofdstuk: 'a' })).toThrow('staat al in');
+  });
+  it('the order of what is drawn; what is not drawn stays', () => {
+    const p = plan(hs('a', '4', [1], 'r', 'oud', 'e'));
+    ordenItems(p, 'a', ['e', 'r', 'weg']);
+    expect(p.hoofdstukken[0]!.items).toEqual(['e', 'r', 'oud']);
+  });
+});

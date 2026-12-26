@@ -2,20 +2,42 @@
 
 # State
 
-Last updated: 2026-12-26 (M5.5 finished, PR open)
-Branch: `step/M5.5-eindtermen`
+Last updated: 2026-12-26 (M5.6 started)
+Branch: `step/M5.6-leerlijn`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
 1.3.0 on 2026-12-24.
 
-## Open questions
+M5.5 is merged (PR #37, `b14b89e1`, tag `step-M5.5`). The user also looked at the changes made after its review and
+finds them OK (2026-12-26).
 
-None of M5.5: the user approved the screens, the ARIA snapshots and the choices of Claude on 2026-12-26
-(`docs/archive/M5/state/M5.5.md`).
+## M5.6 Instellingen › Doorlopende leerlijn
 
-## Next: M5.6 Instellingen › Doorlopende leerlijn
+Plan: `PLAN.md` section 4, M5.6; decisions 45 and 48-50. The branch starts at `b14b89e1` (`main`).
 
-**Next action:** the user merges PR #37 (M5.5) once CI is green. M5.6 is not started; it starts with `/next-step` after that
-merge, which gets the tag `step-M5.5`.
+By the user's default (2026-12-24) the step runs on through its planned stop.
 
-M5.5 is finished: `docs/archive/M5/state/M5.5.md`, review `docs/reviews/M5.5.md`.
+### Approved and not approved
+
+Decided by the user on 2026-12-26: decisions 48 and 49 as amended, 132, 133 and 134 (what each says is the user's; the
+parts marked "Claude" there are not confirmed).
+
+**Not approved yet:** every screen and wording of M5.6, the ARIA snapshots, and the provisional choices below.
+
+Provisional (built as recommended, to put to the user):
+
+1. The weak link is derived from `onder` (decision 133): no format change. Of a domein with only one of its subdomeinen
+   in the hoofdstuk, only that subdomein shows.
+2. A whole (sub)domein shows its name and "heel subdomein" under it; the board has only the code and "Heel subdomein".
+3. With several programmes side by side the page shows one plan at a time, the newest first.
+
+### Done
+
+- **a. The grid** (2026-12-26): the page for the admin, the voorzitter and secretaris, and docenten (to read);
+  Eindtermen and this page share the choice of the vak and schoolsoort (`per-lijst.ts`) and their base
+  (`pagina-basis.ts`). Rules in `ui/src/domain/leerlijn.ts` and `leerlijn-items.ts`.
+
+### Next action
+
+Sub-task b, Hoofdstuk bewerken. The e2e tests and ARIA snapshots of the new menu item come with sub-task e; until then
+the snapshots of the settings menus differ.
