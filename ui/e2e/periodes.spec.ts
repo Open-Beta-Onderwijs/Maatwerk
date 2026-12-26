@@ -12,6 +12,7 @@ import {
   openSettings,
   readMockJson,
   seedFiles,
+  settledBeforeLogin,
   TEACHER,
   watchErrors,
   withMock,
@@ -45,6 +46,7 @@ async function start(
   // The fixture's year is the current one, or the one before it.
   await page.clock.setFixedTime(new Date(2026, eerder ? 8 : 1, 11, 10, 0));
   await page.goto('/');
+  await settledBeforeLogin(page);
   const school = await readMockJson<object>(page, 'school.json');
   const files: Record<string, unknown> = {};
   const exams = await withMock(page, (m, dir) => m.readAllJson(dir), `${YEAR}/exams`);
