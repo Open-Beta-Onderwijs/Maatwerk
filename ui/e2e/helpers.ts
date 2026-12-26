@@ -52,6 +52,17 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
+/**
+ * The page that was opened only to read the fixture has finished loading (its login screen is
+ * up and no module is still being fetched) before `login` navigates again: WebKit reports an
+ * import cut off by that navigation as "Importing a module script failed" (CI run 48272625778).
+ * The mock answers before app.js is there.
+ */
+export async function settledBeforeLogin(page: Page): Promise<void> {
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+}
+
 /** Replaces fixture files (relPath -> JSON value) before the app starts. */
 export async function seedFiles(page: Page, files: Record<string, unknown>): Promise<void> {
   await page.addInitScript((f) => {
