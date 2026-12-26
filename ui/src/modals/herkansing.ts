@@ -7,28 +7,35 @@ import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import { runSave } from '../components/button';
-import { isTicked } from '../components/form';
-import { CustomSelect } from '../custom-select';
 import { attemptCode } from '../domain/exam-info';
+import { newIn15 } from '../domain/exam-version';
 import { formatNTerm, formatNumber } from '../domain/format';
-import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
+import { blankQuestions, numbered } from '../domain/question-structure';
 import { testBadgeHtml } from '../components/test-badge';
 import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
+import { vraagVoor15 } from './eindtermen/pagina';
 import {
-  kindBoxFields,
+  chosenPeriode,
+  chosenSoort,
   kindFields,
   lockedObsBlock,
-  stepperField,
-  wireKindBoxes,
-  chosenPeriode,
   periodeField,
+  soortKeuzeField,
+  stepperField,
   wirePeriode,
+  wireSoortKeuze,
 } from './exam-fields';
+import {
+  chosenNummering,
+  lockNummering,
+  nummeringField,
+  setNummering,
+  wireNummering,
+} from './toets-edit-gegevens';
 import { showExamEditor } from './toets-edit';
-import { countFields, showCountField } from './toets-nieuw';
 import { isTotalExam, totalMaxima, totalQuestions } from '../domain/total-exam';
 import { openExamOverviewModal } from './exam-overview';
 import { makeExamId } from '../domain/ids';
@@ -66,6 +73,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
   const code = attemptCode(parent);
   const parentTotal = isTotalExam(parent);
   const parentMax = parentTotal ? totalMaxima(parent) : [0, 0, 0];
+  const parentMode = parent.structureMode ?? 'roman';
 
   const fromOriginal = [
     `Jaarlaag <b>${esc(String(parent.jaarlaag))}</b>`,
@@ -105,12 +113,19 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
     <p class="attempt-from-original">
       ${fromOriginal.map((p) => `<span>${p}</span>`).join('')}<span>van het origineel</span>
     </p>
-    <div class="exam-new-grid exam-new-grid--resit">
-      <div class="u-min-w-0 u-mb-0 form-group">
-        <label>Opgave- &amp; Vraagstructuur</label>
-        <div id="f-resit-struct-host" class="csel-host"></div>
-      </div>
-      ${countFields('f-resit-num', parentTotal ? 10 : parent.questions.length, 'f-resit-total', parentMax[0] || 30)}
+    ${
+      // A total original has no questions; its points come along as the start of the attempt.
+      parentTotal
+        ? ''
+        : `<label class="attempt-overnemen">
+      <input type="checkbox" id="f-resit-overnemen" aria-labelledby="f-resit-over-naam" aria-describedby="f-resit-over-uitleg" />
+      <span><span id="f-resit-over-naam">Vragen van het origineel overnemen</span><span class="muted" id="f-resit-over-uitleg">Met de punten, het type, RTTI en bonus / diagnostisch van elke vraag. Daarna kun je ze nog aanpassen.</span></span>
+    </label>`
+    }
+    <div class="form-row exam-gegevens__rij">
+      ${nummeringField(parentMode)}
+      ${stepperField('Aantal vragen', 'f-resit-num', { value: parentTotal ? 10 : parent.questions.length, step: 1, min: 1, max: 40 })}
+      ${stepperField('Puntentotaal', 'f-resit-total', { value: parentMax[0] || 30, step: 1, min: 1, max: 999 })}
       ${stepperField('N-term', 'f-resit-nterm', { value: parent.n_term ?? 1, shown: formatNTerm(parent.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
     </div>
     ${lockedObsBlock(parent.obs_ids)}
@@ -143,14 +158,30 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
 
       wireSpinners(el);
 
-      const structSel = new CustomSelect(el.querySelector<HTMLElement>('#f-resit-struct-host')!, {
-        placeholder: '— kies structuur —',
-        onChange: (mode) => showCountField(el, 'f-resit-num', 'f-resit-total', mode),
+      // "Vragen van het origineel overnemen" (M5 decision 70): the numbering comes along and
+      // Aantal vragen does not apply.
+      const overnemenBox = el.querySelector<HTMLInputElement>('#f-resit-overnemen');
+      const overnemen = () => !!overnemenBox?.checked;
+      const showCount = () => {
+        const total = chosenNummering(el) === 'total';
+        const show = (id: string, on: boolean) => {
+          el.querySelector(id)!.closest<HTMLElement>('.form-group')!.hidden = !on;
+        };
+        show('#f-resit-num', !total && !overnemen());
+        show('#f-resit-total', total);
+      };
+      // A resit follows its original's numbering; the teacher may pick another (decision 99).
+      wireNummering(el, showCount);
+      let ownMode = chosenNummering(el);
+      overnemenBox?.addEventListener('change', () => {
+        if (overnemen()) ownMode = chosenNummering(el);
+        setNummering(el, overnemen() ? parentMode : ownMode);
+        lockNummering(
+          el,
+          overnemen() ? 'De nummering komt mee met de vragen van het origineel.' : null,
+        );
+        showCount();
       });
-      structSel.setOptions([...STRUCTURE_OPTIONS]);
-      // A resit follows its original's structure; the teacher may pick another (decision 99).
-      structSel.setValue(parent.structureMode ?? 'roman');
-      showCountField(el, 'f-resit-num', 'f-resit-total', parent.structureMode ?? 'roman');
       // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8,
       // 09 m3); the kind cards are radios by aria-checked, not form fields.
       const state = () =>
@@ -168,7 +199,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
         const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-resit-nterm'));
         const count = Math.round(spinnerValue(el.querySelector<HTMLElement>('#f-resit-num')));
         const points = spinnerValue(el.querySelector<HTMLElement>('#f-resit-total'));
-        const mode = structSel.getValue() ?? parent.structureMode ?? 'roman';
+        const mode = chosenNummering(el);
         if (isNaN(nterm) || count < 1 || !(points >= 1)) {
           toast('Vul alle velden in.', 'error');
           return;
@@ -186,10 +217,12 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
           obs_ids: [...(parent.obs_ids ?? [])],
           obs_from_parent: true,
           // A total resit starts with the original's bonus and diag. points when it has them.
-          questions:
-            mode === 'total'
+          // Copied questions are the original's in full, also what this window does not show.
+          questions: overnemen()
+            ? structuredClone(parent.questions)
+            : mode === 'total'
               ? totalQuestions(points, parentMax[1], parentMax[2])
-              : blankQuestions(count),
+              : numbered(blankQuestions(count), mode),
         };
         showExamEditor(resitExam, {
           year,
@@ -242,7 +275,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
         <label for="f-sum-naam">Naam</label>
         <input id="f-sum-naam" type="text" value="${esc(parent.title)}" />
       </div>
-      ${kindBoxFields({ pta: 'f-sum-pta', diag: 'f-sum-diag' }, { pta: parent.type === 'pta', diag: !!parent.diagnostic })}
+      ${soortKeuzeField({ pta: parent.type === 'pta', diag: !!parent.diagnostic }, false, isPo(parent))}
       ${periodeField(parent.periode, false, 'u-flex-none')}
       ${vakField ? vakFieldHtml(withVak) : ''}
     </div>
@@ -254,11 +287,9 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
     `,
     onShow: (el: HTMLElement, d) => {
       wireSpinners(el);
-      const ptaBtn = el.querySelector<HTMLElement>('#f-sum-pta')!;
-      const diagBtn = el.querySelector<HTMLElement>('#f-sum-diag')!;
       const wegingEl = el.querySelector<HTMLElement>('#f-sum-weging')!;
       const wegingSeEl = el.querySelector<HTMLElement>('#f-sum-weging-se')!;
-      wireKindBoxes({ pta: ptaBtn, diag: diagBtn, weging: wegingEl, wegingSe: wegingSeEl });
+      wireSoortKeuze(el, { weging: wegingEl, wegingSe: wegingSeEl });
       wirePeriode(el);
       const vakControls = vakField
         ? wireVakField(el, withVak, {
@@ -297,8 +328,9 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
             }
             // Decision 188: written once the family is saved (review 1.0 m10).
             let widenObs: (() => Promise<void>) | null = null;
+            const { pta, diag } = chosenSoort(el);
             let shared: Partial<Exam> = {
-              ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
+              ...kindFields(diag, pta, spinnerValue(wegingEl)),
               periode: chosenPeriode(el),
               weging_se: spinnerValue(wegingSeEl),
             };
@@ -338,6 +370,8 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
               }
             }
 
+            const nieuw = newIn15(parent, ...resits);
+            if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return;
             // The whole family at once (decision 5): the core checks the members agree. Each
             // resit: its title from the new name and its own description.
             // A refusal is reported by runSave; the dialog stays open.

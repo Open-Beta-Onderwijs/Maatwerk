@@ -154,6 +154,9 @@ number, date, "user" or "Claude (tell the user)".
 | 134 | (2026-12-26) **What blocks a lower number of periodes:** exams and PO's of the current and later school years. Those of earlier years do not, and keep and show their periode; hoofdstukken do not either, they stay visible and the setting says how many before the save. The core refuses on the save, against the data of that moment, and names the periode and the numbers; it also refuses when an exam cannot be read                                                                                                    | user (when use cannot be read, and the current school year from 1 August: Claude, tell the user) |
 | 135 | (2026-12-26) **The last missing onderwerp makes its (sub)domein whole** in the hoofdstuk, also when it is dragged in or comes by the menu or "Inplannen" (as decision 132 in the window)                                                                                                                                                                                                                                                                                                                                         | user                                                                                             |
 | 136 | (2026-12-26) **Docenten see "Nog niet ingepland"** in the leerlijn too; they only cannot change it. Without a plan they only read who makes one                                                                                                                                                                                                                                                                                                                                                                                  | user (without a plan: Claude, tell the user)                                                     |
+| 137 | (2026-12-26) **Toets bewerken has the order of Nieuwe toets:** Gegevens en groepen, Vragen (or Punten), Observaties; it opens on the first tab. Step 2 of Nieuwe poging has the same order and opens on Vragen. Amends decision 58                                                                                                                                                                                                                                                                                               | user                                                                                             |
+| 138 | (2026-12-26) **The greyed Taxonomie and Cijferbepaling stay in Toets bewerken too,** until M6 (decision 61). For M6: Nieuwe poging gets an option for another cijferbepaling, such as Cesuur, for that poging; the taxonomie is the same for all pogingen of an exam                                                                                                                                                                                                                                                             | user                                                                                             |
+| 139 | (2026-12-26) **The picker of a mixed havo/vwo class (M5.8):** an onderwerp with the same name in both lists stands there once, marked "havo en vwo", also when the two came from separate suggestions and neither is a copy; choosing it links both. Adds to decision 46. A whole subdomein with the same name in both programmes is treated the same way                                                                                                                                                                        | user (the whole subdomein: Claude, tell the user)                                                |
 
 ## 2. Working rules
 
@@ -180,7 +183,7 @@ number, date, "user" or "Claude (tell the user)".
 | M5.4  | Data model, rights and periodes (core)  | L    | done    |
 | M5.5  | Instellingen › Eindtermen               | L    | done    |
 | M5.6  | Instellingen › Doorlopende leerlijn     | L    | done    |
-| M5.7  | Toets bewerken and Nieuwe toets         | L    | planned |
+| M5.7  | Toets bewerken and Nieuwe toets         | L    | done    |
 | M5.8  | Onderwerpen on questions and opdrachten | L    | planned |
 | M5.9  | Results in the Toetsoverzicht           | L    | planned |
 | M5.10 | Leerlingprofiel and rapport             | L    | planned |
@@ -400,7 +403,7 @@ No screens yet.
 **Goal:** both windows in the new layout, with everything they do today, and a Type per question (boards
 151-154, variant B of both).
 
-**Decisions:** 58-62, 66, 67, 70, 72, 73.
+**Decisions:** 58-62, 66, 67, 70, 72, 73, 137, 138.
 
 **Sub-tasks:**
 
@@ -425,7 +428,7 @@ No screens yet.
 - **c. Question table:** heading row, Punten spinner (typing works too, 0-10 as today; a higher maximum in an
   existing exam stays), Type, RTTI and Bonus / diag with full names for a screen reader, several questions at
   once. The column Onderwerpen comes in M5.8.
-- **d. Tabs** Vragen, Gegevens en groepen (the form of Nieuwe toets, with what cannot change locked), Observaties.
+- **d. Tabs** Gegevens en groepen (the form of Nieuwe toets, with what cannot change locked), Vragen, Observaties (decision 137).
 - **Halfway (decision 72):** Toets bewerken is done and the tree is green; `/pause` and a fresh session.
 - **e. Nieuwe toets:** two columns, Soort as one choice, the rows of decision 60, the greyed parts of decision 61
   with the tooltip "Komt in een volgende versie"; step 2 starts with one opgave and one vraag. The PO form keeps
@@ -448,7 +451,7 @@ combined exam, a totaal exam).
 
 **Goal:** questions and opdrachten point to onderwerpen, and opdrachten can be found by them.
 
-**Decisions:** 38, 45, 46, 51-53, 63, 70-72, 75.
+**Decisions:** 38, 45, 46, 51-53, 63, 70-72, 75, 139.
 
 **Sub-tasks:**
 
@@ -460,7 +463,7 @@ combined exam, a totaal exam).
   sectie (own onderwerpen of the source are dropped and named), usage per onderwerp for M5.5.
 - **b. The column Onderwerpen** in the question table with the picker (board 143, popover of A): first what the
   leerlijn has for this jaarlaag and periode, then the domeinen, search; also for several questions at once. For a
-  havo/vwo class in the onderbouw both lists, with a copied onderwerp once (decision 46).
+  havo/vwo class in the onderbouw both lists, with an onderwerp of the same name once, marked "havo en vwo" (decisions 46, 139).
 - **c. Attempts:** onderwerpen come along with the copied questions (decision 70); a change of only the
   onderwerpen never asks for confirmation. **Halfway (decision 72):** `/pause` and a fresh session.
 - **d. Opdracht bewerken:** field Onderwerpen. The window builds `opdracht.json` from its form
@@ -471,7 +474,7 @@ combined exam, a totaal exam).
 
 **Open points from the check of the format** (M5.4), to settle in this step:
 
-- Two suggestions with the same name, loaded for havo and for vwo, are not a copy: the picker of a mixed class shows both. The same holds for a whole subdomein of both programmes.
+- Settled (decision 139): two suggestions with the same name, loaded for havo and for vwo, are not a copy, but the picker of a mixed class shows them once. The same for a whole subdomein of both programmes (Claude, tell the user).
 
 **Stop 2:** a manual check by the user on a copy of real data, with a 1.3 app next to it.
 

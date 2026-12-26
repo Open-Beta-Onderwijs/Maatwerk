@@ -1,0 +1,244 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The question table of Toets bewerken, a new test and an attempt (step M5.7, board 151 B). */
+
+.questions-scroll {
+  flex: 1 1 auto;
+  min-height: 160px;
+  padding: 0 var(--dlg-pad-x);
+  overflow: auto;
+}
+/* A block per opgave: a frame with round corners around its rows. */
+.questions-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.questions-table th,
+.questions-table td {
+  padding: 4px 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+.questions-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 36px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.questions-table tbody::before {
+  content: '';
+  display: block;
+  height: 10px;
+}
+.questions-table tbody tr > :first-child {
+  border-left: 1px solid var(--border);
+}
+.questions-table tbody tr > :last-child {
+  border-right: 1px solid var(--border);
+}
+.questions-table tbody tr:first-child > * {
+  border-top: 1px solid var(--border);
+}
+.questions-table tbody tr:last-child > * {
+  border-bottom: 1px solid var(--border);
+}
+.questions-table tbody tr:first-child > :first-child {
+  border-top-left-radius: var(--r-card);
+}
+.questions-table tbody tr:first-child > :last-child {
+  border-top-right-radius: var(--r-card);
+}
+.questions-table tbody tr:last-child > :first-child {
+  border-bottom-left-radius: var(--r-card);
+}
+.questions-table tbody tr:last-child > :last-child {
+  border-bottom-right-radius: var(--r-card);
+}
+.questions-table .q-rij + .q-rij > *,
+.questions-table .q-kop + .q-rij > * {
+  border-top: 1px solid var(--line);
+}
+.questions-table .q-rij {
+  height: 41px;
+}
+.questions-table .q-rij--gekozen {
+  background: var(--accent-soft);
+}
+
+.questions-table .q-kop th {
+  padding: 2px 6px 2px 12px;
+  background: var(--foot);
+  font-weight: 400;
+}
+.q-kop__rij {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.q-kop__naam {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.q-kop__som {
+  flex: 1;
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: var(--fs-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.q-kop .btn {
+  height: 26px;
+  padding: 0 8px;
+  font-size: var(--fs-caption);
+}
+
+.questions-table .q-keuze {
+  width: 40px;
+  padding-right: 0;
+}
+.q-keuze input {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.questions-table tbody .q-nr {
+  color: var(--accent-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.q-punten {
+  width: 88px;
+  height: 30px;
+}
+.q-punten .spin-btn {
+  width: 26px;
+}
+.q-punten .spin-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.q-punten .spin-val {
+  font-weight: 600;
+}
+.q-type {
+  width: 122px;
+  height: 30px;
+  padding: 0 4px 0 8px;
+  font-size: var(--fs-secondary);
+}
+/* RTTI and Bonus / diag: joined buttons, the chosen one filled. */
+.btn-toggle-group.q-seg {
+  gap: 0;
+  width: max-content;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-input);
+  overflow: hidden;
+}
+.q-seg .tog-btn {
+  min-width: 30px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  font-weight: 400;
+}
+.q-seg .tog-btn + .tog-btn {
+  border-left: 1px solid var(--border);
+}
+.q-seg .tog-btn.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+/* Normaal is the ordinary case: only Bonus and Diagnostisch stand out. */
+.q-seg .q-soort[data-v='normal'].selected {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}
+.q-seg .tog-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.q-seg .tog-btn.selected:focus-visible {
+  outline-color: var(--on-accent);
+}
+.q-seg .q-soort[data-v='normal'].selected:focus-visible {
+  outline-color: var(--accent);
+}
+.q-acties > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.q-acties .btn {
+  width: 28px;
+  height: 28px;
+}
+.q-acties .btn:disabled {
+  opacity: 0.35;
+}
+
+.q-onder .btn[hidden] {
+  display: none;
+}
+.q-onder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 20px;
+}
+
+/* Several questions at once. */
+.q-balk {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 var(--dlg-pad-x) 10px;
+  padding: 8px 12px 8px 14px;
+  border-radius: var(--r-card);
+  background: var(--q-balk);
+  color: #ffffff;
+  font-size: var(--fs-secondary);
+}
+.q-balk[hidden] {
+  display: none;
+}
+.q-balk__tekst {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.q-balk__knop {
+  flex: none;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.33);
+  border-radius: var(--r-input);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.q-balk__knop:hover,
+.q-balk__knop.active {
+  background: rgba(255, 255, 255, 0.14);
+}
+.q-balk__knop:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}

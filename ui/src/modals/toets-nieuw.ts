@@ -1,33 +1,39 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Nieuwe toets, step 1 "Gegevens" (design spec 4.11). Step 2 is the question
-// editor (toets-edit.ts).
+// Nieuwe toets, step 1 "Gegevens" (design spec 4.11; board 152 B, M5 decisions 60, 61 and 67): the
+// gegevens left, the groepen right. Steps 2 Vragen and 3 Observaties are the editor
+// (toets-edit.ts), which comes back here with what was filled in.
 
 import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
-import { onlyVak } from '../domain/vakken';
-import { esc } from '../components/dialog';
-import { field, isTicked } from '../components/form';
-import { CustomSelect } from '../custom-select';
-import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
-import type { Exam } from '../domain/types';
+import { onlyVak, sectieNaam } from '../domain/vakken';
+import { blankQuestions, numbered, withOpgaven } from '../domain/question-structure';
+import type { Exam, Question } from '../domain/types';
 import { GROEPEN_FIELD, GROEPEN_MISSING, wireGroepen } from './exam-groepen';
 import { followJaarlaag, readSoorten, soortFieldHtml, wireSoortField } from './soort-field';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
-  kindBoxFields,
+  chosenPeriode,
+  chosenSoort,
+  DIAG_NOTE,
   kindFields,
+  periodeField,
   segmented,
   stepperField,
-  wireKindBoxes,
-  chosenPeriode,
-  periodeField,
   wirePeriode,
+  wireSoortKeuze,
 } from './exam-fields';
+import {
+  chosenNummering,
+  cijferRijen,
+  naamRij,
+  nummeringField,
+  wireNummering,
+} from './toets-edit-gegevens';
 import { showExamEditor } from './toets-edit';
 import { makeExamId } from '../domain/ids';
-import { totalQuestions } from '../domain/total-exam';
+import { totalMaxima, totalQuestions } from '../domain/total-exam';
 import {
   followScope,
   openVakFieldHtml,
@@ -36,104 +42,82 @@ import {
   wireVakField,
 } from './vak-field';
 
-/**
- * "Aantal vragen", or "Puntentotaal" for an "alleen puntentotaal" exam (step 47): both steppers
- * are there, the structure select shows one (`showCountField`).
- */
-export function countFields(countId: string, count: number, totalId: string, points: number) {
-  return `<div class="exam-count-swap">
-      ${stepperField('Aantal vragen', countId, { value: count, step: 1, min: 1, max: 40 })}
-      ${stepperField('Puntentotaal', totalId, { value: points, step: 1, min: 1, max: 999 })}
-    </div>`;
+/** A new test that is not saved yet, back from step 2 or 3. */
+interface Concept {
+  exam: Exam;
+  /** The questions in their opgaven and the points of "Alleen totaal": another numbering keeps both. */
+  vragen?: Question[];
+  totaal?: Question[];
+  /** The vak was filled in by the jaarlaag, not picked: the other jaarlagen stay open. */
+  vakFromJaarlaag: boolean;
+  /** The Weging that comes back after Diagnostisch. */
+  wegingBefore: number | null;
 }
 
-/** Shows the stepper of the chosen structure; the other is hidden. */
-export function showCountField(root: ParentNode, countId: string, totalId: string, mode: string) {
-  const total = mode === 'total';
-  root.querySelector<HTMLElement>(`#${countId}`)!.closest<HTMLElement>('.form-group')!.hidden =
-    total;
-  root.querySelector<HTMLElement>(`#${totalId}`)!.closest<HTMLElement>('.form-group')!.hidden =
-    !total;
-}
+/** The steps above a new test; the others cannot be clicked from here. */
+const STAPPEN = [
+  { id: 'gegevens', label: '1 · Gegevens' },
+  { id: 'vragen', label: '2 · Vragen', disabled: true },
+  { id: 'observaties', label: '3 · Observaties', disabled: true },
+];
 
-/** The steps above a new test; the other step cannot be clicked. */
-export function examSteps(active: 'gegevens' | 'vragen') {
-  return {
-    tabs: [
-      { id: 'gegevens', label: '1 · Gegevens', disabled: active !== 'gegevens' },
-      { id: 'vragen', label: '2 · Vragen', disabled: active !== 'vragen' },
-    ],
-    activeTab: active,
-  };
-}
-
-export function openNewExamModal(toetsYear: string, afterSave: (() => void) | null): void {
+export function openNewExamModal(
+  toetsYear: string,
+  afterSave: (() => void) | null,
+  concept?: Concept,
+): void {
   const sectie = (Store.getActiveSubject() as string | null) ?? undefined;
   const vakField = sectieHasVakField(sectie);
   // What the form starts from.
-  const blank = { id: '', subject: sectie, questions: [] } as Exam;
+  const start = concept?.exam ?? ({ id: '', subject: sectie, questions: [] } as unknown as Exam);
+  const exam: Exam = { ...start, subject: sectie };
+  const punten = concept?.totaal ? totalMaxima({ questions: concept.totaal }) : [30, 0, 0];
 
   openModal({
     title: 'Nieuwe toets',
-    size: 'form',
+    subtitle: [...(sectie ? [sectieNaam(sectie)] : []), toetsYear].join(' · '),
     key: 'exam-edit',
-    className: 'dlg--exam-new',
-    ...examSteps('gegevens'),
+    className: 'dlg--exam-edit',
+    fixedHeight: true,
+    bodyClass: 'exam-edit-body',
+    tabs: STAPPEN,
     footerHtml: `
       <span class="exam-edit-summary" id="groepen-voet"></span>
       <button class="btn btn--primary" id="f-e-next">Verder →</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
     body: `
-    <div class="form-row exam-new-row">
-      <div class="u-flex-fill u-min-w-0 u-mb-0 form-group">
-        <label for="f-etitle">Naam</label>
-        <input id="f-etitle" type="text" placeholder="PTA t.na-3 (H4, 9, 11, K3)" />
-      </div>
-      ${kindBoxFields({ pta: 'f-epta-btn', diag: 'f-ediag-btn' }, { pta: false, diag: false })}
-      ${field('Schooljaar', `<div class="form-value">${esc(toetsYear)}</div>`, { grow: 'none', className: 'u-mb-0 exam-new-year' })}
-    </div>
-    <div class="form-row exam-new-row">
-      ${soortFieldHtml(blank, toetsYear)}
-      ${vakField ? openVakFieldHtml({ subject: sectie }) : ''}
-    </div>
-    <div class="exam-new-grid">
-      <div class="exam-new-jp">
-        <div class="u-mb-0 form-group">
-          <label>Jaarlaag</label>
-          ${segmented('jl-btn', 'jl', [1, 2, 3, 4, 5, 6], null)}
+    <div class="exam-gegevens">
+      <div class="exam-gegevens__form">
+        ${naamRij(exam)}
+        <div class="exam-keuzes">
+          ${soortFieldHtml(exam, toetsYear)}
+          <div class="u-mb-0 form-group">
+            <label>Jaarlaag</label>
+            ${segmented('jl-btn', 'jl', [1, 2, 3, 4, 5, 6], exam.jaarlaag ?? null)}
+          </div>
+          ${vakField ? openVakFieldHtml(exam) : ''}
+          ${periodeField(exam.periode ?? null)}
         </div>
-        ${periodeField(null)}
+        ${cijferRijen(exam)}
+        <div class="form-row exam-gegevens__rij">
+          ${nummeringField(exam.structureMode ?? 'roman')}
+          ${stepperField('Puntentotaal', 'f-etotal', { value: punten[0]!, step: 1, min: 1, max: 999 })}
+        </div>
+        ${DIAG_NOTE}
       </div>
-      ${stepperField('Weging', 'f-eweging', { value: 1, step: 0.5, min: 0, max: 100 })}
-      ${stepperField('Weging SE', 'f-eweging-se', { value: 1, step: 0.5, min: 0, max: 100 })}
-      <div class="u-min-w-0 u-mb-0 form-group">
-        <label>Opgave- &amp; Vraagstructuur</label>
-        <div id="f-struct-host" class="csel-host"></div>
-      </div>
-      ${countFields('f-enum', 10, 'f-etotal', 30)}
-      ${stepperField('N-term', 'f-enterm', { value: 1, shown: '1,0', step: 0.1, min: 0, max: 3 })}
-    </div>
-    ${GROEPEN_FIELD}
-    <p class="exam-diag-note" id="f-diag-note" hidden>
-      <span class="test-badge test-badge--diagnostic">D</span>
-      Diagnostische toets: telt niet mee voor rapport of SE. Weging staat op 0.
-    </p>
-    `,
+      ${GROEPEN_FIELD}
+    </div>`,
     onShow: (el: HTMLElement) => {
+      const $ = <T extends HTMLElement = HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
       wireSpinners(el);
-
-      const ptaBtn = el.querySelector<HTMLElement>('#f-epta-btn')!;
-      const diagBtn = el.querySelector<HTMLElement>('#f-ediag-btn')!;
-      const wegingEl = el.querySelector<HTMLElement>('#f-eweging')!;
-      const note = el.querySelector<HTMLElement>('#f-diag-note')!;
-      wireKindBoxes({
-        pta: ptaBtn,
-        diag: diagBtn,
+      const wegingEl = $('#f-eweging');
+      const wegingBefore = wireSoortKeuze(el, {
         weging: wegingEl,
-        wegingSe: el.querySelector<HTMLElement>('#f-eweging-se')!,
+        wegingSe: $('#f-eweging-se'),
+        before: concept?.wegingBefore,
         onChange: (diag) => {
-          note.hidden = !diag;
+          $('#f-diag-note').hidden = !diag;
         },
       });
 
@@ -141,12 +125,8 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       const jlBtns = el.querySelectorAll<HTMLButtonElement>('.jl-btn');
       const jaarlaagNow = () =>
         el.querySelector<HTMLElement>('.jl-btn.selected')?.dataset.jl ?? null;
-      const soortenNow = () => readSoorten(el, blank, toetsYear);
-      const follow = () => {
-        followJaarlaag(el, sectie ?? '', toetsYear, jaarlaagNow());
-        followVakken();
-        groepen.refresh();
-      };
+      const soortenNow = () => readSoorten(el, exam, toetsYear);
+      let vakFromJaarlaag = concept?.vakFromJaarlaag ?? false;
       const followVakken = () => {
         if (!vakField) return;
         const jaarlagen = followScope(el, sectie, {
@@ -160,10 +140,13 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           b.disabled = off;
         });
       };
-      // The vak was filled in by the jaarlaag, not picked: the other jaarlagen stay open.
-      let vakFromJaarlaag = false;
+      const follow = () => {
+        followJaarlaag(el, sectie ?? '', toetsYear, jaarlaagNow());
+        followVakken();
+        groepen.refresh();
+      };
       const vakControls = vakField
-        ? wireVakField(el, blank, {
+        ? wireVakField(el, exam, {
             others: [],
             groups: [],
             onChange: () => {
@@ -173,7 +156,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           })
         : null;
       const vakkenNow = () => vakControls?.read() ?? onlyVak(sectie, jaarlaagNow());
-      const groepen = wireGroepen(el, blank, {
+      const groepen = wireGroepen(el, exam, {
         year: toetsYear,
         others: Store.getExamsSync(toetsYear, sectie),
         fresh: true,
@@ -182,9 +165,10 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           if (!jaarlaag || !schoolsoort.length || (vakField && !vakken.length)) return null;
           return { jaarlaag, schoolsoort, vakken };
         },
-        footer: el.querySelector<HTMLElement>('#groepen-voet')!,
-        next: el.querySelector<HTMLButtonElement>('#f-e-next')!,
+        footer: $('#groepen-voet'),
+        next: $<HTMLButtonElement>('#f-e-next'),
       });
+      if (concept) follow();
       wireSoortField(el, follow);
       jlBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -194,66 +178,72 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           follow();
         });
       });
-
       wirePeriode(el);
-
-      const structSel = new CustomSelect(el.querySelector<HTMLElement>('#f-struct-host')!, {
-        placeholder: '— kies structuur —',
-        onChange: (mode) => showCountField(el, 'f-enum', 'f-etotal', mode),
+      wireNummering(el, (mode) => {
+        $('#f-etotal').closest<HTMLElement>('.form-group')!.hidden = mode !== 'total';
       });
-      structSel.setOptions([...STRUCTURE_OPTIONS]);
-      structSel.setValue('roman');
-      showCountField(el, 'f-enum', 'f-etotal', 'roman');
 
       const initialForm = formSnapshot(el);
-      guardModalClose(() => formSnapshot(el) !== initialForm);
+      // Back from step 2 it holds the questions too.
+      guardModalClose(() => !!concept || formSnapshot(el) !== initialForm);
 
-      el.querySelector('#f-e-next')!.addEventListener('click', () => {
-        const title = el.querySelector<HTMLInputElement>('#f-etitle')!.value.trim();
+      /** Says what is missing and shows where. */
+      const missing = (text: string, field: string) => {
+        el.querySelector<HTMLElement>(field)?.focus();
+        toast(text, 'error');
+      };
+
+      $('#f-e-next').addEventListener('click', () => {
+        const title = $<HTMLInputElement>('#f-etitle').value.trim();
         const jaarlaag = jaarlaagNow() ?? '';
         const schoolsoort = soortenNow();
-        const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-enterm'));
-        const mode = structSel.getValue() || 'roman';
-        const count = Math.round(spinnerValue(el.querySelector<HTMLElement>('#f-enum')));
-        const points = spinnerValue(el.querySelector<HTMLElement>('#f-etotal'));
-        if (!title || isNaN(nterm) || count < 1 || !(points >= 1)) {
-          toast('Vul alle velden in.', 'error');
-          return;
-        }
-        if (schoolsoort.length === 0) {
-          toast('Selecteer een schoolsoort.', 'error');
-          return;
-        }
-
-        if (!jaarlaag) {
-          toast('Selecteer een jaarlaag.', 'error');
-          return;
-        }
+        const nterm = spinnerValue($('#f-enterm'));
+        const mode = chosenNummering(el);
+        const points = spinnerValue($('#f-etotal'));
         const vakken = vakkenNow();
-        if (vakControls && !vakken.length) {
-          toast(VAK_MISSING, 'error');
-          return;
-        }
-        if (!groepen.ok()) {
-          toast(GROEPEN_MISSING, 'error');
-          return;
-        }
+        if (!title || isNaN(nterm) || !(points >= 1))
+          return missing('Vul alle velden in.', title ? '#f-enterm input' : '#f-etitle');
+        if (!schoolsoort.length) return missing('Selecteer een schoolsoort.', '.ss-btn:enabled');
+        if (!jaarlaag) return missing('Selecteer een jaarlaag.', '.jl-btn:enabled');
+        if (vakControls && !vakken.length) return missing(VAK_MISSING, '.vak-btn:enabled');
+        if (!groepen.ok()) return missing(GROEPEN_MISSING, '.groepen-list input:enabled');
 
-        const exam: Exam = {
-          id: makeExamId(),
+        const { pta, diag } = chosenSoort(el);
+        const inOpgaven = concept?.vragen ?? blankQuestions(1);
+        const before = wegingBefore();
+        const totaal = totalQuestions(points, punten[1], punten[2]);
+        const nieuw: Exam = {
+          id: concept?.exam.id ?? makeExamId(),
           title,
           jaarlaag,
           schoolsoort,
           ...(vakken.length ? { vakken } : {}),
           groepen: groepen.read(),
           n_term: nterm,
-          weging_se: spinnerValue(el.querySelector<HTMLElement>('#f-eweging-se')),
+          weging_se: spinnerValue($('#f-eweging-se')),
           periode: chosenPeriode(el),
-          ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
+          ...kindFields(diag, pta, spinnerValue(wegingEl)),
           structureMode: mode,
-          questions: mode === 'total' ? totalQuestions(points) : blankQuestions(count),
+          questions: mode === 'total' ? totaal : numbered(inOpgaven, mode),
+          obs_ids: concept?.exam.obs_ids ?? [],
         };
-        showExamEditor(exam, { year: toetsYear, afterSave });
+        showExamEditor(nieuw, {
+          year: toetsYear,
+          afterSave,
+          terug: (now) =>
+            openNewExamModal(toetsYear, afterSave, {
+              exam: now,
+              vragen:
+                mode === 'total'
+                  ? concept?.vragen
+                  : mode === 'seq'
+                    ? withOpgaven(now.questions, inOpgaven)
+                    : now.questions,
+              totaal: mode === 'total' ? now.questions : concept?.totaal,
+              vakFromJaarlaag,
+              wegingBefore: before,
+            }),
+        });
       });
     },
   });

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Toets bewerken and the question step of a new test or attempt (design spec
-// 4.11): one top row, the question table with a sticky heading, the observaties
-// and the totals in the footer.
+// Toets bewerken, a new attempt, and steps 2 and 3 of a new test (design spec 4.11): the fields
+// with the groepen, the question table, and the observaties in tabs (M5 decisions 58 and 137), with the totals
+// in the footer. A new test has its fields in step 1 (toets-nieuw.ts).
 
 import { changedByName } from '../sync';
 import {
@@ -14,47 +14,40 @@ import {
   showReloadNotice,
 } from '../shell/modals';
 import { runSave } from '../components/button';
-import { confirmDialog } from '../components/dialog';
+import { confirmDialog, type Dialog } from '../components/dialog';
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
 import { toast } from '../shell/toast';
-import { isTicked } from '../components/form';
+import { editedExam, type ExamForm } from '../domain/exam-edit';
+import { newIn15 } from '../domain/exam-version';
 import { attemptCode, questionSummary, resitObsIds } from '../domain/exam-info';
-import { formatNTerm } from '../domain/format';
-import { compareNames, nextQuestionId } from '../domain/ids';
+import { compareNames, nextVolgnummer } from '../domain/ids';
 import { isPo } from '../domain/po';
 import { CHANGE_AFTER_SCORES } from '../domain/question-locks';
 import { obsHasToetstype } from '../domain/rubric';
-import {
-  cascadeStructure,
-  extractBoundaries,
-  type NumberedQuestion,
-  questionLabels,
-} from '../domain/question-structure';
+import { numbered, type NumberedQuestion } from '../domain/question-structure';
 import { testBadgeHtml } from '../components/test-badge';
-import type { Exam, QuestionKind, Rtti } from '../domain/types';
+import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
-  kindBoxFields,
+  chosenSoort,
   kindFields,
   LOCKED_TITLE,
   lockedObsBlock,
   showLockedWegingSe,
-  stepperField,
-  wireKindBoxes,
+  wireSoortKeuze,
   chosenPeriode,
-  periodeField,
   wirePeriode,
 } from './exam-fields';
-import { examSteps, openNewExamModal } from './toets-nieuw';
+import { openNewExamModal } from './toets-nieuw';
 import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
-import { questionRow } from './toets-edit-row';
+import { VRAGEN_HTML, type VragenControls, wireVragen } from './toets-edit-vragen';
+import { gegevensHtml } from './toets-edit-gegevens';
 import { isTotalExam } from '../domain/total-exam';
 import { examVakken, fitsExamVakken } from '../domain/vakken';
 import {
-  GROEPEN_FIELD,
   GROEPEN_MISSING,
   scoredStudents,
   scoredVakken,
@@ -63,14 +56,9 @@ import {
 } from './exam-groepen';
 import { renumberFor } from '../domain/renumber';
 import { removeObsIndications } from './obs-removal';
+import { vraagVoor15 } from './eindtermen/pagina';
 import { askMissingVakken } from './obs-vakken';
-import {
-  hasVakField,
-  VAK_MISSING,
-  type VakControls,
-  vakFieldHtml,
-  wireVakField,
-} from './vak-field';
+import { hasVakField, VAK_MISSING, type VakControls, wireVakField } from './vak-field';
 
 interface Observatie {
   id: string;
@@ -133,7 +121,7 @@ export async function openExamModal(
 export interface ExamEditorOptions {
   year: string;
   afterSave?: (() => void) | null;
-  /** An existing exam; otherwise the last step of creating one. */
+  /** An existing exam; otherwise one that is being made. */
   isEdit?: boolean;
   hasScores?: boolean;
   /** The highest score entered per question id: a lower max is refused (decision 11). */
@@ -145,6 +133,8 @@ export interface ExamEditorOptions {
   lockTopFields?: boolean;
   /** Creating an attempt of this original. */
   newAttemptOf?: Exam;
+  /** A new test: back to step 1 with the exam as it is now. Its fields are there, not here. */
+  terug?: (exam: Exam) => void;
 }
 
 function badgeHtml(e: Exam): string {
@@ -162,16 +152,15 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     scored,
     lockTopFields = false,
     newAttemptOf,
+    terug,
   } = opts;
   const mode = exam.structureMode ?? 'roman';
   // "Alleen puntentotaal" (step 47): three steppers instead of the question table.
   const total = isTotalExam(exam);
-  const questions = exam.questions as NumberedQuestion[];
-  // Ids the exam had when the editor opened: a colleague may enter scores for them meanwhile,
-  // so a deleted id is never handed out again (review 10 m4).
-  const openedIds = questions.map((q) => ({ id: q.id }));
-  const boundaries = extractBoundaries(questions, mode);
-  cascadeStructure(questions, boundaries, mode);
+  const stored = exam.questions as NumberedQuestion[];
+  // The questions keep the numbers they have until the user changes the opgaven (M5.7b).
+  const unnumbered = stored.some((q) => q.section == null || q.number == null);
+  const questions = unnumbered && !total ? numbered(stored, mode) : stored;
 
   // A new test has no vak yet: the active one (as the Store saves it).
   const withVak: Exam = { ...exam, subject: exam.subject ?? Store.getActiveSubject() ?? undefined };
@@ -192,8 +181,10 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           // Tests offer only observaties of toetstype Toets (F-23, decision 23).
           if (!obsHasToetstype(o, 'toets')) return false;
           if (!(o.jaarlagen ?? []).map(String).includes(String(exam.jaarlaag))) return false;
-          // One of the test's vakken (decision 188); a linked one stays listed.
-          if (!obsBefore.includes(o.id) && !fitsExamVakken(obsSubjects(o), withVak)) return false;
+          // One of the test's vakken (decision 188); a linked one stays listed, but not the choice
+          // of a new test that went back to step 1 for another vak.
+          if ((terug || !obsBefore.includes(o.id)) && !fitsExamVakken(obsSubjects(o), withVak))
+            return false;
           const obsSS = o.schoolsoort ?? [];
           if (obsSS.length === 0) return true;
           return (exam.schoolsoort ?? []).some((ss) => obsSS.includes(ss));
@@ -201,10 +192,6 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         .sort((a, b) => compareNames(a.naam, b.naam));
 
   const context = `Jaarlaag ${exam.jaarlaag} · ${(exam.schoolsoort ?? []).join(' / ') || '—'} · ${toetsYear}`;
-  const isPta = exam.type === 'pta';
-  const isDiag = !!exam.diagnostic;
-  const weging = exam.weging ?? 1;
-  const wegingSe = exam.weging_se ?? exam.weging ?? 1;
 
   const heading = isEdit
     ? {
@@ -217,14 +204,19 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           title: 'Nieuwe poging',
           subtitleHtml: `van ${badgeHtml(newAttemptOf)} ${esc(newAttemptOf.title)}`,
         }
-      : { title: 'Nieuwe toets', subtitle: context, ...examSteps('vragen') };
+      : {
+          title: exam.title,
+          // The number that it gets at the save.
+          leadHtml: badgeHtml({ ...withVak, volgnummer: nextVolgnummer(outsideFamily, withVak) }),
+          subtitle: `Nieuwe toets · ${context}`,
+        };
 
   const obsSection = obsLocked
     ? lockedObsBlock(exam.obs_ids)
     : availableObs.length > 0
       ? `
       <div class="exam-edit-obs">
-        <span class="exam-section-label">Observaties bij deze toets</span>
+        <p class="muted">Aangevinkte observaties kun je bij het invoeren van de scores per leerling geven.${terug ? ' Deze stap kun je overslaan: observaties toevoegen kan later ook.' : ''}</p>
         <div id="f-obs-group" class="exam-obs-chips">
           ${availableObs
             .map(
@@ -234,10 +226,43 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             .join('')}
         </div>
       </div>`
-      : '';
+      : '<p class="exam-edit-obs muted">Er zijn geen observaties voor deze schoolsoort, deze jaarlaag en dit vak.</p>';
+  const stap = (n: number, naam: string) => (terug ? `${n} · ${naam}` : naam);
+  const obsTab = (n: number) => stap(3, n ? `Observaties (${n})` : 'Observaties');
+  const vragenTab = { id: 'vragen', label: stap(2, total ? 'Punten' : 'Vragen') };
+
+  /** A panel per tab, in the order of the tabs. */
+  const panels = {
+    ...(terug
+      ? {}
+      : {
+          gegevens: gegevensHtml(withVak, {
+            family: lockTopFields,
+            vakField,
+            poging: !!newAttemptOf,
+          }),
+        }),
+    vragen: total ? totalPointsHtml(exam, highest) : VRAGEN_HTML,
+    observaties: obsSection,
+  };
+  /** Set once the window is there; the first tab is chosen before that. */
+  let naarStap1 = () => {};
 
   openModal({
     ...heading,
+    tabs: [
+      { id: 'gegevens', label: terug ? '1 · Gegevens' : 'Gegevens en groepen' },
+      vragenTab,
+      { id: 'observaties', label: obsTab(0) },
+    ],
+    // A new test and a new attempt come from their own first step.
+    activeTab: isEdit ? 'gegevens' : 'vragen',
+    onTab: (id: string, d: Dialog) => {
+      if (terug && id === 'gegevens') return naarStap1();
+      d.el
+        .querySelectorAll('.exam-edit-pane')
+        .forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${id}`));
+    },
     className: 'dlg--exam-edit',
     fixedHeight: true,
     key: 'exam-edit',
@@ -247,40 +272,12 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       <button class="btn btn--primary" id="f-esave">Opslaan</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
-    body: `
-    <div class="form-row exam-edit-top">
-      <div class="exam-edit-name u-mb-0 form-group">
-        <label for="f-etitle2">Naam</label>
-        <input id="f-etitle2" type="text" value="${esc(exam.title)}" />
-      </div>
-      ${kindBoxFields({ pta: 'f-epta-btn', diag: 'f-ediag-btn' }, { pta: isPta, diag: isDiag }, lockTopFields)}
-      ${periodeField(exam.periode, lockTopFields, 'u-flex-none')}
-      ${vakField ? vakFieldHtml(withVak, lockTopFields ? LOCKED_TITLE : null) : ''}
-      ${stepperField('Weging', 'f-eweging2', { value: weging, step: 0.5, min: 0, max: 100 }, lockTopFields)}
-      ${stepperField('Weging SE', 'f-eweging-se2', { value: wegingSe, step: 0.5, min: 0, max: 100 }, lockTopFields)}
-      ${stepperField('N-term', 'f-enterm2', { value: exam.n_term ?? 1, shown: formatNTerm(exam.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
-    </div>
-    ${isEdit ? GROEPEN_FIELD : ''}
-    ${
-      total
-        ? totalPointsHtml(exam, highest)
-        : `<div class="questions-scroll">
-      <table class="questions-table">
-        <thead><tr>
-          <th>Opgave</th>
-          <th>Vr.</th>
-          <th>Max punten</th>
-          <th>B / D</th>
-          <th>RTTI</th>
-          <th aria-label="Verwijderen"></th>
-        </tr></thead>
-        <tbody id="f-qbody"></tbody>
-      </table>
-      <button type="button" class="btn btn--secondary exam-add-q" id="f-addq">+ Vraag toevoegen</button>
-    </div>`
-    }
-    ${obsSection}
-    `,
+    body: Object.entries(panels)
+      .map(
+        ([id, html]) =>
+          `<div class="tab-pane exam-edit-pane" id="tab-${id}" role="tabpanel">${html}</div>`,
+      )
+      .join(''),
     onShow: (el: HTMLElement, d) => {
       // Someone else changed or removed this exam while it is being edited
       // (saving would be refused anyway, so reload with their version).
@@ -303,30 +300,28 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       }
 
       const summary = el.querySelector<HTMLElement>('#f-exam-summary')!;
+      let vragen: VragenControls | null = null;
       const refreshSummary = () => {
         summary.textContent = total
           ? questionSummary(readTotalQuestions(el, questions), true)
-          : questionSummary(questions);
+          : questionSummary(vragen?.read() ?? questions);
       };
 
       wireSpinners(el);
       const vakControls: VakControls | null =
-        vakField && !lockTopFields
+        vakField && !lockTopFields && !terug
           ? wireVakField(el, withVak, {
               others: outsideFamily,
               groups: Store.getGroupsSync(toetsYear),
-              ...(isEdit
-                ? {
-                    groepen: () => groepen?.read(),
-                    fixed: scoredVakken(withVak, toetsYear, scored),
-                    onChange: () => groepen?.refresh(),
-                  }
-                : {}),
+              groepen: () => groepen?.read(),
+              fixed: scoredVakken(withVak, toetsYear, scored),
+              onChange: () => groepen?.refresh(),
             })
           : null;
       const vakkenNow = () => vakControls?.read() ?? examVakken(withVak);
-      const groepen: GroepenControls | null = isEdit
-        ? wireGroepen(el, withVak, {
+      const groepen: GroepenControls | null = terug
+        ? null
+        : wireGroepen(el, withVak, {
             year: toetsYear,
             others: outsideFamily,
             scope: () => {
@@ -335,10 +330,8 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             },
             scored,
             locked: lockTopFields ? LOCKED_TITLE : null,
-            next: el.querySelector<HTMLButtonElement>('#f-esave'),
             onChange: () => vakControls?.update(),
-          })
-        : null;
+          });
       /** The chosen groups, and the number they give an exam without a Vak field. */
       const groepenChange = (ids: string[] | undefined): Partial<Exam> => {
         if (!ids || vakControls) return {};
@@ -351,92 +344,54 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         );
         return { groepen: ids, volgnummer };
       };
-      const ptaBtn = el.querySelector<HTMLElement>('#f-epta-btn')!;
-      const diagBtn = el.querySelector<HTMLElement>('#f-ediag-btn')!;
-      const wegingEl = el.querySelector<HTMLElement>('#f-eweging2')!;
-      const wegingSeEl = el.querySelector<HTMLElement>('#f-eweging-se2')!;
-      if (lockTopFields) {
-        showLockedWegingSe(wegingSeEl, isPta);
-      } else {
-        wireKindBoxes({ pta: ptaBtn, diag: diagBtn, weging: wegingEl, wegingSe: wegingSeEl });
-        wirePeriode(el);
-      }
-
-      // A total exam: the steppers update the summary; no table to wire.
-      const tbody = el.querySelector<HTMLElement>('#f-qbody');
-      const totalRow = el.querySelector<HTMLElement>('#f-total-points');
-      for (const type of ['click', 'change', 'keyup'])
-        totalRow?.addEventListener(type, refreshSummary);
-
-      function renderQRows() {
-        if (!tbody) {
-          refreshSummary();
-          return;
+      const wegingEl = el.querySelector<HTMLElement>('#f-eweging2');
+      const wegingSeEl = el.querySelector<HTMLElement>('#f-eweging-se2');
+      if (wegingEl && wegingSeEl) {
+        const diagNote = (diag: boolean) => {
+          el.querySelector<HTMLElement>('#f-diag-note')!.hidden = !diag;
+        };
+        if (lockTopFields) {
+          showLockedWegingSe(wegingSeEl, exam.type === 'pta');
+          diagNote(!!exam.diagnostic);
+        } else {
+          wireSoortKeuze(el, { weging: wegingEl, wegingSe: wegingSeEl, onChange: diagNote });
+          wirePeriode(el);
         }
-        cascadeStructure(questions, boundaries, mode);
-        const labels = questionLabels(questions, mode);
-        tbody.innerHTML = questions
-          .map((q, i) => questionRow(q, i, mode, labels[i]!, hasScores, highest))
-          .join('');
-        refreshSummary();
       }
-
-      const select = (btn: Element, cls: string) =>
-        btn
-          .closest('.btn-toggle-group')
-          ?.querySelectorAll(cls)
-          .forEach((b) => b.classList.toggle('selected', b === btn));
 
       // Decision 11: a max or soort change of a question that may have scores asks once.
-      const openedSet = new Set(openedIds.map((q) => q.id));
+      const openedIds = new Set(stored.map((q) => q.id));
       let changeOk = false;
       const mayChange = async (q: NumberedQuestion): Promise<boolean> => {
-        if (!hasScores || !openedSet.has(q.id) || changeOk) return true;
+        if (!hasScores || !openedIds.has(q.id) || changeOk) return true;
         changeOk = await confirmDialog(CHANGE_AFTER_SCORES, { okLabel: 'Doorgaan' });
         return changeOk;
       };
 
-      tbody?.addEventListener('click', async (e) => {
-        const target = e.target as HTMLElement;
-        const btn = target.closest<HTMLElement>('.sec-btn, .pts-btn, .rtti-btn, .qi-del');
-        if (!btn || (btn as HTMLButtonElement).disabled) return;
-        const i = Number(btn.dataset.qi);
-        const q = questions[i];
-        if (!q) return;
-        if (btn.matches('.sec-btn')) {
-          if (i === 0) return;
-          boundaries[i] = Number(btn.dataset.sec);
-          renderQRows();
-        } else if (btn.matches('.pts-btn')) {
-          if (q.max_points === Number(btn.dataset.pts) || !(await mayChange(q))) return;
-          q.max_points = Number(btn.dataset.pts);
-          select(btn, '.pts-btn');
-          refreshSummary();
-        } else if (btn.matches('.rtti-btn')) {
-          q.rtti = btn.dataset.rtti as Rtti;
-          select(btn, '.rtti-btn');
-          refreshSummary();
-        } else {
-          questions.splice(i, 1);
-          boundaries.splice(i, 1);
-          if (boundaries.length > 0) boundaries[0] = 1;
-          renderQRows();
-        }
-      });
+      // After `wireSpinners`: the steppers in the table are the table's own.
+      if (!total)
+        vragen = wireVragen(el, questions, {
+          mode,
+          hasScores,
+          highest,
+          mayChange,
+          onChange: refreshSummary,
+        });
+      refreshSummary();
+      // A total exam: the steppers update the summary; no table to wire.
+      const totalRow = el.querySelector<HTMLElement>('#f-total-points');
+      for (const type of ['click', 'change', 'keyup'])
+        totalRow?.addEventListener(type, refreshSummary);
 
-      tbody?.addEventListener('change', async (e) => {
-        const target = e.target as HTMLSelectElement;
-        const q = questions[Number(target.dataset.qi)];
-        if (target.matches('.kind-sel') && q) {
-          if (!(await mayChange(q))) {
-            target.value = q.kind ?? 'normal';
-            return;
-          }
-          q.kind = target.value as QuestionKind;
-          refreshSummary();
-        }
-      });
-
+      const chosenObs = () =>
+        [...el.querySelectorAll<HTMLElement>('.obs-sel-btn.selected')].map(
+          (b) => b.dataset.obsId ?? '',
+        );
+      const countObs = () => {
+        const tab = d.el.querySelector('[data-tab="observaties"]');
+        if (tab) tab.textContent = obsTab(obsLocked ? obsBefore.length : chosenObs().length);
+      };
+      countObs();
       const deselectedObs = new Set<string>();
       const hasAttempts = isEdit && !exam.parent_id && Store.examHasResits(exam.id, toetsYear);
       el.querySelectorAll<HTMLElement>('.obs-sel-btn').forEach((btn) =>
@@ -462,29 +417,43 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           }
           const on = btn.classList.toggle('selected');
           btn.setAttribute('aria-pressed', String(on));
+          countObs();
         }),
       );
 
-      el.querySelector('#f-addq')?.addEventListener('click', async () => {
-        if (
-          hasScores &&
-          !(await confirmDialog(
-            'Er zijn al scores ingevoerd voor deze toets. Een toegevoegde vraag kan achteraf niet meer worden verwijderd. Wil je doorgaan?',
-            { okLabel: 'Doorgaan' },
-          ))
-        )
-          return;
-        const last = questions[questions.length - 1];
-        questions.push({
-          id: nextQuestionId([...questions, ...openedIds]),
-          section: last?.section ?? 'I',
-          number: Number(last?.number ?? 0) + 1,
-          max_points: last?.max_points ?? 2,
-          rtti: 'T1',
-        });
-        boundaries.push(null);
-        renderQRows();
-      });
+      /** The form as it is now. */
+      const readForm = (): ExamForm => {
+        const { pta, diag } = chosenSoort(el);
+        return {
+          title: el.querySelector<HTMLInputElement>('#f-etitle2')?.value.trim() ?? exam.title,
+          n_term: spinnerValue(el.querySelector<HTMLElement>('#f-enterm2')),
+          soort: kindFields(diag, pta, spinnerValue(wegingEl)),
+          weging_se: spinnerValue(wegingSeEl),
+          periode: chosenPeriode(el),
+          obs: chosenObs(),
+          vakken: vakControls?.read(),
+          groepen: groepen?.read(),
+          questions: vragen?.read() ?? readTotalQuestions(el, questions),
+        };
+      };
+      const opened = readForm();
+      /** The exam as a save writes it. A new test: step 1 made the rest. */
+      const changed = (now: ExamForm): Exam =>
+        terug
+          ? { ...exam, questions: now.questions, obs_ids: now.obs }
+          : editedExam(exam, opened, now, {
+              nieuw: !isEdit,
+              family: lockTopFields,
+              offered: obsLocked ? null : availableObs.map((o) => o.id),
+              scope: () => ({ ...vakControls?.change(), ...groepenChange(now.groepen) }),
+            });
+      if (terug) naarStap1 = () => terug(changed(readForm()));
+      /** Says what is missing and shows where. */
+      const missing = (text: string, tab: string, field: string) => {
+        d.selectTab(tab);
+        el.querySelector<HTMLElement>(field)?.focus();
+        toast(text, 'error');
+      };
 
       // One save per click; a refusal keeps the dialog open (review 1.0 M9).
       const saveBtn = el.querySelector<HTMLButtonElement>('#f-esave')!;
@@ -492,66 +461,25 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         'click',
         () =>
           void runSave(saveBtn, async () => {
-            if (total) {
-              const next = readTotalQuestions(el, questions);
-              // Decision 11: a changed maximum after scores asks first.
-              if (
-                hasScores &&
-                totalMaximaChanged(questions, next) &&
-                !(await mayChange(questions[0]!))
-              )
-                return;
-              questions.splice(0, questions.length, ...next);
-            }
-            cascadeStructure(questions, boundaries, mode);
-            const title = el.querySelector<HTMLInputElement>('#f-etitle2')!.value.trim();
-            const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-enterm2'));
-            if (!title || isNaN(nterm) || questions.length === 0) {
-              toast('Vul alle velden in en zorg voor minstens één vraag.', 'error');
+            const now = readForm();
+            const incomplete = 'Vul alle velden in en zorg voor minstens één vraag.';
+            if (!now.questions.length) return missing(incomplete, 'vragen', '#f-addq');
+            if (!now.title || isNaN(now.n_term))
+              return missing(incomplete, 'gegevens', now.title ? '#f-enterm2 input' : '#f-etitle2');
+            if (vakControls && !now.vakken?.length)
+              return missing(VAK_MISSING, 'gegevens', '.vak-btn:enabled');
+            if (groepen && !lockTopFields && !groepen.ok())
+              return missing(GROEPEN_MISSING, 'gegevens', '.groepen-list input:enabled');
+            // Decision 11: a changed maximum after scores asks first.
+            if (
+              total &&
+              hasScores &&
+              totalMaximaChanged(questions, now.questions) &&
+              !(await mayChange(questions[0]!))
+            )
               return;
-            }
-            // Locked top fields stay exactly as the exam has them (`...exam` below): rebuilt from
-            // defaults they could differ from the original's (no `weging_se` in older exams) and the
-            // core's family rule refuses that (review 41 M1).
-            const top = lockTopFields
-              ? {}
-              : {
-                  ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
-                  weging_se: spinnerValue(wegingSeEl),
-                  periode: chosenPeriode(el),
-                };
-            const offered = new Set(availableObs.map((o) => o.id));
-            const obs_ids = obsLocked
-              ? obsBefore
-              : [
-                  ...[...el.querySelectorAll<HTMLElement>('.obs-sel-btn.selected')].map(
-                    (b) => b.dataset.obsId ?? '',
-                  ),
-                  // Not on offer here (another jaarlaag since): not the teacher's choice to drop (T33).
-                  ...obsBefore.filter((id) => !offered.has(id)),
-                ];
-            let original: Exam = {
-              ...exam,
-              title,
-              n_term: nterm,
-              structureMode: mode,
-              obs_ids,
-              ...top,
-            };
-            if (vakControls) {
-              if (!vakControls.read().length) {
-                toast(VAK_MISSING, 'error');
-                return;
-              }
-              original = { ...original, ...vakControls.change() };
-            }
-            if (groepen && !lockTopFields) {
-              if (!groepen.ok()) {
-                toast(GROEPEN_MISSING, 'error');
-                return;
-              }
-              original = { ...original, ...groepenChange(groepen.read()) };
-            }
+            const original = changed(now);
+            const obs_ids = original.obs_ids ?? [];
             // Decision 188: linked observaties get the test's missing vakken, after asking;
             // written once the exam is saved (review 1.0 m10).
             const widenObs = obsLocked
@@ -559,7 +487,17 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
               : await askMissingVakken({ ...withVak, ...original }, obs_ids);
             if (!obsLocked && !widenObs) return;
             const resits: Exam[] = hasAttempts ? Store.getResitsSync(exam.id, toetsYear) : [];
-            if (resits.length) {
+            const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+            // Without a change the file stays as it is; an attempt that a failed save left behind
+            // still gets the observaties of its original.
+            const write =
+              !isEdit ||
+              !same(original, exam) ||
+              resits.some((r) => !same(resitObsIds(r.obs_ids ?? [], obs_ids), r.obs_ids ?? []));
+            // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
+            const nieuw = write ? newIn15(original, ...resits) : null;
+            if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return;
+            if (write && resits.length) {
               // With attempts the family is saved at once (decision 5): the core checks every
               // attempt keeps the original's observaties, then saves the attempts and the original
               // last (resitObsIds can be repeated after a failure halfway).
@@ -574,7 +512,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
                 ],
                 toetsYear,
               );
-            } else {
+            } else if (write) {
               await Store.upsertExam(original, toetsYear);
             }
             await widenObs?.();
@@ -592,11 +530,19 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             else void renderToetsen();
           }),
       );
-      renderQRows();
 
-      // A new exam (step 2) is unsaved as a whole; an existing one once its form changed.
-      const initialForm = formSnapshot(el);
-      guardModalClose(() => !isEdit || formSnapshot(el) !== initialForm);
+      // A new exam is unsaved as a whole; an existing one once its form changed.
+      // Choosing questions for the bar is no change, so the table counts by what it would save.
+      const state = () =>
+        JSON.stringify([
+          vragen?.read(),
+          ...[...el.querySelectorAll<HTMLInputElement>('.q-punten .spin-val')].map((i) => i.value),
+          ...[...el.querySelectorAll('.exam-gegevens, #f-total-points, #f-obs-group')].map(
+            formSnapshot,
+          ),
+        ]);
+      const initial = state();
+      guardModalClose(() => !isEdit || state() !== initial);
     },
   });
 }

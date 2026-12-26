@@ -12,6 +12,9 @@ import {
   readMockJson,
   schoolWithVakken,
   seedFiles,
+  toetsTab,
+  typePunten,
+  vraag,
   watchErrors,
   withMock,
   YEAR,
@@ -460,14 +463,15 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeEnabled();
   });
 
-  test('D and PTA exclude each other; D sets Weging to 0, unticking brings it back', async ({
+  test('Soort is one choice; Diagnostisch sets Weging to 0, another soort brings it back', async ({
     page,
   }) => {
     await login(page);
     await toetsen(page);
     await page.locator('#btn-add-exam').click();
-    const pta = page.locator('#f-epta-btn');
-    const diag = page.locator('#f-ediag-btn');
+    const soort = page.getByRole('dialog').getByRole('group', { name: 'Soort', exact: true });
+    const pta = soort.getByRole('button', { name: 'PTA' });
+    const diag = soort.getByRole('button', { name: 'Diagnostisch' });
     const weging = page.locator('#f-eweging .spin-val');
     const wegingSe = page.locator('#f-eweging-se .spin-val');
     const note = page.locator('#f-diag-note');
@@ -484,14 +488,14 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await expect(wegingSe).toHaveValue('1');
 
     await diag.click();
-    await expect(pta).toHaveAttribute('data-checked', 'false');
+    await expect(soort.getByRole('button', { pressed: true })).toHaveText('Diagnostisch');
     await expect(weging).toHaveValue('0');
     await expect(weging).toBeDisabled();
     await expect(wegingSe).toHaveValue('—');
     await expect(note).toBeVisible();
 
     await pta.click();
-    await expect(diag).toHaveAttribute('data-checked', 'false');
+    await expect(soort.getByRole('button', { pressed: true })).toHaveText('PTA');
     await expect(weging).toHaveValue('1,5');
     await expect(weging).toBeEnabled();
     await expect(note).toBeHidden();
@@ -505,12 +509,9 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await page.locator('#f-etitle').fill('Diagnose H2');
     await page.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
     await page.locator('.jl-btn[data-jl="3"]').click();
-    await page.locator('#f-ediag-btn').click();
+    await page.getByRole('button', { name: 'Diagnostisch', exact: true }).click();
     await page.locator('#f-e-next').click();
-    // Step 2: the same choices, in one row.
     await expect(page.locator('.dlg-tab--active')).toHaveText('2 · Vragen');
-    await expect(page.locator('#f-ediag-btn')).toHaveAttribute('data-checked', 'true');
-    await expect(page.locator('#f-eweging2 .spin-val')).toBeDisabled();
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
 
@@ -532,28 +533,24 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
 test.describe('Toets bewerken (spec 4.11)', () => {
   const EMPTY = `nat-lege-toets-${YEAR}`;
 
-  test('one top row, totals in the footer that follow the table', async ({ page }) => {
+  test('totals in the footer that follow the table', async ({ page }) => {
     await login(page);
     await toetsen(page);
     await menu(page, EMPTY, 'solo', 'Toets bewerken');
-
-    const tops = await page
-      .locator('.exam-edit-top .form-group > label')
-      .evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
+    await toetsTab(page, 'vragen');
 
     const summary = page.locator('#f-exam-summary');
     await expect(summary).toContainText('3 vragen');
-    await page.locator('.pts-btn[data-qi="0"][data-pts="10"]').click();
-    await page.locator('.rtti-btn[data-qi="0"][data-rtti="I"]').click();
+    await typePunten(page, 0, 10);
+    const row = vraag(page, 0);
+    await row.getByRole('button', { name: 'I (inzicht)' }).click();
     await expect(summary).toContainText(/I: 10 \(\d+%\)/);
     // Review 20 m5: the row buttons expose their state.
-    for (const sel of [
-      '.rtti-btn[data-qi="0"][data-rtti="I"]',
-      '.pts-btn[data-qi="0"][data-pts="10"]',
-    ])
-      await expect(page.locator(sel)).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('.kind-sel[data-qi="0"]').selectOption('bonus');
+    await expect(row.getByRole('button', { name: 'I (inzicht)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await row.getByRole('button', { name: 'Bonus' }).click();
     await expect(summary).toContainText('(+10 bonus)');
     await expect(summary).toContainText('I: 0 (0%)');
   });
@@ -562,6 +559,7 @@ test.describe('Toets bewerken (spec 4.11)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, EMPTY, 'solo', 'Toets bewerken');
+    await toetsTab(page, 'vragen');
     for (let i = 0; i < 25; i++) await page.locator('#f-addq').click();
     const head = page.locator('.questions-table th').first();
     const before = (await head.boundingBox())!.y;
@@ -578,7 +576,8 @@ test.describe('Toets bewerken (spec 4.11)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, EMPTY, 'solo', 'Toets bewerken');
-    await page.locator('#f-ediag-btn').click();
+    await toetsTab(page, 'gegevens');
+    await page.getByRole('button', { name: 'Diagnostisch', exact: true }).click();
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
     await expect.poll(async () => (await readExam(page, EMPTY)).diagnostic).toBe(true);
@@ -594,6 +593,7 @@ test.describe('Toets bewerken (spec 4.11)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, EMPTY, 'solo', 'Toets bewerken');
+    await toetsTab(page, 'gegevens');
     await page.locator('#f-etitle2').fill('Andere naam');
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -698,7 +698,9 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
     await toetsen(page);
     await menu(page, resit.id, 'attempt', 'Toets bewerken');
     await expect(page.locator('.obs-sel-btn')).toHaveCount(0);
+    await toetsTab(page, 'observaties');
     await expect(page.locator('#f-obs-locked')).toBeVisible();
+    await toetsTab(page, 'gegevens');
     await page.locator('#f-etitle2').fill('Nieuwe naam');
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -711,6 +713,7 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, original.id, 'attempt', 'Toets bewerken');
+    await toetsTab(page, 'observaties');
     const chip = page.locator('.obs-sel-btn.selected').first();
     const first = (await chip.getAttribute('data-obs-id'))!;
     await chip.click();
@@ -724,12 +727,17 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
       .toEqual(original.obs_ids!.filter((id) => id !== first));
   });
 
-  test('Verzamelkaart: D goes to every attempt', async ({ page }) => {
+  test('Verzamelkaart: Diagnostisch goes to every attempt', async ({ page }) => {
     const { original, resit } = await testWithResit(page);
     await login(page);
     await toetsen(page);
     await menu(page, original.id, 'summary', 'Verzamelkaart bewerken');
-    await page.locator('#f-sum-diag').click();
+    const soort = page.getByRole('dialog').getByRole('group', { name: 'Soort', exact: true });
+    await expect(soort.getByRole('button')).toHaveText(['Toets', 'PTA', 'Diagnostisch']);
+    await soort.getByRole('button', { name: 'PTA' }).click();
+    await expect(page.locator('#f-sum-weging-se .spin-val')).toBeEnabled();
+    await soort.getByRole('button', { name: 'Diagnostisch' }).click();
+    await expect(page.locator('#f-sum-weging-se .spin-val')).toBeDisabled();
     await expect(page.locator('#f-sum-weging .spin-val')).toBeDisabled();
     await page.locator('#f-sum-save').click();
     await expect(page.locator('.dlg-backdrop')).toHaveCount(0);
@@ -793,6 +801,7 @@ test.describe('removing an observatie from the original (F-12)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, originalId, 'attempt', 'Toets bewerken');
+    await toetsTab(page, 'observaties');
     return (await page.locator('.obs-sel-btn.selected').first().getAttribute('data-obs-id'))!;
   }
 
@@ -953,25 +962,32 @@ test('after scores a max or soort change asks once; a max below an entered score
   await login(page);
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
   await examMenuItem(page, examId, 'Toets bewerken');
-  const pts = (qi: number, n: number) => page.locator(`.pts-btn[data-qi="${qi}"][data-pts="${n}"]`);
-  await expect(pts(1, m1 - 1)).toBeDisabled();
-  await expect(pts(1, m1 - 1)).toHaveAttribute('title', new RegExp(`score van ${m1} ingevoerd`));
-  await expect(pts(0, 0)).toBeDisabled();
-  await expect(pts(0, 1)).toBeEnabled();
+  await toetsTab(page, 'vragen');
+  const punten = (i: number) => vraag(page, i).locator('.spin-val');
+  const lager = (i: number) => vraag(page, i).locator('.spin-minus');
+  await expect(lager(1)).toBeDisabled();
+  await expect(vraag(page, 1).locator('.q-punten')).toHaveAttribute(
+    'title',
+    new RegExp(`score van ${m1} ingevoerd`),
+  );
+  // Typing below it: refused with the reason.
+  await typePunten(page, 1, m1 - 1);
+  await expect(punten(1)).toHaveValue(String(m1));
+  await expect(page.locator('.toast').last()).toContainText(`score van ${m1} ingevoerd`);
+  await expect(lager(0)).toBeEnabled();
 
   const next = m0 === 10 ? 9 : m0 + 1;
-  await pts(0, next).click();
+  await typePunten(page, 0, next);
   const ask = page.locator('.dlg', { hasText: 'veranderen de cijfers' });
   await expect(ask).toBeVisible();
   await ask.getByRole('button', { name: 'Annuleren' }).click();
   await expect(ask).toHaveCount(0);
-  await expect(pts(0, m0)).toHaveClass(/selected/);
-  await expect(pts(0, next)).not.toHaveClass(/selected/);
-  await pts(0, next).click();
+  await expect(punten(0)).toHaveValue(String(m0));
+  await typePunten(page, 0, next);
   await ask.getByRole('button', { name: 'Doorgaan' }).click();
-  await expect(pts(0, next)).toHaveClass(/selected/);
+  await expect(punten(0)).toHaveValue(String(next));
   // Asked once per editor: the soort change goes straight through.
-  await page.locator('.kind-sel[data-qi="2"]').selectOption('bonus');
+  await vraag(page, 2).getByRole('button', { name: 'Bonus' }).click();
   await expect(ask).toHaveCount(0);
   await page.locator('#f-esave').click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -1005,6 +1021,7 @@ test('review 41 M1: a family save keeps the locked top fields as the exams have 
   await login(page);
   await toetsen(page);
   await menu(page, original.id, 'attempt', 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await page.locator('#f-etitle2').fill(`${original.title} (bewerkt)`);
   await page.locator('#f-esave').click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -1040,12 +1057,14 @@ test.describe('editing a family (review 20 m6)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, original.id, 'attempt', 'Toets bewerken');
+    await toetsTab(page, 'vragen');
     // The original itself has no scores: adding a question does not ask.
-    const questions = page.locator('.questions-table tbody tr');
+    const questions = page.locator('.questions-table .q-rij');
     const n = await questions.count();
     await page.locator('#f-addq').click();
     await expect(questions).toHaveCount(n + 1);
     await expect(page.locator('.dlg--confirm')).toHaveCount(0);
+    await toetsTab(page, 'observaties');
     await page.locator('.obs-sel-btn.selected').first().click();
     await expect(page.locator('.dlg--confirm')).toContainText('deze toets en al zijn pogingen');
   });
@@ -1055,6 +1074,7 @@ test.describe('editing a family (review 20 m6)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, resit.id, 'attempt', 'Toets bewerken');
+    await toetsTab(page, 'gegevens');
     await page.locator('#f-etitle2').fill(`${resit.title} (bewerkt)`);
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -1075,6 +1095,7 @@ test('review 41 M2: after a family save that failed halfway, saving again works'
   await login(page);
   await toetsen(page);
   await menu(page, original.id, 'attempt', 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await page.locator('#f-etitle2').fill(`${original.title} (bewerkt)`);
   // The attempts are written first; the original then fails.
   await withMock(page, (m, id) => m.fail('writeJson', `/exams/${id}.json`), original.id);
@@ -1137,6 +1158,7 @@ test('wiskunde: adding C to an A test renumbers it and links the observatie to C
   await menu(page, id, 'solo', 'Toets bewerken');
   const field = page.locator('.vak-field');
   await expect(field.locator('.vak-btn[data-vak="1024"]')).toHaveAttribute('aria-pressed', 'true');
+  await toetsTab(page, 'gegevens');
   await field.locator('.vak-btn[data-vak="1026"]').click();
   const note = field.locator('.vak-note');
   await expect(note).toContainText(/van V5A01 in V5AC\d\d\./);
@@ -1195,6 +1217,7 @@ test('wiskunde: Annuleren in the observatie question saves nothing', async ({ pa
   await login(page, 'wi', WI_TEACHER);
   await toetsen(page);
   await menu(page, id, 'solo', 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await page.locator('.vak-field .vak-btn[data-vak="1025"]').click();
   await page.locator('#f-esave').click();
   const ask = page.getByRole('alertdialog', { name: 'Observaties koppelen' });
@@ -1246,6 +1269,7 @@ test('wiskunde: a refused exam save does not widen the observaties', async ({ pa
   await login(page, 'wi', WI_TEACHER);
   await toetsen(page);
   await menu(page, id, 'solo', 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await page.locator('.vak-field .vak-btn[data-vak="1025"]').click();
   await withMock(page, (m, p) => m.fail('writeJson', p), examFile(id));
   await page.locator('#f-esave').click();

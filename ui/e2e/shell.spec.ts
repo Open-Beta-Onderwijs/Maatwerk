@@ -16,6 +16,7 @@ import {
   readMockJson,
   seedFiles,
   TEACHER,
+  toetsTab,
   watchErrors,
   withMock,
   YEAR,
@@ -62,6 +63,7 @@ test.describe('minimum app version', () => {
     const before = await withMock(page, (m, f) => m.peek(f), file);
     await page.locator('.nav-btn[data-screen="toetsen"]').click();
     await examMenuItem(page, examId, 'Toets bewerken');
+    await toetsTab(page, 'vragen');
     await page.locator('#f-addq').click();
     await page.locator('#f-esave').click();
     await expect(page.locator('.toast-persistent')).toContainText(

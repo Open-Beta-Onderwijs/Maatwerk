@@ -56,7 +56,9 @@ starting points.
   other grading schemes next to the N-term (for example cesuur, goed per punt, fout per punt,
   and two marks per student for mixed havo/vwo classes). Changes numbers: `/numbers-diff`
   throughout. Before the composer, so questions can carry any taxonomy. M5 leaves
-  greyed places for OBIT, Bloom, Geen and Cesuur in Nieuwe toets (M5 decision 61).
+  greyed places for OBIT, Bloom, Geen and Cesuur in Nieuwe toets and Toets bewerken (M5 decisions 61, 138).
+  Nieuwe poging ("Poging toevoegen") gets an option for another cijferbepaling, such as Cesuur, for that poging;
+  the taxonomie is the same for all pogingen of an exam (user, 2026-12-26).
 - **M7 Exam composer (1.7):** compose exam questions and whole exams with the existing editor.
   Questions carry metadata (points, taxonomy level, onderwerp from M5, and more), so an exam
   is imported into the grading part automatically. Design in its planning chat.
@@ -146,6 +148,9 @@ that maintenance step; everything else stays open for later.
   `demo` fixture twice (`generate.test.mjs` and `demo.test.mjs`); a shared temp tree halves it.
 - **M1.1 m1 rest:** the demo's PO rapport has no pre-render and shows the mock's placeholder
   PDF.
+- **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
+  save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
+  cannot be put right by choosing that; an exam with more than 20 runs of questions gets the last label more than once at a change.
 - **`u-*` utilities cleanup:** consolidate the `!important` one-declaration utilities into
   component classes.
 - **Review 1.0 n62:** 144 Rust lines and about 320 TS lines over 100 columns.

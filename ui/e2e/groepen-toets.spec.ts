@@ -8,6 +8,7 @@ import {
   login,
   readMockJson,
   seedFiles,
+  toetsTab,
   watchErrors,
   withMock,
   YEAR,
@@ -73,6 +74,7 @@ test('Toets bewerken: a group with scores is locked, a later group is not ticked
   const id = (await btn.first().getAttribute('data-id'))!;
   const before = await readMockJson<ExamFile>(page, `${YEAR}/exams/${id}.json`);
   await examMenuPick(page, `[data-action="exam-menu"][data-id="${id}"]`, 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await expect(box(page, CLUSTER)).toBeChecked();
   await expect(box(page, CLUSTER)).toBeDisabled();
   await expect(dlg(page).locator('.groep-pick--locked').first()).toHaveAttribute(
@@ -151,6 +153,7 @@ test('A test whose groups are gone or empty: it can still be saved, and its over
   await page.keyboard.press('Escape');
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
   await examMenuPick(page, `[data-action="exam-menu"][data-id="${examId}"]`, 'Toets bewerken');
+  await toetsTab(page, 'gegevens');
   await dlg(page).locator('#f-etitle2').fill('Andere titel');
   await expect(page.locator('#f-esave')).toBeEnabled();
   await page.locator('#f-esave').click();

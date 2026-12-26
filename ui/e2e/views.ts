@@ -12,6 +12,7 @@ import {
   openOpdrachtEditor,
   seedFiles,
   openSettings,
+  toetsTab,
 } from './helpers';
 import { eindtermenSeed, openEindtermen, VENSTERS } from './eindtermen-seed';
 import { LEERLIJN_VENSTERS, leerlijnSeed, openLeerlijn } from './leerlijn-seed';
@@ -277,7 +278,27 @@ export const VIEWS: View[] = [
     [
       ['groep-leerlingen', click('groepen', '[data-action="open-group"]')],
       ['toets-new', click('toetsen', '#btn-add-exam')],
+      [
+        'toets-new-vragen',
+        async (p: Page) => {
+          await click('toetsen', '#btn-add-exam')(p);
+          await p.locator('#f-etitle').fill('Toets H5 Licht');
+          await p.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
+          await p.locator('.jl-btn[data-jl="3"]').click();
+          await p.locator('#f-e-next').click();
+        },
+      ],
       ['toets-edit', (p: Page) => examMenu(p, 'Toets bewerken')],
+      ...(['vragen', 'observaties'] as const).map(
+        (tab) =>
+          [
+            `toets-edit-${tab}`,
+            async (p: Page) => {
+              await examMenu(p, 'Toets bewerken');
+              await toetsTab(p, tab);
+            },
+          ] as const,
+      ),
       ['scores', (p: Page) => examMenu(p, 'Scores invoeren')],
       ['rapport', (p: Page) => examMenu(p, 'Rapport genereren')],
       ['opdrachten-genereren', (p: Page) => examMenu(p, 'Opdrachten genereren')],

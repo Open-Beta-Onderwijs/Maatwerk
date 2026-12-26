@@ -1,0 +1,63 @@
+- dialog "Toets H5 Licht":
+  - banner:
+    - text: HV307
+    - heading "Toets H5 Licht" [level=2]
+    - paragraph: /Nieuwe toets · Jaarlaag 3 · Havo \/ Vwo · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "1 · Gegevens"
+      - tab "2 · Vragen" [selected]
+      - tab "3 · Observaties"
+  - tabpanel:
+    - table "Vragen":
+      - rowgroup:
+        - row "Alle vragen kiezen Vraag Punten Type RTTI Bonus / diag Acties":
+          - columnheader "Alle vragen kiezen":
+            - checkbox "Alle vragen kiezen"
+          - columnheader "Vraag"
+          - columnheader "Punten"
+          - columnheader "Type"
+          - columnheader "RTTI"
+          - columnheader "Bonus / diag"
+          - columnheader "Acties"
+      - rowgroup:
+        - row "Opgave I 1 vraag · 2 punten + Vraag toevoegen aan opgave I":
+          - rowheader "Opgave I 1 vraag · 2 punten + Vraag toevoegen aan opgave I":
+            - text: ""
+            - button "+ Vraag toevoegen aan opgave I"
+        - row "Vraag I1 kiezen I1 Punten van vraag I1 lager 2 Punten van vraag I1 hoger Open vraag RTTI van vraag I1 Bonus of diagnostisch, vraag I1 Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
+          - cell "Vraag I1 kiezen":
+            - checkbox "Vraag I1 kiezen"
+          - rowheader "I1"
+          - cell "Punten van vraag I1 lager 2 Punten van vraag I1 hoger":
+            - button "Punten van vraag I1 lager": −
+            - textbox "Punten van vraag I1": "2"
+            - button "Punten van vraag I1 hoger": +
+          - cell "Open vraag":
+            - combobox "Type van vraag I1":
+              - option "Open vraag" [selected]
+              - option "MC 2 opties"
+              - option "MC 3 opties"
+              - option "MC 4 opties"
+              - option "MC 5 opties"
+              - option "MC 6 opties"
+          - cell "RTTI van vraag I1":
+            - group "RTTI van vraag I1":
+              - button "R (reproductie)"
+              - button "T1 (training)" [pressed]
+              - button "T2 (transfer)"
+              - button "I (inzicht)"
+          - cell "Bonus of diagnostisch, vraag I1":
+            - group "Bonus of diagnostisch, vraag I1":
+              - button "Normaal" [pressed]
+              - button "Bonus"
+              - button "Diagnostisch"
+          - cell "Nieuwe opgave vanaf vraag I1 Vraag I1 verwijderen":
+            - button "Nieuwe opgave vanaf vraag I1" [disabled]
+            - button "Vraag I1 verwijderen" [disabled]
+    - button "+ Vraag"
+    - button "+ Opgave"
+  - contentinfo:
+    - text: "/1 vraag · 2 punten · R: 0 \\(0%\\) · T1: 2 \\(\\d+%\\) · T2: 0 \\(0%\\) · I: 0 \\(0%\\)/"
+    - button "Annuleren"
+    - button "Opslaan"

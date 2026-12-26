@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Toggle buttons carry their state in the `selected` class (Schoolsoort, Jaarlaag, Periode,
-// Vak, a question's Opgave, Max punten and RTTI). Review 20 m5: assistive technology
+// Vak, a question's RTTI and Bonus / diag). Review 20 m5: assistive technology
 // needs `aria-pressed` too. Instead of touching every place that toggles the class, the state is
 // mirrored: now, and on every later change or added button.
 
-const TOGGLES = '.tog-btn, .sec-btn';
-const GROUPS = '.btn-toggle-group, .exam-chips, .sec-btn-group';
+const TOGGLES = '.tog-btn';
+const GROUPS = '.btn-toggle-group, .exam-chips';
 
 function sync(btn: Element): void {
   const v = String(btn.classList.contains('selected'));
