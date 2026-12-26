@@ -737,7 +737,7 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
 
 ### 4.11 Toets modals
 
-M5.7 (boards 151 B and 152 B, M5 decisions 58-61, 66, 67, 70, 73). The first three windows share one modal of a fixed height
+M5.7 (boards 151 B and 152 B, M5 decisions 58-61, 66, 67, 70, 73, 137). The first three windows share one modal of a fixed height
 with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R: 3 (7%) · T1: 21 (51%) · T2: 17 (41%) · I: 0 (0%)".
 
 - **Nieuwe toets:** three steps as tabs, "1 · Gegevens / 2 · Vragen / 3 · Observaties". In step 1 the others are off, with
@@ -749,8 +749,8 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
   - OBIT, Bloom, Geen and Cesuur are greyed, with the tooltip "Komt in een volgende versie". They store nothing.
   - Step 2 starts with one opgave and one vraag. There is no Aantal vragen.
   - Something missing: a message, and the focus on the field.
-- **Toets bewerken:** title with badge, "Toets bewerken · Jaarlaag 5 · Gymnasium · 2026-2027". Tabs Vragen, Gegevens en groepen,
-  Observaties (n). Gegevens has the rows of Nieuwe toets; schoolsoort, jaarlaag and nummering are text with the reason they cannot
+- **Toets bewerken:** title with badge, "Toets bewerken · Jaarlaag 5 · Gymnasium · 2026-2027". Tabs Gegevens en groepen, Vragen,
+  Observaties (n), in the order of Nieuwe toets; it opens on the first (M5 decision 137). Gegevens has the rows of Nieuwe toets; schoolsoort, jaarlaag and nummering are text with the reason they cannot
   change. In a family the shared fields are locked, with a line that names the Verzamelkaart.
 - **Question table** (both windows): grouped per opgave, with the number of questions and points in the heading, "+ Vraag" and
   "Samenvoegen met vorige". Columns, 24 px apart: checkbox, Vraag, Punten (spinner, 0-10), Type (Open vraag, MC 2-6 opties), RTTI,
@@ -762,7 +762,7 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
   disable it; Anders makes it editable. Jaarlaag, periode, weging read-only from the original.
   Then the checkbox **Vragen van het origineel overnemen** (off; not for "Alleen totaal"), Nummering van de vragen, Aantal vragen,
   N-term. With the checkbox the nummering is the original's and locked, and Aantal vragen goes. A lock block lists the observaties
-  copied from the original (F-12). Step 2 has the tabs of Toets bewerken.
+  copied from the original (F-12). Step 2 has the tabs of Toets bewerken and opens on Vragen.
 - **Verzamelkaart bewerken:** Naam, Soort (for a PO: PO, PTA, Diagnostisch), Periode, Vak, Weging, Weging SE and Groepen, for all
   attempts at once.
 - **PO modal:** separate, see 4.13; it keeps the tick boxes PTA and D.

@@ -289,7 +289,7 @@ export const VIEWS: View[] = [
         },
       ],
       ['toets-edit', (p: Page) => examMenu(p, 'Toets bewerken')],
-      ...(['gegevens', 'observaties'] as const).map(
+      ...(['vragen', 'observaties'] as const).map(
         (tab) =>
           [
             `toets-edit-${tab}`,

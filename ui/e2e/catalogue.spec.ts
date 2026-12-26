@@ -37,11 +37,12 @@ import {
   enterPin,
   examMenuItem,
   openMenuAt,
+  openSettings,
   readMockJson,
   seedFiles,
-  openSettings,
   settingsItem,
   TEACHER,
+  toetsTab,
   viewSettled,
   withMock,
   withRoles,
@@ -421,6 +422,8 @@ test('Docent: Toetsen', { tag: '@toetsen' }, async ({ page }) => {
     await examMenuItem(page, EXAMS.h2, 'Toets bewerken');
     await dialog(page).waitFor();
     await shot(page, 'Toets bewerken');
+    await toetsTab(page, 'vragen');
+    await shot(page, 'Toets bewerken, vragen');
     await closeDialog(page);
   });
   await step(page, 'verzamelkaart', async () => {

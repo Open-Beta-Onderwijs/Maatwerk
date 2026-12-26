@@ -76,6 +76,13 @@ test('without overnemen: blank questions, and the file is that of the window bef
     /Jaarlaag 3\s*Periode 2\s*Weging 2\s*Weging SE 2\s*van het origineel/,
   );
   await page.locator('#f-resit-next').click();
+  // The order of Toets bewerken, but it opens on the questions.
+  await expect(page.locator('.dlg-tab')).toHaveText([
+    'Gegevens en groepen',
+    'Vragen',
+    /^Observaties/,
+  ]);
+  await expect(page.locator('.dlg-tab--active')).toHaveText('Vragen');
   // The fields of the family are locked, the observaties are those of the original.
   await toetsTab(page, 'gegevens');
   const form = page.locator('.exam-gegevens');
@@ -190,6 +197,7 @@ test('the onderwerpen of a question stay with it in Toets bewerken; a new questi
   await open(page, VRAGEN);
   await page.keyboard.press('Escape');
   await examMenuItem(page, LEEG, 'Toets bewerken');
+  await toetsTab(page, 'vragen');
   await vraag(page, 0).getByRole('combobox').selectOption('MC 3 opties');
   await vraag(page, 0).getByRole('button', { name: 'Bonus' }).click();
   await page.locator('#f-addq').click();

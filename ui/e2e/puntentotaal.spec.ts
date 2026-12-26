@@ -19,6 +19,7 @@ import {
   examMenuPick,
   login,
   seedFiles,
+  toetsTab,
   watchErrors,
   withMock,
   YEAR,
@@ -175,6 +176,7 @@ test.describe('Alleen puntentotaal (F-37)', () => {
       `[data-action="exam-menu"][data-id="${PT}"][data-kind="solo"]`,
       'Toets bewerken',
     );
+    await toetsTab(page, 'vragen');
     await expect(page.locator('#f-etot-P .spin-val')).toHaveValue('28');
     // Below the highest score entered (20): the stepper stops there and says why.
     await page.locator('#f-etot-P .spin-val').fill('10');

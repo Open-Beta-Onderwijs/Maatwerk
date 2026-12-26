@@ -10,14 +10,13 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 
 ## Open questions
 
-**M5.7 is not approved by the user yet:** the screens and wording of the four windows, the ARIA snapshots, and the provisional choices 1
-to 20 in `docs/archive/M5/state/M5.7.md`. The data format is (2026-12-25, M5 decisions 104-117).
-
-**Asked:** do the greyed Taxonomie and Cijferbepaling also stand in Toets bewerken (choice 4)? They do now.
+None that wait. M5.7 is approved (2026-12-26, M5 decisions 137 and 138); the smaller choices that the user has not seen yet are the ones without
+"approved" in `docs/archive/M5/state/M5.7.md`.
 
 ## Next: M5.8 Onderwerpen on exam questions and opdrachten
 
-**Next action:** stop 2 of M5.7: the user tries `docs/manual-test.md`, M-TOE-12 to 16, on a copy of real data, looks at the screens and
-answers the choices, and then merges the PR of M5.7 once CI is green. M5.8 is not started; the merge gets the tag `step-M5.7`.
+**Next action:** M5.8 starts straight away, from the branch of M5.7 (user, 2026-12-26). Stop 2 of M5.7 is still the user's, before the merge:
+`docs/manual-test.md`, M-TOE-12 to 16, on a copy of real data. The merge gets the tag `step-M5.7`; then `origin/main` is merged into the
+branch of M5.8.
 
 M5.7 is finished: `docs/archive/M5/state/M5.7.md`, review `docs/reviews/M5.7.md`.

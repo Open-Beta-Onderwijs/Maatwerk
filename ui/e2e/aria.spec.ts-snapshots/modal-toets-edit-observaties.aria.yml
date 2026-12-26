@@ -5,8 +5,8 @@
     - paragraph: /Toets bewerken · Jaarlaag 3 · Havo \/ Vwo · \d+-\d+/
     - button "Sluiten"
     - tablist:
-      - tab "Vragen"
       - tab "Gegevens en groepen"
+      - tab "Vragen"
       - tab "Observaties (2)" [selected]
   - tabpanel:
     - paragraph: Aangevinkte observaties kun je bij het invoeren van de scores per leerling geven.

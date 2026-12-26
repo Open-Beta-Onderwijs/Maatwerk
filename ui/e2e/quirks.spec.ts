@@ -6,6 +6,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import {
+  cardMenu,
   chooseVak,
   enterPin,
   examMenuItem,
@@ -14,13 +15,13 @@ import {
   login,
   logout,
   openOpdrachtEditor,
+  openSettings,
   readMockJson,
   seedFiles,
   TEACHER,
+  toetsTab,
   withMock,
   YEAR,
-  openSettings,
-  cardMenu,
 } from './helpers';
 
 const NASTY = `<b>x</b> & "y" a &lt; b </textarea>`;
@@ -462,6 +463,7 @@ test('B24: a question added after a deletion gets a new id', async ({ page }) =>
   await login(page);
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
   await examMenuItem(page, examId, 'Toets bewerken');
+  await toetsTab(page, 'vragen');
   await page.locator('.q-rij[data-qi="0"] .qi-del').click();
   await page.locator('#f-addq').click();
   await page.locator('#f-esave').click();

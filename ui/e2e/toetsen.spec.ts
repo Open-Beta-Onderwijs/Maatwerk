@@ -537,6 +537,7 @@ test.describe('Toets bewerken (spec 4.11)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, EMPTY, 'solo', 'Toets bewerken');
+    await toetsTab(page, 'vragen');
 
     const summary = page.locator('#f-exam-summary');
     await expect(summary).toContainText('3 vragen');
@@ -558,6 +559,7 @@ test.describe('Toets bewerken (spec 4.11)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, EMPTY, 'solo', 'Toets bewerken');
+    await toetsTab(page, 'vragen');
     for (let i = 0; i < 25; i++) await page.locator('#f-addq').click();
     const head = page.locator('.questions-table th').first();
     const before = (await head.boundingBox())!.y;
@@ -960,6 +962,7 @@ test('after scores a max or soort change asks once; a max below an entered score
   await login(page);
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
   await examMenuItem(page, examId, 'Toets bewerken');
+  await toetsTab(page, 'vragen');
   const punten = (i: number) => vraag(page, i).locator('.spin-val');
   const lager = (i: number) => vraag(page, i).locator('.spin-minus');
   await expect(lager(1)).toBeDisabled();
@@ -1054,6 +1057,7 @@ test.describe('editing a family (review 20 m6)', () => {
     await login(page);
     await toetsen(page);
     await menu(page, original.id, 'attempt', 'Toets bewerken');
+    await toetsTab(page, 'vragen');
     // The original itself has no scores: adding a question does not ask.
     const questions = page.locator('.questions-table .q-rij');
     const n = await questions.count();

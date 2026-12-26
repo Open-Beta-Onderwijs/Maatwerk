@@ -52,7 +52,7 @@ async function open(page: Page, change: Partial<Toets> = {}): Promise<Toets> {
   await login(page);
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
   await examMenuItem(page, EMPTY, 'Toets bewerken');
-  await expect(vraag(page, 0)).toBeVisible();
+  await toetsTab(page, 'vragen');
   return exam;
 }
 
@@ -123,6 +123,7 @@ test('an exam that skips an opgave shows as stored, until one of the actions', a
     ]);
   }).toPass();
   await examMenuItem(page, EMPTY, 'Toets bewerken');
+  await toetsTab(page, 'vragen');
   await page.locator('#f-addq').click();
   expect(await nummers(page)).toEqual(['I1', 'II2', 'II3', 'III4', 'III5']);
 });
@@ -265,6 +266,7 @@ test('MC: type and opties in the file; before the first one the question about M
 
   // From then on without a question; an Open vraag has neither field.
   await examMenuItem(page, EMPTY, 'Toets bewerken');
+  await toetsTab(page, 'vragen');
   await vraag(page, 1).getByRole('combobox').selectOption('Open vraag');
   await vraag(page, 0).getByRole('combobox').selectOption('MC 2 opties');
   await save(page);
@@ -283,6 +285,7 @@ test('an eleventh opgave asks about Maatwerk 1.5 too; a tenth does not', async (
   await save(page);
   expect(await minimum(page)).toBe(min);
   await examMenuItem(page, EMPTY, 'Toets bewerken');
+  await toetsTab(page, 'vragen');
   await page.locator('#f-addo').click();
   await page.locator('#f-esave').click();
   const ask = page.getByRole('alertdialog', { name: 'Heeft iedereen Maatwerk 1.5?' });
@@ -330,6 +333,7 @@ test.describe('several questions at once', () => {
     ).toPass();
 
     await examMenuItem(page, EMPTY, 'Toets bewerken');
+    await toetsTab(page, 'vragen');
     const alles = page.getByRole('checkbox', { name: 'Alle vragen kiezen' });
     await alles.check();
     await expect(balk).toContainText('5 vragen gekozen');
@@ -366,6 +370,7 @@ test.describe('several questions at once', () => {
     await login(page);
     await page.locator('.nav-btn[data-screen="toetsen"]').click();
     await examMenuItem(page, EMPTY, 'Toets bewerken');
+    await toetsTab(page, 'vragen');
     await page.getByRole('checkbox', { name: 'Alle vragen kiezen' }).check();
     const ask = page.locator('.dlg', { hasText: 'veranderen de cijfers' });
     await doe(page, 'Punten', '3 punten');
@@ -415,10 +420,18 @@ test('three tabs; Gegevens en groepen has the fields, with what cannot change as
 }) => {
   await open(page, { questions: FIVE, structureMode: 'roman', type: 'regular', weging: 2 });
   await expect(page.locator('.dlg-tab')).toHaveText([
-    'Vragen',
     'Gegevens en groepen',
+    'Vragen',
     /^Observaties/,
   ]);
+  // Opened again: it starts on the first tab, and the arrow keys follow the order.
+  await page.locator('.dlg').getByRole('button', { name: 'Annuleren' }).click();
+  await examMenuItem(page, EMPTY, 'Toets bewerken');
+  await expect(tab(page, 'Gegevens en groepen')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#f-etitle2')).toBeVisible();
+  await tab(page, 'Gegevens en groepen').press('ArrowRight');
+  await expect(tab(page, 'Vragen')).toBeFocused();
+  await expect(page.locator('.questions-table')).toBeVisible();
   await toetsTab(page, 'gegevens');
   await expect(page.locator('.questions-table')).toBeHidden();
   const vast = page.locator('.exam-vast');
@@ -627,6 +640,7 @@ test('a save over a newer version is refused: the file of the colleague and the 
   // OK shows the version of the colleague.
   await notice.getByRole('button', { name: 'OK' }).click();
   await expect(page.locator('.dlg--exam-edit .dlg-title')).toHaveText('Van een collega');
+  await toetsTab(page, 'vragen');
   await expect(vraag(page, 0).getByRole('textbox')).toHaveValue('2');
 });
 

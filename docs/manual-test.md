@@ -167,16 +167,16 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-12** (1.5, stop 2 of M5.7) "+ Toets": fill in step 1, go to step 2, make three opgaven with "+ Opgave" and "Nieuwe
       opgave vanaf deze vraag", go back to step 1 and choose another nummering: nothing is lost. Save from step 2. Make another one
       with Soort PTA and one with "Alleen totaal". The badge is the one that the footer of step 1 named.
-- [ ] **M-TOE-13** (1.5, stop 2 of M5.7) Toets bewerken of a toets **with scores**: note three grades first. Open it, look at the three
-      tabs and close: no question about unsaved changes. Change only the name and save: the grades are the same. A maximum cannot go
+- [ ] **M-TOE-13** (1.5, stop 2 of M5.7) Toets bewerken of a toets **with scores**: note three grades first. Open it (on Gegevens en groepen), look
+      at the three tabs and close: no question about unsaved changes. Change only the name and save: the grades are the same. A maximum cannot go
       below a score, a question cannot be removed, and a changed maximum asks first. An old toets that skips an opgave (I, III) shows as
       it was; splitting or merging an opgave keeps every score with its question.
 - [ ] **M-TOE-14** (1.5, stop 2 of M5.7) A **family with a herkansing**: Toets bewerken of both has the shared fields locked, with the
       Verzamelkaart named; Naam and N-term can change. "Verzamelkaart bewerken" with another Soort reaches every attempt; put it back.
-      Make a new poging without and one with "Vragen van het origineel overnemen": the second has the same questions, points, RTTI and
+      Make a new poging (step 2 opens on Vragen) without and one with "Vragen van het origineel overnemen": the second has the same questions, points, RTTI and
       bonus, and changing it does not change the original.
 - [ ] **M-TOE-15** (1.5, stop 2 of M5.7) A **combined toets** (wiskunde A & C, or havo / vwo): the vakken and groepen are right in
-      Toets bewerken; a vak with scores is locked. Then a **toets with only a total**: the tab is called Punten, and a poging takes its
+      Toets bewerken; a vak with scores is locked. Then a **toets with only a total**: the second tab is called Punten, and a poging takes its
       points over.
 - [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
       Do this last on the copy: after it Maatwerk 1.3 can only read the folder.

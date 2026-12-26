@@ -56,7 +56,9 @@ starting points.
   other grading schemes next to the N-term (for example cesuur, goed per punt, fout per punt,
   and two marks per student for mixed havo/vwo classes). Changes numbers: `/numbers-diff`
   throughout. Before the composer, so questions can carry any taxonomy. M5 leaves
-  greyed places for OBIT, Bloom, Geen and Cesuur in Nieuwe toets (M5 decision 61).
+  greyed places for OBIT, Bloom, Geen and Cesuur in Nieuwe toets and Toets bewerken (M5 decisions 61, 138).
+  Nieuwe poging ("Poging toevoegen") gets an option for another cijferbepaling, such as Cesuur, for that poging;
+  the taxonomie is the same for all pogingen of an exam (user, 2026-12-26).
 - **M7 Exam composer (1.7):** compose exam questions and whole exams with the existing editor.
   Questions carry metadata (points, taxonomy level, onderwerp from M5, and more), so an exam
   is imported into the grading part automatically. Design in its planning chat.

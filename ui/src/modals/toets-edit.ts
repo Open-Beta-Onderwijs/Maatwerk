@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Toets bewerken, a new attempt, and steps 2 and 3 of a new test (design spec 4.11): the question
-// table, the fields with the groepen, and the observaties in tabs (M5 decision 58), with the totals
+// Toets bewerken, a new attempt, and steps 2 and 3 of a new test (design spec 4.11): the fields
+// with the groepen, the question table, and the observaties in tabs (M5 decisions 58 and 137), with the totals
 // in the footer. A new test has its fields in step 1 (toets-nieuw.ts).
 
 import { changedByName } from '../sync';
@@ -231,9 +231,8 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
   const obsTab = (n: number) => stap(3, n ? `Observaties (${n})` : 'Observaties');
   const vragenTab = { id: 'vragen', label: stap(2, total ? 'Punten' : 'Vragen') };
 
-  /** A panel per tab. */
+  /** A panel per tab, in the order of the tabs. */
   const panels = {
-    vragen: total ? totalPointsHtml(exam, highest) : VRAGEN_HTML,
     ...(terug
       ? {}
       : {
@@ -243,6 +242,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             poging: !!newAttemptOf,
           }),
         }),
+    vragen: total ? totalPointsHtml(exam, highest) : VRAGEN_HTML,
     observaties: obsSection,
   };
   /** Set once the window is there; the first tab is chosen before that. */
@@ -250,18 +250,13 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
 
   openModal({
     ...heading,
-    tabs: terug
-      ? [
-          { id: 'gegevens', label: '1 · Gegevens' },
-          vragenTab,
-          { id: 'observaties', label: obsTab(0) },
-        ]
-      : [
-          vragenTab,
-          { id: 'gegevens', label: 'Gegevens en groepen' },
-          { id: 'observaties', label: obsTab(0) },
-        ],
-    activeTab: 'vragen',
+    tabs: [
+      { id: 'gegevens', label: terug ? '1 · Gegevens' : 'Gegevens en groepen' },
+      vragenTab,
+      { id: 'observaties', label: obsTab(0) },
+    ],
+    // A new test and a new attempt come from their own first step.
+    activeTab: isEdit ? 'gegevens' : 'vragen',
     onTab: (id: string, d: Dialog) => {
       if (terug && id === 'gegevens') return naarStap1();
       d.el
