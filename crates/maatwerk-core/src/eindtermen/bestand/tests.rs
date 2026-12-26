@@ -289,6 +289,47 @@ fn a_save_that_is_refused_raises_nothing() {
     assert_eq!(min_version(&s), "1.3.0");
 }
 
+/// M5.8: a link is written as it is, whatever the lists say (they may still be syncing), also after
+/// scores; the attempts of an exam have their own.
+#[test]
+fn a_link_never_refuses_a_save() {
+    let (_t, s) = setup();
+    let path = "2026-2027/exams/e1.json";
+    put(&s, path, exam("e1", json!({})));
+    let mut poging = exam("e2", json!({}));
+    poging["parent_id"] = "e1".into();
+    poging["attempt"] = 2.into();
+    put(&s, "2026-2027/exams/e2.json", poging.clone());
+    put(
+        &s,
+        "2026-2027/scores/wi/101.json",
+        json!({ "student_id": "101", "scores": { "e1": { "q1": 1 }, "e2": { "q1": 2 } } }),
+    );
+    // No list at all, an id of another vak, one that nobody knows.
+    let links = json!(["ow-weg", C2, "ow-van-nat"]);
+    let mut e = get(&s, path);
+    e["questions"][0]["onderwerpen"] = links.clone();
+    put(&s, path, e.clone());
+    assert_eq!(get(&s, path)["questions"][0]["onderwerpen"], links);
+    // The family at once, with other links in the attempt.
+    poging["questions"][0]["onderwerpen"] = json!(["ow-anders"]);
+    let now = std::time::SystemTime::now();
+    let family = [poging, get(&s, path)];
+    crate::locks::save_exam_family(&s, "2026-2027", &family, None, now).unwrap();
+    let of = |id: &str| {
+        get(&s, &format!("2026-2027/exams/{id}.json"))["questions"][0]["onderwerpen"].clone()
+    };
+    assert_eq!((of("e1"), of("e2")), (links, json!(["ow-anders"])));
+    // Taking the last one away.
+    let mut e = get(&s, path);
+    e["questions"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("onderwerpen");
+    put(&s, path, e);
+    assert!(get(&s, path)["questions"][0].get("onderwerpen").is_none());
+}
+
 /// With 1.5 on a folder of 1.3: reading and saving what 1.3 also has writes only that.
 #[test]
 fn an_ordinary_save_writes_nothing_new_and_raises_nothing() {

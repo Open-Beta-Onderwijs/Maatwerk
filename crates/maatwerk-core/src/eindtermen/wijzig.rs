@@ -509,6 +509,52 @@ pub struct OpdrachtOnderwerpen {
     pub onderwerpen: Vec<OnderwerpNaam>,
 }
 
+/// The lists of every vak. One that cannot be read now gives no names, as one that is still syncing.
+fn alle_lijsten(storage: &Storage) -> Result<Vec<Lijst>> {
+    let all = storage.read_all_json(&RelPath::parse(LIJST_DIR)?)?;
+    Ok(all.iter().filter_map(|v| Lijst::read(v).ok()).collect())
+}
+
+fn naam_in<'a>(lijsten: &'a [Lijst], id: &str) -> Option<&'a str> {
+    let own = lijsten.iter().find_map(|l| l.naam_van(id));
+    own.or_else(|| items().get(id).map(|i| i.naam))
+}
+
+/// The links of an opdracht that is copied to another sectie, with the vakken `vakken` there: those of
+/// the catalogue that one of these vakken has too stay, the others go. Returns the names of what went.
+pub(crate) fn koppelingen_naar(
+    storage: &Storage,
+    opdracht: &mut serde_json::Map<String, Value>,
+    vakken: &[String],
+) -> Result<Vec<String>> {
+    let Some(stored) = opdracht.remove("onderwerpen") else {
+        return Ok(Vec::new());
+    };
+    let school = SchoolVakken::of(storage);
+    let (mee, weg): (Vec<String>, Vec<String>) =
+        text_list(Some(&stored)).into_iter().partition(|id| {
+            items().get(id.as_str()).is_some_and(|item| {
+                let vakken = vakken.iter().filter_map(|v| school.vakken.get(v));
+                vakken.into_iter().any(|v| item.programma.is_van(&v.codes))
+            })
+        });
+    if !mee.is_empty() {
+        opdracht.insert("onderwerpen".into(), Value::from(mee));
+    }
+    if weg.is_empty() {
+        return Ok(Vec::new());
+    }
+    let lijsten = alle_lijsten(storage)?;
+    let mut namen: Vec<String> = Vec::new();
+    for id in &weg {
+        let naam = naam_in(&lijsten, id).unwrap_or("Onbekend onderwerp");
+        if !namen.iter().any(|n| n == naam) {
+            namen.push(naam.to_owned());
+        }
+    }
+    Ok(namen)
+}
+
 /// Only the names of what these opdrachten link, whatever sectie the lists are of (M5 decision 50).
 /// One that the session may not open, that does not open or that is gone is left out, as in a folder
 /// read.
@@ -537,16 +583,7 @@ pub fn namen(
     if linked.is_empty() {
         return Ok(Vec::new());
     }
-    // A list that cannot be read now gives no names, as one that is still syncing.
-    let lijsten: Vec<Lijst> = storage
-        .read_all_json(&RelPath::parse(LIJST_DIR)?)?
-        .iter()
-        .filter_map(|v| Lijst::read(v).ok())
-        .collect();
-    let naam = |id: &str| {
-        let own = lijsten.iter().find_map(|l| l.naam_van(id));
-        own.or_else(|| items().get(id).map(|i| i.naam))
-    };
+    let lijsten = alle_lijsten(storage)?;
     Ok(linked
         .into_iter()
         .map(|(opdracht, ids)| OpdrachtOnderwerpen {
@@ -554,7 +591,7 @@ pub fn namen(
             onderwerpen: ids
                 .into_iter()
                 .filter_map(|id| {
-                    let naam = naam(&id)?.to_owned();
+                    let naam = naam_in(&lijsten, &id)?.to_owned();
                     Some(OnderwerpNaam { id, naam })
                 })
                 .collect(),

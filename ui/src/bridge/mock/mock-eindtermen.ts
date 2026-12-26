@@ -857,6 +857,34 @@ export function wijzig(
   return removed;
 }
 
+/** As `wijzig::koppelingen_naar`: what goes along to these vakken, and the names of what does not. */
+export function koppelingenNaar(
+  k: Kennis,
+  files: LockFiles,
+  ids: readonly string[],
+  vakken: readonly string[],
+): { mee: string[]; weg: string[] } {
+  const school = obj(files.json('school.json')) as VakSchool;
+  const gaatMee = (id: string) => {
+    const p = k.items.get(id)?.programma;
+    return vakken.some((vak) =>
+      p?.soorten.some((s) => {
+        const code = codeOf(school.vakken?.[vak]?.codes, s);
+        return code !== undefined && p.vakcodes.includes(code);
+      }),
+    );
+  };
+  const lijsten = files.dir('eindtermen').map((f) => lijstOf(f.data));
+  const naam = (id: string) =>
+    lijsten.map((l) => naamVan(l, id)).find((n) => n !== undefined) ??
+    k.items.get(id)?.naam ??
+    'Onbekend onderwerp';
+  return {
+    mee: ids.filter(gaatMee),
+    weg: [...new Set(ids.filter((id) => !gaatMee(id)).map(naam))],
+  };
+}
+
 /** As `wijzig::namen`; `opdrachten` are those that the login may open. */
 export function namen(
   k: Kennis,

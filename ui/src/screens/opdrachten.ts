@@ -38,7 +38,7 @@ import {
   letterOf,
   versionName,
 } from '../domain/versies';
-import { ownVakCopy, sectieCopyVakken, vakkenFit } from '../domain/vakken';
+import { nietMee, ownVakCopy, sectieCopyVakken, vakkenFit } from '../domain/vakken';
 import { pickOwnVakCopy } from '../modals/copy-vakken';
 import { versionPickHtml } from '../modals/version-pick';
 import { openKopieerNaar } from '../modals/kopieer-naar';
@@ -118,6 +118,7 @@ async function copyOpdracht(id: string): Promise<void> {
     const vak = Store.getActiveSubject();
     const original = opdracht(id);
     let dropped = 0;
+    let weg = new Set<string>();
     let copies: Opdracht[];
     if (!owns(id) && vak && original) {
       const ownObs = new Set(
@@ -132,11 +133,22 @@ async function copyOpdracht(id: string): Promise<void> {
       if (!pick) return;
       const vakken = sectieCopyVakken(vak, pick.vakken);
       if (typeof vakken === 'string') throw new Error(vakken);
+      const linked = pick.ids.some((x) => opdracht(x)?.onderwerpen?.length);
+      const [catalogus, namen] = linked
+        ? await Promise.all([
+            Store.catalogusIds(vakken, Store.getConfigSync().activeYear),
+            window.maatwerk.onderwerpNamen(pick.ids),
+          ])
+        : [new Set<string>(), []];
+      const naam = new Map(namen.flatMap((x) => x.onderwerpen.map((y) => [y.id, y.naam] as const)));
+      const achter: string[] = [];
       copies = await Store.copyOpdrachtVersions(pick.ids, (o) => {
-        const copy = ownVakCopy(o, vakken, (obsId) => ownObs.has(obsId));
+        const copy = ownVakCopy(o, vakken, (obsId) => ownObs.has(obsId), catalogus);
         dropped += copy.dropped;
+        achter.push(...copy.onderwerpen);
         return copy.fields;
       });
+      weg = new Set(achter.map((x) => naam.get(x) ?? 'Onbekend onderwerp'));
     } else {
       copies = [await Store.copyOpdracht(id)];
     }
@@ -145,7 +157,7 @@ async function copyOpdracht(id: string): Promise<void> {
       ? ` ${dropped === 1 ? 'Eén koppeling' : `${dropped} koppelingen`} met observaties van een ander vak ${dropped === 1 ? 'is' : 'zijn'} weggelaten.`
       : '';
     const what = copies.length > 1 ? `${copies.length} versies` : 'Opdracht';
-    toast(`${what} gekopieerd als "${copy.naam}".${note}`, 'success');
+    toast(`${what} gekopieerd als "${copy.naam}".${note}${nietMee([...weg])}`, 'success');
     void renderOpdrachten();
   } catch (e) {
     toast(`Kopiëren mislukt. ${userMessage(e)}`, 'error');

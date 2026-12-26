@@ -31,6 +31,8 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
 
 ### Done
 
-Nothing yet.
+- **a. Core** (2026-12-26). Reading, the raise to 1.5.0, the warnings in Gegevenscontrole and the use per onderwerp were there since
+  M5.4; now pinned by a test: an unknown id, or one of another vak, never refuses a save, also after scores and for a family. New:
+  "Kopieer naar…" and "Kopiëren naar mijn vak" leave the onderwerpen of the source's lists behind and name them.
 
-**Next action:** sub-task a, core.
+**Next action:** sub-task b, the column Onderwerpen with the picker.

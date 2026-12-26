@@ -4,7 +4,8 @@
 //! The gast picks the target vak and a teacher of it, who types their PIN here; the copy is
 //! written as that teacher, for this one operation only (the gast itself writes nothing). The
 //! copy's `vakken` are the vakken of that sectie the gast picked;
-//! its linked observaties (of the source vak) are dropped. Step 50c adds a rubric copy and
+//! its linked observaties (of the source vak) are dropped, and so are the onderwerpen that the
+//! target does not have (M5.8). Step 50c adds a rubric copy and
 //! sharing an observatie with another vak (`share.rs`, decisions 139-140), under the same checks.
 
 use std::time::{Instant, SystemTime};
@@ -12,6 +13,7 @@ use std::time::{Instant, SystemTime};
 use serde_json::{Map, Value};
 
 use crate::auth::{Auth, Check, user_path};
+use crate::eindtermen::wijzig::koppelingen_naar;
 use crate::error::{Error, Result};
 use crate::opdracht_images;
 use crate::paths::RelPath;
@@ -29,6 +31,8 @@ pub struct Copied {
     pub opdrachten: Vec<Value>,
     /// How many linked observaties the copy left out.
     pub dropped_observaties: usize,
+    /// The names of the onderwerpen that the copy left out: those of the source's lists.
+    pub dropped_onderwerpen: Vec<String>,
 }
 
 fn invalid(message: &str) -> Error {
@@ -197,11 +201,13 @@ pub fn copy_opdracht_to_sectie(
                 check,
                 opdrachten: vec![],
                 dropped_observaties: 0,
+                dropped_onderwerpen: vec![],
             });
         }
     };
     let mut copies: Vec<Value> = Vec::with_capacity(sources.len());
     let mut dropped = 0;
+    let mut dropped_onderwerpen: Vec<String> = Vec::new();
     let mut group: Option<String> = None;
     for (from_id, source) in sources {
         dropped += source
@@ -212,6 +218,11 @@ pub fn copy_opdracht_to_sectie(
         copy.remove("_meta");
         copy.insert("vakken".into(), Value::from(vakken.clone()));
         copy.insert("observaties".into(), Value::Array(vec![]));
+        for naam in koppelingen_naar(storage, &mut copy, &vakken)? {
+            if !dropped_onderwerpen.contains(&naam) {
+                dropped_onderwerpen.push(naam);
+            }
+        }
         copy.remove(versies::VERSIE_GROEP_FIELD);
         let in_group = from_ids.len() > 1;
         let copy = match write_copy(
@@ -236,6 +247,7 @@ pub fn copy_opdracht_to_sectie(
         check: Check::Ok,
         opdrachten: copies,
         dropped_observaties: dropped,
+        dropped_onderwerpen,
     })
 }
 

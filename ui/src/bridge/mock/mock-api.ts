@@ -92,6 +92,7 @@ import { hasData } from '../../domain/has-data';
 import { lockGuard, type LockFiles } from './mock-locks';
 import { lastAdminRefusal } from './mock-admins';
 import { schoolVakken } from '../../../../tools/fixtures/vakken.mjs';
+import { strList } from '../../domain/rights';
 import { sectieCopyVakken, vakkenFit } from '../../domain/vakken';
 import { rubricCopy, withVak } from './mock-share';
 import * as berichten from './mock-berichten';
@@ -2052,7 +2053,10 @@ export class MockApi implements MaatwerkApi {
         retryAfterMs: check.retryAfterMs,
         opdrachten: [],
         droppedObservaties: 0,
+        droppedOnderwerpen: [],
       };
+    const kennis = await eindtermen.eindtermenKennis();
+    const weg = new Set<string>();
     let dropped = 0;
     let group: string | null = null;
     const copies: Value[] = [];
@@ -2069,6 +2073,15 @@ export class MockApi implements MaatwerkApi {
       const rest: Record<string, unknown> = { ...source };
       delete rest._meta;
       delete rest.versieGroep;
+      const links = eindtermen.koppelingenNaar(
+        kennis,
+        this.lockFiles(),
+        strList(rest.onderwerpen),
+        codes,
+      );
+      links.weg.forEach((naam) => weg.add(naam));
+      if (links.mee.length) rest.onderwerpen = links.mee;
+      else delete rest.onderwerpen;
       if (sources.length > 1) rest.versieGroep = group ??= newId;
       const copy = stampMeta(
         { ...rest, id: newId, vakken: codes, observaties: [] },
@@ -2085,7 +2098,15 @@ export class MockApi implements MaatwerkApi {
     // The mock's writes cannot fail halfway, so it needs no rollback.
     if (copies.some((c) => letterOf(c as unknown as Versioned)))
       this.raiseMinAppVersion(VERSIES_MIN_APP_VERSION);
-    return { outcome: 'ok', retryAfterMs: 0, opdrachten: copies, droppedObservaties: dropped };
+    if (copies.some((c) => 'onderwerpen' in (c as object)))
+      this.raiseMinAppVersion(eindtermen.EINDTERMEN_MIN_APP_VERSION);
+    return {
+      outcome: 'ok',
+      retryAfterMs: 0,
+      opdrachten: copies,
+      droppedObservaties: dropped,
+      droppedOnderwerpen: [...weg],
+    };
   }
 
   /** As the core's `check_own_sectie` (reviews 50 m1, 52 n4): before the PIN. */

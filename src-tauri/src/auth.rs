@@ -358,6 +358,8 @@ pub struct CopiedTo {
     /// The new `opdracht.json` files (empty when the PIN failed).
     pub opdrachten: Vec<Value>,
     pub dropped_observaties: u32,
+    /// The names of the onderwerpen that stayed behind.
+    pub dropped_onderwerpen: Vec<String>,
 }
 
 /// "Kopieer naar…" (decision 82): a gast copies opdrachten `fromIds` to sectie `vak` as teacher
@@ -392,6 +394,7 @@ pub async fn copy_opdracht_to_sectie(
             retry_after_ms: check.retry_after_ms,
             opdrachten: done.opdrachten,
             dropped_observaties: u32::try_from(done.dropped_observaties).unwrap_or(u32::MAX),
+            dropped_onderwerpen: done.dropped_onderwerpen,
         })
     })
     .await

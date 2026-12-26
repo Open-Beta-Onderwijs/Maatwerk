@@ -17,6 +17,7 @@ import type {
 import { lijstVan } from '../domain/eindtermen-lijst';
 import { planVan } from '../domain/leerlijn';
 import { compareVersions } from '../domain/changelog';
+import { vakSchool } from '../domain/vakken';
 import { changed } from './cache';
 import { serialize, stampMeta, update } from './io';
 
@@ -58,6 +59,22 @@ export function wijzigEindtermen(
     changed();
     return result;
   });
+}
+
+/** The ids of every domein and subdomein in the examenprogramma's of these vakken. */
+export async function catalogusIds(
+  vakken: readonly string[],
+  schooljaar: string,
+): Promise<Set<string>> {
+  const all = await Promise.all(
+    vakken.flatMap((vak) =>
+      (vakSchool().vakken?.[vak]?.schoolsoorten ?? []).map((schoolsoort) =>
+        window.maatwerk.eindtermenCatalogus({ vak, schoolsoort, schooljaar }),
+      ),
+    ),
+  );
+  const domeinen = all.flatMap((c) => c.programmas.flatMap((p) => p.domeinen));
+  return new Set(domeinen.flatMap((d) => [d.id, ...d.subdomeinen.map((s) => s.id)]));
 }
 
 /** `EINDTERMEN_MIN_APP_VERSION` of the core. */

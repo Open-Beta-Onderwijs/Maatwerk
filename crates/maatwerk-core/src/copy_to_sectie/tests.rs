@@ -586,3 +586,64 @@ fn kopieer_naar_refuses_another_sectie_s_opdracht() {
     );
     assert!(matches!(r, Err(Error::InvalidArgument { .. })));
 }
+
+/// M5.8: the onderwerpen of the source's lists stay behind and are named; what the catalogue has
+/// for a vak of the target goes along.
+#[test]
+fn kopieer_naar_leaves_the_onderwerpen_of_the_source_behind() {
+    use crate::eindtermen::testdata::{C2, get, lijst_json, put};
+    let (_t, s) = setup();
+    put(
+        &s,
+        "gebruikers/gebr-wi.json",
+        json!({ "id": "gebr-wi", "actief": true, "vakken": ["wi"] }),
+    );
+    // The teacher sets a PIN before the gast logs in.
+    let auth = Auth::new();
+    auth.set_first_pin(&s, "gebr-wi", "24680", SystemTime::now())
+        .unwrap();
+    auth.logout_from(Some(&s));
+    let mut lijst = lijst_json();
+    lijst["id"] = "1023_vwo".into();
+    lijst["vak"] = "1023".into();
+    lijst["onderwerpen"] = json!([
+        { "id": "ow-val", "onder": "sub-1", "naam": "Vrije val" },
+        { "id": "ow-oud", "onder": "sub-1", "naam": "Luchtwrijving", "archief": true }]);
+    put(&s, "eindtermen/1023_vwo.json", lijst);
+    let mut source = get(&s, "opdrachten/opd-1/opdracht.json");
+    source["onderwerpen"] = json!(["ow-val", C2, "ow-oud", "ow-weg", "sub-2"]);
+    put(&s, "opdrachten/opd-1/opdracht.json", source);
+    auth.login_gast(&s, "nat").unwrap();
+
+    let copy_to = |vak: &str, picked: &[String], teacher: &str| {
+        let done = copy_opdracht_to_sectie(
+            &s,
+            &auth,
+            &ids("opd-1"),
+            vak,
+            picked,
+            teacher,
+            "24680",
+            Instant::now(),
+            SystemTime::now(),
+        )
+        .unwrap();
+        assert_eq!(done.check, Check::Ok);
+        let namen = done.dropped_onderwerpen.clone();
+        (one(done), namen)
+    };
+    // Wiskunde B has the subdomein of the catalogue.
+    let (copy, namen) = copy_to("wi", &["1025".to_owned()], "gebr-wi");
+    assert_eq!(copy["onderwerpen"], json!([C2]));
+    let own = [
+        "Vrije val",
+        "Luchtwrijving",
+        "Onbekend onderwerp",
+        "Studievaardigheden",
+    ];
+    assert_eq!(namen, own);
+    // Biologie has none of it: no empty field stays.
+    let (copy, namen) = copy_to("bio", &[], "gebr-bio");
+    assert!(copy.get("onderwerpen").is_none());
+    assert_eq!(namen.len(), 5);
+}

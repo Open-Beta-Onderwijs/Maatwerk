@@ -535,6 +535,8 @@ export type CopiedTo = {
 	/**  The new `opdracht.json` files (empty when the PIN failed). */
 	opdrachten: Value[],
 	droppedObservaties: number,
+	/**  The names of the onderwerpen that stayed behind. */
+	droppedOnderwerpen: string[],
 };
 
 /**  `data:changed` item (`ipc-api.md`, "Main -> renderer events"). */

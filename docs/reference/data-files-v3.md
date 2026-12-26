@@ -668,7 +668,8 @@ never an eindterm, a syllabus number or an examenjaar of an item. So a new editi
 - One choice in the picker that stands for a copied onderwerp writes the id of **both** lists, and removing it removes both. An
   id that is not (yet) known shows as "Onbekend onderwerp", stays, and never refuses a save.
 - An opdracht of several secties holds the ids of all of them; without a vak it can keep what it has. "Kopieer naar…" (another
-  sectie) drops the ids of the source's lists and keeps those of the catalogue that the target's vakken also have.
+  sectie) drops the ids of the source's lists and keeps those of the catalogue that the target's vakken also have. It says which
+  onderwerpen stayed behind; "Kopiëren naar mijn vak" does the same.
 - **`school.json` `periodes`** 1-5, absent: 5. Raising is always possible. Lowering is refused while a toets or PO of this
   school year or later sits in a periode that would go (M5 decision 134, `edit-locks.md` 2.8). It changes no exam and no
   leerlijn: exams of earlier years and hoofdstukken in a higher periode stay and stay visible, and the setting says how many there are.
