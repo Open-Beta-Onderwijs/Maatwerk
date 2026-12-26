@@ -38,15 +38,16 @@ const vastInPeriode = (u: PeriodeGebruik | undefined): string =>
     ...(u?.po ? [telling(u.po, 'PO', "PO's")] : []),
   ].join(' en ');
 
-/** Why the school cannot go from `van` to `naar` periodes; null when it can. As core refuses it. */
+/**
+ * Why the school cannot go from `van` to `naar` periodes, as core refuses it; null when it can, or
+ * when the use is not known: core decides at the save then.
+ */
 export function verlaagReden(
   van: number,
   naar: number,
   gebruik: PeriodeGebruiken | null,
 ): string | null {
-  if (naar >= van) return null;
-  if (!gebruik)
-    return 'Maatwerk kan nu niet nagaan in welke periodes toetsen staan. Verlagen kan daarom niet.';
+  if (naar >= van || !gebruik) return null;
   const vast = range(van)
     .filter((p) => p > naar && vastInPeriode(gebruik[p]))
     .map((p) => `periode ${p}: ${vastInPeriode(gebruik[p])}`);
@@ -58,7 +59,11 @@ export function verlaagReden(
 
 /** The line under the choice: the lowest number that can be chosen and why; null when all can. */
 export function laagsteUitleg(van: number, gebruik: PeriodeGebruiken | null): string | null {
-  if (!gebruik) return verlaagReden(van, van - 1, null);
+  if (!gebruik)
+    return (
+      'Maatwerk kan nu niet laten zien in welke periodes toetsen staan. Bij het opslaan wordt ' +
+      'gecontroleerd of een lager aantal kan.'
+    );
   const vast = Math.max(1, ...range(van).filter((p) => vastInPeriode(gebruik[p])));
   if (vast === 1) return null;
   return (
@@ -72,18 +77,26 @@ const meervoud = (n: number): string => (n === 1 ? 'staat' : 'staan');
 /** What stays in a periode above `n`, for before the save; null when nothing does. */
 export function blijftStaan(n: number, gebruik: PeriodeGebruiken | null): string | null {
   const boven = Object.entries(gebruik ?? {}).flatMap(([p, u]) => (u && Number(p) > n ? [u] : []));
-  const som = (k: 'hoofdstukken' | 'eerder') => boven.reduce((t, u) => t + u[k], 0);
-  const [hoofdstukken, eerder] = [som('hoofdstukken'), som('eerder')];
-  if (!hoofdstukken && !eerder) return null;
+  const som = (k: keyof PeriodeGebruik) => boven.reduce((t, u) => t + u[k], 0);
+  const [toetsen, po, hoofdstukken, eerder] = [
+    som('toetsen'),
+    som('po'),
+    som('hoofdstukken'),
+    som('eerder'),
+  ];
+  const samen = toetsen + po + hoofdstukken + eerder;
+  if (!samen) return null;
   const wat = [
+    ...(toetsen ? [telling(toetsen, 'toets', 'toetsen')] : []),
+    ...(po ? [telling(po, 'PO', "PO's")] : []),
     ...(hoofdstukken ? [telling(hoofdstukken, 'hoofdstuk', 'hoofdstukken')] : []),
     ...(eerder
       ? [`${telling(eerder, 'toets of PO', "toetsen en PO's")} van eerdere schooljaren`]
       : []),
   ];
-  const samen = hoofdstukken + eerder;
+  const lijst = [wat.slice(0, -1).join(', '), wat.at(-1)].filter(Boolean).join(' en ');
   return (
-    `Boven periode ${n} ${meervoud(samen)} ${wat.join(' en ')}. ` +
+    `Boven periode ${n} ${meervoud(samen)} ${lijst}. ` +
     `${samen === 1 ? 'Dat blijft daar staan en blijft' : 'Die blijven daar staan en blijven'} zichtbaar.`
   );
 }

@@ -20,14 +20,17 @@ export interface PeriodesKaart {
   card: HTMLElement;
   /** The chosen number, or null when it is the saved one. */
   gekozen(): number | null;
-  /** The school as saved, or what sits in the periodes now. */
-  toon(school: School, gebruik: PeriodeGebruiken | null): void;
+  /**
+   * The school as saved, or what sits in the periodes now: null when that cannot be read,
+   * undefined while it is being read.
+   */
+  toon(school: School, gebruik: PeriodeGebruiken | null | undefined): void;
 }
 
 export function periodesKaart(gewijzigd: () => void): PeriodesKaart {
   let bewaard = 0;
   let keuze = 0;
-  let gebruik: PeriodeGebruiken | null = null;
+  let gebruik: PeriodeGebruiken | null | undefined;
   const { card, body } = settingsCard({
     title: 'Periodes',
     line:
@@ -75,15 +78,15 @@ export function periodesKaart(gewijzigd: () => void): PeriodesKaart {
   function teken(): void {
     PERIODE_AANTALLEN.forEach((n, i) => {
       const b = knoppen[i]!;
-      const reden = verlaagReden(bewaard, n, gebruik);
+      const reden = verlaagReden(bewaard, n, gebruik ?? null);
       b.disabled = !!reden;
       b.title = reden ?? '';
       b.classList.toggle('tog-btn-disabled', !!reden);
       b.classList.toggle('selected', n === keuze);
       b.setAttribute('aria-pressed', String(n === keuze));
     });
-    zet(uitleg, bewaard > 1 ? laagsteUitleg(bewaard, gebruik) : null);
-    zet(blijft, blijftStaan(keuze, gebruik));
+    zet(uitleg, bewaard > 1 && gebruik !== undefined ? laagsteUitleg(bewaard, gebruik) : null);
+    zet(blijft, blijftStaan(keuze, gebruik ?? null));
   }
   return {
     card,
@@ -92,7 +95,7 @@ export function periodesKaart(gewijzigd: () => void): PeriodesKaart {
       const was = keuze === bewaard ? null : keuze;
       bewaard = aantalPeriodes(school);
       gebruik = nu;
-      keuze = was && !verlaagReden(bewaard, was, gebruik) ? was : bewaard;
+      keuze = was && !verlaagReden(bewaard, was, gebruik ?? null) ? was : bewaard;
       teken();
     },
   };

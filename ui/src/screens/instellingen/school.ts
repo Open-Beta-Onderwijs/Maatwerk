@@ -49,7 +49,7 @@ const LOGO_ACCEPT = LOGO_TYPES.exts.map((ext) => `.${ext}`).join(',');
 // The largest logo or watermark: the core shows nothing bigger (review 18 m4).
 const MAX_IMAGE_MB = 5;
 
-/** What sits in each periode; null when that cannot be read, and the number then only goes up. */
+/** What sits in each periode; null when that cannot be read: core then decides at the save. */
 const readPeriodes = (): Promise<PeriodeGebruiken | null> =>
   window.maatwerk.schoolUsage().then(
     (u) => u.periodes,
@@ -75,10 +75,9 @@ export async function renderSchool(
 ): Promise<SettingsPage> {
   container.replaceChildren(el('p', 'hint', 'Laden…'));
   const school: SchoolInfo = (await Store.loadSchool()) ?? {};
-  const [logoUrl, watermerkUrl, gebruik] = await Promise.all([
+  const [logoUrl, watermerkUrl] = await Promise.all([
     readImage(school.logo),
     readImage(school.watermerk),
-    readPeriodes(),
   ]);
 
   // Gegevens: naam, ondertitel, motto.
@@ -122,7 +121,14 @@ export async function renderSchool(
   soorten.body.append(toggles);
 
   const periodes = periodesKaart(() => ctx?.markDirty());
-  periodes.toon(school, gebruik);
+  periodes.toon(school, undefined);
+  // Reads every school year: the page does not wait for it. Only the newest answer counts.
+  let beurt = 0;
+  const vulPeriodes = async () => {
+    const mijn = ++beurt;
+    const gebruik = await readPeriodes();
+    if (mijn === beurt) periodes.toon(school, gebruik);
+  };
 
   // Logo en watermerk: staged until Opslaan.
   const staged: Partial<Record<ImageField, StagedImage>> = {};
@@ -194,6 +200,7 @@ export async function renderSchool(
   );
 
   container.replaceChildren(gegevens.card, soorten.card, periodes.card, beelden.card);
+  void vulPeriodes();
 
   return {
     async save() {
@@ -269,11 +276,11 @@ export async function renderSchool(
         else {
           toast(userMessage(e), 'error');
           // A colleague may have put a toets in a periode that would go: shown as it is now.
-          if (aantal !== null) periodes.toon(school, await readPeriodes());
+          if (aantal !== null) await vulPeriodes();
         }
         return false;
       }
-      if (aantal !== null) periodes.toon(school, await readPeriodes());
+      if (aantal !== null) await vulPeriodes();
       // The background follows at once (D29: the file school.json names).
       if (staged.watermerk) void applyWatermerk();
       delete staged.logo;

@@ -146,6 +146,26 @@ test('a toets that a colleague adds meanwhile refuses the save', async ({ page }
   await expect(knop(page, 3)).toBeDisabled();
 });
 
+test('when the use cannot be read, the choice stays open and core decides at the save', async ({
+  page,
+}) => {
+  await start(page, { toets: 3 });
+  await login(page, 'nat', 'admin');
+  await withMock(page, (m) => m.fail('schoolUsage'));
+  await openSettings(page, 'school');
+  await expect(page.locator('#school-periodes-uitleg')).toHaveText(
+    'Maatwerk kan nu niet laten zien in welke periodes toetsen staan. Bij het opslaan wordt ' +
+      'gecontroleerd of een lager aantal kan.',
+  );
+  await knop(page, 2).click();
+  await opslaan(page).click();
+  await expect(page.locator('.toast')).toContainText('Het aantal periodes kan niet naar 2: ');
+  expect(await opgeslagen(page)).toBeUndefined();
+  await knop(page, 3).click();
+  await opslaan(page).click();
+  await expect.poll(() => opgeslagen(page)).toBe(3);
+});
+
 for (const periodes of [1, 2, 4])
   test(`with ${periodes} periode(s) the forms and the filter show that many`, async ({ page }) => {
     const van = Array.from({ length: periodes }, (_, i) => `${i + 1}`);

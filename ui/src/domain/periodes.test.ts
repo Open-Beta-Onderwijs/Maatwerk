@@ -54,10 +54,9 @@ describe('fewer periodes (M5 decision 134)', () => {
     // One above the number (a colleague on 1.3) does not hold the ones below.
     expect(laagsteUitleg(3, { 5: u(1) })).toBeNull();
   });
-  it('is refused while the use is unknown; more is not', () => {
-    expect(verlaagReden(4, 3, null)).toMatch(/niet nagaan/);
-    expect(verlaagReden(4, 5, null)).toBeNull();
-    expect(laagsteUitleg(4, null)).toMatch(/niet nagaan/);
+  it('is for core to decide while the use is unknown, and the line says so', () => {
+    expect(verlaagReden(4, 3, null)).toBeNull();
+    expect(laagsteUitleg(4, null)).toMatch(/Bij het opslaan wordt gecontroleerd/);
   });
   it('says how much stays above the number', () => {
     const gebruik = { 3: u(0, 0, 1, 2), 5: u(0, 0, 1) };
@@ -68,5 +67,9 @@ describe('fewer periodes (M5 decision 134)', () => {
     expect(blijftStaan(3, gebruik)).toContain('staat 1 toets of PO van eerdere schooljaren. Dat');
     expect(blijftStaan(5, gebruik)).toBeNull();
     expect(blijftStaan(2, null)).toBeNull();
+    // Of this year, above the present number (Maatwerk 1.3 always shows 5).
+    expect(blijftStaan(3, { ...gebruik, 5: u(2, 1, 1) })).toContain(
+      'staan 2 toetsen, 1 PO en 1 toets of PO van eerdere schooljaren.',
+    );
   });
 });
