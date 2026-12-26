@@ -279,6 +279,10 @@ One component, replacing every existing button style (including the PIN buttons)
 - **M3.6, verzamelkaart:** one per category, first in its section, with the heading as its title; the
   overview it opens has that title and no schoolsoort pill. A test of the other vak of a combination
   is an empty cell for a student.
+- **M5.8, Opdrachten:** two groups after Jaarlaag, shown once an opdracht in the chosen vakken has an onderwerp. **Periode in de leerlijn**
+  (only when the leerlijn has one of the onderwerpen): Periode 1 to 5 and "Zonder periode". It looks in the leerlijnen of the opdracht's
+  own klassen and schoolsoorten, within the ticked ones; a whole subdomein counts in every periode that has a part of it. **Onderwerp**: "Zonder
+  onderwerp" first, then what the opdrachten have, with search. Neither is remembered after the login.
 
 ### 3.3 Modal (R-02, V-08, V-09, V-10)
 
@@ -794,6 +798,10 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
   200+ emoji, F-15). Fixed height.
 - **Opdracht:** Naam, Beschrijving, Schoolsoort, Vakken, Jaarlagen, Observaties (emoji chips);
   footer "Inhoud bewerken in de editor" (left), Annuleren, Opslaan.
+  - **Onderwerpen · optioneel** (M5.8, M5 decisions 38, 50, 53; `modals/opdracht-onderwerpen.ts`), between Jaarlagen and Observaties: the chips
+    and the picker of the question table (4.11), for all chosen klassen and without a periode ("In de leerlijn: klas 3 en 4"; nothing
+    chosen is "alle klassen"). It offers the lists of the own sectie. A chip of another sectie is grey without ✕, and its
+    tooltip says why; so is an unknown one on an opdracht that another sectie has too. The admin can remove all of them.
 
 - **Toetstype (F-23):** the observatie form gets TOETSTYPE chips "Toets" and "PO" (one or both,
   never none; new observaties default to Toets). Test screens list only Toets observaties, PO
@@ -948,6 +956,8 @@ body; footer "← Vorige (<naam>)" and "Volgende (<naam>) →". Header: name, st
   (15/650, accent text), ⋮ (Openen in de editor, Bewerken, Kopiëren, Verwijderen); the
   description (at most three lines); "<schoolsoort> · <vakken>"; bottom row: the jaarlagen
   boxes (as 4.16) and the linked observatie icons on the right (tooltip with the names).
+  **Onderwerpen** (M5.8): a line of chips above "<schoolsoort> · <vakken>", as many as fit and then "+3" with the rest as its tooltip; the
+  description then has two lines, and none in an open group whose cards say "Past bij de filters". Filters: 3.2.
 - **Preview:** a click on a card opens a preview of the opdracht:
   - the cards move to the left half in two narrower columns (description at most two lines);
     left, top and width animate (240 ms ease-out since step 53b, together with the filter column,

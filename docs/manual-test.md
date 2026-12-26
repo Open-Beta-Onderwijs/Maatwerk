@@ -352,6 +352,11 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       and add `#for i in range(50000000) { }`: after about 2 s the editor says "Het compileren
       duurde langer dan 2 seconden …", the preview stays; remove the line: the preview updates
       again. Set the limit back to 30.
+- [ ] **M-OPD-12** (1.5, stop 2 of M5.8) Opdracht bewerken: link two onderwerpen and save; the card names them. Change only the
+      description and save: they are still there. "Versie toevoegen" gives the new version the same ones. On an opdracht shared with another sectie,
+      log in as a teacher of that sectie: the first ones are grey without ✕, and stay after a save. Filter on Onderwerp and on "Periode in de leerlijn".
+- [ ] **M-OPD-13** (1.5, stop 2 of M5.8) With Maatwerk 1.3 open on the same copy: after the first save with onderwerpen 1.3 can still
+      open the opdrachten, toetsen and grades, and says that it can only read. Nothing in the folder changes when 1.3 is closed.
 
 ## Gebruikers and School (admin) (M-ADM)
 

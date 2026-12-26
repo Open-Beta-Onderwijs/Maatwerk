@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-26 (M5.8 started)
+Last updated: 2026-12-26 (M5.8 built, before step-finish)
 Branch: `step/M5.8-onderwerpen-links`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -27,7 +27,7 @@ failed under load and pass alone).
 **Stop 1 is answered** (user, 2026-12-25): M5 decision 117 is the OK for `questions[].onderwerpen` and `opdracht.json` `onderwerpen`
 as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond that text is a new question.
 
-**Not approved:** nothing of the screens, wording, ARIA snapshots or choices of M5.8 has been shown to the user.
+**Not approved:** the user was sent the screens of b and approved nothing yet; those of d are new. Every choice below is provisional.
 
 ### Done
 
@@ -44,7 +44,15 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
 - **c. Pogingen and only the onderwerpen** (2026-12-26). "Vragen van het origineel overnemen" already copies a question in full, so the
   onderwerpen come along; a link never asks about scores and changes nothing else in the file, also for a family. Pinned by e2e tests.
 
-### Choices of b, provisional (the user has seen none of them)
+- **d. Opdrachten** (2026-12-26). The field Onderwerpen in Opdracht bewerken (`modals/opdracht-onderwerpen.ts`); a save of that window dropped the
+  onderwerpen before, also those of another sectie (failing test first). "Versie toevoegen" already took them along, pinned by tests. In the tab:
+  the filters Onderwerp and Periode in de leerlijn, chips on the card (`domain/opdracht-onderwerpen.ts`, `screens/opdrachten/lijsten.ts`,
+  `fit-onderwerpen.ts`); a change of a list or leerlijn by a colleague redraws it. Design spec 3.2, 4.12, 4.17.
+- **e. Rest** (2026-12-26). The mock bridge had what d needs; e2e in `opdracht-onderwerpen.spec.ts`; manual test M-OPD-12 and 13.
+  ARIA: `modal-opdracht-edit` has the new field, `modal-opdracht-onderwerpen` and `screen-opdrachten-onderwerpen` are new. No fixture or
+  golden changed.
+
+### Choices of b, provisional (no answer from the user yet)
 
 1. Only subdomeinen with onderwerpen get a group; the others stand last, a line each. A programme starts with some fifteen subdomeinen of
    Vaardigheden, which else stand between the leerlijn and the content.
@@ -57,7 +65,25 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
 8. The window stays 1060 px wide (the board has 1240); below 1100 px the columns stand closer.
 9. An archived or unknown onderwerp is a dashed chip with an explanation as tooltip.
 
+### Choices of d, provisional: Claude (tell the user)
+
+1. The field stands between Jaarlagen and Observaties and is optional. What is linked stays when vak, schoolsoort or jaarlaag change.
+2. An onderwerp of another sectie is a grey chip without ✕, with the reason as tooltip. An unknown one is fixed too when the opdracht is or was
+   shared with another sectie. The admin can remove everything.
+3. The picker has only the lists of the own sectie, for all chosen klassen, without a periode. Nothing chosen: all klassen and schoolsoorten.
+4. The first save with onderwerpen asks "Heeft iedereen Maatwerk 1.5?", as for a toets.
+5. The filters show only once an opdracht in the chosen vakken has an onderwerp; Periode only when the leerlijn has one of those.
+6. The name is "Periode in de leerlijn", with "Zonder periode". It looks at the opdracht's own klassen and schoolsoorten within the ticked ones.
+   A whole subdomein counts in every periode that has a part of it.
+7. The filter Onderwerp is literal: "heel C1" does not find an onderwerp in C1.
+8. Opdrachten of another sectie count as "Zonder periode": a teacher cannot read that leerlijn.
+9. One line of chips on the card, then "+3"; the description gets two lines, and none in an open group with "Past bij de filters".
+10. Both filters are forgotten after the login, unlike Schoolsoort and Vak.
+
 ### Gotchas
+
+- `eindtermen.spec:977` timed out once in a full run, waiting to click "Eindtermen", and passed 10 of 10 alone; no cause found. If it fails again, look for it.
+- `modals.ts` `formSnapshot` counts buttons: chips that load after opening made "Onopgeslagen wijzigingen" appear; its second argument leaves a part out.
 
 - WebKit gives a clicked button no focus: set it before the focus is moved on.
 - `onderwerpen-seed.ts` takes nothing from `grid-driver.ts`: that one imports `views.ts`, which imports the seeds.
@@ -68,11 +94,8 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
   window is not in the "Views touched" of M5.8, so its text and ARIA snapshot (`modal-herkansing`) are as they were. Recommendation: add
   "de onderwerpen".
 - Instellingen › Eindtermen counts the toetsvragen and opdrachten that use an onderwerp; a note of M5.5 says that their names come with
-  M5.8, but that page is not in "Views touched" either. Recommendation: do it in sub-task e.
+  M5.8, but that page is not in "Views touched" either. Recommendation: do it before step-finish.
 
-**Halfway (decision 72):** a to c are done; the user looks at the column and the picker first.
-
-**Next action:** sub-task d, Opdracht bewerken: the field Onderwerpen. Start in `ui/src/modals/opdracht-edit.ts`, `save`: it builds `opdracht.json` from
-the form, so it has to keep `onderwerpen` as stored, those of another sectie included (shown, not to change). Reuse
-`openOnderwerpKiezer` and `laadOnderwerpen`; `KiezerOpties.jaarlaag` is one klas now, an opdracht can have several. Then "Versie toevoegen",
-the filters Onderwerp and Periode and the chips on the card in the tab Opdrachten.
+**Next action:** `/step-finish` for M5.8 (gate, reviewer, PR), after the answers to the two questions above and what the user says about the
+choices of b and d. First check whether PR #39 is merged: then tag its merge commit `step-M5.7`, push the tag and merge `origin/main` into this
+branch (no rebase). Stop 2 is the user's: M-TOE-16, M-TOE-17, M-OPD-12 and M-OPD-13 on a copy of real data, with a 1.3 app next to it.
