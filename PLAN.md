@@ -184,7 +184,7 @@ number, date, "user" or "Claude (tell the user)".
 | M5.5  | Instellingen › Eindtermen               | L    | done    |
 | M5.6  | Instellingen › Doorlopende leerlijn     | L    | done    |
 | M5.7  | Toets bewerken and Nieuwe toets         | L    | done    |
-| M5.8  | Onderwerpen on questions and opdrachten | L    | planned |
+| M5.8  | Onderwerpen on questions and opdrachten | L    | started |
 | M5.9  | Results in the Toetsoverzicht           | L    | planned |
 | M5.10 | Leerlingprofiel and rapport             | L    | planned |
 | M5.11 | Demo, docs and release 1.5.0            | M    | planned |
