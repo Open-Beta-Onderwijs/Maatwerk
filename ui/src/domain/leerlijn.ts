@@ -258,13 +258,11 @@ export function haalWeg(plan: Leerlijn, van: string, item: string): void {
   ruimOp(plan);
 }
 
-/** After a click on `p`: a second one next to it makes two, another one starts again. */
+/** After a click on `p`: one that is chosen goes out, one next to it comes in; else it starts again. */
 export function kiesPeriode(nu: readonly number[], p: number): number[] {
   if (nu.includes(p)) return nu.length > 1 ? nu.filter((x) => x !== p) : [p];
-  const [een] = nu;
-  if (een !== undefined && nu.length === 1 && Math.abs(een - p) === 1)
-    return [een, p].sort((a, b) => a - b);
-  return [p];
+  const buur = nu.find((x) => Math.abs(x - p) === 1);
+  return buur === undefined ? [p] : [buur, p].sort((a, b) => a - b);
 }
 
 /** Sets the order of the items that the page draws; the others stay, at the end. */

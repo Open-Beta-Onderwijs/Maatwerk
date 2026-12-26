@@ -15,17 +15,29 @@ import type {
   LijstStand,
 } from '../../domain/eindtermen';
 import { lijstVan } from '../../domain/eindtermen-lijst';
-import { hoofdstukNaam, planVan, verwijderHoofdstuk } from '../../domain/leerlijn';
+import {
+  hoofdstukNaam,
+  periodeTekst,
+  plaatsHoofdstuk,
+  planVan,
+  stap,
+  verwijderHoofdstuk,
+  type Richting,
+} from '../../domain/leerlijn';
 import {
   keuzeBoom,
   leerlijnItems,
   type KeuzeDomein,
+  type LeerlijnItem,
   type LeerlijnItems,
 } from '../../domain/leerlijn-items';
 import { aantalPeriodes } from '../../domain/periodes';
 import { confirmDialog } from '../../components/dialog';
-import { aantal } from '../../modals/eindtermen/pagina';
+import { aantal, probleemVan } from '../../modals/eindtermen/pagina';
 import { openHoofdstuk } from '../../modals/leerlijn/hoofdstuk';
+import { openInplannen } from '../../modals/leerlijn/inplannen';
+import { jaarlagen } from '../../modals/leerlijn/pagina';
+import { toast } from '../../shell/toast';
 import { Store } from '../../store';
 import { installGradeTips } from '../../overview/tooltip';
 import { h } from '../../utils/dom';
@@ -154,6 +166,56 @@ class Pagina extends PaginaBasis implements Raster {
       },
       done,
     );
+  }
+
+  /** The changes from the grid, one after the other: a key can be pressed while one is saved. */
+  private rij: Promise<void> = Promise.resolve();
+  private achteraan(doe: () => Promise<void>): Promise<void> {
+    return (this.rij = this.rij.then(doe, doe));
+  }
+
+  wijzig(change: (plan: Leerlijn) => void, gezegd: string, ...focus: string[]): Promise<void> {
+    return this.achteraan(() => this.wijzigNu(change, gezegd, ...focus));
+  }
+
+  private async wijzigNu(
+    change: (plan: Leerlijn) => void,
+    gezegd: string,
+    ...focus: string[]
+  ): Promise<void> {
+    const wrong = probleemVan(this.plan, change);
+    if (wrong) return toast(wrong, 'error');
+    const na = structuredClone(this.plan);
+    change(na);
+    // Dropped where it was: nothing to save.
+    if (JSON.stringify(na.hoofdstukken) === JSON.stringify(this.plan.hoofdstukken)) return;
+    if (!(await this.bewaar(change))) return;
+    this.zeg(gezegd);
+    this.verder(...focus);
+  }
+
+  stapNaar(id: string, richting: Richting) {
+    const grenzen = { jaarlagen: jaarlagen(this), aantal: this.periodes };
+    // A colleague can have removed it while the keys were still busy.
+    if (!this.plan.hoofdstukken.some((x) => x.id === id)) return null;
+    return stap(this.plan, id, richting, grenzen);
+  }
+
+  verzet(id: string, richting: Richting, focus: string): Promise<void> {
+    return this.achteraan(async () => {
+      const naar = this.stapNaar(id, richting);
+      if (!naar) return this.zeg('Verder kan niet.');
+      const hs = this.plan.hoofdstukken.find((x) => x.id === id)!;
+      await this.wijzigNu(
+        (plan) => plaatsHoofdstuk(plan, id, naar),
+        `“${hoofdstukNaam(hs)}” staat nu in klas ${naar.jaarlaag}, ${periodeTekst(naar.periodes)}.`,
+        focus,
+      );
+    });
+  }
+
+  planIn(item: LeerlijnItem, van: string | null): void {
+    openInplannen(this, item, van);
   }
 
   bewerk(hs: Hoofdstuk | null, bij?: string): void {

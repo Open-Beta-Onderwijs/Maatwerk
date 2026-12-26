@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 import type { CatalogusDomein, EindtermenLijst } from './eindtermen';
 import {
   blokken,
-  buren,
   itemNaam,
   itemsVan,
   keuzeBoom,
   keuzeVerschil,
   leerlijnItems,
+  schuifBlok,
   vinkjes,
   volgorde,
   waarHeel,
@@ -146,7 +146,17 @@ describe('blocks (weak link: a partly chosen subdomein or domein)', () => {
     const b = blokken(boom, items, ['r', 'x', 'e']);
     expect(b.map(tekst)).toEqual(['c1 2/3 [r e]', 'x1 1/1 [x]']);
     expect(volgorde(b)).toEqual(['r', 'e', 'x']);
-    expect(buren(b, 'e').map(tekst)).toEqual(['r', 'e']);
+  });
+  it('a step goes past the neighbour in its own block, and stops at its edge', () => {
+    const b = blokken(boom, items, ['r', 'e', 'x', 'd']);
+    const na = (id: string, by: -1 | 1) => {
+      const out = schuifBlok(b, id, by);
+      return out && volgorde(out);
+    };
+    expect(na('r', 1)).toEqual(['e', 'r', 'x', 'd']);
+    expect(na('e', 1)).toBeNull();
+    expect(na('d', -1)).toEqual(['r', 'e', 'd', 'x']);
+    expect(na('d', 1)).toBeNull();
   });
   it('knows where the whole stands: a new onderwerp belongs there', () => {
     const hs = (id: string, ...it: string[]) => ({ id, jaarlaag: '4', periodes: [1], items: it });

@@ -6,28 +6,46 @@
 // an onderwerp does and says "heel". The tooltip tells where a new onderwerp goes.
 
 import type { Hoofdstuk, LeerlijnStand } from '../../domain/eindtermen';
-import { hoofdstukNaam, inTijd, periodeTekst } from '../../domain/leerlijn';
+import {
+  haalWeg,
+  hoofdstukNaam,
+  inTijd,
+  ordenItems,
+  periodeTekst,
+  type HoofdstukPlek,
+  type Richting,
+} from '../../domain/leerlijn';
 import {
   blokken,
   geheel,
+  itemNaam,
+  schuifBlok,
+  volgorde,
   waarHeel,
   type Blok,
   type LeerlijnItem,
 } from '../../domain/leerlijn-items';
 import { hogerePeriodes } from '../../domain/periodes';
 import { ICONS } from '../../utils/icons';
-import { menuKnop, type MenuItem } from './menu-knop';
-import { jaarlagen, type LeerlijnPagina } from '../../modals/leerlijn/pagina';
+import { menuKnop, PIJL, type MenuItem } from './menu-knop';
+import { jaarlagen } from '../../modals/leerlijn/pagina';
+import { ontvang, ontvangTerug, sleepHoofdstuk, sleepItem, type Sleper } from './leerlijn-slepen';
 import type { TipContent } from '../../overview/tooltip';
+import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../../components/card-menu';
 import { h } from '../../utils/dom';
 
 /** The page as the grid sees it. */
-export interface Raster extends LeerlijnPagina {
+export interface Raster extends Sleper {
   readonly mag: boolean;
   readonly stand: LeerlijnStand;
   /** "Hoofdstuk bewerken", at the (sub)domein `bij`; null: a new one. */
   bewerk(hs: Hoofdstuk | null, bij?: string): void;
   verwijder(hs: Hoofdstuk): Promise<void>;
+  /** "Inplannen", or "Verplaatsen" out of the hoofdstuk `van`. */
+  planIn(item: LeerlijnItem, van: string | null): void;
+  /** Where a step takes a hoofdstuk; null: no further. */
+  stapNaar(id: string, richting: Richting): HoofdstukPlek | null;
+  verzet(id: string, richting: Richting, focus: string): Promise<void>;
 }
 
 const HERHALING =
@@ -58,33 +76,90 @@ const klasse = (x: LeerlijnItem, plaats: Plaats): string =>
     .filter(Boolean)
     .join(' ');
 
-function chip(x: LeerlijnItem, plaats: Plaats, metCode: boolean): HTMLElement {
+/** The menu of an onderwerp or whole (sub)domein in a hoofdstuk. */
+function chipMenu(p: Raster, x: LeerlijnItem, hs: Hoofdstuk): MenuItem[] {
+  const f = `chip:${hs.id}:${x.id}`;
+  const schuif = (by: -1 | 1, icon: string, label: string): MenuItem => {
+    const na = schuifBlok(zichtbaar(p, hs), x.id, by);
+    return {
+      icon,
+      label,
+      disabled: na ? null : by < 0 ? 'Staat al vooraan' : 'Staat al achteraan',
+      run: () =>
+        void p.wijzig(
+          (plan) => ordenItems(plan, hs.id, volgorde(na ?? [])),
+          `“${x.naam}” verplaatst.`,
+          f,
+        ),
+    };
+  };
+  return [
+    schuif(-1, PIJL.links, 'Naar voren'),
+    schuif(1, PIJL.rechts, 'Naar achteren'),
+    { icon: ICONS.overview, label: 'Verplaatsen…', run: () => p.planIn(x, hs.id) },
+    { icon: ICONS.copy, label: 'Nog een keer inplannen…', run: () => p.planIn(x, null) },
+    ...(x.soort === 'onderwerp'
+      ? []
+      : [{ icon: ICONS.pen, label: 'Onderwerpen kiezen…', run: () => p.bewerk(hs, x.id) }]),
+    'sep',
+    {
+      icon: ICONS.x,
+      label: 'Uit dit hoofdstuk halen',
+      run: () =>
+        void p.wijzig(
+          (plan) => haalWeg(plan, hs.id, x.id),
+          `“${x.naam}” is uit het hoofdstuk gehaald.`,
+          `rest:${x.id}`,
+          `menu:${hs.id}`,
+          'nieuw',
+        ),
+    },
+  ];
+}
+
+function chip(p: Raster, x: LeerlijnItem, plaats: Plaats, metCode: boolean): HTMLElement {
+  const hs = plaats?.hoofdstuk;
   const heel = plaats && geheel(x);
   const keer = plaats && (plaats.herhaling ? 'herhaling' : 'introductie');
-  const uitleg = heel && plaats ? uitlegHeel(x) : null;
-  return h(
-    'li',
-    { class: klasse(x, plaats) },
-    h(
-      'span',
-      {
-        class: 'll-chip__naam',
-        ...(uitleg && plaats
-          ? {
-              tabindex: 0,
-              role: 'note',
-              'data-tip': `heel|${plaats.hoofdstuk.id}|${x.id}`,
-              'aria-description': uitleg,
-            }
-          : { title: keer ? `${x.naam} (${keer})` : null }),
-      },
-      plaats?.herhaling && icoon(),
-      metCode && x.code && h('b', {}, x.code),
-      h('span', { class: 'll-chip__tekst' }, x.naam),
-      heel && h('span', { class: 'll-heel' }, h('span', { class: 'et-stil' }, ' '), heel),
-      keer && h('span', { class: 'et-stil' }, ` (${keer})`),
-    ),
+  const inhoudVan = [
+    plaats?.herhaling && icoon(),
+    metCode && x.code && h('b', {}, x.code),
+    h('span', { class: 'll-chip__tekst' }, x.naam),
+    heel && h('span', { class: 'll-heel' }, h('span', { class: 'et-stil' }, ' '), heel),
+    keer && h('span', { class: 'et-stil' }, ` (${keer})`),
+  ];
+  const attrs = {
+    class: 'll-chip__naam',
+    ...(hs && heel
+      ? { 'data-tip': `heel|${hs.id}|${x.id}`, 'aria-description': uitlegHeel(x) }
+      : { title: keer ? `${x.naam} (${keer})` : p.mag ? 'Inplannen' : null }),
+  };
+  const el = h('li', { class: klasse(x, plaats), 'data-item': x.id });
+  if (!p.mag) {
+    el.append(
+      h('span', { ...attrs, ...(heel ? { tabindex: 0, role: 'note' } : {}) }, ...inhoudVan),
+    );
+    return el;
+  }
+  const knop = h(
+    'button',
+    {
+      type: 'button',
+      ...attrs,
+      'data-f': hs ? `chip:${hs.id}:${x.id}` : `rest:${x.id}`,
+      'aria-haspopup': hs ? 'menu' : 'dialog',
+      'aria-expanded': hs ? 'false' : null,
+    },
+    ...inhoudVan,
   );
+  knop.addEventListener('click', () => {
+    if (!hs) p.planIn(x, null);
+    else if (isCardMenuOpen(knop)) closeCardMenu();
+    else void showCardMenu(knop, chipMenu(p, x, hs));
+  });
+  el.append(knop);
+  sleepItem(el, itemNaam(x), x.id, hs?.id ?? null);
+  return el;
 }
 
 /** A (sub)domein that is partly chosen: the weak link, around what is chosen of it. */
@@ -132,7 +207,7 @@ function inhoud(
     if ('deel' in b) return deel(p, hs, b);
     const x = p.items.get(b.item)!;
     const plaats = { hoofdstuk: hs, herhaling: herhaling(x.id) };
-    return chip(x, plaats, !onder || x.soort !== 'onderwerp');
+    return chip(p, x, plaats, !onder || x.soort !== 'onderwerp');
   });
 }
 
@@ -220,12 +295,67 @@ function zichtbaar(p: Raster, hs: Hoofdstuk): Blok[] {
   );
 }
 
+const EIND: Record<Richting, string> = {
+  eerder: 'Staat al in de eerste periode',
+  later: 'Staat al in de laatste periode',
+  omhoog: 'Staat al bovenaan',
+  omlaag: 'Staat al onderaan',
+};
+
 function kaartMenu(p: Raster, hs: Hoofdstuk): MenuItem[] {
+  const stap = (richting: Richting, icon: string, label: string): MenuItem => {
+    const naar = p.stapNaar(hs.id, richting);
+    return {
+      icon,
+      label: naar && naar.jaarlaag !== hs.jaarlaag ? `Naar klas ${naar.jaarlaag}` : label,
+      disabled: naar ? null : EIND[richting],
+      run: () => void p.verzet(hs.id, richting, `menu:${hs.id}`),
+    };
+  };
   return [
     { icon: ICONS.pen, label: 'Bewerken', run: () => p.bewerk(hs) },
     'sep',
+    ...(p.periodes > 1
+      ? [
+          stap('eerder', PIJL.links, 'Een periode eerder'),
+          stap('later', PIJL.rechts, 'Een periode later'),
+        ]
+      : []),
+    stap('omhoog', PIJL.op, 'Omhoog'),
+    stap('omlaag', PIJL.neer, 'Omlaag'),
+    'sep',
     { icon: ICONS.trash, label: 'Verwijderen', danger: true, run: () => void p.verwijder(hs) },
   ];
+}
+
+const TOETSEN: Partial<Record<string, Richting>> = {
+  ArrowLeft: 'eerder',
+  ArrowRight: 'later',
+  ArrowUp: 'omhoog',
+  ArrowDown: 'omlaag',
+};
+
+/** The handle: the arrow keys move the hoofdstuk, as in Instellingen › Secties. */
+function greep(p: Raster, hs: Hoofdstuk, naam: string): HTMLElement {
+  const f = `greep:${hs.id}`;
+  const knop = h(
+    'button',
+    {
+      type: 'button',
+      class: 'll-greep',
+      'data-f': f,
+      'aria-label': `${naam} verplaatsen (pijltoetsen)`,
+      title: 'Slepen om te verplaatsen, of de pijltoetsen',
+    },
+    '⋮⋮',
+  );
+  knop.addEventListener('keydown', (e) => {
+    const richting = TOETSEN[e.key];
+    if (!richting) return;
+    e.preventDefault();
+    void p.verzet(hs.id, richting, f);
+  });
+  return knop;
 }
 
 function kaart(p: Raster, hs: Hoofdstuk): HTMLElement {
@@ -243,6 +373,7 @@ function kaart(p: Raster, hs: Hoofdstuk): HTMLElement {
     h(
       'div',
       { class: 'll-kaart__kop' },
+      p.mag && greep(p, hs, naam),
       h('span', { class: 'll-kaart__naam' }, naam),
       p.mag && menuKnop(naam, `menu:${hs.id}`, () => kaartMenu(p, hs), ' et-menu--chip'),
     ),
@@ -250,6 +381,7 @@ function kaart(p: Raster, hs: Hoofdstuk): HTMLElement {
       ? h('ul', { class: 'll-chips' }, ...inhoud(p, hs, list, null))
       : h('span', { class: 'll-kaart__leeg' }, 'Nog geen onderwerpen'),
   );
+  if (p.mag) sleepHoofdstuk(el, naam, hs.id, hs.periodes.length || 1);
   el.style.gridColumn = `${hs.periodes[0] ?? 1} / span ${hs.periodes.length || 1}`;
   return el;
 }
@@ -282,25 +414,23 @@ export function raster(p: Raster): HTMLElement {
         ),
       ),
     ),
-    ...jaarlagen(p).map((j) =>
-      h(
+    ...jaarlagen(p).map((j) => {
+      const cellen = h(
+        'div',
+        { class: 'll-cellen' },
+        h('div', { class: 'll-kolommen', 'aria-hidden': 'true' }, ...nummers.map(() => h('span'))),
+        ...inTijd(p.plan)
+          .filter((x) => x.jaarlaag === j)
+          .map((x) => kaart(p, x)),
+      );
+      if (p.mag) ontvang(p, cellen, j, kolommen);
+      return h(
         'div',
         { class: 'll-rij', role: 'group', 'aria-label': `Klas ${j}` },
         h('span', { class: 'll-klas' }, j),
-        h(
-          'div',
-          { class: 'll-cellen', 'data-klas': j },
-          h(
-            'div',
-            { class: 'll-kolommen', 'aria-hidden': 'true' },
-            ...nummers.map(() => h('span')),
-          ),
-          ...inTijd(p.plan)
-            .filter((x) => x.jaarlaag === j)
-            .map((x) => kaart(p, x)),
-        ),
-      ),
-    ),
+        cellen,
+      );
+    }),
   );
   el.style.setProperty('--ll-n', String(kolommen));
   return el;
@@ -315,18 +445,29 @@ export function rest(p: Raster): HTMLElement | null {
     const d = x.boven.at(-1) ?? x.id;
     groepen.set(d, [...(groepen.get(d) ?? []), x]);
   }
-  return h(
+  const el = h(
     'section',
     { class: 'll-rest', 'aria-label': 'Nog niet ingepland' },
     h('h3', {}, 'Nog niet ingepland'),
+    h(
+      'p',
+      { class: 'et-uitleg' },
+      'Sleep naar een hoofdstuk of een periode, of klik om een plek te kiezen.',
+    ),
     ...[...groepen].flatMap(([id, list]) => {
       const kop = naamMetCode(p.items.get(id) ?? { code: '', naam: 'Zonder domein' });
       return [
         h('h4', { class: 'll-rest__kop' }, kop),
-        h('ul', { class: 'll-chips', 'aria-label': kop }, ...list.map((x) => chip(x, null, true))),
+        h(
+          'ul',
+          { class: 'll-chips', 'aria-label': kop },
+          ...list.map((x) => chip(p, x, null, true)),
+        ),
       ];
     }),
   );
+  ontvangTerug(p, el);
+  return el;
 }
 
 /** What the looks mean. */

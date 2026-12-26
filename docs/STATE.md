@@ -39,7 +39,10 @@ Provisional (built as recommended, to put to the user):
 - **b. Hoofdstuk bewerken** (2026-12-26): "+ Hoofdstuk", the window with name, klas, periodes and the tree with search
   (`ui/src/modals/leerlijn/hoofdstuk.ts`), and removing after a question. Saving a hoofdstuk stores what is all ticked
   as the whole, also when its onderwerpen were added one by one.
+- **c. Moving** (2026-12-26): drag (`leerlijn-slepen.ts`), the ⋮ menu and the arrow keys on the handle for a
+  hoofdstuk; drag, a menu and the window "Inplannen" or "Verplaatsen" for an onderwerp. `ui/e2e/leerlijn.spec.ts`
+  covers a to c, the drag also in WebKit.
 
 ### Next action
 
-Sub-task c, moving. The e2e tests and ARIA snapshots come with sub-task e.
+Sub-task d, the periodes: core first, tests first.

@@ -107,6 +107,8 @@ describe('Hoofdstuk bewerken', () => {
   it('one periode, or a second one next to it', () => {
     expect(kiesPeriode([2], 3)).toEqual([2, 3]);
     expect(kiesPeriode([2, 3], 2)).toEqual([3]);
+    expect(kiesPeriode([1, 2], 3)).toEqual([2, 3]);
+    expect(kiesPeriode([1, 2], 4)).toEqual([4]);
     expect(kiesPeriode([1], 4)).toEqual([4]);
     expect(kiesPeriode([1], 1)).toEqual([1]);
   });

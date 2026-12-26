@@ -220,10 +220,22 @@ export function blokken(
 export const volgorde = (list: readonly Blok[]): string[] =>
   list.flatMap((b) => ('item' in b ? [b.item] : volgorde(b.in)));
 
-/** The blocks next to an item, itself included. */
-export function buren(list: readonly Blok[], item: string): Blok[] {
-  if (list.some((b) => 'item' in b && b.item === item)) return [...list];
-  return list.flatMap((b) => ('item' in b ? [] : buren(b.in, item)));
+/** The blocks after a step of an item past its neighbour, within what holds it; null: no further. */
+export function schuifBlok(list: readonly Blok[], item: string, by: -1 | 1): Blok[] | null {
+  const at = list.findIndex((b) => 'item' in b && b.item === item);
+  if (at >= 0) {
+    const buur = list[at + by];
+    if (!buur) return null;
+    const out = [...list];
+    out[at] = buur;
+    out[at + by] = list[at]!;
+    return out;
+  }
+  for (const [i, b] of list.entries()) {
+    const in_ = 'deel' in b ? schuifBlok(b.in, item, by) : null;
+    if (in_) return list.map((x, j) => (j === i ? { ...x, in: in_ } : x));
+  }
+  return null;
 }
 
 /** The hoofdstuk where the whole of a (sub)domein stands: a new onderwerp of it belongs there. */
