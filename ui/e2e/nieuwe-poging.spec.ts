@@ -157,6 +157,33 @@ test('overnemen: a copied question can change without touching the original', as
   expect((await read(page)).questions).toEqual(questions);
 });
 
+test('the first multiple-choice question in a new poging asks about Maatwerk 1.5', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('#f-resit-next').click();
+  await vraag(page, 0).getByRole('combobox').selectOption('MC 4 opties');
+  await page.locator('#f-esave').click();
+  const ask = page.getByRole('alertdialog', { name: 'Heeft iedereen Maatwerk 1.5?' });
+  await expect(ask).toContainText('Deze toets heeft een meerkeuzevraag.');
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(page.locator('#f-esave')).toBeEnabled();
+  const pogingen = () =>
+    withMock(
+      page,
+      async (m, [year, van]) =>
+        ((await m.readAllJson(`${year}/exams`)) as unknown as Exam[]).filter(
+          (e) => e.parent_id === van,
+        ).length,
+      [YEAR, H2] as const,
+    );
+  expect(await pogingen()).toBe(0);
+  await page.locator('#f-esave').click();
+  await ask.getByRole('button', { name: 'Toch opslaan' }).click();
+  await expect(page.locator('.dlg-backdrop')).toBeHidden();
+  expect(await pogingen()).toBe(1);
+});
+
 test('the onderwerpen of a question stay with it in Toets bewerken; a new question has none', async ({
   page,
 }) => {

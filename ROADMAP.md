@@ -146,6 +146,9 @@ that maintenance step; everything else stays open for later.
   `demo` fixture twice (`generate.test.mjs` and `demo.test.mjs`); a shared temp tree halves it.
 - **M1.1 m1 rest:** the demo's PO rapport has no pre-render and shows the mock's placeholder
   PDF.
+- **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
+  save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
+  cannot be put right by choosing that; an exam with more than 20 runs of questions gets the last label more than once at a change.
 - **`u-*` utilities cleanup:** consolidate the `!important` one-declaration utilities into
   component classes.
 - **Review 1.0 n62:** 144 Rust lines and about 320 TS lines over 100 columns.
