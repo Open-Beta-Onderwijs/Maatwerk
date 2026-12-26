@@ -579,6 +579,21 @@ button.tcard-title:hover {
 .attempt-from-original b {
   color: var(--text);
 }
+.attempt-overnemen {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+  cursor: pointer;
+}
+.attempt-overnemen input {
+  margin-top: 3px;
+}
+.attempt-overnemen .muted {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-secondary);
+}
 .exam-lock-block {
   display: flex;
   flex-direction: column;

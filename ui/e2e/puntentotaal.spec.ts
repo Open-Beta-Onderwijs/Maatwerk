@@ -120,11 +120,6 @@ async function seedTotalExam(
   return exam;
 }
 
-async function pickStructure(page: Page, host: string, value: string) {
-  await page.locator(`${host} .csel-trigger`).click();
-  await page.locator(`${host} .csel-option[data-value="${value}"]`).click();
-}
-
 const field = (page: Page, id: string) => page.locator(`#${id}`).locator('xpath=..');
 
 test.describe('Alleen puntentotaal (F-37)', () => {
@@ -208,9 +203,9 @@ test.describe('Alleen puntentotaal (F-37)', () => {
       `[data-action="exam-menu"][data-id="${PT}"][data-kind="solo"]`,
       'Inhaal / herkansing toevoegen',
     );
-    await expect(page.locator('#f-resit-struct-host .csel-label')).toHaveText(
-      'Alleen puntentotaal (geen losse opgaven en vragen)',
-    );
+    await expect(page.locator('.num-btn.selected')).toHaveText('Alleen totaal');
+    // No questions to take over; the points come along by themselves.
+    await expect(page.locator('#f-resit-overnemen')).toHaveCount(0);
     await expect(field(page, 'f-resit-num')).toBeHidden();
     await expect(page.locator('#f-resit-total .spin-val')).toHaveValue('28');
     await shot(page, '3-nieuwe-poging');
@@ -232,7 +227,7 @@ test.describe('Alleen puntentotaal (F-37)', () => {
       `[data-action="exam-menu"][data-id="${PT}"][data-kind="solo"]`,
       'Inhaal / herkansing toevoegen',
     );
-    await pickStructure(page, '#f-resit-struct-host', 'seq');
+    await page.getByRole('button', { name: '1 2 3', exact: true }).click();
     await expect(field(page, 'f-resit-num')).toBeVisible();
     await expect(field(page, 'f-resit-total')).toBeHidden();
     await page.locator('#f-resit-next').click();

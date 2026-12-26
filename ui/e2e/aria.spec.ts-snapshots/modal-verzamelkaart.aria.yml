@@ -5,10 +5,11 @@
     - button "Sluiten"
   - text: Naam
   - textbox "Naam": Toets H1 Krachten & Énergie
-  - text: PTA
-  - 'button "PTA: de toets hoort bij het Programma van Toetsing en Afsluiting"'
-  - text: D
-  - 'button "Diagnostisch: telt niet mee voor rapport of SE"'
+  - text: Soort
+  - group "Soort":
+    - button "Toets" [pressed]
+    - button "PTA"
+    - button "Diagnostisch"
   - text: Periode
   - group "Periode":
     - button "1" [pressed]
@@ -24,6 +25,16 @@
   - button "Lager" [disabled]: −
   - textbox "Weging SE" [disabled]: —
   - button "Hoger" [disabled]: +
+  - region "Groepen":
+    - heading "Groepen" [level=3]
+    - text: 2 van 2 groepen · 8 leerlingen
+    - paragraph: De groepen die bij schoolsoort, jaarlaag en vak passen. Een groep met scores voor deze toets ligt vast.
+    - checkbox "3 nat cluster Havo, Vwo Geen docent · 3 leerlingen · Natuurkunde · heeft scores Vast" [checked] [disabled]
+    - text: 3 nat cluster Havo, Vwo Geen docent · 3 leerlingen · Natuurkunde · heeft scores
+    - img "Vast"
+    - checkbox "3a nat Havo, Vwo Docent van Natuur · 8 leerlingen · Natuurkunde · heeft scores Vast" [checked] [disabled]
+    - text: 3a nat Havo, Vwo Docent van Natuur · 8 leerlingen · Natuurkunde · heeft scores
+    - img "Vast"
   - contentinfo:
     - button "Annuleren"
     - button "Opslaan"

@@ -725,12 +725,17 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
       .toEqual(original.obs_ids!.filter((id) => id !== first));
   });
 
-  test('Verzamelkaart: D goes to every attempt', async ({ page }) => {
+  test('Verzamelkaart: Diagnostisch goes to every attempt', async ({ page }) => {
     const { original, resit } = await testWithResit(page);
     await login(page);
     await toetsen(page);
     await menu(page, original.id, 'summary', 'Verzamelkaart bewerken');
-    await page.locator('#f-sum-diag').click();
+    const soort = page.getByRole('dialog').getByRole('group', { name: 'Soort', exact: true });
+    await expect(soort.getByRole('button')).toHaveText(['Toets', 'PTA', 'Diagnostisch']);
+    await soort.getByRole('button', { name: 'PTA' }).click();
+    await expect(page.locator('#f-sum-weging-se .spin-val')).toBeEnabled();
+    await soort.getByRole('button', { name: 'Diagnostisch' }).click();
+    await expect(page.locator('#f-sum-weging-se .spin-val')).toBeDisabled();
     await expect(page.locator('#f-sum-weging .spin-val')).toBeDisabled();
     await page.locator('#f-sum-save').click();
     await expect(page.locator('.dlg-backdrop')).toHaveCount(0);

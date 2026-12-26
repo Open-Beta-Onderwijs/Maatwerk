@@ -173,12 +173,17 @@ const SOORTEN: readonly (readonly [Soort, string, string])[] = [
   ['diag', 'Diagnostisch', DIAG_TITLE],
 ];
 
-/** Soort as one choice: Toets, PTA or Diagnostisch (M5 decision 60). */
-export function soortKeuzeField(state: { pta: boolean; diag: boolean }, locked = false): string {
+/** Soort as one choice: Toets, PTA or Diagnostisch (M5 decision 60). A family of a PO says PO. */
+export function soortKeuzeField(
+  state: { pta: boolean; diag: boolean },
+  locked = false,
+  po = false,
+): string {
   const now: Soort = state.diag ? 'diag' : state.pta ? 'pta' : 'toets';
+  const naam = (text: string) => (po ? text.replace(/^Toets\b/, 'PO') : text);
   const buttons = SOORTEN.map(
     ([value, label, title]) =>
-      `<button type="button" class="tog-btn tog-btn--control soort-btn${value === now ? ' selected' : ''}${locked ? ' tog-btn-disabled' : ''}" data-soort="${value}" aria-pressed="${value === now}"${locked ? ' disabled' : ` title="${esc(title)}"`}>${label}</button>`,
+      `<button type="button" class="tog-btn tog-btn--control soort-btn${value === now ? ' selected' : ''}${locked ? ' tog-btn-disabled' : ''}" data-soort="${value}" aria-pressed="${value === now}"${locked ? ' disabled' : ` title="${esc(naam(title))}"`}>${naam(label)}</button>`,
   ).join('');
   return `<div class="u-flex-none u-mb-0 form-group"${locked ? ` title="${esc(LOCKED_TITLE)}"` : ''}>
     <label>Soort</label>

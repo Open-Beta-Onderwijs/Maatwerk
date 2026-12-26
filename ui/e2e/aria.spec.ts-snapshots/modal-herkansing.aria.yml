@@ -13,8 +13,14 @@
     - /placeholder: Eigen omschrijving
     - text: INHAAL
   - paragraph: Jaarlaag 3 Periode 2 Weging 2 Weging SE 2 van het origineel
-  - text: Opgave- & Vraagstructuur
-  - button "I1 I2 II3 … (Romeins cijfer + Volgnummer) ▾"
+  - checkbox "Vragen van het origineel overnemen"
+  - text: Vragen van het origineel overnemen Met de punten, het type, RTTI en bonus / diagnostisch van elke vraag. Daarna kun je ze nog aanpassen. Nummering van de vragen
+  - group "Nummering van de vragen":
+    - button "I1 I2 II3" [pressed]
+    - button /1a [\d,.]+[bkmBKM]+ 2a/
+    - button "A1 A2 B3"
+    - button "1 2 3"
+    - button "Alleen totaal"
   - text: Aantal vragen
   - button "Lager": −
   - textbox "Aantal vragen": /\d+/

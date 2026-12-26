@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-26 (M5.7, sub-task e done)
+Last updated: 2026-12-26 (M5.7, sub-tasks a-f done)
 Branch: `step/M5.7-toets-bewerken`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -47,6 +47,12 @@ settings" (M5 decisions 104-117). Anything beyond that text is a new question.
   window at `91b7b849` for each numbering, PTA, Diagnostisch, "Alleen totaal" and two vakken
   (`toets-nieuw.spec.ts`). ARIA: `modal-toets-new` changed, `modal-toets-new-vragen` new.
 
+- **f. Nieuwe poging and Verzamelkaart bewerken** (2026-12-26): "Vragen van het origineel overnemen", off by default. On:
+  the questions are a full copy (points, type, opties, RTTI, bonus / diag, and onderwerpen that are stored; their column comes
+  in M5.8), with the numbering of the original. Off: the file equals the one of the window at `91b7b849`
+  (`nieuwe-poging.spec.ts`). The Verzamelkaart has Soort as one choice. ARIA changed: `modal-herkansing`,
+  `modal-verzamelkaart`. The inventory is ticked off.
+
 ### Claude's choices, provisional (tell the user)
 
 1. "Alleen totaal": the first tab is called Punten.
@@ -63,6 +69,10 @@ settings" (M5 decisions 104-117). Anything beyond that text is a new question.
 11. The number that the exam gets is in the heading of step 2 as a badge.
 12. Nummering is a row of buttons with short examples; the longer text is the tooltip.
 13. Without a group Verder stays off, as before; every other missing field gives a message and the focus.
+14. Nieuwe poging: step 2 has the three tabs of Toets bewerken. The nummering is a row of buttons there too; with "overnemen" it is
+    locked on the original's, also when that skips an opgave.
+15. An "Alleen totaal" original has no "overnemen": its points come along by themselves, as before.
+16. Verzamelkaart of a PO: the first soort is called PO, not Toets.
 
 ### Gotchas
 
@@ -71,5 +81,5 @@ settings" (M5 decisions 104-117). Anything beyond that text is a new question.
 - `wireVragen` comes after `wireSpinners`: the steppers of the table are its own.
 - e2e: `toetsTab(page, 'gegevens')` before a field on another tab; `.dlg-tab[data-tab=…]`, as `.dlg` has `data-tab` too.
 
-**Next action:** sub-task f in `ui/src/modals/herkansing.ts`: `nummeringField` for the dropdown, "Vragen van het origineel
-overnemen" (decision 70), Soort as one choice in Verzamelkaart bewerken; inventory 61-67.
+**Next action:** sub-task g: fixtures with `type` and `opties` (numbers and Typst goldens must not change), design spec 4.11,
+the list for the manual test (stop 2), the full gate.

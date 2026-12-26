@@ -91,10 +91,21 @@ export function nummeringField(mode: string): string {
 export const chosenNummering = (root: ParentNode): StructureMode =>
   (root.querySelector<HTMLElement>('.num-btn.selected')?.dataset.mode ?? 'roman') as StructureMode;
 
-function setNummering(root: ParentNode, mode: string): void {
+export function setNummering(root: ParentNode, mode: string): void {
   root
     .querySelectorAll<HTMLElement>('.num-btn')
     .forEach((b) => b.classList.toggle('selected', b.dataset.mode === mode));
+}
+
+/** Locks the choice with the reason; null opens it again. */
+export function lockNummering(root: ParentNode, reason: string | null): void {
+  const btns = root.querySelectorAll<HTMLButtonElement>('.num-btn');
+  btns.forEach((b) => {
+    b.disabled = !!reason;
+    b.classList.toggle('tog-btn-disabled', !!reason);
+  });
+  const group = btns[0]?.closest<HTMLElement>('.form-group');
+  if (group) group.title = reason ?? '';
 }
 
 /** `onChange` after each choice, and once at the start. */
