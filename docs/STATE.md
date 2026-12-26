@@ -41,6 +41,9 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
   (reads the lists), `modals/onderwerp-kiezer.ts` (the popover, to reuse in sub-task d), `modals/toets-edit-onderwerpen.ts` (the column).
   Design spec 4.11. ARIA: `modal-toets-edit-vragen` and `modal-toets-new-vragen` have the column, `modal-toets-onderwerp-kiezen` is new.
 
+- **c. Pogingen and only the onderwerpen** (2026-12-26). "Vragen van het origineel overnemen" already copies a question in full, so the
+  onderwerpen come along; a link never asks about scores and changes nothing else in the file, also for a family. Pinned by e2e tests.
+
 ### Choices of b, provisional (the user has seen none of them)
 
 1. Only subdomeinen with onderwerpen get a group; the others stand last, a line each. A programme starts with some fifteen subdomeinen of
@@ -59,4 +62,17 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
 - WebKit gives a clicked button no focus: set it before the focus is moved on.
 - `onderwerpen-seed.ts` takes nothing from `grid-driver.ts`: that one imports `views.ts`, which imports the seeds.
 
-**Next action:** sub-task c, pogingen and a change of only the onderwerpen.
+### Questions for the user
+
+- "Nieuwe poging" says that the questions come with "de punten, het type, RTTI en bonus / diagnostisch". The onderwerpen come too, but that
+  window is not in the "Views touched" of M5.8, so its text and ARIA snapshot (`modal-herkansing`) are as they were. Recommendation: add
+  "de onderwerpen".
+- Instellingen › Eindtermen counts the toetsvragen and opdrachten that use an onderwerp; a note of M5.5 says that their names come with
+  M5.8, but that page is not in "Views touched" either. Recommendation: do it in sub-task e.
+
+**Halfway (decision 72):** a to c are done; the user looks at the column and the picker first.
+
+**Next action:** sub-task d, Opdracht bewerken: the field Onderwerpen. Start in `ui/src/modals/opdracht-edit.ts`, `save`: it builds `opdracht.json` from
+the form, so it has to keep `onderwerpen` as stored, those of another sectie included (shown, not to change). Reuse
+`openOnderwerpKiezer` and `laadOnderwerpen`; `KiezerOpties.jaarlaag` is one klas now, an opdracht can have several. Then "Versie toevoegen",
+the filters Onderwerp and Periode and the chips on the card in the tab Opdrachten.

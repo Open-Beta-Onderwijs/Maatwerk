@@ -6,7 +6,19 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Exam } from '../src/domain/types';
 import { itemVan } from './eindtermen-seed';
-import { examMenuItem, readMockJson, toetsTab, typePunten, watchErrors, withMock } from './helpers';
+import { EXAMS } from './grid-driver';
+import {
+  examMenuItem,
+  examMenuPick,
+  login,
+  openStackOf,
+  readMockJson,
+  toetsTab,
+  typePunten,
+  watchErrors,
+  withMock,
+  YEAR,
+} from './helpers';
 import {
   bestand,
   HAVO_LIJST,
@@ -298,4 +310,81 @@ test('960 px: the table does not scroll sideways and the picker fits', async ({ 
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
+});
+
+test('after scores: only onderwerpen never asks, and changes nothing else', async ({ page }) => {
+  const id = EXAMS.h2;
+  const was = await seedOnderwerpen(page, { id });
+  await openVragen(page, id);
+  await page.locator('.q-ow__plus').first().click();
+  await vak(page, /Eenparige/).check();
+  await page.keyboard.press('Escape');
+  await save(page);
+  const nu = await readMockJson<Exam>(page, bestand(id));
+  expect(nu.questions[0]!.onderwerpen).toEqual(['ow-h1', 'ow-v1']);
+  delete nu.questions[0]!.onderwerpen;
+  expect({ ...nu, _meta: null }).toEqual({ ...was, _meta: null });
+});
+
+test('a new poging with the questions of the original has their onderwerpen; its own changes stay its own', async ({
+  page,
+}) => {
+  const stored = { q1: ['ow-h1', 'ow-v1'], q2: ['ow-weg'] };
+  await seedOnderwerpen(page, { onderwerpen: stored });
+  await login(page);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await examMenuItem(page, TOETS, 'Inhaal / herkansing toevoegen');
+  await page.getByRole('checkbox', { name: 'Vragen van het origineel overnemen' }).check();
+  await page.locator('#f-resit-next').click();
+  await expect(chips(page, 'I1')).toContainText('Eenparige beweging');
+  // The poging can have others; the original keeps its own.
+  await plus(page, 'III3').click();
+  await vak(page, /Wetten van Newton/).check();
+  await page.keyboard.press('Escape');
+  const before = await bytes(page);
+  await save(page);
+  const all = await withMock(
+    page,
+    async (m, year) => (await m.readAllJson(`${year}/exams`)) as unknown as Exam[],
+    YEAR,
+  );
+  const poging = all.find((e) => e.parent_id === TOETS)!;
+  expect(poging.questions.map((q) => q.onderwerpen)).toEqual([
+    stored.q1,
+    stored.q2,
+    ['ow-h2', 'ow-v2'],
+  ]);
+  expect(await bytes(page)).toBe(before);
+});
+
+test('a family: a link on the original after scores leaves its pogingen as they are', async ({
+  page,
+}) => {
+  const id = `nat-toets-h1-krachten-nergie-${YEAR}`;
+  await seedOnderwerpen(page, { id });
+  await login(page);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await openStackOf(page, id);
+  await examMenuPick(
+    page,
+    `[data-action="exam-menu"][data-id="${id}"][data-kind="attempt"]`,
+    'Toets bewerken',
+  );
+  await toetsTab(page, 'vragen');
+  const lees = async () =>
+    (
+      await withMock(
+        page,
+        async (m, year) => (await m.readAllJson(`${year}/exams`)) as unknown as Exam[],
+        YEAR,
+      )
+    ).filter((e) => e.parent_id === id);
+  const pogingen = await lees();
+  expect(pogingen.length).toBeGreaterThan(0);
+  await plus(page, 'I1').click();
+  await vak(page, /Wetten van Newton/).check();
+  await page.keyboard.press('Escape');
+  await save(page);
+  expect((await vragen(page, id)).q1).toEqual(['ow-h2', 'ow-v2']);
+  expect((await lees()).map((e) => e.questions)).toEqual(pogingen.map((e) => e.questions));
 });

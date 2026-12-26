@@ -178,7 +178,10 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-15** (1.5, stop 2 of M5.7) A **combined toets** (wiskunde A & C, or havo / vwo): the vakken and groepen are right in
       Toets bewerken; a vak with scores is locked. Then a **toets with only a total**: the second tab is called Punten, and a poging takes its
       points over.
-- [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
+- [ ] **M-TOE-17** (1.5, stop 2 of M5.8) Toets bewerken of a toets **with scores**: note three grades. Link an onderwerp to one vraag, and one to
+      several at once: no question about the scores, and the grades are the same. The first group of the picker is what the leerlijn has for the klas and
+      periode. In a havo / vwo toets an onderwerp of both stands there once. A new poging with "Vragen van het origineel overnemen" has them too.
+- [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, with onderwerpen, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
       Do this last on the copy: after it Maatwerk 1.3 can only read the folder.
 
 ## Observaties (M-OBS)

@@ -129,9 +129,13 @@ export function wireOnderwerpen(bron: OnderwerpBron, o: OnderwerpKolomOpties): O
     (nu[Math.min(had, nu.length - 1)] ?? knop).focus();
   }
 
+  let beurt = 0;
   const laad = async (): Promise<OnderwerpStand> => {
+    const deze = ++beurt;
     try {
       const nieuw = await bron.laad(alleIds());
+      // A colleague's change made it read again meanwhile: that one is drawn.
+      if (deze !== beurt) return nieuw;
       fout = false;
       if (nieuw !== stand) {
         stand = nieuw;
@@ -139,6 +143,7 @@ export function wireOnderwerpen(bron: OnderwerpBron, o: OnderwerpKolomOpties): O
       }
       return nieuw;
     } catch (e) {
+      if (deze !== beurt) throw e;
       fout = true;
       o.vragen().forEach((_, i) => teken(i));
       throw e;
