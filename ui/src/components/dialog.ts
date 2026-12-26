@@ -604,6 +604,8 @@ export interface ConfirmOptions {
   danger?: boolean;
   /** Scrollable block under the message; the caller escapes every text in it. */
   detailsHtml?: string;
+  /** The button that has the focus; default the confirm button. */
+  focus?: 'ok' | 'cancel';
 }
 
 /**
@@ -618,6 +620,7 @@ export function confirmDialog(
     cancelLabel = 'Annuleren',
     danger = false,
     detailsHtml = '',
+    focus = 'ok',
   }: ConfirmOptions = {},
 ): Promise<boolean> {
   return new Promise((resolve) => {
@@ -662,7 +665,7 @@ export function confirmDialog(
         btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]?.focus();
       }
     });
-    d.el.querySelector<HTMLButtonElement>('[data-action="ok"]')!.focus();
+    d.el.querySelector<HTMLButtonElement>(`[data-action="${focus}"]`)!.focus();
   });
 }
 

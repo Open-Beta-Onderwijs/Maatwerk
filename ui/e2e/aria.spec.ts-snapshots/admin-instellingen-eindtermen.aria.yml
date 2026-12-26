@@ -1,0 +1,170 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Vakken"
+    - button "Secties"
+    - button "Combinatievakken / -groepen"
+    - button "Eindtermen"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "Eindtermen":
+    - heading "Eindtermen" [level=3]
+    - paragraph: De domeinen en subdomeinen van het examenprogramma liggen vast. De sectie vult de onderwerpen in en maakt eigen domeinen voor stof die er niet in staat. Alles hier kun je in de leerlijn zetten en aan opdrachten en toetsvragen koppelen.
+    - text: Sectie
+    - combobox "Sectie":
+      - option "Biologie" [selected]
+      - option "Natuurkunde"
+      - option "Scheikunde"
+      - option "Wiskunde"
+    - group "Schoolsoort":
+      - button "Havo" [pressed]
+      - button "Vwo"
+    - text: Huidig programma · 6 domeinen, 0 onderwerpen
+    - button "Alles openklappen"
+    - button "Kopieer onderwerpen van…"
+    - heading "Examenprogramma" [level=4]
+    - region "Domein A":
+      - button /A Vaardigheden \d+ subdomeinen · 0 onderwerpen/ [expanded]
+      - text: A1
+      - heading "Informatievaardigheden gebruiken" [level=5]
+      - text: CE + SE
+      - paragraph: "Eindterm 1: De kandidaat kan doelgericht informatie zoeken, beoordelen, selecteren en verwerken."
+      - list "Onderwerpen van A1 Informatievaardigheden gebruiken":
+        - listitem:
+          - button "Onderwerp toevoegen bij A1 Informatievaardigheden gebruiken"
+      - text: A2
+      - heading "Communiceren" [level=5]
+      - text: CE + SE
+      - paragraph: "Eindterm 2: De kandidaat kan adequaat schriftelijk, mondeling en digitaal in het publieke domein communiceren over onderwerpen uit het desbetreffende vakgebied."
+      - list "Onderwerpen van A2 Communiceren":
+        - listitem:
+          - button "Onderwerp toevoegen bij A2 Communiceren"
+      - text: A3
+      - heading "Reflecteren op leren" [level=5]
+      - text: CE + SE
+      - paragraph: "Eindterm 3: De kandidaat kan bij het verwerven van vakkennis en vakvaardigheden reflecteren op eigen belangstelling, motivatie en leerproces."
+      - list "Onderwerpen van A3 Reflecteren op leren":
+        - listitem:
+          - button "Onderwerp toevoegen bij A3 Reflecteren op leren"
+      - text: A4
+      - heading "Studie en beroep" [level=5]
+      - text: CE + SE
+      - paragraph: "Eindterm 4: De kandidaat kan aangeven op welke wijze natuurwetenschappelijke kennis in studie en beroep wordt gebruikt en kan mede op basis daarvan zijn belangstelling voor studies en beroepen onder woorden brengen."
+      - list "Onderwerpen van A4 Studie en beroep":
+        - listitem:
+          - button "Onderwerp toevoegen bij A4 Studie en beroep"
+      - text: A5
+      - heading "Onderzoeken" [level=5]
+      - text: CE + SE
+      - paragraph: "Eindterm 5a: De kandidaat kan in contexten instructies voor onderzoek op basis van vraagstellingen uitvoeren en conclusies trekken uit de onderzoeksresultaten."
+      - paragraph: "/Eindterm [\\d,.]+[bkmBKM]+: De kandidaat maakt daarbij gebruik van consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden\\./"
+      - list "Onderwerpen van A5 Onderzoeken":
+        - listitem:
+          - button "Onderwerp toevoegen bij A5 Onderzoeken"
+      - text: A6
+      - heading "Ontwerpen" [level=5]
+      - text: CE + SE
+      - paragraph: "Eindterm 6: De kandidaat kan in contexten op basis van een gesteld probleem een technisch ontwerp voorbereiden, uitvoeren, testen en evalueren en daarbij relevante begrippen, theorie en vaardigheden en valide en consistente redeneringen hanteren."
+      - list "Onderwerpen van A6 Ontwerpen":
+        - listitem:
+          - button "Onderwerp toevoegen bij A6 Ontwerpen"
+      - text: A7
+      - heading "Modelvorming" [level=5]
+      - text: CE + SE
+      - paragraph: "Eindterm 7a: De kandidaat kan in contexten een probleem analyseren, een adequaat model selecteren, en modeluitkomsten genereren en interpreteren."
+      - paragraph: "/Eindterm [\\d,.]+[bkmBKM]+: De kandidaat maakt daarbij gebruik van consistente redeneringen en relevante rekenkundige en wiskundige vaardigheden\\./"
+      - list "Onderwerpen van A7 Modelvorming":
+        - listitem:
+          - button "Onderwerp toevoegen bij A7 Modelvorming"
+      - text: A8
+      - heading "Natuurwetenschappelijk instrumentarium" [level=5]
+      - text: CE + SE
+      - paragraph: "Eindterm 8: De kandidaat kan in contexten een voor de natuurwetenschappen relevant instrumentarium hanteren, waar nodig met aandacht voor risico's en veiligheid; daarbij gaat het om instrumenten voor dataverzameling en -bewerking, vaktaal, vakconventies, symbolen, formuletaal en rekenkundige bewerkingen"
+      - list "Onderwerpen van A8 Natuurwetenschappelijk instrumentarium":
+        - listitem:
+          - button "Onderwerp toevoegen bij A8 Natuurwetenschappelijk instrumentarium"
+      - text: A9
+      - heading "Waarderen en oordelen" [level=5]
+      - text: CE + SE
+      - paragraph: "Eindterm 9: De kandidaat kan in contexten een beargumenteerd oordeel geven over een situatie in de natuur of een technische toepassing, en daarin onderscheid maken tussen wetenschappelijke argumenten, normatieve maatschappelijke overwegingen en persoonlijke opvattingen."
+      - list "Onderwerpen van A9 Waarderen en oordelen":
+        - listitem:
+          - button "Onderwerp toevoegen bij A9 Waarderen en oordelen"
+      - text: A10
+      - heading "Beleven" [level=5]
+      - text: CE + SE
+      - paragraph: "/Eindterm \\d+: De kandidaat kan in contexten gevoelens en betekenissen expliciteren die worden opgeroepen door het omgaan met de natuur of in de natuur voorkomende objecten en daarbij aandacht schenken aan de gevoelens en betekenissen van anderen\\./"
+      - list "Onderwerpen van A10 Beleven":
+        - listitem:
+          - button "Onderwerp toevoegen bij A10 Beleven"
+      - text: A11
+      - heading "Vorm-functie-denken" [level=5]
+      - text: CE + SE
+      - paragraph: "/Eindterm \\d+: De kandidaat kan in contexten redeneringen hanteren waarbij van biologische objecten op verschillende organisatieniveaus vanuit een gegeven vorm naar een bijbehorende functie wordt gezocht en andersom\\./"
+      - list "Onderwerpen van A11 Vorm-functie-denken":
+        - listitem:
+          - button "Onderwerp toevoegen bij A11 Vorm-functie-denken"
+      - text: A12
+      - heading "Ecologisch denken" [level=5]
+      - text: CE + SE
+      - paragraph: "/Eindterm \\d+: De kandidaat kan in contexten op het gebied van duurzaamheid redeneringen hanteren waarbij uitgewerkt wordt wat de gevolgen van interne of externe veranderingen in een levensgemeenschap of ecosysteem zijn\\./"
+      - list "Onderwerpen van A12 Ecologisch denken":
+        - listitem:
+          - button "Onderwerp toevoegen bij A12 Ecologisch denken"
+      - text: A13
+      - heading "Evolutionair denken" [level=5]
+      - text: CE + SE
+      - paragraph: "/Eindterm \\d+: De kandidaat kan in contexten redeneringen hanteren waarmee biologische verschijnselen op verschillende organisatieniveaus verklaard worden met behulp van theorie over evolutiemechanismen\\./"
+      - list "Onderwerpen van A13 Evolutionair denken":
+        - listitem:
+          - button "Onderwerp toevoegen bij A13 Evolutionair denken"
+      - text: A14
+      - heading "Systeemdenken" [level=5]
+      - text: CE + SE
+      - paragraph: "/Eindterm \\d+: De kandidaat kan in contexten een onderscheid maken tussen verschillende organisatieniveaus, relaties binnen en tussen organisatieniveaus uitwerken en uiteenzetten hoe biologische eenheden op verschillende organisatieniveaus zichzelf in stand houden en ontwikkelen\\./"
+      - list "Onderwerpen van A14 Systeemdenken":
+        - listitem:
+          - button "Onderwerp toevoegen bij A14 Systeemdenken"
+      - text: A15
+      - heading "Contexten" [level=5]
+      - text: CE + SE
+      - paragraph: "/Eindterm \\d+: De kandidaat kan de in domein A genoemde vaardigheden en de in domeinen B tot en met F genoemde concepten ten minste gebruiken in beroepscontexten en in leefwereldcontexten\\./"
+      - list "Onderwerpen van A15 Contexten":
+        - listitem:
+          - button "Onderwerp toevoegen bij A15 Contexten"
+      - text: A16
+      - heading "Kennisontwikkeling en -toepassing" [level=5]
+      - text: CE + SE
+      - paragraph: "/Eindterm \\d+: De kandidaat kan in contexten analyseren op welke wijze natuurwetenschappelijke en technologische kennis wordt ontwikkeld en toegepast\\./"
+      - list "Onderwerpen van A16 Kennisontwikkeling en -toepassing":
+        - listitem:
+          - button "Onderwerp toevoegen bij A16 Kennisontwikkeling en -toepassing"
+    - region "Domein B":
+      - button "B Zelfregulatie 8 subdomeinen · 0 onderwerpen"
+    - region "Domein C":
+      - button "C Zelforganisatie 3 subdomeinen · 0 onderwerpen"
+    - region "Domein D":
+      - button "D Interactie 4 subdomeinen · 0 onderwerpen"
+    - region "Domein E":
+      - button "E Reproductie 4 subdomeinen · 0 onderwerpen"
+    - region "Domein F":
+      - button "F Evolutie 3 subdomeinen · 0 onderwerpen"
+    - button "+ Eigen domein"
+    - status

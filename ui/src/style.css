@@ -22,6 +22,7 @@
 @import './styles/cards.css';
 @import './styles/beheer.css';
 @import './styles/instellingen.css';
+@import './styles/eindtermen.css';
 @import './styles/overview.css';
 @import './styles/overview-charts.css';
 @import './styles/overview-tables.css';
@@ -150,6 +151,10 @@ body::after {
 }
 #topbar.topbar--narrow .app-brand {
   margin-right: 8px;
+}
+/* Then the tabs closer together, with their names. */
+#topbar.topbar--tight .nav-btn {
+  padding: 0 8px;
 }
 /* Still too narrow: inactive tabs show only their icon. The name stays in the accessibility tree
    (visually hidden, not display: none) and is the tooltip; the active tab keeps it visible. */

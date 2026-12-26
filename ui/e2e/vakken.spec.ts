@@ -410,7 +410,8 @@ test('Combinatievakken: the voorzitter accepts, and finishes an interrupted chan
   // A docent has no such page.
   await logout(page);
   await login(page);
-  await expect(page.locator('.nav-btn[data-screen="instellingen"]')).toBeHidden();
+  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  await expect(page.locator('.settings-menu__item')).toHaveText(['Eindtermen']);
 });
 
 test('Combinatievakken: the picker says why vakken cannot be combined', async ({ page }) => {

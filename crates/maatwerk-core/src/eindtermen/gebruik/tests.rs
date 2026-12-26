@@ -26,7 +26,7 @@ fn filled() -> (tempfile::TempDir, Storage) {
 #[test]
 fn the_use_is_counted_over_years_opdrachten_and_leerlijnen() {
     let (_t, s) = filled();
-    let all = gebruik(&s).unwrap();
+    let all = gebruik(&s);
     assert!(all.compleet);
     let raak = &all.per_id["ow-raak"];
     assert_eq!((raak.toetsen, raak.vragen, raak.opdrachten), (2, 3, 1));
@@ -49,7 +49,7 @@ fn a_file_that_cannot_be_read_keeps_everything() {
     let (_t, s) = filled();
     let path = s.physical_path(&rel("2025-2026/exams/e1.json")).unwrap();
     std::fs::write(path, b"half").unwrap();
-    let all = gebruik(&s).unwrap();
+    let all = gebruik(&s);
     assert!(!all.compleet && all.houdt("sub-2"));
 }
 
@@ -172,4 +172,67 @@ fn onderwerpen_and_hoofdstukken_per_vak() {
         counts.into_iter().collect::<Vec<_>>(),
         [("1025".to_owned(), (4, 3))]
     );
+}
+
+/// Makes every file of `filled` older than the two seconds in which a look does not trust it.
+fn ouder(s: &Storage) {
+    let old = SystemTime::now() - Duration::from_secs(60);
+    for rel in bronnen(s).0 {
+        let path = s.physical_path(&rel).unwrap();
+        let file = std::fs::File::options().write(true).open(path).unwrap();
+        file.set_modified(old).unwrap();
+    }
+}
+
+/// Review M5.4 m8: the use is looked up once, and later only what changed is read.
+#[test]
+fn a_second_look_reads_only_what_changed() {
+    let (_t, s) = filled();
+    ouder(&s);
+    let mut blik = Blik::default();
+    assert_eq!(blik.ververs(&s), 4);
+    assert_eq!(blik.ververs(&s), 0);
+    assert!(!blik.tel(&s).houdt("sub-2"));
+
+    // Changed, new and gone.
+    let e = exam("e2", json!({ "onderwerpen": ["sub-2"] }));
+    put(&s, "2026-2027/exams/e2.json", e);
+    let o = opdracht("o2", "1025", json!(["ow-merk"]));
+    put(&s, "opdrachten/o2/opdracht.json", o);
+    s.delete(&rel("2025-2026/exams/e1.json")).unwrap();
+    assert_eq!(blik.ververs(&s), 2);
+    let all = blik.tel(&s);
+    assert_eq!(all, gebruik(&s));
+    assert!(all.compleet && all.houdt("sub-2") && !all.per_id.contains_key(C2));
+}
+
+/// A write right after the look can have its time and size: such a young file is read again.
+#[test]
+fn a_file_that_was_just_written_is_not_trusted() {
+    let (_t, s) = filled();
+    let mut blik = Blik::neem(&s);
+    assert_eq!(blik.ververs(&s), 4);
+}
+
+/// A colleague links an onderwerp between the look and the save: the guard sees it.
+#[test]
+fn a_link_between_the_look_and_the_save_is_seen_under_the_lock() {
+    let (_t, s) = filled();
+    ouder(&s);
+    let blik = Blik::neem(&s);
+    assert!(!blik.tel(&s).houdt("sub-2"));
+    put(
+        &s,
+        "2026-2027/exams/e3.json",
+        exam("e3", json!({ "onderwerpen": ["sub-2"] })),
+    );
+    let mut without = lijst_json();
+    let subs = without.pointer_mut("/domeinen/0/subdomeinen").unwrap();
+    subs.as_array_mut().unwrap().remove(1);
+    let (saved, blik) = met_blik(blik, || s.write_json(&rel(LIJST), &without, Expect::Any));
+    assert_eq!(saved.unwrap_err().code(), "edit_locked");
+    assert!(blik.tel(&s).houdt("sub-2"), "the next try knows the link");
+    // The look is gone after it: a later write reads for itself.
+    s.delete(&rel("2026-2027/exams/e3.json")).unwrap();
+    s.write_json(&rel(LIJST), &without, Expect::Any).unwrap();
 }

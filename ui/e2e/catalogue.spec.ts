@@ -45,6 +45,7 @@ import {
   withMock,
   withRoles,
 } from './helpers';
+import { eindtermenSeed, openEindtermen, VENSTERS } from './eindtermen-seed';
 import { PO_ID, poSeed } from './po-seed';
 import { bootRenders, realRenders, stopRenderer } from './real-renders';
 import { VIEWS } from './views';
@@ -1076,6 +1077,47 @@ test('Admin: Vakken en secties', { tag: '@instellingen' }, async ({ page }) => {
     await dialog(page).waitFor();
     await shot(page, 'Groep bewerken: vak kiezen');
     await closeDialog(page);
+  });
+});
+
+test('Eindtermen', { tag: '@eindtermen' }, async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
+  // Once: a second time it would add to the list it made.
+  const files = await eindtermenSeed(page);
+  const school = files['school.json'] as Record<string, unknown>;
+  await seedFiles(page, files);
+  await step(page, 'docent', async () => {
+    await loginAs(page);
+    await screen(page, 'instellingen');
+    await shot(page, 'Eindtermen: docent');
+  });
+  await step(page, 'voorzitter', async () => {
+    await openEindtermen(page);
+    await shot(page, 'Eindtermen: voorzitter');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await shot(page, 'Eindtermen: donker');
+    await page.emulateMedia({ colorScheme: 'light' });
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: 1024, height: size.height });
+    await shot(page, 'Eindtermen: 1024 px');
+    await page.setViewportSize(size);
+  });
+  for (const { naam, min, open } of VENSTERS)
+    await step(page, naam, async () => {
+      if (min)
+        await seedFiles(page, { ...files, 'school.json': { ...school, minAppVersion: min } });
+      await openEindtermen(page);
+      await open(page);
+      await dialog(page).waitFor();
+      await shot(page, `Eindtermen: ${naam}`);
+    });
+  await step(page, 'onderbouw', async () => {
+    await loginAs(page, ADMIN);
+    await screen(page, 'instellingen');
+    await settingsItem(page, 'eindtermen');
+    await page.locator('#et-sectie').selectOption('wi');
+    await page.getByRole('button', { name: 'Wiskunde onderbouw' }).click();
+    await shot(page, 'Eindtermen: onderbouw');
   });
 });
 

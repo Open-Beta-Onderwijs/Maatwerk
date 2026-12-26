@@ -1,0 +1,20 @@
+- dialog "Onderwerp wijzigen":
+  - banner:
+    - heading "Onderwerp wijzigen" [level=2]
+    - paragraph: Natuurkunde · havo
+    - button "Sluiten"
+  - text: Naam
+  - textbox "Naam": Voorvoegsels
+  - text: Staat onder
+  - combobox "Staat onder":
+    - option "F Menselijk lichaam"
+    - option "H Natuurkunde en technologie"
+    - option "X2 Practicum"
+  - text: Bereidt voor op
+  - combobox "Bereidt voor op":
+    - option "Niet ingevuld"
+  - paragraph: Mag leeg blijven. Zo zien collega’s bij welk deel van het examenprogramma dit hoort; er verandert verder niets door.
+  - paragraph: Koppelingen met toetsvragen, opdrachten en de leerlijn blijven.
+  - contentinfo:
+    - button "Annuleren"
+    - button "Opslaan"

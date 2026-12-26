@@ -4,7 +4,9 @@
 //! opdrachten and in the leerlijn. An onderwerp, own domein or subdomein in use is archived when
 //! it is removed, so links and results keep its name; one without links is deleted.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::{Duration, SystemTime};
 
 use serde::Serialize;
 use serde_json::Value;
@@ -56,82 +58,218 @@ impl AlleGebruik {
     }
 }
 
-/// One pass over the exams of every year, the opdrachten and the leerlijnen.
-pub fn gebruik(storage: &Storage) -> Result<AlleGebruik> {
-    let mut out = AlleGebruik {
-        compleet: true,
-        ..AlleGebruik::default()
-    };
-    let mut files = |dir: &str| -> Result<Vec<(String, Value)>> {
-        match storage.read_all_json_counted(&RelPath::parse(dir)?) {
-            Ok((files, skipped)) => {
-                out.compleet &= skipped == 0;
-                Ok(files)
-            }
-            Err(_) => {
-                out.compleet = false;
-                Ok(Vec::new())
+/// A file whose time of writing is this close to the look at it is read again: a write right after
+/// the look can leave the same time and size.
+const PAS_GESCHREVEN: Duration = Duration::from_secs(2);
+
+/// What one file links.
+#[derive(Debug, Clone)]
+enum Inhoud {
+    /// The links per question.
+    Toets(Vec<BTreeSet<String>>),
+    Opdracht(BTreeSet<String>),
+    Leerlijn(Vec<(String, InLeerlijn)>),
+    Onleesbaar,
+}
+
+#[derive(Debug, Clone)]
+struct Gezien {
+    /// Time and size; `None`: read it again.
+    stand: Option<(SystemTime, u64)>,
+    inhoud: Inhoud,
+}
+
+/// A look at every file that can link an onderwerp: the exams of every year, the opdrachten and the
+/// leerlijnen. Taken before the commit lock; under it [`Blik::ververs`] lists the folders again and
+/// reads only what is new or changed since (review M5.4 m8).
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Blik {
+    files: BTreeMap<String, Gezien>,
+    /// A folder could not be listed.
+    mist: bool,
+}
+
+impl Blik {
+    pub(crate) fn neem(storage: &Storage) -> Blik {
+        let mut blik = Blik::default();
+        blik.ververs(storage);
+        blik
+    }
+
+    /// Brings the look up to date; how many files it read for that.
+    pub(crate) fn ververs(&mut self, storage: &Storage) -> usize {
+        let mut old = std::mem::take(&mut self.files);
+        let (paths, all) = bronnen(storage);
+        self.mist = !all;
+        let mut read = 0;
+        for rel in paths {
+            // Before the content: a write in between gives another time.
+            let stand = stand(storage, &rel);
+            let gezien = match old.remove(rel.as_str()) {
+                Some(g) if g.stand.is_some() && g.stand == stand => g,
+                _ => {
+                    read += 1;
+                    Gezien {
+                        stand,
+                        inhoud: inhoud(storage, &rel),
+                    }
+                }
+            };
+            self.files.insert(rel.to_string(), gezien);
+        }
+        read
+    }
+
+    /// The use of every id. The lists of gl and tl are read now.
+    pub(crate) fn tel(&self, storage: &Storage) -> AlleGebruik {
+        let (zelfde, all) = na_splitsing(storage);
+        let mut out = AlleGebruik {
+            per_id: BTreeMap::new(),
+            compleet: !self.mist && all,
+        };
+        let met_kopie = |named: &BTreeSet<String>| -> BTreeSet<String> {
+            let copies = named.iter().filter_map(|id| zelfde.get(id)).flatten();
+            named.iter().chain(copies).cloned().collect()
+        };
+        for gezien in self.files.values() {
+            match &gezien.inhoud {
+                Inhoud::Toets(vragen) => {
+                    let mut in_exam = BTreeSet::new();
+                    for id in vragen.iter().flat_map(&met_kopie) {
+                        out.per_id.entry(id.clone()).or_default().vragen += 1;
+                        in_exam.insert(id);
+                    }
+                    for id in in_exam {
+                        out.per_id.entry(id).or_default().toetsen += 1;
+                    }
+                }
+                Inhoud::Opdracht(links) => {
+                    for id in met_kopie(links) {
+                        out.per_id.entry(id).or_default().opdrachten += 1;
+                    }
+                }
+                Inhoud::Leerlijn(plekken) => {
+                    for (id, plek) in plekken {
+                        let used = out.per_id.entry(id.clone()).or_default();
+                        used.leerlijn.push(plek.clone());
+                    }
+                }
+                Inhoud::Onleesbaar => out.compleet = false,
             }
         }
+        out
+    }
+}
+
+/// The files that can link an onderwerp, and whether every folder could be listed.
+fn bronnen(storage: &Storage) -> (Vec<RelPath>, bool) {
+    let mut out = Vec::new();
+    let mut all = true;
+    let mut files = |dir: &str| {
+        let listed = RelPath::parse(dir).and_then(|dir| {
+            let names = storage.list_dir(&dir, false)?;
+            let json = names.iter().filter(|n| n.ends_with(".json"));
+            json.map(|n| dir.join(n)).collect::<Result<Vec<_>>>()
+        });
+        match listed {
+            Ok(list) => out.extend(list),
+            Err(_) => all = false,
+        }
     };
-    let mut exams = Vec::new();
     let years = storage.try_list_years();
     for year in years.as_ref().into_iter().flatten() {
-        exams.extend(files(&format!("{year}/exams"))?);
+        files(&format!("{year}/exams"));
     }
-    let leerlijnen = files(LEERLIJN_DIR)?;
-    let (zelfde, all) = na_splitsing(storage);
-    out.compleet &= years.is_ok() && all;
-    let links = |item: &Value| -> BTreeSet<String> {
-        let named = links(item);
-        let copies = named.iter().filter_map(|id| zelfde.get(id)).flatten();
-        let copies: Vec<String> = copies.cloned().collect();
-        named.into_iter().chain(copies).collect()
-    };
+    files(LEERLIJN_DIR);
+    let (opdrachten, listed) = opdracht_paden(storage);
+    out.extend(opdrachten);
+    (out, all && listed && years.is_ok())
+}
 
-    for (_, exam) in &exams {
-        let mut in_exam = BTreeSet::new();
-        for q in exam
-            .get("questions")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
-            for id in links(q) {
-                out.per_id.entry(id.clone()).or_default().vragen += 1;
-                in_exam.insert(id);
-            }
-        }
-        for id in in_exam {
-            out.per_id.entry(id).or_default().toetsen += 1;
-        }
+/// The `opdracht.json` of every folder of an opdracht, and whether they could be listed.
+fn opdracht_paden(storage: &Storage) -> (Vec<RelPath>, bool) {
+    let Ok(ids) = RelPath::parse("opdrachten").and_then(|dir| storage.list_dir(&dir, true)) else {
+        return (Vec::new(), false);
+    };
+    // A folder that is no opdracht's does not count.
+    let paths = ids.iter().filter_map(|id| {
+        let folder = crate::opdracht_images::folder(id).ok()?;
+        folder.join("opdracht.json").ok()
+    });
+    (paths.collect(), true)
+}
+
+fn stand(storage: &Storage, rel: &RelPath) -> Option<(SystemTime, u64)> {
+    let now = SystemTime::now();
+    let meta = std::fs::metadata(storage.physical_path(rel).ok()?).ok()?;
+    let time = meta.modified().ok()?;
+    let settled = now
+        .duration_since(time)
+        .is_ok_and(|age| age > PAS_GESCHREVEN);
+    settled.then_some((time, meta.len()))
+}
+
+fn inhoud(storage: &Storage, rel: &RelPath) -> Inhoud {
+    let Ok(value) = storage.read_json(rel) else {
+        return Inhoud::Onleesbaar;
+    };
+    let value = value.unwrap_or_default();
+    if rel.as_str().starts_with("opdrachten/") {
+        return Inhoud::Opdracht(links(&value));
     }
-    for (naam, value) in &leerlijnen {
-        let naam = naam.strip_suffix(".json").and_then(LeerlijnNaam::parse);
-        let (Some(naam), Ok(leerlijn)) = (naam, Leerlijn::read(value)) else {
-            out.compleet = false;
-            continue;
+    let Some(stem) = rel
+        .as_str()
+        .strip_prefix(LEERLIJN_DIR)
+        .and_then(|r| r.strip_prefix('/'))
+        .and_then(|r| r.strip_suffix(".json"))
+    else {
+        let questions = value.get("questions").and_then(Value::as_array);
+        return Inhoud::Toets(questions.into_iter().flatten().map(links).collect());
+    };
+    if value.is_null() {
+        return Inhoud::Leerlijn(Vec::new());
+    }
+    let (Some(naam), Ok(leerlijn)) = (LeerlijnNaam::parse(stem), Leerlijn::read(&value)) else {
+        return Inhoud::Onleesbaar;
+    };
+    let mut plekken = Vec::new();
+    for h in leerlijn.hoofdstukken {
+        let plek = InLeerlijn {
+            lijst: naam.lijst.id(),
+            programma: naam.programma.clone(),
+            jaarlaag: h.jaarlaag,
+            periodes: h.periodes,
+            hoofdstuk: h.naam,
         };
-        for h in leerlijn.hoofdstukken {
-            for id in h.items {
-                out.per_id.entry(id).or_default().leerlijn.push(InLeerlijn {
-                    lijst: naam.lijst.id(),
-                    programma: naam.programma.clone(),
-                    jaarlaag: h.jaarlaag.clone(),
-                    periodes: h.periodes.clone(),
-                    hoofdstuk: h.naam.clone(),
-                });
-            }
+        plekken.extend(h.items.into_iter().map(|id| (id, plek.clone())));
+    }
+    Inhoud::Leerlijn(plekken)
+}
+
+/// One pass over the exams of every year, the opdrachten and the leerlijnen.
+pub fn gebruik(storage: &Storage) -> AlleGebruik {
+    Blik::neem(storage).tel(storage)
+}
+
+thread_local! {
+    /// The look that [`met_blik`] hands to the guard under the commit lock.
+    static BLIK: RefCell<Option<Blik>> = const { RefCell::new(None) };
+}
+
+/// Runs `f`, whose writes of a list start from `blik` instead of reading everything under the
+/// commit lock; gives the look back as the guard last brought it up to date. The write has to run on
+/// this thread: on another one the guard finds no look and reads everything again, right but slower.
+pub(crate) fn met_blik<T>(blik: Blik, f: impl FnOnce() -> T) -> (T, Blik) {
+    struct Leeg;
+    impl Drop for Leeg {
+        fn drop(&mut self) {
+            BLIK.with(|b| b.replace(None));
         }
     }
-    let (opdrachten, all) = opdrachten(storage);
-    out.compleet &= all;
-    for o in &opdrachten {
-        for id in links(o) {
-            out.per_id.entry(id).or_default().opdrachten += 1;
-        }
-    }
-    Ok(out)
+    let _leeg = Leeg;
+    BLIK.with(|b| b.replace(Some(blik)));
+    let out = f();
+    (out, BLIK.with(RefCell::take).unwrap_or_default())
 }
 
 /// Per id in the list of vmbo-gl: "the same" ones in the list of vmbo-tl of that vak, and whether
@@ -183,20 +321,10 @@ pub(crate) fn links(item: &Value) -> BTreeSet<String> {
 
 /// Every readable `opdracht.json`, and whether that was all of them.
 fn opdrachten(storage: &Storage) -> (Vec<Value>, bool) {
+    let (paths, mut all) = opdracht_paden(storage);
     let mut out = Vec::new();
-    let Ok(ids) = RelPath::parse("opdrachten").and_then(|dir| storage.list_dir(&dir, true)) else {
-        return (out, false);
-    };
-    let mut all = true;
-    for id in ids {
-        // A folder that is no opdracht's does not count.
-        let Ok(folder) = crate::opdracht_images::folder(&id) else {
-            continue;
-        };
-        match folder
-            .join("opdracht.json")
-            .and_then(|r| storage.read_json(&r))
-        {
+    for rel in paths {
+        match storage.read_json(&rel) {
             Ok(Some(v)) => out.push(v),
             Ok(None) => {}
             Err(_) => all = false,
@@ -311,7 +439,14 @@ pub(crate) fn guard_lijst(storage: &Storage, rel: &RelPath, new: &Value) -> Resu
     if gone.is_empty() {
         return Ok(None);
     }
-    let used = gebruik(storage)?;
+    // From the look of the caller, if it took one: then only what changed since is read here.
+    let used = BLIK.with(|b| match b.borrow_mut().as_mut() {
+        Some(blik) => {
+            blik.ververs(storage);
+            blik.tel(storage)
+        }
+        None => gebruik(storage),
+    });
     let kept = gone.into_iter().find(|(id, _)| used.houdt(id));
     Ok(kept.map(|(id, naam)| {
         format!(

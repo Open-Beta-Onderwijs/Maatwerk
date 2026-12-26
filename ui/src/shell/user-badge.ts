@@ -31,7 +31,10 @@ import { clearPersistent, toast } from './toast';
 import { forgetYear } from './year-selects';
 import { showChangesAfterLogin, showRecentChanges } from '../modals/wat-is-nieuw';
 
-/** Tabs only the admin sees; tabs the admin does not see (rubrics: decision 25). */
+/**
+ * Tabs only the admin sees (Instellingen: everyone but a gast); tabs the admin does not see
+ * (rubrics: decision 25).
+ */
 const ADMIN_ONLY = ['gebruikers', 'instellingen'];
 const TEACHER_ONLY = ['toetsen', 'rubrics', 'observaties'];
 
@@ -74,12 +77,13 @@ function menuSubtitle(user: User, role: ActiveRole | null): string {
 }
 
 function applyRoleVisibility(user: User, role: ActiveRole | null): void {
-  // Step 45 (decision 96): a sectievoorzitter or -secretaris login has an Instellingen tab too.
+  // Everyone but a gast has Instellingen: the sectiebestuur theirs (decision 96), a docent the
+  // eindtermen to read (M5 decisions 50, 77).
   const hidden = user.isAdmin
     ? TEACHER_ONLY
-    : role?.bestuur
-      ? ADMIN_ONLY.filter((s) => s !== 'instellingen')
-      : ADMIN_ONLY;
+    : role?.gast
+      ? ADMIN_ONLY
+      : ADMIN_ONLY.filter((s) => s !== 'instellingen');
   document.querySelectorAll<HTMLElement>('.nav-btn').forEach((btn) => {
     btn.classList.toggle('hidden', hidden.includes(btn.dataset.screen ?? ''));
   });

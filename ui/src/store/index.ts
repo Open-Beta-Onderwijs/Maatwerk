@@ -22,6 +22,7 @@
 
 import { currentGeneration } from './cache';
 import * as catalog from './catalog';
+import * as eindtermen from './eindtermen';
 import * as exams from './exams';
 import { applyExternalChange } from './external';
 import * as groups from './groups';
@@ -158,4 +159,9 @@ export const Store = {
   getOpdrachtCijferCards: opdrachten.getOpdrachtCijferCards,
   getOpdrachtVraagCards: opdrachten.getOpdrachtVraagCards,
   getOpdrachtAssignments: opdrachten.getOpdrachtAssignments,
+
+  // Eindtermen
+  updateEindtermen: eindtermen.updateEindtermen,
+  wijzigEindtermen: eindtermen.wijzigEindtermen,
+  eersteEindtermen: eindtermen.eersteEindtermen,
 };

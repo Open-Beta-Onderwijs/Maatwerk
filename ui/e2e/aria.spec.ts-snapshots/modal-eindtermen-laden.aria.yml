@@ -1,0 +1,165 @@
+- dialog "Voorgestelde onderwerpen laden":
+  - banner:
+    - heading "Voorgestelde onderwerpen laden" [level=2]
+    - paragraph: "Natuurkunde · havo. Na het laden zijn ze van de sectie: hernoemen en verwijderen kan altijd."
+    - button "Sluiten"
+  - button "Alles kiezen"
+  - button "Niets kiezen"
+  - group "A8 Natuurwetenschappelijk instrumentarium":
+    - heading "A8 Natuurwetenschappelijk instrumentarium" [level=3]
+    - checkbox "Grafieken en diagrammen (staat er al) A8.1, A8.2" [checked] [disabled]
+    - text: Grafieken en diagrammen (staat er al) A8.1, A8.2
+    - checkbox "Significante cijfers (staat er al) A8.3" [checked] [disabled]
+    - text: Significante cijfers (staat er al) A8.3
+  - group "A15 Kwantificeren en interpreteren":
+    - heading "A15 Kwantificeren en interpreteren" [level=3]
+    - checkbox "Eenheden omrekenen en afleiden (staat er al) A15.2" [checked] [disabled]
+    - text: Eenheden omrekenen en afleiden (staat er al) A15.2
+    - checkbox "Helling en oppervlakte bij een grafiek (staat er al) A15.2" [checked] [disabled]
+    - text: Helling en oppervlakte bij een grafiek (staat er al) A15.2
+    - checkbox "Orde van grootte schatten (staat er al) A15.1, A15.2" [checked] [disabled]
+    - text: Orde van grootte schatten (staat er al) A15.1, A15.2
+  - group "B1 Informatieoverdracht":
+    - heading "B1 Informatieoverdracht" [level=3]
+    - checkbox "Harmonische trillingen (staat er al) B1.1" [checked] [disabled]
+    - text: Harmonische trillingen (staat er al) B1.1
+    - checkbox "Massa-veersysteem en resonantie (staat er al) B1.2" [checked] [disabled]
+    - text: Massa-veersysteem en resonantie (staat er al) B1.2
+    - checkbox "Lopende golven en geluid (staat er al) B1.3" [checked] [disabled]
+    - text: Lopende golven en geluid (staat er al) B1.3
+    - checkbox "Staande golven (staat er al) B1.4" [checked] [disabled]
+    - text: Staande golven (staat er al) B1.4
+    - checkbox "Trillings- en golfdiagrammen B1.5"
+    - text: Trillings- en golfdiagrammen B1.5
+  - group "B2 Medische beeldvorming":
+    - heading "B2 Medische beeldvorming" [level=3]
+    - checkbox "Elektromagnetisch spectrum (staat er al) B2.1" [checked] [disabled]
+    - text: Elektromagnetisch spectrum (staat er al) B2.1
+    - checkbox "Soorten ioniserende straling (staat er al) B2.2" [checked] [disabled]
+    - text: Soorten ioniserende straling (staat er al) B2.2
+    - checkbox "Vervalvergelijkingen (staat er al) B2.2" [checked] [disabled]
+    - text: Vervalvergelijkingen (staat er al) B2.2
+    - checkbox "Activiteit en halveringstijd (staat er al) B2.2, B2.3" [checked] [disabled]
+    - text: Activiteit en halveringstijd (staat er al) B2.2, B2.3
+    - checkbox "Halveringsdikte B2.3"
+    - text: Halveringsdikte B2.3
+    - checkbox "Dosis en stralingsbescherming B2.2"
+    - text: Dosis en stralingsbescherming B2.2
+    - checkbox "Röntgenfoto en CT-scan B2.4"
+    - text: Röntgenfoto en CT-scan B2.4
+    - checkbox "Nucleaire diagnostiek B2.4"
+    - text: Nucleaire diagnostiek B2.4
+    - checkbox "Echografie B2.4"
+    - text: Echografie B2.4
+  - group "B3 Optica":
+    - heading "B3 Optica" [level=3]
+    - checkbox "Spiegeling en breking (staat er al)" [checked] [disabled]
+    - text: Spiegeling en breking (staat er al)
+    - checkbox "Lenzen en beeldvorming (staat er al)" [checked] [disabled]
+    - text: Lenzen en beeldvorming (staat er al)
+    - checkbox "Interferentie van licht (staat er al)" [checked] [disabled]
+    - text: Interferentie van licht (staat er al)
+  - group "C1 Kracht en beweging":
+    - heading "C1 Kracht en beweging" [level=3]
+    - checkbox "Eenparige beweging (staat er al) C1.1" [checked] [disabled]
+    - text: Eenparige beweging (staat er al) C1.1
+    - checkbox "Versnelde beweging en vrije val (staat er al) C1.2" [checked] [disabled]
+    - text: Versnelde beweging en vrije val (staat er al) C1.2
+    - checkbox "Plaats-tijd- en snelheid-tijddiagrammen (staat er al) C1.2" [checked] [disabled]
+    - text: Plaats-tijd- en snelheid-tijddiagrammen (staat er al) C1.2
+    - checkbox "Soorten krachten (staat er al) C1.3" [checked] [disabled]
+    - text: Soorten krachten (staat er al) C1.3
+    - checkbox "Krachten samenstellen en ontbinden C1.3"
+    - text: Krachten samenstellen en ontbinden C1.3
+    - checkbox "Eerste wet van Newton C1.4"
+    - text: Eerste wet van Newton C1.4
+    - checkbox "Tweede wet van Newton C1.5"
+    - text: Tweede wet van Newton C1.5
+    - checkbox "Derde wet van Newton C1.6" [checked]
+    - text: Derde wet van Newton C1.6
+    - checkbox "Momenten en hefbomen C1.7" [checked]
+    - text: Momenten en hefbomen C1.7
+  - group "C2 Energieomzettingen":
+    - heading "C2 Energieomzettingen" [level=3]
+    - checkbox "Arbeid en kinetische energie (staat er al) C2.1, C2.2" [checked] [disabled]
+    - text: Arbeid en kinetische energie (staat er al) C2.1, C2.2
+    - checkbox "Vermogen en snelheid (staat er al) C2.1" [checked] [disabled]
+    - text: Vermogen en snelheid (staat er al) C2.1
+    - checkbox "Kinetische energie en zwaarte-energie (staat er al) C2.2" [checked] [disabled]
+    - text: Kinetische energie en zwaarte-energie (staat er al) C2.2
+    - checkbox "Energiebehoud (staat er al) C2.2" [checked] [disabled]
+    - text: Energiebehoud (staat er al) C2.2
+    - checkbox "Chemische energie en rendement C2.2"
+    - text: Chemische energie en rendement C2.2
+    - checkbox "Warmtepomp C2.3"
+    - text: Warmtepomp C2.3
+  - group "D1 Eigenschappen van stoffen en materialen":
+    - heading "D1 Eigenschappen van stoffen en materialen" [level=3]
+    - checkbox "Fasen en faseovergangen (staat er al) D1.1" [checked] [disabled]
+    - text: Fasen en faseovergangen (staat er al) D1.1
+    - checkbox "Warmtetransport en isolatie (staat er al) D1.2" [checked] [disabled]
+    - text: Warmtetransport en isolatie (staat er al) D1.2
+    - checkbox "Temperatuur en absoluut nulpunt (staat er al) D1.3" [checked] [disabled]
+    - text: Temperatuur en absoluut nulpunt (staat er al) D1.3
+    - checkbox "Soortelijke warmte (staat er al) D1.3" [checked] [disabled]
+    - text: Soortelijke warmte (staat er al) D1.3
+    - checkbox "Debiet D1.4"
+    - text: Debiet D1.4
+  - group "D2 Functionele materialen":
+    - heading "D2 Functionele materialen" [level=3]
+    - checkbox "Toepassingen van functionele materialen (staat er al)" [checked] [disabled]
+    - text: Toepassingen van functionele materialen (staat er al)
+  - group "E1 Zonnestelsel en heelal":
+    - heading "E1 Zonnestelsel en heelal" [level=3]
+    - checkbox "Zonnestelsel en hemelbanen (staat er al) E1.1" [checked] [disabled]
+    - text: Zonnestelsel en hemelbanen (staat er al) E1.1
+    - checkbox "Cirkelbewegingen (staat er al) E1.2" [checked] [disabled]
+    - text: Cirkelbewegingen (staat er al) E1.2
+    - checkbox "Gravitatiekracht en valversnelling (staat er al) E1.3" [checked] [disabled]
+    - text: Gravitatiekracht en valversnelling (staat er al) E1.3
+    - checkbox "Banen van planeten en satellieten (staat er al) E1.2, E1.3" [checked] [disabled]
+    - text: Banen van planeten en satellieten (staat er al) E1.2, E1.3
+    - checkbox "Ontstaan en bouw van het heelal E1.4"
+    - text: Ontstaan en bouw van het heelal E1.4
+    - checkbox "Afstand en lichtjaar E1.4"
+    - text: Afstand en lichtjaar E1.4
+    - checkbox "Wet van Wien E1.4"
+    - text: Wet van Wien E1.4
+  - group "G1 Gebruik van elektriciteit":
+    - heading "G1 Gebruik van elektriciteit" [level=3]
+    - checkbox "Lading, stroom en spanning (staat er al) G1.1" [checked] [disabled]
+    - text: Lading, stroom en spanning (staat er al) G1.1
+    - checkbox "Soortelijke weerstand (staat er al) G1.1" [checked] [disabled]
+    - text: Soortelijke weerstand (staat er al) G1.1
+    - checkbox "Serie- en parallelschakelingen (staat er al) G1.2" [checked] [disabled]
+    - text: Serie- en parallelschakelingen (staat er al) G1.2
+    - checkbox "Componenten in een schakeling (staat er al) G1.2" [checked] [disabled]
+    - text: Componenten in een schakeling (staat er al) G1.2
+    - checkbox "Elektrisch vermogen en rendement G1.3"
+    - text: Elektrisch vermogen en rendement G1.3
+    - checkbox "Elektriciteit opwekken G1.4"
+    - text: Elektriciteit opwekken G1.4
+    - checkbox "Energiedichtheid en duurzaamheid G1.4, G1.5"
+    - text: Energiedichtheid en duurzaamheid G1.4, G1.5
+    - checkbox "Elektriciteit opslaan en vervoeren G1.5"
+    - text: Elektriciteit opslaan en vervoeren G1.5
+  - group "G2 Technische automatisering":
+    - heading "G2 Technische automatisering" [level=3]
+    - checkbox "Sensoren en verwerkers (staat er al)" [checked] [disabled]
+    - text: Sensoren en verwerkers (staat er al)
+    - checkbox "Meet-, stuur- en regelsystemen (staat er al)" [checked] [disabled]
+    - text: Meet-, stuur- en regelsystemen (staat er al)
+    - checkbox "Automatisch systeem ontwerpen (staat er al)" [checked] [disabled]
+    - text: Automatisch systeem ontwerpen (staat er al)
+  - group "H Natuurkunde en technologie":
+    - heading "H Natuurkunde en technologie" [level=3]
+    - checkbox "Technologie en natuurkunde (staat er al) H.1" [checked] [disabled]
+    - text: Technologie en natuurkunde (staat er al) H.1
+    - checkbox "Natuurkundige principes in techniek (staat er al) H.2" [checked] [disabled]
+    - text: Natuurkundige principes in techniek (staat er al) H.2
+  - paragraph: "Onderdelen zonder voorstellen staan hier niet: die vult de sectie zelf in. Wat je niet aanvinkt, zie je niet meer als nieuw voorstel. Je kunt het hier later alsnog laden."
+  - paragraph: /De namen van de onderwerpen zijn van Maatwerk\. De nummers verwijzen naar de syllabi centraal examen \d+ en \d+ van het College voor Toetsen en Examens \(examenblad\.nl\)\. Het CvTE is niet betrokken bij Maatwerk\./
+  - contentinfo:
+    - status: 2 nieuwe onderwerpen gekozen
+    - button "Annuleren"
+    - button "Onderwerpen laden"

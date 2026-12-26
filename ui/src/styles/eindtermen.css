@@ -1,0 +1,570 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Instellingen › Eindtermen (step M5.5, boards 139 and 141 A) and its windows. What the sectie made
+   itself is teal (--eigen), whatever the accent. */
+
+.et-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.et-segment {
+  flex-wrap: wrap;
+}
+.et-lezen {
+  margin-left: auto;
+  padding: 4px 10px;
+}
+.et-regel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.et-regel__knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.et-regel__tel {
+  flex: 1 1 320px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.et-leeg {
+  margin: 0;
+  color: var(--muted);
+}
+.et-stil {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.settings-menu__pane[data-item='eindtermen'] > .settings-menu__body {
+  position: relative;
+  gap: 14px;
+}
+
+.et-pil {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.et-pil--eigen {
+  background: var(--eigen-soft);
+  color: var(--eigen);
+}
+.et-pil--warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.et-pil--accent {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.et-kopje {
+  margin: 6px 0 -4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.et-eigen,
+.et-kopje.et-eigen {
+  color: var(--eigen);
+}
+.et-uitleg {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ── A domein ─────────────────────────────────────────────────────────────── */
+.et-domein-kaart {
+  border: 1px solid var(--border);
+  border-radius: var(--r-card-lg);
+  background: var(--surface);
+}
+.et-domein__kop {
+  display: flex;
+  align-items: center;
+}
+.et-domein__kop > .et-menu {
+  margin-right: 10px;
+}
+.et-domein__knop {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--r-card-lg);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.et-domein__knop[aria-expanded='true'] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.et-domein__knop:hover {
+  background: var(--surface-hover);
+}
+.et-domein__knop:focus-visible,
+.et-chip__naam:focus-visible,
+.et-menu:focus-visible,
+.et-erbij:focus-visible,
+.et-plus:focus-visible {
+  outline: 3px solid var(--accent-ring);
+  outline-offset: 0;
+}
+.et-chevron {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 5px 0 2px;
+  border: solid currentcolor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+[aria-expanded='true'] > .et-chevron {
+  transform: rotate(135deg);
+}
+.et-code {
+  flex: none;
+  color: var(--eigen);
+  font-weight: 700;
+}
+.et-code--domein {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--eigen-soft);
+}
+.et-code--vast {
+  color: var(--text);
+}
+.et-domein__naam {
+  flex: 1;
+  min-width: 160px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.et-domein__tel {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ── A subdomein ──────────────────────────────────────────────────────────── */
+.et-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 16px 12px 40px;
+  border-top: 1px solid var(--line);
+}
+.et-sub--los {
+  padding-left: 16px;
+  border-top: 0;
+}
+.et-sub--voet {
+  padding-block: 8px 10px;
+}
+.et-sub__kop {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.et-sub__code {
+  flex: none;
+  min-width: 22px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.et-sub__naam {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.et-eindterm {
+  max-width: 100ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.et-eindtermen > summary {
+  width: fit-content;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.et-eindtermen > .et-eindterm {
+  margin-top: 4px;
+}
+
+/* ── Onderwerpen ──────────────────────────────────────────────────────────── */
+.et-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.et-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 2px 4px 2px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.et-chip--lezen {
+  padding-right: 11px;
+}
+.et-chip--nieuw {
+  border-style: dashed;
+}
+.et-chip--open {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.et-chip__naam {
+  min-width: 0;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+button.et-chip__naam {
+  cursor: pointer;
+}
+span.et-chip__naam {
+  display: inline-flex;
+  align-items: center;
+}
+.btn.et-chip__voeg {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+}
+.et-menu {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.et-menu--chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.et-menu > svg {
+  width: 16px;
+  height: 16px;
+}
+.et-menu:hover,
+.et-menu[aria-expanded='true'] {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.et-erbij {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.et-erbij:hover {
+  background: var(--accent-soft);
+}
+.et-invoer {
+  display: flex;
+  flex: 1 1 340px;
+  align-items: center;
+  gap: 6px;
+  max-width: 480px;
+}
+.et-invoer > input {
+  flex: 1;
+  min-width: 0;
+  height: var(--h-control-sm);
+}
+.et-plus {
+  height: 28px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--eigen);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.et-sub--voet > .et-plus,
+.et-subs-blok > .et-plus {
+  align-self: flex-start;
+}
+.et-plus--domein {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px dashed var(--eigen-border);
+  border-radius: var(--r-card);
+}
+.et-plus:hover {
+  background: var(--eigen-soft);
+}
+
+/* The use of one onderwerp. */
+.et-gebruik {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 3px;
+  padding: 11px 14px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-card);
+}
+.et-gebruik__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.et-gebruik__naam {
+  flex: 1;
+  min-width: 160px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.et-gebruik__kolommen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.et-gebruik__kolom {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.et-gebruik__kop {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.et-gebruik__bereidt {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ── The windows ──────────────────────────────────────────────────────────── */
+.et-venster,
+.et-groepen,
+.et-deel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.et-balk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.et-balk > select {
+  max-width: 360px;
+}
+.et-voet {
+  color: var(--muted);
+  font-size: 12px;
+}
+.et-groep {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.et-groep__kop {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.et-keuzes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+.et-domeinkeuzes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.et-keuze {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 28px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.et-keuze--vast {
+  color: var(--muted);
+  cursor: default;
+}
+.et-keuze__naam {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.et-keuze__nr {
+  color: var(--muted);
+  font-size: 11px;
+}
+.et-deel {
+  gap: 10px;
+}
+.et-deel .et-kopje {
+  margin: 0;
+}
+.et-deel > .et-uitleg {
+  margin-top: -6px;
+}
+/* One subdomein of the other list; amber edge while it has no place. */
+.et-deel > .et-groep {
+  padding: 10px 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+}
+.et-deel > .et-groep--open {
+  border-color: var(--warn);
+}
+.et-kopie-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.et-kopie-kop > .et-groep__kop {
+  flex: 1 1 220px;
+}
+.et-kopie-kop > select {
+  width: 280px;
+  max-width: 100%;
+}
+
+.et-code-uitleg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.et-subs-blok,
+.et-subs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.et-subs:empty {
+  display: none;
+}
+.et-sub-rij {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.et-sub-rij > .et-code {
+  min-width: 38px;
+}
+.et-sub-rij > input {
+  flex: 1;
+  min-width: 0;
+}
+.et-domein .inst-row {
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+
+.et-wijzigingen {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.et-wijziging {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.et-wijziging__tekst {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+}
+.et-waarschuwing {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .et-keuzes,
+  .et-gebruik__kolommen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .et-sub {
+    padding-left: 16px;
+  }
+}

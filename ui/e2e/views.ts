@@ -13,6 +13,7 @@ import {
   seedFiles,
   openSettings,
 } from './helpers';
+import { eindtermenSeed, openEindtermen, VENSTERS } from './eindtermen-seed';
 import { poSeed } from './po-seed';
 
 export interface View {
@@ -177,6 +178,7 @@ export const VIEWS: View[] = [
     'vakken',
     'secties',
     'combinaties',
+    'eindtermen',
     'gemiddelden',
     'rtti',
     'snapshots',
@@ -190,6 +192,32 @@ export const VIEWS: View[] = [
       // Gegevenscontrole shows the time of the check: a fixed clock keeps the image stable.
       if (item === 'onderhoud') await p.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
       await openSettings(p, item);
+    },
+  })),
+  // M5.5: Eindtermen for a docent (to read), the voorzitter, and its windows.
+  {
+    name: 'instellingen-eindtermen-docent',
+    user: 'teacher',
+    target: 'page',
+    seed: (p) => eindtermenSeed(p),
+    open: (p) => openSettings(p, 'eindtermen'),
+  },
+  {
+    name: 'instellingen-eindtermen-voorzitter',
+    user: 'none',
+    target: 'page',
+    seed: (p) => eindtermenSeed(p),
+    open: openEindtermen,
+  },
+  ...VENSTERS.map(({ naam, min, open }): View => ({
+    name: `modal-eindtermen-${naam}`,
+    user: 'none',
+    target: 'modal',
+    seed: (p) => eindtermenSeed(p, min),
+    open: async (p) => {
+      await openEindtermen(p);
+      await open(p);
+      await p.locator('.dlg').last().waitFor();
     },
   })),
   ...(

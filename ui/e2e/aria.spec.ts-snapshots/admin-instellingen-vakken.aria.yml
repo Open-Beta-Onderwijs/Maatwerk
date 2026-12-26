@@ -16,6 +16,7 @@
     - button "Vakken"
     - button "Secties"
     - button "Combinatievakken / -groepen"
+    - button "Eindtermen"
     - button "Cijfergemiddelden"
     - button "RTTI-uitleg"
     - text: Gegevens

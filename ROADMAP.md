@@ -76,6 +76,10 @@ that maintenance step; everything else stays open for later.
 
 ### Features and requests
 
+- **Splitting a shared list of vmbo-gl and vmbo-tl (M5.5; proposed by Claude, not decided):** the core can do it (M5
+  decisions 109, 121), but no screen offers it.
+- **An onderwerp or own domein back from the archive (M5.5; proposed by Claude, not decided):** no screen shows the
+  archive. Now only loading the suggestion or copying again brings one back.
 - **New wiskunde vmbo in the catalogue (user, 2026-12-25; M5 decision 81):** vakcode 1156, Staatscourant
   2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
   **must ship before August 2027**. SLO keeps the new programmes in `slonl/curriculum-fo`, in another

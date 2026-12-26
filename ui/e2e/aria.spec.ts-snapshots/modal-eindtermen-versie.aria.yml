@@ -1,0 +1,10 @@
+- alertdialog "Heeft iedereen Maatwerk 1.5?":
+  - heading "Heeft iedereen Maatwerk 1.5?" [level=2]
+  - paragraph: Er zijn op school nog geen eindtermen opgeslagen. Zodra je dit opslaat, kan iedereen met een oudere versie van Maatwerk alleen nog lezen. Dat geldt voor de hele school, ook voor andere secties.
+  - list:
+    - listitem: Zij kunnen dan geen scores, toetsen en opdrachten meer opslaan.
+    - listitem: Je kunt dit niet terugdraaien.
+    - listitem: Installeer daarom eerst Maatwerk 1.5 op elke computer. Weet je het niet zeker? Vraag het de beheerder.
+  - contentinfo:
+    - button "Annuleren"
+    - button "Toch opslaan"

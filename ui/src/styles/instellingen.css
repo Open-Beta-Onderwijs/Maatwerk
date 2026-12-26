@@ -349,6 +349,9 @@
   align-items: start;
   gap: 16px;
 }
+.inst-row[hidden] {
+  display: none;
+}
 .inst-row__label {
   padding-top: 8px;
   font-size: 14px;
@@ -534,7 +537,12 @@
 /* ── Vakken, Secties, Combinaties (step M3.3, boards 110-112, 128) ───────── */
 .screen--settings
   .settings-menu__panes:has(
-    > :is([data-item='vakken'], [data-item='secties'], [data-item='combinaties']):not([hidden])
+    > :is(
+        [data-item='vakken'],
+        [data-item='secties'],
+        [data-item='combinaties'],
+        [data-item='eindtermen']
+      ):not([hidden])
   ) {
   max-width: 1060px;
 }

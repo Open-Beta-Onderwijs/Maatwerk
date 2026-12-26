@@ -1,0 +1,189 @@
+- dialog "Onderwerpen kopiëren":
+  - banner:
+    - heading "Onderwerpen kopiëren" [level=2]
+    - paragraph: "Naar Natuurkunde · vwo. De kopie is van deze lijst: later wijzigen in de ene verandert de andere niet."
+    - button "Sluiten"
+  - text: Kopieer van
+  - combobox "Kopieer van":
+    - option "Natuurkunde · havo" [selected]
+  - region "Kies waar deze onder komen":
+    - heading "Kies waar deze onder komen" [level=3]
+    - paragraph: Code en naam van deze subdomeinen zijn in de twee lijsten niet gelijk. Zonder keuze gaan de onderwerpen niet mee.
+    - group "B3 Optica":
+      - heading "B3 Optica" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…" [selected]
+        - option "H Natuurwetten en modellen"
+      - checkbox "Spiegeling en breking" [checked]
+      - text: Spiegeling en breking
+      - checkbox "Lenzen en beeldvorming" [checked]
+      - text: Lenzen en beeldvorming
+      - checkbox "Interferentie van licht" [checked]
+      - text: Interferentie van licht
+    - group "C2 Energieomzettingen":
+      - heading "C2 Energieomzettingen" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…" [selected]
+        - option "H Natuurwetten en modellen"
+      - checkbox "Arbeid en kinetische energie" [checked]
+      - text: Arbeid en kinetische energie
+      - checkbox "Vermogen en snelheid" [checked]
+      - text: Vermogen en snelheid
+      - checkbox "Kinetische energie en zwaarte-energie" [checked]
+      - text: Kinetische energie en zwaarte-energie
+      - checkbox "Energiebehoud" [checked]
+      - text: Energiebehoud
+    - group "D1 Eigenschappen van stoffen en materialen":
+      - heading "D1 Eigenschappen van stoffen en materialen" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…" [selected]
+        - option "H Natuurwetten en modellen"
+      - checkbox "Fasen en faseovergangen" [checked]
+      - text: Fasen en faseovergangen
+      - checkbox "Warmtetransport en isolatie" [checked]
+      - text: Warmtetransport en isolatie
+      - checkbox "Temperatuur en absoluut nulpunt" [checked]
+      - text: Temperatuur en absoluut nulpunt
+      - checkbox "Soortelijke warmte" [checked]
+      - text: Soortelijke warmte
+    - group "D2 Functionele materialen":
+      - heading "D2 Functionele materialen" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…" [selected]
+        - option "H Natuurwetten en modellen"
+      - checkbox "Toepassingen van functionele materialen" [checked]
+      - text: Toepassingen van functionele materialen
+    - group "E1 Zonnestelsel en heelal":
+      - heading "E1 Zonnestelsel en heelal" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…" [selected]
+        - option "H Natuurwetten en modellen"
+      - checkbox "Zonnestelsel en hemelbanen" [checked]
+      - text: Zonnestelsel en hemelbanen
+      - checkbox "Cirkelbewegingen" [checked]
+      - text: Cirkelbewegingen
+      - checkbox "Gravitatiekracht en valversnelling" [checked]
+      - text: Gravitatiekracht en valversnelling
+      - checkbox "Banen van planeten en satellieten" [checked]
+      - text: Banen van planeten en satellieten
+    - group "G1 Gebruik van elektriciteit":
+      - heading "G1 Gebruik van elektriciteit" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…" [selected]
+        - option "H Natuurwetten en modellen"
+      - checkbox "Lading, stroom en spanning" [checked]
+      - text: Lading, stroom en spanning
+      - checkbox "Soortelijke weerstand" [checked]
+      - text: Soortelijke weerstand
+      - checkbox "Serie- en parallelschakelingen" [checked]
+      - text: Serie- en parallelschakelingen
+      - checkbox "Componenten in een schakeling" [checked]
+      - text: Componenten in een schakeling
+    - group "G2 Technische automatisering":
+      - heading "G2 Technische automatisering" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…" [selected]
+        - option "H Natuurwetten en modellen"
+      - checkbox "Sensoren en verwerkers" [checked]
+      - text: Sensoren en verwerkers
+      - checkbox "Meet-, stuur- en regelsystemen" [checked]
+      - text: Meet-, stuur- en regelsystemen
+      - checkbox "Automatisch systeem ontwerpen" [checked]
+      - text: Automatisch systeem ontwerpen
+    - group "H Natuurkunde en technologie":
+      - heading "H Natuurkunde en technologie" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…" [selected]
+        - option "H Natuurwetten en modellen"
+      - checkbox "Technologie en natuurkunde" [checked]
+      - text: Technologie en natuurkunde
+      - checkbox "Natuurkundige principes in techniek" [checked]
+      - text: Natuurkundige principes in techniek
+  - region "Zelfde subdomein":
+    - heading "Zelfde subdomein" [level=3]
+    - paragraph: Code en naam zijn gelijk, daarom is de plek al ingevuld. Je kunt een andere kiezen.
+    - group "A8 Natuurwetenschappelijk instrumentarium":
+      - heading "A8 Natuurwetenschappelijk instrumentarium" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…"
+        - option "H Natuurwetten en modellen"
+      - checkbox "Grafieken en diagrammen" [checked]
+      - text: Grafieken en diagrammen
+      - checkbox "Significante cijfers" [checked]
+      - text: Significante cijfers
+    - group "A15 Kwantificeren en interpreteren":
+      - heading "A15 Kwantificeren en interpreteren" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…"
+        - option "H Natuurwetten en modellen"
+      - checkbox "Eenheden omrekenen en afleiden" [checked]
+      - text: Eenheden omrekenen en afleiden
+      - checkbox "Helling en oppervlakte bij een grafiek" [checked]
+      - text: Helling en oppervlakte bij een grafiek
+      - checkbox "Orde van grootte schatten" [checked]
+      - text: Orde van grootte schatten
+    - group "B1 Informatieoverdracht":
+      - heading "B1 Informatieoverdracht" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…"
+        - option "H Natuurwetten en modellen"
+      - checkbox "Harmonische trillingen" [checked]
+      - text: Harmonische trillingen
+      - checkbox "Massa-veersysteem en resonantie" [checked]
+      - text: Massa-veersysteem en resonantie
+      - checkbox "Lopende golven en geluid" [checked]
+      - text: Lopende golven en geluid
+      - checkbox "Staande golven" [checked]
+      - text: Staande golven
+    - group "B2 Medische beeldvorming":
+      - heading "B2 Medische beeldvorming" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…"
+        - option "H Natuurwetten en modellen"
+      - checkbox "Elektromagnetisch spectrum" [checked]
+      - text: Elektromagnetisch spectrum
+      - checkbox "Soorten ioniserende straling" [checked]
+      - text: Soorten ioniserende straling
+      - checkbox "Vervalvergelijkingen" [checked]
+      - text: Vervalvergelijkingen
+      - checkbox "Activiteit en halveringstijd" [checked]
+      - text: Activiteit en halveringstijd
+    - group "C1 Kracht en beweging":
+      - heading "C1 Kracht en beweging" [level=3]
+      - text: Komt onder
+      - combobox "Komt onder":
+        - option "Kies een plek…"
+        - option "H Natuurwetten en modellen"
+      - checkbox "Eenparige beweging" [checked]
+      - text: Eenparige beweging
+      - checkbox "Versnelde beweging en vrije val" [checked]
+      - text: Versnelde beweging en vrije val
+      - checkbox "Plaats-tijd- en snelheid-tijddiagrammen" [checked]
+      - text: Plaats-tijd- en snelheid-tijddiagrammen
+      - checkbox "Soorten krachten" [checked]
+      - text: Soorten krachten
+      - checkbox "Remproef op het schoolplein" [checked]
+      - text: Remproef op het schoolplein
+  - region "Eigen domeinen":
+    - heading "Eigen domeinen" [level=3]
+    - paragraph: Gaan als geheel mee, met hun subdomeinen en onderwerpen.
+    - checkbox "X1 Rekenen en meten 2 subdomeinen, 3 onderwerpen" [checked]
+    - text: X1 Rekenen en meten 2 subdomeinen, 3 onderwerpen
+    - checkbox "X2 Practicum 1 onderwerp" [checked]
+    - text: X2 Practicum 1 onderwerp
+  - contentinfo:
+    - status: /\d+ onderwerpen en 2 eigen domeinen gekozen · \d+ zonder plek gaan niet mee/
+    - button "Annuleren"
+    - button "Kopiëren"

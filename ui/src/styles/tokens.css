@@ -41,6 +41,10 @@ html[data-theme='dark'] .po-sc-table {
   --ok-soft: #e3f3e8;
   --warn: #8a6a00;
   --warn-soft: #fdf3d3;
+  /* What a sectie made itself (own domeinen, M5 decision 47). */
+  --eigen: #0b6b71;
+  --eigen-soft: rgba(15, 127, 134, 0.12);
+  --eigen-border: #0f7f86;
   --info-soft: #e8f0fb;
 
   /* Grade colours (2.3): text tokens follow the theme, bars do not. */
@@ -157,6 +161,9 @@ html[data-theme='dark'] {
   --ok-soft: #1f3327;
   --warn: #e2bd45;
   --warn-soft: #3a3220;
+  --eigen: #5cc0c6;
+  --eigen-soft: rgba(15, 127, 134, 0.22);
+  --eigen-border: #2f8f95;
   --info-soft: #222c3d;
 
   --grade-fail-text: #ff8a80;
