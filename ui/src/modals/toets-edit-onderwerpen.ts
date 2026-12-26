@@ -4,17 +4,16 @@
 // as chips, and the picker for one question or for the chosen ones. Which questions there are and
 // what they hold is `toets-edit-vragen.ts`'s.
 
-import type { Koppeling } from '../domain/onderwerp-keuze';
 import type { NumberedQuestion } from '../domain/question-structure';
 import type { OnderwerpStand } from '../store/onderwerpen';
-import { h } from '../utils/dom';
+import { onderwerpChip, tekenChips, wachtChip } from './onderwerp-chips';
 import { openOnderwerpKiezer } from './onderwerp-kiezer';
 
 /** Where the exam takes its onderwerpen from. */
 export interface OnderwerpBron {
   /** The dialog. */
   in: HTMLElement;
-  jaarlaag: string;
+  jaarlagen: readonly string[];
   periode: () => number | null;
   /** The lists of the exam's vakken; read again when a colleague changed one. */
   laad: (ids: readonly string[]) => Promise<OnderwerpStand>;
@@ -39,49 +38,6 @@ export interface OnderwerpKolom {
 
 const ids = (q: NumberedQuestion): readonly string[] => q.onderwerpen ?? [];
 
-/** `C1 Kracht`, `heel C1 Kracht en beweging`; for the name and the tooltip. */
-const chipNaam = (k: Koppeling): string =>
-  [k.soort === 'onderwerp' ? '' : `heel ${k.soort}`, k.code, k.naam].filter(Boolean).join(' ');
-
-function chip(k: Koppeling, label: string, compleet: boolean, weg: () => void): HTMLElement {
-  // What a list that did not open may have is not called unknown.
-  const naam = k.onbekend && !compleet ? 'Onderwerp (lijst niet geopend)' : k.naam;
-  const uitleg = k.onbekend
-    ? compleet
-      ? 'Dit onderwerp staat in geen enkele lijst van de sectie. Het blijft gekoppeld tot je het loskoppelt.'
-      : 'Een lijst van de sectie kan niet worden geopend. De koppeling blijft staan.'
-    : k.archief
-      ? `${chipNaam(k)}: niet meer te kiezen, het is uit de lijst verwijderd. De koppeling blijft staan.`
-      : chipNaam(k);
-  const soort = k.onbekend || k.archief ? ' q-chip--oud' : k.eigen ? ' q-chip--eigen' : '';
-  return h(
-    'li',
-    { class: `q-chip${soort}`, title: uitleg },
-    h(
-      'span',
-      { class: 'q-chip__naam' },
-      k.code ? h('b', {}, `${k.soort === 'onderwerp' ? '' : 'heel '}${k.code} `) : null,
-      naam,
-      k.archief ? h('span', { class: 'et-stil' }, ' (verwijderd uit de lijst)') : null,
-    ),
-    h(
-      'button',
-      {
-        type: 'button',
-        class: 'q-chip__weg',
-        'aria-label': `${naam} loskoppelen van vraag ${label}`,
-        title: 'Loskoppelen',
-        onclick: (e) => {
-          // WebKit gives a clicked button no focus, and `teken` moves it on from here.
-          (e.currentTarget as HTMLElement).focus();
-          weg();
-        },
-      },
-      '✕',
-    ),
-  );
-}
-
 export function wireOnderwerpen(bron: OnderwerpBron, o: OnderwerpKolomOpties): OnderwerpKolom {
   let stand: OnderwerpStand | null = null;
   let fout = false;
@@ -92,41 +48,28 @@ export function wireOnderwerpen(bron: OnderwerpBron, o: OnderwerpKolomOpties): O
     const q = o.vragen()[i];
     if (!cel || !q) return;
     const label = o.label(i);
-    const lijst = cel.querySelector('.q-chips')!;
-    const knop = cel.querySelector<HTMLElement>('.q-ow__plus')!;
-    const had = [...lijst.querySelectorAll('button')].indexOf(
-      document.activeElement as HTMLButtonElement,
-    );
     const heeft = ids(q);
     const van = stand;
-    const koppelingen = van?.onderwerpen.koppelingen(heeft) ?? [];
-    lijst.replaceChildren(
-      ...(van
-        ? koppelingen.map((k) =>
-            chip(k, label, van.compleet, () =>
+    const chips = van
+      ? van.onderwerpen.koppelingen(heeft).map((k) =>
+          onderwerpChip(k, {
+            compleet: van.compleet,
+            waarvan: ` van vraag ${label}`,
+            weg: () =>
               o.zet(
                 i,
                 ids(o.vragen()[i]!).filter((id) => !k.ids.includes(id)),
               ),
-            ),
-          )
-        : heeft.length
-          ? [
-              h(
-                'li',
-                { class: 'q-chip q-chip--oud' },
-                fout ? 'De onderwerpen kunnen niet worden geladen' : 'Laden…',
-              ),
-            ]
-          : []),
+          }),
+        )
+      : heeft.length
+        ? [wachtChip(fout)]
+        : [];
+    tekenChips(
+      cel.querySelector<HTMLElement>('.q-chips')!,
+      cel.querySelector<HTMLElement>('.q-ow__plus')!,
+      chips,
     );
-    (lijst as HTMLElement).hidden = !heeft.length;
-    knop.textContent = heeft.length ? '+' : '+ Onderwerp';
-    knop.classList.toggle('q-ow__plus--rond', heeft.length > 0);
-    if (had < 0) return;
-    // The next one, else the last one that is left, else the button.
-    const nu = [...lijst.querySelectorAll('button')];
-    (nu[Math.min(had, nu.length - 1)] ?? knop).focus();
   }
 
   let beurt = 0;
@@ -168,8 +111,10 @@ export function wireOnderwerpen(bron: OnderwerpBron, o: OnderwerpKolomOpties): O
         anker,
         in: bron.in,
         naam,
-        jaarlaag: bron.jaarlaag,
+        jaarlagen: bron.jaarlagen,
         periode: bron.periode(),
+        zonderVak:
+          'Deze toets heeft geen vak of schoolsoort waar onderwerpen bij horen. Kies die eerst bij Gegevens en groepen.',
         laad,
         stand: (k, { onderwerpen }) => {
           const all = nu();

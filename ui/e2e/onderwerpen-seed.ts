@@ -6,7 +6,7 @@
 
 import type { Page } from '@playwright/test';
 import type { EindtermenLijst, Hoofdstuk, Leerlijn } from '../src/domain/eindtermen';
-import type { Exam } from '../src/domain/types';
+import type { Exam, Opdracht } from '../src/domain/types';
 import { itemVan } from './eindtermen-seed';
 import {
   examMenuItem,
@@ -114,6 +114,44 @@ export async function seedOnderwerpen(page: Page, o: SeedOpties = {}): Promise<E
   const files = await onderwerpenSeed(page, o);
   await seedFiles(page, files);
   return files[bestand(o.id)] as Exam;
+}
+
+/** The first natuurkunde opdrachten of the fixture (havo and vwo, klas 3) and one of biologie. */
+export const OPDRACHT = 'opdracht_1756713600200';
+export const OPDRACHT_2 = 'opdracht_1756713600202';
+export const OPDRACHT_3 = 'opdracht_1756713600203';
+export const opdrachtBestand = (id = OPDRACHT): string => `opdrachten/${id}/opdracht.json`;
+
+/** What biologie links: its own onderwerp and one of its catalogue. */
+const BIO_LIJST: EindtermenLijst = {
+  ...lijst('havo', ['Havo'], {
+    onderwerpen: [{ id: 'ow-bio', onder: itemVan('B1', 'biologie-havo'), naam: 'Osmose' }],
+  }),
+  id: '1018_havo',
+  vak: '1018',
+};
+
+/** The lists, and `opdrachten` (per id) over those of the fixture. */
+export async function opdrachtenSeed(
+  page: Page,
+  opdrachten: Record<string, Partial<Opdracht>> = {},
+  o: Pick<SeedOpties, 'files' | 'versie'> = {},
+): Promise<Record<string, unknown>> {
+  const files = await onderwerpenSeed(page, o);
+  for (const [id, over] of Object.entries(opdrachten)) {
+    const was = await readMockJson<Opdracht>(page, opdrachtBestand(id));
+    files[opdrachtBestand(id)] = { ...was, ...over };
+  }
+  return { 'eindtermen/1018_havo.json': BIO_LIJST, ...files };
+}
+export const seedOpdrachten = async (...o: Parameters<typeof opdrachtenSeed>): Promise<void> =>
+  seedFiles(o[0], await opdrachtenSeed(...o));
+
+/** The tab Opdrachten. */
+export async function openOpdrachten(page: Page): Promise<void> {
+  await login(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await page.locator('#opdracht-list .icard').first().waitFor();
 }
 
 /** Toets bewerken at its questions. */

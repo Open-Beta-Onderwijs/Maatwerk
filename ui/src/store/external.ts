@@ -322,6 +322,8 @@ export async function applyExternalChange({
         ev.id = m(1);
         break;
       case 'other':
+        // The cards of the opdrachten name what is in these (M5.8).
+        if (/^(eindtermen|leerlijn)\//.test(relPath)) changed();
         break;
     }
   });

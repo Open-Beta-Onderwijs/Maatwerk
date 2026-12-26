@@ -383,7 +383,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           mayChange,
           onderwerpen: {
             in: d.el,
-            jaarlaag: String(exam.jaarlaag ?? ''),
+            jaarlagen: [String(exam.jaarlaag ?? '')],
             periode: () => {
               const nu = el.querySelector('.per-btn') ? chosenPeriode(el) : exam.periode;
               return nu ? Number(nu) : null;
@@ -397,7 +397,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
                     sectie: withVak.subject ?? '',
                     vakken,
                     schoolsoorten: exam.schoolsoort ?? [],
-                    jaarlaag: String(exam.jaarlaag ?? ''),
+                    jaarlagen: [String(exam.jaarlaag ?? '')],
                     schooljaar: toetsYear,
                   },
                   ids,
@@ -576,8 +576,8 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         JSON.stringify([
           vragen?.read(),
           ...[...el.querySelectorAll<HTMLInputElement>('.q-punten .spin-val')].map((i) => i.value),
-          ...[...el.querySelectorAll('.exam-gegevens, #f-total-points, #f-obs-group')].map(
-            formSnapshot,
+          ...[...el.querySelectorAll('.exam-gegevens, #f-total-points, #f-obs-group')].map((x) =>
+            formSnapshot(x),
           ),
         ]);
       const initial = state();

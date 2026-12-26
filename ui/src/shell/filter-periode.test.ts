@@ -20,6 +20,8 @@ const inputs = (sectie: string): GroupInputs => ({
     periodes: new Set(['2']),
     eigenOnly: false,
     observaties: null,
+    onderwerpen: null,
+    leerlijnPeriodes: allePeriodes(),
     alleVakken: false,
     toetstype: 'alle',
   },
@@ -27,6 +29,8 @@ const inputs = (sectie: string): GroupInputs => ({
   vakOpts: vakOptions(sectie),
   periodeOpts: periodeOptions(5, []),
   observatieOptions: [],
+  onderwerpen: null,
+  leerlijnPeriodeOpts: periodeOptions(5, []),
   tab: tabGroups('toetsen', sectie),
   allObservatieKeys: [],
 });

@@ -30,7 +30,7 @@ const obs = (on: string[]): MultiGroup => ({
   pinned: { key: 'z', label: 'Zonder observatie' },
   selected: new Set(on),
   noneLabel: 'Observatie: geen',
-  search: true,
+  search: { label: 'Zoek observatie', meer: 'observaties', geen: 'Geen observatie gevonden' },
 });
 
 const toetstype = (value: string): SingleGroup => ({
@@ -128,6 +128,8 @@ describe('groupIdsFor', () => {
       'vakscope',
       'schoolsoort',
       'jaarlaag',
+      'leerlijnperiode',
+      'onderwerp',
       'observatie',
     ]);
   });

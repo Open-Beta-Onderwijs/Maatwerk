@@ -5,6 +5,7 @@ import type { EindtermenLijst, Hoofdstuk } from './eindtermen';
 import {
   keuzeVakken,
   metOnderwerpen,
+  periodesVan,
   Onderwerpen,
   programmaVan,
   soortenTekst,
@@ -42,6 +43,7 @@ function bron(x: string, soort: string, more: Partial<EindtermenLijst> = {}): Ke
   return {
     vak: 'nat',
     soorten: [soort],
+    jaarlagen: ['4', '5'],
     catalogus: {
       programmas: [
         {
@@ -152,9 +154,10 @@ describe('the leerlijn first', () => {
     }),
     plan,
   };
-  const [vak] = keuzeVakken([h]);
-  const van = (jaarlaag: string, periode: number | null) =>
-    uitLeerlijn(vak!, jaarlaag, periode).map((k) => k.ids[0]);
+  const van = (jaarlaag: string | string[], periode: number | null) => {
+    const [vak] = keuzeVakken([{ ...h, jaarlagen: [jaarlaag].flat() }]);
+    return uitLeerlijn(vak!, periode).map((k) => k.ids[0]);
+  };
 
   it('a hoofdstuk of two periodes counts in both; a whole (sub)domein gives what is in it', () => {
     expect(van('4', 3)).toEqual(['a']);
@@ -164,6 +167,67 @@ describe('the leerlijn first', () => {
   it('without a periode the whole year in the order of time, each once', () => {
     expect(van('4', null)).toEqual(['hc2', 'b', 'a', 'hc1']);
     expect(van('6', null)).toEqual([]);
+  });
+  it('an opdracht for several jaarlagen gets what each of them has', () => {
+    expect(van(['4', '5'], 2)).toEqual(['a', 'b']);
+  });
+});
+
+describe('one list with two programmes: an opdracht for klas 4 and 5', () => {
+  const lijst = { onderwerpen: [ow('a', 'hc1', 'Wrijving')] };
+  const oud = { ...bron('h', 'Havo', lijst), jaarlagen: ['5'], programma: 'oud' };
+  oud.catalogus.programmas[0]!.id = 'oud';
+  const nieuw = { ...bron('h', 'Havo', lijst), jaarlagen: ['4'] };
+  nieuw.catalogus.programmas[0]!.domeinen[0]!.subdomeinen[0]!.code = 'D1';
+
+  it('has its onderwerpen once, without a label, with both codes', () => {
+    expect(lees([oud, nieuw])).toEqual([
+      'Kracht: hc1',
+      'Wrijving: a',
+      'Energie: hc2',
+      'Zelf h: hz',
+    ]);
+    expect(keuzeVakken([oud, nieuw])[0]!.plekken[0]!.heel.code).toBe('C1 / D1');
+  });
+
+  it('takes the leerlijn of a programme only for its own jaarlagen', () => {
+    const plan = { hoofdstukken: [hs('4', [1], ['a']), hs('5', [2], ['hc2'])] };
+    const [vak] = keuzeVakken([{ ...oud, plan }, nieuw]);
+    expect(uitLeerlijn(vak!, null).map((k) => k.ids[0])).toEqual(['hc2']);
+  });
+});
+
+describe('the periodes of an opdracht, through the leerlijn', () => {
+  const lijst = { onderwerpen: [ow('a', 'hc1', 'Wrijving'), ow('b', 'hc2', 'Arbeid')] };
+  const plan = {
+    hoofdstukken: [hs('4', [2, 3], ['a']), hs('5', [1], ['hc']), hs('4', [5], ['b'])],
+  };
+  const v = keuzeVakken([
+    { ...bron('h', 'Havo', lijst), plan },
+    {
+      ...bron('v', 'Vwo', { onderwerpen: [ow('c', 'vc1', 'Wrijving')] }),
+      plan: { hoofdstukken: [hs('4', [4], ['c'])] },
+    },
+  ]);
+  const van = (ids: string[], soort = 'Havo', jaarlagen = ['4']) =>
+    [
+      ...periodesVan(v, ids, {
+        soort: (s) => s === soort,
+        jaarlaag: (j) => jaarlagen.includes(j),
+      }),
+    ].sort();
+
+  it('of the jaarlagen and schoolsoorten that pass, also for half a pair', () => {
+    expect(van(['a'])).toEqual([2, 3]);
+    expect(van(['a'], 'Vwo')).toEqual([4]);
+    expect(van(['a'], 'Havo', ['4', '5'])).toEqual([1, 2, 3]);
+    expect(van(['a', 'b'])).toEqual([2, 3, 5]);
+  });
+
+  it('a whole subdomein where a part of it stands; an unknown one nowhere', () => {
+    expect(van(['hc1'])).toEqual([2, 3]);
+    expect(van(['hc2'], 'Havo', ['5'])).toEqual([1]);
+    expect(van(['weg'])).toEqual([]);
   });
 });
 

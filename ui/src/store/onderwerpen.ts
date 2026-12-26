@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * The lists and leerlijnen that an exam can take its onderwerpen from (step M5.8), and the names of
- * the ids that it has. A list that does not open costs its choices and names, never the links.
+ * The lists and leerlijnen that an exam or opdracht can take its onderwerpen from (step M5.8), and
+ * the names of the ids that it has. A list that does not open costs its choices and names, never the links.
  */
 
 import { userMessage } from '../bridge/errors';
@@ -15,19 +15,22 @@ import {
   Onderwerpen,
   programmaVan,
 } from '../domain/onderwerp-keuze';
+import type { Namen } from '../domain/opdracht-onderwerpen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { vakkenInJaarlaag, vakkenOf, vakSchool } from '../domain/vakken';
+import { getConfigSync } from './session';
 
 export interface OnderwerpVraag {
   sectie: string;
   /** Empty: every vak of the sectie in the jaarlaag. */
   vakken: readonly string[];
   schoolsoorten: readonly string[];
-  jaarlaag: string;
+  /** One for an exam; an opdracht can have several. */
+  jaarlagen: readonly string[];
   schooljaar: string;
 }
 
-/** Where an exam takes its onderwerpen from. */
+/** Where an exam or opdracht takes its onderwerpen from. */
 export interface OnderwerpStand {
   onderwerpen: Onderwerpen;
   /** Per list that did not open. */
@@ -36,11 +39,17 @@ export interface OnderwerpStand {
   compleet: boolean;
 }
 
-/** The vakken of an exam that names none: those of its jaarlaag, else of the sectie. */
-function vakkenVan({ sectie, vakken, jaarlaag }: OnderwerpVraag): string[] {
+export interface OpdrachtStand extends OnderwerpStand {
+  /** What the ids are called that these lists do not have: of another sectie. */
+  namen: Namen;
+}
+
+/** The vakken when none is named: those of the jaarlagen, else of the sectie. */
+function vakkenVan({ sectie, vakken, jaarlagen }: OnderwerpVraag): string[] {
   if (vakken.length) return [...vakken];
-  const hier = vakkenInJaarlaag(sectie, jaarlaag);
-  return (hier.length ? hier : vakkenOf(sectie)).map(([key]) => key);
+  const hier = new Set(jaarlagen.flatMap((j) => vakkenInJaarlaag(sectie, j).map(([key]) => key)));
+  const alle = vakkenOf(sectie).map(([key]) => key);
+  return hier.size ? alle.filter((key) => hier.has(key)) : alle;
 }
 
 const soortenVan = (vak: string): readonly string[] =>
@@ -60,18 +69,24 @@ async function laadNamen({ vak, schoolsoort }: Plek, schooljaar: string) {
   return { id: stand.id, catalogus, lijst: lijstVan(stand), nummers: stand.nummers };
 }
 
-async function laadBron(plek: Plek, v: OnderwerpVraag): Promise<KeuzeBron & { id: string }> {
+/** The list of a plek, once per programme that the jaarlagen have. */
+async function laadBronnen(plek: Plek, v: OnderwerpVraag): Promise<(KeuzeBron & { id: string })[]> {
   const namen = await laadNamen(plek, v.schooljaar);
-  const programma = programmaVan(namen.catalogus, v.jaarlaag);
-  const leerlijn = await window.maatwerk.leerlijnLijst(
-    { ...plek, schooljaar: v.schooljaar },
-    programma,
+  const per = new Map<string | null, string[]>();
+  for (const j of v.jaarlagen) {
+    const programma = programmaVan(namen.catalogus, j);
+    per.set(programma, [...(per.get(programma) ?? []), j]);
+  }
+  return Promise.all(
+    [...per].map(async ([programma, jaarlagen]) => {
+      const vraag = { ...plek, schooljaar: v.schooljaar };
+      const plan = planVan(await window.maatwerk.leerlijnLijst(vraag, programma), programma);
+      return { ...namen, vak: plek.vak, soorten: [plek.schoolsoort], jaarlagen, programma, plan };
+    }),
   );
-  const plan = planVan(leerlijn, programma);
-  return { ...namen, vak: plek.vak, soorten: [plek.schoolsoort], programma, plan };
 }
 
-/** `ids`: what the questions have, so that each gets its name. */
+/** `ids`: what the questions or the opdracht have, so that each gets its name. */
 export async function laadOnderwerpen(
   v: OnderwerpVraag,
   ids: readonly string[],
@@ -82,7 +97,7 @@ export async function laadOnderwerpen(
     const hier = van.filter((s) => soortenVan(vak).includes(s));
     return (hier.length ? hier : van).map((schoolsoort): Plek => ({ vak, schoolsoort }));
   });
-  const gelezen = await Promise.allSettled(plekken.map((p) => laadBron(p, v)));
+  const gelezen = await Promise.allSettled(plekken.map((p) => laadBronnen(p, v)));
   // Vwo and gymnasium share a list, as gl and tl can.
   const bronnen = new Map<string, KeuzeBron & { id: string }>();
   const fouten: OnderwerpStand['fouten'] = [];
@@ -90,17 +105,19 @@ export async function laadOnderwerpen(
     const { vak, schoolsoort } = plekken[i]!;
     if (r.status === 'rejected')
       fouten.push({ vak, soort: schoolsoort, tekst: userMessage(r.reason) });
-    else {
-      const al = bronnen.get(r.value.id);
-      bronnen.set(r.value.id, al ? { ...al, soorten: [...al.soorten, schoolsoort] } : r.value);
-    }
+    else
+      for (const b of r.value) {
+        const key = `${b.id} ${b.programma ?? ''}`;
+        const al = bronnen.get(key);
+        bronnen.set(key, al ? { ...al, soorten: [...al.soorten, schoolsoort] } : b);
+      }
   });
   const alles = keuzeVakken([...bronnen.values()]);
   const eerst = new Onderwerpen(alles);
   if (ids.every((id) => eerst.kent(id)))
     return { onderwerpen: eerst, fouten, compleet: !fouten.length };
 
-  // A link from when the exam had another vak, or that was copied: the other lists of the sectie.
+  // A link from when it had another vak, or that was copied: the other lists of the sectie.
   const elders = [...new Set([...vakken, ...vakkenOf(v.sectie).map(([key]) => key)])]
     .flatMap((vak) => soortenVan(vak).map((schoolsoort): Plek => ({ vak, schoolsoort })))
     .filter((p) => !plekken.some((x) => x.vak === p.vak && x.schoolsoort === p.schoolsoort));
@@ -110,5 +127,36 @@ export async function laadOnderwerpen(
     onderwerpen: new Onderwerpen(alles, ...goed),
     fouten,
     compleet: !fouten.length && goed.length === namen.length,
+  };
+}
+
+const JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
+
+/**
+ * The same for opdrachten: a schoolsoort or jaarlaag that is not chosen does not narrow the lists,
+ * and `opdrachten` (as stored) give the names of what another sectie linked to them.
+ */
+export async function laadVoorOpdrachten(
+  v: Omit<OnderwerpVraag, 'schooljaar'>,
+  opdrachten: readonly { id: string; onderwerpen?: string[] }[],
+  ids: readonly string[] = opdrachten.flatMap((o) => o.onderwerpen ?? []),
+): Promise<OpdrachtStand> {
+  const stand = await laadOnderwerpen(
+    {
+      ...v,
+      schoolsoorten: v.schoolsoorten.length ? v.schoolsoorten : SCHOOLSOORTEN,
+      jaarlagen: v.jaarlagen.length ? v.jaarlagen : JAARLAGEN,
+      schooljaar: getConfigSync().activeYear,
+    },
+    ids,
+  );
+  const vreemd = opdrachten.filter((o) => o.onderwerpen?.some((id) => !stand.onderwerpen.kent(id)));
+  // Without the names they are unknown, and stay.
+  const namen = vreemd.length
+    ? await window.maatwerk.onderwerpNamen(vreemd.map((o) => o.id)).catch(() => [])
+    : [];
+  return {
+    ...stand,
+    namen: new Map(namen.flatMap((o) => o.onderwerpen.map((x) => [x.id, x.naam] as const))),
   };
 }

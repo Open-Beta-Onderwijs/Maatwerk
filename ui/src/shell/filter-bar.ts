@@ -17,7 +17,7 @@ import type { User } from '../store';
 import { FUNNEL, buildFilterFrame, closeDrawer, ghostOf, slideSidebar } from './filter-drawer';
 import type { FilterFrame } from './filter-drawer';
 import { SEARCH_LEGENDS } from './filter-groups';
-import type { ObservatieOption } from './filter-labels';
+import type { ObservatieOption, OnderwerpGroepen } from './filter-labels';
 import {
   type Chip,
   type ListTab,
@@ -37,6 +37,7 @@ import {
   setFilterOptions,
   setZonderGroep,
   storeObservatieOptions,
+  storeOnderwerpGroepen,
   storePeriodes,
 } from './filter-state';
 import { storeTabSoorten } from './filter-tabs';
@@ -55,7 +56,9 @@ export {
   getAlleVakken,
   getEigenOnly,
   getJaarlagFilter,
+  getLeerlijnPeriodeFilter,
   getObservatieFilter,
+  getOnderwerpFilter,
   getPeriodeFilter,
   getSchoolsoortFilter,
   getTabFilter,
@@ -116,6 +119,11 @@ export function hasClearableFilters(): boolean {
 /** The Observatie options changed (the Opdrachten screen: those the other filters leave). */
 export function setObservatieFilterOptions(options: ObservatieOption[]): void {
   if (storeObservatieOptions(options)) refresh();
+}
+
+/** The same for Onderwerp and Periode (M5.8); null: no opdracht has an onderwerp. */
+export function setOnderwerpGroepen(groepen: OnderwerpGroepen | null): void {
+  if (storeOnderwerpGroepen(groepen)) refresh();
 }
 
 /**

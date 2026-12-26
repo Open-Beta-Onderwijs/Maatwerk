@@ -14,6 +14,8 @@ import { pageScroller } from '../utils/scrollbar-gutter';
 export interface ScreenRefresh {
   /** The change types the screen shows. */
   types: ChangeType[];
+  /** The files without a type of their own that it shows. */
+  paths?: RegExp;
   /** The year it shows, if it shows one year: changes of other years are ignored. */
   year?: () => string | null;
   render: () => unknown;
@@ -68,7 +70,7 @@ export function installScreenRefresh(screens: Partial<Record<ScreenName, ScreenR
   Sync.on('*', (ev) => {
     const name = activeScreenName();
     const cfg = name ? config[name] : undefined;
-    if (!cfg || !cfg.types.includes(ev.type)) return;
+    if (!cfg || !(cfg.types.includes(ev.type) || cfg.paths?.test(ev.relPath))) return;
     const shownYear = cfg.year?.();
     if (ev.year && shownYear && ev.year !== shownYear) return;
     const subject = Store.getActiveSubject();

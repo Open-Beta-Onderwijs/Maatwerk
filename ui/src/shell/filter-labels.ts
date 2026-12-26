@@ -90,6 +90,16 @@ export const periodeSelectie = (
     ? allePeriodes()
     : new Set(shown.map((o) => o.key).filter((k) => on.has(k)));
 
+/** Whether an opdracht with these periodes of the leerlijn passes the Periode filter (M5.8). */
+export const matchesPeriodes = (
+  periodes: ReadonlySet<number>,
+  selected: ReadonlySet<string> | null,
+): boolean =>
+  !selected ||
+  (periodes.size
+    ? [...periodes].some((p) => matchesPeriode(p, selected))
+    : selected.has(GEEN_PERIODE));
+
 /** Whether a test with this periode passes the Periode filter. */
 export function matchesPeriode(
   periode: string | number | null | undefined,
@@ -119,6 +129,16 @@ export const EIGEN_LABELS: Partial<Record<string, readonly [string, string]>> = 
 
 /** The Observatie filter's "Zonder observatie" option (decision 137): opdrachten without one. */
 export const ZONDER_OBSERVATIE = '__zonder__';
+
+/** The same of the Onderwerp filter (M5.8). */
+export const ZONDER_ONDERWERP = '__zonder__';
+
+/** What the opdrachten on the tab have, for the filters Onderwerp and Periode (M5.8). */
+export interface OnderwerpGroepen {
+  opties: { id: string; naam: string }[];
+  /** The periodes in which the leerlijn has them; none: no Periode filter. */
+  periodes: number[];
+}
 
 export interface ObservatieOption {
   id: string;

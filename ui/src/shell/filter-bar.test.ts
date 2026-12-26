@@ -127,6 +127,39 @@ describe('filter-bar login, clear and logout (spec 2.4, review 50 m7)', () => {
     expect(bar.getToetstypeFilter()).toBe('alle');
   });
 
+  it('Onderwerp and Periode are there when an opdracht has one, and only of Opdrachten (M5.8)', async () => {
+    await bar.initFilterBar(natTeacher, 'nat');
+    const ids = () => bar.groupsFor('opdrachten', true).map((g) => g.id);
+    expect(ids()).not.toContain('onderwerp');
+    const opties = [
+      { id: 'ow1', naam: 'C1 Kracht' },
+      { id: 'ow2', naam: 'C2 Energie' },
+    ];
+    bar.setOnderwerpGroepen({ opties, periodes: [] });
+    expect(ids()).toContain('onderwerp');
+    // A leerlijn that has none of them gives nothing to filter.
+    expect(ids()).not.toContain('leerlijnperiode');
+    bar.setOnderwerpGroepen({ opties, periodes: [2] });
+    expect(ids()).toContain('leerlijnperiode');
+    expect(bar.getOnderwerpFilter()).toBeNull();
+
+    state.setFilterOptions('onderwerp', ['ow1'], false);
+    state.setFilterOptions('leerlijnperiode', ['1', '3', '4', '5', 'geen'], false);
+    expect([...bar.getOnderwerpFilter()!]).toEqual(['__zonder__', 'ow2']);
+    expect([...bar.getLeerlijnPeriodeFilter()!]).toEqual(['2']);
+    // Toetsen has a Periode of its own.
+    expect(bar.getPeriodeFilter().size).toBe(6);
+    // Without onderwerpen on the tab nothing filters unseen.
+    bar.setOnderwerpGroepen(null);
+    expect(bar.getOnderwerpFilter()).toBeNull();
+    expect(bar.getLeerlijnPeriodeFilter()).toBeNull();
+    bar.setOnderwerpGroepen({ opties, periodes: [2] });
+    expect(bar.getOnderwerpFilter()).not.toBeNull();
+    state.resetFiltersToAll('opdrachten');
+    expect(bar.getOnderwerpFilter()).toBeNull();
+    expect(bar.getLeerlijnPeriodeFilter()!.size).toBe(6);
+  });
+
   it('a logout empties every tab search field (review 53 m6)', async () => {
     const ids = Object.values(bar.SEARCH_HOSTS) as string[];
     for (const id of ids) {

@@ -27,9 +27,12 @@ export interface KiezerOpties {
   in: HTMLElement;
   /** `Onderwerp kiezen voor vraag II3`. */
   naam: string;
-  jaarlaag: string;
-  /** Null: the exam has none. */
+  /** Empty: every jaarlaag. */
+  jaarlagen: readonly string[];
+  /** Null: none, so the whole year. */
   periode: number | null;
+  /** Said when there is no vak to choose from. */
+  zonderVak: string;
   laad: () => Promise<OnderwerpStand>;
   stand: (k: Keuze, van: OnderwerpStand) => KeuzeStand;
   zet: (k: Keuze, aan: boolean, van: OnderwerpStand) => void;
@@ -79,7 +82,8 @@ interface Groep {
 
 function groepenVan(v: KeuzeVak, o: KiezerOpties, meer: boolean): Groep[] {
   if (!v.plekken.length) return [];
-  const wanneer = `klas ${o.jaarlaag}${o.periode === null ? '' : ` · periode ${o.periode}`}`;
+  const klassen = o.jaarlagen.length % ALLE_KLASSEN ? klassenTekst(o.jaarlagen) : 'alle klassen';
+  const wanneer = `${klassen}${o.periode === null ? '' : ` · periode ${o.periode}`}`;
   const groepen: Groep[] = [];
   if (v.bronnen.some((b) => b.plan.hoofdstukken.length))
     groepen.push({
@@ -87,7 +91,7 @@ function groepenVan(v: KeuzeVak, o: KiezerOpties, meer: boolean): Groep[] {
       leerlijn: true,
       eigen: false,
       metCode: true,
-      keuzes: uitLeerlijn(v, o.jaarlaag, o.periode),
+      keuzes: uitLeerlijn(v, o.periode),
       leeg: 'Hier staat niets in de leerlijn.',
     });
   for (const p of v.plekken.filter((x) => x.onderwerpen.length))
@@ -110,6 +114,11 @@ function groepenVan(v: KeuzeVak, o: KiezerOpties, meer: boolean): Groep[] {
   if (meer && groepen[0]) groepen[0].vak = vakNaam(v.vak);
   return groepen;
 }
+
+const ALLE_KLASSEN = 6;
+/** `klas 4`, `klas 3 en 4`, `klas 3, 4 en 5`. */
+const klassenTekst = (jaarlagen: readonly string[]): string =>
+  `klas ${jaarlagen.length < 2 ? jaarlagen.join() : `${jaarlagen.slice(0, -1).join(', ')} en ${jaarlagen.at(-1)}`}`;
 
 const heelTekst = (k: Keuze) => `Heel ${k.soort} ${k.code}`;
 
@@ -210,10 +219,7 @@ export function openOnderwerpKiezer(o: KiezerOpties): void {
       ),
       ...vakken.flatMap(meldingenVan),
     ];
-    if (!vakken.length && !meldingen.length)
-      meldingen.push(
-        'Deze toets heeft geen vak of schoolsoort waar onderwerpen bij horen. Kies die eerst bij Gegevens en groepen.',
-      );
+    if (!vakken.length && !meldingen.length) meldingen.push(o.zonderVak);
     lijst.replaceChildren(
       ...meldingen.map((m) => h('p', { class: 'ow-kiezer__melding' }, m)),
       niets,

@@ -14,7 +14,14 @@ import {
   openSettings,
   toetsTab,
 } from './helpers';
-import { onderwerpenSeed, openVragen } from './onderwerpen-seed';
+import {
+  OPDRACHT,
+  OPDRACHT_2,
+  openOpdrachten,
+  openVragen,
+  onderwerpenSeed,
+  opdrachtenSeed,
+} from './onderwerpen-seed';
 import { eindtermenSeed, openEindtermen, VENSTERS } from './eindtermen-seed';
 import { LEERLIJN_VENSTERS, leerlijnSeed, openLeerlijn } from './leerlijn-seed';
 import { poSeed } from './po-seed';
@@ -211,6 +218,28 @@ export const VIEWS: View[] = [
       await p.locator('.ow-kiezer__groep').first().waitFor();
     },
   },
+  // M5.8: the tab and the window with onderwerpen, one of another sectie and an unknown one.
+  ...(['screen-opdrachten-onderwerpen', 'modal-opdracht-onderwerpen'] as const).map(
+    (name): View => ({
+      name,
+      user: 'none',
+      target: name.startsWith('modal') ? 'modal' : 'page',
+      seed: (p) =>
+        opdrachtenSeed(p, {
+          [OPDRACHT]: {
+            vakken: ['1023', '1018'],
+            onderwerpen: ['ow-h1', 'ow-v1', 'ow-bio', 'weg'],
+          },
+          [OPDRACHT_2]: { onderwerpen: ['ow-h2', 'ow-v2', 'ow-h5'] },
+        }),
+      open: async (p) => {
+        await openOpdrachten(p);
+        if (!name.startsWith('modal')) return;
+        await cardMenu(p.locator(`[data-opd-card="${OPDRACHT}"]`), 'Bewerken');
+        await p.locator('.opd-ow .q-chip__weg').first().waitFor();
+      },
+    }),
+  ),
   // M5.5: Eindtermen for a docent (to read), the voorzitter, and its windows.
   {
     name: 'instellingen-eindtermen-docent',

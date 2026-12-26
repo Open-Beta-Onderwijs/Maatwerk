@@ -247,7 +247,8 @@
 .questions-table .q-ow {
   width: 40%;
 }
-.q-ow > div {
+.q-ow > div,
+.opd-ow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -280,6 +281,12 @@
 .q-chip--oud {
   border: 1px dashed var(--border-strong);
   background: transparent;
+  color: var(--muted);
+}
+/* Of another sectie: it cannot be taken away. */
+.q-chip--vast {
+  padding-right: 9px;
+  background: var(--foot);
   color: var(--muted);
 }
 .q-chip__naam {

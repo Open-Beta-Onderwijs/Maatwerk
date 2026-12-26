@@ -9,11 +9,13 @@ import { gelijk, live, sleutel } from './eindtermen-lijst';
 import { inTijd } from './leerlijn';
 import { keuzeBoom } from './leerlijn-items';
 
-/** One list, with the plan of the programme that the jaarlaag has. */
+/** One list, with the plan of the programme that these jaarlagen have. */
 export interface KeuzeBron {
   vak: string;
-  /** Schoolsoorten of the exam that share it. */
+  /** Schoolsoorten of the exam or opdracht that share it. */
   soorten: readonly string[];
+  /** The jaarlagen of the exam or opdracht with this programme: a list can be there per programme. */
+  jaarlagen: readonly string[];
   catalogus: Pick<EindtermenCatalogus, 'programmas'>;
   lijst: EindtermenLijst;
   nummers: LijstStand['nummers'];
@@ -47,6 +49,8 @@ export interface KeuzeVak {
 
 /** What an id stands for. */
 export interface Koppeling {
+  /** The same for every id of a pair or copy. */
+  sleutel: string;
   /** The ids of the question that are this one. */
   ids: string[];
   code: string;
@@ -58,6 +62,10 @@ export interface Koppeling {
   /** No list has it. */
   onbekend: boolean;
 }
+
+/** `C1 Kracht`, `heel subdomein C1 Kracht en beweging`. */
+export const koppelingNaam = (k: Pick<Koppeling, 'soort' | 'code' | 'naam'>): string =>
+  [k.soort === 'onderwerp' ? '' : `heel ${k.soort}`, k.code, k.naam].filter(Boolean).join(' ');
 
 /** The programme of a jaarlaag; else the newest cohort's, which is what a lower jaarlaag gets. */
 export const programmaVan = (
@@ -132,7 +140,8 @@ function samen(vak: string, bronnen: readonly KeuzeBron[]): KeuzeVak {
           : undefined);
       if (al) {
         al.in.set(n, s);
-        al.ids.push(id);
+        // The list of another jaarlaag's programme has the same onderwerpen.
+        if (!al.ids.includes(id)) al.ids.push(id);
         // `D1 / E1`: the programmes can have the same subdomein under another code.
         if (!al.code.split(' / ').includes(x.code)) al.code += ` / ${x.code}`;
         return al;
@@ -160,7 +169,8 @@ function samen(vak: string, bronnen: readonly KeuzeBron[]): KeuzeVak {
   });
   const namen = bronnen.map((b) => b.soorten[0] ?? '');
   for (const r of rijen)
-    if (bronnen.length > 1) r.label = soortenTekst([...r.in.keys()].sort().map((n) => namen[n]!));
+    if (new Set(namen).size > 1)
+      r.label = soortenTekst([...new Set([...r.in.keys()].sort().map((n) => namen[n]!))]);
   const heel = rijen.filter((r) => r.soort !== 'onderwerp');
   return {
     vak,
@@ -189,27 +199,61 @@ export function keuzeVakken(bronnen: readonly KeuzeBron[]): KeuzeVak[] {
 /** Every choice of a vak, without what the lists have twice. */
 const alleKeuzes = (v: KeuzeVak): Keuze[] => v.plekken.flatMap((p) => [p.heel, ...p.onderwerpen]);
 
-/** What the leerlijn has for a jaarlaag, in the order of time; `periode` null: the whole year. */
-export function uitLeerlijn(v: KeuzeVak, jaarlaag: string, periode: number | null): Keuze[] {
+/** What an item of a hoofdstuk stands for: a whole domein is all that is in it. */
+function delenVan(b: KeuzeBron, item: string): string[] {
+  const domein = [
+    ...b.catalogus.programmas.flatMap((p): MetDelen[] => p.domeinen),
+    ...eigenDomeinen(b.lijst),
+  ].find((d) => d.id === item);
+  return domein?.subdomeinen.length ? domein.subdomeinen.map((s) => s.id) : [item];
+}
+
+/** What the leerlijn has for the jaarlagen, in the order of time; `periode` null: the whole year. */
+export function uitLeerlijn(v: KeuzeVak, periode: number | null): Keuze[] {
   const uit = new Set<Keuze>();
   for (const b of v.bronnen)
     for (const hs of inTijd(b.plan)) {
-      if (hs.jaarlaag !== jaarlaag || (periode !== null && !hs.periodes.includes(periode)))
+      if (
+        !b.jaarlagen.includes(hs.jaarlaag) ||
+        (periode !== null && !hs.periodes.includes(periode))
+      )
         continue;
-      for (const item of hs.items) {
-        // A whole domein is all that is in it.
-        const domein = [
-          ...b.catalogus.programmas.flatMap((p): MetDelen[] => p.domeinen),
-          ...eigenDomeinen(b.lijst),
-        ].find((d) => d.id === item);
-        const delen = domein?.subdomeinen.length ? domein.subdomeinen.map((s) => s.id) : [item];
-        for (const id of delen)
-          for (const p of v.plekken)
-            if (p.heel.ids.includes(id)) for (const k of [p.heel, ...p.onderwerpen]) uit.add(k);
-            else for (const o of p.onderwerpen) if (o.ids.includes(id)) uit.add(o);
-      }
+      for (const id of hs.items.flatMap((item) => delenVan(b, item)))
+        for (const p of v.plekken)
+          if (p.heel.ids.includes(id)) for (const k of [p.heel, ...p.onderwerpen]) uit.add(k);
+          else for (const o of p.onderwerpen) if (o.ids.includes(id)) uit.add(o);
     }
   return [...uit];
+}
+
+/**
+ * The periodes in which the leerlijn has one of `ids`, for schoolsoorten and jaarlagen that pass. A
+ * whole subdomein also counts where only a part of it stands.
+ */
+export function periodesVan(
+  vakken: readonly KeuzeVak[],
+  ids: readonly string[],
+  past: { soort: (s: string) => boolean; jaarlaag: (j: string) => boolean },
+): Set<number> {
+  const uit = new Set<number>();
+  for (const v of vakken) {
+    // With what holds it, and for a whole subdomein what it holds, of both lists.
+    const raak = new Set(
+      v.plekken.flatMap(({ heel, onderwerpen }) => {
+        if (heel.ids.some((id) => ids.includes(id)))
+          return [heel, ...onderwerpen].flatMap((k) => k.ids);
+        const eigen = onderwerpen.filter((o) => o.ids.some((id) => ids.includes(id)));
+        return eigen.length ? [heel, ...eigen].flatMap((k) => k.ids) : [];
+      }),
+    );
+    if (!raak.size) continue;
+    for (const b of v.bronnen.filter((x) => x.soorten.some(past.soort)))
+      for (const hs of b.plan.hoofdstukken)
+        if (b.jaarlagen.includes(hs.jaarlaag) && past.jaarlaag(hs.jaarlaag))
+          if (hs.items.some((item) => delenVan(b, item).some((id) => raak.has(id))))
+            for (const p of hs.periodes) uit.add(p);
+  }
+  return uit;
 }
 
 interface MetDelen {
@@ -313,6 +357,7 @@ export class Onderwerpen {
       if (al) al.ids.push(id);
       else
         uit.set(zelfde, {
+          sleutel: k?.ids[0] ?? x?.sleutel ?? id,
           ids: [id],
           code: k?.code ?? x?.code ?? '',
           naam: k?.naam ?? x?.naam ?? ONBEKEND,
@@ -339,7 +384,7 @@ export class Onderwerpen {
   }
 }
 
-/** The question with these onderwerpen; without the field when there are none (decision 117). */
+/** The question or opdracht with these onderwerpen; without the field when there are none (decision 117). */
 export function metOnderwerpen<Q extends { onderwerpen?: string[] }>(
   q: Q,
   ids: readonly string[],

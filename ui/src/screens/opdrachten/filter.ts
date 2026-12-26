@@ -5,7 +5,7 @@
 // filter; one without vakken is the admin's only (decision 137).
 
 import { vakkenFit } from '../../domain/vakken';
-import { ZONDER_OBSERVATIE } from '../../shell/filter-labels';
+import { ZONDER_OBSERVATIE, ZONDER_ONDERWERP } from '../../shell/filter-labels';
 
 export interface OpdFilterFields {
   schoolsoort?: string[];
@@ -61,6 +61,15 @@ function matchesObservaties(
   if (!obs) return true;
   const linked = item.observaties ?? [];
   return linked.length ? linked.some((id) => obs.has(id)) : obs.has(ZONDER_OBSERVATIE);
+}
+
+/** Linked to one of the ticked onderwerpen (M5.8); `sleutels`: what the opdracht is found by. */
+export function matchesOnderwerp(
+  sleutels: readonly string[],
+  ticked: ReadonlySet<string> | null,
+): boolean {
+  if (!ticked) return true;
+  return sleutels.length ? sleutels.some((s) => ticked.has(s)) : ticked.has(ZONDER_ONDERWERP);
 }
 
 export function filterOpdrachten<T extends OpdFilterFields>(
