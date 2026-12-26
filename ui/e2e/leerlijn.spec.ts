@@ -499,6 +499,7 @@ for (const periodes of [1, 2])
   }) => {
     const p = await open(page, { periodes, hoofdstukken: HOOG_PLAN });
     await expect(p).toContainText(periodes === 1 ? '1 periode · 2' : '2 periodes · 2');
+    await expect(p.getByText('mag over twee periodes lopen')).toHaveCount(periodes === 1 ? 0 : 1);
     const koppen = p.locator('.ll-raster__kop > span');
     await expect(koppen).toHaveText(['Klas', 'Periode 1', 'Periode 2', 'Periode 3']);
     await expect(koppen.last()).toHaveAttribute('title', /^De school werkt met/);

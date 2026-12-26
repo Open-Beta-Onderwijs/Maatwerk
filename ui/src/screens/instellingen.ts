@@ -20,7 +20,7 @@ import {
   type SettingsMenu,
   type SettingsPage,
 } from '../components/settings-menu';
-import type { ActiveRole } from '../store';
+import { Store as AppStore, type ActiveRole } from '../store';
 import { setLeaveGuard } from '../shell/nav';
 import type { Toast } from '../shell/toast';
 import { el } from '../utils/dom';
@@ -34,6 +34,7 @@ import { renderCombinaties } from './instellingen/combinaties';
 import { renderEindtermen } from './instellingen/eindtermen';
 import { renderLeerlijn } from './instellingen/leerlijn';
 import { keuzeVersie } from './instellingen/per-lijst';
+import { aantalPeriodes } from '../domain/periodes';
 import { sectieNaam } from '../domain/vakken';
 import { renderVakken } from './instellingen/vakken';
 import { renderSectiebestuur, renderSectieOverview } from './instellingen/secties';
@@ -95,10 +96,10 @@ const INTRO = {
     'De domeinen en subdomeinen van het examenprogramma liggen vast. De sectie vult de onderwerpen ' +
     'in en maakt eigen domeinen voor stof die er niet in staat. Alles hier kun je in de leerlijn ' +
     'zetten en aan opdrachten en toetsvragen koppelen.',
-  leerlijn:
+  leerlijn: () =>
     'Welke onderwerpen je in welke jaarlaag en periode behandelt. Een hoofdstuk groepeert ' +
-    'onderwerpen en mag over twee periodes lopen. Komt een onderwerp later terug, dan staat het ' +
-    'als herhaling.',
+    `onderwerpen${aantalPeriodes(AppStore.getSchoolSync()) > 1 ? ' en mag over twee periodes lopen' : ''}. ` +
+    'Komt een onderwerp later terug, dan staat het als herhaling.',
   gemiddelden:
     'Hoe het gemiddelde van een leerling wordt getoond, voor de hele school. Jaargemiddelde en ' +
     'SE-gemiddelde hebben elk een eigen instelling.',

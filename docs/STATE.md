@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-26 (M5.6 started)
+Last updated: 2026-12-26 (M5.6 a to e done, `/step-finish` runs)
 Branch: `step/M5.6-leerlijn`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -48,8 +48,10 @@ Provisional (built as recommended, to put to the user):
 - **c. Moving** (2026-12-26): drag (`leerlijn-slepen.ts`), the ⋮ menu and the arrow keys on the handle for a
   hoofdstuk; drag, a menu and the window "Inplannen" or "Verplaatsen" for an onderwerp. `ui/e2e/leerlijn.spec.ts`
   covers a to c, the drag also in WebKit.
-- d. Periodes: 1 to 5 under School, admin only. Core refuses fewer when a toets or PO of this school year or later is in a periode that would go (`locks::school`, message with periode and numbers); the card shows it before. One Periode field (`exam-fields.ts` `periodeField`) for the four forms, which M5.7 reuses, and the filter; a higher periode in use stays and shows. 1.3 keeps the field and shows 5 periodes: no minimum-version guard needed.
+- **d. Periodes** (2026-12-26): 1 to 5 under School, admin only. Core refuses fewer when a toets or PO of this school year or later is in a periode that would go (`locks::school`, message with periode and numbers); the card shows it before. One Periode field (`exam-fields.ts` `periodeField`) for the four forms, which M5.7 reuses, and the filter; a higher periode in use stays and shows. 1.3 keeps the field and shows 5 periodes: no minimum-version guard needed.
 - **e. Views and tests** (2026-12-26): the page and its two windows in the catalogue and the ARIA views, the new menu item in the specs that list the menu, design spec 4.21. The planned Stop was not held: the shots were taken and are not approved yet.
+- **Before the review** (2026-12-26): "Verplaatsen…" of an onderwerp has its own icon (it had a bar chart), and the line
+  under the title says nothing of two periodes in a school with one.
 
 ### Next action
 

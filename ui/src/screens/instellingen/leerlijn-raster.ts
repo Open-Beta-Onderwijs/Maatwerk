@@ -96,7 +96,7 @@ function chipMenu(p: Raster, x: LeerlijnItem, hs: Hoofdstuk): MenuItem[] {
   return [
     schuif(-1, PIJL.links, 'Naar voren'),
     schuif(1, PIJL.rechts, 'Naar achteren'),
-    { icon: ICONS.overview, label: 'Verplaatsen…', run: () => p.planIn(x, hs.id) },
+    { icon: ICONS.move, label: 'Verplaatsen…', run: () => p.planIn(x, hs.id) },
     { icon: ICONS.copy, label: 'Nog een keer inplannen…', run: () => p.planIn(x, null) },
     ...(x.soort === 'onderwerp'
       ? []
