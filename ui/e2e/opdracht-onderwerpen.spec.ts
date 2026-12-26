@@ -33,6 +33,15 @@ const chips = (page: Page) =>
   page.getByRole('list', { name: 'Gekozen onderwerpen' }).getByRole('listitem');
 const vak = (page: Page, name: RegExp) => kiezer(page).getByRole('checkbox', { name }).first();
 const bewerk = (page: Page, id = OPDRACHT) => cardMenu(kaart(page, id), 'Bewerken');
+/** A colleague saves the opdracht. */
+async function collega(page: Page, over: Partial<Opdracht>): Promise<void> {
+  const was = await lees(page);
+  const nieuw = { ...was, ...over, _meta: { ...was._meta, rev: (was._meta?.rev ?? 0) + 1 } };
+  await withMock(page, (m, [rel, o]) => m.externalWrite(rel as string, o as never), [
+    opdrachtBestand(),
+    nieuw,
+  ] as const);
+}
 async function save(page: Page): Promise<void> {
   await page.locator('#f-opsave').click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
@@ -50,6 +59,43 @@ test('a save of something else keeps every onderwerp, also of another sectie and
   await save(page);
   expect(await lees(page)).toMatchObject({ beschrijving: 'Andere tekst', onderwerpen: ids });
   expect(errors).toEqual([]);
+});
+
+test('an onderwerp that a colleague links while the window is open stays: the window loads again', async ({
+  page,
+}) => {
+  await seedOpdrachten(page, { [OPDRACHT]: { vakken: ['1023', '1018'], onderwerpen: ['ow-h1'] } });
+  await openOpdrachten(page);
+  await bewerk(page);
+  await page.locator('#f-opbes').fill('Mijn tekst');
+  await collega(page, { onderwerpen: ['ow-h1', 'ow-bio'] });
+  await expect(page.getByText(/^Deze opdracht is gewijzigd door /)).toBeVisible();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await expect(chips(page)).toHaveText(['C1 Eenparige beweging✕', 'Osmose']);
+  await page.locator('#f-opbes').fill('Mijn tekst');
+  await save(page);
+  expect(await lees(page)).toMatchObject({
+    beschrijving: 'Mijn tekst',
+    onderwerpen: ['ow-h1', 'ow-bio'],
+  });
+});
+
+test('a change that comes in while a question is open refuses the save', async ({ page }) => {
+  await seedOpdrachten(page, { [OPDRACHT]: { vakken: ['1023', '1018'] } }, { versie: '1.3.0' });
+  await openOpdrachten(page);
+  await bewerk(page);
+  await plus(page).click();
+  await vak(page, /Eenparige/).check();
+  await page.keyboard.press('Escape');
+  await page.locator('#f-opsave').click();
+  const door = page.getByRole('button', { name: 'Toch opslaan' });
+  await expect(door).toBeVisible();
+  await collega(page, { onderwerpen: ['ow-bio'] });
+  await expect(page.getByText(/^Deze opdracht is gewijzigd door /)).toBeVisible();
+  // The answer to the question of the old window still comes: the notice only covers it.
+  await door.evaluate((b: HTMLElement) => b.click());
+  await expect(page.locator('.toast').last()).toContainText('gewijzigd');
+  expect((await lees(page)).onderwerpen).toEqual(['ow-bio']);
 });
 
 test('what is of another sectie, or may be, has no ✕; the own ones have', async ({ page }) => {

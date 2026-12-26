@@ -12,7 +12,15 @@
 // is kept from the opdracht as it is.
 
 import { compareNames } from '../domain/ids';
-import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import {
+  closeModal,
+  formSnapshot,
+  guardModalClose,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../shell/modals';
+import { changedByName } from '../sync';
 import { runSave } from '../components/button';
 import { esc } from '../utils/html';
 import { openEditor } from './editor';
@@ -165,6 +173,23 @@ export async function openOpdrachtModal(
     <div id="op-ai-slot"></div>
     `,
     onShow: (el, d) => {
+      // Someone else changed or removed this opdracht: the save would be refused, so it loads again
+      // with their version (as Toets bewerken). Another sectie can link its onderwerpen here too.
+      if (existing)
+        onModalSync('opdracht', async (ev) => {
+          if (ev.id !== existing.id) return;
+          const who = await changedByName(ev);
+          if (!ev.after)
+            showReloadNotice('Deze opdracht is verwijderd door een collega.', () => {
+              closeModal();
+              onSaved();
+            });
+          else
+            showReloadNotice(
+              `Deze opdracht is gewijzigd door ${who}. Het venster wordt opnieuw geladen.`,
+              () => openOpdrachtModal(existing.id, onSaved),
+            );
+        });
       const group = el.querySelector<HTMLElement>('#op-obs-group')!;
       const chosen = () => ({
         ss: readChips(el, 'op-ss-group', 'ss'),
@@ -249,6 +274,8 @@ export async function openOpdrachtModal(
           // Step 52: the letter from the field, the group as it is (decision 151-156).
           ...(versie ? { versie } : {}),
           ...(versieGroep ? { versieGroep } : {}),
+          // The version that this window shows: a newer file is a conflict, also when the cache has it.
+          ...(existing ? { _meta: existing._meta ?? ({ rev: 0 } as Opdracht['_meta']) } : {}),
         };
         const saved = metOnderwerpen(velden, onderwerpen.ids());
         // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
