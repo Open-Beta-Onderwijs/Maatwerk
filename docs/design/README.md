@@ -1057,7 +1057,7 @@ The top bar has a seventh tab for a docent. When the names do not fit, the tabs 
 (`topbar--tight`), then only show their icon (kept by the user, 2026-12-26). How long a docent keeps all seven names depends on
 the font: in Segoe UI (Windows) from 918 px, in the wider DejaVu Sans (likely on Linux) from 986 px; below that the icons come.
 
-**Instellingen › Doorlopende leerlijn** (M5.6; not approved by the user yet). Mock: `docs/design/mocks/M5LeerlijnScherm.dc.html`.
+**Instellingen › Doorlopende leerlijn** (M5.6; approved by the user, 2026-12-26). Mock: `docs/design/mocks/M5LeerlijnScherm.dc.html`.
 The same choice of sectie, vak and schoolsoort as Eindtermen, and shared with it; with more programmes side by side one plan
 at a time, the newest first. Every change saves at once.
 
@@ -1069,9 +1069,11 @@ at a time, the newest first. Every change saves at once.
 - The weak link (M5 decision 133): of a partly chosen (sub)domein the onderwerpen stand in a grey frame with the code, the
   name and "2 van 4". Its tooltip, also by keyboard, says that new onderwerpen do not come into this hoofdstuk by
   themselves. It is worked out from the onderwerpen, not saved.
-- "Nog niet ingepland" stands at the right and sticks; a click on a chip there opens "Inplannen". A docent does not see it.
+- "Nog niet ingepland" stands at the right and sticks; a click on a chip there opens "Inplannen". A docent reads
+  the same list, without anything to click or drag.
 - Moving: drag a hoofdstuk by its head or an onderwerp by its chip; the same with the ⋮ menu, and for a hoofdstuk with
-  the arrow keys on its handle. Up or down past the edge goes to the next klas.
+  the arrow keys on its handle. When the last missing onderwerp of a (sub)domein comes in, by any of these, the
+  hoofdstuk gets the whole (sub)domein (user, 2026-12-26), and the message says so. Up or down past the edge goes to the next klas.
 - "Hoofdstuk bewerken" (form): Naam, Klas, Periode (a click next to the chosen one makes two), and the onderwerpen as a
   tree of domeinen with search. Ticking a (sub)domein ticks all its onderwerpen; while all are ticked the (sub)domein
   itself is saved, so that later onderwerpen join (M5 decision 132). Only what the user changed is saved over what a
