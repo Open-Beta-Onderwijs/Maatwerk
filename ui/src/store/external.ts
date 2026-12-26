@@ -30,6 +30,7 @@ import {
   reloadObservaties,
   reloadRubrics,
 } from './catalog';
+import { lijstGewijzigd } from './eindtermen';
 import { serialize } from './io';
 import { getOpdrachtenSync, reloadOpdrachten } from './opdrachten';
 import { getActiveSubject, getConfigSync } from './session';
@@ -323,7 +324,10 @@ export async function applyExternalChange({
         break;
       case 'other':
         // The cards of the opdrachten name what is in these (M5.8).
-        if (/^(eindtermen|leerlijn)\//.test(relPath)) changed();
+        if (/^(eindtermen|leerlijn)\//.test(relPath)) {
+          lijstGewijzigd();
+          changed();
+        }
         break;
     }
   });

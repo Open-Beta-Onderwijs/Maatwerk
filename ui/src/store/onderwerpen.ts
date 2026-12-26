@@ -8,13 +8,7 @@
 import { userMessage } from '../bridge/errors';
 import { lijstVan } from '../domain/eindtermen-lijst';
 import { planVan } from '../domain/leerlijn';
-import {
-  type KeuzeBron,
-  keuzeVakken,
-  type NaamBron,
-  Onderwerpen,
-  programmaVan,
-} from '../domain/onderwerp-keuze';
+import { type KeuzeBron, keuzeVakken, Onderwerpen, programmaVan } from '../domain/onderwerp-keuze';
 import type { Namen } from '../domain/opdracht-onderwerpen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { vakkenInJaarlaag, vakkenOf, vakSchool } from '../domain/vakken';
@@ -121,10 +115,23 @@ export async function laadOnderwerpen(
   const elders = [...new Set([...vakken, ...vakkenOf(v.sectie).map(([key]) => key)])]
     .flatMap((vak) => soortenVan(vak).map((schoolsoort): Plek => ({ vak, schoolsoort })))
     .filter((p) => !plekken.some((x) => x.vak === p.vak && x.schoolsoort === p.schoolsoort));
-  const namen = await Promise.allSettled(elders.map((p) => laadNamen(p, v.schooljaar)));
-  const goed = namen.flatMap((r): NaamBron[] => (r.status === 'fulfilled' ? [r.value] : []));
+  const namen = await Promise.allSettled(
+    elders.map(async (p) => ({ ...(await laadNamen(p, v.schooljaar)), ...p })),
+  );
+  const goed = namen.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
   return {
-    onderwerpen: new Onderwerpen(alles, ...goed),
+    onderwerpen: new Onderwerpen(
+      alles,
+      ...goed.flatMap(({ schoolsoort, ...b }): KeuzeBron[] =>
+        [...new Set(v.jaarlagen.map((j) => programmaVan(b.catalogus, j)))].map((programma) => ({
+          ...b,
+          soorten: [schoolsoort],
+          jaarlagen: [],
+          programma,
+          plan: { hoofdstukken: [] },
+        })),
+      ),
+    ),
     fouten,
     compleet: !fouten.length && goed.length === namen.length,
   };

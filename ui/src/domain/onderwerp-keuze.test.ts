@@ -268,6 +268,22 @@ describe('what a question has', () => {
     expect(o2.heeft(['e'], o2.vakken[0]!.plekken[0]!.onderwerpen[0]!)).toBe(true);
   });
 
+  it('a pair stays one when only one of its lists has choices left, and goes as one (review M5.8 m1)', () => {
+    const o2 = new Onderwerpen(keuzeVakken([h]), v);
+    expect(o2.koppelingen(['a', 'c']).map((k) => [k.naam, k.ids])).toEqual([
+      ['Wrijving', ['a', 'c']],
+    ]);
+    expect(o2.eraf(['a', 'x', 'c'], o2.vakken[0]!.plekken[0]!.onderwerpen[0]!)).toEqual(['x']);
+    // Both of lists without choices, and of another vak.
+    const gl = bron('g', 'Vmbo-gl');
+    const o3 = new Onderwerpen(keuzeVakken([gl]), h, v);
+    expect(o3.koppelingen(['c', 'a']).map((k) => k.ids)).toEqual([['c', 'a']]);
+    const bio = { ...v, vak: 'bio' };
+    expect(new Onderwerpen(keuzeVakken([h]), bio).koppelingen(['a', 'c'])).toHaveLength(2);
+    // One in the archive is not offered, so it is no pair: it says that it is gone.
+    expect(o2.koppelingen(['a', 'oud'])).toHaveLength(2);
+  });
+
   it('without onderwerpen the field goes, the rest stays', () => {
     const q = { id: 'q1', nieuw: 1, onderwerpen: ['a'] };
     expect(metOnderwerpen(q, [])).toEqual({ id: 'q1', nieuw: 1 });

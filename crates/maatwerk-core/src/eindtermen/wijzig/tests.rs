@@ -399,6 +399,12 @@ fn the_names_of_what_uses_an_onderwerp_follow_the_rights() {
         "opdrachten/o2/opdracht.json",
         opdracht("o2", "1023", json!(["ow-raak"])),
     );
+    // What does not open is neither named nor counted: nobody knows what it links (review M5.8 n4).
+    for kapot in ["2025-2026/exams/kapot.json", "opdrachten/kapot/opdracht.json"] {
+        put(&s, kapot, json!({}));
+        let path = s.physical_path(&rel(kapot)).unwrap();
+        std::fs::write(path, br#"{ "onderwerpen": ["ow-raak"], "questions""#).unwrap();
+    }
     let v = vraag("1025", "Vwo");
     let of = |user: &str, role: &str| {
         let a = access(&s, &session(user, role));

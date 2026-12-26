@@ -312,7 +312,7 @@ function* bekendIn({ catalogus, lijst, nummers }: NaamBron): Generator<Bekend> {
       archief: !!o.archief,
     };
 }
-export type NaamBron = Pick<KeuzeBron, 'catalogus' | 'lijst' | 'nummers'>;
+type NaamBron = Pick<KeuzeBron, 'catalogus' | 'lijst' | 'nummers'>;
 
 const ONBEKEND = 'Onbekend onderwerp';
 
@@ -323,8 +323,8 @@ export class Onderwerpen {
 
   constructor(
     readonly vakken: readonly KeuzeVak[],
-    /** Lists that only give names: of another vak or schoolsoort. */
-    ...elders: readonly NaamBron[]
+    /** Lists that offer nothing here: of another vak or schoolsoort. */
+    ...elders: readonly KeuzeBron[]
   ) {
     const bronnen = vakken.flatMap((v) => v.bronnen);
     for (const b of [...bronnen, ...elders])
@@ -335,6 +335,13 @@ export class Onderwerpen {
         const s = this.bekend.get(id)?.sleutel;
         if (s !== undefined && !this.keuze.has(s)) this.keuze.set(s, k);
       }
+    if (!elders.length) return;
+    // A pair stays one when only one of its lists is still offered, or neither.
+    for (const paar of keuzeVakken([...bronnen, ...elders]).flatMap(alleKeuzes)) {
+      if (paar.ids.length < 2) continue;
+      const k = paar.ids.map((id) => this.keuze.get(id)).find((x) => x) ?? paar;
+      for (const id of paar.ids) if (!this.keuze.has(id)) this.keuze.set(id, k);
+    }
   }
 
   kent(id: string): boolean {

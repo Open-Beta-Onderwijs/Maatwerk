@@ -3,7 +3,7 @@
 // The lists and leerlijnen behind the onderwerpen on the tab Opdrachten (M5.8): read once until
 // something changes, as the tab draws again after every tick in the filters.
 
-import { sectieOf, vakkenOf } from '../../domain/vakken';
+import { sectieOf, vakkenOf, vakSchool } from '../../domain/vakken';
 import { Store } from '../../store';
 import { laadVoorOpdrachten, type OpdrachtStand } from '../../store/onderwerpen';
 import type { OpdFields } from './card';
@@ -20,20 +20,33 @@ export function opdrachtLijsten(opdrachten: readonly OpdFields[]): Promise<Opdra
   const vakken = sectie
     ? vakkenOf(sectie).flatMap(([key]) => (hun.has(key) ? [key] : []))
     : [...hun].filter((vak) => sectieOf(vak));
+  // Not `Store.generation`: that grows with every score too, and these are many files (review M5.8 m4).
   const key = JSON.stringify([
-    Store.generation(),
+    Store.lijstVersie(),
+    Store.getConfigSync().activeYear,
+    vakken.map((vak) => vakSchool().vakken?.[vak]),
     Store.getActiveUser()?.id,
     sectie,
     vakken,
-    linked.map((o) => o.id),
+    linked.map((o) => [o.id, o.onderwerpen]),
   ]);
   if (gelezen?.key !== key) {
     const vraag = { sectie, vakken, schoolsoorten: [], jaarlagen: [] };
-    const stand = laadVoorOpdrachten(vraag, linked).catch((e: unknown) => {
-      console.warn('[opdrachten] onderwerpen not read:', e);
+    const opnieuw = () => {
       if (gelezen?.stand === stand) gelezen = null;
-      return null;
-    });
+    };
+    const stand: Promise<OpdrachtStand | null> = laadVoorOpdrachten(vraag, linked).then(
+      (s) => {
+        // A list that did not open now may open the next time.
+        if (!s.compleet) opnieuw();
+        return s;
+      },
+      (e: unknown) => {
+        console.warn('[opdrachten] onderwerpen not read:', e);
+        opnieuw();
+        return null;
+      },
+    );
     gelezen = { key, stand };
   }
   return gelezen.stand;
