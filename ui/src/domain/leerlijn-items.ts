@@ -203,13 +203,16 @@ export function blokken(
     }
     return out;
   };
+  const id = (b: Blok) => ('item' in b ? b.item : b.deel);
+  /** What holds it in this plan; one of another programme stands by itself. */
+  const ouder = (b: Blok) => {
+    const x = boven(items, id(b))[0];
+    return x !== undefined && (blad(x) ?? domein(x)) ? x : undefined;
+  };
   const eerst = groep(
     ids.map((item) => ({ item })),
-    (b) =>
-      'item' in b && items.get(b.item)?.soort === 'onderwerp' ? boven(items, b.item)[0] : undefined,
+    (b) => (items.get(id(b))?.soort === 'onderwerp' ? ouder(b) : undefined),
   );
-  const id = (b: Blok) => ('item' in b ? b.item : b.deel);
-  const ouder = (b: Blok) => boven(items, id(b))[0];
   return groep(eerst, (b) => {
     const d = ouder(b);
     return d !== undefined && eerst.filter((x) => ouder(x) === d).length > 1 ? d : undefined;

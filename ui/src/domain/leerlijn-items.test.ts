@@ -147,6 +147,18 @@ describe('blocks (weak link: a partly chosen subdomein or domein)', () => {
     expect(b.map(tekst)).toEqual(['c1 2/3 [r e]', 'x1 1/1 [x]']);
     expect(volgorde(b)).toEqual(['r', 'e', 'x']);
   });
+  it('an onderwerp of another programme stands by itself, without "0 van 0"', () => {
+    const twee = {
+      programmas: [
+        ...catalogus.programmas,
+        programma('straks', [cat('n', 'N', 'Nieuw', [cat('n1', 'N1', 'Later')])]),
+      ],
+    };
+    const met = { ...lijst, onderwerpen: [...onderwerpen, { id: 'l', onder: 'n1', naam: 'L' }] };
+    const alle = leerlijnItems(twee, met, nummers);
+    const nu = keuzeBoom(twee, met, nummers, 'nu');
+    expect(blokken(nu, alle, ['l', 'n1', 'r']).map(tekst)).toEqual(['l', 'n1', 'c1 1/3 [r]']);
+  });
   it('a step goes past the neighbour in its own block, and stops at its edge', () => {
     const b = blokken(boom, items, ['r', 'e', 'x', 'd']);
     const na = (id: string, by: -1 | 1) => {

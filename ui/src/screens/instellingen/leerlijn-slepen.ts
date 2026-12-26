@@ -34,8 +34,13 @@ const wis = (el: ParentNode) => {
   for (const k of KLASSEN) el.querySelectorAll(`.${k}`).forEach((x) => x.classList.remove(k));
 };
 
+/** Another drag starts: one whose element was drawn again got no `dragend`. */
+const vergeet = () => (last = null);
+
 function sleepbaar(el: HTMLElement, tekst: string, wat: (e: DragEvent) => Last): void {
   el.draggable = true;
+  // The same listener: added once.
+  document.addEventListener('dragstart', vergeet, true);
   el.addEventListener('dragstart', (e) => {
     // An onderwerp stands in a hoofdstuk that can be dragged too.
     e.stopPropagation();
