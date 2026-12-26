@@ -2,7 +2,13 @@
 
 import { describe, expect, it } from 'vitest';
 import { groupFor, type GroupInputs } from './filter-groups';
-import { matchesPeriode, PERIODE_OPTIONS, vakOptions } from './filter-labels';
+import {
+  allePeriodes,
+  matchesPeriode,
+  periodeOptions,
+  periodeSelectie,
+  vakOptions,
+} from './filter-labels';
 import { tabGroups } from './filter-tabs';
 
 const inputs = (sectie: string): GroupInputs => ({
@@ -19,6 +25,7 @@ const inputs = (sectie: string): GroupInputs => ({
   },
   schoolsoortOptions: [],
   vakOpts: vakOptions(sectie),
+  periodeOpts: periodeOptions(5, []),
   observatieOptions: [],
   tab: tabGroups('toetsen', sectie),
   allObservatieKeys: [],
@@ -35,7 +42,7 @@ describe('Toetsen filters (user, 2026-12-10)', () => {
   it('has a Periode group with periodes 1-5 and Zonder periode', () => {
     const g = groupFor('periode', 'toetsen', inputs('nat'));
     expect(g?.legend).toBe('Periode');
-    expect(PERIODE_OPTIONS.map((o) => o.label)).toEqual([
+    expect(periodeOptions(5, []).map((o) => o.label)).toEqual([
       'Periode 1',
       'Periode 2',
       'Periode 3',
@@ -43,6 +50,22 @@ describe('Toetsen filters (user, 2026-12-10)', () => {
       'Periode 5',
       'Zonder periode',
     ]);
+  });
+
+  /** M5 decision 49. */
+  it('shows the periodes of the school, and a higher one that a test has', () => {
+    const keys = (n: number, inGebruik: unknown[] = []) =>
+      periodeOptions(n, inGebruik).map((o) => o.key);
+    expect(keys(4)).toEqual(['1', '2', '3', '4', 'geen']);
+    expect(keys(1)).toEqual(['1', 'geen']);
+    expect(keys(3, ['5', 2, null, 7])).toEqual(['1', '2', '3', '5', 'geen']);
+  });
+
+  it('a periode without an option follows the ones that are shown', () => {
+    const shown = periodeOptions(4, []);
+    expect(periodeSelectie(shown, new Set(['2']))).toEqual(new Set(['2']));
+    expect(periodeSelectie(shown, new Set(['2', '5']))).toEqual(new Set(['2']));
+    expect(periodeSelectie(shown, new Set(shown.map((o) => o.key)))).toEqual(allePeriodes());
   });
 
   it('filters on the periode; none counts as Zonder periode', () => {

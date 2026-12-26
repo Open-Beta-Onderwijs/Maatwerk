@@ -42,7 +42,8 @@ Provisional (built as recommended, to put to the user):
 - **c. Moving** (2026-12-26): drag (`leerlijn-slepen.ts`), the ⋮ menu and the arrow keys on the handle for a
   hoofdstuk; drag, a menu and the window "Inplannen" or "Verplaatsen" for an onderwerp. `ui/e2e/leerlijn.spec.ts`
   covers a to c, the drag also in WebKit.
+- d. Periodes: 1 to 5 under School, admin only. Core refuses fewer when a toets or PO of this school year or later is in a periode that would go (`locks::school`, message with periode and numbers); the card shows it before. One Periode field (`exam-fields.ts` `periodeField`) for the four forms, which M5.7 reuses, and the filter; a higher periode in use stays and shows. 1.3 keeps the field and shows 5 periodes: no minimum-version guard needed.
 
 ### Next action
 
-Sub-task d, the periodes: core first, tests first.
+Sub-task e: views and ARIA snapshots, catalogue, the specs that list the menu, WebKit, design spec 4.21; then the shots and the full gate.

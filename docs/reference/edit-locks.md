@@ -182,8 +182,13 @@ loose.
   halfway, the combination holds. After a merge numbers can be double: `renumber_plan` without a
   school finds those, and applying it finishes the work ("Nummers herstellen"). After a split
   there may be gaps, as after a removed exam; those stay.
+- The number of periodes (`periodes`, 1 to 5) goes up at any time. It goes down only when no toets
+  or PO of the current school year (from 1 August) or a later one sits in a periode that would go
+  (M5 decision 134). The refusal names those periodes with their numbers of toetsen and PO's.
+  Earlier years and hoofdstukken do not hold a periode. This check reads only the exams of these
+  years and refuses when one cannot be read.
 - A write that touches no vakken, jaarlagen, schoolsoorten, letters or combinations (a name, an
-  emoji, the voorzitter, the gastaccount, "Accepteren") reads no other file, so an unreadable one
+  emoji, the voorzitter, the gastaccount, "Accepteren", more periodes) reads no other file, so an unreadable one
   does not stop it.
 
 ### 2.9 Groups of an exam (`groepen`, 1.3, M3.4)

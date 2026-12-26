@@ -247,7 +247,10 @@ fn the_bestuur_sets_the_onderwerptelling_of_its_own_sectie() {
     };
     assert!(refused(put(&wi, periodes(4))));
     put(&admin, periodes(4)).unwrap();
-    for n in [2, 6] {
+    for n in [1, 2, 5] {
+        put(&admin, periodes(n)).unwrap();
+    }
+    for n in [0, 6] {
         assert!(matches!(
             put(&admin, periodes(n)),
             Err(Error::InvalidArgument { .. })

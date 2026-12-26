@@ -21,6 +21,8 @@ import {
   segmented,
   stepperField,
   wireKindBoxes,
+  chosenPeriode,
+  periodeField,
   wirePeriode,
 } from './exam-fields';
 import { showExamEditor } from './toets-edit';
@@ -101,10 +103,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           <label>Jaarlaag</label>
           ${segmented('jl-btn', 'jl', [1, 2, 3, 4, 5, 6], null)}
         </div>
-        <div class="u-mb-0 form-group">
-          <label>Periode</label>
-          ${segmented('per-btn', 'per', [1, 2, 3, 4, 5], null)}
-        </div>
+        ${periodeField(null)}
       </div>
       ${stepperField('Weging', 'f-eweging', { value: 1, step: 0.5, min: 0, max: 100 })}
       ${stepperField('Weging SE', 'f-eweging-se', { value: 1, step: 0.5, min: 0, max: 100 })}
@@ -249,7 +248,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           groepen: groepen.read(),
           n_term: nterm,
           weging_se: spinnerValue(el.querySelector<HTMLElement>('#f-eweging-se')),
-          periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null,
+          periode: chosenPeriode(el),
           ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
           structureMode: mode,
           questions: mode === 'total' ? totalQuestions(points) : blankQuestions(count),

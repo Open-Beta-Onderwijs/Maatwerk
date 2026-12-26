@@ -1,19 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Instellingen › School (a screen until step 45), the admin's school information: naam,
-// ondertitel, motto, the school's schoolsoorten, logo and watermark. Since step 53b (decision
+// ondertitel, motto, the school's schoolsoorten, the number of periodes (M5.6), logo and watermark. Since step 53b (decision
 // 171) plain fields without pencils: every change, the uploads too, waits for the save bar's
 // Opslaan, which saves over the version this page showed (C16).
 
+import { userMessage } from '../../bridge/errors';
 import { readPhoto } from '../../components/avatar';
 import { SCHOOLSOORTEN } from '../../domain/schoolsoort';
 import { fullName } from '../../domain/ids';
+import { aantalPeriodes } from '../../domain/periodes';
+import type { PeriodeGebruiken } from '../../domain/vak-catalogue';
 import { type School, Store, type StoreError } from '../../store';
 import { toast } from '../../shell/toast';
 import { applyWatermerk } from '../../shell/watermerk';
 import type { SettingsContext, SettingsPage } from '../../components/settings-menu';
 import { el } from '../../utils/dom';
 import { cardButton, formRow, settingsCard } from './card';
+import { periodesKaart } from './periodes-kaart';
 
 type TextField = 'naam' | 'ondertitel' | 'motto';
 type ImageField = 'logo' | 'watermerk';
@@ -45,6 +49,16 @@ const LOGO_ACCEPT = LOGO_TYPES.exts.map((ext) => `.${ext}`).join(',');
 // The largest logo or watermark: the core shows nothing bigger (review 18 m4).
 const MAX_IMAGE_MB = 5;
 
+/** What sits in each periode; null when that cannot be read, and the number then only goes up. */
+const readPeriodes = (): Promise<PeriodeGebruiken | null> =>
+  window.maatwerk.schoolUsage().then(
+    (u) => u.periodes,
+    (e: unknown) => {
+      console.error('[school]', e);
+      return null;
+    },
+  );
+
 const readImage = (rel: string | undefined) => (rel ? readPhoto(rel) : Promise.resolve(null));
 
 /** An image picked but not saved yet (decision 171: uploads wait for Opslaan). */
@@ -61,9 +75,10 @@ export async function renderSchool(
 ): Promise<SettingsPage> {
   container.replaceChildren(el('p', 'hint', 'Laden…'));
   const school: SchoolInfo = (await Store.loadSchool()) ?? {};
-  const [logoUrl, watermerkUrl] = await Promise.all([
+  const [logoUrl, watermerkUrl, gebruik] = await Promise.all([
     readImage(school.logo),
     readImage(school.watermerk),
+    readPeriodes(),
   ]);
 
   // Gegevens: naam, ondertitel, motto.
@@ -105,6 +120,9 @@ export async function renderSchool(
     toggles.append(b);
   }
   soorten.body.append(toggles);
+
+  const periodes = periodesKaart(() => ctx?.markDirty());
+  periodes.toon(school, gebruik);
 
   // Logo en watermerk: staged until Opslaan.
   const staged: Partial<Record<ImageField, StagedImage>> = {};
@@ -175,7 +193,7 @@ export async function renderSchool(
     'image/svg+xml,.svg',
   );
 
-  container.replaceChildren(gegevens.card, soorten.card, beelden.card);
+  container.replaceChildren(gegevens.card, soorten.card, periodes.card, beelden.card);
 
   return {
     async save() {
@@ -190,9 +208,11 @@ export async function renderSchool(
       );
       const soortenChanged = sortSoorten([...chosen]) !== loadedSoorten;
       const images = (['logo', 'watermerk'] as const).filter((f) => staged[f]);
+      const aantal = periodes.gekozen();
       const clash = (cur: School & SchoolInfo) =>
         changedText.some(([field]) => (cur[field] ?? '') !== (school[field] ?? '')) ||
         (soortenChanged && sortSoorten(cur.schoolsoort ?? []) !== loadedSoorten) ||
+        (aantal !== null && aantalPeriodes(cur) !== aantalPeriodes(school)) ||
         images.some((f) => (cur[f] ?? '') !== (school[f] ?? ''));
       const conflict = async (updatedBy?: string | null) => {
         const other = updatedBy
@@ -239,15 +259,21 @@ export async function renderSchool(
               ...list.filter((x) => !order.includes(x)),
             ];
           }
+          if (aantal !== null) cur.periodes = aantal;
           for (const field of images) cur[field] = staged[field]!.relPath;
         });
         Object.assign(school, saved);
       } catch (e) {
         const err = e as StoreError;
         if (err?.code === 'conflict') await conflict(err.updatedBy);
-        else toast('Opslaan mislukt.', 'error');
+        else {
+          toast(userMessage(e), 'error');
+          // A colleague may have put a toets in a periode that would go: shown as it is now.
+          if (aantal !== null) periodes.toon(school, await readPeriodes());
+        }
         return false;
       }
+      if (aantal !== null) periodes.toon(school, await readPeriodes());
       // The background follows at once (D29: the file school.json names).
       if (staged.watermerk) void applyWatermerk();
       delete staged.logo;

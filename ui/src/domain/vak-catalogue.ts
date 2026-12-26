@@ -49,12 +49,23 @@ export interface VakGebruik {
   hoofdstukken: number;
 }
 
+/** What sits in one periode (`locks::school::PeriodeUse` in core). */
+export interface PeriodeGebruik {
+  /** Of this school year and later: these hold the periode, as the PO's do. */
+  toetsen: number;
+  po: number;
+  /** Toetsen and PO's of earlier school years. */
+  eerder: number;
+  hoofdstukken: number;
+}
+export type PeriodeGebruiken = Partial<Record<string, PeriodeGebruik>>;
+
 /** `school_usage`: what uses each vak and sectie. */
 export interface SchoolUsage {
   vakken: Partial<Record<string, VakGebruik>>;
   secties: Partial<Record<string, { gebruikers: number; scores: number; items: number }>>;
-  /** Per periode: what stays above the number when that is lowered (M5 decision 49). */
-  periodes: Partial<Record<string, { toetsen: number; hoofdstukken: number }>>;
+  /** Per periode, for the number of periodes (M5 decisions 49 and 134). */
+  periodes: PeriodeGebruiken;
 }
 
 /** An exam or resit that gets another number (`renumber::Row` in core). */

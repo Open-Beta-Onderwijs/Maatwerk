@@ -287,9 +287,9 @@ pub fn problems(school: &Value) -> Vec<String> {
 pub(crate) fn instelling_problems(school: &Value) -> Vec<String> {
     let mut out = Vec::new();
     if let Some(p) = school.get("periodes")
-        && !p.as_u64().is_some_and(|n| (3..=5).contains(&n))
+        && !p.as_u64().is_some_and(|n| (1..=5).contains(&n))
     {
-        out.push("Het aantal periodes is geen getal van 3 tot 5".to_owned());
+        out.push("Het aantal periodes is geen getal van 1 tot 5".to_owned());
     }
     let secties = school.get("secties").and_then(Value::as_object);
     for (key, sectie) in secties.into_iter().flatten() {
@@ -307,7 +307,7 @@ pub fn periodes(school: &Value) -> u8 {
     school
         .get("periodes")
         .and_then(Value::as_u64)
-        .filter(|n| (3..=5).contains(n))
+        .filter(|n| (1..=5).contains(n))
         .map_or(5, |n| n as u8)
 }
 

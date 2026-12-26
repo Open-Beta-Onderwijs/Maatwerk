@@ -4,6 +4,7 @@
 // match. No DOM, so it has unit tests (filter-labels.test.ts).
 
 import { soortOptions, vakChoices } from '../domain/categories';
+import { periodeKeuzes } from '../domain/periodes';
 import { sectieKeys, sectieNaam, vakkenOf, vakSchool } from '../domain/vakken';
 
 export interface FilterOption {
@@ -63,10 +64,31 @@ export const KLAS_OPTIONS: readonly FilterOption[] = ['1', '2', '3', '4', '5', '
 
 /** The Toetsen Periode filter (user, 2026-12-10): the periodes a test can have, and none. */
 const GEEN_PERIODE = 'geen';
-export const PERIODE_OPTIONS: readonly FilterOption[] = [
+const PERIODE_OPTIONS: readonly FilterOption[] = [
   ...['1', '2', '3', '4', '5'].map((k) => ({ key: k, label: `Periode ${k}` })),
   { key: GEEN_PERIODE, label: 'Zonder periode' },
 ];
+
+/** Every periode on. */
+export const allePeriodes = (): Set<string> => new Set(PERIODE_OPTIONS.map((o) => o.key));
+
+/** The options of a school with `n` periodes, and the higher ones that the shown tests have. */
+export function periodeOptions(n: number, inGebruik: Iterable<unknown>): readonly FilterOption[] {
+  const shown = new Set([...periodeKeuzes(n, inGebruik).map(String), GEEN_PERIODE]);
+  return PERIODE_OPTIONS.filter((o) => shown.has(o.key));
+}
+
+/**
+ * The selection to keep when `shown` are the options. One that is not shown follows the others: on
+ * while nothing is filtered, else off, so it does not surprise in a year that does have it.
+ */
+export const periodeSelectie = (
+  shown: readonly FilterOption[],
+  on: ReadonlySet<string>,
+): Set<string> =>
+  shown.every((o) => on.has(o.key))
+    ? allePeriodes()
+    : new Set(shown.map((o) => o.key).filter((k) => on.has(k)));
 
 /** Whether a test with this periode passes the Periode filter. */
 export function matchesPeriode(

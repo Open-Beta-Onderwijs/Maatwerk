@@ -8,7 +8,6 @@ import {
   type FilterOption,
   KLAS_OPTIONS,
   type ObservatieOption,
-  PERIODE_OPTIONS,
   sectieOptions,
   ZONDER_OBSERVATIE,
 } from './filter-labels';
@@ -56,6 +55,7 @@ export interface GroupInputs {
   schoolsoortOptions: readonly string[];
   /** The vakken of the sectie, when it has several. */
   vakOpts: readonly FilterOption[];
+  periodeOpts: readonly FilterOption[];
   observatieOptions: readonly ObservatieOption[];
   /** Of a list tab: its choices, and the options of its Schoolsoort and Vak (empty: no group). */
   tab: TabGroups | null;
@@ -200,7 +200,7 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
     case 'jaarlaag':
       return multi('jaarlaag', 'Jaarlaag', KLAS_OPTIONS, state.jaarlagen, 'Geen jaarlaag');
     case 'periode':
-      return multi('periode', 'Periode', PERIODE_OPTIONS, state.periodes, 'Geen periode');
+      return multi('periode', 'Periode', g.periodeOpts, state.periodes, 'Geen periode');
     case 'observatie': {
       const keys = g.allObservatieKeys;
       return {

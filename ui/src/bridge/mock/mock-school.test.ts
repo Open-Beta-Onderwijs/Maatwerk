@@ -83,7 +83,7 @@ describe('instellingProblem', () => {
     const of = (next: unknown, old: unknown = school()) =>
       instellingProblem(files({ 'school.json': old }), next);
     const six = change((s) => (s.periodes = 6));
-    expect(of(change((s) => (s.periodes = 4)))).toBeNull();
+    for (const n of [1, 2, 4]) expect(of(change((s) => (s.periodes = n)))).toBeNull();
     expect(of(six)).toMatch(/^Het aantal periodes/);
     expect(of(six, six)).toBeNull();
     expect(of(change((s) => (s.secties = { wi: { onderwerpTelling: 'half' } })))).toBe(
@@ -149,7 +149,26 @@ describe('guardSchool', () => {
     expect(guardSchool(f, gone)).toMatch(/doorlopende leerlijn .*Naar een andere sectie kan wel/);
     const used = schoolUsage(f);
     expect(used.vakken['1024']).toMatchObject({ onderwerpen: 1, hoofdstukken: 1 });
-    expect(used.periodes).toEqual({ 4: { toetsen: 0, hoofdstukken: 1 } });
+    expect(used.periodes).toEqual({ 4: { toetsen: 0, po: 0, eerder: 0, hoofdstukken: 1 } });
+  });
+
+  /** M5 decision 134; the core's tests are the spec. */
+  it('keeps a periode with a toets or PO of this school year or later', () => {
+    const now = currentSchoolYear();
+    const periodes = (n: number) => school((s) => Object.assign(s, { periodes: n }));
+    const f = files({
+      [`${now}/exams/a.json`]: exam('a', 'Vwo', 401, { periode: '3' }),
+      [`${now}/exams/p.json`]: exam('p', 'Vwo', 402, { periode: 3, kind: 'po' }),
+      '2024-2025/exams/o.json': exam('o', 'Vwo', 401, { periode: 5 }),
+      'leerlijn/1024_vwo_x.json': { hoofdstukken: [{ id: 'hs-1', periodes: [5] }] },
+    });
+    expect(guardSchool(f, periodes(3))).toBeNull();
+    expect(guardSchool(f, periodes(2))).toContain('naar 2: ');
+    expect(guardSchool(f, periodes(2))).toContain('(periode 3: 1 toets en 1 PO)');
+    expect(schoolUsage(f).periodes).toEqual({
+      3: { toetsen: 1, po: 1, eerder: 0, hoofdstukken: 0 },
+      5: { toetsen: 0, po: 0, eerder: 1, hoofdstukken: 1 },
+    });
   });
 
   it('refuses a direct write that moves an exam to another category', () => {

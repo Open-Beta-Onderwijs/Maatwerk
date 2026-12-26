@@ -136,8 +136,8 @@ file restore on the start-up error screen.
 11. M3 decisions 57 and 61 (1.3): of `school.json` the bestuur changes only
     `secties.<own>.combinaties` and `combinatiesBevestigd`, and from 1.5 `onderwerpTelling` (M5
     decision 50). A write by anyone, the admin too, that adds a problem to the vakken or secties (`vakken::model::problems`, such as wiskunde A with
-    wiskunde D in one combination, or a `periodes` that is not 3-5) is refused with
-    `invalid_argument`.
+    wiskunde D in one combination, or a `periodes` that is not 1-5) is refused with
+    `invalid_argument`. Fewer periodes than the exams of this year need: `edit_locked` (`edit-locks.md` 2.8).
 
 12. M3 decision 90: a change of the combinations that touches toetsnummers goes through
     `renumber_plan` and `renumber_apply`, for the admin and the bestuur of that sectie: the rules of

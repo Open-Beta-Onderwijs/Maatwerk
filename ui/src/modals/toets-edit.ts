@@ -41,10 +41,11 @@ import {
   kindFields,
   LOCKED_TITLE,
   lockedObsBlock,
-  segmented,
   showLockedWegingSe,
   stepperField,
   wireKindBoxes,
+  chosenPeriode,
+  periodeField,
   wirePeriode,
 } from './exam-fields';
 import { examSteps, openNewExamModal } from './toets-nieuw';
@@ -253,10 +254,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         <input id="f-etitle2" type="text" value="${esc(exam.title)}" />
       </div>
       ${kindBoxFields({ pta: 'f-epta-btn', diag: 'f-ediag-btn' }, { pta: isPta, diag: isDiag }, lockTopFields)}
-      <div class="u-flex-none u-mb-0 form-group">
-        <label>Periode</label>
-        ${segmented('per-btn', 'per', [1, 2, 3, 4, 5], exam.periode, lockTopFields)}
-      </div>
+      ${periodeField(exam.periode, lockTopFields, 'u-flex-none')}
       ${vakField ? vakFieldHtml(withVak, lockTopFields ? LOCKED_TITLE : null) : ''}
       ${stepperField('Weging', 'f-eweging2', { value: weging, step: 0.5, min: 0, max: 100 }, lockTopFields)}
       ${stepperField('Weging SE', 'f-eweging-se2', { value: wegingSe, step: 0.5, min: 0, max: 100 }, lockTopFields)}
@@ -520,7 +518,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
               : {
                   ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
                   weging_se: spinnerValue(wegingSeEl),
-                  periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null,
+                  periode: chosenPeriode(el),
                 };
             const offered = new Set(availableObs.map((o) => o.id));
             const obs_ids = obsLocked

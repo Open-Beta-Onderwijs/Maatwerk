@@ -10,6 +10,7 @@ import {
   getPeriodeFilter,
   getTabFilter,
   setTabSoorten,
+  setToetsPeriodes,
 } from '../shell/filter-bar';
 import { resitsOf } from '../domain/attempts';
 import { attemptLabel, examNumber } from '../domain/exam-info';
@@ -161,6 +162,7 @@ function filteredExams(year: string): Exam[] {
     'toetsen',
     all.map((e) => examCategorie(e).schoolsoorten),
   );
+  setToetsPeriodes(all.map((e) => e.periode));
   const tab = getTabFilter('toetsen');
   return filterExams(all, {
     schoolsoort: tab.schoolsoort,

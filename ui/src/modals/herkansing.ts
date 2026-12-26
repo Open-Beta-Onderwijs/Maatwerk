@@ -21,9 +21,10 @@ import {
   kindBoxFields,
   kindFields,
   lockedObsBlock,
-  segmented,
   stepperField,
   wireKindBoxes,
+  chosenPeriode,
+  periodeField,
   wirePeriode,
 } from './exam-fields';
 import { showExamEditor } from './toets-edit';
@@ -242,10 +243,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
         <input id="f-sum-naam" type="text" value="${esc(parent.title)}" />
       </div>
       ${kindBoxFields({ pta: 'f-sum-pta', diag: 'f-sum-diag' }, { pta: parent.type === 'pta', diag: !!parent.diagnostic })}
-      <div class="u-flex-none u-mb-0 form-group">
-        <label>Periode</label>
-        ${segmented('per-btn', 'per', [1, 2, 3, 4, 5], parent.periode)}
-      </div>
+      ${periodeField(parent.periode, false, 'u-flex-none')}
       ${vakField ? vakFieldHtml(withVak) : ''}
     </div>
     <div class="u-gap-20 u-mt-10 form-row">
@@ -301,7 +299,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
             let widenObs: (() => Promise<void>) | null = null;
             let shared: Partial<Exam> = {
               ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
-              periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per ?? null,
+              periode: chosenPeriode(el),
               weging_se: spinnerValue(wegingSeEl),
             };
             if (vakControls) {

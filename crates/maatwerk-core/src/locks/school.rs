@@ -24,7 +24,7 @@ use crate::migrate_13::exams::stored_number;
 use crate::paths::RelPath;
 use crate::storage::Storage;
 use crate::vakken::items::{exam_categorie, exam_groups, exam_vakken, group_vak};
-use crate::vakken::model::{OWN_PREFIX, SchoolVakken, has_vakken};
+use crate::vakken::model::{OWN_PREFIX, SchoolVakken, has_vakken, periodes};
 
 /// How many items name a vak, over every year.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -75,20 +75,36 @@ pub struct SectieUse {
     pub items: u32,
 }
 
-/// What sits in one periode, over every year.
+/// What sits in one periode. The toetsen and PO's of this school year and later hold it (M5
+/// decision 134); those of earlier years and the hoofdstukken do not.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct PeriodeUse {
     pub toetsen: u32,
+    pub po: u32,
+    /// Toetsen and PO's of earlier school years.
+    pub eerder: u32,
     /// Each at its last periode.
     pub hoofdstukken: u32,
+}
+
+impl PeriodeUse {
+    /// "2 toetsen en 1 PO".
+    fn describe(&self) -> String {
+        [(self.toetsen, "toets", "toetsen"), (self.po, "PO", "PO's")]
+            .into_iter()
+            .filter(|(n, _, _)| *n > 0)
+            .map(|(n, one, many)| format!("{n} {}", if n == 1 { one } else { many }))
+            .collect::<Vec<_>>()
+            .join(" en ")
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct SchoolUsage {
     pub vakken: BTreeMap<String, VakUse>,
     pub secties: BTreeMap<String, SectieUse>,
-    /// Per periode: what stays above the number of periodes when that is lowered (M5 decision
-    /// 49). It stays there and stays visible.
+    /// What holds each periode, and what stays in it, still visible, when the number of periodes
+    /// is lowered (M5 decisions 49 and 134).
     pub periodes: BTreeMap<u8, PeriodeUse>,
 }
 
@@ -151,10 +167,32 @@ fn opdrachten(storage: &Storage) -> Result<Vec<Value>> {
 
 /// What uses the vakken and secties of the school (admin only: the command checks it).
 pub fn school_usage(storage: &Storage) -> Result<SchoolUsage> {
-    usage(storage, &years(storage)?)
+    usage(storage, &years(storage)?, &this_year())
 }
 
-fn usage(storage: &Storage, years: &[Year]) -> Result<SchoolUsage> {
+fn this_year() -> String {
+    crate::renumber::school_year(std::time::SystemTime::now())
+}
+
+/// The periode of an exam or PO, a number or a text in the file.
+fn exam_periode(exam: &Value) -> Option<u8> {
+    exam.get("periode")
+        .and_then(text_or_number)
+        .and_then(|p| p.trim().parse().ok())
+}
+
+fn count_periode(out: &mut BTreeMap<u8, PeriodeUse>, exam: &Value, earlier: bool) {
+    let Some(p) = exam_periode(exam) else { return };
+    let used = out.entry(p).or_default();
+    match (earlier, text(exam, "kind") == "po") {
+        (true, _) => used.eerder += 1,
+        (false, true) => used.po += 1,
+        (false, false) => used.toetsen += 1,
+    }
+}
+
+/// `current`: the school year of today.
+fn usage(storage: &Storage, years: &[Year], current: &str) -> Result<SchoolUsage> {
     let mut out = SchoolUsage::default();
     let once = |list: Vec<String>| list.into_iter().collect::<BTreeSet<_>>();
     for year in years {
@@ -167,10 +205,7 @@ fn usage(storage: &Storage, years: &[Year]) -> Result<SchoolUsage> {
             for vak in once(exam_vakken(e)) {
                 out.vakken.entry(vak).or_default().toetsen += 1;
             }
-            let periode = e.get("periode").and_then(text_or_number);
-            if let Some(p) = periode.and_then(|p| p.parse().ok()) {
-                out.periodes.entry(p).or_default().toetsen += 1;
-            }
+            count_periode(&mut out.periodes, e, year.name.as_str() < current);
         }
         for item in year.groups.iter().chain(&year.exams) {
             sectie_use(&mut out, &text(item, "subject")).items += 1;
@@ -274,6 +309,9 @@ pub(super) fn guard_school(storage: &Storage, rel: &RelPath, new: &Value) -> Res
     let Some(old) = json(storage, rel)? else {
         return Ok(());
     };
+    if let Some(message) = periodes_held(storage, &old, new)? {
+        return Err(refuse(rel, message));
+    }
     // A school of 1.2 gets its vakken from the migration.
     if !has_vakken(&old) {
         return Ok(());
@@ -283,8 +321,7 @@ pub(super) fn guard_school(storage: &Storage, rel: &RelPath, new: &Value) -> Res
         return Ok(());
     }
     let years = years(storage)?;
-    let current = crate::renumber::school_year(std::time::SystemTime::now());
-    if let Some(message) = problem(storage, &old, &new, &years, &current)? {
+    if let Some(message) = problem(storage, &old, &new, &years, &this_year())? {
         return Err(refuse(rel, message));
     }
     let moved = |y: &Year| {
@@ -301,6 +338,39 @@ pub(super) fn guard_school(storage: &Storage, rel: &RelPath, new: &Value) -> Res
         ));
     }
     Ok(())
+}
+
+/// Why the school may not go to fewer periodes: a toets or PO of this school year or later in one
+/// that would go (M5 decision 134). Reads only those exams, and fails closed.
+fn periodes_held(storage: &Storage, old: &Value, new: &Value) -> Result<Option<String>> {
+    let (from, to) = (periodes(old), periodes(new));
+    if to >= from {
+        return Ok(None);
+    }
+    let current = this_year();
+    let mut used = BTreeMap::new();
+    for year in storage
+        .try_list_years()
+        .map_err(|e| unreadable("de gedeelde map", &e))?
+    {
+        if year < current {
+            continue;
+        }
+        for exam in all_json(storage, &format!("{year}/exams"))? {
+            count_periode(&mut used, &exam, false);
+        }
+    }
+    let held: Vec<String> = used
+        .range(to + 1..=from)
+        .map(|(p, u)| format!("periode {p}: {}", u.describe()))
+        .collect();
+    Ok((!held.is_empty()).then(|| {
+        format!(
+            "Het aantal periodes kan niet naar {to}: er staan toetsen of PO's van dit schooljaar \
+             of later in een periode die dan vervalt ({}).",
+            held.join("; ")
+        )
+    }))
 }
 
 thread_local! {
@@ -330,7 +400,7 @@ pub(crate) fn problem(
     years: &[Year],
     current: &str,
 ) -> Result<Option<String>> {
-    let usage = usage(storage, years)?;
+    let usage = usage(storage, years, current)?;
     let found = vak_moved(old, new, &usage)
         .or_else(|| sectie_removed(old, new, &usage))
         .or_else(|| exam_split(old, new, years));
@@ -864,22 +934,133 @@ mod tests {
         use crate::eindtermen::testdata::{LEERLIJN, leerlijn_json};
         let (_t, s, _) = start();
         put(&s, LEERLIJN, leerlijn_json());
-        for (id, periode) in [("a", json!(4)), ("b", json!("4")), ("c", json!(null))] {
-            let mut e = exam(id, "Vwo", &["1025"], 401);
-            e["periode"] = periode;
-            put_old(&s, &format!("2025-2026/exams/{id}.json"), e);
+        let current = this_year();
+        for (id, year, periode) in [
+            ("a", current.as_str(), json!(4)),
+            ("b", "2099-2100", json!("4")),
+            ("c", current.as_str(), json!(null)),
+            ("d", "2020-2021", json!(4)),
+        ] {
+            put_in(&s, year, id, periode, "toets");
         }
+        put_in(&s, &current, "p", json!(4), "po");
+        put_in(&s, "2020-2021", "q", json!(5), "po");
         let used = school_usage(&s).unwrap();
-        let of = |toetsen, hoofdstukken| PeriodeUse {
+        let of = |toetsen, po, eerder, hoofdstukken| PeriodeUse {
             toetsen,
+            po,
+            eerder,
             hoofdstukken,
         };
         // Of a hoofdstuk over two periodes the last one counts.
         assert_eq!(
             used.periodes,
-            BTreeMap::from([(2, of(0, 1)), (3, of(0, 2)), (4, of(2, 0))])
+            BTreeMap::from([
+                (2, of(0, 0, 0, 1)),
+                (3, of(0, 0, 0, 2)),
+                (4, of(2, 1, 1, 0)),
+                (5, of(0, 0, 1, 0))
+            ])
         );
         assert_eq!(used.vakken["1025"].hoofdstukken, 3);
+    }
+
+    fn put_in(s: &Storage, year: &str, id: &str, periode: Value, kind: &str) {
+        let mut e = exam(id, "Vwo", &["1025"], 401);
+        e["periode"] = periode;
+        e["kind"] = json!(kind);
+        put_old(s, &format!("{year}/exams/{id}.json"), e);
+    }
+
+    fn with_periodes(school: &Value, n: u8) -> Value {
+        let mut next = school.clone();
+        next["periodes"] = json!(n);
+        next
+    }
+
+    /// M5 decision 134, the user's example: an exam in periode 3 lets 5 go to 3, not to 2.
+    #[test]
+    fn an_exam_keeps_its_periode() {
+        for periode in [json!(3), json!("3")] {
+            let (_t, s, school) = start();
+            put_in(&s, &this_year(), "e", periode, "toets");
+            for n in [2, 1] {
+                assert_eq!(
+                    locked(write(&s, &with_periodes(&school, n))),
+                    format!(
+                        "Het aantal periodes kan niet naar {n}: er staan toetsen of PO's van dit \
+                         schooljaar of later in een periode die dan vervalt (periode 3: 1 toets)."
+                    )
+                );
+            }
+            write(&s, &with_periodes(&school, 3)).unwrap();
+            // The setting is now 3: the lock is on every lower number still.
+            assert!(locked(write(&s, &with_periodes(&school, 2))).contains("periode 3"));
+            for n in [4, 5] {
+                write(&s, &with_periodes(&school, n)).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn the_lock_names_each_periode_with_its_toetsen_and_pos() {
+        let (_t, s, school) = start();
+        let year = this_year();
+        for (id, year, periode, kind) in [
+            ("a", year.as_str(), 3, "toets"),
+            ("b", "2099-2100", 3, "toets"),
+            ("c", year.as_str(), 3, "po"),
+            ("d", year.as_str(), 5, "po"),
+            ("e", year.as_str(), 1, "toets"),
+        ] {
+            put_in(&s, year, id, json!(periode), kind);
+        }
+        assert!(
+            locked(write(&s, &with_periodes(&school, 2)))
+                .contains("(periode 3: 2 toetsen en 1 PO; periode 5: 1 PO)")
+        );
+        assert!(locked(write(&s, &with_periodes(&school, 4))).contains("(periode 5: 1 PO)"));
+    }
+
+    /// An exam of an earlier year and a hoofdstuk stay where they are, and stay visible.
+    #[test]
+    fn an_earlier_year_and_a_hoofdstuk_do_not_hold_a_periode() {
+        use crate::eindtermen::testdata::{LEERLIJN, leerlijn_json};
+        let (_t, s, school) = start();
+        put(&s, LEERLIJN, leerlijn_json());
+        put_in(&s, "2020-2021", "e", json!(5), "toets");
+        put_in(&s, &this_year(), "f", json!(null), "toets");
+        for n in [4, 2, 1] {
+            write(&s, &with_periodes(&school, n)).unwrap();
+        }
+    }
+
+    /// Also for a school that has no vakken yet.
+    #[test]
+    fn the_lock_on_the_periodes_needs_no_vakken() {
+        let (_t, s) = setup();
+        write(&s, &json!({ "naam": "School" })).unwrap();
+        put_in(&s, &this_year(), "e", json!(4), "toets");
+        assert!(locked(write(&s, &json!({ "periodes": 3 }))).contains("periode 4"));
+        write(&s, &json!({ "periodes": 4 })).unwrap();
+    }
+
+    #[test]
+    fn an_exam_that_cannot_be_read_refuses_fewer_periodes() {
+        let half = |s: &Storage, year: &str| {
+            let path = s
+                .physical_path(&rel(&format!("{year}/exams/x.json")))
+                .unwrap();
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, b"{ half").unwrap();
+        };
+        let (_t, s, school) = start();
+        // One of an earlier year has no say.
+        half(&s, "2020-2021");
+        write(&s, &with_periodes(&school, 4)).unwrap();
+        half(&s, &this_year());
+        assert!(locked(write(&s, &with_periodes(&school, 3))).contains("onleesbaar"));
+        write(&s, &with_periodes(&school, 5)).unwrap();
     }
 
     #[test]
