@@ -92,7 +92,7 @@ const zonderDelen = (items: LeerlijnItems, ids: readonly string[]): string[] =>
 
 /**
  * Refuses when a colleague chose otherwise in a (sub)domein of which the user takes something out:
- * what goes is not there any more, but its whole or a part of it is.
+ * what goes is not there any more, but its whole or a part of it came, or would come back now.
  */
 function weigerAnders(
   nu: readonly string[],
@@ -100,11 +100,14 @@ function weigerAnders(
   { erbij, eraf }: Pick<HoofdstukGegevens, 'erbij' | 'eraf'>,
   items: LeerlijnItems,
 ): void {
-  const nieuw = nu.filter((x) => !was.includes(x) && !erbij.includes(x));
+  const anders = [
+    ...nu.filter((x) => !was.includes(x) && !erbij.includes(x)),
+    ...erbij.filter((x) => !nu.includes(x)),
+  ];
   for (const x of eraf)
     if (
       !nu.includes(x) &&
-      nieuw.some((y) => boven(items, x).includes(y) || boven(items, y).includes(x))
+      anders.some((y) => boven(items, x).includes(y) || boven(items, y).includes(x))
     )
       throw new Error(
         'Een collega heeft de onderwerpen van dit hoofdstuk intussen ook gewijzigd. Sluit dit ' +
@@ -132,6 +135,25 @@ function wissel(
   return zonderDelen(items, [...out, ...nog]);
 }
 
+/** What the page knows of the items, and what its plan can take from. */
+export interface Bron {
+  items: LeerlijnItems;
+  boom: readonly KeuzeDomein[];
+}
+
+/**
+ * When `item` completes a (sub)domein in `hs`, that takes the place of its parts, as "Hoofdstuk
+ * bewerken" would store it (user, 2026-12-26). Returns its id; null while something is missing.
+ */
+function maakHeel(hs: Hoofdstuk, { items, boom }: Bron, item: string): string | null {
+  const compleet = itemsVan(boom, vinkjes(boom, hs.items));
+  const heel = boven(items, item).find((x) => compleet.includes(x));
+  if (heel === undefined || hs.items.includes(heel)) return null;
+  const eraf = hs.items.filter((x) => boven(items, x).includes(heel));
+  hs.items = wissel(hs.items, { erbij: [heel], eraf }, items);
+  return heel;
+}
+
 /**
  * `was`: the hoofdstuk as the window opened with it, so that only what the user changed is written;
  * null: a new one, which needs a name.
@@ -140,8 +162,9 @@ export function bewaarHoofdstuk(
   plan: Leerlijn,
   was: Hoofdstuk | null,
   g: HoofdstukGegevens,
-  items: LeerlijnItems,
+  bekend: Bron,
 ): string {
+  const { items } = bekend;
   const old = was && vind(plan, was.id);
   const getypt = g.naam.trim().replace(/\s+/g, ' ');
   if (!getypt && (!was || was.naam !== undefined)) throw new Error('Vul een naam in.');
@@ -163,6 +186,8 @@ export function bewaarHoofdstuk(
   hs.jaarlaag = naar.jaarlaag;
   hs.periodes = [...naar.periodes];
   hs.items = wissel(hs.items, g, items);
+  // With what a colleague added, a (sub)domein can be all there.
+  for (const x of g.erbij) maakHeel(hs, bekend, x);
   ruimOp(plan);
   return hs.id;
 }
@@ -253,21 +278,6 @@ function doel(plan: Leerlijn, plek: Plek): Hoofdstuk {
   return hs;
 }
 
-/** What the page knows of the items, and what its plan can take from. */
-export interface Bron {
-  items: LeerlijnItems;
-  boom: readonly KeuzeDomein[];
-}
-
-/**
- * The (sub)domein that `item` completes among `ids`, as "Hoofdstuk bewerken" would store it (user,
- * 2026-12-26); null while something of it is missing.
- */
-function vultAan({ items, boom }: Bron, ids: readonly string[], item: string): string | null {
-  const heel = itemsVan(boom, vinkjes(boom, ids));
-  return boven(items, item).find((x) => heel.includes(x)) ?? null;
-}
-
 /**
  * Puts an item somewhere: from the hoofdstuk `van`, or null when it is planned (once more). Before
  * the item `voor`, else at the end. A whole (sub)domein takes the place of its parts there; so does
@@ -300,11 +310,7 @@ export function plaatsItem(
   let heel: string | null = null;
   if (naar !== bron) {
     naar.items = zonderDelen(items, naar.items);
-    heel = vultAan(bekend, naar.items, item);
-    if (heel !== null) {
-      const eraf = naar.items.filter((x) => boven(items, x).includes(heel!));
-      naar.items = wissel(naar.items, { erbij: [heel], eraf }, items);
-    }
+    heel = maakHeel(naar, bekend, item);
   }
   ruimOp(plan);
   return heel;

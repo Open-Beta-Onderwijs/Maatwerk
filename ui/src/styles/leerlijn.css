@@ -468,9 +468,10 @@ button.ll-chip__naam {
   bottom: -6px;
 }
 
-/* What is not planned stays beside the grid while that scrolls. */
+/* What is not planned stays beside the grid while that scrolls. Not when it is only read: nothing in
+   it takes the focus then, so the keyboard could not scroll it. */
 @media (min-width: 1201px) {
-  .ll-rest {
+  .ll-rest:not(.ll-rest--lezen) {
     position: sticky;
     top: calc(var(--fs-top, 120px) + 4px);
     max-height: calc(100vh - var(--topbar-h) - var(--fs-top, 120px) - 16px);

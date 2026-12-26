@@ -91,7 +91,7 @@ export function openHoofdstuk(p: LeerlijnPagina, { hs, plek, bij }: HoofdstukVen
       plan,
       hs,
       { naam: naam.value, jaarlaag: klas.value, periodes, ...keuzeVerschil(boom, items, aan) },
-      p.items,
+      p,
     );
   };
   const velden = () => JSON.stringify([naam.value.trim(), klas.value, periodes]);

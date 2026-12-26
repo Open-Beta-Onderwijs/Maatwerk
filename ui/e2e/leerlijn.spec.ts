@@ -81,6 +81,8 @@ test('a docent reads the leerlijn, with the same look and tooltips', async ({ pa
   await expect(
     rest(page).locator('button, [tabindex], [draggable="true"], [title], [aria-haspopup]'),
   ).toHaveCount(0);
+  // Nothing in it takes the focus, so it has no scroll bar of its own.
+  await expect(rest(page)).toHaveCSS('overflow-y', 'visible');
   await expect(p.locator('.ll-raster').getByRole('button')).toHaveCount(0);
   await expect(p.getByRole('button', { name: '+ Hoofdstuk' })).toHaveCount(0);
 

@@ -446,7 +446,7 @@ export function rest(p: Raster): HTMLElement | null {
   }
   const el = h(
     'section',
-    { class: 'll-rest', 'aria-label': 'Nog niet ingepland' },
+    { class: `ll-rest${p.mag ? '' : ' ll-rest--lezen'}`, 'aria-label': 'Nog niet ingepland' },
     h('h3', {}, 'Nog niet ingepland'),
     h(
       'p',
