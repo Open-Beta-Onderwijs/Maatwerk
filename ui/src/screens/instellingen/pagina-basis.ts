@@ -157,7 +157,7 @@ export abstract class PaginaBasis implements LijstPagina {
   protected async sla<T>(
     schrijf: () => Promise<T>,
     alsnog: (data: T) => void,
-    done?: string,
+    done?: string | (() => string),
   ): Promise<boolean> {
     if (!(await magOpslaan(this.wat))) return false;
     let data: T;
@@ -179,7 +179,7 @@ export abstract class PaginaBasis implements LijstPagina {
       );
       return true;
     }
-    if (done) toast(done, 'success');
+    if (done) toast(typeof done === 'function' ? done() : done, 'success');
     return true;
   }
 }

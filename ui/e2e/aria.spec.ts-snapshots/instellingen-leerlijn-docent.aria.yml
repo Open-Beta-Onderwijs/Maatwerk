@@ -99,4 +99,67 @@
               - note: C Beweging en energie heel domein (herhaling)
             - listitem:
               - note: X1 Rekenen en meten heel domein (herhaling)
+    - region "Nog niet ingepland":
+      - heading "Nog niet ingepland" [level=3]
+      - paragraph: Wat hier staat, heeft nog geen plek in de leerlijn.
+      - heading "A Vaardigheden" [level=4]
+      - list "A Vaardigheden":
+        - listitem: A1 Informatievaardigheden gebruiken
+        - listitem: A2 Communiceren
+        - listitem: A3 Reflecteren op leren
+        - listitem: A4 Studie en beroep
+        - listitem: A5 Onderzoeken
+        - listitem: A6 Ontwerpen
+        - listitem: A7 Modelvorming
+        - listitem: A8 Significante cijfers
+        - listitem: A9 Waarderen en oordelen
+        - listitem: A10 Kennisontwikkeling en -toepassing
+        - listitem: A11 Technisch-instrumentele vaardigheden
+        - listitem: A12 Rekenkundige en wiskundige vaardigheden
+        - listitem: A13 Vaktaal
+        - listitem: A14 Vakspecifiek gebruik van de computer
+        - listitem: A15 Eenheden omrekenen en afleiden
+        - listitem: A15 Helling en oppervlakte bij een grafiek
+        - listitem: A15 Orde van grootte schatten
+      - heading "B Beeld- en geluidstechniek" [level=4]
+      - list "B Beeld- en geluidstechniek":
+        - listitem: B2 Elektromagnetisch spectrum
+        - listitem: B2 Soorten ioniserende straling
+        - listitem: B2 Vervalvergelijkingen
+        - listitem: B2 Activiteit en halveringstijd
+        - listitem: B3 Spiegeling en breking
+        - listitem: B3 Lenzen en beeldvorming
+        - listitem: B3 Interferentie van licht
+      - heading "D Materialen" [level=4]
+      - list "D Materialen":
+        - listitem: D1 Warmtetransport en isolatie
+        - listitem: D1 Temperatuur en absoluut nulpunt
+        - listitem: D2 Toepassingen van functionele materialen
+      - heading "E Aarde en heelal" [level=4]
+      - list "E Aarde en heelal":
+        - listitem: E1 Zonnestelsel en hemelbanen
+        - listitem: E1 Cirkelbewegingen
+        - listitem: E1 Gravitatiekracht en valversnelling
+        - listitem: E1 Banen van planeten en satellieten
+        - listitem: E2 Aarde en klimaat
+      - heading "F Menselijk lichaam" [level=4]
+      - list "F Menselijk lichaam":
+        - listitem: F Menselijk lichaam
+      - heading "G Meten en regelen" [level=4]
+      - list "G Meten en regelen":
+        - listitem: G2 Sensoren en verwerkers
+        - listitem: G2 Meet-, stuur- en regelsystemen
+        - listitem: G2 Automatisch systeem ontwerpen
+      - heading "H Natuurkunde en technologie" [level=4]
+      - list "H Natuurkunde en technologie":
+        - listitem: H Technologie en natuurkunde
+        - listitem: H Natuurkundige principes in techniek
+      - heading "I Onderzoek en ontwerp" [level=4]
+      - list "I Onderzoek en ontwerp":
+        - listitem: I1 Experiment
+        - listitem: I2 Modelstudie
+        - listitem: I3 Ontwerp
+      - heading "X2 Practicum" [level=4]
+      - list "X2 Practicum":
+        - listitem: X2 Meetverslag
     - status

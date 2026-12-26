@@ -75,7 +75,12 @@ test('a docent reads the leerlijn, with the same look and tooltips', async ({ pa
   await expect(p.getByText('Alleen lezen')).toBeVisible();
   await expect(p.getByText('Huidig programma · 4 periodes · 6 hoofdstukken')).toBeVisible();
   await expect(p.getByText(/^Periode \d$/)).toHaveCount(4);
-  await expect(rest(page)).toHaveCount(0);
+  // What is not planned yet, to read only.
+  await expect(rest(page)).toContainText('Wat hier staat, heeft nog geen plek in de leerlijn.');
+  await expect(rest(page).getByRole('list', { name: 'X2 Practicum' })).toHaveText('X2Meetverslag');
+  await expect(
+    rest(page).locator('button, [tabindex], [draggable="true"], [title], [aria-haspopup]'),
+  ).toHaveCount(0);
   await expect(p.locator('.ll-raster').getByRole('button')).toHaveCount(0);
   await expect(p.getByRole('button', { name: '+ Hoofdstuk' })).toHaveCount(0);
 
@@ -86,7 +91,7 @@ test('a docent reads the leerlijn, with the same look and tooltips', async ({ pa
   const tip = page.getByRole('tooltip');
   await expect(tip).toContainText(
     'Een deel van dit subdomein is gekozen. Nieuwe onderwerpen komen niet vanzelf in dit ' +
-      'hoofdstuk; ze zijn dan nog niet ingepland.',
+      'hoofdstuk; ze staan bij “Nog niet ingepland”.',
   );
   await kaart(page, 'H3 Elektriciteit').getByText('heel subdomein').hover();
   await expect(tip).toContainText('Het hele subdomein is gekozen.');
@@ -394,6 +399,55 @@ test('an onderwerp that is not planned: a click asks for the place', async ({ pa
   ).toContainText('Lenzen en beeldvorming');
 });
 
+/** H1 misses only "Omrekenen van eenheden" of X1.1; "Voorvoegsels" comes back in klas 5. */
+const BIJNA = (id: IdVan): Hoofdstuk[] => [
+  hs('hs-1', 'H1 Beweging', '4', [1], [id('Eenparige beweging'), 'ow-e2', id('Soorten krachten')]),
+  hs('hs-2', 'H2 Meten', '5', [1], ['ow-e2', 'ow-e4']),
+];
+
+test('the last missing onderwerp makes it whole, by the menu and the window too', async ({
+  page,
+}) => {
+  await open(page, { hoofdstukken: BIJNA });
+  const h1 = async () => (await hoofdstuk(page, 'H1 Beweging')).items;
+  const [een, , soorten] = await h1();
+  const inplannen = async (naam: RegExp) => {
+    await rest(page).getByRole('button', { name: naam }).click();
+    const d = venster(page, 'Inplannen');
+    await d.getByLabel('Plek').selectOption('H1 Beweging (periode 1)');
+    await d.getByRole('button', { name: 'Inplannen' }).click();
+    await expect(d).toHaveCount(0);
+  };
+  await inplannen(/Omrekenen van eenheden/);
+  await expect(page.locator('.toast').last()).toHaveText(
+    'Ingepland. Het hele subdomein X1.1 Eenheden staat er nu in.',
+  );
+  expect(await h1()).toEqual([een, 'sub-1', soorten]);
+
+  // The only onderwerp of a domein.
+  await inplannen(/Meetverslag/);
+  expect(await h1()).toEqual([een, 'sub-1', soorten, 'dom-2']);
+
+  // The last subdomein that a domein missed, by the menu; where it came from only that one goes.
+  await kaart(page, 'H2 Meten')
+    .getByRole('button', { name: /^Raaklijn tekenen/ })
+    .click();
+  await page.getByRole('menuitem', { name: 'Verplaatsen…' }).click();
+  const d = venster(page, 'Verplaatsen');
+  await d.getByLabel('Plek').selectOption('H1 Beweging (periode 1)');
+  await d.getByRole('button', { name: 'Verplaatsen' }).click();
+  await expect(d).toHaveCount(0);
+  expect(await h1()).toEqual([een, 'dom-1', soorten, 'dom-2']);
+  expect((await hoofdstuk(page, 'H2 Meten')).items).toEqual(['ow-e2']);
+
+  // One of them out again: a part.
+  await kies(page, 'H1 Beweging', 'Bewerken');
+  await venster(page).getByRole('checkbox', { name: 'Voorvoegsels' }).uncheck();
+  await venster(page).getByRole('button', { name: 'Opslaan' }).click();
+  await expect(venster(page)).toHaveCount(0);
+  expect(await h1()).toEqual([een, 'ow-e3', 'sub-2', soorten, 'dom-2']);
+});
+
 test.describe('dragging', () => {
   test.use({ viewport: HOOG });
   /** Where periode `n` of four is in a row, near its bottom edge. */
@@ -432,6 +486,28 @@ test.describe('dragging', () => {
     await expect
       .poll(async () => (await staan(page)).slice(0, 2))
       .toEqual(['- 4.1', 'H1 Beweging 4.1']);
+  });
+
+  test('the last missing onderwerp of a subdomein makes it whole', async ({ page }) => {
+    await open(page, { hoofdstukken: BIJNA });
+    const h1 = kaart(page, 'H1 Beweging');
+    const [een, , soorten] = (await hoofdstuk(page, 'H1 Beweging')).items;
+    await expect(h1.getByRole('list', { name: 'X1.1 Eenheden: 1 van 2 gekozen' })).toBeVisible();
+    await rest(page)
+      .getByRole('button', { name: /Omrekenen van eenheden/ })
+      .dragTo(h1, { targetPosition: { x: 40, y: 10 } });
+    const heel = h1.getByRole('button', { name: 'X1.1 Eenheden heel subdomein (introductie)' });
+    await expect(heel).toBeVisible();
+    await expect(heel).toBeFocused();
+    await expect(gezegd(page)).toHaveText(
+      '“Omrekenen van eenheden” staat nu in “H1 Beweging”. ' +
+        'Het hele subdomein X1.1 Eenheden staat er nu in.',
+    );
+    expect((await hoofdstuk(page, 'H1 Beweging')).items).toEqual([een, 'sub-1', soorten]);
+    await expect(rest(page)).not.toContainText('Omrekenen van eenheden');
+    await expect(
+      kaart(page, 'H2 Meten').getByRole('button', { name: 'Voorvoegsels (herhaling)' }),
+    ).toBeVisible();
   });
 
   test('an onderwerp to a hoofdstuk, to a periode without one, and back', async ({ page }) => {

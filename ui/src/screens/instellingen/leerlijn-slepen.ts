@@ -14,11 +14,12 @@ import {
   plaatsItem,
   type Plek,
 } from '../../domain/leerlijn';
-import type { LeerlijnPagina } from '../../modals/leerlijn/pagina';
+import { boven, heelGeworden } from '../../domain/leerlijn-items';
+import type { Gezegd, LeerlijnPagina } from '../../modals/leerlijn/pagina';
 
 export interface Sleper extends LeerlijnPagina {
   /** A change from the grid itself; the focus to the first of `focus` that is there. */
-  wijzig(change: (plan: Leerlijn) => void, gezegd: string, ...focus: string[]): Promise<void>;
+  wijzig(change: (plan: Leerlijn) => void, gezegd: Gezegd, ...focus: string[]): Promise<void>;
 }
 
 type Last =
@@ -92,13 +93,18 @@ export function ontvang(p: Sleper, cellen: HTMLElement, jaarlaag: string, kolomm
       const voor = chip?.dataset.item ?? null;
       if (!daar && periode > p.periodes) return null;
       const plek: Plek = daar ? { hoofdstuk: daar.id } : { jaarlaag, periode };
+      let heel: string | null = null;
       return {
         licht: [[daar ? kaart : randen[periode - 1], 'is-doel']] as const,
-        change: (plan: Leerlijn) => plaatsItem(plan, p.items, id, van, plek, voor),
-        gezegd: `“${p.items.get(id)?.naam ?? ''}” staat nu in ${
-          daar ? `“${hoofdstukNaam(daar)}”` : `klas ${jaarlaag}, periode ${periode}`
-        }.`,
-        focus: daar ? [`chip:${daar.id}:${id}`] : [],
+        change: (plan: Leerlijn) => {
+          heel = plaatsItem(plan, p, id, van, plek, voor);
+        },
+        gezegd: () =>
+          `“${p.items.get(id)?.naam ?? ''}” staat nu in ${
+            daar ? `“${hoofdstukNaam(daar)}”` : `klas ${jaarlaag}, periode ${periode}`
+          }.${heelGeworden(p.items, heel)}`,
+        // It can have made what holds it whole.
+        focus: daar ? [id, ...boven(p.items, id)].map((x) => `chip:${daar.id}:${x}`) : [],
       };
     }
     const { id, greep } = last;

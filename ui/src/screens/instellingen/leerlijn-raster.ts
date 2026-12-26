@@ -231,8 +231,7 @@ function uitlegDeel(p: Raster, x: LeerlijnItem, b: Extract<Blok, { deel: string 
       `“${hoofdstukNaam(elders)}” (klas ${elders.jaarlaag}), waar het hele ${heelNaam(elders, x)} staat.`
     );
   if (x.soort === 'subdomein' || !b.in.some((y) => 'deel' in y || isGeheel(p, y.item))) {
-    const waar = p.mag ? 'ze staan bij “Nog niet ingepland”' : 'ze zijn dan nog niet ingepland';
-    return `${eerst} Nieuwe onderwerpen komen niet vanzelf in dit hoofdstuk; ${waar}.`;
+    return `${eerst} Nieuwe onderwerpen komen niet vanzelf in dit hoofdstuk; ze staan bij “Nog niet ingepland”.`;
   }
   return b.in.some((y) => 'item' in y)
     ? `${eerst} Een nieuw onderwerp hoort alleen vanzelf bij dit hoofdstuk als het in een subdomein komt dat hier heel is gekozen.`
@@ -436,7 +435,7 @@ export function raster(p: Raster): HTMLElement {
   return el;
 }
 
-/** "Nog niet ingepland", per domein; null when all of it has a place. */
+/** "Nog niet ingepland", per domein; null when all of it has a place. A docent only reads it. */
 export function rest(p: Raster): HTMLElement | null {
   const open = p.stand.nietIngepland.flatMap((id) => p.items.get(id) ?? []);
   if (!open.length) return null;
@@ -452,7 +451,9 @@ export function rest(p: Raster): HTMLElement | null {
     h(
       'p',
       { class: 'et-uitleg' },
-      'Sleep naar een hoofdstuk of een periode, of klik om een plek te kiezen.',
+      p.mag
+        ? 'Sleep naar een hoofdstuk of een periode, of klik om een plek te kiezen.'
+        : 'Wat hier staat, heeft nog geen plek in de leerlijn.',
     ),
     ...[...groepen].flatMap(([id, list]) => {
       const kop = naamMetCode(p.items.get(id) ?? { code: '', naam: 'Zonder domein' });
@@ -466,7 +467,7 @@ export function rest(p: Raster): HTMLElement | null {
       ];
     }),
   );
-  ontvangTerug(p, el);
+  if (p.mag) ontvangTerug(p, el);
   return el;
 }
 

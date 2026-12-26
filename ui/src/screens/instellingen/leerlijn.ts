@@ -36,7 +36,7 @@ import { confirmDialog } from '../../components/dialog';
 import { aantal, probleemVan } from '../../modals/eindtermen/pagina';
 import { openHoofdstuk } from '../../modals/leerlijn/hoofdstuk';
 import { openInplannen } from '../../modals/leerlijn/inplannen';
-import { jaarlagen } from '../../modals/leerlijn/pagina';
+import { jaarlagen, type Gezegd } from '../../modals/leerlijn/pagina';
 import { toast } from '../../shell/toast';
 import { Store } from '../../store';
 import { installGradeTips } from '../../overview/tooltip';
@@ -148,17 +148,19 @@ class Pagina extends PaginaBasis implements Raster {
     // Again with every drawing: a tooltip that is open goes with its onderwerp.
     this.tips?.();
     this.tips = installGradeTips(this.body, (key) => tip(this, key));
-    const los = this.mag ? rest(this) : null;
+    // Without a plan a docent only hears who makes it.
+    const toont = this.plan.hoofdstukken.length > 0 || this.mag;
+    const los = toont ? rest(this) : null;
     return [
       this.balk(),
       ...(this.plan.hoofdstukken.length ? [] : [this.leeg()]),
-      ...(this.plan.hoofdstukken.length || this.mag
+      ...(toont
         ? [h('div', { class: `ll-vlak${los ? ' ll-vlak--rest' : ''}` }, raster(this), los)]
         : []),
     ];
   }
 
-  bewaar(change: (plan: Leerlijn) => void, done?: string): Promise<boolean> {
+  bewaar(change: (plan: Leerlijn) => void, done?: Gezegd): Promise<boolean> {
     return this.sla(
       () => Store.updateLeerlijn(this.stand, this.programma, change),
       (data) => {
@@ -174,13 +176,13 @@ class Pagina extends PaginaBasis implements Raster {
     return (this.rij = this.rij.then(doe, doe));
   }
 
-  wijzig(change: (plan: Leerlijn) => void, gezegd: string, ...focus: string[]): Promise<void> {
+  wijzig(change: (plan: Leerlijn) => void, gezegd: Gezegd, ...focus: string[]): Promise<void> {
     return this.achteraan(() => this.wijzigNu(change, gezegd, ...focus));
   }
 
   private async wijzigNu(
     change: (plan: Leerlijn) => void,
-    gezegd: string,
+    gezegd: Gezegd,
     ...focus: string[]
   ): Promise<void> {
     const wrong = probleemVan(this.plan, change);
@@ -190,7 +192,7 @@ class Pagina extends PaginaBasis implements Raster {
     // Dropped where it was: nothing to save.
     if (JSON.stringify(na.hoofdstukken) === JSON.stringify(this.plan.hoofdstukken)) return;
     if (!(await this.bewaar(change))) return;
-    this.zeg(gezegd);
+    this.zeg(typeof gezegd === 'function' ? gezegd() : gezegd);
     this.verder(...focus);
   }
 

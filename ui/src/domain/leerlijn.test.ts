@@ -35,9 +35,29 @@ const items = new Map(
     it_('c2', 'subdomein', 'c'),
     it_('r', 'onderwerp', 'c1', 'c'),
     it_('e', 'onderwerp', 'c1', 'c'),
+    it_('z', 'onderwerp', 'c1', 'c'),
     it_('p', 'onderwerp', 'c2', 'c'),
+    it_('q', 'onderwerp', 'c2', 'c'),
   ].map((x) => [x.id, x]),
 );
+const blad = (id: string, ...ids: string[]) => ({
+  id,
+  code: id.toUpperCase(),
+  naam: id,
+  onderwerpen: ids.map((x) => ({ id: x, naam: x })),
+});
+const bron = {
+  items,
+  boom: [
+    {
+      id: 'c',
+      code: 'C',
+      naam: 'c',
+      eigen: false,
+      bladen: [blad('c1', 'r', 'e', 'z'), blad('c2', 'p', 'q')],
+    },
+  ],
+};
 const hs = (id: string, jaarlaag: string, periodes: number[], ...ids: string[]): Hoofdstuk => ({
   id,
   naam: id.toUpperCase(),
@@ -198,13 +218,13 @@ describe('moving a hoofdstuk', () => {
 describe('moving an onderwerp', () => {
   it('to another hoofdstuk, before the one under the pointer', () => {
     const p = plan(hs('a', '4', [1], 'r'), hs('b', '4', [2], 'e', 'p'));
-    plaatsItem(p, items, 'r', 'a', { hoofdstuk: 'b' }, 'p');
+    plaatsItem(p, bron, 'r', 'a', { hoofdstuk: 'b' }, 'p');
     expect(tekst(p)).toEqual(['a 4.1 []', 'b 4.2 [e r p]']);
   });
   it('to a periode without a hoofdstuk; an emptied block without a name goes', () => {
     const p = plan();
-    plaatsItem(p, items, 'r', null, { jaarlaag: '4', periode: 2 });
-    plaatsItem(p, items, 'e', null, { jaarlaag: '4', periode: 2 });
+    plaatsItem(p, bron, 'r', null, { jaarlaag: '4', periode: 2 });
+    plaatsItem(p, bron, 'e', null, { jaarlaag: '4', periode: 2 });
     expect(p.hoofdstukken.map((x) => x.items)).toEqual([['r', 'e']]);
     haalWeg(p, p.hoofdstukken[0]!.id, 'r');
     haalWeg(p, p.hoofdstukken[0]!.id, 'e');
@@ -212,12 +232,35 @@ describe('moving an onderwerp', () => {
   });
   it('a whole subdomein takes the place of its parts; a part of a whole one is refused', () => {
     const p = plan(hs('a', '4', [1], 'r', 'p'), hs('b', '4', [2], 'c'));
-    plaatsItem(p, items, 'c1', null, { hoofdstuk: 'a' });
+    plaatsItem(p, bron, 'c1', null, { hoofdstuk: 'a' });
     expect(p.hoofdstukken[0]!.items).toEqual(['p', 'c1']);
-    expect(() => plaatsItem(p, items, 'p', 'a', { hoofdstuk: 'b' })).toThrow(
+    expect(() => plaatsItem(p, bron, 'p', 'a', { hoofdstuk: 'b' })).toThrow(
       'Dat hoofdstuk heeft al het hele domein C c.',
     );
-    expect(() => plaatsItem(p, items, 'c1', null, { hoofdstuk: 'a' })).toThrow('staat al in');
+    expect(() => plaatsItem(p, bron, 'c1', null, { hoofdstuk: 'a' })).toThrow('staat al in');
+  });
+  it('the last missing onderwerp makes its subdomein whole, where its first part stood', () => {
+    const p = plan(hs('a', '4', [1], 'p', 'r', 'oud', 'e'), hs('b', '4', [2], 'z', 'r'));
+    expect(plaatsItem(p, bron, 'z', 'b', { hoofdstuk: 'a' })).toBe('c1');
+    expect(tekst(p)).toEqual(['a 4.1 [p c1 oud]', 'b 4.2 [r]']);
+    // And then the domein.
+    expect(plaatsItem(p, bron, 'q', null, { hoofdstuk: 'a' })).toBe('c');
+    expect(p.hoofdstukken[0]!.items).toEqual(['c', 'oud']);
+  });
+  it('a whole subdomein can complete the domein too; one that misses something does not', () => {
+    const p = plan(hs('a', '4', [1], 'c2', 'r'));
+    expect(plaatsItem(p, bron, 'e', null, { hoofdstuk: 'a' })).toBeNull();
+    expect(p.hoofdstukken[0]!.items).toEqual(['c2', 'r', 'e']);
+    expect(plaatsItem(p, bron, 'c1', null, { hoofdstuk: 'a' })).toBe('c');
+    expect(p.hoofdstukken[0]!.items).toEqual(['c']);
+  });
+  it('what was complete already in loose onderwerpen stays as it is', () => {
+    const p = plan(hs('a', '4', [1], 'p', 'q'));
+    expect(plaatsItem(p, bron, 'r', null, { hoofdstuk: 'a' })).toBeNull();
+    expect(p.hoofdstukken[0]!.items).toEqual(['p', 'q', 'r']);
+    // Put in another order there: nothing came in.
+    expect(plaatsItem(p, bron, 'q', 'a', { hoofdstuk: 'a' }, 'p')).toBeNull();
+    expect(p.hoofdstukken[0]!.items).toEqual(['q', 'p', 'r']);
   });
   it('the order of what is drawn; what is not drawn stays', () => {
     const p = plan(hs('a', '4', [1], 'r', 'oud', 'e'));

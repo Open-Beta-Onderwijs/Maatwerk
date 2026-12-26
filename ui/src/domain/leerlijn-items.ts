@@ -71,6 +71,12 @@ export const geheel = (x: Pick<LeerlijnItem, 'soort'>): string | null =>
 export const itemNaam = (x: LeerlijnItem): string =>
   [x.code, x.naam, geheel(x) && `(${geheel(x)})`].filter(Boolean).join(' ');
 
+/** What is said when an onderwerp made the (sub)domein `id` whole; '' when it did not. */
+export function heelGeworden(items: LeerlijnItems, id: string | null): string {
+  const x = id === null ? undefined : items.get(id);
+  return x ? ` Het hele ${x.soort} ${x.code} ${x.naam} staat er nu in.` : '';
+}
+
 /** What holds an item, from the inside out. */
 export const boven = (items: LeerlijnItems, id: string): readonly string[] =>
   items.get(id)?.boven ?? [];

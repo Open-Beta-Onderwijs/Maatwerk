@@ -7,6 +7,9 @@ import { jaarlagenVan } from '../../domain/leerlijn';
 import type { KeuzeDomein, LeerlijnItems } from '../../domain/leerlijn-items';
 import type { Vak } from '../../domain/types';
 
+/** What is said after a save; a function when that follows from the change. */
+export type Gezegd = string | (() => string);
+
 /** The plan that the page shows; the fields follow every save. */
 export interface LeerlijnPagina {
   /** `Wiskunde B · vwo & gymnasium`. */
@@ -24,7 +27,7 @@ export interface LeerlijnPagina {
    * Writes a change of the plan and shows it, on the newest file. False when nothing was saved; the
    * reason is on screen then.
    */
-  bewaar(change: (plan: Leerlijn) => void, done?: string): Promise<boolean>;
+  bewaar(change: (plan: Leerlijn) => void, done?: Gezegd): Promise<boolean>;
   /** For a window's `onClose`: the focus back to where the window was opened. */
   terug(): void;
 }

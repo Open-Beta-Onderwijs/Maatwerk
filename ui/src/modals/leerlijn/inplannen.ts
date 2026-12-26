@@ -6,7 +6,7 @@
 import { openDialog, type Dialog } from '../../components/dialog';
 import type { Leerlijn } from '../../domain/eindtermen';
 import { hoofdstukNaam, inTijd, plaatsItem, type Plek } from '../../domain/leerlijn';
-import { itemNaam, type LeerlijnItem } from '../../domain/leerlijn-items';
+import { heelGeworden, itemNaam, type LeerlijnItem } from '../../domain/leerlijn-items';
 import { periodeKeuzes } from '../../domain/periodes';
 import { formRow } from '../../screens/instellingen/card';
 import { h } from '../../utils/dom';
@@ -50,11 +50,15 @@ export function openInplannen(p: LeerlijnPagina, item: LeerlijnItem, van: string
       zegFout('Kies een plek.');
       return kies.focus();
     }
-    const change = (plan: Leerlijn) => plaatsItem(plan, p.items, item.id, van, plek);
+    let heel: string | null = null;
+    const change = (plan: Leerlijn) => {
+      heel = plaatsItem(plan, p, item.id, van, plek);
+    };
     const wrong = probleemVan(p.plan, change);
     zegFout(wrong);
     if (wrong) return kies.focus();
-    if (await p.bewaar(change, van ? 'Verplaatst.' : 'Ingepland.')) d.close();
+    const gezegd = () => `${van ? 'Verplaatst.' : 'Ingepland.'}${heelGeworden(p.items, heel)}`;
+    if (await p.bewaar(change, gezegd)) d.close();
   };
   openDialog({
     title: van ? 'Verplaatsen' : 'Inplannen',

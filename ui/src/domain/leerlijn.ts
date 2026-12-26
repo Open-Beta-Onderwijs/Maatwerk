@@ -8,7 +8,7 @@
 
 import type { Hoofdstuk, Leerlijn, LeerlijnStand } from './eindtermen';
 import { eigenKeuze } from './eindtermen-lijst';
-import { boven, type LeerlijnItems } from './leerlijn-items';
+import { boven, itemsVan, vinkjes, type KeuzeDomein, type LeerlijnItems } from './leerlijn-items';
 import { opaqueId } from './v2';
 import { lastJaarlaag } from './vak-catalogue';
 
@@ -253,19 +253,36 @@ function doel(plan: Leerlijn, plek: Plek): Hoofdstuk {
   return hs;
 }
 
+/** What the page knows of the items, and what its plan can take from. */
+export interface Bron {
+  items: LeerlijnItems;
+  boom: readonly KeuzeDomein[];
+}
+
+/**
+ * The (sub)domein that `item` completes among `ids`, as "Hoofdstuk bewerken" would store it (user,
+ * 2026-12-26); null while something of it is missing.
+ */
+function vultAan({ items, boom }: Bron, ids: readonly string[], item: string): string | null {
+  const heel = itemsVan(boom, vinkjes(boom, ids));
+  return boven(items, item).find((x) => heel.includes(x)) ?? null;
+}
+
 /**
  * Puts an item somewhere: from the hoofdstuk `van`, or null when it is planned (once more). Before
- * the item `voor`, else at the end. A whole (sub)domein takes the place of its parts there.
+ * the item `voor`, else at the end. A whole (sub)domein takes the place of its parts there; so does
+ * the one of which the last missing part comes in, and its id is returned.
  */
 export function plaatsItem(
   plan: Leerlijn,
-  items: LeerlijnItems,
+  bekend: Bron,
   item: string,
   van: string | null,
   plek: Plek,
   voor: string | null = null,
-): void {
-  if (voor === item) return;
+): string | null {
+  if (voor === item) return null;
+  const { items } = bekend;
   const bron = van === null ? null : vind(plan, van);
   if (bron && !bron.items.includes(item)) throw new Error(ITEM_WEG);
   const naar = doel(plan, plek);
@@ -280,8 +297,17 @@ export function plaatsItem(
   if (bron) bron.items = bron.items.filter((x) => x !== item);
   const at = voor === null ? -1 : naar.items.indexOf(voor);
   naar.items.splice(at < 0 ? naar.items.length : at, 0, item);
-  if (naar !== bron) naar.items = zonderDelen(items, naar.items);
+  let heel: string | null = null;
+  if (naar !== bron) {
+    naar.items = zonderDelen(items, naar.items);
+    heel = vultAan(bekend, naar.items, item);
+    if (heel !== null) {
+      const eraf = naar.items.filter((x) => boven(items, x).includes(heel!));
+      naar.items = wissel(naar.items, { erbij: [heel], eraf }, items);
+    }
+  }
   ruimOp(plan);
+  return heel;
 }
 
 /** Out of one hoofdstuk; its other places stay. */
