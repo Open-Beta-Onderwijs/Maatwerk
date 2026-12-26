@@ -1014,8 +1014,8 @@ headings (133) follow in M3.6; the migration screen (117) is M3.2's.
 
 ### 4.21 Eindtermen en leerlijn (M5, boards 139 and 141 A)
 
-Mock: `docs/design/mocks/M5EindtermenScherm.dc.html`. Three parts are in no mock and wait for the user's look: "Komt
-onder" when copying, "Bereidt voor op", and the question before the first save of 1.5.
+Mock: `docs/design/mocks/M5EindtermenScherm.dc.html`. Three parts are in no mock; the user approved
+them as built (2026-12-26): "Komt onder" when copying, "Bereidt voor op", and the question before the first save of 1.5.
 
 **Instellingen › Eindtermen.** The admin picks the sectie; the voorzitter and secretaris have their own; a docent has the
 Instellingen tab with only this page and the pill "Alleen lezen"; a gast has no Instellingen (M5 decision 50). Segmented
@@ -1054,7 +1054,8 @@ does not say "uit de syllabus van examenjaar 2028" (the line on the origin names
 parts without suggestions is worded differently.
 
 The top bar has a seventh tab for a docent. When the names do not fit, the tabs first stand closer together
-(`topbar--tight`), then only show their icon.
+(`topbar--tight`), then only show their icon (kept by the user, 2026-12-26). How long a docent keeps all seven names depends on
+the font: in Segoe UI (Windows) from 918 px, in the wider DejaVu Sans (likely on Linux) from 986 px; below that the icons come.
 
 ## 5. Logo (V-12)
 
