@@ -73,6 +73,8 @@ describe('the grid', () => {
 });
 
 describe('Hoofdstuk bewerken', () => {
+  /** As a window that opens now has it. */
+  const nu = (p: Leerlijn, id: string) => structuredClone(p.hoofdstukken.find((x) => x.id === id)!);
   const g = { naam: 'H1', jaarlaag: '4', periodes: [2], erbij: [], eraf: [] };
   it('makes a new one at the end of its periode', () => {
     const p = plan(hs('a', '4', [2]));
@@ -82,16 +84,18 @@ describe('Hoofdstuk bewerken', () => {
   });
   it('puts a part where the whole stood, and the whole where its parts stood', () => {
     const p = plan(hs('a', '4', [2], 'p', 'c1', 'oud'));
-    bewaarHoofdstuk(p, 'a', { ...g, erbij: ['r'], eraf: ['c1'] }, items);
+    bewaarHoofdstuk(p, nu(p, 'a'), { ...g, erbij: ['r'], eraf: ['c1'] }, items);
     expect(p.hoofdstukken[0]!.items).toEqual(['p', 'r', 'oud']);
-    bewaarHoofdstuk(p, 'a', { ...g, erbij: ['c1'], eraf: ['r'] }, items);
+    bewaarHoofdstuk(p, nu(p, 'a'), { ...g, erbij: ['c1'], eraf: ['r'] }, items);
     expect(p.hoofdstukken[0]!.items).toEqual(['p', 'c1', 'oud']);
   });
   it('asks for a name, except for a block that has none', () => {
     const los = { id: 'los', jaarlaag: '4', periodes: [1], items: ['r'] };
     const p = plan(hs('a', '4', [1]), los);
-    expect(() => bewaarHoofdstuk(p, 'a', { ...g, naam: ' ' }, items)).toThrow('Vul een naam in.');
-    bewaarHoofdstuk(p, 'los', { ...g, naam: '', eraf: ['r'] }, items);
+    expect(() => bewaarHoofdstuk(p, nu(p, 'a'), { ...g, naam: ' ' }, items)).toThrow(
+      'Vul een naam in.',
+    );
+    bewaarHoofdstuk(p, nu(p, 'los'), { ...g, naam: '', eraf: ['r'] }, items);
     expect(tekst(p)).toEqual(['a 4.1 []']);
   });
   it('refuses periodes that do not follow each other', () => {
@@ -100,8 +104,54 @@ describe('Hoofdstuk bewerken', () => {
         'Kies een periode.',
       );
   });
+  describe('over the change of a colleague', () => {
+    const was = hs('a', '4', [1], 'r');
+    const zoals = { naam: 'A', jaarlaag: '4', periodes: [1], erbij: [], eraf: [] };
+    const collega = (x: Partial<Hoofdstuk>) => plan({ ...structuredClone(was), ...x });
+    it('writes only what the user changed', () => {
+      const p = collega({ naam: 'Nieuw', jaarlaag: '5', periodes: [3] });
+      bewaarHoofdstuk(p, was, { ...zoals, erbij: ['p'] }, items);
+      expect(p.hoofdstukken).toEqual([
+        { id: 'a', naam: 'Nieuw', jaarlaag: '5', periodes: [3], items: ['r', 'p'] },
+      ]);
+      const q = collega({ naam: 'Nieuw' });
+      bewaarHoofdstuk(q, was, { ...zoals, periodes: [1, 2] }, items);
+      expect(q.hoofdstukken[0]).toMatchObject({ naam: 'Nieuw', periodes: [1, 2] });
+    });
+    it('refuses a name or a place that both changed, unless they agree', () => {
+      const mijn = { ...zoals, naam: 'Mijn', jaarlaag: '5' };
+      expect(() => bewaarHoofdstuk(collega({ naam: 'Nieuw' }), was, mijn, items)).toThrow(
+        'Een collega heeft de naam van dit hoofdstuk intussen ook gewijzigd.',
+      );
+      expect(() => bewaarHoofdstuk(collega({ periodes: [2] }), was, mijn, items)).toThrow(
+        'de klas of periode van dit hoofdstuk intussen ook',
+      );
+      const p = collega({ naam: 'Mijn', jaarlaag: '5' });
+      bewaarHoofdstuk(p, was, mijn, items);
+      expect(tekst(p)).toEqual(['a 5.1 [r]']);
+    });
+    it('a whole and a part of it never stand together', () => {
+      const p = collega({ items: ['r', 'c2'] });
+      bewaarHoofdstuk(p, was, { ...zoals, erbij: ['p'] }, items);
+      expect(p.hoofdstukken[0]!.items).toEqual(['r', 'c2']);
+      const q = collega({ items: ['r', 'p'] });
+      bewaarHoofdstuk(q, was, { ...zoals, erbij: ['c2'] }, items);
+      expect(q.hoofdstukken[0]!.items).toEqual(['r', 'c2']);
+    });
+    it('refuses to take out what a colleague made whole; what they took out too is fine', () => {
+      const uit = { ...zoals, eraf: ['r'] };
+      expect(() => bewaarHoofdstuk(collega({ items: ['c1'] }), was, uit, items)).toThrow(
+        'de onderwerpen van dit hoofdstuk intussen ook',
+      );
+      const p = collega({ items: ['e'] });
+      bewaarHoofdstuk(p, was, uit, items);
+      expect(p.hoofdstukken[0]!.items).toEqual(['e']);
+    });
+  });
   it('says that a colleague removed it', () => {
-    expect(() => bewaarHoofdstuk(plan(), 'weg', g, items)).toThrow('een collega was je voor');
+    expect(() => bewaarHoofdstuk(plan(), hs('weg', '4', [2]), g, items)).toThrow(
+      'een collega was je voor',
+    );
     expect(() => verwijderHoofdstuk(plan(), 'weg')).toThrow('een collega was je voor');
   });
   it('one periode, or a second one next to it', () => {

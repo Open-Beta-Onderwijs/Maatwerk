@@ -7,6 +7,7 @@
 // (`maatwerk_core::eindtermen::leerlijn`). Items that are not drawn (unknown or archived) stay.
 
 import type { Hoofdstuk, Leerlijn, LeerlijnStand } from './eindtermen';
+import { eigenKeuze } from './eindtermen-lijst';
 import { boven, type LeerlijnItems } from './leerlijn-items';
 import { opaqueId } from './v2';
 import { lastJaarlaag } from './vak-catalogue';
@@ -85,6 +86,32 @@ export interface HoofdstukGegevens {
 const goedePeriodes = ([a, b, ...rest]: readonly number[]): boolean =>
   a !== undefined && !rest.length && (b === undefined || b === a + 1);
 
+/** Without the parts of a whole (sub)domein that is there too. */
+const zonderDelen = (items: LeerlijnItems, ids: readonly string[]): string[] =>
+  ids.filter((x) => !boven(items, x).some((y) => ids.includes(y)));
+
+/**
+ * Refuses when a colleague chose otherwise in a (sub)domein of which the user takes something out:
+ * what goes is not there any more, but its whole or a part of it is.
+ */
+function weigerAnders(
+  nu: readonly string[],
+  was: readonly string[],
+  { erbij, eraf }: Pick<HoofdstukGegevens, 'erbij' | 'eraf'>,
+  items: LeerlijnItems,
+): void {
+  const nieuw = nu.filter((x) => !was.includes(x) && !erbij.includes(x));
+  for (const x of eraf)
+    if (
+      !nu.includes(x) &&
+      nieuw.some((y) => boven(items, x).includes(y) || boven(items, y).includes(x))
+    )
+      throw new Error(
+        'Een collega heeft de onderwerpen van dit hoofdstuk intussen ook gewijzigd. Sluit dit ' +
+          'venster en open het opnieuw.',
+      );
+}
+
 /** Takes out `eraf`; what came in its place (a part, or what holds it) stands where it stood. */
 function wissel(
   nu: readonly string[],
@@ -102,32 +129,39 @@ function wissel(
       ? neem((x) => boven(items, x).includes(oud) || boven(items, oud).includes(x))
       : [oud],
   );
-  return [...out, ...nog];
+  return zonderDelen(items, [...out, ...nog]);
 }
 
-/** `id` null: a new one, which needs a name. */
+/**
+ * `was`: the hoofdstuk as the window opened with it, so that only what the user changed is written;
+ * null: a new one, which needs a name.
+ */
 export function bewaarHoofdstuk(
   plan: Leerlijn,
-  id: string | null,
+  was: Hoofdstuk | null,
   g: HoofdstukGegevens,
   items: LeerlijnItems,
 ): string {
-  const old = id === null ? null : vind(plan, id);
-  const naam = g.naam.trim().replace(/\s+/g, ' ');
-  if (!naam && (!old || old.naam !== undefined)) throw new Error('Vul een naam in.');
+  const old = was && vind(plan, was.id);
+  const getypt = g.naam.trim().replace(/\s+/g, ' ');
+  if (!getypt && (!was || was.naam !== undefined)) throw new Error('Vul een naam in.');
   if (!goedePeriodes(g.periodes)) throw new Error('Kies een periode.');
-  const hs: Hoofdstuk = old ?? {
-    id: opaqueId('hs'),
-    jaarlaag: g.jaarlaag,
-    periodes: [],
-    items: [],
-  };
-  if (hs.jaarlaag !== g.jaarlaag || hs.periodes[0] !== g.periodes[0])
+  const wil = { jaarlaag: g.jaarlaag, periodes: [...g.periodes] };
+  const plek = (x: Hoofdstuk) => ({ jaarlaag: x.jaarlaag, periodes: x.periodes });
+  let naam = getypt;
+  let naar = wil;
+  if (was && old) {
+    naam = eigenKeuze('de naam van dit hoofdstuk', was.naam ?? '', getypt, old.naam ?? '');
+    naar = eigenKeuze('de klas of periode van dit hoofdstuk', plek(was), wil, plek(old));
+    weigerAnders(old.items, was.items, g, items);
+  }
+  const hs: Hoofdstuk = old ?? { id: opaqueId('hs'), ...wil, periodes: [], items: [] };
+  if (hs.jaarlaag !== naar.jaarlaag || hs.periodes[0] !== naar.periodes[0])
     // New here: at the end of its periode.
     plan.hoofdstukken = [...plan.hoofdstukken.filter((x) => x !== hs), hs];
   if (naam) hs.naam = naam;
-  hs.jaarlaag = g.jaarlaag;
-  hs.periodes = [...g.periodes];
+  hs.jaarlaag = naar.jaarlaag;
+  hs.periodes = [...naar.periodes];
   hs.items = wissel(hs.items, g, items);
   ruimOp(plan);
   return hs.id;
@@ -246,7 +280,7 @@ export function plaatsItem(
   if (bron) bron.items = bron.items.filter((x) => x !== item);
   const at = voor === null ? -1 : naar.items.indexOf(voor);
   naar.items.splice(at < 0 ? naar.items.length : at, 0, item);
-  if (naar !== bron) naar.items = naar.items.filter((x) => !boven(items, x).includes(item));
+  if (naar !== bron) naar.items = zonderDelen(items, naar.items);
   ruimOp(plan);
 }
 

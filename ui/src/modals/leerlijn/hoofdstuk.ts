@@ -36,7 +36,9 @@ const zonder = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerC
 export function openHoofdstuk(p: LeerlijnPagina, { hs, plek, bij }: HoofdstukVenster): void {
   const los = !!hs && hs.naam === undefined;
   const items = hs?.items ?? [];
-  const aan = vinkjes(p.boom, items);
+  // The tree that the ticks stand for: after a refused save the page has a newer one.
+  const { boom } = p;
+  const aan = vinkjes(boom, items);
   const eerst = new Set(aan);
   const klassen = jaarlagen(p);
   let periodes = hs?.periodes ?? [plek?.periode ?? 1];
@@ -87,12 +89,17 @@ export function openHoofdstuk(p: LeerlijnPagina, { hs, plek, bij }: HoofdstukVen
   const change = (plan: Leerlijn) => {
     bewaarHoofdstuk(
       plan,
-      hs?.id ?? null,
-      { naam: naam.value, jaarlaag: klas.value, periodes, ...keuzeVerschil(p.boom, items, aan) },
+      hs,
+      { naam: naam.value, jaarlaag: klas.value, periodes, ...keuzeVerschil(boom, items, aan) },
       p.items,
     );
   };
+  const velden = () => JSON.stringify([naam.value.trim(), klas.value, periodes]);
+  const begin = velden();
   const save = async (d: Dialog) => {
+    // What was ticked one by one and is all there becomes the whole: that is a change too.
+    const { erbij, eraf } = keuzeVerschil(boom, items, aan);
+    if (hs && velden() === begin && !erbij.length && !eraf.length) return d.close();
     const wrong = probleemVan(p.plan, change);
     fout.textContent = wrong ?? '';
     fout.hidden = !wrong;
@@ -132,12 +139,8 @@ export function openHoofdstuk(p: LeerlijnPagina, { hs, plek, bij }: HoofdstukVen
     onClose: () => p.terug(),
   });
   d.footer.prepend(voet);
-  const begin = JSON.stringify([naam.value, klas.value, periodes]);
   d.setGuard(
-    () =>
-      JSON.stringify([naam.value, klas.value, periodes]) !== begin ||
-      aan.size !== eerst.size ||
-      [...aan].some((x) => !eerst.has(x)),
+    () => velden() !== begin || aan.size !== eerst.size || [...aan].some((x) => !eerst.has(x)),
   );
   if (bij !== undefined) {
     const naar = kiezer.querySelector<HTMLElement>(`input[value="${CSS.escape(bij)}"]`);

@@ -488,6 +488,101 @@ test('a colleague changes the plan: a notice, and a save keeps both changes', as
   await expect(kaart(page, 'H3 Elektriciteit')).toHaveCount(0);
 });
 
+test.describe('a colleague saves while a window is open', () => {
+  /** The colleague's save: `x` over the hoofdstuk `naam`; null takes it out. */
+  const collega = async (page: Page, naam: string, x: Partial<Hoofdstuk> | null) => {
+    const nu = await plan(page);
+    const hoofdstukken = nu.hoofdstukken.flatMap((y) =>
+      y.naam !== naam ? [y] : x ? [{ ...y, ...x }] : [],
+    );
+    await withMock(page, (m, [rel, y]) => m.externalWrite(rel as string, y as never), [
+      PLAN,
+      { ...nu, hoofdstukken },
+    ] as const);
+  };
+  const opslaan = (page: Page) => venster(page).getByRole('button', { name: 'Opslaan' }).click();
+  const VERZET = { naam: 'H1 Van de collega', jaarlaag: '5', periodes: [3] };
+
+  test('the name and place stay as the colleague put them; only the ticks are saved', async ({
+    page,
+  }) => {
+    await open(page);
+    const was = await hoofdstuk(page, 'H1 Beweging');
+    await kies(page, 'H1 Beweging', 'Bewerken');
+    await collega(page, 'H1 Beweging', VERZET);
+    await venster(page).getByRole('checkbox', { name: 'Eenparige beweging' }).uncheck();
+    await opslaan(page);
+    await expect(venster(page)).toHaveCount(0);
+    expect(await hoofdstuk(page, VERZET.naam)).toEqual({
+      ...was,
+      ...VERZET,
+      items: was.items.slice(1),
+    });
+  });
+
+  test('Opslaan without a change writes nothing', async ({ page }) => {
+    await open(page);
+    await kies(page, 'H1 Beweging', 'Bewerken');
+    await collega(page, 'H1 Beweging', VERZET);
+    const n = await writes(page);
+    await opslaan(page);
+    await expect(venster(page)).toHaveCount(0);
+    expect(await writes(page)).toBe(n);
+    expect(await hoofdstuk(page, VERZET.naam)).toMatchObject(VERZET);
+  });
+
+  test('a name that both changed is refused; a second try keeps a whole subdomein whole', async ({
+    page,
+  }) => {
+    await open(page);
+    const was = await hoofdstuk(page, 'H4 Golven en materialen');
+    const b1 = itemVan('B1');
+    await kies(page, 'H4 Golven en materialen', 'Bewerken');
+    await collega(page, 'H4 Golven en materialen', { naam: 'H4 Van de collega' });
+    const lijst = await readMockJson<EindtermenLijst>(page, LIJST);
+    await withMock(page, (m, [rel, x]) => m.externalWrite(rel as string, x as never), [
+      LIJST,
+      {
+        ...lijst,
+        onderwerpen: [...lijst.onderwerpen, { id: 'ow-nieuw', onder: b1, naam: 'Nieuw' }],
+      },
+    ] as const);
+    await venster(page).getByLabel('Naam').fill('H4 Van mij');
+    await opslaan(page);
+    await expect(page.locator('.toast').last()).toContainText(
+      'Een collega heeft de naam van dit hoofdstuk intussen ook gewijzigd.',
+    );
+    expect(await hoofdstuk(page, 'H4 Van de collega')).toMatchObject({ items: was.items });
+    await page.locator('.toast-persistent .toast-dismiss').click();
+    // Again: now the window says it.
+    await opslaan(page);
+    await expect(venster(page).getByRole('alert')).toContainText('intussen ook gewijzigd');
+    await venster(page).getByLabel('Naam').fill('H4 Golven en materialen');
+    await venster(page).getByLabel('Klas').selectOption('4');
+    await opslaan(page);
+    await expect(venster(page)).toHaveCount(0);
+    expect(await hoofdstuk(page, 'H4 Van de collega')).toMatchObject({
+      jaarlaag: '4',
+      items: was.items,
+    });
+  });
+
+  test('Inplannen in a hoofdstuk that is gone says so and writes nothing', async ({ page }) => {
+    await open(page);
+    await rest(page)
+      .getByRole('button', { name: /Lenzen en beeldvorming/ })
+      .click();
+    const d = venster(page, 'Inplannen');
+    await d.getByLabel('Plek').selectOption('H3 Elektriciteit (periode 4)');
+    await collega(page, 'H3 Elektriciteit', null);
+    const nu = await plan(page);
+    await d.getByRole('button', { name: 'Inplannen' }).click();
+    await expect(page.locator('.toast').last()).toContainText('een collega was je voor');
+    await expect(d).toBeVisible();
+    expect(await plan(page)).toEqual(nu);
+  });
+});
+
 const HOOG_PLAN = (id: IdVan): Hoofdstuk[] => [
   hs('hs-1', 'H1 Beweging', '4', [1], [id('Eenparige beweging')]),
   hs('hs-2', 'H2 Krachten', '4', [2, 3], [id('Soorten krachten')]),

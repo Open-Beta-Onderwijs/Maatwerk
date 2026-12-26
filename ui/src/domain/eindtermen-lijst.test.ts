@@ -111,10 +111,25 @@ describe('changes to onderwerpen', () => {
     const l = lijst({
       onderwerpen: [ow('1', 'b1', 'A', { bron: 's-1', later: 7 }), ow('2', 'b2', 'B')],
     });
-    wijzigOnderwerp(l, '1', { naam: 'A2', onder: 'b2' });
+    wijzigOnderwerp(l, ow('1', 'b1', 'A'), { naam: 'A2', onder: 'b2' });
     expect(l.onderwerpen[1]).toEqual({ id: '1', onder: 'b2', naam: 'A2', bron: 's-1', later: 7 });
     expect(namen(l, 'b2')).toEqual(['B', 'A2']);
-    expect(() => wijzigOnderwerp(l, '1', { naam: 'b', onder: 'b2' })).toThrow('staat hier al');
+    expect(() => wijzigOnderwerp(l, ow('1', 'b2', 'A2'), { naam: 'b', onder: 'b2' })).toThrow(
+      'staat hier al',
+    );
+  });
+
+  it('writes only what the user changed over the change of a colleague', () => {
+    const was = ow('1', 'b1', 'A');
+    const nu = () => lijst({ onderwerpen: [ow('1', 'b1', 'Collega')] });
+    const l = nu();
+    wijzigOnderwerp(l, was, { naam: 'A', onder: 'b2' });
+    expect(l.onderwerpen).toEqual([ow('1', 'b2', 'Collega')]);
+    expect(() => wijzigOnderwerp(nu(), was, { naam: 'Ik', onder: 'b1' })).toThrow(
+      'Een collega heeft de naam van dit onderwerp intussen ook gewijzigd.',
+    );
+    wijzigOnderwerp(l, was, { naam: 'Collega', onder: 'b1' });
+    expect(l.onderwerpen).toEqual([ow('1', 'b2', 'Collega')]);
   });
 
   it('sets, keeps and clears "Bereidt voor op"', () => {
@@ -123,11 +138,12 @@ describe('changes to onderwerpen', () => {
       domeinen: [{ id: 'dom-1', naam: 'X' }],
     });
     const at = { naam: 'A', onder: 'dom-1' };
-    wijzigOnderwerp(l, '1', { ...at, bereidtVoorOp: ['b1'] });
+    const was = ow('1', 'dom-1', 'A');
+    wijzigOnderwerp(l, was, { ...at, bereidtVoorOp: ['b1'] });
     expect(l.onderwerpen[0]!.bereidtVoorOp).toEqual(['b1']);
-    wijzigOnderwerp(l, '1', at);
+    wijzigOnderwerp(l, was, at);
     expect(l.onderwerpen[0]!.bereidtVoorOp).toEqual(['b1']);
-    wijzigOnderwerp(l, '1', { ...at, bereidtVoorOp: [] });
+    wijzigOnderwerp(l, was, { ...at, bereidtVoorOp: [] });
     expect(l.onderwerpen[0]).not.toHaveProperty('bereidtVoorOp');
   });
 
@@ -150,7 +166,7 @@ describe('changes to onderwerpen', () => {
   it('says that a colleague was first when the item is gone', () => {
     const l = lijst({ onderwerpen: [ow('1', 'b1', 'A', { archief: true })] });
     const gone = 'een collega was je voor';
-    expect(() => wijzigOnderwerp(l, '1', { naam: 'B', onder: 'b1' })).toThrow(gone);
+    expect(() => wijzigOnderwerp(l, ow('1', 'b1', 'A'), { naam: 'B', onder: 'b1' })).toThrow(gone);
     expect(() => schuifOnderwerp(l, '9', 1)).toThrow(gone);
     expect(() => hernoemEigen(l, 'dom-9', 'B')).toThrow(gone);
     expect(() => voegSubdomeinToe(l, 'dom-9', 'B')).toThrow(gone);

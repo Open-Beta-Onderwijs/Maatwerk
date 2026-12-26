@@ -1074,11 +1074,13 @@ at a time, the newest first. Every change saves at once.
   the arrow keys on its handle. Up or down past the edge goes to the next klas.
 - "Hoofdstuk bewerken" (form): Naam, Klas, Periode (a click next to the chosen one makes two), and the onderwerpen as a
   tree of domeinen with search. Ticking a (sub)domein ticks all its onderwerpen; while all are ticked the (sub)domein
-  itself is saved, so that later onderwerpen join (M5 decision 132).
+  itself is saved, so that later onderwerpen join (M5 decision 132). Only what the user changed is saved over what a
+  colleague did meanwhile; a name, a place or an onderwerp that both changed is refused, and the window stays open.
 
 **Periodes** (M5 decisions 49 and 134). Instellingen › School has a card with 1 to 5. A number that cannot be chosen is
 disabled with the reason as its tooltip, and the line under it says which periode is the lowest and why. Before a save to fewer it says
-how many hoofdstukken and exams of earlier years stay above it. The Periode field of the exam and PO forms and
+how many hoofdstukken and exams of earlier years stay above it. When the use cannot be read, every number can be
+chosen, the line says so and the save checks it. The Periode field of the exam and PO forms and
 the Periode filter show the periodes of the school; a higher one that is in use is there too.
 
 ## 5. Logo (V-12)

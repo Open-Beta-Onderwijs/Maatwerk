@@ -753,6 +753,26 @@ test('an onderwerp that a colleague removed meanwhile is not brought back', asyn
   expect((await stored(page)).onderwerpen.map((o) => o.id)).toEqual(['ow-2', 'ow-3']);
 });
 
+test('a name that a colleague gave stays when the window only moves the onderwerp', async ({
+  page,
+}) => {
+  await seed(page, { [HAVO]: GEVULD });
+  await voorzitter(page);
+  await menu(page, 'Vrije val', 'Verplaatsen');
+  const d = page.getByRole('dialog', { name: 'Onderwerp wijzigen' });
+  const [eerste, ...rest] = GEVULD.onderwerpen;
+  await withMock(page, (m, [rel, x]) => m.externalWrite(rel as string, x as never), [
+    HAVO,
+    lijst({ onderwerpen: [{ ...eerste!, naam: 'Van de collega' }, ...rest] }),
+  ] as const);
+  await d.getByLabel('Staat onder').selectOption({ index: 0 });
+  await d.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(d).toHaveCount(0);
+  const o = (await stored(page)).onderwerpen.find((x) => x.id === eerste!.id)!;
+  expect(o.naam).toBe('Van de collega');
+  expect(o.onder).not.toBe(eerste!.onder);
+});
+
 test('a refused save says why and leaves the list as it is', async ({ page }) => {
   await seed(page, { [HAVO]: GEVULD });
   await voorzitter(page);

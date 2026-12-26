@@ -125,6 +125,20 @@ function naamOf(naam: string): string {
   return n;
 }
 
+/**
+ * What a window saves of one field: what the user made of it, else what is on disk now. `was` is
+ * what the window opened with; when a colleague changed the field too, it is refused.
+ */
+export function eigenKeuze<T>(wat: string, was: T, wil: T, nu: T): T {
+  const [a, b, c] = [was, wil, nu].map((x) => JSON.stringify(x));
+  if (b === a) return nu;
+  if (c !== a && c !== b)
+    throw new Error(
+      `Een collega heeft ${wat} intussen ook gewijzigd. Sluit dit venster en open het opnieuw.`,
+    );
+  return wil;
+}
+
 function vindOnderwerp(l: EindtermenLijst, id: string): Onderwerp {
   const o = live(l.onderwerpen).find((x) => x.id === id);
   if (!o) throw new Error(WEG);
@@ -169,18 +183,24 @@ export interface OnderwerpWijziging {
   bereidtVoorOp?: string[];
 }
 
-export function wijzigOnderwerp(l: EindtermenLijst, id: string, w: OnderwerpWijziging): void {
-  const o = vindOnderwerp(l, id);
-  const n = naamOf(w.naam);
-  if (w.onder !== o.onder) weigerOudePlek(l, w.onder);
-  if (w.onder !== o.onder || n !== o.naam) weigerDubbel(l, w.onder, n, id);
-  if (w.onder !== o.onder) {
+/** `was`: the onderwerp as the window opened with it. */
+export function wijzigOnderwerp(
+  l: EindtermenLijst,
+  was: Pick<Onderwerp, 'id' | 'naam' | 'onder'>,
+  w: OnderwerpWijziging,
+): void {
+  const o = vindOnderwerp(l, was.id);
+  const n = eigenKeuze('de naam van dit onderwerp', was.naam, naamOf(w.naam), o.naam);
+  const plek = eigenKeuze('de plek van dit onderwerp', was.onder, w.onder, o.onder);
+  if (plek !== o.onder) weigerOudePlek(l, plek);
+  if (plek !== o.onder || n !== o.naam) weigerDubbel(l, plek, n, o.id);
+  if (plek !== o.onder) {
     // Moved: at the end of its new place.
     l.onderwerpen.splice(l.onderwerpen.indexOf(o), 1);
     l.onderwerpen.push(o);
   }
   o.naam = n;
-  o.onder = w.onder;
+  o.onder = plek;
   if (w.bereidtVoorOp?.length) o.bereidtVoorOp = w.bereidtVoorOp;
   else if (w.bereidtVoorOp) delete o.bereidtVoorOp;
 }
