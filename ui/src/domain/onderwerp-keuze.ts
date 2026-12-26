@@ -1,0 +1,362 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Which onderwerpen a question can get (step M5.8; M5 decisions 38, 45, 46, 63, 139), and what the
+// ids that it has are called. The lists of one vak are taken together: an onderwerp that both have
+// stands there once and links both. An id stays in the file whatever is known about it.
+
+import type { EindtermenCatalogus, EindtermenLijst, Leerlijn, LijstStand } from './eindtermen';
+import { gelijk, live, sleutel } from './eindtermen-lijst';
+import { inTijd } from './leerlijn';
+import { keuzeBoom } from './leerlijn-items';
+
+/** One list, with the plan of the programme that the jaarlaag has. */
+export interface KeuzeBron {
+  vak: string;
+  /** Schoolsoorten of the exam that share it. */
+  soorten: readonly string[];
+  catalogus: Pick<EindtermenCatalogus, 'programmas'>;
+  lijst: EindtermenLijst;
+  nummers: LijstStand['nummers'];
+  programma: string | null;
+  plan: Pick<Leerlijn, 'hoofdstukken'>;
+}
+
+/** Something to tick: an onderwerp, or a whole subdomein (or domein that has none). */
+export interface Keuze {
+  /** One per list that has it. */
+  ids: string[];
+  soort: 'onderwerp' | 'subdomein' | 'domein';
+  code: string;
+  naam: string;
+  eigen: boolean;
+  /** `havo en vwo`, `vwo`; empty when the vak has one list here. */
+  label: string;
+}
+
+/** A subdomein, or a domein without any, with its onderwerpen. */
+interface KeuzePlek {
+  heel: Keuze;
+  onderwerpen: Keuze[];
+}
+
+export interface KeuzeVak {
+  vak: string;
+  plekken: KeuzePlek[];
+  bronnen: readonly KeuzeBron[];
+}
+
+/** What an id stands for. */
+export interface Koppeling {
+  /** The ids of the question that are this one. */
+  ids: string[];
+  code: string;
+  naam: string;
+  eigen: boolean;
+  soort: Keuze['soort'];
+  /** In the archive: not offered any more. */
+  archief: boolean;
+  /** No list has it. */
+  onbekend: boolean;
+}
+
+/** The programme of a jaarlaag; else the newest cohort's, which is what a lower jaarlaag gets. */
+export const programmaVan = (
+  { programmas }: Pick<EindtermenCatalogus, 'programmas'>,
+  jaarlaag: string,
+): string | null =>
+  (programmas.find((p) => p.jaarlagen.includes(jaarlaag)) ?? programmas.at(-1))?.id ?? null;
+
+const klein = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** `havo`, `havo en vwo`, `havo, vwo en …`. */
+export function soortenTekst(soorten: readonly string[]): string {
+  const s = soorten.map(klein);
+  return s.length < 2 ? (s[0] ?? '') : `${s.slice(0, -1).join(', ')} en ${s.at(-1)}`;
+}
+
+// ── The lists of one vak together ─────────────────────────────────────────────────────────────
+
+interface Rij extends Keuze {
+  /** Per list that has it: its index and its key. */
+  in: Map<number, string>;
+  plek: Rij | null;
+}
+interface Nieuw extends Omit<Keuze, 'ids' | 'label'> {
+  id: string;
+  sleutel: string;
+  plek: Rij | null;
+}
+
+/** The choices of a vak: an item of a later list joins the one that it is the same as. */
+function samen(vak: string, bronnen: readonly KeuzeBron[]): KeuzeVak {
+  const rijen: Rij[] = [];
+  bronnen.forEach((b, n) => {
+    const boom = keuzeBoom(b.catalogus, b.lijst, b.nummers, b.programma);
+    const sleutels = new Map(
+      [
+        ...b.lijst.domeinen.flatMap((d) => [d, ...(d.subdomeinen ?? [])]),
+        ...b.lijst.onderwerpen,
+      ].map((x) => [x.id, sleutel(x)]),
+    );
+    const nieuw = boom.flatMap((d) =>
+      d.bladen.map((blad) => ({ blad, soort: soortVan(blad.id, d.id), eigen: d.eigen })),
+    );
+    const hier = new Set(sleutels.values());
+    /** A copy of it is in this list: a name does not pair it with something else. */
+    const gekopieerd = (r: Rij) => [...r.in.values()].some((x) => hier.has(x));
+    const eerder = [...rijen];
+    /** Whether a name says which one it is, in this list and in the earlier ones. */
+    const uniek = (soort: Keuze['soort'], naam: string, eigenDomein: boolean): boolean => {
+      const nu =
+        soort === 'onderwerp'
+          ? nieuw.flatMap((x) => x.blad.onderwerpen).filter((o) => gelijk(o.naam, naam))
+          : nieuw.filter(
+              (x) => x.soort === soort && x.eigen === eigenDomein && gelijk(x.blad.naam, naam),
+            );
+      const daar = eerder.filter(
+        (r) =>
+          r.soort === soort &&
+          gelijk(r.naam, naam) &&
+          (soort === 'onderwerp' || r.eigen === eigenDomein),
+      );
+      return nu.length === 1 && daar.length === 1;
+    };
+    const voeg = ({ id, sleutel: s, ...x }: Nieuw): Rij => {
+      const vrij = rijen.filter((r) => r.soort === x.soort && !r.in.has(n));
+      const zelfde = vrij.filter((r) => gelijk(r.naam, x.naam) && !gekopieerd(r));
+      const al =
+        vrij.find((r) => [...r.in.values()].includes(s)) ??
+        (x.soort === 'onderwerp' ? zelfde.find((r) => r.plek === x.plek) : undefined) ??
+        (uniek(x.soort, x.naam, x.eigen)
+          ? zelfde.find((r) => x.soort === 'onderwerp' || r.eigen === x.eigen)
+          : undefined);
+      if (al) {
+        al.in.set(n, s);
+        al.ids.push(id);
+        // `D1 / E1`: the programmes can have the same subdomein under another code.
+        if (!al.code.split(' / ').includes(x.code)) al.code += ` / ${x.code}`;
+        return al;
+      }
+      const rij: Rij = { ...x, ids: [id], label: '', in: new Map([[n, s]]) };
+      rijen.push(rij);
+      return rij;
+    };
+    // The places first: an onderwerp looks at the place that it has in both lists.
+    const plekken = nieuw.map(({ blad: { id, code, naam }, soort, eigen: e }) =>
+      voeg({ id, sleutel: sleutels.get(id) ?? id, soort, code, naam, eigen: e, plek: null }),
+    );
+    nieuw.forEach(({ blad, eigen: e }, i) => {
+      for (const o of blad.onderwerpen)
+        voeg({
+          id: o.id,
+          sleutel: sleutels.get(o.id) ?? o.id,
+          soort: 'onderwerp',
+          code: blad.code,
+          naam: o.naam,
+          eigen: e,
+          plek: plekken[i]!,
+        });
+    });
+  });
+  const namen = bronnen.map((b) => b.soorten[0] ?? '');
+  for (const r of rijen)
+    if (bronnen.length > 1) r.label = soortenTekst([...r.in.keys()].sort().map((n) => namen[n]!));
+  const heel = rijen.filter((r) => r.soort !== 'onderwerp');
+  return {
+    vak,
+    bronnen,
+    plekken: [...heel.filter((r) => !r.eigen), ...heel.filter((r) => r.eigen)].map((r) => ({
+      heel: r,
+      onderwerpen: rijen.filter((o) => o.plek === r),
+    })),
+  };
+}
+
+const soortVan = (blad: string, domein: string): Keuze['soort'] =>
+  blad === domein ? 'domein' : 'subdomein';
+
+/** What can be chosen, per vak in the order of `bronnen`. */
+export function keuzeVakken(bronnen: readonly KeuzeBron[]): KeuzeVak[] {
+  const vakken = [...new Set(bronnen.map((b) => b.vak))];
+  return vakken.map((vak) =>
+    samen(
+      vak,
+      bronnen.filter((b) => b.vak === vak),
+    ),
+  );
+}
+
+/** Every choice of a vak, without what the lists have twice. */
+const alleKeuzes = (v: KeuzeVak): Keuze[] => v.plekken.flatMap((p) => [p.heel, ...p.onderwerpen]);
+
+/** What the leerlijn has for a jaarlaag, in the order of time; `periode` null: the whole year. */
+export function uitLeerlijn(v: KeuzeVak, jaarlaag: string, periode: number | null): Keuze[] {
+  const uit = new Set<Keuze>();
+  for (const b of v.bronnen)
+    for (const hs of inTijd(b.plan)) {
+      if (hs.jaarlaag !== jaarlaag || (periode !== null && !hs.periodes.includes(periode)))
+        continue;
+      for (const item of hs.items) {
+        // A whole domein is all that is in it.
+        const domein = [
+          ...b.catalogus.programmas.flatMap((p): MetDelen[] => p.domeinen),
+          ...eigenDomeinen(b.lijst),
+        ].find((d) => d.id === item);
+        const delen = domein?.subdomeinen.length ? domein.subdomeinen.map((s) => s.id) : [item];
+        for (const id of delen)
+          for (const p of v.plekken)
+            if (p.heel.ids.includes(id)) for (const k of [p.heel, ...p.onderwerpen]) uit.add(k);
+            else for (const o of p.onderwerpen) if (o.ids.includes(id)) uit.add(o);
+      }
+    }
+  return [...uit];
+}
+
+interface MetDelen {
+  id: string;
+  subdomeinen: { id: string }[];
+}
+const eigenDomeinen = (l: EindtermenLijst): MetDelen[] =>
+  live(l.domeinen).map((d) => ({ id: d.id, subdomeinen: live(d.subdomeinen) }));
+
+// ── What a question has ───────────────────────────────────────────────────────────────────────
+
+interface Bekend extends Omit<Koppeling, 'ids' | 'onbekend'> {
+  id: string;
+  sleutel: string;
+}
+
+/** Everything in a list that has a name, also what is in the archive or of another programme. */
+function* bekendIn({ catalogus, lijst, nummers }: NaamBron): Generator<Bekend> {
+  const codes = new Map<string, { code: string; eigen: boolean }>();
+  for (const p of catalogus.programmas)
+    for (const d of p.domeinen)
+      for (const x of [d, ...d.subdomeinen]) {
+        codes.set(x.id, { code: x.code, eigen: false });
+        yield {
+          id: x.id,
+          sleutel: x.id,
+          code: x.code,
+          naam: x.naam,
+          eigen: false,
+          soort: x === d ? 'domein' : 'subdomein',
+          archief: false,
+        };
+      }
+  for (const d of lijst.domeinen)
+    for (const x of [d, ...(d.subdomeinen ?? [])]) {
+      const code = nummers[x.id] ?? '';
+      codes.set(x.id, { code, eigen: true });
+      yield {
+        id: x.id,
+        sleutel: sleutel(x),
+        code,
+        naam: x.naam,
+        eigen: true,
+        soort: x === d ? 'domein' : 'subdomein',
+        archief: !!x.archief || !!d.archief,
+      };
+    }
+  for (const o of lijst.onderwerpen)
+    yield {
+      id: o.id,
+      sleutel: sleutel(o),
+      code: codes.get(o.onder)?.code ?? '',
+      naam: o.naam,
+      eigen: codes.get(o.onder)?.eigen ?? false,
+      soort: 'onderwerp',
+      archief: !!o.archief,
+    };
+}
+export type NaamBron = Pick<KeuzeBron, 'catalogus' | 'lijst' | 'nummers'>;
+
+const ONBEKEND = 'Onbekend onderwerp';
+
+/** The choices of an exam and the names of ids. */
+export class Onderwerpen {
+  private readonly bekend = new Map<string, Bekend>();
+  private readonly keuze = new Map<string, Keuze>();
+
+  constructor(
+    readonly vakken: readonly KeuzeVak[],
+    /** Lists that only give names: of another vak or schoolsoort. */
+    ...elders: readonly NaamBron[]
+  ) {
+    const bronnen = vakken.flatMap((v) => v.bronnen);
+    for (const b of [...bronnen, ...elders])
+      for (const x of bekendIn(b)) if (!this.bekend.has(x.id)) this.bekend.set(x.id, x);
+    for (const k of vakken.flatMap(alleKeuzes))
+      for (const id of k.ids) {
+        this.keuze.set(id, k);
+        const s = this.bekend.get(id)?.sleutel;
+        if (s !== undefined && !this.keuze.has(s)) this.keuze.set(s, k);
+      }
+  }
+
+  kent(id: string): boolean {
+    return this.bekend.has(id);
+  }
+
+  /** The choice that an id belongs to: its own, or that of the onderwerp it is a copy of. */
+  private keuzeVan(id: string): Keuze | undefined {
+    return this.keuze.get(id) ?? this.keuze.get(this.bekend.get(id)?.sleutel ?? id);
+  }
+
+  /** What a question has, a pair of both lists once. */
+  koppelingen(ids: readonly string[]): Koppeling[] {
+    const uit = new Map<unknown, Koppeling>();
+    for (const id of ids) {
+      const x = this.bekend.get(id);
+      const k = this.keuzeVan(id);
+      const zelfde = k ?? x?.sleutel ?? id;
+      const al = uit.get(zelfde);
+      if (al) al.ids.push(id);
+      else
+        uit.set(zelfde, {
+          ids: [id],
+          code: k?.code ?? x?.code ?? '',
+          naam: k?.naam ?? x?.naam ?? ONBEKEND,
+          eigen: k?.eigen ?? x?.eigen ?? false,
+          soort: k?.soort ?? x?.soort ?? 'onderwerp',
+          archief: !k && !!x?.archief,
+          onbekend: !k && !x,
+        });
+    }
+    return [...uit.values()];
+  }
+
+  heeft(ids: readonly string[], k: Keuze): boolean {
+    return ids.some((id) => this.keuzeVan(id) === k);
+  }
+
+  /** `ids` with the choice, in both lists; as it is when it has the choice already. */
+  erbij(ids: readonly string[], k: Keuze): string[] {
+    return this.heeft(ids, k) ? [...ids] : [...ids, ...k.ids];
+  }
+
+  eraf(ids: readonly string[], k: Keuze): string[] {
+    return ids.filter((id) => this.keuzeVan(id) !== k);
+  }
+}
+
+/** The question with these onderwerpen; without the field when there are none (decision 117). */
+export function metOnderwerpen<Q extends { onderwerpen?: string[] }>(
+  q: Q,
+  ids: readonly string[],
+): Q {
+  const uit: Q = { ...q, onderwerpen: [...ids] };
+  if (!ids.length) delete uit.onderwerpen;
+  return uit;
+}
+
+// ── Search ────────────────────────────────────────────────────────────────────────────────────
+
+const plat = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Whether every word of `zoek` is in the text, without looking at accents. */
+export function zoekt(zoek: string, ...teksten: string[]): boolean {
+  const t = plat(teksten.join(' '));
+  return plat(zoek)
+    .split(/\s+/)
+    .every((w) => t.includes(w));
+}

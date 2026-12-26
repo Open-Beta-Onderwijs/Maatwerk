@@ -14,6 +14,7 @@ import {
   openSettings,
   toetsTab,
 } from './helpers';
+import { onderwerpenSeed, openVragen } from './onderwerpen-seed';
 import { eindtermenSeed, openEindtermen, VENSTERS } from './eindtermen-seed';
 import { LEERLIJN_VENSTERS, leerlijnSeed, openLeerlijn } from './leerlijn-seed';
 import { poSeed } from './po-seed';
@@ -197,6 +198,19 @@ export const VIEWS: View[] = [
       await openSettings(p, item);
     },
   })),
+  // M5.8: the picker of the column Onderwerpen, with a chip of each kind behind it.
+  {
+    name: 'modal-toets-onderwerp-kiezen',
+    user: 'none',
+    target: 'modal',
+    seed: (p) =>
+      onderwerpenSeed(p, { onderwerpen: { q1: ['ow-h1', 'ow-v1'], q2: ['ow-h6', 'weg'] } }),
+    open: async (p) => {
+      await openVragen(p);
+      await p.locator('.q-ow__plus').first().click();
+      await p.locator('.ow-kiezer__groep').first().waitFor();
+    },
+  },
   // M5.5: Eindtermen for a docent (to read), the voorzitter, and its windows.
   {
     name: 'instellingen-eindtermen-docent',

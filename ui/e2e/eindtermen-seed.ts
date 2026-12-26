@@ -29,11 +29,11 @@ const { lijsten } = asset<{
 }>('onderwerpen');
 const HAVO = 'natuurkunde-havo';
 
-/** The id of a domein or subdomein of natuurkunde havo by its code. */
-export function itemVan(code: string): string {
-  const { domeinen } = programmas.find((x) => x.id === HAVO)!;
+/** The id of a domein or subdomein by its code; of natuurkunde havo. */
+export function itemVan(code: string, programma = HAVO): string {
+  const { domeinen } = programmas.find((x) => x.id === programma)!;
   const found = domeinen.flatMap((d) => [d, ...(d.subdomeinen ?? [])]).find((x) => x.code === code);
-  if (!found) throw new Error(`${code} is not in ${HAVO}`);
+  if (!found) throw new Error(`${code} is not in ${programma}`);
   return found.id;
 }
 

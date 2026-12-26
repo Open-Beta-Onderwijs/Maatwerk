@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The question table of Toets bewerken, a new test and an attempt (design spec 4.11; M5 decisions
-// 58, 59, 66, 67 and 73): the questions per opgave with Punten, Type, RTTI and Bonus / diag, the
+// 58, 59, 66, 67 and 73): the questions per opgave with Punten, Type, RTTI, Bonus / diag and
+// Onderwerpen (step M5.8), the
 // actions that number everything through, and a bar that changes several questions at once.
 
 import { showCardMenu, type MenuItem } from '../components/card-menu';
@@ -10,6 +11,7 @@ import { opgaveSummary } from '../domain/exam-info';
 import { formatNumber, parseDecimalLoose } from '../domain/format';
 import { nextQuestionId } from '../domain/ids';
 import { maxRefusal } from '../domain/question-locks';
+import { metOnderwerpen } from '../domain/onderwerp-keuze';
 import {
   addOpgave,
   addQuestion,
@@ -26,6 +28,7 @@ import {
 import type { QuestionKind, Rtti } from '../domain/types';
 import { toast } from '../shell/toast';
 import { ICONS } from '../utils/icons';
+import { type OnderwerpBron, wireOnderwerpen } from './toets-edit-onderwerpen';
 import {
   HOOGSTENS,
   opgaveRow,
@@ -51,6 +54,7 @@ export const VRAGEN_HTML = `<div class="questions-scroll">
           <th>Type</th>
           <th>RTTI</th>
           <th title="Normaal, Bonus of Diagnostisch">Bonus / diag</th>
+          <th>Onderwerpen</th>
           <th class="q-acties" aria-label="Acties"></th>
         </tr></thead>
       </table>
@@ -66,6 +70,7 @@ export const VRAGEN_HTML = `<div class="questions-scroll">
       <button type="button" class="q-balk__knop" data-bulk="type" aria-haspopup="menu">Type…</button>
       <button type="button" class="q-balk__knop" data-bulk="rtti" aria-haspopup="menu">RTTI…</button>
       <button type="button" class="q-balk__knop" data-bulk="soort" aria-haspopup="menu">Bonus / diag…</button>
+      <button type="button" class="q-balk__knop" data-bulk="onderwerp" aria-haspopup="dialog" aria-expanded="false">Onderwerp…</button>
       <button type="button" class="q-balk__knop" data-bulk="wis" aria-label="Keuze wissen" title="Keuze wissen">✕</button>
     </div>`;
 
@@ -76,6 +81,7 @@ export interface VragenOpties {
   highest: Readonly<Record<string, number>>;
   /** Asks before a change of the maximum or soort of a question that may have scores. */
   mayChange: (q: NumberedQuestion) => Promise<boolean>;
+  onderwerpen: OnderwerpBron;
   /** After every change. */
   onChange: () => void;
 }
@@ -167,6 +173,7 @@ export function wireVragen(
     addOpg.disabled = full;
     addOpg.title = full ? HOOGSTENS : '';
     $('#q-vol').hidden = !full || seq;
+    questions.forEach((_, i) => onderwerpen.teken(i));
     showChosen();
     o.onChange();
     if (!focus) return;
@@ -190,6 +197,18 @@ export function wireVragen(
     questions[i] = q;
     sync(i);
   };
+
+  // A link says nothing about a score: it never asks (M5 decision 70).
+  const onderwerpen = wireOnderwerpen(o.onderwerpen, {
+    vragen: () => questions,
+    rij: rowOf,
+    label: (i) => labels()[i]!,
+    zet: (i, ids) => {
+      questions[i] = metOnderwerpen(questions[i]!, ids);
+      onderwerpen.teken(i);
+      o.onChange();
+    },
+  });
 
   async function setPunten(i: number, wanted: number): Promise<void> {
     const q = questions[i];
@@ -256,6 +275,8 @@ export function wireVragen(
     else if (btn.matches('.spin-plus')) void setPunten(i, q.max_points + 1);
     else if (btn.matches('.q-rtti')) setRtti(i, btn.dataset.v!);
     else if (btn.matches('.q-soort')) void setSoort(i, btn.dataset.v!);
+    else if (btn.matches('.q-ow__plus'))
+      onderwerpen.kies(btn, [i], `Onderwerp kiezen voor vraag ${labels()[i]!}`);
     else if (btn.matches('.q-split')) {
       questions = splitFrom(questions, i, mode);
       draw(`.q-samen[data-qi="${i}"]`);
@@ -352,6 +373,12 @@ export function wireVragen(
       chosen.clear();
       showChosen();
       all.focus();
+      return;
+    }
+    if (what === 'onderwerp') {
+      const rows = picked();
+      const naam = rows.length === 1 ? `vraag ${labels()[rows[0]!]!}` : `${rows.length} vragen`;
+      onderwerpen.kies(btn, rows, `Onderwerp kiezen voor ${naam}`);
       return;
     }
     /** The choices, with a tick at the one that every chosen question has. */

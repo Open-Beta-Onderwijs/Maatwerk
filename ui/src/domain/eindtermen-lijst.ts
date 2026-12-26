@@ -35,9 +35,9 @@ export const live = <T extends { archief?: boolean }>(list: readonly T[] | undef
   (list ?? []).filter((x) => !x.archief);
 
 /** Two items of different lists are the same one when this is equal (M5 decision 105). */
-const sleutel = (x: { id: string; herkomst?: string }): string => x.herkomst ?? x.id;
+export const sleutel = (x: { id: string; herkomst?: string }): string => x.herkomst ?? x.id;
 
-const gelijk = (a: string, b: string): boolean =>
+export const gelijk = (a: string, b: string): boolean =>
   a.trim().localeCompare(b.trim(), 'nl', { sensitivity: 'accent' }) === 0;
 
 /** The list of a stand; empty when there is no file yet. */

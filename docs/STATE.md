@@ -35,4 +35,28 @@ as in `docs/reference/data-files-v3.md`, "Links and settings". Anything beyond t
   M5.4; now pinned by a test: an unknown id, or one of another vak, never refuses a save, also after scores and for a family. New:
   "Kopieer naar…" and "Kopiëren naar mijn vak" leave the onderwerpen of the source's lists behind and name them.
 
-**Next action:** sub-task b, the column Onderwerpen with the picker.
+- **Test fix on the branch of PR #39** (`e6b82eac`, merged into this branch): `periodes.spec` waits for the first page before the login navigates.
+- **b. The column Onderwerpen** (2026-12-26) in Toets bewerken, Nieuwe toets and a new poging, with the picker for one question and for
+  the chosen ones: `domain/onderwerp-keuze.ts` (which choices there are, havo and vwo together, names of ids), `store/onderwerpen.ts`
+  (reads the lists), `modals/onderwerp-kiezer.ts` (the popover, to reuse in sub-task d), `modals/toets-edit-onderwerpen.ts` (the column).
+  Design spec 4.11. ARIA: `modal-toets-edit-vragen` and `modal-toets-new-vragen` have the column, `modal-toets-onderwerp-kiezen` is new.
+
+### Choices of b, provisional (the user has seen none of them)
+
+1. Only subdomeinen with onderwerpen get a group; the others stand last, a line each. A programme starts with some fifteen subdomeinen of
+   Vaardigheden, which else stand between the leerlijn and the content.
+2. Without a periode the first group is the leerlijn of the whole klas.
+3. A subdomein that havo and vwo have under another code shows both ("D1 / E1").
+4. A name pairs with the same name elsewhere only when each list has it once; else only within the same subdomein. A copy always pairs.
+5. Of a pair with only one id stored the choice is ticked; the other id is not added silently.
+6. A whole subdomein and an onderwerp in it can both be linked.
+7. A new vraag starts without onderwerpen, though it copies the points and type of the one above it.
+8. The window stays 1060 px wide (the board has 1240); below 1100 px the columns stand closer.
+9. An archived or unknown onderwerp is a dashed chip with an explanation as tooltip.
+
+### Gotchas
+
+- WebKit gives a clicked button no focus: set it before the focus is moved on.
+- `onderwerpen-seed.ts` takes nothing from `grid-driver.ts`: that one imports `views.ts`, which imports the seeds.
+
+**Next action:** sub-task c, pogingen and a change of only the onderwerpen.

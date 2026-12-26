@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The toets without scores (klas 3, periode 2) for havo and vwo, with the lists of natuurkunde for
+// both and a leerlijn of klas 3: names that both have, a copy under another name, one of each list
+// only, one in the archive. For the column Onderwerpen and its picker.
+
+import type { Page } from '@playwright/test';
+import type { EindtermenLijst, Hoofdstuk, Leerlijn } from '../src/domain/eindtermen';
+import type { Exam } from '../src/domain/types';
+import { itemVan } from './eindtermen-seed';
+import {
+  examMenuItem,
+  login,
+  readMockJson,
+  schoolWithVakken,
+  seedFiles,
+  settledBeforeLogin,
+  TEACHER,
+  toetsTab,
+  YEAR,
+} from './helpers';
+
+export const TOETS = `nat-lege-toets-${YEAR}`;
+export const bestand = (id = TOETS): string => `${YEAR}/exams/${id}.json`;
+const C1 = itemVan('C1');
+const C2 = itemVan('C2');
+const V1 = itemVan('C1', 'natuurkunde-vwo');
+const V3 = itemVan('C3', 'natuurkunde-vwo');
+
+const lijst = (soort: string, schoolsoorten: string[], rest: object): EindtermenLijst => ({
+  id: `1023_${soort}`,
+  vak: '1023',
+  schoolsoorten,
+  domeinen: [],
+  onderwerpen: [],
+  ...rest,
+});
+const plan = (soort: string, schoolsoorten: string[], hoofdstukken: Hoofdstuk[]): Leerlijn => ({
+  id: `1023_${soort}_natuurkunde-${soort}`,
+  vak: '1023',
+  schoolsoorten,
+  programma: `natuurkunde-${soort}`,
+  hoofdstukken,
+});
+const VWO = ['Vwo', 'Gymnasium'];
+
+export const HAVO_LIJST = lijst('havo', ['Havo'], {
+  domeinen: [{ id: 'dom-p', naam: 'Practicum' }],
+  onderwerpen: [
+    { id: 'ow-h1', onder: C1, naam: 'Eenparige beweging' },
+    { id: 'ow-h2', onder: C1, naam: 'Wetten van Newton' },
+    { id: 'ow-h3', onder: C2, naam: 'Arbeid en energie' },
+    { id: 'ow-h4', onder: C2, naam: 'Remweg en stopafstand' },
+    { id: 'ow-h5', onder: 'dom-p', naam: 'Meetverslag schrijven' },
+    { id: 'ow-h6', onder: C1, naam: 'Luchtwrijving', archief: true },
+  ],
+});
+const VWO_LIJST = lijst('vwo', VWO, {
+  onderwerpen: [
+    { id: 'ow-v1', onder: V1, naam: 'Eenparige beweging' },
+    { id: 'ow-v2', onder: V1, naam: 'Newton 1, 2 en 3', herkomst: 'ow-h2' },
+    { id: 'ow-v3', onder: V3, naam: 'Cirkelbaan van een satelliet' },
+  ],
+});
+
+/** The files besides the exam. */
+const lijsten = (): Record<string, unknown> => ({
+  'eindtermen/1023_havo.json': HAVO_LIJST,
+  'eindtermen/1023_vwo.json': VWO_LIJST,
+  'leerlijn/1023_havo_natuurkunde-havo.json': plan(
+    'havo',
+    ['Havo'],
+    [
+      { id: 'hs-1', naam: 'H1 Meten', jaarlaag: '3', periodes: [1], items: ['dom-p'] },
+      { id: 'hs-2', naam: 'H2 Kracht', jaarlaag: '3', periodes: [2, 3], items: ['ow-h1', 'ow-h2'] },
+      { id: 'hs-3', naam: 'H3 Energie', jaarlaag: '3', periodes: [4], items: [C2] },
+    ],
+  ),
+  'leerlijn/1023_vwo_natuurkunde-vwo.json': plan('vwo', VWO, [
+    { id: 'hs-4', naam: 'H2 Banen', jaarlaag: '3', periodes: [2], items: ['ow-v1', 'ow-v3'] },
+  ]),
+});
+
+interface SeedOpties {
+  id?: string;
+  toets?: Partial<Exam>;
+  /** Per question id. */
+  onderwerpen?: Record<string, string[]>;
+  files?: Record<string, unknown>;
+  versie?: string;
+}
+
+/** The files, with the exam of the fixture and `toets` over it. */
+export async function onderwerpenSeed(
+  page: Page,
+  { id = TOETS, toets, onderwerpen = {}, files = lijsten(), versie = '1.5.0' }: SeedOpties = {},
+): Promise<Record<string, unknown>> {
+  await page.goto('/');
+  await settledBeforeLogin(page);
+  const exam = await readMockJson<Exam>(page, bestand(id));
+  const school = await readMockJson<object>(page, 'school.json');
+  const questions = exam.questions.map((q) =>
+    onderwerpen[q.id] ? { ...q, onderwerpen: onderwerpen[q.id]! } : q,
+  );
+  return {
+    ...files,
+    [bestand(id)]: { ...exam, questions, schoolsoort: ['Havo', 'Vwo'], ...toets },
+    'school.json': { ...school, minAppVersion: versie },
+  };
+}
+
+/** Puts them in the folder; gives the exam. */
+export async function seedOnderwerpen(page: Page, o: SeedOpties = {}): Promise<Exam> {
+  const files = await onderwerpenSeed(page, o);
+  await seedFiles(page, files);
+  return files[bestand(o.id)] as Exam;
+}
+
+/** Toets bewerken at its questions. */
+export async function openVragen(
+  page: Page,
+  id = TOETS,
+  [sectie, user]: [string, string] = ['nat', TEACHER],
+): Promise<void> {
+  await login(page, sectie, user);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await examMenuItem(page, id, 'Toets bewerken');
+  await toetsTab(page, 'vragen');
+}
+
+export const WI = { id: 'wi-ac', login: ['wi', 'gebr-1756713600003'] as [string, string] };
+
+/** A toets of klas 5 vwo for wiskunde A and C; only A has onderwerpen, neither has a leerlijn. */
+export async function seedWiskunde(page: Page): Promise<void> {
+  await page.goto('/');
+  await settledBeforeLogin(page);
+  const user = await readMockJson<object>(page, `gebruikers/${WI.login[1]}.json`);
+  const school = await schoolWithVakken(page, 'wi', [['1024', '1026']]);
+  await seedFiles(page, {
+    [`gebruikers/${WI.login[1]}.json`]: { ...user, actief: true },
+    'school.json': { ...(school['school.json'] as object), minAppVersion: '1.5.0' },
+    'eindtermen/1024_vwo.json': {
+      ...lijst('vwo', VWO, {
+        domeinen: [{ id: 'dom-a', naam: 'Kansrekening' }],
+        onderwerpen: [{ id: 'ow-a1', onder: 'dom-a', naam: 'Boomdiagram' }],
+      }),
+      id: '1024_vwo',
+      vak: '1024',
+    },
+    [bestand(WI.id)]: {
+      id: WI.id,
+      title: 'Kansrekening',
+      subject: 'wi',
+      kind: 'toets',
+      jaarlaag: '5',
+      schoolsoort: ['Vwo'],
+      vakken: ['1024', '1026'],
+      volgnummer: 501,
+      type: 'regular',
+      diagnostic: false,
+      weging: 1,
+      weging_se: 1,
+      n_term: 1,
+      structureMode: 'roman',
+      obs_ids: [],
+      questions: [{ id: 'q1', section: 'I', number: 1, max_points: 2, rtti: 'R' }],
+    },
+  });
+}

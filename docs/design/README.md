@@ -754,9 +754,17 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
   change. In a family the shared fields are locked, with a line that names the Verzamelkaart.
 - **Question table** (both windows): grouped per opgave, with the number of questions and points in the heading, "+ Vraag" and
   "Samenvoegen met vorige". Columns, 24 px apart: checkbox, Vraag, Punten (spinner, 0-10), Type (Open vraag, MC 2-6 opties), RTTI,
-  Bonus / diag (N, B, D), "Nieuwe opgave vanaf deze vraag", delete. The heading is sticky. Opgaven always count up, at most 20.
-  Under the table "+ Vraag" and "+ Opgave". With questions ticked a bar sets their Punten, Type, RTTI and Bonus / diag at once.
-  "Alleen totaal" has three steppers instead, on a tab called Punten.
+  Bonus / diag (N, B, D), Onderwerpen, "Nieuwe opgave vanaf deze vraag", delete. The heading is sticky. Opgaven always count up, at most 20.
+  Under the table "+ Vraag" and "+ Opgave". With questions ticked a bar sets their Punten, Type, RTTI, Bonus / diag and
+  Onderwerpen at once. "Alleen totaal" has three steppers instead, on a tab called Punten, and no onderwerpen.
+- **Onderwerpen** (M5.8, board 143 A, M5 decisions 38, 45, 46, 139; `modals/onderwerp-kiezer.ts`): a chip per onderwerp with its code
+  and ✕, "heel C1 …" for a whole subdomein, the `--eigen` colours for an own domein, dashed for what is in the archive or unknown
+  ("Onbekend onderwerp"); after them "+", or "+ Onderwerp" when there is none. Below 1100 px the columns stand 12 px apart.
+  The button opens a popover of 340 px, at most 430 px high: search, then "In de leerlijn: klas 4 · periode 2" (without a periode the
+  whole year), a group per subdomein with onderwerpen that starts with "Heel subdomein C1", and last the subdomeinen without
+  onderwerpen, a line each. What the lists of havo and vwo both have stands there once, "havo en vwo"; the rest says "havo" or "vwo". A
+  combined toets has a heading per vak. A tick counts at once; for several questions a dash means some of them. The arrow keys go
+  through the rows; Escape closes only the popover. Without a list or leerlijn a line says what is missing and who makes it.
 - **Nieuwe poging (inhaal/herkansing):** "van <badge> <name>"; Soort poging as three cards
   (Inhaal, Herkansing, Anders). Inhaal/Herkansing fill Beschrijving with INHAAL/HERKANSING and
   disable it; Anders makes it editable. Jaarlaag, periode, weging read-only from the original.
