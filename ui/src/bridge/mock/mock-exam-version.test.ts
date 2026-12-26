@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { needs15 } from '../bridge/mock/mock-eindtermen';
-import { newIn15 } from './exam-version';
-import { addOpgave, blankQuestions, freshQuestion, numbered } from './question-structure';
-import type { NumberedQuestion } from './question-structure';
-import { totalQuestions } from './total-exam';
+import { needs15 } from './mock-eindtermen';
+import { newIn15 } from '../../domain/exam-version';
+import {
+  addOpgave,
+  blankQuestions,
+  freshQuestion,
+  numbered,
+} from '../../domain/question-structure';
+import type { NumberedQuestion } from '../../domain/question-structure';
+import { totalQuestions } from '../../domain/total-exam';
 
 const exam = (questions: NumberedQuestion[], structureMode?: string) => ({
   questions,
