@@ -178,6 +178,8 @@ for (const periodes of [1, 2, 4])
     ]);
     await page.locator('#btn-add-exam').click();
     await expect(keuzes(page)).toHaveText(van);
+    // Nothing is chosen for the docent, also not with one periode (user, 2026-12-26).
+    await expect(page.locator('.per-btn.selected')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(page.locator('.dlg')).toHaveCount(0);
     await page.locator('#btn-add-po').click();

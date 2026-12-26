@@ -737,25 +737,37 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
 
 ### 4.11 Toets modals
 
-- **Nieuwe toets:** steps "1 · Gegevens / 2 · Vragen". Row 1: Naam, PTA box, D box, Schooljaar.
-  Schoolsoort chips. Then a 3-column grid: [Jaarlaag segmented + Periode segmented centred in the
-  remaining space] Weging, Weging SE / [Opgave- en vraagstructuur] Aantal vragen, N-term. Weging SE
-  only active with PTA; D sets Weging to 0 (disabled) and shows a grey note with the diagnostic
-  badge.
-- **Toets bewerken:** title with badge, "Toets bewerken · Jaarlaag 5 · Gymnasium · 2026-2027";
-  one row: Naam (max 220 px), PTA, D, Periode, Weging, Weging SE, N-term. Question table with a
-  sticky heading: Opgave (I…X), Vr., Max punten (0–10), B / D (Normaal/Bonus/Diagnostisch), RTTI,
-  delete. Segmented buttons: light grey unselected, solid accent with white text selected.
-  "+ Vraag toevoegen". Observaties as chips (emoji + name). Footer: "12 vragen · 41 punten ·
-  R: 3 (7%) · T1: 21 (51%) · T2: 17 (41%) · I: 0 (0%)", Annuleren, Opslaan.
+M5.7 (boards 151 B and 152 B, M5 decisions 58-61, 66, 67, 70, 73). The first three windows share one modal of a fixed height
+with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R: 3 (7%) · T1: 21 (51%) · T2: 17 (41%) · I: 0 (0%)".
+
+- **Nieuwe toets:** three steps as tabs, "1 · Gegevens / 2 · Vragen / 3 · Observaties". In step 1 the others are off, with
+  Verder in the footer; from step 2 there is Opslaan, step 3 can be skipped, and "1 · Gegevens" goes back with everything kept.
+  - Step 1: gegevens left, groepen right (under each other in a narrow window). Rows: Naam, **Soort** (Toets, PTA, Diagnostisch,
+    one choice); Schoolsoort, Jaarlaag, Vak and Periode with the label left; a line; Weging, Weging SE, Taxonomie;
+    Cijferbepaling, N-term, Cesuur; Nummering van de vragen, with Puntentotaal next to it at "Alleen totaal". Weging SE only with
+    PTA; Diagnostisch sets Weging to 0 (off) and shows a grey note with the diagnostic badge.
+  - OBIT, Bloom, Geen and Cesuur are greyed, with the tooltip "Komt in een volgende versie". They store nothing.
+  - Step 2 starts with one opgave and one vraag. There is no Aantal vragen.
+  - Something missing: a message, and the focus on the field.
+- **Toets bewerken:** title with badge, "Toets bewerken · Jaarlaag 5 · Gymnasium · 2026-2027". Tabs Vragen, Gegevens en groepen,
+  Observaties (n). Gegevens has the rows of Nieuwe toets; schoolsoort, jaarlaag and nummering are text with the reason they cannot
+  change. In a family the shared fields are locked, with a line that names the Verzamelkaart.
+- **Question table** (both windows): grouped per opgave, with the number of questions and points in the heading, "+ Vraag" and
+  "Samenvoegen met vorige". Columns, 24 px apart: checkbox, Vraag, Punten (spinner, 0-10), Type (Open vraag, MC 2-6 opties), RTTI,
+  Bonus / diag (N, B, D), "Nieuwe opgave vanaf deze vraag", delete. The heading is sticky. Opgaven always count up, at most 20.
+  Under the table "+ Vraag" and "+ Opgave". With questions ticked a bar sets their Punten, Type, RTTI and Bonus / diag at once.
+  "Alleen totaal" has three steppers instead, on a tab called Punten.
 - **Nieuwe poging (inhaal/herkansing):** "van <badge> <name>"; Soort poging as three cards
   (Inhaal, Herkansing, Anders). Inhaal/Herkansing fill Beschrijving with INHAAL/HERKANSING and
   disable it; Anders makes it editable. Jaarlaag, periode, weging read-only from the original.
-  Structure, aantal vragen, N-term. A lock block lists the observaties copied from the original
-  (F-12).
-- **PO modal:** separate, designed later.
+  Then the checkbox **Vragen van het origineel overnemen** (off; not for "Alleen totaal"), Nummering van de vragen, Aantal vragen,
+  N-term. With the checkbox the nummering is the original's and locked, and Aantal vragen goes. A lock block lists the observaties
+  copied from the original (F-12). Step 2 has the tabs of Toets bewerken.
+- **Verzamelkaart bewerken:** Naam, Soort (for a PO: PO, PTA, Diagnostisch), Periode, Vak, Weging, Weging SE and Groepen, for all
+  attempts at once.
+- **PO modal:** separate, see 4.13; it keeps the tick boxes PTA and D.
 - **Groepen** (M3.4, board 136 A, `mocks/M3ToetsGroepenModal.dc.html`): a card under the fields of
-  Nieuwe toets, Toets bewerken, PO toevoegen, PO bewerken and Verzamelkaart bewerken. Heading,
+  Nieuwe toets, Toets bewerken, PO toevoegen, PO bewerken and Verzamelkaart bewerken; since M5.7 the right column of the first two. Heading,
   "3 van 4 groepen · 41 leerlingen", Alles / Niets, one line of help, then a tile per group with a
   checkbox, name, schoolsoorten and "docent · leerlingen · vak". The groups that fit schoolsoort,
   jaarlaag and vak, all ticked in a new exam; a group made later starts unticked (M3 decision 72). A
@@ -808,7 +820,7 @@ Boards 16-18. Decisions: `docs/archive/phase-2/PLAN-2.md` 16-25.
   projectgroepen", the rubric line ("Rubric Onderzoeksverslag · 4 categorieën · 17 punten ·
   bonus 4") where a test shows its RTTI split, mean ± SD · % onvoldoende. Same ⋮ menu (Nieuwe
   poging = herkansing only).
-- **PO toevoegen, step 1 "Gegevens":** exactly the Nieuwe toets layout (Naam, PTA, D,
+- **PO toevoegen, step 1 "Gegevens":** the layout that Nieuwe toets had before M5.7 (Naam, PTA, D,
   Schooljaar; Schoolsoort; the three-column grid Jaarlaag + Periode / Weging / Weging SE); the
   last row has the **Rubric** select in the first column (only matching rubrics) and the filter
   note in columns 2–3; no Aantal vragen, no N-term. Below: a preview card with the category chips

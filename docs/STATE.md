@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-26 (M5.7, sub-tasks a-f done)
+Last updated: 2026-12-26 (M5.7, sub-tasks a-g done)
 Branch: `step/M5.7-toets-bewerken`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -53,6 +53,10 @@ settings" (M5 decisions 104-117). Anything beyond that text is a new question.
   (`nieuwe-poging.spec.ts`). The Verzamelkaart has Soort as one choice. ARIA changed: `modal-herkansing`,
   `modal-verzamelkaart`. The inventory is ticked off.
 
+- **g. Docs and tests** (2026-12-26): design spec 4.11, and the list for the user's test in `docs/manual-test.md`,
+  M-TOE-12 to 16. The schema and the `school` fixture have `type` and `opties` since M5.4 (`linkExam` in
+  `tools/fixtures/eindtermen.mjs`), so no fixture was regenerated and no golden changed.
+
 ### Claude's choices, provisional (tell the user)
 
 1. "Alleen totaal": the first tab is called Punten.
@@ -81,5 +85,5 @@ settings" (M5 decisions 104-117). Anything beyond that text is a new question.
 - `wireVragen` comes after `wireSpinners`: the steppers of the table are its own.
 - e2e: `toetsTab(page, 'gegevens')` before a field on another tab; `.dlg-tab[data-tab=…]`, as `.dlg` has `data-tab` too.
 
-**Next action:** sub-task g: fixtures with `type` and `opties` (numbers and Typst goldens must not change), design spec 4.11,
-the list for the manual test (stop 2), the full gate.
+**Next action:** stop 2 (the user tries M-TOE-12 to 16 on a copy of real data) and the user's answers to the choices above;
+then `/step-finish`.
