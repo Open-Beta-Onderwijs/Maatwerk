@@ -86,6 +86,9 @@ that maintenance step; everything else stays open for later.
   2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
   **must ship before August 2027**. SLO keeps the new programmes in `slonl/curriculum-fo`, in another
   format than the current ones, so the generator needs a second reader.
+- **Scoretabel of the rapport: "—" for a vraag nobody has a score for (user, 2026-12-27; M5 decision 170):** now it says
+  "0,0 / 4 (0%)". The block Onderwerpen says "—" already. Changes a number that exists and the goldens that show it, so a
+  separate change.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need

@@ -111,21 +111,21 @@ Package frames show up as `@preview/zero:0.7.1\src\quan.typ:15:25`, with backsla
 | `uitleg_rtti`       | (step 53d, optional) `{R, T1, T2, I}`: this student's RTTI uitleg, for a wiskunde test of several subcategories the one of their own subcategory (decision 188); the template uses `exam_info.uitleg_rtti` without it. Markup, as that field.                                                                                                                          |
 | `onderwerpen`       | (M5.10, optional) The block Onderwerpen under the Scoretabel, see below. The key is missing for an exam without links, a student with only a grade, an exam with "Alleen totaal", and when a list could not be read                                                                                                                                                    |
 
-**`students[].onderwerpen`** (M5 decisions 57, 68, 158 to 162; Maatwerk only): `{rijen, verdeeld}`. The numbers are `rapport_topics` of the grade rules (rule 38);
+**`students[].onderwerpen`** (M5 decisions 57, 68, 158 to 162, 167, 168; Maatwerk only): `{rijen, verdeeld}`. The numbers are `rapport_topics` of the grade rules (rule 38);
 the UI, core and the template only format them. `verdeeld`: the line "Een vraag met meer onderwerpen telt voor elk onderwerp een deel van de punten." stands
 under the table, so with Verdeelde punten and when a question of this student is divided. One entry of `rijen`:
 
 | key                      | value                                                                                                                                               |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `naam`                   | plain text (never markup): the name in the student's own list; of a whole subdomein its name; with the vak behind it when the student's is unknown  |
-| `vragen`                 | the labels of its normal questions, `"I1, III10"`                                                                                                   |
+| `vragen`                 | its normal questions: `"1, 10"`, only the number, with the numbering I1 or A1 (M5 decision 168); else the label, `"1a, 2b"`                         |
 | `score`, `max`           | points with one decimal, for the graph and the circle; an empty question is 0 of its maximum                                                        |
 | `pct`                    | the column Jij: whole, from the unrounded points                                                                                                    |
 | `class_avg`, `class_pct` | the averages of the Scoretabel added up (the diamond, one decimal) and the column Gem.; both `null` ("—", no diamond) without a result of the class |
 | `dot_color`              | that of a question with this score and maximum                                                                                                      |
 
 An unknown onderwerp has no entry. The order is that of the list. The scale is that of the student's rows; the larger circle is used for the whole exam as soon as one
-score or maximum has a fraction, apart from the Scoretabel. The heading of this table repeats on the next page. Golden: `tests/golden/typst/rapport-onderwerpen`.
+score or maximum has a fraction, apart from the Scoretabel. The markers in the header always have the small size, and stand on the scale of the rows. The heading of this table repeats on the next page. Golden: `tests/golden/typst/rapport-onderwerpen`.
 
 ### 2.2 `toTypst` serialisation (`main.js:558-574`)
 

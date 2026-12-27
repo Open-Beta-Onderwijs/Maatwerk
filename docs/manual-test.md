@@ -198,19 +198,25 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       card "Ten opzichte van het toetsgemiddelde" and the cards of Analyse have the toetsen of a school year by periode, then toetsnummer, as the columns of
       the groepsoverzicht. One without a periode stands last, also in the groepsoverzicht. No grade, percentage or average changed.
 - [ ] **M-LLN-2** (1.5, M5.10) Leerlingprofiel, tab Onderwerpen, of a student with onderwerpen in toetsen of two school years: first this year,
-      then "Alle jaren". Add up one onderwerp by hand from the Toetsoverzichten (Verdeelde punten: a vraag with two onderwerpen counts
-      half for each): points, percentage and number of vragen are the same. A diagnostische toets does not count.
-- [ ] **M-LLN-3** (1.5, M5.10) The same tab of a student who went from havo to vwo: an onderwerp with the same name in both lists is one line in "Alle jaren".
+      then Onderbouw or Bovenbouw (all years of that part). Add up one onderwerp by hand from the Toetsoverzichten (Verdeelde punten: a vraag with two onderwerpen counts
+      half for each): points, percentage and number of vragen are the same. A diagnostische toets does not count. The line above the bars says Verdeelde or Volle
+      punten, as the sectie chose.
+- [ ] **M-LLN-3** (1.5, M5.10) The same tab of a student who went from havo to vwo: an onderwerp with the same name in both lists is one line in Onderbouw or Bovenbouw. An onderwerp that was
+      copied and then got another name in one list has the name of the list of the student now.
 - [ ] **M-LLN-4** (1.5, M5.10) A herkansing without onderwerpen that is the best poging: that toets does not count and the last line names it. After
       choosing onderwerpen for the herkansing it counts.
 - [ ] **M-LLN-5** (1.5, M5.10) Archive an onderwerp that a toets uses, make a new one with the same name in the same list and use it in another toets.
       Toetsoverzicht and leerlingprofiel show one line; the picker in Toets bewerken offers only the new one.
-- [ ] **M-LLN-6** (1.5, M5.10) Two PCs: keep the tab open on "Alle jaren", scrolled down, while the colleague renames an onderwerp. The new name comes in;
+- [ ] **M-LLN-6** (1.5, M5.10) Two PCs: keep the tab open on "Bovenbouw", scrolled down, while the colleague renames an onderwerp. The new name comes in;
       the choice and the place stay. Check the tab with the keyboard, in dark mode and in a narrow window.
+- [ ] **M-LLN-7** (1.5, M5.10) A student of the bovenbouw with SE-toetsen of two school years, one with a herkansing: tab Onderwerpen, button SE. Only SE-toetsen
+      count, of each the best poging; the same toetsen count in Bovenbouw. A student without SE-toetsen sees an empty text.
+- [ ] **M-LLN-8** (1.5, M5.10) The same student, Cijferverloop, "Ten opzichte van het toetsgemiddelde", button SE: the SE-toetsen and SE-PO's of all years, with
+      the school year in each row. Cijfer and average are the same as under the button of that year.
 - [ ] **M-TOE-21** (1.5, stop 2 of M5.10) "Rapport genereren" of a toets with onderwerpen and scores: the block Onderwerpen under the Scoretabel. Calculate one
       onderwerp by hand from the Scoretabel above it: Jij with an empty vraag as 0, Gem. as the averages added up (with Verdeelde punten half of a
-      vraag with two onderwerpen). In a havo/vwo klas a havo student has only the onderwerpen of havo, under the names of that list. Print one page in black and
-      white: the points in the circles can be read.
+      vraag with two onderwerpen). In a havo/vwo klas a havo student has only the onderwerpen of havo, under the names of that list. The points in the
+      header stand above the circles, also with an onderwerp of 25 points or more. With the numbering I1 or A1 the column Vragen has only the numbers.
 - [ ] **M-TOE-22** (1.5, M5.10) The rapport of a toets without onderwerpen, of one with "Alleen totaal" and of a PO: no block, the same as in 1.3. "Rapport genereren"
       of a toets with many vragen and onderwerpen: the block goes on on the next page under a repeated heading.
 - [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, with onderwerpen, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".

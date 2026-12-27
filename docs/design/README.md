@@ -939,16 +939,19 @@ periode last, as in the tab Toetsen (M5 decision 160), and a herkansing or inhaa
      the axis, gridlines 2-10 and a dashed 5,5 line. **No toetsgemiddelde.** Hover: badge and
      title, "Cijfer x"; for a PO also "projectgroep <naam> <cijfer> · persoonlijk ±x" and the
      category scores; for a diagnostic test "telt niet mee".
-   - Card "Ten opzichte van het toetsgemiddelde" (school-year toggle): a row per test: badge and
+   - Card "Ten opzichte van het toetsgemiddelde" (toggle: the school years, then SE): a row per test: badge and
      title; a 1-10 track with a grey **±1 SD band** around the test average (◇), the student's
      dot in the grade colour and a green or red line between them; text "7,7 vs 7,3 ± 0,9 +0,4".
+     **SE** (M5 decision 166): the SE-toetsen and SE-PO's of all years, every poging, the school year and jaarlaag in each row.
    - Card "Gemiddeld cijfer per jaar, ten opzichte van de jaarlaag": the same per school year,
      against the jaarlaag average ± SD.
 2. **Analyse:** "RTTI-scores per toets" (school-year toggle and Examendossier): an RTTI card per
    test (PO's left out, with a note) and a "Gemiddeld <jaar>" card with an accent border;
    "Observaties per schooljaar": table observatie × schooljaar with heat cells "n×" and Totaal.
-3. **Onderwerpen** (M5.10, board 145 A): one card with a toggle, the school year of the profile (first)
-   or "Alle jaren", and a line "4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen".
+3. **Onderwerpen** (M5.10, board 145 A): one card with a toggle, the school year of the profile (first),
+   Onderbouw, Bovenbouw or SE (all years; M5 decision 166), and a line "Verdeelde punten · 4 toetsen uit 2 schooljaren ·
+   beste poging, zonder diagnostische toetsen" (or "Volle punten", as the sectie chose). A copied onderwerp has the name of the
+   student's own list, with both schoolsoorten the havo name (M5 decision 164).
    Per subdomein a heading (own ones in teal), below it a bar per onderwerp as in the Toetsoverzicht
    (same colours) with the percentage, "6,5 / 11 p" and "5 vragen". Lists of several schoolsoorten and
    years are taken together by name. Other vakken stand below, with the name of the vak in front of the
