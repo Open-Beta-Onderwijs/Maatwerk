@@ -164,6 +164,8 @@ number, date, "user" or "Claude (tell the user)".
 | 144 | (2026-12-27) **Results per onderwerp, the special cases:** questions 1 to 7 of `docs/notes/M5.9-results-per-onderwerp.md`: **a** for each (a whole subdomein on its own line; every link is one part; divided over the student's own list; an onderwerp of both lists counts for both; the vak of the own class; an unknown one keeps its part; "2 vragen" are the normal questions). Also approves its sections 3 and 4 and the functions of 5. The numbers in the app still need the user's look before the merge              | user                                                                                             |
 | 145 | (2026-12-27) **RTTI-verloop in the Toetsoverzicht:** the percentages and the order stay as they are: everybody in the groepen of each toets, the original poging, by toetsnummer (question 9, a)                                                                                                                                                                                                                                                                                                                                 | user                                                                                             |
 | 146 | (2026-12-27) **The graphs of a groep follow the schoolsoort and vak of the groep,** in the groepsoverzicht and the Toetsoverzicht: only the toetsen and PO's that a groep takes, also when a student of it has results elsewhere (from havo to havo/vwo, from wiskunde B to A). A student overview shows the whole history of the student. Changes decision 142, also for the groepsoverzicht                                                                                                                                    | user ("a groep takes the toets" as the test: Claude, tell the user)                              |
+| 147 | (2026-12-27) **The before/after table of the RTTI-verloop** in `docs/notes/M5.9-numbers.md`, part 1, is OK (question 8). The approval covers the table as shown                                                                                                                                                                                                                                                                                                                                                                  | user                                                                                             |
+| 148 | (2026-12-27) **In the groepsoverzicht only the graphs follow decision 146.** The tables Resultaten and Observaties keep the column of a toets that a student brought along from an earlier class                                                                                                                                                                                                                                                                                                                                 | user                                                                                             |
 
 ## 2. Working rules
 
@@ -492,7 +494,7 @@ combined exam, a totaal exam).
 
 **Goal:** the new numbers, and where a group and its students can still gain within one exam (board 144 A).
 
-**Decisions:** 51, 52, 54-56, 75, 142-146.
+**Decisions:** 51, 52, 54-56, 75, 142-148.
 
 **Sub-tasks:**
 

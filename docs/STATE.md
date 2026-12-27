@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-27 (M5.9 started: the user answered questions 1 to 7 and 9)
+Last updated: 2026-12-27 (M5.9 started: the user answered the nine questions)
 Branch: `step/M5.9-results-per-onderwerp`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -10,7 +10,7 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 
 ## M5.9 Results per onderwerp in the Toetsoverzicht
 
-Plan: `PLAN.md` section 4, M5.9; decisions 51, 52, 54-56, 75, 142-146. There is **no PR yet**.
+Plan: `PLAN.md` section 4, M5.9; decisions 51, 52, 54-56, 75, 142-148. There is **no PR yet**.
 
 PR #40 (M5.8) is merged by the user (`33e2047c`, 2026-12-27) and tagged `step-M5.8`; `main` is merged into this branch without content changes.
 
@@ -19,13 +19,8 @@ PR #40 (M5.8) is merged by the user (`33e2047c`, 2026-12-27) and tagged `step-M5
 - Questions 1 to 7 of [the proposal](notes/M5.9-results-per-onderwerp.md): **a** for each, with its sections 3, 4 and 5 (decision 144).
 - Question 9: the percentages and the order of the RTTI-verloop stay (decision 145).
 - **The graphs of a groep show only what a groep takes** (decision 146), also in the groepsoverzicht. A student overview shows everything.
-
-### Questions for the user
-
-1. **Question 8: is the table of [the RTTI-verloop before and after](notes/M5.9-numbers.md) OK?** The user is reading a summary. It blocks only the merge.
-2. **Decision 146 in the groepsoverzicht:** (a) only the graphs (RTTI-analyse, Cijferverdeling, Boxplot) leave the toets of the earlier class out, while the
-   tables Resultaten and Observaties keep it; (b) the tables leave it out too. Recommended and built, provisionally: (a), as the year average of the
-   student still counts that grade.
+- Question 8: the table of [the RTTI-verloop before and after](notes/M5.9-numbers.md) is OK as shown (decision 147).
+- In the groepsoverzicht only the graphs change; the tables Resultaten and Observaties keep such a column (decision 148).
 
 ### Done
 
@@ -36,7 +31,6 @@ PR #40 (M5.8) is merged by the user (`33e2047c`, 2026-12-27) and tagged `step-M5
 ### Not approved
 
 - The new numbers of the results per onderwerp, as the app shows them. The rules are (decision 144).
-- The numbers of the RTTI-verloop (question 8). The rule itself is the user's (decisions 142 and 146).
 
 ### Provisional choices (Claude, tell the user)
 
