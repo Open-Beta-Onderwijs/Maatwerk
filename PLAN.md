@@ -221,7 +221,7 @@ number, date, "user" or "Claude (tell the user)".
 | M5.7  | Toets bewerken and Nieuwe toets         | L    | done    |
 | M5.8  | Onderwerpen on questions and opdrachten | L    | done    |
 | M5.9  | Results in the Toetsoverzicht           | L    | done    |
-| M5.10 | Leerlingprofiel and rapport             | L    | planned |
+| M5.10 | Leerlingprofiel and rapport             | L    | done    |
 | M5.11 | Demo, docs and release 1.5.0            | M    | planned |
 
 ## 4. Steps
