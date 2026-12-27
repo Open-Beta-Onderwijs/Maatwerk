@@ -5,7 +5,7 @@
 // expected points were calculated by hand in fractions.
 
 import { describe, expect, it } from 'vitest';
-import type { Exam, Question } from '../../src/domain/types';
+import type { Exam, Question, Student } from '../../src/domain/types';
 import { bron, EXAM, HAVO, rapport, SCORES, VWO } from './rapport-onderwerpen.fixture';
 
 const blokVan = (r: ReturnType<typeof rapport>, id: string) =>
@@ -88,6 +88,26 @@ describe('block Onderwerpen of the rapport', () => {
     };
     const vraag = met([{ ...EXAM.questions[0]!, onderwerpen: ['h-oud'] }]);
     expect(regels(rapport('vol', vraag, [havo, VWO]), ANNA)![0]![0]).toBe('Kettingregel');
+  });
+
+  it('a student with both schoolsoorten has the havo name, also of an archived one (M5 decision 164)', () => {
+    const namen = (havo: typeof HAVO, schoolsoort: string[]) => {
+      const student = {
+        id: '900302',
+        voornaam: 'Bram',
+        achternaam: 'Smit',
+        stamklas: '4a',
+        schoolsoort,
+      } as Student;
+      const r = rapport('vol', { ...met([EXAM.questions[1]!]), students: [student] }, [havo, VWO]);
+      return regels(r, BRAM)!.map(([naam]) => naam);
+    };
+    const archief = HAVO.lijst.onderwerpen.map((o) => ({ ...o, archief: true }));
+    const oud = { ...HAVO, lijst: { ...HAVO.lijst, onderwerpen: archief } };
+    for (const havo of [HAVO, oud]) {
+      expect(namen(havo, ['Havo', 'Vwo'])).toEqual(['Optimaliseren']);
+      expect(namen(havo, ['Vwo'])).toEqual(['Optimaliseren en buigpunten']);
+    }
   });
 
   it('a student whose vak is not known has the vak behind the name', () => {

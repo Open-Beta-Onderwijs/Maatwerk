@@ -223,13 +223,18 @@ class VakIndeling implements VakRegels {
     return [...uit.values()];
   }
 
-  /** The lines, named by the first of `lijsten` that has them; what is offered goes before the archive. */
+  /**
+   * The lines, named by the first of `lijsten` that has them: havo before vwo (M5 decision 164).
+   * Within a list what is offered goes before the archive.
+   */
   regels(lijsten: readonly number[]): EigenRegel[] {
     return this.blokken.flatMap((b) =>
       b.regels.map(({ key }): EigenRegel => {
         const { ids, naam } = this.rijen.get(key)!;
-        const eigen = lijsten.flatMap((n) => ids.flatMap((id) => this.bekend[n]!.get(id) ?? []));
-        const eerst = eigen.find((x) => !x.archief) ?? eigen[0];
+        const eigen = lijsten
+          .map((n) => ids.flatMap((id) => this.bekend[n]!.get(id) ?? []))
+          .find((x) => x.length);
+        const eerst = eigen?.find((x) => !x.archief) ?? eigen?.[0];
         return { key, vak: this.vak, naam: eerst?.naam ?? naam };
       }),
     );
