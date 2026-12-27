@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-27 (M5.9 started: the user answered the nine questions)
+Last updated: 2026-12-27 (M5.9: sub-tasks a to d are built; the new numbers wait for the user)
 Branch: `step/M5.9-results-per-onderwerp`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -27,10 +27,15 @@ PR #40 (M5.8) is merged by the user (`33e2047c`, 2026-12-27) and tagged `step-M5
 - **The proposal of stop 1** (`docs/notes/M5.9-results-per-onderwerp.md`), with the functions for `maatwerk-grades` in section 5.
 - **The RTTI-verloop of the Toetsoverzicht and the graphs of the groepsoverzicht** (decisions 142, 146, 148): `ui/src/domain/class-exams.ts` holds the
   rule. No grade function and no Rust changed. Tests: `exam-overview.test.ts`, `model.test.ts`, `overviews.spec.ts`. Manual tests M-TOE-18, M-GRP-5.
+- **a. The grade functions** (`crates/maatwerk-grades/src/topics.rs`), every example of the note in `tests/golden/logic/onderwerpen.json`, grade rule 36.
+- **b. The tab Onderwerpen** (`ui/src/modals/exam-overview/onderwerpen.ts`); what counts for a student is `ui/src/domain/onderwerp-resultaten.ts`. M-TOE-19.
+- **c. The card "Toetsvragen met meer onderwerpen"** (`ui/src/screens/instellingen/telling-kaart.ts`), field `onderwerpTelling`. M-TOE-20.
+- **d.** e2e (`onderwerp-resultaten.spec.ts`, `eindtermen.spec.ts`), ARIA snapshots of the touched views only, design spec 4.6 and 4.21, and part 2 of
+  [the numbers](notes/M5.9-numbers.md): the new numbers, with the existing ones identical.
 
 ### Not approved
 
-- The new numbers of the results per onderwerp, as the app shows them. The rules are (decision 144).
+- The new numbers of the results per onderwerp, as the app shows them (the note, part 2). The rules are (decision 144).
 - The graphs of a groep that takes no toets itself are now empty (one groep in the test data, "2e nat"; the note, "Measured again").
 
 ### Questions for the user
@@ -46,9 +51,7 @@ schoolsoorten of the groep.
 
 The graph of wiskunde in the bovenbouw no longer shows the other vakken of the sectie: that follows from the rule, but the user did not mention it.
 
-**Left for after the answers: the card "Toetsvragen met meer onderwerpen"** (sub-task c). Its field `onderwerpTelling` is approved (decision 117), and
-the rights and the mock know it, so it can be built at once; but until the numbers exist it is a choice that does nothing, and questions 1 and 2 can
-change its text.
+For the tab and the card, see the note, part 2, "Choices by Claude".
 
 ### Not known
 
@@ -65,6 +68,5 @@ WebKit on this PC: 942 passed, 7 failed. Three are the known drag tests (`po-gra
 
 ### Next action
 
-1. Sub-task a: `topic_results` and the others in `maatwerk-grades`, every example of the note first as a failing test; WASM; `grade-rules.md`.
-   Then b (the tab), c (the card), d. The table of the new numbers goes into `docs/notes/M5.9-numbers.md` as part 2 (stop 2).
+1. **Stop 2:** the user looks at the new numbers (the note, part 2) and answers the question above. Then `/step-finish`: gate, reviewer, PR.
 2. M5.9 may run up to an open PR (user, 2026-12-27). **M5.10 does not start** without a new word of the user.
