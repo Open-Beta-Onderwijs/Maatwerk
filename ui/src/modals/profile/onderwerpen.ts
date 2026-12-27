@@ -12,19 +12,22 @@ import { inOrder } from '../../domain/exam-order';
 import { formatCompact } from '../../domain/format';
 import {
   profielOnderwerpen,
+  type EigenLijst,
   type ProfielToets,
   type ProfielUitslag,
   type ProfielVak,
 } from '../../domain/onderwerp-profiel';
+import { verenigd, type Onderwerpen } from '../../domain/onderwerp-keuze';
+import { studentJaarlaag } from '../../domain/ids';
 import { isPo } from '../../domain/po';
 import { studentGroup, type Telling } from '../../domain/statistics';
 import { isTotalExam } from '../../domain/total-exam';
 import type { Exam, Group, Student } from '../../domain/types';
-import { takingGroups, vakNaam } from '../../domain/vakken';
+import { examVakken, takingGroups, vakNaam } from '../../domain/vakken';
 import { emptyHtml } from '../../overview/common';
 import { balkHtml, pctText, vragenText } from '../../overview/onderwerp-balk';
 import { Store } from '../../store';
-import { laadVoorToetsen } from '../../store/onderwerpen';
+import { laadOnderwerpen, laadVoorToetsen } from '../../store/onderwerpen';
 import { esc } from '../../utils/html';
 import type { ProfileData } from './data';
 
@@ -41,6 +44,8 @@ export interface ProfielStand {
   toetsen: OnderwerpToets[];
   /** The vakken of the student's classes in the year of the profile. */
   huidig: string[];
+  /** Absent: the student has no schoolsoort, or no toets has onderwerpen. */
+  eigen?: EigenLijst;
 }
 
 const heeftOnderwerpen = (e: Exam): boolean => e.questions.some((q) => q.onderwerpen?.length);
@@ -68,14 +73,41 @@ function teltMee(d: ProfileData): HistoryEntry[] {
   return inOrder(telt, exams);
 }
 
+/**
+ * The lists of the student's schoolsoorten in the year of the profile, for the names (M5 decision 164).
+ * The toetsen can all be of another schoolsoort. One that does not open costs only names.
+ */
+async function laadEigen(
+  { student }: ProfileData,
+  year: string,
+  met: readonly HistoryEntry[],
+): Promise<Onderwerpen | null> {
+  const schoolsoorten = student.schoolsoort ?? [];
+  const vakken = [...new Set(met.flatMap((h) => examVakken(h.exam)))];
+  if (!schoolsoorten.length || !vakken.length) return null;
+  const { onderwerpen } = await laadOnderwerpen(
+    {
+      sectie: met[0]!.exam.subject ?? '',
+      vakken,
+      schoolsoorten,
+      jaarlagen: [studentJaarlaag(student)],
+      schooljaar: year,
+      zonderLeerlijn: true,
+    },
+    [],
+  );
+  return onderwerpen;
+}
+
 /** Reads the lists of every year, so that the switch does not read again. */
 export async function laadProfielOnderwerpen(d: ProfileData, year: string): Promise<ProfielStand> {
   const id = String(d.student.id);
   const telt = teltMee(d);
   const met = telt.filter((h) => heeftOnderwerpen(h.exam));
-  const standen = await laadVoorToetsen(
-    met.map(({ exam }) => ({ exam, year: exam.academic_year ?? '' })),
-  );
+  const [standen, eigen] = await Promise.all([
+    laadVoorToetsen(met.map(({ exam }) => ({ exam, year: exam.academic_year ?? '' }))),
+    laadEigen(d, year, met),
+  ]);
   const stand = new Map(met.map((h, i) => [h, standen[i]!]));
   const toetsen = telt.map((h): OnderwerpToets => {
     const s = stand.get(h);
@@ -103,7 +135,19 @@ export async function laadProfielOnderwerpen(d: ProfileData, year: string): Prom
     g.student_ids.some((s) => String(s) === id),
   );
   const huidig = new Set(klassen.map(classVak).filter((v) => v !== null && v !== 'unknown'));
-  return { toetsen, huidig: [...huidig] as string[] };
+  return {
+    toetsen,
+    huidig: [...huidig] as string[],
+    ...(eigen && {
+      eigen: {
+        schoolsoorten: d.student.schoolsoort ?? [],
+        onderwerpen: verenigd([
+          eigen,
+          ...new Set([...standen].reverse().map((s) => s.onderwerpen)),
+        ]),
+      },
+    }),
+  };
 }
 
 function rijHtml(naam: string, { uitslag, vragen }: ProfielUitslag): string {
@@ -148,7 +192,7 @@ function zonderHtml(exams: readonly Exam[]): string {
 
 /** @param year the school year, or null for "Alle jaren". */
 export function profielOnderwerpenHtml(
-  { toetsen, huidig }: ProfielStand,
+  { toetsen, huidig, eigen }: ProfielStand,
   year: string | null,
   telling: Telling,
 ): string {
@@ -165,7 +209,7 @@ export function profielOnderwerpenHtml(
     return emptyHtml(
       'Een lijst met onderwerpen kon niet worden gelezen, dus hier staan nu geen resultaten. Sluit het venster en probeer het opnieuw.',
     );
-  const r = profielOnderwerpen(met, huidig, telling);
+  const r = profielOnderwerpen(met, huidig, telling, eigen);
   const zonder = zonderHtml(hier.flatMap((t) => (t.toets ? [] : [t.exam])));
   if (!r.vakken.length)
     return `${emptyHtml(`Nog geen resultaten per onderwerp voor deze leerling${waar}.`)}${zonder}`;

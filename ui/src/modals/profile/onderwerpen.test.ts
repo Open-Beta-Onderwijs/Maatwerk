@@ -25,6 +25,8 @@ vi.mock('../../store', () => ({
     getGroupsSync: (yr: string) => store.groups[yr] ?? [],
   },
 }));
+/** `Alleen Vwo` is a copy of `Alleen Havo` in a vak where a test puts it. */
+const kopie = vi.hoisted(() => ({ van: '' }));
 const bron = (vak: string, soort: string): KeuzeBron => ({
   ...{ vak, soorten: [soort], jaarlagen: ['4'], nummers: {}, programma: 'p' },
   catalogus: {
@@ -44,12 +46,19 @@ const bron = (vak: string, soort: string): KeuzeBron => ({
     ...{ id: `${vak}_${soort}`, vak, schoolsoorten: [soort], domeinen: [] },
     onderwerpen: [
       { id: `${vak}-${soort}-ra`, onder: `${vak}-c1`, naam: 'Raaklijnen' },
-      { id: `${vak}-${soort}-los`, onder: `${vak}-c1`, naam: `Alleen ${soort}` },
+      {
+        ...{ id: `${vak}-${soort}-los`, onder: `${vak}-c1`, naam: `Alleen ${soort}` },
+        ...(kopie.van && soort === 'Vwo' && { herkomst: kopie.van }),
+      },
     ],
   },
   plan: { hoofdstukken: [] },
 });
 vi.mock('../../store/onderwerpen', () => ({
+  laadOnderwerpen: async (v: { vakken: string[]; schoolsoorten: string[] }) => {
+    const bronnen = v.vakken.flatMap((vak) => v.schoolsoorten.map((s) => bron(vak, s)));
+    return { onderwerpen: new Onderwerpen(keuzeVakken(bronnen)), fouten: [], compleet: true };
+  },
   laadVoorToetsen: async (toetsen: { exam: Exam; year: string }[]) =>
     toetsen.map(({ exam, year }) => {
       store.gelezen.push(`${year} ${exam.id}`);
@@ -83,6 +92,7 @@ const groep = (id: string, vak: string, ids = ['1']): Group => ({
 async function tab(
   best: [year: string, exam: Exam, score: number | null][],
   year: string | null = NU,
+  schoolsoort = ['Vwo'],
 ): Promise<HTMLElement> {
   for (const [yr, e] of best) (store.exams[yr] ??= []).push(e);
   const history = best.map(([yr, e, score]): HistoryEntry => ({
@@ -90,7 +100,7 @@ async function tab(
     questionScores: (score === null ? {} : { q1: score }) as QuestionScores,
   }));
   const d = {
-    student: { id: '1' },
+    student: { id: '1', stamklas: '4a', schoolsoort },
     history,
     years: [...new Set(best.map(([yr]) => yr))].sort(),
   } as unknown as ProfileData;
@@ -105,6 +115,7 @@ const rijen = (el: Element) =>
 
 beforeEach(() => {
   useTestSchool();
+  kopie.van = '';
   Object.assign(store, { exams: {}, compleet: true, gelezen: [] });
   const sem = { id: '1', schoolsoort: ['Vwo'] };
   store.students = { [NU]: [sem], [TOEN]: [sem] };
@@ -159,6 +170,27 @@ describe('what counts', () => {
     expect(rijen(el)).toEqual([
       'Raaklijnen 25% 1 / 4 p 1 vraag',
       'Raaklijnen 100% 4 / 4 p 1 vraag',
+    ]);
+  });
+});
+
+describe('the name of a copied onderwerp (M5 decision 164)', () => {
+  beforeEach(() => {
+    kopie.van = `${B}-Havo-los`;
+    store.students[TOEN] = [{ id: '1', schoolsoort: ['Havo'] }];
+  });
+  const havo = (): [string, Exam, number] => [
+    ...([TOEN, toets('a', [kopie.van], { schoolsoort: ['Havo'] }), 3] as const),
+  ];
+
+  it('is that of the list of the student now, also for toetsen of the old schoolsoort', async () => {
+    expect(rijen(await tab([havo()], null))).toEqual(['Alleen Vwo 75% 3 / 4 p 1 vraag']);
+  });
+
+  it('with both schoolsoorten the havo one', async () => {
+    const vwo: [string, Exam, number] = [NU, toets('b', [`${B}-Vwo-los`]), 1];
+    expect(rijen(await tab([havo(), vwo], null, ['Havo', 'Vwo']))).toEqual([
+      'Alleen Havo 50% 4 / 8 p 2 vragen',
     ]);
   });
 });

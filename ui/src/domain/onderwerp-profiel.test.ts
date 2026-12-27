@@ -5,8 +5,8 @@
 
 import { describe, expect, it } from 'vitest';
 import type { EindtermenLijst } from './eindtermen';
-import { keuzeVakken, Onderwerpen, type KeuzeBron } from './onderwerp-keuze';
-import { profielOnderwerpen, type ProfielToets } from './onderwerp-profiel';
+import { keuzeVakken, Onderwerpen, verenigd, type KeuzeBron } from './onderwerp-keuze';
+import { profielOnderwerpen, type EigenLijst, type ProfielToets } from './onderwerp-profiel';
 import type { Telling } from './statistics';
 import type { Exam, Question, QuestionScores } from './types';
 
@@ -62,8 +62,13 @@ function toets(
 }
 const n1 = (x: number) => Math.round(x * 10) / 10;
 /** `C2 Kettingregel 3/4 75% 2v`, with another vak than `huidig` in front. */
-function regels(toetsen: ProfielToets[], telling: Telling = 'verdeeld', huidig = ['wisb']) {
-  const r = profielOnderwerpen(toetsen, huidig, telling);
+function regels(
+  toetsen: ProfielToets[],
+  telling: Telling = 'verdeeld',
+  huidig = ['wisb'],
+  eigen?: EigenLijst,
+) {
+  const r = profielOnderwerpen(toetsen, huidig, telling, eigen);
   return r.vakken.flatMap((v) =>
     [
       ...v.plekken.flatMap((p) => p.regels.map((x) => ({ ...x, naam: `${p.code} ${x.naam}` }))),
@@ -171,6 +176,49 @@ describe('several toetsen of a student', () => {
       toets([vwo()], ['Vwo'], [[2, 1, 'weg-2']]),
     ];
     expect(regels(toetsen)).toEqual(['C2 Kettingregel 2/2 100% 1v', '? 3/4 75% 2v']);
+  });
+
+  describe('M5 decision 164: a copy with another name', () => {
+    const H = havo(ow('h-n', 'hc1', 'Wetten van Newton'), ow('h-w', 'hc1', 'Wrijving'));
+    const V = vwo(ow('v-n', 'vc1', 'Newton 1, 2 en 3', { herkomst: 'h-n' }));
+    const h = toets(
+      [H],
+      ['Havo'],
+      [
+        [4, 1, 'h-n'],
+        [2, 2, 'h-w'],
+        [2, 1, 'hc2'],
+      ],
+    );
+    const v = toets([V], ['Vwo'], [[4, 4, 'v-n']]);
+    const nu = (schoolsoorten: string[], ...lijsten: KeuzeBron[]): EigenLijst => ({
+      schoolsoorten,
+      onderwerpen: verenigd([
+        new Onderwerpen(keuzeVakken(lijsten)),
+        ...[v, h].map((t) => t.onderwerpen),
+      ]),
+    });
+    const newton = (toetsen: ProfielToets[], eigen: EigenLijst) =>
+      regels(toetsen, 'verdeeld', ['wisb'], eigen).find((r) => /Newton/.test(r));
+
+    it('has the name of the list of the student now, whichever toets is the newest', () => {
+      expect(newton([h, v], nu(['Vwo'], V))).toBe('C1 Newton 1, 2 en 3 5/8 63% 2v');
+      expect(newton([v, h], nu(['Vwo'], V))).toBe('C1 Newton 1, 2 en 3 5/8 63% 2v');
+      expect(newton([h, v], nu(['Havo'], H))).toBe('C1 Wetten van Newton 5/8 63% 2v');
+    });
+
+    it('also when no toets here uses that list; the rest keeps its name', () => {
+      expect(regels([h], 'verdeeld', ['wisb'], nu(['Vwo'], V))).toEqual([
+        'C1 Newton 1, 2 en 3 1/4 25% 1v',
+        'C1 Wrijving 2/2 100% 1v',
+        'C2 Heel domein 1/2 50% 1v',
+      ]);
+    });
+
+    it('with both schoolsoorten the havo name', () => {
+      expect(newton([h, v], nu(['Havo', 'Vwo'], H, V))).toBe('C1 Wetten van Newton 5/8 63% 2v');
+      expect(newton([v], nu(['Havo', 'Vwo'], H, V))).toBe('C1 Wetten van Newton 4/4 100% 1v');
+    });
   });
 
   it('without toetsen there is nothing', () => {

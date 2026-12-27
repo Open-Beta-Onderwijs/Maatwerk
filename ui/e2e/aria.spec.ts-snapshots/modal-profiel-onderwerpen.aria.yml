@@ -17,7 +17,7 @@
     - heading "C1 Kracht en beweging" [level=4]
     - list:
       - listitem: /Eenparige beweging \d+% \d+,\d+ \/ \d+ p 5 vragen/
-      - listitem: /Wetten van Newton \d+% \d+,\d+ \/ \d+,\d+ p 7 vragen/
+      - listitem: /Newton 1, 2 en 3 \d+% \d+,\d+ \/ \d+,\d+ p 7 vragen/
       - listitem: /Luchtwrijving \d+% \d+,\d+ \/ 5 p 2 vragen/
     - heading "C2 Energieomzettingen" [level=4]
     - list:

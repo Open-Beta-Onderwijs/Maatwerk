@@ -30,10 +30,12 @@ interface OnderwerpRegel {
   code: string;
   naam: string;
   eigen: boolean;
+  /** A whole (sub)domein. */
+  heel: boolean;
 }
 
 /** A subdomein (or domein) with the lines in it; its key is that of its total. */
-interface OnderwerpBlok extends OnderwerpRegel {
+interface OnderwerpBlok extends Omit<OnderwerpRegel, 'heel'> {
   regels: OnderwerpRegel[];
 }
 
@@ -186,6 +188,7 @@ class VakIndeling implements VakRegels {
         code: k.code,
         naam: heel ? `Heel ${k.soort}` : k.naam,
         eigen: k.eigen,
+        heel,
       },
       plek: p ? plekVan(p.heel) : heel ? { ...item!, id: eigenId } : this.plek(item!.onder ?? ''),
       volgorde: heel ? Infinity : p ? p.onderwerpen.indexOf(keuze!) : Number.MAX_SAFE_INTEGER,

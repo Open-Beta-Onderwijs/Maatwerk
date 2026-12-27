@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The results per onderwerp of one student over several toetsen, for the leerlingprofiel (step
-// M5.10; M5 decisions 54, 75, 158, 159). Each toets says with its own lists what counts, as in the
+// M5.10; M5 decisions 54, 75, 158, 159, 164). Each toets says with its own lists what counts, as in the
 // Toetsoverzicht; the lines are those of all lists together. The points are `pooledTopics` of the
 // grade rules.
 
 import { verenigd, type Onderwerpen } from './onderwerp-keuze';
-import { onderwerpIndeling, type Leerling } from './onderwerp-resultaten';
+import { onderwerpIndeling, type Leerling, type OnderwerpIndeling } from './onderwerp-resultaten';
 import { pooledTopics, type Telling, type TopicPoints } from './statistics';
-import type { Exam, QuestionScores } from './types';
+import type { Exam, Question, QuestionScores } from './types';
 
 /** An attempt that counts. */
 export interface ProfielToets {
@@ -49,18 +49,46 @@ export interface ProfielOnderwerpen {
   vakken: ProfielVak[];
 }
 
+/** What the student calls the onderwerpen now (M5 decision 164). */
+export interface EigenLijst {
+  schoolsoorten: readonly string[];
+  /** The own lists (havo before vwo), then those of all toetsen, so that a copy is recognised. */
+  onderwerpen: Onderwerpen;
+}
+
+/** Per line the name in the own list. Apart from the lines, so that no number depends on it. */
+function eigenNamen(
+  questions: readonly Question[],
+  lijnen: OnderwerpIndeling,
+  { schoolsoorten, onderwerpen }: EigenLijst,
+): Map<string, string> {
+  const alle = onderwerpIndeling(questions, onderwerpen);
+  const namen = new Map(alle.regels({ schoolsoorten, vak: null }).map((r) => [r.key, r.naam]));
+  const uit = new Map<string, string>();
+  for (const { vak } of lijnen.vakken)
+    for (const id of questions.flatMap((q) => q.onderwerpen ?? [])) {
+      const key = lijnen.lijn(vak, id)?.item;
+      const naam = namen.get(alle.lijn(vak, id)?.item ?? '');
+      if (key !== undefined && naam !== undefined && !uit.has(key)) uit.set(key, naam);
+    }
+  return uit;
+}
+
 /**
  * @param toetsen in the order of time: an onderwerp stands at its place in the lists of the newest.
  * @param huidig the vakken of the student now, which come first.
+ * @param eigen without it a line has the name in the list of the newest toets.
  */
 export function profielOnderwerpen(
   toetsen: readonly ProfielToets[],
   huidig: readonly string[],
   telling: Telling,
+  eigen?: EigenLijst,
 ): ProfielOnderwerpen {
   const nieuwste = [...toetsen].reverse();
+  const questions = nieuwste.flatMap((t) => t.exam.questions);
   const lijnen = onderwerpIndeling(
-    nieuwste.flatMap((t) => t.exam.questions),
+    questions,
     verenigd([...new Set(nieuwste.map((t) => t.onderwerpen))]),
   );
   const { pooled, attempts } = pooledTopics(
@@ -71,6 +99,7 @@ export function profielOnderwerpen(
     })),
     telling,
   );
+  const namen = eigen && eigenNamen(questions, lijnen, eigen);
   const uitslag = (soort: 'items' | 'totals', key: string): ProfielUitslag | null => {
     const punten = pooled[soort][key];
     if (!punten) return null;
@@ -84,7 +113,8 @@ export function profielOnderwerpen(
     const plekken = blokken.flatMap(({ code, naam, eigen, regels }): ProfielPlek[] => {
       const met = regels.flatMap((r) => {
         const u = uitslag('items', r.key);
-        return u ? [{ naam: r.naam, ...u }] : [];
+        const naam = (!r.heel && namen?.get(r.key)) || r.naam;
+        return u ? [{ naam, ...u }] : [];
       });
       return met.length ? [{ code, naam, eigen, regels: met }] : [];
     });
