@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-27 (M5.10: stop 1 is answered, the profiel is being built)
+Last updated: 2026-12-27 (M5.10: the profiel is built, the rapport is next)
 Branch: `step/M5.10-profile-and-rapport`, with `main` after the merge of M5.9 (PR #41, tag `step-M5.9`)
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -13,7 +13,8 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 - **Re-check on every update of `tauri-plugin-opener`:** the exception for zbus (RUSTSEC-2026-0724) in `deny.toml` goes once the plugin asks for zbus 6.9.0 or
   later (M5 decision 157).
 - **Tell the user:** "Choices by Claude" in `docs/notes/M5.9-numbers.md`, parts 1 and 2, and the measures of the slanted headings (M5 decision 153); section 4 of
-  `docs/notes/M5.10-results-per-onderwerp.md` (M5 decision 159).
+  `docs/notes/M5.10-results-per-onderwerp.md` (M5 decision 159), and of `docs/notes/M5.10-numbers.md`.
+- **Not approved yet by the user:** the numbers of the tab Onderwerpen in the leerlingprofiel, `docs/notes/M5.10-numbers.md`, part 1.
 - Nothing was said yet about the manual tests of M5.7 (M-TOE-12 to 16) and M5.8 (M-TOE-17, M-OPD-12 to 14) on a copy of real data.
 
 ## M5.10 Leerlingprofiel and rapport
@@ -26,9 +27,13 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 
 - The user's answers to stop 1: M5 decisions 158 to 162. In the rapport the student's points stay in the circle (162): no
   variants to show.
+- A toets without a periode comes last (decision 160); an archived onderwerp is one with its namesake in the same list (decision 158).
+- `maatwerk-grades`: `rapport_topics` (the student's own percentage too) and the WASM exports `pooledTopics` and `rapportTopics`; grade rules 37 and 38.
+- The tab Onderwerpen in the leerlingprofiel (`ui/src/modals/profile/onderwerpen.ts`, `ui/src/domain/onderwerp-profiel.ts`), with the numbers in
+  `docs/notes/M5.10-numbers.md`, part 1, and the manual tests M-LLN-2 to 6.
 
-**Next action:** the order without a periode (M5 decision 160); question 3 a in the Toetsoverzicht; `rapport_topics` and the export of `pooled_topics`; the tab Onderwerpen;
-`docs/notes/M5.10-numbers.md`, part 1. Then `/pause` (M5 decision 72) and sub-task c (the rapport).
+**Next action:** `/pause` (M5 decision 72), then sub-task c, the block Onderwerpen of the rapport (`rapport_topics` is ready, nothing in the rapport uses it
+yet), with its numbers as part 2 of the note. The speed of the tab on a large folder was not measured.
 
 **The user's tests of M5.9** on a copy of real data: `docs/manual-test.md`, M-TOE-18, M-TOE-19, M-TOE-20 and M-GRP-5.
 
