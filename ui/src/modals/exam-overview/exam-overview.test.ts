@@ -205,6 +205,14 @@ describe('RTTI-verloop: only the tests that belong to the groepen of the open te
     expect(ids(await verloop(exams, [hv], scores, undefined, 'havo'))).toEqual(['havo', 'any']);
   });
 
+  // Review M5.9 n1: its groep had no vak yet when it was chosen.
+  it('also when its vak is not that of the groep', async () => {
+    const wisa = klas('1b', ['hv'], { vak: '1024' });
+    const exams = [toets('b', 101, { vakken: ['1025'] }), toets('a', 102, { vakken: ['1024'] })];
+    const scores = { hv: { a: 5, b: 5 } };
+    expect(ids(await verloop(exams, [wisa], scores, undefined, 'b'))).toEqual(['b', 'a']);
+  });
+
   it('without a groep to go by every test of the jaarlaag stays', async () => {
     const exams = [toets('a', 101, { groepen: ['gone'] }), toets('b', 102, { groepen: ['1c'] })];
     expect(ids(await verloop(exams, [], { h: { a: 5, b: 5 } }))).toEqual(['a', 'b']);

@@ -14,6 +14,10 @@ export const TELLING_NAAM: Record<Telling, string> = {
   vol: 'Volle punten',
 };
 
+/** That choice in `school.json`; an unusable value counts as absent, as in core. */
+export const tellingVan = (sectie: { onderwerpTelling?: Telling } | undefined): Telling =>
+  sectie?.onderwerpTelling === 'vol' ? 'vol' : 'verdeeld';
+
 /** A line with its own result: an onderwerp, or a whole (sub)domein. */
 interface OnderwerpRegel {
   key: string;

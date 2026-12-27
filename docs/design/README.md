@@ -519,7 +519,7 @@ cijfers, Vraaganalyse, RTTI-analyse, Onderwerpen, Observaties.
    the group, as in the groepsoverzicht (M5 decisions 142, 146 and 150).
    Every tab counts the students of the groups that take the test (M3 decision 47), and so does each
    point of the RTTI-verloop for its own test.
-6. **Onderwerpen** (M5.9, mock 148 A `M5OverzichtScherm.dc.html`): the results per onderwerp (grade rules, decision 36).
+6. **Onderwerpen** (M5.9, board 144 A, mock 148 A `M5OverzichtScherm.dc.html`): the results per onderwerp (grade rules, decision 36).
    Card "Score per onderwerp, alle leerlingen", right "Verdeelde punten · 12 leerlingen" (the choice of the sectie, 4.21;
    students with a score): per subdomein a bold row with its code, number of questions and total, without a bar; under it
    its onderwerpen with "n vragen", a 13 px bar and the percentage; "Heel subdomein" last, "Onbekend onderwerp" at the

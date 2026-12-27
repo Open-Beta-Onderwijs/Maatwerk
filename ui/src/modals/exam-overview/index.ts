@@ -35,6 +35,8 @@ import {
   type BestEntry,
   type ExamOverviewData,
 } from './data';
+import { tellingVan } from '../../domain/onderwerp-resultaten';
+import type { OnderwerpStand } from '../../store/onderwerpen';
 import { laadExamOnderwerpen, onderwerpenHtml } from './onderwerpen';
 import { resultatenHtml, type Section } from './resultaten';
 import { observatiesHtml, rttiHtml, verloopHtml, verloopPoints } from './rtti-obs';
@@ -90,8 +92,13 @@ export function overviewTabs(exam: Exam, isSummary: boolean): OverviewTab[] {
 }
 
 /** How the sectie lets a question with several onderwerpen count (M5 decision 51). */
-const telling = (exam: Exam) =>
-  Store.getSchoolSync().secties?.[exam.subject ?? '']?.onderwerpTelling;
+const telling = (exam: Exam) => tellingVan(Store.getSchoolSync().secties?.[exam.subject ?? '']);
+
+/** The tab Onderwerpen of the window that a refresh replaces: its lists, read again, and its place. */
+interface OnderwerpenVoor {
+  stand: OnderwerpStand;
+  links: number;
+}
 
 function summaryHtml(data: ExamOverviewData): string {
   const s = data.grades.length ? stats(data.grades) : null;
@@ -114,6 +121,7 @@ export async function openExamOverviewModal(
   isSummary = false,
   initialTab: TabId = 'resultaten',
   prefetched?: ExamOverviewData,
+  voor: OnderwerpenVoor | null = null,
 ): Promise<void> {
   // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
   const exam =
@@ -155,16 +163,31 @@ export async function openExamOverviewModal(
     return sections;
   }
 
+  /** How far the table of the tab Onderwerpen is scrolled sideways. */
+  const linksVan = (el: HTMLElement) => el.querySelector('.xo-ow-scroll')?.scrollLeft ?? 0;
+  function toonOnderwerpen(pane: HTMLElement, html: string, links = linksVan(pane)): void {
+    pane.innerHTML = html;
+    applyStyleData(pane);
+    const tabel = pane.querySelector('.xo-ow-scroll');
+    if (tabel) tabel.scrollLeft = links;
+  }
+
   let onderwerpLezing = 0;
   /** Reads the lists first; of two readings the last one is shown. */
   async function renderOnderwerpen(pane: HTMLElement, d: ExamOverviewData): Promise<void> {
+    const maak = (stand: OnderwerpStand) =>
+      onderwerpenHtml(d, sectionsOf(d), stand, telling(d.exam), nameOf);
     const nr = ++onderwerpLezing;
+    // A refresh has read them already: at once, so the window keeps its place.
+    if (voor) {
+      const { stand, links } = voor;
+      voor = null;
+      return toonOnderwerpen(pane, maak(stand), links);
+    }
     const html = await laadExamOnderwerpen(d.exam, year)
-      .then((stand) => onderwerpenHtml(d, sectionsOf(d), stand, telling(d.exam), nameOf))
+      .then(maak)
       .catch(() => emptyHtml(LOAD_FAILED));
-    if (nr !== onderwerpLezing || !pane.isConnected) return;
-    pane.innerHTML = html;
-    applyStyleData(pane);
+    if (nr === onderwerpLezing && pane.isConnected) toonOnderwerpen(pane, html);
   }
 
   function render(tab: TabId) {
@@ -252,11 +275,15 @@ export async function openExamOverviewModal(
         }
       });
       // The lists of the sectie: another name, a moved onderwerp, or one that came in.
-      onModalSync('other', (ev) => {
+      const onderwerpenOpnieuw = () => {
         const pane = el.querySelector<HTMLElement>('#tab-onderwerpen');
-        if (ev.relPath.startsWith('eindtermen/') && pane && data && rendered.has('onderwerpen'))
-          void renderOnderwerpen(pane, data);
+        if (pane && data && rendered.has('onderwerpen')) void renderOnderwerpen(pane, data);
+      };
+      onModalSync('other', (ev) => {
+        if (ev.relPath.startsWith('eindtermen/')) onderwerpenOpnieuw();
       });
+      // How a question with several onderwerpen counts.
+      onModalSync('school', onderwerpenOpnieuw);
       // Background changes: new scores or edits of this exam refresh the overview silently on
       // the same tab. (The verzameloverzicht is computed by the caller, so it is not refreshed.)
       if (!scoreOverride) {
@@ -266,9 +293,15 @@ export async function openExamOverviewModal(
         const refresh = modalRefresher(async () => {
           const fresh = await reloadExamOverview(examId, year, isSummary).catch(() => null);
           if (fresh === 'gone') return () => showReloadNotice(EXAM_DELETED, closeModal);
-          return fresh
-            ? () => openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh)
-            : null;
+          if (!fresh) return null;
+          const stand =
+            currentTab() === 'onderwerpen'
+              ? await laadExamOnderwerpen(fresh.exam, year).catch(() => null)
+              : null;
+          return () => {
+            const nu = stand && { stand, links: linksVan(el) };
+            return openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh, nu);
+          };
         });
         onModalSync('scores', (ev) => {
           if (ev.year === year && ev.subject === Store.getActiveSubject()) refresh();

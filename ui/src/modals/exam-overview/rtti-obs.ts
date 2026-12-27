@@ -140,7 +140,7 @@ export async function verloopPoints(
   const ofJaarlaag = exams.filter(
     (e) =>
       String(e.jaarlaag) === jaarlaag &&
-      (!classes.length || classes.some((g) => groupFitsExam(g, e))),
+      (!classes.length || e.id === current || classes.some((g) => groupFitsExam(g, e))),
   );
   const members = new Set(classes.flatMap((g) => g.student_ids.map(String)));
   const own = recs.filter((_, i) => members.has(String(students[i]!.id)));

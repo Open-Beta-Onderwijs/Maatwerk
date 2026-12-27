@@ -868,6 +868,12 @@ test('how a question with several onderwerpen counts is saved for the sectie', a
   // The same choice for the other list of the sectie.
   await p.getByRole('button', { name: /^Vwo/ }).click();
   await expect(vol).toBeChecked();
+
+  // A colleague changes it (review M5.9 m2).
+  const school = await readMockJson<{ secties: Record<string, Json> }>(page, 'school.json');
+  school.secties.nat = { ...school.secties.nat, onderwerpTelling: 'verdeeld' };
+  await withMock(page, (m, s) => m.externalWrite('school.json', s as never), school);
+  await expect(verdeeld).toBeChecked();
 });
 
 test('a docent sees the choice and cannot change it', async ({ page }) => {

@@ -61,16 +61,28 @@ export function tellingKaart(
     radio.checked = t === nu;
     radio.disabled = !mag;
     radio.addEventListener('change', () => {
-      void bewaar(t).then(
-        () => {
-          bewaard = t;
-          toast(`${TELLING_NAAM[t]} opgeslagen.`, 'success');
-        },
-        (e: unknown) => {
-          for (const k of keuzes) k.radio.checked = k.t === bewaard;
-          reportSave(e);
-        },
-      );
+      // One save at a time: a second choice would cross the first.
+      const zet = (bezig: boolean) => {
+        for (const k of keuzes) k.radio.disabled = bezig;
+      };
+      zet(true);
+      void bewaar(t)
+        .then(
+          () => {
+            bewaard = t;
+            zet(false);
+            toast(`${TELLING_NAAM[t]} opgeslagen.`, 'success');
+          },
+          (e: unknown) => {
+            for (const k of keuzes) k.radio.checked = k.t === bewaard;
+            zet(false);
+            reportSave(e);
+          },
+        )
+        .finally(() => {
+          // A disabled radio loses the focus.
+          if (document.activeElement === document.body) radio.focus();
+        });
     });
     const label = h(
       'label',

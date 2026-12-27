@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Exam overview, tab Onderwerpen (step M5.9, board 144 A): bars per onderwerp under its subdomein
+// Exam overview, tab Onderwerpen (step M5.9, board 144 A, mock 148 A): bars per onderwerp under its subdomein
 // for all students, and a table student by onderwerp with a row per group. Which onderwerpen count
 // for a student is `domain/onderwerp-resultaten.ts`, the numbers are the grade rules' (M5 decision
 // 144).
@@ -37,6 +37,7 @@ export const laadExamOnderwerpen = (exam: Exam, year: string): Promise<Onderwerp
       schoolsoorten: exam.schoolsoort?.length ? exam.schoolsoort : SCHOOLSOORTEN,
       jaarlagen: [String(exam.jaarlaag ?? '')],
       schooljaar: year,
+      zonderLeerlijn: true,
     },
     exam.questions.flatMap((q) => q.onderwerpen ?? []),
   );
@@ -74,6 +75,7 @@ function rijHtml(
 /** "1 vraag (3 punten) heeft geen onderwerp en telt hier niet mee." */
 function nietMee(list: readonly Question[], heeft: string, hebben: string): string {
   if (!list.length) return '';
+  // Points of the exam, not a grade number: the UI may add them up (grade rules, decision 224).
   const punten = list.reduce((sum, q) => sum + Number(q.max_points ?? 0), 0);
   const punt = `${formatCompact(punten)} ${punten === 1 ? 'punt' : 'punten'}`;
   const rest =

@@ -11,7 +11,7 @@ import {
   resultatenSeed,
   bestand,
 } from './onderwerpen-seed';
-import { seedFiles, withMock } from './helpers';
+import { readMockJson, seedFiles, withMock, YEAR } from './helpers';
 
 const LIJST = 'eindtermen/1023_havo.json';
 const pane = (page: Page) => page.locator('#tab-onderwerpen');
@@ -68,6 +68,48 @@ test('Volle punten of the sectie; a new name by a colleague comes in', async ({ 
     { ...HAVO_LIJST, onderwerpen },
   ] as const);
   await expect(rij(page, 'Arbeid')).toBeVisible();
+
+  // The choice of the sectie too (review M5.9 m2).
+  const school = await readMockJson<{ secties: Record<string, object> }>(page, 'school.json');
+  school.secties.nat = { ...school.secties.nat, onderwerpTelling: 'verdeeld' };
+  await withMock(page, (m, s) => m.externalWrite('school.json', s as never), school);
+  await expect(pane(page).locator('.ov-meanline')).toHaveText('Verdeelde punten · 7 leerlingen');
+});
+
+// Review M5.9 m3.
+test('new scores of a colleague: the table stays where it was scrolled to', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 600 });
+  await seedFiles(page, await resultatenSeed(page));
+  await openResultaten(page);
+  const body = page.locator('.modal-exam-overview .dlg-body');
+  const vak = pane(page).locator('.xo-ow-scroll');
+  await vak.waitFor();
+  await body.evaluate((el) => (el.scrollTop = 300));
+  await vak.evaluate((el) => (el.scrollLeft = 60));
+  await vak.evaluate((el) => (el.dataset.oud = 'ja'));
+  const stand = async () => [
+    await body.evaluate((el) => el.scrollTop),
+    await vak.evaluate((el) => el.scrollLeft),
+  ];
+  expect(await stand()).toEqual([300, 60]);
+  // The placeholders of a tab are never on screen during the refresh.
+  await page.evaluate(() => {
+    const w = window as unknown as { __leeg: boolean };
+    w.__leeg = false;
+    new MutationObserver(() => {
+      if (document.querySelector('#tab-onderwerpen:not(.hidden) .skel-region')) w.__leeg = true;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  const rel = `${YEAR}/scores/nat/900001.json`;
+  const rec = await readMockJson<{ scores: Record<string, Record<string, number>> }>(page, rel);
+  rec.scores[RESULTATEN]!.q1 = 0;
+  await withMock(page, (m, [r, d]) => m.externalWrite(r as string, d as never), [
+    rel,
+    rec,
+  ] as const);
+  await expect(pane(page).locator('.xo-ow-scroll:not([data-oud])')).toBeVisible();
+  expect(await stand()).toEqual([300, 60]);
+  expect(await page.evaluate(() => (window as unknown as { __leeg: boolean }).__leeg)).toBe(false);
 });
 
 test('many long onderwerpen: slanted headings in equal columns, and the names stay', async ({

@@ -17,6 +17,7 @@ import type {
   LijstStand,
 } from '../../domain/eindtermen';
 import { bladen, catalogusBladen, lijstVan, live } from '../../domain/eindtermen-lijst';
+import { tellingVan } from '../../domain/onderwerp-resultaten';
 import type { Telling } from '../../domain/statistics';
 import { vakkenOf } from '../../domain/vakken';
 import { openEigenDomein } from '../../modals/eindtermen/domein';
@@ -82,7 +83,7 @@ class Pagina extends PaginaBasis implements Kaarten {
     this.titel = keuze.titel;
     this.catalogus = keuze.catalogus;
     this.paden = [`eindtermen/${keuze.stand.id}.json`];
-    this.telling = this.school.secties?.[this.sectie]?.onderwerpTelling ?? 'verdeeld';
+    this.telling = tellingVan(this.school.secties?.[this.sectie]);
     this.zet(keuze.stand);
     this.open = open.get(this.stand.id) ?? new Set(this.eersteOpen());
     open.set(this.stand.id, this.open);
@@ -141,6 +142,14 @@ class Pagina extends PaginaBasis implements Kaarten {
       sectie.onderwerpTelling = t;
     });
     this.telling = t;
+  }
+
+  /** A colleague can have made the choice of the card. */
+  schoolGewijzigd(): void {
+    const nu = tellingVan(Store.getSchoolSync().secties?.[this.sectie]);
+    if (nu === this.telling) return;
+    this.telling = nu;
+    this.teken();
   }
 
   private meldingBalk(tekst: string): HTMLElement {

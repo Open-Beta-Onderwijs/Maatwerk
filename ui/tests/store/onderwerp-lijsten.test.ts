@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Review of step M5.8: the tab Opdrachten reads the lists once until one of them changes (m4), and
+// Reviews of the steps M5.8 and M5.9: the tab Opdrachten reads the lists once until one of them changes (m4), and
 // the two copies to another sectie agree on what stays (m2).
 
 import { expect, it } from 'vitest';
@@ -55,4 +55,17 @@ it('keeps the catalogue of the vakcode, also of a schoolsoort that the school do
   const vwo = (await api.eindtermenCatalogus(vraag)).programmas[0]!.domeinen[0]!.id;
   const ids = (await Store.catalogusIds!(['1023'], '2025-2026')) as Set<string>;
   expect(ids.has(vwo)).toBe(true);
+});
+
+// Review M5.9 m4.
+it('the results per onderwerp do not need the leerlijn', async () => {
+  const { api } = await openStore({ files });
+  const { laadExamOnderwerpen } = await import('../../src/modals/exam-overview/onderwerpen');
+  api.leerlijnLijst = () => Promise.reject(new Error('leerlijn kapot'));
+  const vragen = [{ id: 'q1', max_points: 1, onderwerpen: ['ow'] }];
+  const toets = { id: 't', subject: 'nat', vakken: ['1023'], jaarlaag: '3', schoolsoort: ['Havo'] };
+  const stand = await laadExamOnderwerpen({ ...toets, questions: vragen } as never, '2025-2026');
+  expect(stand.fouten).toEqual([]);
+  expect(stand.compleet).toBe(true);
+  expect(stand.onderwerpen.koppelingen(['ow']).map((k) => k.naam)).toEqual(['Meten']);
 });

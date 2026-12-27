@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EindtermenLijst } from './eindtermen';
 import { keuzeVakken, Onderwerpen, type KeuzeBron } from './onderwerp-keuze';
-import { onderwerpIndeling, type Leerling } from './onderwerp-resultaten';
+import { onderwerpIndeling, tellingVan, type Leerling } from './onderwerp-resultaten';
 import type { Question } from './types';
 
 const sub = (id: string, code: string, naam: string) => ({
@@ -189,4 +189,13 @@ describe('what counts for a student', () => {
     expect(d.vakken[0]!.blokken.map((b) => [b.code, b.naam])).toEqual([['', 'Zonder plek']]);
     expect(telt(d, HAVO)).toEqual(['wisb > Los > ']);
   });
+});
+
+// Review M5.9 m1: core counts an unusable value as absent.
+it('the choice of the sectie is Verdeelde punten unless it is Volle punten', () => {
+  const van = (onderwerpTelling?: unknown) => tellingVan({ onderwerpTelling } as never);
+  expect([van('vol'), van('verdeeld'), van(), van('half'), van(null)]).toEqual([
+    ...['vol', 'verdeeld', 'verdeeld', 'verdeeld', 'verdeeld'],
+  ]);
+  expect(tellingVan(undefined)).toBe('verdeeld');
 });
