@@ -358,12 +358,13 @@ test('the RTTI-verloop has only the toetsen that the groepen of the open toets t
   expect(await badges(h2)).toEqual(['HV302', 'HV307', 'HV308']);
 });
 
-// M5 decisions 146 and 148: the graphs are of the groep, the tables and the profile have everything.
-test('a student who came from a havo class: graphs of the groep without the havo toets and PO', async ({
+// M5 decisions 146, 148 and 150: the graphs are of the groep, the tables and the profile have everything.
+test('a student from another class: a toets of the parallel class is in the graphs, a havo toets and PO are not', async ({
   page,
 }) => {
   const h2 = `nat-toets-h2-${YEAR}`;
   const havo = `3h-nat-${YEAR}`;
+  const parallel = `3p-nat-${YEAR}`;
   await page.goto('/');
   const klas = await readMockJson<object>(page, `${YEAR}/groups/3a-nat-${YEAR}.json`);
   const base = await readMockJson<object>(page, `${YEAR}/exams/${h2}.json`);
@@ -382,6 +383,17 @@ test('a student who came from a havo class: graphs of the groep without the havo
       title: 'Havo-toets',
       volgnummer: 307,
     },
+    // A havo/vwo toets that only the parallel class takes.
+    [`${YEAR}/groups/${parallel}.json`]: {
+      ...{ ...klas, id: parallel, name: '3p nat', student_ids: ['900002'] },
+    },
+    [`${YEAR}/exams/parallel.json`]: {
+      ...base,
+      id: 'parallel',
+      title: 'Parallel-toets',
+      groepen: [parallel],
+      volgnummer: 309,
+    },
     [`${YEAR}/exams/havo-po.json`]: poExam({
       ...of,
       id: 'havo-po',
@@ -391,7 +403,7 @@ test('a student who came from a havo class: graphs of the groep without the havo
     }),
     [rel]: {
       ...rec,
-      scores: { ...rec.scores, havo: rec.scores[h2] },
+      scores: { ...rec.scores, havo: rec.scores[h2], parallel: rec.scores[h2] },
       overrides: { ...rec.overrides, 'havo-po': { cijfer: 7, berekend: null } },
     },
   });
@@ -406,6 +418,7 @@ test('a student who came from a havo class: graphs of the groep without the havo
     await d.locator(`[data-tab="${tab}"]`).click();
     const pane = d.locator(`#gl-tab-${tab}`);
     await expect(pane).toContainText('HV302');
+    await expect(pane).toContainText('HV309');
     await expect(pane).not.toContainText(/H30[78]|Havo-/);
   }
   await d.locator('[data-tab="observaties"]').click();
@@ -429,6 +442,7 @@ test('a student who came from a havo class: graphs of the groep without the havo
   const x = page.locator('.dlg').last();
   await x.locator('[data-tab="rtti-analyse"]').click();
   await expect(x.locator('.xo-verloop__chart')).toContainText('HV302');
+  await expect(x.locator('.xo-verloop__chart')).toContainText('HV309');
   await expect(x.locator('.xo-verloop__chart')).not.toContainText('H307');
 });
 

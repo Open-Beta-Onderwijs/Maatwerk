@@ -481,7 +481,8 @@ lazy-loaded with placeholders (3.4):
    weighted year average, as on the card and the rapport, decision 12) and "SE" (examendossier
    average; only for groups whose tests count for an examendossier). JAAR columns on `--foot`. A
    test that the group does not take (M3 decision 47) has a column only when one of its students has
-   data for it, here and in Observaties; the graphs (tabs 2 to 4) leave it out (M5 decisions 146, 148).
+   data for it, here and in Observaties; the graphs (tabs 2 to 4) have it only when it is for the vak and
+   every schoolsoort of the group, as a toets of the parallel class (M5 decisions 146, 148, 150).
    Names as links with "· leerlingnummer" and the trend arrow. Grade pills; diagnostic tests
    grey italic and out of the averages. One column per original test with the attempt that
    counts and the resit dot (3.10). A PO cell is the student's PO grade; a student not in a
@@ -514,8 +515,8 @@ cijfers, Vraaganalyse, RTTI-analyse, Onderwerpen, Observaties.
    groep": a thin bar per group under each question, group legend.
 5. **RTTI-analyse:** RTTI cards for Alle leerlingen and each group (three per row), then the
    RTTI-verloop of the jaarlaag over this school year with this test highlighted (3.10): only the
-   tests that a groep of this test takes, also when a student made others in an earlier class (M5
-   decisions 142 and 146).
+   tests that a groep of this test takes, and what a student of it made in another class when that fits
+   the group, as in the groepsoverzicht (M5 decisions 142, 146 and 150).
    Every tab counts the students of the groups that take the test (M3 decision 47), and so does each
    point of the RTTI-verloop for its own test.
 6. **Onderwerpen** (M5.9, mock 148 A `M5OverzichtScherm.dc.html`): the results per onderwerp (grade rules, decision 36).

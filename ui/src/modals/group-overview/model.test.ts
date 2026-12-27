@@ -79,14 +79,16 @@ describe('columns', () => {
   });
 });
 
-// M5 decisions 146 and 148: the graphs are about the toetsen of the groep, the tables also have what a
-// student brought along from an earlier class.
+// M5 decisions 146, 148 and 150: the graphs are about the toetsen of the groep, with what a student
+// brought along only when it fits the groep; the tables have all of it.
 describe('the graphs of a group with a student who changed class', () => {
   const observatie = { id: 'o1', naam: 'Netjes', toetstypes: ['toets', 'po'] } as Observatie;
-  const klas = { ...group, name: '3b', student_ids: ['1', '2'] };
+  const klas = { ...group, name: '3b', schoolsoort: ['Havo', 'Vwo'] };
+  const havo = { groepen: ['havo'], schoolsoort: ['Havo'] };
+  const parallel = { groepen: ['h'], schoolsoort: ['Havo', 'Vwo'] };
   const exams = [
-    exam({ id: 'h1', title: 'Havo-toets', volgnummer: 301, groepen: ['havo'], obs_ids: ['o1'] }),
-    exam({ id: 'hPo', title: 'Havo-PO', volgnummer: 302, groepen: ['havo'], kind: 'po' }),
+    exam({ id: 'h1', title: 'Havo-toets', volgnummer: 301, ...havo, obs_ids: ['o1'] }),
+    exam({ id: 'hPo', title: 'Havo-PO', volgnummer: 302, ...havo, kind: 'po' }),
     exam({ id: 'hv1', title: 'Eigen toets', volgnummer: 303, groepen: ['g'], obs_ids: ['o1'] }),
   ];
   const records = new Map<string, ScoreRecord | null>([
@@ -114,6 +116,30 @@ describe('the graphs of a group with a student who changed class', () => {
     expect(g.rows.map((r) => r.cells.map((c) => c.grade))).toEqual([[8.2], [6.4]]);
   });
 
+  it('a toets and a PO of the parallel class that a student made are in the graphs', () => {
+    const more = [
+      ...exams,
+      exam({ id: 'par', title: 'Parallel', volgnummer: 304, ...parallel }),
+      exam({ id: 'parPo', title: 'Parallel-PO', volgnummer: 305, ...parallel, kind: 'po' }),
+      // Nobody here made this one.
+      exam({ id: 'not', title: 'Ander', volgnummer: 306, ...parallel }),
+    ];
+    const recs = new Map(records);
+    recs.set('2', {
+      scores: { hv1: { q1: 6 }, par: { q1: 4 } },
+      overrides: { parPo: { cijfer: 6 } },
+    });
+    const of = (g: Group) =>
+      graphModel(
+        buildGroupModel({ group: g, students, yearExams: more, records: recs }),
+      ).columns.map((c) => c.original.id);
+    expect(of(klas)).toEqual(['hv1', 'par', 'parPo']);
+    // In a havo klas the havo ones fit too.
+    expect(of({ ...klas, schoolsoort: ['Havo'] })).toEqual(['h1', 'hPo', 'hv1', 'par', 'parPo']);
+    // A klas without a schoolsoort: nothing to go by, so every one that a student made.
+    expect(of({ ...klas, schoolsoort: [] })).toEqual(['h1', 'hPo', 'hv1', 'par', 'parPo']);
+  });
+
   it('Resultaten, Observaties and the year average keep the others', () => {
     expect(m.columns.map((c) => c.original.id)).toEqual(['h1', 'hPo', 'hv1']);
     expect(obsRows(m, [observatie])[0]!.total).toBe(1);
@@ -130,7 +156,7 @@ describe('the graphs of a group with a student who changed class', () => {
     const recs = new Map([['1', { scores: { a1: { q1: 5 }, b1: { q1: 5 }, ab: { q1: 5 } } }]]);
     const model = buildGroupModel({ group: wisa, students, yearExams: wi, records: recs });
     expect(model.columns.map((c) => c.original.id)).toEqual(['a1', 'ab']);
-    expect(graphModel(model).columns.map((c) => c.original.id)).toEqual(['a1']);
+    expect(graphModel(model).columns.map((c) => c.original.id)).toEqual(['a1', 'ab']);
   });
 });
 

@@ -18,7 +18,7 @@ import {
   type StatAttempt,
 } from '../../domain/statistics';
 import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
-import { takenByClasses } from '../../domain/class-exams';
+import { inGraphsOfClasses } from '../../domain/class-exams';
 import { groupFitsExam } from '../../domain/vakken';
 import { emptyHtml, NOTE_ICON } from '../../overview/common';
 import { obsBarsHtml, obsGroupBarsHtml } from '../../overview/obs-bars';
@@ -122,9 +122,9 @@ function rttiGradeGroupsHtml(data: ExamOverviewData): string {
  * the attempts of that test by the students of its groups (`takersOf`), pooled. Tests without RTTI
  * points are left out.
  *
- * `classes`: the groepen of the open test. Only the tests they take are shown, also when a student
- * of theirs made others in an earlier class (M5 decisions 142 and 146); without any there is nothing
- * to go by, so all. `current`: the open test itself (the original), always shown.
+ * `classes`: the groepen of the open test. Only the tests they take are shown, and those a student of
+ * theirs made elsewhere that fit one of them (M5 decisions 142, 146 and 150); without any there is
+ * nothing to go by, so all. `current`: the open test itself (the original), always shown.
  */
 export async function verloopPoints(
   exams: Exam[],
@@ -142,10 +142,12 @@ export async function verloopPoints(
       String(e.jaarlaag) === jaarlaag &&
       (!classes.length || classes.some((g) => groupFitsExam(g, e))),
   );
+  const members = new Set(classes.flatMap((g) => g.student_ids.map(String)));
+  const own = recs.filter((_, i) => members.has(String(students[i]!.id)));
   const shown = (e: Exam) =>
     !classes.length ||
     e.id === current ||
-    takenByClasses([e, ...ofJaarlaag.filter((r) => r.parent_id === e.id)], classes);
+    inGraphsOfClasses([e, ...ofJaarlaag.filter((r) => r.parent_id === e.id)], classes, own);
   const tests = ofJaarlaag
     .filter((e) => !e.parent_id && !isPo(e) && !isTotalExam(e) && shown(e))
     .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));

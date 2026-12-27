@@ -59,8 +59,9 @@ describe('RTTI-verloop of the exam overview (decisions 32, 36)', () => {
   });
 });
 
-// M5 decisions 142 and 146: what a groep of the open test takes, not what a student brings along.
-describe('RTTI-verloop: only the tests that the groepen of the open test take', () => {
+// M5 decisions 142, 146 and 150: what a groep of the open test takes, and what a student brought along
+// only when it fits the schoolsoort and vak of a groep.
+describe('RTTI-verloop: only the tests that belong to the groepen of the open test', () => {
   const klas = (id: string, ids: string[], more: Partial<Group> = {}): Group => ({
     ...{ id, name: id, jaarlaag: '1', student_ids: ids },
     ...more,
@@ -90,7 +91,7 @@ describe('RTTI-verloop: only the tests that the groepen of the open test take', 
       current,
     );
   const ids = (points: Awaited<ReturnType<typeof verloop>>) => points.map((p) => p.exam.id);
-  const mixed = klas('1b', ['hv']);
+  const mixed = klas('1b', ['hv'], { schoolsoort: ['havo', 'vwo'] });
 
   it('leaves out the havo-only and the vwo-only tests; the others keep their percentages', async () => {
     const exams = [
@@ -109,23 +110,67 @@ describe('RTTI-verloop: only the tests that the groepen of the open test take', 
   it('a student who came from a havo class does not bring its tests and PO’s along', async () => {
     const exams = [
       toets('hv1', 101, { groepen: ['1b'] }),
-      toets('h1', 102, { groepen: ['1a'] }),
-      toets('hPo', 103, { groepen: ['1a'], kind: 'po', questions: [] }),
+      toets('h1', 102, { groepen: ['1a'], schoolsoort: ['havo'] }),
+      toets('hPo', 103, { groepen: ['1a'], schoolsoort: ['havo'], kind: 'po', questions: [] }),
     ];
     const scores = { h: { h1: 5 }, hv: { hv1: 8, h1: 9, hPo: 7 } };
     expect(ids(await verloop(exams, [mixed], scores))).toEqual(['hv1']);
   });
 
-  it('nor one who went from wiskunde B to A', async () => {
+  it('a toets of the parallel class that a student of the groep made is there', async () => {
+    const both = { schoolsoort: ['havo', 'vwo'] };
+    const exams = [
+      toets('hv1', 101, { groepen: ['1b'], ...both }),
+      toets('parallel', 102, { groepen: ['1d'], ...both }),
+      // Nobody of 1b made this one.
+      toets('other', 103, { groepen: ['1d'], ...both }),
+      // The student did the herkansing only.
+      toets('orig', 104, { groepen: ['1d'], ...both }),
+      toets('orig-h', 104, { groepen: ['1d'], ...both, parent_id: 'orig' }),
+    ];
+    const scores = {
+      h: { parallel: 2, other: 5, orig: 5 },
+      hv: { hv1: 8, parallel: 6, 'orig-h': 7 },
+    };
+    const points = await verloop(exams, [mixed], scores);
+    expect(ids(points)).toEqual(['hv1', 'parallel', 'orig']);
+    // The percentages stay those of everybody in the groepen of that toets.
+    expect(points[1]!.pcts[0]).toBe(40);
+  });
+
+  it('a toets must fit the schoolsoort and the vak of one and the same groep', async () => {
+    const classes = [
+      klas('a', ['hv'], { vak: '1024', schoolsoort: ['vwo'] }),
+      klas('b', ['v'], { vak: '1025', schoolsoort: ['havo'] }),
+    ];
+    const exams = [
+      toets('a-havo', 101, { groepen: ['x'], vakken: ['1024'], schoolsoort: ['havo'] }),
+      toets('a-vwo', 102, { groepen: ['x'], vakken: ['1024'], schoolsoort: ['vwo'] }),
+    ];
+    const scores = { hv: { 'a-havo': 5, 'a-vwo': 5 } };
+    expect(ids(await verloop(exams, classes, scores))).toEqual(['a-vwo']);
+  });
+
+  it('a groep without a schoolsoort or vak has every toets that its students made', async () => {
+    const exams = [
+      toets('own', 101, { groepen: ['1x'] }),
+      toets('havo', 102, { groepen: ['1a'], schoolsoort: ['havo'], vakken: ['1025'] }),
+      toets('other', 103, { groepen: ['1a'], schoolsoort: ['havo'], vakken: ['1025'] }),
+    ];
+    const scores = { h: { havo: 5, other: 5 }, hv: { own: 5, havo: 5 } };
+    expect(ids(await verloop(exams, [klas('1x', ['hv'])], scores))).toEqual(['own', 'havo']);
+  });
+
+  it('a student who went from wiskunde B to A brings only what is also for wiskunde A', async () => {
     const wisa = klas('wisa', ['hv'], { vak: '1024' });
     const exams = [
       toets('a1', 101, { groepen: ['wisa'], vakken: ['1024'] }),
       toets('b1', 101, { groepen: ['wisb'], vakken: ['1025'] }),
-      // Of both vakken, and only the class of wiskunde B takes it.
+      // Of both vakken, and only the class of wiskunde B takes it: it fits wiskunde A.
       toets('ab', 102, { groepen: ['wisb'], vakken: ['1024', '1025'] }),
     ];
     const scores = { h: { b1: 5, ab: 5 }, hv: { a1: 8, b1: 9, ab: 4 } };
-    expect(ids(await verloop(exams, [wisa], scores))).toEqual(['a1']);
+    expect(ids(await verloop(exams, [wisa], scores))).toEqual(['a1', 'ab']);
   });
 
   it('a herkansing that a groep takes keeps its original', async () => {
