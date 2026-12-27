@@ -952,7 +952,7 @@ periode last, as in the tab Toetsen (M5 decision 160), and a herkansing or inhaa
    Onderbouw, Bovenbouw or SE (all years; M5 decision 166), and a line "Verdeelde punten · 4 toetsen uit 2 schooljaren ·
    beste poging, zonder diagnostische toetsen" (or "Volle punten", as the sectie chose). A copied onderwerp has the name of the
    student's own list, with both schoolsoorten the havo name (M5 decision 164).
-   Per subdomein a heading (own ones in teal), below it a bar per onderwerp as in the Toetsoverzicht
+   Per subdomein a heading (own ones in teal), in the order of the codes with the own ones last (M5 decision 172), below it a bar per onderwerp as in the Toetsoverzicht
    (same colours) with the percentage, "6,5 / 11 p" and "5 vragen". Lists of several schoolsoorten and
    years are taken together by name. Other vakken stand below, with the name of the vak in front of the
    heading. A last line names the toetsen without onderwerpen (more than three: only the number); PO's and

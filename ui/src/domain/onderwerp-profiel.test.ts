@@ -160,6 +160,34 @@ describe('several toetsen of a student', () => {
     expect(regels([h, v])[0]).toMatch(/^C2.* Hellingen 6\/8 75% 2v$/);
   });
 
+  it('M5 decision 172: the subdomeinen in the order of their code, whichever toets is the newest', () => {
+    const met = (x: string, soort: string, codes: string[]): KeuzeBron => {
+      const b = bron(x, soort, [
+        ...codes.map((c) => ow(`${x}-${c}`, `${x}${c}`, `Over ${c}`)),
+        ow(`${x}-p`, `${x}p2`, `Practicum ${x}`),
+        ow(`${x}-q`, `${x}p1`, `Verslag ${x}`),
+      ]);
+      b.catalogus.programmas[0]!.domeinen = codes.map((c) => sub(`${x}${c}`, c, `Domein ${c}`));
+      b.lijst.domeinen = [1, 2].map((n) => ({ id: `${x}p${n}`, naam: `Eigen ${x}${n}` }));
+      return { ...b, nummers: { [`${x}p1`]: 'X1', [`${x}p2`]: 'X2' } };
+    };
+    const [H, V] = [met('h', 'Havo', ['B', 'C2', 'C10']), met('v', 'Vwo', ['C1', 'C3', 'D1'])];
+    const alle = (b: KeuzeBron, soort: string) =>
+      toets(
+        [b],
+        [soort],
+        b.lijst.onderwerpen.map((o): Vraag => [2, 1, o.id]),
+      );
+    const [h, v] = [alle(H, 'Havo'), alle(V, 'Vwo')];
+    const codes = (toetsen: ProfielToets[]) =>
+      profielOnderwerpen(toetsen, ['wisb'], 'verdeeld').vakken[0]!.plekken.map((p) => p.code);
+    for (const toetsen of [
+      [h, v],
+      [v, h],
+    ])
+      expect(codes(toetsen).join(' ')).toBe('B C1 C2 C3 C10 D1 X1 X1 X2 X2');
+  });
+
   it('another vak is another line, after the vak of now', () => {
     const a = bron('a', 'Vwo', [ow('a-ke', 'ac2', 'Kettingregel')], 'wisa');
     const toetsen = [T2, toets([a], ['Vwo'], [[4, 1, 'a-ke']], { vak: 'wisa' })];
