@@ -7,7 +7,7 @@
 // year average and SD, and the jaarlaag's SE average over the peers of the student's own last
 // year (B16, decision 12). R-05: was modals/profiel.js.
 
-import type { HistoryEntry } from '../../domain/attempts';
+import { originals, type HistoryEntry } from '../../domain/attempts';
 import type { Results } from '../../domain/grades';
 import type { Shown } from '../../domain/numbers';
 import { statsOfAverages, type AverageFormat, type Stats } from '../../domain/statistics';
@@ -21,6 +21,7 @@ import { studentJaarlaag } from '../../domain/ids';
 import { calcResults } from '../../domain/grades';
 import { resolveBestAttempts } from '../../domain/attempts';
 import { inOrder } from '../../domain/exam-order';
+import { isSe } from '../../domain/test-type';
 
 /**
  * Per observatie, in how many of the year's tests and PO's the student got it. A test counts the
@@ -69,6 +70,18 @@ export interface ProfileData {
   currentJaarlaag: number;
 }
 
+/** The exams of these school years, each with its year. */
+export const examsOf = (years: readonly string[]): YearExam[] =>
+  years.flatMap((yr) =>
+    (Store.getExamsSync(yr) as Exam[]).map((e) => ({ ...e, academic_year: yr })),
+  );
+
+/** Every attempt of an SE-toets or SE-PO, of all years (M5 decision 166), by its original. */
+export function seAttempts(d: ProfileData): ProfileTest[] {
+  const origineel = originals(examsOf(d.years));
+  return d.attempts.filter((t) => !t.exam.diagnostic && isSe(origineel(t.exam)));
+}
+
 const graded = (t: { res: Results }) => t.res.grade !== null;
 
 export async function loadProfile(studentId: string, year: string): Promise<ProfileData | null> {
@@ -78,9 +91,7 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
   const raw = (await Store.getStudentHistory(studentId)) as HistoryEntry[];
   // The tests of every year (loaded with the history): a resit of a resit the student did not
   // make still leads to its original (decision 223, ultrareview 1.0 U7).
-  const allExams = (Store.listYearsSync() as string[]).flatMap((yr) =>
-    (Store.getExamsSync(yr) as Exam[]).map((e) => ({ ...e, academic_year: yr })),
-  );
+  const allExams = examsOf(Store.listYearsSync() as string[]);
   const history = resolveBestAttempts(raw, allExams) as HistoryEntry[];
   const withRes = (h: HistoryEntry): ProfileTest => ({
     ...h,

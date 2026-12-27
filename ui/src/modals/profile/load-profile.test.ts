@@ -40,7 +40,7 @@ vi.mock('../../store', () => ({
   },
 }));
 
-import { loadProfile } from './data';
+import { loadProfile, seAttempts } from './data';
 
 describe('loadProfile', () => {
   it('counts the original and a resit of a resit once', async () => {
@@ -65,6 +65,21 @@ describe('loadProfile', () => {
     expect(ids(d?.attempts)).toEqual(['first', 'resit', 'added', 'po', 'late', 'none']);
     expect(ids(d?.counted)).toEqual(['first', 'added', 'po', 'late', 'none']);
     expect(ids(d?.history)).toEqual(['late', 'po', 'first', 'added', 'none']);
+  });
+
+  // M5 decision 166: the button SE of "Ten opzichte van het toetsgemiddelde".
+  it('SE: every attempt of an SE-toets or SE-PO, by its original; never a diagnostic one', async () => {
+    exams = [
+      exam('se', { volgnummer: 401, type: 'pta' }),
+      exam('resit', { volgnummer: 401, parent_id: 'se', attempt: 2 }),
+      exam('toets', { volgnummer: 402 }),
+      exam('toets-resit', { volgnummer: 402, parent_id: 'toets', attempt: 2, type: 'pta' }),
+      exam('po', { volgnummer: 403, kind: 'po', type: 'pta' }),
+      exam('diag', { volgnummer: 404, type: 'pta', diagnostic: true }),
+    ];
+    history = exams.map((e) => ({ ...made(e.id, 5), override: { cijfer: 6 } }));
+    const d = (await loadProfile('s1', YEAR))!;
+    expect(seAttempts(d).map((t) => t.exam.id)).toEqual(['se', 'resit', 'po']);
   });
 
   it('two tests with the same periode and number follow the list of the year, not the scores', async () => {

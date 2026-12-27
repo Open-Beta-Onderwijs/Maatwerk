@@ -141,7 +141,7 @@ const JAREN: Jaar[] = [
       {
         toets: {
           ...{ id: 'nr-5-se-h', title: 'SE Energie — HERKANSING', volgnummer: 502, periode: '4' },
-          ...{ parent_id: 'nr-5-se', attempt: 2, ...pta },
+          ...{ parent_id: 'nr-5-se', attempt: 2, description: 'HERKANSING', ...pta },
         },
         vragen: [
           [5, 'ow-h3'],

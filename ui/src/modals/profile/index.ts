@@ -35,7 +35,7 @@ import {
   yearRowsHtml,
   type Bouw,
 } from './cijferverloop';
-import { examStats, loadProfile, yearComparisons, type ProfileData } from './data';
+import { examStats, loadProfile, seAttempts, yearComparisons, type ProfileData } from './data';
 import {
   laadProfielOnderwerpen,
   profielOnderwerpenHtml,
@@ -209,20 +209,29 @@ export async function openProfielModal(
     fill(root?.querySelector<HTMLElement>('.pf-bars-host'), barsHtml(barTests, yearLabel));
   }
 
-  /** The per-test rows of a school year; the averages are read per test. */
+  /** The per-test rows of a school year or of the SE; the averages are read per test. */
   async function renderTests() {
     const host = root?.querySelector<HTMLElement>('.pf-tests-host');
     if (!host) return;
     const key = jaar;
-    const tests = d!.attempts.filter((t) => t.exam.academic_year === key);
+    const se = key === 'se';
+    const tests = se ? seAttempts(d!) : d!.attempts.filter((t) => t.exam.academic_year === key);
     if (!tests.length)
-      return fill(host, '<p class="hint ov-empty">Geen cijfers in dit schooljaar.</p>');
+      return fill(
+        host,
+        `<p class="hint ov-empty">${se ? 'Geen cijfers voor SE-toetsen.' : 'Geen cijfers in dit schooljaar.'}</p>`,
+      );
     const rows: string[] = [];
     for (const t of tests) {
-      const s = await examStats(key, t.exam);
+      const yr = t.exam.academic_year ?? '';
+      const s = await examStats(yr, t.exam);
+      const title = `<span class="pf-dumb__title">${esc(t.exam.title ?? '')}</span>`;
       rows.push(
         dumbRowHtml(
-          `${examBadgeHtml(t.exam)}<span class="pf-dumb__title">${esc(t.exam.title ?? '')}</span>`,
+          examBadgeHtml(t.exam) +
+            (se
+              ? `<span class="pf-dumb__two">${title}<span class="pf-dumb__year">${esc(yearLabel(yr))}</span></span>`
+              : title),
           t.res.grade,
           s,
           'Toetsgemiddelde',
@@ -282,7 +291,7 @@ export async function openProfielModal(
         ) +
         card(
           'Ten opzichte van het toetsgemiddelde',
-          toggleHtml('jaar', yearOptions, jaar),
+          toggleHtml('jaar', [...yearOptions, ['se', 'SE']], jaar),
           `${dumbLegend(first, 'Toetsgemiddelde')}<div class="pf-tests-host">${skelBlock(160)}</div>`,
         ) +
         card(

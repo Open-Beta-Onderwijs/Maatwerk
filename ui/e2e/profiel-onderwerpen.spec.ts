@@ -81,6 +81,49 @@ test('Onderbouw, Bovenbouw and SE of a student with toetsen in all three', async
   await expect(rij(page, 'Newton 1, 2 en 3')).toHaveText('Newton 1, 2 en 367%3 / 4,5 p2 vragen');
 });
 
+test('Ten opzichte van het toetsgemiddelde: SE has those of all years, with their year', async ({
+  page,
+}) => {
+  await seedFiles(page, await bouwSeed(page));
+  await openProfiel(page, 'cijferverloop', [NOOR, '5v nat']);
+  const kaart = page.locator('.pf-card', { hasText: 'Ten opzichte van het toetsgemiddelde' });
+  const rijen = kaart.locator('.pf-tests-host .pf-dumb__row:not(.pf-dumb__axis-row)');
+  const delen = async (deel: string) => rijen.locator(deel).allTextContents();
+  const knoppen = kaart.getByRole('button');
+  await expect(knoppen).toHaveText(['2022-2023', '2023-2024', '2024-2025', YEAR, 'SE']);
+  // The rows of each year, to compare: the same grade, average and difference.
+  const perJaar: Record<string, string> = {};
+  for (const jaar of ['2023-2024', '2024-2025', YEAR]) {
+    await kaart.getByRole('button', { name: jaar }).click();
+    await expect(kaart.locator('.pf-tests-host')).toContainText(
+      { '2023-2024': 'Mechanica', '2024-2025': 'Valproef' }[jaar] ?? 'Gravitatie',
+    );
+    const teksten = await delen('.pf-dumb__text');
+    (await delen('.test-badge')).forEach((code, i) => (perJaar[`${jaar} ${code}`] = teksten[i]!));
+    await expect(rijen.locator('.pf-dumb__year')).toHaveCount(0);
+  }
+  await kaart.getByRole('button', { name: 'SE' }).click();
+  await expect(rijen.locator('.pf-dumb__title')).toHaveText([
+    'SE Mechanica',
+    'SE Energie',
+    'SE Energie — HERKANSING',
+    'PO Valproef',
+    'SE Gravitatie',
+  ]);
+  await expect(rijen.locator('.pf-dumb__year')).toHaveText([
+    '2023-2024 · jaarlaag 4',
+    '2024-2025 · jaarlaag 5',
+    '2024-2025 · jaarlaag 5',
+    '2024-2025 · jaarlaag 5',
+    `${YEAR} · jaarlaag 5`,
+  ]);
+  const jaren = (await delen('.pf-dumb__year')).map((j) => j.slice(0, 9));
+  const codes = await delen('.test-badge');
+  const teksten = await delen('.pf-dumb__text');
+  expect(teksten).toEqual(codes.map((code, i) => perJaar[`${jaren[i]} ${code}`]));
+  expect(teksten.every((t) => /^\d,\d vs \d,\d/.test(t))).toBe(true);
+});
+
 test('changes of a colleague come in: a name, the choice of the sectie', async ({ page }) => {
   await seedFiles(page, await profielSeed(page));
   await openProfiel(page);

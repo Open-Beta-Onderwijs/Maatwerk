@@ -4,7 +4,7 @@
 // counts (Onderbouw / Bovenbouw), grouped per school year with a label and a divider, the bar in
 // the test type colour (PO striped, diagnostic grey with a border), the grade above it in the
 // grade colour, badges under the axis, gridlines 2-10 and a dashed 5,5 line; no toetsgemiddelde.
-// "Ten opzichte van het toetsgemiddelde" (a school year): per test a 1-10 track with the test
+// "Ten opzichte van het toetsgemiddelde" (a school year, or the SE of all years): per test a 1-10 track with the test
 // average (◇) and its ±1 SD band, the student's dot and a green or red line between them.
 // "Gemiddeld cijfer per jaar": the same per school year (and the examendossier) against the
 // jaarlaag.

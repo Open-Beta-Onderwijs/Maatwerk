@@ -32,7 +32,7 @@ import { Store } from '../../store';
 import { laadOnderwerpen, laadVoorToetsen } from '../../store/onderwerpen';
 import { esc } from '../../utils/html';
 import { inBouw, type Bouw } from './cijferverloop';
-import type { ProfileData } from './data';
+import { examsOf, type ProfileData } from './data';
 
 /** The buttons above the results: the school year of the profile, or a part of all years. */
 export type OnderwerpKeuze = 'jaar' | Bouw | 'se';
@@ -62,9 +62,7 @@ const heeftOnderwerpen = (e: Exam): boolean => e.questions.some((q) => q.onderwe
 
 /** The best attempts of toetsen with questions, in order; a diagnostic original has diagnostic resits. */
 function teltMee(d: ProfileData) {
-  const exams = d.years.flatMap((yr) =>
-    (Store.getExamsSync(yr) as Exam[]).map((e) => ({ ...e, academic_year: yr })),
-  );
+  const exams = examsOf(d.years);
   const origineel = originals(exams);
   const telt = d.history.filter(
     ({ exam: e }) => !isPo(e) && !isTotalExam(e) && !e.diagnostic && !origineel(e).diagnostic,

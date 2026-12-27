@@ -168,6 +168,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.pf-dumb__two {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pf-dumb__year {
+  color: var(--muted);
+  font-size: 11px;
+}
 .pf-dumb__track {
   position: relative;
   flex: 1;
