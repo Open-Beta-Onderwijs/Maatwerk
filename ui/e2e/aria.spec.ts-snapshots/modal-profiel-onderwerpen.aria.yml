@@ -15,7 +15,7 @@
       - button "Onderbouw" [pressed]
       - button "Bovenbouw"
       - button "SE"
-    - paragraph: 4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen
+    - paragraph: Verdeelde punten · 4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen
     - heading "C1 Kracht en beweging" [level=4]
     - list:
       - listitem: /Eenparige beweging \d+% \d+,\d+ \/ \d+ p 5 vragen/

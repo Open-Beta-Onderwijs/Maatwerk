@@ -179,7 +179,7 @@ describe('Onderbouw, Bovenbouw and SE (M5 decision 166)', () => {
   const pta = { type: 'pta' } as const;
   const teksten = (el: Element) => [
     ...rijen(el),
-    tekst(el.querySelector('.xo-ow__uitleg')).split(' · ')[0],
+    tekst(el.querySelector('.xo-ow__uitleg')).split(' · ')[1],
   ];
   const best = (): Parameters<typeof tab>[0] => {
     const sem = { id: '1', schoolsoort: ['Vwo'] };
@@ -300,13 +300,17 @@ describe('what it says', () => {
       [NU, toets('zonder', [], { volgnummer: 402 }), 2],
     ];
     const nu = await tab(best);
-    expect(tekst(nu.querySelector('.xo-ow__uitleg'))).toMatch(/^1 toets · beste poging/);
+    expect(tekst(nu.querySelector('.xo-ow__uitleg'))).toBe(
+      'Verdeelde punten · 1 toets · beste poging, zonder diagnostische toetsen',
+    );
     expect(tekst(nu.querySelector('.xo-ow__rest'))).toMatch(
       /^1 toets heeft geen onderwerpen en telt hier niet mee: \S+02 zonder\.$/,
     );
     store.exams = {};
     const alle = await tab(best, 'bovenbouw');
-    expect(tekst(alle.querySelector('.xo-ow__uitleg'))).toMatch(/^2 toetsen uit 2 schooljaren/);
+    expect(tekst(alle.querySelector('.xo-ow__uitleg'))).toMatch(
+      /^Verdeelde punten · 2 toetsen uit 2 schooljaren/,
+    );
     // The lists of a toets without onderwerpen are not read.
     expect(store.gelezen).not.toContain(`${NU} zonder`);
   });

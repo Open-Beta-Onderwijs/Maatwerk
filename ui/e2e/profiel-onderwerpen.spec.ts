@@ -32,7 +32,7 @@ test('this year and the onderbouw: only the best attempts, each with its own lis
   expect(await lezingen(page)).toBe(0);
   await page.locator('.dlg [data-tab="onderwerpen"]').click();
   await expect(host(page).locator('.xo-ow__uitleg')).toHaveText(
-    '2 toetsen · beste poging, zonder diagnostische toetsen',
+    'Verdeelde punten · 2 toetsen · beste poging, zonder diagnostische toetsen',
   );
   const gelezen = await lezingen(page);
   await expect(host(page).getByRole('heading')).toHaveText([
@@ -52,7 +52,7 @@ test('this year and the onderbouw: only the best attempts, each with its own lis
   await expect(onderbouw(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(onderbouw(page)).toBeFocused();
   await expect(host(page).locator('.xo-ow__uitleg')).toHaveText(
-    '4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen',
+    'Verdeelde punten · 4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen',
   );
   await expect(rij(page, 'Eenparige beweging')).toHaveText(
     'Eenparige beweging59%6,5 / 11 p5 vragen',
@@ -96,6 +96,7 @@ test('changes of a colleague come in: a name, the choice of the sectie', async (
   school.secties.nat = { ...school.secties.nat, onderwerpTelling: 'vol' };
   await extern(page, 'school.json', school);
   await expect(rij(page, 'Arbeid')).toContainText('4 / 5 p');
+  await expect(host(page).locator('.xo-ow__uitleg')).toHaveText(/^Volle punten · 4 toetsen/);
   await expect(onderbouw(page)).toHaveAttribute('aria-pressed', 'true');
 });
 

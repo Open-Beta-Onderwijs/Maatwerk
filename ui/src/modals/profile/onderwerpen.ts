@@ -19,6 +19,7 @@ import {
 } from '../../domain/onderwerp-profiel';
 import { verenigd, type Onderwerpen } from '../../domain/onderwerp-keuze';
 import { studentJaarlaag } from '../../domain/ids';
+import { TELLING_NAAM } from '../../domain/onderwerp-resultaten';
 import { isPo } from '../../domain/po';
 import { studentGroup, type Telling } from '../../domain/statistics';
 import { isSe } from '../../domain/test-type';
@@ -228,7 +229,7 @@ export function profielOnderwerpenHtml(
   const metNaam = (v: ProfielVak) =>
     huidig.length ? !(nu === 1 && huidig.includes(v.vak)) : r.vakken.length > 1;
   return (
-    `<p class="xo-ow__uitleg">${n} ${soort}${n === 1 ? '' : 'en'}${uit} · beste poging, zonder diagnostische toetsen</p>` +
+    `<p class="xo-ow__uitleg">${TELLING_NAAM[telling]} · ${n} ${soort}${n === 1 ? '' : 'en'}${uit} · beste poging, zonder diagnostische toetsen</p>` +
     r.vakken.map((v) => vakHtml(v, metNaam(v))).join('') +
     zonder
   );
