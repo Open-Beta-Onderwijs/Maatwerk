@@ -85,13 +85,13 @@ test('new scores of a colleague: the table stays where it was scrolled to', asyn
   const vak = pane(page).locator('.xo-ow-scroll');
   await vak.waitFor();
   await body.evaluate((el) => (el.scrollTop = 300));
-  await vak.evaluate((el) => (el.scrollLeft = 60));
+  await vak.evaluate((el) => (el.scrollLeft = 40));
   await vak.evaluate((el) => (el.dataset.oud = 'ja'));
   const stand = async () => [
     await body.evaluate((el) => el.scrollTop),
     await vak.evaluate((el) => el.scrollLeft),
   ];
-  expect(await stand()).toEqual([300, 60]);
+  expect(await stand()).toEqual([300, 40]);
   // The placeholders of a tab are never on screen during the refresh.
   await page.evaluate(() => {
     const w = window as unknown as { __leeg: boolean };
@@ -108,7 +108,7 @@ test('new scores of a colleague: the table stays where it was scrolled to', asyn
     rec,
   ] as const);
   await expect(pane(page).locator('.xo-ow-scroll:not([data-oud])')).toBeVisible();
-  expect(await stand()).toEqual([300, 60]);
+  expect(await stand()).toEqual([300, 40]);
   expect(await page.evaluate(() => (window as unknown as { __leeg: boolean }).__leeg)).toBe(false);
 });
 
