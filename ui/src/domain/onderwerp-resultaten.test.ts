@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { EindtermenLijst } from './eindtermen';
 import { keuzeVakken, Onderwerpen, type KeuzeBron } from './onderwerp-keuze';
 import { onderwerpIndeling, tellingVan, type Leerling } from './onderwerp-resultaten';
+import { topicResults } from './statistics';
 import type { Question } from './types';
 
 const sub = (id: string, code: string, naam: string) => ({
@@ -188,6 +189,103 @@ describe('what counts for a student', () => {
     const d = deel([los], [q('1', ['l-1'])]);
     expect(d.vakken[0]!.blokken.map((b) => [b.code, b.naam])).toEqual([['', 'Zonder plek']]);
     expect(telt(d, HAVO)).toEqual(['wisb > Los > ']);
+  });
+});
+
+// Review M5.9 M1, M5 decision 155: the example of the review.
+describe('an onderwerp of havo and vwo that goes to the archive', () => {
+  const oud = { archief: true };
+  const newton = (x: string) => ow(`${x}-ne`, `${x}c1`, 'Newton');
+  const lijst = (x: string, ...onderwerpen: ReturnType<typeof ow>[]) =>
+    bron(x, x === 'h' ? ['Havo'] : ['Vwo', 'Gymnasium'], { onderwerpen });
+  const wrijving = (x: string, more: object = {}, naam = 'Wrijving') =>
+    lijst(x, ow(`${x}-wr`, `${x}c1`, naam, more), newton(x));
+  const vragen = [
+    { ...q('1', ['h-wr', 'v-wr', 'h-ne', 'v-ne']), rtti: 'R' },
+    { ...q('2', ['h-ne', 'v-ne']), rtti: 'R' },
+  ] as Question[];
+  const BEIDE: Leerling = { schoolsoorten: ['Havo', 'Vwo'], vak: 'wisb' };
+  /** Per line its points of the maximum and percentage: question 1 scored 0, question 2 scored 4. */
+  function uitslag(d: ReturnType<typeof deel>, l: Leerling = BEIDE, qs = vragen): string[] {
+    const { students } = topicResults(
+      { id: 't', questions: qs } as never,
+      [d.links(l)],
+      [{ questionScores: { '1': 0, '2': 4 }, links: 0 }],
+      [],
+      'verdeeld',
+    );
+    return d.vakken[0]!.blokken.flatMap((b) =>
+      b.regels.map((r) => {
+        const p = students[0]!.items[r.key];
+        return p ? `${r.naam} ${p.points.scored}/${p.points.max} ${p.pct}` : `${r.naam} —`;
+      }),
+    );
+  }
+  const EEN = ['Newton 4/6 67', 'Wrijving 0/2 0'];
+
+  it.each([
+    ['nothing', wrijving('h'), wrijving('v')],
+    ['the havo one', wrijving('h', oud), wrijving('v')],
+    ['the vwo one', wrijving('h'), wrijving('v', oud)],
+    ['both', wrijving('h', oud), wrijving('v', oud)],
+  ])('stays one line, with %s in the archive', (_, h, v) => {
+    const d = deel([h, v], vragen);
+    expect(uitslag(d).sort()).toEqual(EEN);
+    // For one schoolsoort too, also when the question holds only the link of the other one.
+    expect(uitslag(d, HAVO).sort()).toEqual(EEN);
+    for (const id of ['h-wr', 'v-wr'])
+      for (const l of [HAVO, VWO])
+        expect(telt(deel([h, v], [q('1', [id])]), l)).toEqual(['wisb > Wrijving > C1']);
+    // The other list is not one of the toets.
+    expect(telt(deel([h], [q('1', ['h-wr', 'v-wr'])], v), HAVO)).toEqual(['wisb > Wrijving > C1']);
+    expect(telt(deel([h], [q('1', ['v-wr'])], v), HAVO)).toEqual(['wisb > Wrijving > C1']);
+  });
+
+  it('renamed in one list they are two, also in the archive', () => {
+    for (const more of [{}, oud])
+      expect(
+        uitslag(deel([wrijving('h', more, 'Weerstand'), wrijving('v')], vragen)).sort(),
+      ).toEqual([
+        'Newton 4/5.333333333 75',
+        'Weerstand 0/1.333333333 0',
+        'Wrijving 0/1.333333333 0',
+      ]);
+  });
+
+  it('an own domein with what is in it stays one too, without a number', () => {
+    const eigen = (x: string, more: object = {}) =>
+      bron(x, x === 'h' ? ['Havo'] : ['Vwo'], {
+        domeinen: [{ id: `${x}-d`, naam: 'Practicum', ...more }],
+        onderwerpen: [ow(`${x}-me`, `${x}-d`, 'Meten', more)],
+      });
+    const d = deel([eigen('h', oud), eigen('v', oud)], [q('1', ['h-me', 'v-me', 'h-d', 'v-d'])]);
+    expect(telt(d, BEIDE)).toEqual(['wisb > Meten > ', 'wisb > Heel domein > ']);
+    expect(d.vakken[0]!.blokken).toHaveLength(1);
+  });
+
+  it('a name that is twice in one list: the archived one stays apart from the one that replaced it', () => {
+    const nieuw = ow('h-wr2', 'hc1', 'Wrijving');
+    const h = lijst('h', ow('h-wr', 'hc1', 'Wrijving', oud), newton('h'), nieuw);
+    const d = deel([h, wrijving('v')], [...vragen, q('3', ['h-wr2', 'v-wr'])]);
+    expect(telt(d, BEIDE, '3')).toEqual(['wisb > Wrijving > C1']);
+    expect(telt(d, BEIDE)).toHaveLength(3);
+    // As it was before the archive of vwo took its own.
+    const later = deel([h, wrijving('v', oud)], [...vragen, q('3', ['h-wr2', 'v-wr'])]);
+    expect(telt(later, BEIDE, '3')).toEqual(['wisb > Wrijving > C1']);
+    expect(telt(later, BEIDE)).toHaveLength(3);
+  });
+
+  it('the picker does not offer it, and shows the two links apart', () => {
+    const o = new Onderwerpen(keuzeVakken([wrijving('h', oud), wrijving('v')]));
+    onderwerpIndeling(vragen, o);
+    expect(o.vakken[0]!.plekken[0]!.onderwerpen.map((k) => [k.naam, k.ids])).toEqual([
+      ['Newton', ['h-ne', 'v-ne']],
+      ['Wrijving', ['v-wr']],
+    ]);
+    expect(o.koppelingen(['h-wr', 'v-wr']).map((k) => [k.ids, k.archief])).toEqual([
+      [['h-wr'], true],
+      [['v-wr'], false],
+    ]);
   });
 });
 

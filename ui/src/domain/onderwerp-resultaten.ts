@@ -207,7 +207,8 @@ export function onderwerpIndeling(
   questions: readonly Question[],
   o: Onderwerpen,
 ): OnderwerpIndeling {
-  const vakken = o.vakken.map((v) => new VakIndeling(o, v, questions));
+  const met = o.metArchief();
+  const vakken = met.vakken.map((v) => new VakIndeling(met, v, questions));
   const gemaakt = new Map<string, TopicLinks>();
   const normaal = questions.filter((q) => qKind(q) === 'normal');
   return {
