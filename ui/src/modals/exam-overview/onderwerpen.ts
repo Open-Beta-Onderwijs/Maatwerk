@@ -5,6 +5,7 @@
 // for a student is `domain/onderwerp-resultaten.ts`, the numbers are the grade rules' (M5 decision
 // 144).
 
+import { slantHeadHtml } from '../../components/slant-head';
 import { formatCompact } from '../../domain/format';
 import {
   onderwerpIndeling,
@@ -83,7 +84,8 @@ function nietMee(list: readonly Question[], heeft: string, hebben: string): stri
 /** A column of the table; its result is an item or, for what is unknown, a total. */
 interface Kolom {
   key: string;
-  kop: string;
+  code: string;
+  naam: string;
   eigen: boolean;
   van: (r: TopicResults) => TopicPoints | undefined;
 }
@@ -104,6 +106,11 @@ function regelsVan(d: OnderwerpIndeling, n: Record<string, number>) {
 const naamVan = (x: { code: string; naam: string }): string =>
   [x.code, x.naam].filter(Boolean).join(' ');
 const ONBEKEND = 'Onbekend onderwerp';
+
+/** The slanted heading of a column: the code stays whole, a long name ends in "…". */
+const kopHtml = (k: Kolom): string =>
+  `<th class="xo-ow-kop${eigenClass(k.eigen)}" scope="col" title="${esc(naamVan(k))}">` +
+  `${slantHeadHtml(k.naam, { before: k.code && `<span>${esc(k.code)}</span>` })}</th>`;
 
 export function onderwerpenHtml(
   data: ExamOverviewData,
@@ -186,14 +193,13 @@ export function onderwerpenHtml(
   const kolommen = vakken.map(({ vak, blokken, onbekend }) => ({
     vak,
     list: [
-      ...blokken.flatMap((b) =>
-        b.regels.map((x): Kolom => ({ ...x, kop: naamVan(x), van: (t) => t.items[x.key] })),
-      ),
+      ...blokken.flatMap((b) => b.regels.map((x): Kolom => ({ ...x, van: (t) => t.items[x.key] }))),
       ...(onbekend
         ? [
             {
               key: onbekend,
-              kop: ONBEKEND,
+              code: '',
+              naam: ONBEKEND,
               eigen: false,
               van: (t: TopicResults) => t.totals[onbekend],
             },
@@ -212,9 +218,8 @@ export function onderwerpenHtml(
     plat.map((k) => cel(t && k.van(t))).join('');
   const kop =
     (meer
-      ? `<tr class="ov-head-group"><th class="ov-name-th"></th>${kolommen.map((k) => `<th colspan="${k.list.length}" scope="colgroup">${esc(vakNaam(k.vak))}</th>`).join('')}</tr>`
-      : '') +
-    `<tr><th class="ov-name-th" scope="col">Naam</th>${plat.map((k) => `<th class="xo-ow-kop${eigenClass(k.eigen)}" scope="col">${esc(k.kop)}</th>`).join('')}</tr>`;
+      ? `<tr class="ov-head-group"><th class="ov-name-th"></th>${kolommen.map((k) => `<th colspan="${k.list.length}" scope="colgroup" title="${esc(vakNaam(k.vak))}">${esc(vakNaam(k.vak))}</th>`).join('')}</tr>`
+      : '') + `<tr><th class="ov-name-th" scope="col">Naam</th>${plat.map(kopHtml).join('')}</tr>`;
   const body = groepen
     .map(
       (g, i) =>

@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* A slanted column heading (components/slant-head.ts). The table sets `--slant-h`, the height of its
+   head. A label runs over the next columns, so the `th` has no background of its own. */
+.slant {
+  position: relative;
+  height: calc(var(--slant-h) - 8px);
+}
+.slant > span {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  display: flex;
+  gap: 0.3em;
+  /* The longest label that fits the head at 55°; a longer name ends in "…" (full name in the
+     column's tooltip). */
+  max-width: calc((var(--slant-h) - 26px) * 1.22);
+  transform-origin: left bottom;
+  transform: rotate(-55deg);
+  white-space: nowrap;
+}
+.slant > span > * {
+  flex: none;
+}
+.slant > span > .slant__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

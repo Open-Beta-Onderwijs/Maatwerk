@@ -525,7 +525,9 @@ cijfers, Vraaganalyse, RTTI-analyse, Onderwerpen, Observaties.
    its onderwerpen with "n vragen", a 13 px bar and the percentage; "Heel subdomein" last, "Onbekend onderwerp" at the
    bottom in no subdomein. Bars: from 80% `#5DB97B`, from 55% `#F2C94C`, else `#E5736B`; own domeinen in `--eigen`. An onderwerp of
    only bonus or diagnostic questions has no row. A line says how many questions have no onderwerp. Card "Per
-   leerling": a column per onderwerp ("C2 Kettingregel"), a section per group as in Resultaten, cells tinted in the
+   leerling": a column of 52 px per onderwerp with a heading slanted at −55° as in Scores invoeren of a PO (4.13;
+   `slant-head.css`): the code whole ("C2 Kettingregel"), a long name cut off with "…" and whole in the tooltip, own
+   domeinen in `--eigen` (M5 decision 153); a section per group as in Resultaten, cells tinted in the
    same steps (`--topic-high`, `-mid`, `-low`) with the points as tooltip, "—" without a result, and a row GROEP (the
    points of the group together). A wide exam scrolls sideways, the names stay. An exam of two vakken: both cards per vak.
    When a list cannot be read the tab says so and shows no percentages.

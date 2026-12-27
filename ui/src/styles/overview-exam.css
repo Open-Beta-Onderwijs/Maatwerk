@@ -273,13 +273,21 @@
 .xo-ow-table thead {
   position: static;
 }
-.xo-ow-table thead th.xo-ow-kop {
-  min-width: 92px;
-  max-width: 150px;
+/* As wide as its contents, with equal narrow columns under slanted headings (slant-head.css). */
+.ov-table.xo-ow-table {
+  --slant-h: 168px;
+  width: auto;
+}
+.xo-ow-table thead th.ov-name-th {
   vertical-align: bottom;
-  line-height: 1.25;
-  overflow-wrap: break-word;
-  white-space: normal;
+}
+.xo-ow-table thead th.xo-ow-kop {
+  width: 52px;
+  min-width: 52px;
+  height: var(--slant-h);
+  padding: 0;
+  background: transparent;
+  vertical-align: bottom;
 }
 .xo-ow-table th:first-child,
 .xo-ow-table td:first-child {
@@ -300,8 +308,12 @@
 .xo-ow-table tr.ov-section td {
   border-bottom: 1px solid var(--border);
 }
-.xo-ow-table tr.ov-head-group th {
+/* The name of a vak does not widen its columns. */
+.xo-ow-table thead tr.ov-head-group th:not(:first-child) {
+  max-width: 0;
+  overflow: hidden;
   text-align: center;
+  text-overflow: ellipsis;
 }
 .xo-ow-table tr.xo-ow-voet td {
   height: 32px;

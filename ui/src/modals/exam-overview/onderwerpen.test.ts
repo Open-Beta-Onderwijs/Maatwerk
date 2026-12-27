@@ -109,6 +109,18 @@ describe('tab Onderwerpen', () => {
     expect(tekst(el.querySelector('.ov-meanline')!)).toBe('Verdeelde punten · 2 leerlingen');
   });
 
+  it('a heading has the code beside the name, and the whole of it as its tooltip', () => {
+    const el = html(stand('wisb'), { Anna: { '1': 2 } });
+    const koppen = [...el.querySelectorAll('th.xo-ow-kop')];
+    expect(koppen.map(tekst)).toEqual(['C1 Raaklijnen', 'C2 Kettingregel']);
+    expect(koppen.map((k) => k.getAttribute('title'))).toEqual(koppen.map(tekst));
+    // Only the name is cut off.
+    expect(koppen.map((k) => tekst(k.querySelector('.slant__name')!))).toEqual([
+      'Raaklijnen',
+      'Kettingregel',
+    ]);
+  });
+
   it('two vakken stay apart; an unknown onderwerp is the last line', () => {
     const vragen: Exam['questions'] = [
       { id: '1', max_points: 4, rtti: 'R', onderwerpen: ['wisa-ke', 'wisc-ke', 'weg'] },

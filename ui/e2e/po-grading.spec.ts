@@ -111,7 +111,7 @@ test.describe('the PO score table (step 23a, board 18)', () => {
       'Een heel erg lange categorienaam die niet in de kop past (8)',
     );
     const head = (await page.locator('.po-sc-table thead').boundingBox())!;
-    for (const label of await page.locator('.po-sc-slant > span').all()) {
+    for (const label of await page.locator('.po-sc-table .slant > span').all()) {
       const l = (await label.boundingBox())!;
       expect(l.y).toBeGreaterThanOrEqual(head.y - 1);
     }

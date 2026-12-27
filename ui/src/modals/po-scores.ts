@@ -38,6 +38,7 @@ import {
   STATUS_TEXT,
 } from '../domain/po-grading';
 import type { Rubric } from '../domain/rubric';
+import { slantHeadHtml } from '../components/slant-head';
 import { testBadgeHtml } from '../components/test-badge';
 import type { Exam, PoLine, ScoreRecord, Student } from '../domain/types';
 import { ALL_SAVED, onPoSave, type SaveStatus } from '../services/po-save-status';
@@ -226,7 +227,7 @@ function tableHtml(ctx: PoContext): string {
       ${cats
         .map(
           (c) =>
-            `<th class="po-sc-cat po-sc-cat--${c.soort}" scope="col" title="${esc(`${c.naam} (${c.max ?? 0})`)}"><div class="po-sc-slant"><span><span class="po-sc-cat-name">${esc(c.naam)}</span> <span class="po-sc-max">(${c.max ?? 0})</span></span></div></th>`,
+            `<th class="po-sc-cat po-sc-cat--${c.soort}" scope="col" title="${esc(`${c.naam} (${c.max ?? 0})`)}">${slantHeadHtml(c.naam, { after: `<span class="po-sc-max">(${c.max ?? 0})</span>` })}</th>`,
         )
         .join('')}
       <th class="po-sc-pts" scope="col">Punten</th>

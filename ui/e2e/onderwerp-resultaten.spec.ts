@@ -70,12 +70,16 @@ test('Volle punten of the sectie; a new name by a colleague comes in', async ({ 
   await expect(rij(page, 'Arbeid')).toBeVisible();
 });
 
-test('a wide exam scrolls sideways, the names stay', async ({ page }) => {
+test('many long onderwerpen: slanted headings in equal columns, and the names stay', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 800 });
   const files = await resultatenSeed(page);
-  const onderwerpen = Array.from({ length: 14 }, (_, i) => ({
+  const onderwerpen = Array.from({ length: 15 }, (_, i) => ({
     id: `ow-x${i}`,
     onder: 'dom-p',
-    naam: `Practische vaardigheid ${i + 1}`,
+    naam:
+      i % 2 ? `Vaardigheid ${i + 1}` : `Een heel lange practische vaardigheid met nummer ${i + 1}`,
   }));
   const toets = files[bestand(RESULTATEN)] as { questions: object[] };
   await seedFiles(page, {
@@ -83,16 +87,37 @@ test('a wide exam scrolls sideways, the names stay', async ({ page }) => {
     [LIJST]: { ...HAVO_LIJST, onderwerpen },
     [bestand(RESULTATEN)]: {
       ...toets,
-      questions: toets.questions.map((q, i) => ({ ...q, onderwerpen: [`ow-x${i % 14}`] })),
+      questions: toets.questions.map((q, i) => ({ ...q, onderwerpen: [`ow-x${i % 15}`] })),
     },
   });
   await openResultaten(page);
   const vak = pane(page).locator('.xo-ow-scroll');
+  const koppen = vak.locator('th.xo-ow-kop');
+  await expect(koppen).not.toHaveCount(0);
+  const breedtes = await koppen.evaluateAll((l) => l.map((k) => k.getBoundingClientRect().width));
+  expect(breedtes.length).toBeGreaterThan(10);
+  expect(Math.max(...breedtes) - Math.min(...breedtes)).toBeLessThan(1);
+  // The code is whole, a long name is cut off and stands in the tooltip.
+  const lang = koppen.filter({ hasText: 'Een heel lange' }).first();
+  await expect(lang).toHaveAttribute('title', /^X1 Een heel lange .* nummer \d+$/);
+  const past = (sel: string) =>
+    lang.locator(sel).evaluate((e) => e.scrollWidth <= e.clientWidth || !e.clientWidth);
+  expect(await past('.slant__name')).toBe(false);
+  await expect(lang.locator('.slant > span > span').first()).toHaveText('X1');
+  // No label runs out of the head, and the last one can be scrolled into view.
+  const kop = (await vak.locator('thead').boundingBox())!;
+  for (const label of await vak.locator('.slant > span').all())
+    expect((await label.boundingBox())!.y).toBeGreaterThanOrEqual(kop.y - 1);
+  await vak.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+  const rand = (await vak.boundingBox())!;
+  const laatste = (await koppen.last().locator('.slant > span').boundingBox())!;
+  expect(laatste.x + laatste.width).toBeLessThanOrEqual(rand.x + rand.width + 1);
+  await vak.evaluate((el) => (el.scrollLeft = 0));
   const naam = vak.locator('.ov-name-td').first();
   await naam.scrollIntoViewIfNeeded();
   const voor = (await naam.boundingBox())!.x;
-  await vak.evaluate((el) => (el.scrollLeft = 400));
-  expect(await vak.evaluate((el) => el.scrollLeft)).toBeGreaterThan(200);
+  await vak.evaluate((el) => (el.scrollLeft = 150));
+  expect(await vak.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
   expect(Math.abs((await naam.boundingBox())!.x - voor)).toBeLessThan(1);
 });
 
