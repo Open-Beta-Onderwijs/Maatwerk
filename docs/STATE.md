@@ -10,8 +10,6 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 
 ## Open questions
 
-- **M5.10, the rapport: does the figure inside the circle stay?** The columns Jij and Gem. show only a percentage there (M5 decision 161), and the user did not say whether the
-  points in the circle of the lollipop graph stay. Show both variants with the rapport.
 - **Re-check on every update of `tauri-plugin-opener`:** the exception for zbus (RUSTSEC-2026-0724) in `deny.toml` goes once the plugin asks for zbus 6.9.0 or
   later (M5 decision 157).
 - **Tell the user:** "Choices by Claude" in `docs/notes/M5.9-numbers.md`, parts 1 and 2, and the measures of the slanted headings (M5 decision 153); section 4 of
@@ -26,7 +24,8 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
   changed. A rapport is about one toets, so it has no order of toetsen.
 - The proposal of stop 1, with the first look at the speed of the profiel and at the rapport.
 
-- The user's answers to stop 1: M5 decisions 158 to 161.
+- The user's answers to stop 1: M5 decisions 158 to 162. In the rapport the student's points stay in the circle (162): no
+  variants to show.
 
 **Next action:** the order without a periode (M5 decision 160); question 3 a in the Toetsoverzicht; `rapport_topics` and the export of `pooled_topics`; the tab Onderwerpen;
 `docs/notes/M5.10-numbers.md`, part 1. Then `/pause` (M5 decision 72) and sub-task c (the rapport).

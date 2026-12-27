@@ -179,6 +179,7 @@ number, date, "user" or "Claude (tell the user)".
 | 159 | (2026-12-27) **Sections 3, 4 and 6 of that note stand,** with the new function `rapport_topics`. Named to the user, who did not object: a subdomein in the profiel is only a heading; in the rapport the circle is drawn over the diamond; an unknown onderwerp gets no line in the rapport; Gemiddeld is "—" while a question has no class result; the one new function                                                                                                                                                         | user (the other choices of section 4: Claude, tell the user)                                     |
 | 160 | (2026-12-27) **A toets without a periode comes last** in the leerlingprofiel and the groepsoverzicht, as in the tab Toetsen: one shared rule. Adds to decision 151                                                                                                                                                                                                                                                                                                                                                               | user                                                                                             |
 | 161 | (2026-12-27) **Rapport, block Onderwerpen: the columns Jij and Gem. show only a whole percentage,** no points; "Gemiddelde" is "Gem." there. The lollipop graph on the scale of points stays, and the Scoretabel does not change. Both percentages come from unrounded points: the student's with empty as 0 (decision 68), Gem. as in decision 158 (3,5 / 4 = 88%). Changes decisions 57 and 69 for this block                                                                                                                  | user                                                                                             |
+| 162 | (2026-12-27) **Rapport, block Onderwerpen: the student's points stay in the circle** of the lollipop graph ("2,7"), as in the sketches. Only the columns Jij and Gem. become percentages. Adds to decision 161                                                                                                                                                                                                                                                                                                                   | user                                                                                             |
 
 ## 2. Working rules
 
@@ -557,7 +558,7 @@ havo / vwo exam "RTTI-verloop dit schooljaar, jaarlaag N" still shows havo-only 
 
 **Goal:** results over several exams, and the block in the rapport (boards 145 A and 146 B).
 
-**Decisions:** 54-57, 65, 68, 69, 72, 75, 151, 154, 155, 158-161.
+**Decisions:** 54-57, 65, 68, 69, 72, 75, 151, 154, 155, 158-162.
 
 **Sub-tasks:**
 
