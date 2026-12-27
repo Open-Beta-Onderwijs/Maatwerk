@@ -3,7 +3,7 @@
 // @vitest-environment jsdom
 
 // The tab Onderwerpen of the profile: which attempts count, what is said about the rest, and the
-// name of a vak (M5 decisions 54, 75, 158, 159, 164, 166).
+// name of a vak (M5 decisions 54, 75, 158, 159, 164, 166, 173).
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HistoryEntry } from '../../domain/attempts';
@@ -213,6 +213,37 @@ describe('Onderbouw, Bovenbouw and SE (M5 decision 166)', () => {
       'Raaklijnen 92% 11 / 12 p 3 vragen',
       '3 SE-toetsen uit 3 schooljaren',
     ]);
+  });
+
+  it('vmbo klas 3 is bovenbouw; after vmbo klas 4 comes havo klas 4 (M5 decision 173)', async () => {
+    const vmbo = { schoolsoort: ['Vmbo-tl'] };
+    const toon = (k: OnderwerpKeuze) => {
+      store.exams = {};
+      const b = best();
+      for (const yr of [EERST, LATER, TOEN]) store.students[yr] = [{ id: '1', ...vmbo }];
+      store.students[NU] = [{ id: '1', schoolsoort: ['Havo'] }];
+      const los = [`${B}-Vmbo-tl-ra`];
+      const toetsen = b.map(([yr, e, s]): [string, Exam, number | null] =>
+        yr === NU
+          ? [
+              yr,
+              { ...e, schoolsoort: ['Havo'], jaarlaag: '4', questions: vraag(`${B}-Havo-ra`) },
+              s,
+            ]
+          : [yr, { ...e, ...vmbo, questions: vraag(los[0]!) }, s],
+      );
+      return tab(toetsen, k, ['Havo']).then(teksten);
+    };
+    const vraag = (id: string) => toets('v', [id]).questions;
+    expect(await toon('onderbouw')).toEqual([
+      'Raaklijnen 25% 1 / 4 p 1 vraag',
+      '1 toets uit 1 schooljaar',
+    ]);
+    expect(await toon('bovenbouw')).toEqual([
+      'Raaklijnen 65% 13 / 20 p 5 vragen',
+      '5 toetsen uit 3 schooljaren',
+    ]);
+    expect((await toon('se'))[1]).toBe('3 SE-toetsen uit 3 schooljaren');
   });
 
   it('SE goes by the original, as the SE average; a diagnostic toets is never one', async () => {

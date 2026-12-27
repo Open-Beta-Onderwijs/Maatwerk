@@ -4,7 +4,7 @@
 // Vitest; here the tab with its lists over two school years, and a colleague's changes.
 
 import { expect, test, type Page } from '@playwright/test';
-import { bouwSeed, NOOR } from './bouw-seed';
+import { bouwSeed, MILAN, NOOR, vmboSeed } from './bouw-seed';
 import { HAVO_LIJST, openProfiel, profielSeed, SEM } from './onderwerpen-seed';
 import { readMockJson, seedFiles, withMock, YEAR } from './helpers';
 
@@ -76,9 +76,35 @@ test('Onderbouw, Bovenbouw and SE of a student with toetsen in all three', async
   await expect(uitleg).toContainText('5 toetsen uit 3 schooljaren · beste poging');
   await expect(rij(page, 'Newton 1, 2 en 3')).toHaveText('Newton 1, 2 en 362%9 / 14,5 p4 vragen');
   await expect(rij(page, 'Meetverslag schrijven')).toHaveCount(0);
+  // By code, although C2 is only in the havo list (M5 decision 172).
+  await expect(host(page).getByRole('heading')).toHaveText([/^C1 /, /^C2 /, /^C3 /]);
   await knop(page, 'SE').click();
   await expect(uitleg).toContainText('3 SE-toetsen uit 3 schooljaren · beste poging');
   await expect(rij(page, 'Newton 1, 2 en 3')).toHaveText('Newton 1, 2 en 367%3 / 4,5 p2 vragen');
+});
+
+test('vmbo: klas 3 is bovenbouw, in both tabs (M5 decision 173)', async ({ page }) => {
+  await seedFiles(page, await vmboSeed(page));
+  await openProfiel(page, 'cijferverloop', [MILAN, '4t nat']);
+  const kaart = page.locator('.pf-card').filter({ has: page.locator('.pf-bars-host') });
+  const jaren = kaart.locator('.pf-bars__year');
+  await expect(kaart.getByRole('button', { name: 'Bovenbouw' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(jaren).toHaveText(['2024-2025 · jaarlaag 3', `${YEAR} · jaarlaag 4`]);
+  await kaart.getByRole('button', { name: 'Onderbouw' }).click();
+  await expect(jaren).toHaveText(['2023-2024 · jaarlaag 2']);
+
+  await page.locator('.dlg [data-tab="onderwerpen"]').click();
+  const uitleg = host(page).locator('.xo-ow__uitleg');
+  await onderbouw(page).click();
+  await expect(uitleg).toContainText('1 toets uit 1 schooljaar');
+  await expect(rij(page, 'Serie en parallel')).toHaveText('Serie en parallel57%4 / 7 p2 vragen');
+  await knop(page, 'Bovenbouw').click();
+  await expect(uitleg).toContainText('3 toetsen uit 2 schooljaren');
+  await expect(host(page).getByRole('heading')).toHaveText([/^K5 /, /^K9 /, /^K10 /]);
+  await expect(rij(page, 'Serie en parallel')).toHaveText('Serie en parallel81%6,5 / 8 p2 vragen');
 });
 
 test('Ten opzichte van het toetsgemiddelde: SE has those of all years, with their year', async ({

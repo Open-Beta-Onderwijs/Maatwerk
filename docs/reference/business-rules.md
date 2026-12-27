@@ -395,7 +395,8 @@ gradient from yellow to green) (`utils/grades.js:48-56`, `screens/toetsen.js:395
 - **Observaties per year** (`:111-127`): the number of exams on which each observatie was checked,
   counting only observaties that are in that exam's `obs_ids`.
 - **Onderbouw / bovenbouw split**: exam jaarlaag 1–3 or 4–6. The default comes from the student's
-  stamklas: `≥ 4` → bovenbouw (`:106-107`, `:391-395`).
+  stamklas: `≥ 4` → bovenbouw (`:106-107`, `:391-395`). From 1.5 the vmbo is cut between klas 2 and 3
+  (M5 decision 173, `ui/src/domain/bouw.ts`).
 
 ---
 

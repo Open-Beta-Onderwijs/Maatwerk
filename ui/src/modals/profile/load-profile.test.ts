@@ -27,11 +27,14 @@ const made = (id: string, points: number) => ({
   questionScores: { q1: points },
 });
 
+/** The student per school year. */
+let students: Record<string, object[]> = {};
 let history = [made('t', 4), made('h2', 8)]; // never made h1
 
 vi.mock('../../store', () => ({
   Store: {
     getStudents: async () => [{ id: 's1', stamklas: '4a' }],
+    getStudentsSync: (yr: string) => students[yr] ?? [],
     getStudentHistory: async () => history,
     listYearsSync: () => [YEAR],
     getExamsSync: () => exams,
@@ -80,6 +83,33 @@ describe('loadProfile', () => {
     history = exams.map((e) => ({ ...made(e.id, 5), override: { cijfer: 6 } }));
     const d = (await loadProfile('s1', YEAR))!;
     expect(seAttempts(d).map((t) => t.exam.id)).toEqual(['se', 'resit', 'po']);
+  });
+
+  // M5 decision 173: a student who went from vmbo klas 3 to havo klas 4.
+  it('the bouw of a toets: by the schoolsoort of the student in its year, else of the toets', async () => {
+    const VORIG = '2024-2025';
+    students = {
+      [VORIG]: [{ id: 's1', schoolsoort: ['Vmbo-tl'] }],
+      [YEAR]: [{ id: 's1', schoolsoort: ['Havo'] }],
+    };
+    const k3 = { jaarlaag: '3' };
+    exams = [
+      exam('k2', { volgnummer: 201, jaarlaag: '2' }),
+      exam('k3', { volgnummer: 301, ...k3, schoolsoort: ['Havo'] }),
+    ];
+    const bouwen = async (year: string) => {
+      history = exams.map((e) => {
+        const m = made(e.id, 5);
+        return { ...m, exam: { ...m.exam, academic_year: year } };
+      });
+      return (await loadProfile('s1', YEAR))!.counted.map((t) => t.bouw);
+    };
+    expect(await bouwen(VORIG)).toEqual(['onderbouw', 'bovenbouw']);
+    expect(await bouwen(YEAR)).toEqual(['onderbouw', 'onderbouw']);
+    students = {};
+    expect(await bouwen(YEAR)).toEqual(['onderbouw', 'onderbouw']);
+    exams = [exam('k3', { ...k3, schoolsoort: ['Vmbo-gl', 'Vmbo-tl'] })];
+    expect(await bouwen(YEAR)).toEqual(['bovenbouw']);
   });
 
   it('two tests with the same periode and number follow the list of the year, not the scores', async () => {

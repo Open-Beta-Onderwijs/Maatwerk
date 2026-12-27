@@ -340,8 +340,8 @@ Filled in as the user answers (2026-11-08).
     poging counts (rule 17), with its own questions and onderwerpen, and no diagnostic toetsen (rule 27). Their points are added up by rule 36
     (`pooled_topics`); it is not the average of the percentages. "3 vragen" are the normal questions with the onderwerp, also without a
     score, of the toetsen in which the student has a result for it. A toets whose best poging has no onderwerpen adds nothing.
-    The buttons choose the toetsen (M5 decision 166): the school year; Onderbouw (jaarlaag 1 to 3) or Bovenbouw (4 to 6) of all years, by the
-    jaarlaag of the toets; SE, every SE-toets of all years, which counts in its bouw too. A poging belongs with its original: a herkansing of an
+    The buttons choose the toetsen (M5 decision 166): the school year; Onderbouw (jaarlaag 1 to 3, on the vmbo 1 and 2) or Bovenbouw
+    (from 4, on the vmbo from 3) of all years, by the jaarlaag of the toets and the schoolsoort of the student in that year (M5 decision 173); SE, every SE-toets of all years, which counts in its bouw too. A poging belongs with its original: a herkansing of an
     SE-toets is SE, as in the SE average.
     Examples: `tests/golden/logic/onderwerpen-profiel.json`.
 

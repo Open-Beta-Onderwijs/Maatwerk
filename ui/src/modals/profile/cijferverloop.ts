@@ -23,8 +23,6 @@ import type { TipContent } from '../../overview/tooltip';
 import { esc } from '../../utils/html';
 import type { ProfileTest, YearComparison } from './data';
 
-export type Bouw = 'onderbouw' | 'bovenbouw';
-
 /** Bar area height (px) and the room above a 10 for its label. */
 const CH = 240;
 const barH = (g: number) => Math.round((g / 10) * (CH - 22));
@@ -43,11 +41,6 @@ export function toggleHtml(
     )
     .join('')}</div>`;
 }
-
-export const inBouw = (t: Pick<ProfileTest, 'exam'>, bouw: Bouw): boolean => {
-  const jl = parseInt(String(t.exam.jaarlaag ?? '0'), 10);
-  return bouw === 'onderbouw' ? jl >= 1 && jl <= 3 : jl >= 4 && jl <= 6;
-};
 
 /** The tooltip of a bar: badge and title, the grade, a PO's build-up and category scores. */
 export function barTip(t: ProfileTest): TipContent {

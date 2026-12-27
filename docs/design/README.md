@@ -933,7 +933,8 @@ stand by periode, then toetsnummer, as the columns of the groepsoverzicht (M5 de
 periode last, as in the tab Toetsen (M5 decision 160), and a herkansing or inhaal at its original.
 
 1. **Cijferverloop**
-   - Card "Cijferverloop" (Onderbouw / Bovenbouw): a **bar chart**, one bar per test, grouped
+   - Card "Cijferverloop" (Onderbouw / Bovenbouw; on the vmbo klas 1-2 and 3-4, else 1-3 and 4-6, by the
+     schoolsoort of the student in the year of the toets, M5 decision 173): a **bar chart**, one bar per test, grouped
      per school year (year label and divider); bar in the test type colour (PO striped,
      diagnostic grey with a border), the grade above the bar in the grade colour, badges under
      the axis, gridlines 2-10 and a dashed 5,5 line. **No toetsgemiddelde.** Hover: badge and
@@ -949,7 +950,7 @@ periode last, as in the tab Toetsen (M5 decision 160), and a herkansing or inhaa
    test (PO's left out, with a note) and a "Gemiddeld <jaar>" card with an accent border;
    "Observaties per schooljaar": table observatie × schooljaar with heat cells "n×" and Totaal.
 3. **Onderwerpen** (M5.10, board 145 A): one card with a toggle, the school year of the profile (first),
-   Onderbouw, Bovenbouw or SE (all years; M5 decision 166), and a line "Verdeelde punten · 4 toetsen uit 2 schooljaren ·
+   Onderbouw, Bovenbouw (split as in the Cijferverloop) or SE (all years; M5 decision 166), and a line "Verdeelde punten · 4 toetsen uit 2 schooljaren ·
    beste poging, zonder diagnostische toetsen" (or "Volle punten", as the sectie chose). A copied onderwerp has the name of the
    student's own list, with both schoolsoorten the havo name (M5 decision 164).
    Per subdomein a heading (own ones in teal), in the order of the codes with the own ones last (M5 decision 172), below it a bar per onderwerp as in the Toetsoverzicht

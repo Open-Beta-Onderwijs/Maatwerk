@@ -15,6 +15,7 @@ import {
 } from '../../shell/modals';
 import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion } from '../../components/skeleton';
+import { bouwVan, type Bouw } from '../../domain/bouw';
 import type { Student } from '../../domain/types';
 import { applyStyleData } from '../../utils/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED } from '../../overview/common';
@@ -30,10 +31,8 @@ import {
   dumbLegend,
   dumbRowHtml,
   axisRowHtml,
-  inBouw,
   toggleHtml,
   yearRowsHtml,
-  type Bouw,
 } from './cijferverloop';
 import { examStats, loadProfile, seAttempts, yearComparisons, type ProfileData } from './data';
 import {
@@ -179,7 +178,9 @@ export async function openProfielModal(
     return jl ? `${yr} · jaarlaag ${jl}` : yr;
   };
   const lastYear = d.years[d.years.length - 1]!;
-  let bouw: Bouw = d.currentJaarlaag >= 4 ? 'bovenbouw' : 'onderbouw';
+  let bouw: Bouw =
+    bouwVan(d.currentJaarlaag, d.student.schoolsoort, d.counted.at(-1)?.exam.schoolsoort) ??
+    'onderbouw';
   let jaar = lastYear;
   let rttiKey = lastYear;
   let owKeuze = voor?.keuze ?? 'jaar';
@@ -187,7 +188,7 @@ export async function openProfielModal(
   const yearOptions = d.years.map((yr): [string, string] => [yr, yr]);
   const rendered = new Set<TabId>();
   let root: HTMLElement | null = null;
-  let barTests = d.counted.filter((t) => inBouw(t, bouw));
+  let barTests = d.counted.filter((t) => t.bouw === bouw);
 
   function wireFooter(el: HTMLElement, dialog: Dialog & { activeTab?: string }) {
     el.querySelector('#prof-prev')?.addEventListener('click', () =>
@@ -205,7 +206,7 @@ export async function openProfielModal(
   };
 
   function renderBars() {
-    barTests = d!.counted.filter((t) => inBouw(t, bouw));
+    barTests = d!.counted.filter((t) => t.bouw === bouw);
     fill(root?.querySelector<HTMLElement>('.pf-bars-host'), barsHtml(barTests, yearLabel));
   }
 

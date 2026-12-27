@@ -8,6 +8,7 @@
 // year (B16, decision 12). R-05: was modals/profiel.js.
 
 import { originals, type HistoryEntry } from '../../domain/attempts';
+import { bouwVan, type Bouw } from '../../domain/bouw';
 import type { Results } from '../../domain/grades';
 import type { Shown } from '../../domain/numbers';
 import { statsOfAverages, type AverageFormat, type Stats } from '../../domain/statistics';
@@ -51,6 +52,7 @@ type YearExam = Exam & { academic_year?: string };
 export interface ProfileTest extends HistoryEntry {
   exam: YearExam;
   res: Results;
+  bouw: Bouw | null;
 }
 
 export interface ProfileData {
@@ -82,6 +84,17 @@ export function seAttempts(d: ProfileData): ProfileTest[] {
   return d.attempts.filter((t) => !t.exam.diagnostic && isSe(origineel(t.exam)));
 }
 
+/** The student as in a school year (loaded with the history). */
+export const leerlingIn = (id: string, year: string): Student | undefined =>
+  (Store.getStudentsSync(year) as Student[]).find((s) => String(s.id) === id);
+
+/**
+ * The bouw of a toets for a student (M5 decision 173): the jaarlaag of the toets, on the schoolsoort
+ * that the student had in that school year; when that is not known, on that of the toets.
+ */
+export const toetsBouw = (id: string, exam: YearExam): Bouw | null =>
+  bouwVan(exam.jaarlaag, leerlingIn(id, exam.academic_year ?? '')?.schoolsoort, exam.schoolsoort);
+
 const graded = (t: { res: Results }) => t.res.grade !== null;
 
 export async function loadProfile(studentId: string, year: string): Promise<ProfileData | null> {
@@ -96,6 +109,7 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
   const withRes = (h: HistoryEntry): ProfileTest => ({
     ...h,
     res: calcResults(h.exam, h.questionScores, h.override, h.po) as Results,
+    bouw: toetsBouw(studentId, h.exam),
   });
   // Only what is shown gets the order of the groepsoverzicht: `history` keeps its own, as the numbers
   // and the jaarlaag of a year are made from it.

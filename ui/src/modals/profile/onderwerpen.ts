@@ -6,6 +6,7 @@
 // `domain/onderwerp-profiel.ts`; the numbers are the grade rules'.
 
 import { originals, type HistoryEntry } from '../../domain/attempts';
+import type { Bouw } from '../../domain/bouw';
 import { classVak } from '../../domain/category-sections';
 import { attemptCode } from '../../domain/exam-info';
 import { inOrder } from '../../domain/exam-order';
@@ -24,15 +25,14 @@ import { isPo } from '../../domain/po';
 import { studentGroup, type Telling } from '../../domain/statistics';
 import { isSe } from '../../domain/test-type';
 import { isTotalExam } from '../../domain/total-exam';
-import type { Exam, Group, Student } from '../../domain/types';
+import type { Exam, Group } from '../../domain/types';
 import { examVakken, takingGroups, vakNaam } from '../../domain/vakken';
 import { emptyHtml } from '../../overview/common';
 import { balkHtml, pctText, vragenText } from '../../overview/onderwerp-balk';
 import { Store } from '../../store';
 import { laadOnderwerpen, laadVoorToetsen } from '../../store/onderwerpen';
 import { esc } from '../../utils/html';
-import { inBouw, type Bouw } from './cijferverloop';
-import { examsOf, type ProfileData } from './data';
+import { examsOf, leerlingIn, toetsBouw, type ProfileData } from './data';
 
 /** The buttons above the results: the school year of the profile, or a part of all years. */
 export type OnderwerpKeuze = 'jaar' | Bouw | 'se';
@@ -42,6 +42,7 @@ interface OnderwerpToets {
   exam: HistoryEntry['exam'];
   /** An SE-toets, by its original. */
   se: boolean;
+  bouw: Bouw | null;
   /** Null: its questions have no onderwerpen. */
   toets: ProfielToets | null;
   /** False: one of its lists could not be read. */
@@ -67,7 +68,11 @@ function teltMee(d: ProfileData) {
   const telt = d.history.filter(
     ({ exam: e }) => !isPo(e) && !isTotalExam(e) && !e.diagnostic && !origineel(e).diagnostic,
   );
-  return inOrder(telt, exams).map((h) => ({ ...h, se: isSe(origineel(h.exam)) }));
+  return inOrder(telt, exams).map((h) => ({
+    ...h,
+    se: isSe(origineel(h.exam)),
+    bouw: toetsBouw(String(d.student.id), h.exam),
+  }));
 }
 
 /**
@@ -108,23 +113,23 @@ export async function laadProfielOnderwerpen(d: ProfileData, year: string): Prom
   const stand = new Map(met.map((h, i) => [h, standen[i]!]));
   const toetsen = telt.map((h): OnderwerpToets => {
     const s = stand.get(h);
-    const { exam, se } = h;
-    if (!s) return { exam, se, toets: null, compleet: true };
+    const { exam, se, bouw } = h;
+    if (!s) return { exam, se, bouw, toets: null, compleet: true };
     // As the student was in the year of the toets (M5 decision 75).
     const yr = h.exam.academic_year ?? '';
-    const toen = (Store.getStudentsSync(yr) as Student[]).find((x) => String(x.id) === id);
     const groups = takingGroups(h.exam, Store.getGroupsSync(yr) as Group[]);
     const groep = studentGroup(id, h.exam, groups);
     return {
       exam,
       se,
+      bouw,
       compleet: s.compleet,
       toets: {
         exam: h.exam,
         questionScores: h.questionScores,
         onderwerpen: s.onderwerpen,
         leerling: {
-          schoolsoorten: toen?.schoolsoort ?? [],
+          schoolsoorten: leerlingIn(id, yr)?.schoolsoort ?? [],
           vak: groups.find((g) => g.id === groep)?.vak ?? null,
         },
       },
@@ -197,7 +202,7 @@ export function profielOnderwerpenHtml(
 ): string {
   const se = keuze === 'se';
   const hier = toetsen.filter((t) =>
-    keuze === 'jaar' ? t.exam.academic_year === year : se ? t.se : inBouw(t, keuze),
+    keuze === 'jaar' ? t.exam.academic_year === year : se ? t.se : t.bouw === keuze,
   );
   const soort = se ? 'SE-toets' : 'toets';
   const plek = keuze === 'jaar' ? year : `de ${se ? 'SE-toetsen' : keuze}`;

@@ -213,6 +213,10 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       count, of each the best poging; the same toetsen count in Bovenbouw. A student without SE-toetsen sees an empty text.
 - [ ] **M-LLN-8** (1.5, M5.10) The same student, Cijferverloop, "Ten opzichte van het toetsgemiddelde", button SE: the SE-toetsen and SE-PO's of all years, with
       the school year in each row. Cijfer and average are the same as under the button of that year.
+- [ ] **M-LLN-9** (1.5, M5.10) A student who went from havo to vwo (or back) with onderwerpen in both: tab Onderwerpen, Bovenbouw. The subdomeinen stand in the
+      order of their code (C1, C2, C3, and C10 after C9), own domeinen (X1) after them.
+- [ ] **M-LLN-10** (1.5, M5.10) A vmbo student of klas 3 or 4 with toetsen of klas 2 and 3: Cijferverloop opens on Bovenbouw. Klas 3 and 4 stand under Bovenbouw and
+      klas 1 and 2 under Onderbouw, also in the tab Onderwerpen. A havo student of klas 3 opens on Onderbouw, as before. No grade or average changed.
 - [ ] **M-TOE-21** (1.5, stop 2 of M5.10) "Rapport genereren" of a toets with onderwerpen and scores: the block Onderwerpen under the Scoretabel. Calculate one
       onderwerp by hand from the Scoretabel above it: Jij with an empty vraag as 0, Gem. as the averages added up (with Verdeelde punten half of a
       vraag with two onderwerpen). In a havo/vwo klas a havo student has only the onderwerpen of havo, under the names of that list. The points in the
