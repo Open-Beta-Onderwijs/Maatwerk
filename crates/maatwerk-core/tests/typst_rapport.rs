@@ -197,6 +197,162 @@ fn rapport_total_matches_the_golden() {
     assert_matches_golden("rapport-total", &case, &doc);
 }
 
+/// The block Onderwerpen (M5.10): its data is `buildRapportData`'s output, checked in
+/// `ui/tests/domain/rapport-onderwerpen-golden.test.ts`.
+fn onderwerpen_data() -> RapportData {
+    let args = decode(&load_case("rapport-onderwerpen")["call"]["args"]);
+    RapportData {
+        students: args[1].clone(),
+        exam_info: args[2].clone(),
+    }
+}
+
+#[test]
+fn rapport_onderwerpen_matches_the_golden() {
+    let case = load_case("rapport-onderwerpen");
+    let doc = compile(&onderwerpen_data(), true)
+        .unwrap_or_else(|e| panic!("{}", e.to_text()))
+        .output;
+    assert_matches_golden("rapport-onderwerpen", &case, &doc);
+}
+
+/// The first student alone, with `change` on the rows of the block.
+fn onderwerpen_with(change: impl FnOnce(&mut Vec<Value>)) -> PagedDocument {
+    let mut data = onderwerpen_data();
+    data.students.as_array_mut().unwrap().truncate(1);
+    change(
+        data.students[0]["onderwerpen"]["rijen"]
+            .as_array_mut()
+            .unwrap(),
+    );
+    compile(&data, true)
+        .unwrap_or_else(|e| panic!("{}", e.to_text()))
+        .output
+}
+
+/// The text of the block on page 1, squashed.
+fn block_text(doc: &PagedDocument) -> String {
+    let p1 = squash(&page_text(doc, 0));
+    let start = p1.find("Gem.(\u{25c7})").expect("the block's header") + "Gem.(\u{25c7})".len();
+    p1[start..p1.find("Observaties").unwrap()].to_string()
+}
+
+/// M5 decisions 158 and 161: only percentages in the columns, "—" and no diamond without a result
+/// of the class.
+#[test]
+fn the_block_onderwerpen_shows_percentages_and_a_dash_without_class_result() {
+    let row = |doc: &PagedDocument| {
+        let mut n = 0;
+        count_shapes(&doc.pages()[0].frame, &mut n);
+        (n, block_text(doc))
+    };
+    let (with, text) = row(&onderwerpen_with(|_| {}));
+    assert!(text.starts_with("RaaklijnenI175%1,567%"), "{text}");
+    let (without, text) = row(&onderwerpen_with(|r| {
+        r[0]["class_avg"] = Value::Null;
+        r[0]["class_pct"] = Value::Null;
+    }));
+    assert!(text.starts_with("RaaklijnenI175%1,5\u{2014}Opt"), "{text}");
+    assert_eq!(with - without, 1);
+}
+
+/// A teacher's text is text, not markup, and a word is only broken when it does not fit.
+#[test]
+fn a_name_in_the_block_onderwerpen_is_plain_text() {
+    let doc = onderwerpen_with(|r| {
+        r[0]["naam"] = "*Druk* $p$ #let en exponenten met gebroken machten".into();
+        r[1]["naam"] = "Werkzaamheidspercentageberekeningen in toepassingssituaties".into();
+    });
+    let text = block_text(&doc);
+    assert!(
+        text.contains("*Druk*$p$#letenexponentenmetgebrokenmachten"),
+        "{text}"
+    );
+    let mut items = Vec::new();
+    text_items(&doc.pages()[0].frame, 0.0, &mut items);
+    let whole = |word: &str| items.iter().any(|(t, ..)| t.contains(word));
+    assert!(whole("exponenten") && whole("toepassingssituaties"));
+    assert!(!whole("Werkzaamheidspercentageberekeningen"));
+}
+
+/// M5 decision 159: the score is readable when the average is on the same place; in the scoretabel
+/// the diamond is on top, as before.
+#[test]
+fn the_score_is_drawn_over_the_diamond_only_in_the_block() {
+    let doc = onderwerpen_with(|r| r[0]["class_avg"] = r[0]["score"].clone());
+    // Per track with a filled diamond: is something drawn after it?
+    fn walk(frame: &Frame, order: &mut Vec<&'static str>) {
+        for (_, item) in frame.items() {
+            match item {
+                FrameItem::Group(g) => walk(&g.frame, order),
+                FrameItem::Text(_) => order.push("text"),
+                FrameItem::Shape(s, _) if s.fill.is_some() && s.stroke.is_some() => {
+                    order.push("diamond");
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut order = Vec::new();
+    let cells = tracks(&doc.pages()[0].frame);
+    for c in &cells {
+        let mut o = Vec::new();
+        walk(c, &mut o);
+        if o.contains(&"diamond") {
+            order.push(o);
+        }
+    }
+    // Six questions, then the four onderwerpen.
+    assert_eq!(order.len(), 10);
+    for o in &order[..6] {
+        assert_eq!(o, &["text", "diamond"]);
+    }
+    for o in &order[6..] {
+        assert_eq!(o, &["diamond", "text"]);
+    }
+}
+
+/// The innermost frames that hold a diamond: one per lollipop line.
+fn tracks(frame: &Frame) -> Vec<&Frame> {
+    let own = frame.items().any(
+        |(_, i)| matches!(i, FrameItem::Shape(s, _) if s.fill.is_some() && s.stroke.is_some()),
+    );
+    if own {
+        return vec![frame];
+    }
+    let mut out = Vec::new();
+    for (_, item) in frame.items() {
+        if let FrameItem::Group(g) = item {
+            out.extend(tracks(&g.frame));
+        }
+    }
+    out
+}
+
+/// The block over a page end: its header again, no row cut in two.
+#[test]
+fn the_header_of_the_block_onderwerpen_repeats_on_the_next_page() {
+    let naam = |i: usize| format!("Onderwerp{i} met een naam van twee regels");
+    let doc = onderwerpen_with(|r| {
+        let row = r[0].clone();
+        *r = (0..40)
+            .map(|i| {
+                let mut row = row.clone();
+                row["naam"] = naam(i).into();
+                row
+            })
+            .collect();
+    });
+    let pages: Vec<String> = (0..2).map(|p| squash(&page_text(&doc, p))).collect();
+    for p in &pages {
+        assert_eq!(p.matches("Gem.(\u{25c7})").count(), 1, "{p}");
+    }
+    for i in 0..40 {
+        let whole = squash(&naam(i));
+        assert!(pages.iter().any(|p| p.contains(&whole)), "{whole}");
+    }
+}
+
 /// The Scoretabel header labels of a rapport whose scale goes to `max`, as one squashed string.
 fn header_labels(max: u32) -> String {
     let mut data = total_data();
