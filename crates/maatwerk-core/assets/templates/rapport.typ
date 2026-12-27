@@ -245,12 +245,15 @@
   })
 }
 
-#let scale_track(global_max, dots, width: TRACK_W) = {
+// `rows`: the dots of the rows below, when these are not `dots`.
+#let scale_track(global_max, dots, width: TRACK_W, rows: none) = {
   let gm = _scale_max(global_max)
   canvas(length: 1cm, {
     import draw: line, content, rect, circle
 
     rect((0, 0), (width, TRACK_H), stroke: none, fill: none)
+    // As the invisible circle in `lollipop_track`: 0 at the same place as in the rows.
+    if rows != none { circle((0, BL), radius: rows.r, fill: none, stroke: none) }
 
     // Baseline
     line(
@@ -335,7 +338,8 @@
 
 // ── Onderwerpen (step M5.10, board 146 B; M5 decisions 57, 158 to 162) ─────────
 // Drawn as the scoretabel, on the scale of points, but the two columns have only percentages.
-// `dots`: one size for the exam, as in the scoretabel; the scale is that of these rows.
+// `dots`: one size for the exam, as in the scoretabel; the scale is that of these rows, and its
+// markers always have the size for whole points (M5 decision 167).
 // The track is shorter than there (5,4 cm): most names then fit on one line, and the numbers of four or
 // five questions.
 #let ONDERWERP_W = 5.4 // cm
@@ -361,7 +365,7 @@
     inset:   (x: 4pt, y: 0pt),
 
     // Repeated on the next page.
-    table.header([*Onderwerp*], [*Vragen*], [*Jij (●)*], scale_track(gm, dots, width: ONDERWERP_W), [*Gem. (◇)*]),
+    table.header([*Onderwerp*], [*Vragen*], [*Jij (●)*], scale_track(gm, _dots(false), width: ONDERWERP_W, rows: dots), [*Gem. (◇)*]),
 
     ..blok.rijen.map(r => (
       tekst(naam(r.naam)),

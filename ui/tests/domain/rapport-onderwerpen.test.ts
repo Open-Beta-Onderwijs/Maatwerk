@@ -24,18 +24,18 @@ describe('block Onderwerpen of the rapport', () => {
   it('Verdeelde punten: the own list, empty and N as 0, a bonus question left out', () => {
     const r = rapport();
     expect(regels(r, ANNA)).toEqual([
-      ['Raaklijnen', 'I1', 1.5, 2, 75, 1.3, 67],
-      ['Optimaliseren', 'I2', 0, 3, 0, 1.7, 56],
-      ['Kettingregel', 'I1, I3, I4', 2.5, 5.5, 45, 3.6, 65],
+      ['Raaklijnen', '1', 1.5, 2, 75, 1.3, 67],
+      ['Optimaliseren', '2', 0, 3, 0, 1.7, 56],
+      ['Kettingregel', '1, 3, 4', 2.5, 5.5, 45, 3.6, 65],
       // A whole subdomein has its own name.
-      ['Technieken', 'I3', 1, 2.5, 40, 1.5, 60],
+      ['Technieken', '3', 1, 2.5, 40, 1.5, 60],
     ]);
     // Vwo: other parts of the same questions, and the names of that list. Both have C2.
     expect(regels(r, BRAM)).toEqual([
-      ['Optimaliseren en buigpunten', 'I2', 3, 3, 100, 1.7, 56],
-      ['Kettingregel', 'I1, I3, I4', 6.3, 6.7, 95, 4.4, 66],
-      ['Goniometrische functies', 'I3', 1.3, 1.7, 80, 1, 60],
-      ['Technieken', 'I3', 1.3, 1.7, 80, 1, 60],
+      ['Optimaliseren en buigpunten', '2', 3, 3, 100, 1.7, 56],
+      ['Kettingregel', '1, 3, 4', 6.3, 6.7, 95, 4.4, 66],
+      ['Goniometrische functies', '3', 1.3, 1.7, 80, 1, 60],
+      ['Technieken', '3', 1.3, 1.7, 80, 1, 60],
     ]);
     expect(blokVan(r, ANNA)!.verdeeld).toBe(true);
   });
@@ -43,12 +43,55 @@ describe('block Onderwerpen of the rapport', () => {
   it('Volle punten: the whole question for each, without the line about parts', () => {
     const r = rapport('vol');
     expect(regels(r, ANNA)).toEqual([
-      ['Raaklijnen', 'I1', 3, 4, 75, 2.7, 67],
-      ['Optimaliseren', 'I2', 0, 3, 0, 1.7, 56],
-      ['Kettingregel', 'I1, I3, I4', 5, 11, 45, 7.2, 65],
-      ['Technieken', 'I3', 2, 5, 40, 3, 60],
+      ['Raaklijnen', '1', 3, 4, 75, 2.7, 67],
+      ['Optimaliseren', '2', 0, 3, 0, 1.7, 56],
+      ['Kettingregel', '1, 3, 4', 5, 11, 45, 7.2, 65],
+      ['Technieken', '3', 2, 5, 40, 3, 60],
     ]);
     expect(blokVan(r, ANNA)!.verdeeld).toBe(false);
+  });
+
+  // M5 decision 168. The Scoretabel keeps the whole label.
+  describe('the column Vragen', () => {
+    const vragen = (structureMode: string | undefined, nummers: [string, number | string][]) => {
+      const questions = nummers.map(([section, number], i) => ({
+        ...EXAM.questions[i]!,
+        ...{ section, number },
+      }));
+      const r = rapport('verdeeld', { exam: { ...EXAM, questions, structureMode } as Exam });
+      const anna = r.studentData.find((s) => s.student_nr === ANNA)!;
+      const ketting = anna.onderwerpen!.rijen.find((o) => o.naam === 'Kettingregel')!;
+      return [ketting.vragen, anna.vragen.map((q) => q.label).join(', ')];
+    };
+    const door: [string, number][] = [
+      ['I', 1],
+      ['II', 2],
+      ['II', 3],
+      ['III', 4],
+    ];
+    const letters: [string, number][] = [
+      ['A', 1],
+      ['A', 2],
+      ['B', 3],
+      ['C', 4],
+    ];
+
+    it('I1 II2 II3 and A1 A2 B3: only the number', () => {
+      expect(vragen('roman', door)).toEqual(['1, 3, 4', 'I1, II2, II3, III4']);
+      expect(vragen(undefined, door)[0]).toBe('1, 3, 4');
+      expect(vragen('alpha2', letters)).toEqual(['1, 3, 4', 'A1, A2, B3, C4']);
+    });
+
+    it('1a 1b and 1 2 3 as they are', () => {
+      const opgaven: [string, string][] = [
+        ['1', 'a'],
+        ['1', 'b'],
+        ['2', 'a'],
+        ['2', 'b'],
+      ];
+      expect(vragen('alpha', opgaven)[0]).toBe('1a, 2a, 2b');
+      expect(vragen('seq', door)[0]).toBe('1, 3, 4');
+    });
   });
 
   it('the line about parts is only there when a question of the student is divided', () => {
@@ -68,10 +111,10 @@ describe('block Onderwerpen of the rapport', () => {
     ) as typeof SCORES;
     const r = rapport('verdeeld', { recordOf: (s) => leeg[String(s.id)] });
     expect(regels(r, BRAM)).toEqual([
-      ['Optimaliseren en buigpunten', 'I2', 3, 3, 100, 1.7, 56],
-      ['Kettingregel', 'I1, I3, I4', 5.3, 6.7, 80, null, null],
-      ['Goniometrische functies', 'I3', 1.3, 1.7, 80, 1, 60],
-      ['Technieken', 'I3', 1.3, 1.7, 80, 1, 60],
+      ['Optimaliseren en buigpunten', '2', 3, 3, 100, 1.7, 56],
+      ['Kettingregel', '1, 3, 4', 5.3, 6.7, 80, null, null],
+      ['Goniometrische functies', '3', 1.3, 1.7, 80, 1, 60],
+      ['Technieken', '3', 1.3, 1.7, 80, 1, 60],
     ]);
   });
 

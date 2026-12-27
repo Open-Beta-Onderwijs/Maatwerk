@@ -247,12 +247,12 @@ fn the_block_onderwerpen_shows_percentages_and_a_dash_without_class_result() {
         (n, block_text(doc))
     };
     let (with, text) = row(&onderwerpen_with(|_| {}));
-    assert!(text.starts_with("RaaklijnenI175%1,567%"), "{text}");
+    assert!(text.starts_with("Raaklijnen175%1,567%"), "{text}");
     let (without, text) = row(&onderwerpen_with(|r| {
         r[0]["class_avg"] = Value::Null;
         r[0]["class_pct"] = Value::Null;
     }));
-    assert!(text.starts_with("RaaklijnenI175%1,5\u{2014}Opt"), "{text}");
+    assert!(text.starts_with("Raaklijnen175%1,5\u{2014}Opt"), "{text}");
     assert_eq!(with - without, 1);
 }
 
@@ -350,6 +350,95 @@ fn the_header_of_the_block_onderwerpen_repeats_on_the_next_page() {
     for i in 0..40 {
         let whole = squash(&naam(i));
         assert!(pages.iter().any(|p| p.contains(&whole)), "{whole}");
+    }
+}
+
+/// The score dots and scale markers of a page, a line per height: (centre x, diameter) in pt.
+fn dot_lines(frame: &Frame) -> Vec<Vec<(f64, f64)>> {
+    fn walk(frame: &Frame, x0: f64, y0: f64, out: &mut Vec<(f64, f64, f64)>) {
+        for (pos, item) in frame.items() {
+            let (x, y) = (x0 + pos.x.to_pt(), y0 + pos.y.to_pt());
+            match item {
+                FrameItem::Group(g) => walk(
+                    &g.frame,
+                    x + g.transform.tx.to_pt(),
+                    y + g.transform.ty.to_pt(),
+                    out,
+                ),
+                FrameItem::Shape(s, _) if s.fill.is_some() && s.stroke.is_none() => {
+                    let b = s.bbox(false);
+                    let (w, h) = (b.size().x.to_pt(), b.size().y.to_pt());
+                    if (w - h).abs() < 0.1 && (5.0..15.0).contains(&w) {
+                        out.push((
+                            y + b.min.y.to_pt() + h / 2.0,
+                            x + b.min.x.to_pt() + w / 2.0,
+                            w,
+                        ));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut all = Vec::new();
+    walk(frame, 0.0, 0.0, &mut all);
+    all.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let mut lines: Vec<(f64, Vec<(f64, f64)>)> = Vec::new();
+    for (y, x, w) in all {
+        match lines.last_mut() {
+            Some((last, line)) if y - *last < 1.0 => line.push((x, w)),
+            _ => lines.push((y, vec![(x, w)])),
+        }
+    }
+    lines
+        .into_iter()
+        .map(|(_, mut line)| {
+            line.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            line
+        })
+        .collect()
+}
+
+/// M5 decision 167: the header of the block has the small markers of a Scoretabel with whole points
+/// and thins out by the same rules; its scale stays that of the larger circles in the rows.
+#[test]
+fn the_header_of_the_block_onderwerpen_has_small_markers_on_the_scale_of_the_rows() {
+    for (max, labels) in [
+        (8, "012345678"),
+        // 16 would touch 17.
+        (17, "0246810121417"),
+        (25, "0510152025"),
+        (120, "0102030405060708090100110120"),
+    ] {
+        let doc = onderwerpen_with(|r| {
+            r[0]["score"] = Value::from(max);
+            r[0]["max"] = Value::from(max);
+            r[1]["score"] = Value::from(0);
+            r[2]["score"] = Value::from(f64::from(max) / 2.0 + 0.5);
+            r[2]["max"] = Value::from(max);
+        });
+        let p1 = squash(&page_text(&doc, 0));
+        let from = p1.rfind("Jij(●)").unwrap() + "Jij(●)".len();
+        assert_eq!(&p1[from..p1.find("Gem.(\u{25c7})").unwrap()], labels);
+
+        let lines = dot_lines(&doc.pages()[0].frame);
+        let headers: Vec<usize> = (0..lines.len()).filter(|&i| lines[i].len() > 1).collect();
+        let [scoretabel, block] = headers[..] else {
+            panic!("two headers: {headers:?}")
+        };
+        let size = |line: usize| lines[line][0].1;
+        assert!((size(block) - 8.0).abs() < 0.1, "{}", size(block));
+        assert!((size(scoretabel) - 8.0).abs() < 0.1);
+        for pair in lines[block].windows(2) {
+            assert!(pair[1].0 - pair[0].0 > size(block), "{max}: {pair:?}");
+        }
+        let (first, last) = (lines[block][0].0, lines[block].last().unwrap().0);
+        let rows: Vec<(f64, f64)> = lines[block + 1..block + 4].iter().map(|l| l[0]).collect();
+        let half = first + (last - first) * (0.5 + 0.5 / f64::from(max));
+        for ((x, size), want) in rows.into_iter().zip([last, first, half]) {
+            assert!((size - 11.0).abs() < 0.1, "{size}");
+            assert!((x - want).abs() < 0.05, "{max}: {x} is not {want}");
+        }
     }
 }
 

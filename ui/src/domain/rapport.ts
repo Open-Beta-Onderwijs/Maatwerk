@@ -35,7 +35,7 @@ import {
 import { compareStudents, fullName, studentJaarlaag } from './ids';
 import type { Onderwerpen } from './onderwerp-keuze';
 import { onderwerpIndeling, type OnderwerpIndeling } from './onderwerp-resultaten';
-import { examQuestionLabels } from './question-structure';
+import { examQuestionLabels, examStructureMode } from './question-structure';
 import { isTotalExam } from './total-exam';
 import {
   type Exam,
@@ -167,9 +167,11 @@ export interface OnderwerpInput {
   telling: Telling;
 }
 
-/** The labels of the normal questions per line. */
+/** The normal questions per line; of `II3` and `B3` only the number (M5 decision 168). */
 function vragenPerLijn(exam: Exam, links: TopicLinks): Map<string, string[]> {
-  const labels = examQuestionLabels(exam);
+  const labels = ['roman', 'alpha2'].includes(examStructureMode(exam))
+    ? new Map(exam.questions.map((q) => [q.id, String(q.number)]))
+    : examQuestionLabels(exam);
   const uit = new Map<string, string[]>();
   for (const q of exam.questions.filter((x) => qKind(x) === 'normal'))
     for (const { item } of links[q.id] ?? [])
