@@ -51,8 +51,13 @@ export interface OnderwerpIndeling {
   zonder: Question[];
   /** Those with only onderwerpen of another vak or schoolsoort. */
   elders: Question[];
-  /** The links that count for a student: the same object for students that share them. */
-  links(l: Leerling): TopicLinks;
+  /**
+   * The links that count for a student: the same object for students that share them. `lijnen`: on
+   * the lines of that one instead, for the results of several exams together.
+   */
+  links(l: Leerling, lijnen?: OnderwerpIndeling): TopicLinks;
+  /** The line of an onderwerp of this vak. */
+  lijn(vak: string, id: string): TopicLink | null;
 }
 
 interface Plek {
@@ -69,8 +74,9 @@ interface Rij {
   /** Which of the lists have it. */
   lijsten: number[];
 }
-/** A link, and the lists it counts in; null: in each. */
+/** A link, and the lists it counts in; null: in each. `id`: null for what no list has. */
 interface Deel {
+  id: string | null;
   link: TopicLink;
   lijsten: number[] | null;
 }
@@ -104,7 +110,11 @@ class VakIndeling implements VakRegels {
       for (const id of q.onderwerpen ?? []) {
         if (this.o.isOnbekend(id)) {
           const item = this.key('onbekend', id);
-          delen.set(item, { link: { vak, item, totals: [this.onbekend] }, lijsten: null });
+          delen.set(item, {
+            id: null,
+            link: { vak, item, totals: [this.onbekend] },
+            lijsten: null,
+          });
           continue;
         }
         const rij = this.rij(id);
@@ -112,7 +122,8 @@ class VakIndeling implements VakRegels {
         const item = rij.regel.key;
         if (!rijen.has(item)) rijen.set(item, rij);
         delen.set(item, {
-          link: { vak, item, totals: [this.key('totaal', rij.plek.id)] },
+          id,
+          link: this.linkVan(rij),
           // Each id of a pair can add a list.
           lijsten: [...(delen.get(item)?.lijsten ?? []), ...rij.lijsten],
         });
@@ -124,6 +135,15 @@ class VakIndeling implements VakRegels {
 
   private key(soort: 'regel' | 'totaal' | 'onbekend', id: string): string {
     return `${this.vak}|${soort}|${id}`;
+  }
+
+  private linkVan({ regel, plek }: Rij): TopicLink {
+    return { vak: this.vak, item: regel.key, totals: [this.key('totaal', plek.id)] };
+  }
+
+  lijn(id: string): TopicLink | null {
+    const rij = this.rij(id);
+    return rij && this.linkVan(rij);
   }
 
   private rij(id: string): Rij | null {
@@ -193,10 +213,10 @@ class VakIndeling implements VakRegels {
     return eigen.length ? eigen : alle;
   }
 
-  links(q: Question, lijsten: readonly number[]): TopicLink[] {
+  links(q: Question, lijsten: readonly number[], lijnen?: OnderwerpIndeling): TopicLink[] {
     return (this.delen.get(q.id) ?? [])
       .filter((d) => !d.lijsten || d.lijsten.some((n) => lijsten.includes(n)))
-      .map((d) => d.link);
+      .map((d) => (d.id !== null && lijnen?.lijn(this.vak, d.id)) || d.link);
   }
 }
 
@@ -215,21 +235,22 @@ export function onderwerpIndeling(
     vakken,
     zonder: normaal.filter((q) => !q.onderwerpen?.length),
     elders: normaal.filter((q) => q.onderwerpen?.length && !vakken.some((v) => v.heeft(q))),
-    links({ schoolsoorten, vak }) {
+    lijn: (vak, id) => vakken.find((v) => v.vak === vak)?.lijn(id) ?? null,
+    links({ schoolsoorten, vak }, lijnen) {
       const eigen = vakken.filter((v) => v.vak === vak);
       const voor = (eigen.length ? eigen : vakken).map((v) => ({
         v,
         lijsten: v.lijstenVan(schoolsoorten),
       }));
       const key = JSON.stringify(voor.map(({ v, lijsten }) => [v.vak, lijsten]));
-      const al = gemaakt.get(key);
+      const al = lijnen ? undefined : gemaakt.get(key);
       if (al) return al;
       const uit: TopicLinks = {};
       for (const q of questions) {
-        const links = voor.flatMap(({ v, lijsten }) => v.links(q, lijsten));
+        const links = voor.flatMap(({ v, lijsten }) => v.links(q, lijsten, lijnen));
         if (links.length) uit[q.id] = links;
       }
-      gemaakt.set(key, uit);
+      if (!lijnen) gemaakt.set(key, uit);
       return uit;
     },
   };

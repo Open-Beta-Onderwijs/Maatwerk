@@ -18,7 +18,7 @@ import type {
   ScoreRecord,
   Student,
 } from '../../domain/types';
-import { examTakers, takesExam } from '../../domain/vakken';
+import { examTakers, takingGroups } from '../../domain/vakken';
 import { Store } from '../../store';
 import { gradeGroupIdx } from '../../utils/grades';
 import { byObsName } from '../../overview/obs-bars';
@@ -97,7 +97,7 @@ export async function loadExamOverview(
   // Only the students of the exam's groups count (M3 decision 47), as in the core's numbers.
   const yearGroups = Store.getGroupsSync(year) as Group[];
   const takers = examTakers(exam, yearGroups);
-  const allGroups = takers ? yearGroups.filter((g) => takesExam(g, exam)) : yearGroups;
+  const allGroups = takingGroups(exam, yearGroups);
   const students = (Store.getStudentsSync(year) as Student[]).filter(
     (s) => !takers || takers.has(String(s.id)),
   );

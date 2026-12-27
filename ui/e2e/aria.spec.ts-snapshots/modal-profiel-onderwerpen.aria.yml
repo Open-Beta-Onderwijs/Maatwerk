@@ -1,0 +1,35 @@
+- dialog "Sem van den Dekker":
+  - banner:
+    - heading "Sem van den Dekker" [level=2]
+    - text: 3a
+    - paragraph: /\d+ · jaarlaag 3 · Vwo · Natuurkunde/
+    - button "Sluiten"
+    - tablist:
+      - tab "Cijferverloop"
+      - tab "Analyse"
+      - tab "Onderwerpen" [selected]
+  - tabpanel:
+    - heading "Onderwerpen" [level=3]
+    - group "Schooljaar":
+      - button /\d+-\d+/
+      - button "Alle jaren" [pressed]
+    - paragraph: 4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen
+    - heading "C1 Kracht en beweging" [level=4]
+    - list:
+      - listitem: /Eenparige beweging \d+% \d+,\d+ \/ \d+ p 5 vragen/
+      - listitem: /Wetten van Newton \d+% \d+,\d+ \/ \d+,\d+ p 7 vragen/
+      - listitem: /Luchtwrijving \d+% \d+,\d+ \/ 5 p 2 vragen/
+    - heading "C2 Energieomzettingen" [level=4]
+    - list:
+      - listitem: /Arbeid en energie \d+% \d+,\d+ \/ \d+,\d+ p 1 vraag/
+      - listitem: /Remweg en stopafstand \d+% \d+,\d+ \/ \d+,\d+ p 1 vraag/
+    - heading "C3 Gravitatie" [level=4]
+    - list:
+      - listitem: /Cirkelbaan van een satelliet \d+% \d+,\d+ \/ \d+ p 4 vragen/
+    - heading "X1 Practicum" [level=4]
+    - list:
+      - listitem: /Meetverslag schrijven \d+% 2 \/ 2 p 1 vraag/
+    - paragraph: "1 toets heeft geen onderwerpen en telt hier niet mee: HV301-H Toets H1 Krachten & Énergie — HERKANSING."
+  - contentinfo:
+    - button "← Vorige (Olivia ter Østergaard)"
+    - button "Volgende (Mila de Meijer) →"

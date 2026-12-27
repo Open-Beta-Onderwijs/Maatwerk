@@ -390,7 +390,7 @@ export class Onderwerpen {
   private readonly bekend = new Map<string, Bekend>();
   private readonly keuze = new Map<string, Keuze>();
 
-  private readonly elders: readonly KeuzeBron[];
+  readonly elders: readonly KeuzeBron[];
 
   constructor(
     readonly vakken: readonly KeuzeVak[],
@@ -425,6 +425,11 @@ export class Onderwerpen {
    * in the archive (M5 decision 155). The picker does not offer the archive, so it keeps this one.
    */
   metArchief(): Onderwerpen {
+    return (this.archief ??= this.maakArchief());
+  }
+  private archief: Onderwerpen | undefined;
+
+  private maakArchief(): Onderwerpen {
     const bronnen = this.vakken.flatMap((v) => v.bronnen);
     const uit = new Onderwerpen(keuzeVakken(bronnen, true), ...this.elders);
     if (this.elders.length) uit.houdParen(true);
@@ -486,6 +491,24 @@ export class Onderwerpen {
   eraf(ids: readonly string[], k: Keuze): string[] {
     return ids.filter((id) => this.keuzeVan(id) !== k);
   }
+}
+
+/** The lists of several exams together: a name that two of them have is one onderwerp. */
+export function verenigd(standen: readonly Onderwerpen[]): Onderwerpen {
+  const uniek = (bronnen: readonly KeuzeBron[]) => {
+    const uit = new Map<string, KeuzeBron>();
+    for (const b of bronnen) {
+      const key = `${b.lijst.id} ${b.programma ?? ''}`;
+      const al = uit.get(key);
+      const soorten = [...new Set([...(al?.soorten ?? []), ...b.soorten])];
+      uit.set(key, { ...(al ?? b), soorten });
+    }
+    return uit;
+  };
+  const hier = uniek(standen.flatMap((o) => o.vakken.flatMap((v) => v.bronnen)));
+  const elders = uniek(standen.flatMap((o) => o.elders));
+  for (const key of hier.keys()) elders.delete(key);
+  return new Onderwerpen(keuzeVakken([...hier.values()]), ...elders.values());
 }
 
 /** The question or opdracht with these onderwerpen; without the field when there are none (decision 117). */

@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The tab Onderwerpen of the leerlingprofiel (step M5.10): what counts and the numbers are tested in
+// Vitest; here the tab with its lists over two school years, and a colleague's changes.
+
+import { expect, test, type Page } from '@playwright/test';
+import { HAVO_LIJST, openProfiel, profielSeed, SEM } from './onderwerpen-seed';
+import { readMockJson, seedFiles, withMock, YEAR } from './helpers';
+
+const LIJST = 'eindtermen/1023_havo.json';
+const host = (page: Page) => page.locator('.pf-ow-host');
+const alleJaren = (page: Page) => page.getByRole('button', { name: 'Alle jaren' });
+const rij = (page: Page, naam: string) =>
+  host(page)
+    .getByRole('listitem')
+    .filter({ has: page.getByText(naam, { exact: true }) });
+const extern = (page: Page, rel: string, data: unknown) =>
+  withMock(page, (m, [r, d]) => m.externalWrite(r as string, d as never), [rel, data] as const);
+const lezingen = (page: Page) =>
+  withMock(page, (m) => m.calls.filter(([naam]) => naam === 'eindtermenLijst').length);
+
+test('this year and all years: only the best attempts, each with its own lists', async ({
+  page,
+}) => {
+  await seedFiles(page, await profielSeed(page));
+  await openProfiel(page, 'cijferverloop');
+  await page.locator('.pf-bars').waitFor();
+  // Not when the profile opens; once for both choices.
+  expect(await lezingen(page)).toBe(0);
+  await page.locator('.dlg [data-tab="onderwerpen"]').click();
+  await expect(host(page).locator('.xo-ow__uitleg')).toHaveText(
+    '2 toetsen · beste poging, zonder diagnostische toetsen',
+  );
+  const gelezen = await lezingen(page);
+  await expect(host(page).getByRole('heading')).toHaveText([
+    'C1 Kracht en beweging',
+    'C3 Gravitatie',
+  ]);
+  await expect(rij(page, 'Eenparige beweging')).toHaveText('Eenparige beweging56%5 / 9 p4 vragen');
+  await expect(host(page).locator('.xo-ow__rest')).toHaveText(
+    /^1 toets heeft geen onderwerpen en telt hier niet mee: HV301-H Toets H1 .*HERKANSING\.$/,
+  );
+
+  // With the keyboard; the focus stays on the switch.
+  await page.getByRole('button', { name: YEAR }).last().focus();
+  await page.keyboard.press('Tab');
+  await expect(alleJaren(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(alleJaren(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(alleJaren(page)).toBeFocused();
+  await expect(host(page).locator('.xo-ow__uitleg')).toHaveText(
+    '4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen',
+  );
+  await expect(rij(page, 'Eenparige beweging')).toHaveText(
+    'Eenparige beweging59%6,5 / 11 p5 vragen',
+  );
+  // The archived one and the new one with its name (M5 decision 158).
+  await expect(rij(page, 'Luchtwrijving')).toHaveText('Luchtwrijving50%2,5 / 5 p2 vragen');
+  expect(await lezingen(page)).toBe(gelezen);
+});
+
+test('changes of a colleague come in: a name, the choice of the sectie', async ({ page }) => {
+  await seedFiles(page, await profielSeed(page));
+  await openProfiel(page);
+  await alleJaren(page).click();
+  await expect(rij(page, 'Arbeid en energie')).toBeVisible();
+  const onderwerpen = HAVO_LIJST.onderwerpen.map((o) =>
+    o.id === 'ow-h3' ? { ...o, naam: 'Arbeid' } : o,
+  );
+  await extern(page, LIJST, { ...HAVO_LIJST, onderwerpen });
+  await expect(rij(page, 'Arbeid')).toBeVisible();
+  await expect(rij(page, 'Arbeid')).toContainText('1,3 / 1,7 p');
+  const school = await readMockJson<{ secties: Record<string, object> }>(page, 'school.json');
+  school.secties.nat = { ...school.secties.nat, onderwerpTelling: 'vol' };
+  await extern(page, 'school.json', school);
+  await expect(rij(page, 'Arbeid')).toContainText('4 / 5 p');
+  await expect(alleJaren(page)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('new scores: the choice and the place stay, without placeholders', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 560 });
+  await seedFiles(page, await profielSeed(page));
+  await openProfiel(page);
+  await alleJaren(page).click();
+  await expect(rij(page, 'Meetverslag schrijven')).toBeVisible();
+  const body = page.locator('.modal-profile .dlg-body');
+  await body.evaluate((el) => (el.scrollTop = 150));
+  expect(await body.evaluate((el) => el.scrollTop)).toBe(150);
+  await page.evaluate(() => {
+    const w = window as unknown as { __leeg: boolean };
+    w.__leeg = false;
+    document.querySelector<HTMLElement>('.pf-ow-host')!.dataset.oud = 'ja';
+    new MutationObserver(() => {
+      const pane = document.querySelector('#tab-onderwerpen:not(.hidden)');
+      if (pane && !pane.querySelector('.xo-ow')) w.__leeg = true;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  const rel = `${YEAR}/scores/nat/${SEM}.json`;
+  const rec = await readMockJson<{ scores: Record<string, Record<string, number>> }>(page, rel);
+  rec.scores[`nat-toets-h2-${YEAR}`]!.q1 = 0;
+  await extern(page, rel, rec);
+  await expect(page.locator('.pf-ow-host:not([data-oud])')).toBeVisible();
+  await expect(rij(page, 'Eenparige beweging')).toContainText('2,5 / 11 p');
+  await expect(alleJaren(page)).toHaveAttribute('aria-pressed', 'true');
+  expect(await body.evaluate((el) => el.scrollTop)).toBe(150);
+  expect(await page.evaluate(() => (window as unknown as { __leeg: boolean }).__leeg)).toBe(false);
+});

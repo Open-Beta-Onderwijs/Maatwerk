@@ -7,6 +7,7 @@
     - tablist:
       - tab "Cijferverloop" [selected]
       - tab "Analyse"
+      - tab "Onderwerpen"
   - tabpanel:
     - heading "Cijferverloop" [level=3]
     - group:

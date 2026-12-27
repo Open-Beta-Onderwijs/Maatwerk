@@ -21,7 +21,9 @@ import {
   openVragen,
   onderwerpenSeed,
   opdrachtenSeed,
+  openProfiel,
   openResultaten,
+  profielSeed,
   resultatenSeed,
 } from './onderwerpen-seed';
 import {
@@ -430,6 +432,18 @@ export const VIEWS: View[] = [
       await p.locator(`.dlg [data-tab="${tab}"]`).click();
     },
   })),
+  // M5.10: the tab that needs questions with onderwerpen, over two school years.
+  {
+    name: 'modal-profiel-onderwerpen',
+    user: 'none',
+    target: 'modal',
+    seed: (p) => profielSeed(p),
+    open: async (p) => {
+      await openProfiel(p);
+      await p.getByRole('button', { name: 'Alle jaren' }).click();
+      await p.locator('.pf-ow-host .xo-ow').first().waitFor();
+    },
+  },
   // Step 22: a PO on the Toetsen screen (seeded with grades), PO toevoegen and Projectgroepen.
   {
     name: 'screen-toetsen-po',

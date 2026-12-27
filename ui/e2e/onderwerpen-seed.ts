@@ -250,3 +250,135 @@ export async function openResultaten(page: Page): Promise<void> {
   await page.locator(`[data-action="exam-overview"][data-examid="${RESULTATEN}"]`).first().click();
   await page.locator('.dlg [data-tab="onderwerpen"]').click();
 }
+
+// ── The leerlingprofiel (step M5.10) ──────────────────────────────────────────────────────────
+
+/** Sem: havo in klas 2 last year, vwo now. */
+export const SEM = '900004';
+const VORIG = '2024-2025';
+
+const vorigeToets = (
+  id: string,
+  nr: number,
+  vragen: [max: number, ...ids: string[]][],
+  more: Partial<Exam> = {},
+): Exam => ({
+  id,
+  title: `Toets H${nr}`,
+  subject: 'nat',
+  kind: 'toets',
+  jaarlaag: '2',
+  schoolsoort: ['Havo'],
+  vakken: ['1023'],
+  groepen: ['2h-nat'],
+  volgnummer: 200 + nr,
+  periode: String(nr),
+  type: 'regular',
+  diagnostic: false,
+  weging: 1,
+  weging_se: 1,
+  n_term: 1,
+  structureMode: 'roman',
+  obs_ids: [],
+  questions: vragen.map(([max_points, ...onderwerpen], i) => ({
+    ...{ id: `q${i + 1}`, section: 'I', number: i + 1, max_points, rtti: 'R', onderwerpen },
+  })) as Exam['questions'],
+  ...more,
+});
+
+/**
+ * Two school years of Sem. Last year: an onderwerp in the archive and the new one with its name, and
+ * a diagnostic toets. This year: a herkansing that went better and has no onderwerpen, a toets
+ * without a periode, and the toets of `resultatenSeed`.
+ */
+export async function profielSeed(
+  page: Page,
+  telling?: 'verdeeld' | 'vol',
+): Promise<Record<string, unknown>> {
+  const files = await resultatenSeed(page, telling);
+  const rel = `${YEAR}/students-${YEAR}.json`;
+  const nu = files[rel] as { students: { id: string; schoolsoort: string[] }[] };
+  const sem = nu.students.find((s) => s.id === SEM)!;
+  const h1 = `nat-toets-h1-krachten-nergie`;
+  const h2 = `nat-toets-h2-${YEAR}`;
+  const origineel = await readMockJson<Exam>(page, bestand(`${h1}-${YEAR}`));
+  const tweede = await readMockJson<Exam>(page, bestand(h2));
+  const scores = await readMockJson<{
+    scores: Record<string, object>;
+    overrides: Record<string, object>;
+  }>(page, `${YEAR}/scores/nat/${SEM}.json`);
+  const met = (e: Exam, per: Record<string, string[]>): Exam => ({
+    ...e,
+    questions: e.questions.map((q) => (per[q.id] ? { ...q, onderwerpen: per[q.id]! } : q)),
+  });
+  return {
+    ...files,
+    'eindtermen/1023_havo.json': {
+      ...HAVO_LIJST,
+      onderwerpen: [...HAVO_LIJST.onderwerpen, { id: 'ow-h7', onder: C1, naam: 'Luchtwrijving' }],
+    },
+    [rel]: {
+      ...nu,
+      students: nu.students.map((s) => (s === sem ? { ...s, schoolsoort: ['Vwo'] } : s)),
+    },
+    [bestand(`${h1}-${YEAR}`)]: met(origineel, { q1: ['ow-h1', 'ow-v1'], q3: ['ow-v2'] }),
+    [bestand(h2)]: {
+      ...met(tweede, {
+        q1: ['ow-h1', 'ow-v1'],
+        q3: ['ow-h2', 'ow-v2', 'ow-v3'],
+        q4: ['ow-h3', 'ow-v3'],
+        q6: ['ow-h2', 'ow-v2'],
+      }),
+      periode: undefined,
+    },
+    [`${YEAR}/scores/nat/${SEM}.json`]: {
+      ...scores,
+      scores: {
+        ...scores.scores,
+        [`${h1}-herkansing-${YEAR}`]: { q1: 2, q2: 2, q3: 4, q4: 3, q5: 2.5, q6: 1 },
+      },
+    },
+    [`${VORIG}/students-${VORIG}.json`]: {
+      students: [{ ...sem, stamklas: '2h', jaarlaag: '2', schoolsoort: ['Havo'] }],
+    },
+    [`${VORIG}/groups/2h-nat.json`]: {
+      ...{ id: '2h-nat', name: '2h nat', jaarlaag: '2', subject: 'nat', vak: '1023' },
+      ...{ schoolsoort: ['Havo'], docenten: [], student_ids: [SEM] },
+    },
+    [`${VORIG}/exams/nat-oud-h1.json`]: vorigeToets('nat-oud-h1', 1, [
+      [4, 'ow-h1', 'ow-h2'],
+      [3, 'ow-h6'],
+      [5, 'ow-h3', 'ow-h4', 'ow-h2'],
+    ]),
+    [`${VORIG}/exams/nat-oud-h2.json`]: vorigeToets('nat-oud-h2', 2, [
+      [4, 'ow-h7', 'ow-h2'],
+      [2, 'ow-h5'],
+    ]),
+    [`${VORIG}/exams/nat-oud-d.json`]: vorigeToets('nat-oud-d', 3, [[10, 'ow-h1']], {
+      title: 'Diagnostische toets',
+      diagnostic: true,
+      weging: 0,
+    }),
+    [`${VORIG}/scores/nat/${SEM}.json`]: {
+      student_id: SEM,
+      scores: {
+        'nat-oud-h1': { q1: 3, q2: 1, q3: 4 },
+        'nat-oud-h2': { q1: 3, q2: 2 },
+        'nat-oud-d': { q1: 1 },
+      },
+      observations: {},
+      overrides: {},
+    },
+  };
+}
+
+/** The leerlingprofiel of Sem, on a tab. */
+export async function openProfiel(page: Page, tab = 'onderwerpen'): Promise<void> {
+  await login(page);
+  await page.locator('.nav-btn[data-screen="leerlingen"]').click();
+  await page
+    .locator(`.cat-sub:has-text("3a nat") + .s-cards [data-action="profile"][data-id="${SEM}"]`)
+    .first()
+    .click();
+  await page.locator(`.dlg [data-tab="${tab}"]`).click();
+}

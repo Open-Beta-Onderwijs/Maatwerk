@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Profile, tab Onderwerpen (step M5.10, board 145 A): bars per onderwerp under its subdomein, over
+// the best attempts of the chosen school year or of all years, without diagnostic toetsen (M5
+// decisions 54, 56, 158). Which onderwerpen count and on which line is
+// `domain/onderwerp-profiel.ts`; the numbers are the grade rules'.
+
+import { families, type HistoryEntry } from '../../domain/attempts';
+import { classVak } from '../../domain/category-sections';
+import { attemptCode } from '../../domain/exam-info';
+import { inOrder } from '../../domain/exam-order';
+import { formatCompact } from '../../domain/format';
+import {
+  profielOnderwerpen,
+  type ProfielToets,
+  type ProfielUitslag,
+  type ProfielVak,
+} from '../../domain/onderwerp-profiel';
+import { isPo } from '../../domain/po';
+import { studentGroup, type Telling } from '../../domain/statistics';
+import { isTotalExam } from '../../domain/total-exam';
+import type { Exam, Group, Student } from '../../domain/types';
+import { takingGroups, vakNaam } from '../../domain/vakken';
+import { emptyHtml } from '../../overview/common';
+import { balkHtml, pctText, vragenText } from '../../overview/onderwerp-balk';
+import { Store } from '../../store';
+import { laadVoorToetsen } from '../../store/onderwerpen';
+import { esc } from '../../utils/html';
+import type { ProfileData } from './data';
+
+/** An attempt that counts here, with its lists. */
+interface OnderwerpToets {
+  exam: HistoryEntry['exam'];
+  /** Null: its questions have no onderwerpen. */
+  toets: ProfielToets | null;
+  /** False: one of its lists could not be read. */
+  compleet: boolean;
+}
+
+export interface ProfielStand {
+  toetsen: OnderwerpToets[];
+  /** The vakken of the student's classes in the year of the profile. */
+  huidig: string[];
+}
+
+const heeftOnderwerpen = (e: Exam): boolean => e.questions.some((q) => q.onderwerpen?.length);
+
+/** The best attempts of toetsen with questions, in order; a diagnostic original has diagnostic resits. */
+function teltMee(d: ProfileData): HistoryEntry[] {
+  const exams = d.years.flatMap((yr) =>
+    (Store.getExamsSync(yr) as Exam[]).map((e) => ({ ...e, academic_year: yr })),
+  );
+  const diagnostisch = new Set<string>();
+  for (const yr of d.years) {
+    const ofYear = exams.filter((e) => e.academic_year === yr);
+    const byId = new Map(ofYear.map((e) => [e.id, e]));
+    for (const f of families(ofYear))
+      if (byId.get(f.head)?.diagnostic)
+        for (const id of f.attempts) diagnostisch.add(`${yr} ${id}`);
+  }
+  const telt = d.history.filter(
+    ({ exam: e }) =>
+      !isPo(e) &&
+      !isTotalExam(e) &&
+      !e.diagnostic &&
+      !diagnostisch.has(`${e.academic_year ?? ''} ${e.id}`),
+  );
+  return inOrder(telt, exams);
+}
+
+/** Reads the lists of every year, so that the switch does not read again. */
+export async function laadProfielOnderwerpen(d: ProfileData, year: string): Promise<ProfielStand> {
+  const id = String(d.student.id);
+  const telt = teltMee(d);
+  const met = telt.filter((h) => heeftOnderwerpen(h.exam));
+  const standen = await laadVoorToetsen(
+    met.map(({ exam }) => ({ exam, year: exam.academic_year ?? '' })),
+  );
+  const stand = new Map(met.map((h, i) => [h, standen[i]!]));
+  const toetsen = telt.map((h): OnderwerpToets => {
+    const s = stand.get(h);
+    if (!s) return { exam: h.exam, toets: null, compleet: true };
+    // As the student was in the year of the toets (M5 decision 75).
+    const yr = h.exam.academic_year ?? '';
+    const toen = (Store.getStudentsSync(yr) as Student[]).find((x) => String(x.id) === id);
+    const groups = takingGroups(h.exam, Store.getGroupsSync(yr) as Group[]);
+    const groep = studentGroup(id, h.exam, groups);
+    return {
+      exam: h.exam,
+      compleet: s.compleet,
+      toets: {
+        exam: h.exam,
+        questionScores: h.questionScores,
+        onderwerpen: s.onderwerpen,
+        leerling: {
+          schoolsoorten: toen?.schoolsoort ?? [],
+          vak: groups.find((g) => g.id === groep)?.vak ?? null,
+        },
+      },
+    };
+  });
+  const klassen = (Store.getGroupsSync(year) as Group[]).filter((g) =>
+    g.student_ids.some((s) => String(s) === id),
+  );
+  const huidig = new Set(klassen.map(classVak).filter((v) => v !== null && v !== 'unknown'));
+  return { toetsen, huidig: [...huidig] as string[] };
+}
+
+function rijHtml(naam: string, { uitslag, vragen }: ProfielUitslag): string {
+  const [punten, max] = [uitslag.points.scored, uitslag.points.max].map(formatCompact);
+  return (
+    `<li class="xo-ow xo-ow--punten">` +
+    `<span class="xo-ow__naam">${esc(naam)}</span>${balkHtml(uitslag)}` +
+    `<b class="xo-ow__pct">${pctText(uitslag)}</b><span class="xo-ow__p">${punten} / ${max} p</span>` +
+    `<span class="xo-ow__n">${vragenText(vragen)}</span></li>`
+  );
+}
+
+function vakHtml({ vak, plekken, onbekend }: ProfielVak, metNaam: boolean): string {
+  const kop = (naam: string, eigen = false) =>
+    `<h4 class="xo-ow__plek${eigen ? ' xo-ow__plek--eigen' : ''}">${esc(
+      [metNaam ? vakNaam(vak) : '', naam].filter(Boolean).join(' · '),
+    )}</h4>`;
+  const lijst = (rijen: string) => `<ul class="xo-ow-lijst">${rijen}</ul>`;
+  return (
+    plekken
+      .map(
+        (p) =>
+          kop([p.code, p.naam].filter(Boolean).join(' '), p.eigen) +
+          lijst(p.regels.map((r) => rijHtml(r.naam, r)).join('')),
+      )
+      .join('') +
+    // Without a heading it would seem to stand under the last subdomein.
+    (onbekend ? kop('Niet in de lijst') + lijst(rijHtml('Onbekend onderwerp', onbekend)) : '')
+  );
+}
+
+/** "1 toets heeft geen onderwerpen en telt hier niet mee: HV301-H Toets H1." */
+function zonderHtml(exams: readonly Exam[]): string {
+  if (!exams.length) return '';
+  const telt =
+    exams.length === 1
+      ? '1 toets heeft geen onderwerpen en telt hier niet mee'
+      : `${exams.length} toetsen hebben geen onderwerpen en tellen hier niet mee`;
+  const namen = exams.map((e) => `${attemptCode(e)} ${e.title ?? ''}`.trim()).join(', ');
+  return `<p class="xo-ow__rest">${esc(exams.length > 3 ? telt : `${telt}: ${namen}`)}.</p>`;
+}
+
+/** @param year the school year, or null for "Alle jaren". */
+export function profielOnderwerpenHtml(
+  { toetsen, huidig }: ProfielStand,
+  year: string | null,
+  telling: Telling,
+): string {
+  const hier = toetsen.filter((t) => year === null || t.exam.academic_year === year);
+  const waar = year === null ? '' : ` in ${year}`;
+  if (!hier.length) return emptyHtml(`Geen toetsen met scores per vraag${waar}.`);
+  const met = hier.flatMap((t) => t.toets ?? []);
+  if (!met.length)
+    return emptyHtml(
+      `De toetsen van deze leerling${waar} hebben nog geen onderwerpen. Kies ze bij Toets bewerken, tabblad Vragen.`,
+    );
+  // Without a list its onderwerpen would all be unknown.
+  if (hier.some((t) => !t.compleet))
+    return emptyHtml(
+      'Een lijst met onderwerpen kon niet worden gelezen, dus hier staan nu geen resultaten. Sluit het venster en probeer het opnieuw.',
+    );
+  const r = profielOnderwerpen(met, huidig, telling);
+  const zonder = zonderHtml(hier.flatMap((t) => (t.toets ? [] : [t.exam])));
+  if (!r.vakken.length)
+    return `${emptyHtml(`Nog geen resultaten per onderwerp voor deze leerling${waar}.`)}${zonder}`;
+  const n = r.toetsen.length;
+  const jaren = new Set(
+    hier.filter((t) => r.toetsen.includes(t.exam)).map((t) => t.exam.academic_year),
+  ).size;
+  const uit = year === null ? ` uit ${jaren} ${jaren === 1 ? 'schooljaar' : 'schooljaren'}` : '';
+  // The name of a vak stands there unless it is the one that the student has now.
+  const nu = r.vakken.filter((v) => huidig.includes(v.vak)).length;
+  const metNaam = (v: ProfielVak) =>
+    huidig.length ? !(nu === 1 && huidig.includes(v.vak)) : r.vakken.length > 1;
+  return (
+    `<p class="xo-ow__uitleg">${n} ${n === 1 ? 'toets' : 'toetsen'}${uit} · beste poging, zonder diagnostische toetsen</p>` +
+    r.vakken.map((v) => vakHtml(v, metNaam(v))).join('') +
+    zonder
+  );
+}

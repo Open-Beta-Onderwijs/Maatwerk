@@ -29,8 +29,14 @@ export type Bouw = 'onderbouw' | 'bovenbouw';
 const CH = 240;
 const barH = (g: number) => Math.round((g / 10) * (CH - 22));
 
-export function toggleHtml(name: string, options: [string, string][], current: string): string {
-  return `<div class="btn-toggle-group" role="group">${options
+export function toggleHtml(
+  name: string,
+  options: [string, string][],
+  current: string,
+  label = '',
+): string {
+  const naam = label && ` aria-label="${esc(label)}"`;
+  return `<div class="btn-toggle-group" role="group"${naam}>${options
     .map(
       ([v, label]) =>
         `<button type="button" class="tog-btn pf-tog${v === current ? ' selected' : ''}" data-${name}="${esc(v)}" aria-pressed="${v === current}">${esc(label)}</button>`,

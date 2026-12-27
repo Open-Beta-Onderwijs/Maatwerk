@@ -926,7 +926,7 @@ Resultaten, Cijferverdeling, Boxplot, Categorieën, Observaties.
 
 ### 4.15 Student profile (F-25, board 44)
 
-Restyle on the dialog component with the same content and tabs (Cijferverloop, Analyse); tinted
+Restyle on the dialog component with the same content and tabs (Cijferverloop, Analyse), and since M5.10 the tab Onderwerpen; tinted
 body; footer "← Vorige (<naam>)" and "Volgende (<naam>) →". Header: name, stamklas pill,
 "<leerlingnummer> · ...". Wherever the profile lists or draws toetsen and PO's, those of one school year
 stand by periode, then toetsnummer, as the columns of the groepsoverzicht (M5 decision 151): without a
@@ -947,6 +947,15 @@ periode last, as in the tab Toetsen (M5 decision 160), and a herkansing or inhaa
 2. **Analyse:** "RTTI-scores per toets" (school-year toggle and Examendossier): an RTTI card per
    test (PO's left out, with a note) and a "Gemiddeld <jaar>" card with an accent border;
    "Observaties per schooljaar": table observatie × schooljaar with heat cells "n×" and Totaal.
+3. **Onderwerpen** (M5.10, board 145 A): one card with a toggle, the school year of the profile (first)
+   or "Alle jaren", and a line "4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen".
+   Per subdomein a heading (own ones in teal), below it a bar per onderwerp as in the Toetsoverzicht
+   (same colours) with the percentage, "6,5 / 11 p" and "5 vragen". Lists of several schoolsoorten and
+   years are taken together by name. Other vakken stand below, with the name of the vak in front of the
+   heading. A last line names the toetsen without onderwerpen (more than three: only the number); PO's and
+   toetsen with only a total are not in it. Empty: no toetsen with scores per vraag, no onderwerpen yet,
+   no results yet, or a list that could not be read. The lists are read when the tab opens for the first
+   time; a change by a colleague comes in without losing the choice or the place.
 
 ### 4.16 Observaties as cards (F-28, board 57)
 
