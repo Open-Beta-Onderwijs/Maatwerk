@@ -85,8 +85,8 @@ export function soortenTekst(soorten: readonly string[]): string {
 // ── The lists of one vak together ─────────────────────────────────────────────────────────────
 
 interface Rij extends Keuze {
-  /** Per list that has it: its index and its key. */
-  in: Map<number, string>;
+  /** Per list that has it: its index and its keys (the archive can add one). */
+  in: Map<number, string[]>;
   plek: Rij | null;
 }
 interface Nieuw extends Omit<Keuze, 'ids' | 'label'> {
@@ -110,7 +110,8 @@ function uitArchief(l: EindtermenLijst): EindtermenLijst {
 
 /**
  * The choices of a vak: an item of a later list joins the one that it is the same as. `archief`: the
- * archive too, after all that is offered, so that it never changes what is a pair there.
+ * archive too, after all that is offered, so that it never changes what is a pair there. Within one
+ * list an archived onderwerp then joins the one with the same name (M5 decision 158).
  */
 function samen(vak: string, bronnen: readonly KeuzeBron[], archief: boolean): KeuzeVak {
   const rijen: Rij[] = [];
@@ -138,7 +139,7 @@ function samen(vak: string, bronnen: readonly KeuzeBron[], archief: boolean): Ke
     const nieuw = alle.filter((x) => !had.has(x.blad.id));
     const hier = new Set(sleutels.values());
     /** A copy of it is in this list: a name does not pair it with something else. */
-    const gekopieerd = (r: Rij) => [...r.in.values()].some((x) => hier.has(x));
+    const gekopieerd = (r: Rij) => [...r.in.values()].flat().some((x) => hier.has(x));
     const eerder = [...rijen];
     /** Whether a name says which one it is, in this list and in the earlier ones. */
     const uniek = (soort: Keuze['soort'], naam: string, eigenDomein: boolean): boolean => {
@@ -154,26 +155,28 @@ function samen(vak: string, bronnen: readonly KeuzeBron[], archief: boolean): Ke
           gelijk(r.naam, naam) &&
           (soort === 'onderwerp' || r.eigen === eigenDomein),
       );
-      return nu.length === 1 && daar.length === 1;
+      // In the archive the same name in one list is one onderwerp: `voegGelijke`.
+      const een = nu.length === 1 || (soort === 'onderwerp' && lijst !== b.lijst);
+      return een && daar.length === 1;
     };
     const voeg = ({ id, sleutel: s, ...x }: Nieuw): Rij => {
       const vrij = rijen.filter((r) => r.soort === x.soort && !r.in.has(n));
       const zelfde = vrij.filter((r) => gelijk(r.naam, x.naam) && !gekopieerd(r));
       const al =
-        vrij.find((r) => [...r.in.values()].includes(s)) ??
+        vrij.find((r) => [...r.in.values()].flat().includes(s)) ??
         (x.soort === 'onderwerp' ? zelfde.find((r) => r.plek === x.plek) : undefined) ??
         (uniek(x.soort, x.naam, x.eigen)
           ? zelfde.find((r) => x.soort === 'onderwerp' || r.eigen === x.eigen)
           : undefined);
       if (al) {
-        al.in.set(n, s);
+        al.in.set(n, [s]);
         // The list of another jaarlaag's programme has the same onderwerpen.
         if (!al.ids.includes(id)) al.ids.push(id);
         // `D1 / E1`: the programmes can have the same subdomein under another code.
         if (x.code && !al.code.split(' / ').includes(x.code)) al.code += ` / ${x.code}`;
         return al;
       }
-      const rij: Rij = { ...x, ids: [id], label: '', in: new Map([[n, s]]) };
+      const rij: Rij = { ...x, ids: [id], label: '', in: new Map([[n, [s]]]) };
       rijen.push(rij);
       return rij;
     };
@@ -197,7 +200,38 @@ function samen(vak: string, bronnen: readonly KeuzeBron[], archief: boolean): Ke
     });
   };
   bronnen.forEach((b, n) => voegLijst(b, n, b.lijst));
-  if (archief) bronnen.forEach((b, n) => voegLijst(b, n, uitArchief(b.lijst)));
+  const aangeboden = new Set(rijen.flatMap((r) => r.ids));
+  /** The lists that offer it. */
+  const biedt = (r: Rij): KeuzeBron[] =>
+    bronnen.filter((b) =>
+      b.lijst.onderwerpen.some((o) => aangeboden.has(o.id) && r.ids.includes(o.id)),
+    );
+  /** The name decides within a list too; only two that it both offers stay two. */
+  const voegGelijke = ({ lijst }: KeuzeBron) => {
+    const rijVan = (id: string) => rijen.find((r) => r.soort === 'onderwerp' && r.ids.includes(id));
+    for (const x of lijst.onderwerpen.filter((o) => !aangeboden.has(o.id))) {
+      const r = rijVan(x.id);
+      const zelfde = lijst.onderwerpen.filter((o) => o !== x && gelijk(o.naam, x.naam));
+      const open = zelfde.filter((o) => aangeboden.has(o.id));
+      const kan = open.length ? open : zelfde;
+      // Of several the one at the same place; else it is not known which one is meant.
+      const op = kan.find((o) => o.onder === x.onder);
+      const anders = new Set((op ? [op] : kan).map((o) => rijVan(o.id)));
+      const [s] = anders;
+      if (!r || !s || s === r || anders.size > 1) continue;
+      const [vanR, vanS] = [biedt(r), biedt(s)];
+      if (vanR.some((b) => vanS.includes(b))) continue;
+      const [blijft, weg] = vanS.length || !vanR.length ? [s, r] : [r, s];
+      blijft.ids.push(...weg.ids.filter((id) => !blijft.ids.includes(id)));
+      for (const [m, keys] of weg.in) blijft.in.set(m, [...(blijft.in.get(m) ?? []), ...keys]);
+      rijen.splice(rijen.indexOf(weg), 1);
+    }
+  };
+  if (archief)
+    bronnen.forEach((b, n) => {
+      voegLijst(b, n, uitArchief(b.lijst));
+      voegGelijke(b);
+    });
   const namen = bronnen.map((b) => b.soorten[0] ?? '');
   for (const r of rijen)
     if (new Set(namen).size > 1)

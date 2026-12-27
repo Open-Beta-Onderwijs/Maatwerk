@@ -327,7 +327,8 @@ Filled in as the user answers (2026-11-08).
     total (subdomein, domein) a question counts once: the sum of its parts, or all its points. A group is pooled points. The percentage
     is whole, a half goes up, and is made from unrounded sums (thirds). "2 vragen" counts the normal questions, also without a score.
     The caller says per student which links count: those of the student's own lists and vak, a pair of both lists once, also when it is in the
-    archive (M5 decision 155), a whole
+    archive (M5 decision 155), an archived onderwerp and another one with its name in the same list once (M5 decision 158; two that are both
+    offered stay two), a whole
     subdomein as a line of its own, an unknown one in no total. All examples: `tests/golden/logic/onderwerpen.json`.
 
     | Question 1 (4 points: Kettingregel, Raaklijnen) scored 2; question 2 (2: Kettingregel) scored 2 | Verdeeld    | Vol         |

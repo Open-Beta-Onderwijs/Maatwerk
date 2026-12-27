@@ -263,16 +263,17 @@ describe('an onderwerp of havo and vwo that goes to the archive', () => {
     expect(d.vakken[0]!.blokken).toHaveLength(1);
   });
 
-  it('a name that is twice in one list: the archived one stays apart from the one that replaced it', () => {
+  // M5 decision 158, question 3 (it was apart before).
+  it('a name that is twice in one list: the archived one is one with the one that replaced it', () => {
     const nieuw = ow('h-wr2', 'hc1', 'Wrijving');
+    const alles = [...vragen, q('3', ['h-wr2', 'v-wr'])];
     const h = lijst('h', ow('h-wr', 'hc1', 'Wrijving', oud), newton('h'), nieuw);
-    const d = deel([h, wrijving('v')], [...vragen, q('3', ['h-wr2', 'v-wr'])]);
-    expect(telt(d, BEIDE, '3')).toEqual(['wisb > Wrijving > C1']);
-    expect(telt(d, BEIDE)).toHaveLength(3);
-    // As it was before the archive of vwo took its own.
-    const later = deel([h, wrijving('v', oud)], [...vragen, q('3', ['h-wr2', 'v-wr'])]);
-    expect(telt(later, BEIDE, '3')).toEqual(['wisb > Wrijving > C1']);
-    expect(telt(later, BEIDE)).toHaveLength(3);
+    for (const v of [wrijving('v'), wrijving('v', oud)]) {
+      const d = deel([h, v], alles);
+      expect(telt(d, BEIDE, '3')).toEqual(['wisb > Wrijving > C1']);
+      expect(telt(d, BEIDE)).toEqual(['wisb > Wrijving > C1', 'wisb > Newton > C1']);
+      expect(uitslag(d).sort()).toEqual(EEN);
+    }
   });
 
   it('the picker does not offer it, and shows the two links apart', () => {
@@ -286,6 +287,69 @@ describe('an onderwerp of havo and vwo that goes to the archive', () => {
       [['h-wr'], true],
       [['v-wr'], false],
     ]);
+  });
+});
+
+// M5 decision 158, question 3: the name decides within one list too.
+describe('an archived onderwerp and another one with its name in one list', () => {
+  const oud = { archief: true };
+  const lijst = (...onderwerpen: ReturnType<typeof ow>[]) => bron('h', ['Havo'], { onderwerpen });
+  /** How many lines the onderwerpen get, and what is offered. */
+  const regels = (bronnen: KeuzeBron[], ids: string[]) =>
+    deel(bronnen, [q('1', ids)]).vakken[0]!.blokken.flatMap((b) =>
+      b.regels.map((r) => `${b.code} ${r.naam}`),
+    );
+  const actief = ow('n2', 'hc1', 'Newton');
+
+  it('is one, at the place of the active one', () => {
+    expect(regels([lijst(ow('n1', 'hc2', 'newton', oud), actief)], ['n1', 'n2'])).toEqual([
+      'C1 Newton',
+    ]);
+    // Also when a question has only the old link.
+    expect(regels([lijst(ow('n1', 'hc2', 'Newton', oud), actief)], ['n1'])).toEqual(['C1 Newton']);
+  });
+
+  it('stays one when the new one goes to the archive too', () => {
+    const l = lijst(ow('n1', 'hc1', 'Newton', oud), ow('n2', 'hc1', 'Newton', oud));
+    expect(regels([l], ['n1', 'n2'])).toEqual(['C1 Newton']);
+  });
+
+  it('two that are both offered stay two; an archived one joins the one at its place', () => {
+    const twee = [actief, ow('n3', 'hc2', 'Newton')];
+    expect(regels([lijst(...twee)], ['n2', 'n3'])).toEqual(['C1 Newton', 'C2 Newton']);
+    const l = lijst(...twee, ow('n1', 'hc2', 'Newton', oud));
+    expect(regels([l], ['n1', 'n2', 'n3'])).toEqual(['C1 Newton', 'C2 Newton']);
+    expect(regels([l], ['n1'])).toEqual(['C2 Newton']);
+  });
+
+  it('is one with the copies of both in the other list', () => {
+    const vwo2 = (...o: ReturnType<typeof ow>[]) => bron('v', ['Vwo'], { onderwerpen: o });
+    const h = lijst(ow('n1', 'hc1', 'Newton', oud), actief);
+    for (const more of [{}, oud]) {
+      const kopie = ow('v1', 'vc2', 'Newton', { herkomst: 'n1', ...more });
+      for (const bronnen of [
+        [h, vwo2(kopie)],
+        [vwo2(kopie), h],
+      ])
+        expect(regels(bronnen, ['n1', 'n2', 'v1'])).toHaveLength(1);
+      // Without a copy, at another place: the name.
+      const los = ow('v1', 'vc2', 'Newton', more);
+      for (const bronnen of [
+        [h, vwo2(los)],
+        [vwo2(los), h],
+      ])
+        expect(regels(bronnen, ['n1', 'n2', 'v1'])).toHaveLength(1);
+    }
+    // Never two that the other list both offers.
+    const twee = vwo2(ow('v1', 'vc1', 'Weerstand', { herkomst: 'n1' }), ow('v2', 'vc1', 'Newton'));
+    expect(regels([h, twee], ['v1', 'v2'])).toHaveLength(2);
+  });
+
+  it('the picker still has only what is offered', () => {
+    const o = new Onderwerpen(keuzeVakken([lijst(ow('n1', 'hc1', 'Newton', oud), actief)]));
+    onderwerpIndeling([q('1', ['n1', 'n2'])], o);
+    expect(o.vakken[0]!.plekken.flatMap((p) => p.onderwerpen.map((k) => k.ids))).toEqual([['n2']]);
+    expect(o.koppelingen(['n1', 'n2'])).toHaveLength(2);
   });
 });
 
