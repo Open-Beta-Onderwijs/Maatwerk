@@ -70,6 +70,13 @@ change its text.
   said about the tests. How fast the tab Opdrachten opens on a large folder was not measured.
 - `target/release/maatwerk.exe` is still that of M5.8 (2026-12-27 00:08, `5fba07e4`), without the new graph. Ask the user before a new release build over it.
 
+### Gate
+
+2026-12-27, on `769e9132`; after it only this section: every check of `CLAUDE.md` is green, the Rust tests per package, e2e in Chromium 949 passed.
+WebKit on this PC: 942 passed, 7 failed. Three are the known drag tests (`po-grading.spec:481`, `po.spec:313`, `po.spec:373`). The other four
+(`dialog.spec:216`, `gecombineerde-vakken.spec:79`, `shell.spec:162`, `toets-bewerken.spec:131`) timed out on a click under load, as in the Gotchas of
+`docs/archive/M5/state/M5.8.md`, and passed five times each when run again. No reviewer and no `/step-finish` yet.
+
 ### Next action
 
 1. Get the answers to questions 1 to 9 and record them as decisions in `PLAN.md` (144 and on), with the date.
