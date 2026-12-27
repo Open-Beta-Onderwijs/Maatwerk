@@ -172,6 +172,8 @@ number, date, "user" or "Claude (tell the user)".
 | 152 | (2026-12-27) The final release build of M5.9 may replace `target/release/maatwerk.exe` (that of M5.8)                                                                                                                                                                                                                                                                                                                                                                                                                            | user                                                                                             |
 | 153 | (2026-12-27) **Toetsoverzicht, tab Onderwerpen, table Per leerling:** the headings of the onderwerpen are slanted like the rubric categories of a PO (Scores invoeren), the code always whole, in equal columns, and a long name ends in "…"                                                                                                                                                                                                                                                                                     | user (the table, 52 px columns and head height: Claude, tell the user)                           |
 | 154 | (2026-12-27) **Once the PR of M5.9 is open, work goes straight on with M5.10,** on a new branch from that of M5.9                                                                                                                                                                                                                                                                                                                                                                                                                | user                                                                                             |
+| 155 | (2026-12-27) **An onderwerp that havo and vwo both have by name stays one onderwerp in the results** after it is archived in one or both lists (review M5.9 M1, option a). Renamed in only one list, they become two. The picker stays as it is; no change of the data format. Adds to decisions 71, 139 and 144                                                                                                                                                                                                                 | user                                                                                             |
+| 156 | (2026-12-27) **Two choices in the graphs of a groep are OK:** a groep without a schoolsoort shows every toets of its vak that a student brought along; a toets for wiskunde A and B that only the B class takes also shows for a wiskunde A groep when one of its students made it. Adds to decision 150                                                                                                                                                                                                                         | user                                                                                             |
 
 ## 2. Working rules
 
@@ -500,7 +502,7 @@ combined exam, a totaal exam).
 
 **Goal:** the new numbers, and where a group and its students can still gain within one exam (board 144 A).
 
-**Decisions:** 51, 52, 54-56, 75, 142-150, 153.
+**Decisions:** 51, 52, 54-56, 75, 142-150, 153, 155, 156.
 
 **Sub-tasks:**
 

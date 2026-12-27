@@ -95,20 +95,47 @@ interface Nieuw extends Omit<Keuze, 'ids' | 'label'> {
   plek: Rij | null;
 }
 
-/** The choices of a vak: an item of a later list joins the one that it is the same as. */
-function samen(vak: string, bronnen: readonly KeuzeBron[]): KeuzeVak {
+/** The same list with its archive as if it were still offered. */
+function uitArchief(l: EindtermenLijst): EindtermenLijst {
+  const terug = <T extends { archief?: boolean }>(x: T): T => ({ ...x, archief: false });
+  return {
+    ...l,
+    domeinen: l.domeinen.map((d) => ({
+      ...terug(d),
+      ...(d.subdomeinen && { subdomeinen: d.subdomeinen.map(terug) }),
+    })),
+    onderwerpen: l.onderwerpen.map(terug),
+  };
+}
+
+/**
+ * The choices of a vak: an item of a later list joins the one that it is the same as. `archief`: the
+ * archive too, after all that is offered, so that it never changes what is a pair there.
+ */
+function samen(vak: string, bronnen: readonly KeuzeBron[], archief: boolean): KeuzeVak {
   const rijen: Rij[] = [];
-  bronnen.forEach((b, n) => {
-    const boom = keuzeBoom(b.catalogus, b.lijst, b.nummers, b.programma);
+  const voegLijst = (b: KeuzeBron, n: number, lijst: EindtermenLijst) => {
+    const boom = keuzeBoom(b.catalogus, lijst, b.nummers, b.programma);
     const sleutels = new Map(
       [
         ...b.lijst.domeinen.flatMap((d) => [d, ...(d.subdomeinen ?? [])]),
         ...b.lijst.onderwerpen,
       ].map((x) => [x.id, sleutel(x)]),
     );
-    const nieuw = boom.flatMap((d) =>
-      d.bladen.map((blad) => ({ blad, soort: soortVan(blad.id, d.id), eigen: d.eigen })),
+    /** What this list has already: the second time only its archive is new. */
+    const had = new Map(
+      rijen.filter((r) => r.in.has(n)).flatMap((r) => r.ids.map((id) => [id, r] as const)),
     );
+    const alle = boom.flatMap((d) =>
+      d.bladen.map((blad) => ({
+        blad: { ...blad, onderwerpen: blad.onderwerpen.filter((o) => !had.has(o.id)) },
+        soort: soortVan(blad.id, d.id),
+        eigen: d.eigen,
+        // An own place in the archive has no number.
+        code: d.eigen && lijst !== b.lijst ? (b.nummers[blad.id] ?? '') : blad.code,
+      })),
+    );
+    const nieuw = alle.filter((x) => !had.has(x.blad.id));
     const hier = new Set(sleutels.values());
     /** A copy of it is in this list: a name does not pair it with something else. */
     const gekopieerd = (r: Rij) => [...r.in.values()].some((x) => hier.has(x));
@@ -117,7 +144,7 @@ function samen(vak: string, bronnen: readonly KeuzeBron[]): KeuzeVak {
     const uniek = (soort: Keuze['soort'], naam: string, eigenDomein: boolean): boolean => {
       const nu =
         soort === 'onderwerp'
-          ? nieuw.flatMap((x) => x.blad.onderwerpen).filter((o) => gelijk(o.naam, naam))
+          ? alle.flatMap((x) => x.blad.onderwerpen).filter((o) => gelijk(o.naam, naam))
           : nieuw.filter(
               (x) => x.soort === soort && x.eigen === eigenDomein && gelijk(x.blad.naam, naam),
             );
@@ -143,7 +170,7 @@ function samen(vak: string, bronnen: readonly KeuzeBron[]): KeuzeVak {
         // The list of another jaarlaag's programme has the same onderwerpen.
         if (!al.ids.includes(id)) al.ids.push(id);
         // `D1 / E1`: the programmes can have the same subdomein under another code.
-        if (!al.code.split(' / ').includes(x.code)) al.code += ` / ${x.code}`;
+        if (x.code && !al.code.split(' / ').includes(x.code)) al.code += ` / ${x.code}`;
         return al;
       }
       const rij: Rij = { ...x, ids: [id], label: '', in: new Map([[n, s]]) };
@@ -151,22 +178,26 @@ function samen(vak: string, bronnen: readonly KeuzeBron[]): KeuzeVak {
       return rij;
     };
     // The places first: an onderwerp looks at the place that it has in both lists.
-    const plekken = nieuw.map(({ blad: { id, code, naam }, soort, eigen: e }) =>
-      voeg({ id, sleutel: sleutels.get(id) ?? id, soort, code, naam, eigen: e, plek: null }),
+    const plekken = alle.map(
+      ({ blad: { id, naam }, soort, eigen: e, code }) =>
+        had.get(id) ??
+        voeg({ id, sleutel: sleutels.get(id) ?? id, soort, code, naam, eigen: e, plek: null }),
     );
-    nieuw.forEach(({ blad, eigen: e }, i) => {
+    alle.forEach(({ blad, eigen: e, code }, i) => {
       for (const o of blad.onderwerpen)
         voeg({
           id: o.id,
           sleutel: sleutels.get(o.id) ?? o.id,
           soort: 'onderwerp',
-          code: blad.code,
+          code,
           naam: o.naam,
           eigen: e,
           plek: plekken[i]!,
         });
     });
-  });
+  };
+  bronnen.forEach((b, n) => voegLijst(b, n, b.lijst));
+  if (archief) bronnen.forEach((b, n) => voegLijst(b, n, uitArchief(b.lijst)));
   const namen = bronnen.map((b) => b.soorten[0] ?? '');
   for (const r of rijen)
     if (new Set(namen).size > 1)
@@ -185,13 +216,14 @@ function samen(vak: string, bronnen: readonly KeuzeBron[]): KeuzeVak {
 const soortVan = (blad: string, domein: string): Keuze['soort'] =>
   blad === domein ? 'domein' : 'subdomein';
 
-/** What can be chosen, per vak in the order of `bronnen`. */
-export function keuzeVakken(bronnen: readonly KeuzeBron[]): KeuzeVak[] {
+/** What can be chosen, per vak in the order of `bronnen`; with `archief` also what no longer can. */
+export function keuzeVakken(bronnen: readonly KeuzeBron[], archief = false): KeuzeVak[] {
   const vakken = [...new Set(bronnen.map((b) => b.vak))];
   return vakken.map((vak) =>
     samen(
       vak,
       bronnen.filter((b) => b.vak === vak),
+      archief,
     ),
   );
 }
@@ -324,11 +356,14 @@ export class Onderwerpen {
   private readonly bekend = new Map<string, Bekend>();
   private readonly keuze = new Map<string, Keuze>();
 
+  private readonly elders: readonly KeuzeBron[];
+
   constructor(
     readonly vakken: readonly KeuzeVak[],
     /** Lists that offer nothing here: of another vak or schoolsoort. */
     ...elders: readonly KeuzeBron[]
   ) {
+    this.elders = elders;
     const bronnen = vakken.flatMap((v) => v.bronnen);
     for (const b of [...bronnen, ...elders])
       for (const x of bekendIn(b)) if (!this.bekend.has(x.id)) this.bekend.set(x.id, x);
@@ -338,13 +373,28 @@ export class Onderwerpen {
         const s = this.bekend.get(id)?.sleutel;
         if (s !== undefined && !this.keuze.has(s)) this.keuze.set(s, k);
       }
-    if (!elders.length) return;
-    // A pair stays one when only one of its lists is still offered, or neither.
-    for (const paar of keuzeVakken([...bronnen, ...elders]).flatMap(alleKeuzes)) {
+    if (elders.length) this.houdParen(false);
+  }
+
+  /** A pair stays one when only one of its lists is still offered, or neither. */
+  private houdParen(archief: boolean): void {
+    const bronnen = [...this.vakken.flatMap((v) => v.bronnen), ...this.elders];
+    for (const paar of keuzeVakken(bronnen, archief).flatMap(alleKeuzes)) {
       if (paar.ids.length < 2) continue;
       const k = paar.ids.map((id) => this.keuze.get(id)).find((x) => x) ?? paar;
       for (const id of paar.ids) if (!this.keuze.has(id)) this.keuze.set(id, k);
     }
+  }
+
+  /**
+   * For the results: an onderwerp that two lists have by name also stays one when one or both have it
+   * in the archive (M5 decision 155). The picker does not offer the archive, so it keeps this one.
+   */
+  metArchief(): Onderwerpen {
+    const bronnen = this.vakken.flatMap((v) => v.bronnen);
+    const uit = new Onderwerpen(keuzeVakken(bronnen, true), ...this.elders);
+    if (this.elders.length) uit.houdParen(true);
+    return uit;
   }
 
   kent(id: string): boolean {
