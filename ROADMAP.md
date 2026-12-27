@@ -100,7 +100,8 @@ that maintenance step; everything else stays open for later.
   (CI is signing-ready since 55a).
 - **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
   optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
-  it; the two quick-xml advisories ignored in `deny.toml` (decision 214); cross-spawn 7.0.6
+  it; the two quick-xml advisories ignored in `deny.toml` (decision 214); the zbus advisory
+  ignored there until tauri-plugin-opener asks for zbus 6.9.0 (M5 decision 157); cross-spawn 7.0.6
   (dev-only, via eslint; see the next item). _Candidate for a small maintenance step._
 - _Step M5.1._ **cross-spawn update (M3.3, user 2026-12-23):** development-only, 7.0.0-7.1.0 has
   GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; a fix is available through

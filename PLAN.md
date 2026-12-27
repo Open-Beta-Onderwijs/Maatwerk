@@ -174,6 +174,7 @@ number, date, "user" or "Claude (tell the user)".
 | 154 | (2026-12-27) **Once the PR of M5.9 is open, work goes straight on with M5.10,** on a new branch from that of M5.9                                                                                                                                                                                                                                                                                                                                                                                                                | user                                                                                             |
 | 155 | (2026-12-27) **An onderwerp that havo and vwo both have by name stays one onderwerp in the results** after it is archived in one or both lists (review M5.9 M1, option a). Renamed in only one list, they become two. The picker stays as it is; no change of the data format. Adds to decisions 71, 139 and 144                                                                                                                                                                                                                 | user                                                                                             |
 | 156 | (2026-12-27) **Two choices in the graphs of a groep are OK:** a groep without a schoolsoort shows every toets of its vak that a student brought along; a toets for wiskunde A and B that only the B class takes also shows for a wiskunde A groep when one of its students made it. Adds to decision 150                                                                                                                                                                                                                         | user                                                                                             |
+| 157 | (2026-12-27) **`cargo deny` ignores RUSTSEC-2026-0724** (zbus 5.19.0, through tauri-plugin-opener 2.7.3; Linux and BSD only, local denial of service, fixed in zbus 6.9.0). Maatwerk does not call the part of the plugin that uses zbus. The exception goes once the plugin asks for a fixed zbus; it is re-checked on every update of the plugin                                                                                                                                                                               | user                                                                                             |
 
 ## 2. Working rules
 
@@ -502,7 +503,7 @@ combined exam, a totaal exam).
 
 **Goal:** the new numbers, and where a group and its students can still gain within one exam (board 144 A).
 
-**Decisions:** 51, 52, 54-56, 75, 142-150, 153, 155, 156.
+**Decisions:** 51, 52, 54-56, 75, 142-150, 153, 155-157.
 
 **Sub-tasks:**
 

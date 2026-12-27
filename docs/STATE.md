@@ -12,6 +12,8 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 
 - **An archived onderwerp and a new one with the same name in the same list** (found while fixing review M1). The question, with options, is in
   `docs/archive/M5/state/M5.9.md`, "Open question". Nothing changed for it; it does not block the merge.
+- **Re-check on every update of `tauri-plugin-opener`:** the exception for zbus (RUSTSEC-2026-0724) in `deny.toml` goes once the plugin asks for zbus 6.9.0 or
+  later (M5 decision 157).
 - **Tell the user:** "Choices by Claude" in `docs/notes/M5.9-numbers.md`, parts 1 and 2, and the measures of the slanted headings (M5 decision 153).
 - Nothing was said yet about the manual tests of M5.7 (M-TOE-12 to 16) and M5.8 (M-TOE-17, M-OPD-12 to 14) on a copy of real data.
 
