@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-27 (M5.10: the profiel is built, the rapport is next)
+Last updated: 2026-12-27 (M5.10: the profiel and the rapport are built, stop 2)
 Branch: `step/M5.10-profile-and-rapport`, with `main` after the merge of M5.9 (PR #41, tag `step-M5.9`)
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -14,7 +14,13 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
   later (M5 decision 157).
 - **Tell the user:** "Choices by Claude" in `docs/notes/M5.9-numbers.md`, parts 1 and 2, and the measures of the slanted headings (M5 decision 153); section 4 of
   `docs/notes/M5.10-results-per-onderwerp.md` (M5 decision 159), and of `docs/notes/M5.10-numbers.md`.
-- **Not approved yet by the user:** the numbers of the tab Onderwerpen in the leerlingprofiel, `docs/notes/M5.10-numbers.md`, part 1.
+- **Not approved yet by the user:** the numbers of the profiel and of the rapport, `docs/notes/M5.10-numbers.md`, parts 1 and 2; the new golden `rapport-onderwerpen`.
+- **M5.10, stop 2, for the user** (recommendation in brackets):
+  1. The points in the circles of the block Onderwerpen: white, as in the Scoretabel (built), or dark, which reads better on yellow and in black and white (dark; the new golden is then
+     blessed again).
+  2. From about 15 to 20 vragen the rapport goes from 2 to 4 pages (accept).
+  3. A question without any score in the class: the Scoretabel shows "0,0 / 4 (0%)", the block "—" (make the Scoretabel "—" too, later: it changes an existing number).
+  4. The name of an onderwerp that is copied and renamed: the rapport uses the student's own list, the Toetsoverzicht and the profiel that of the havo or newest list (leave it).
 - Nothing was said yet about the manual tests of M5.7 (M-TOE-12 to 16) and M5.8 (M-TOE-17, M-OPD-12 to 14) on a copy of real data.
 
 ## M5.10 Leerlingprofiel and rapport
@@ -31,9 +37,11 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 - `maatwerk-grades`: `rapport_topics` (the student's own percentage too) and the WASM exports `pooledTopics` and `rapportTopics`; grade rules 37 and 38.
 - The tab Onderwerpen in the leerlingprofiel (`ui/src/modals/profile/onderwerpen.ts`, `ui/src/domain/onderwerp-profiel.ts`), with the numbers in
   `docs/notes/M5.10-numbers.md`, part 1, and the manual tests M-LLN-2 to 6.
+- The block Onderwerpen in the rapport (M5 decisions 161 and 162): `rapportTopics` in `ui/src/domain/rapport.ts`, `onderwerpen_section` in `rapport.typ`, the field in
+  `docs/reference/typst-contract.md`, numbers, pages and time in part 2 of the note, manual tests M-TOE-21 and 22.
 
-**Next action:** `/pause` (M5 decision 72), then sub-task c, the block Onderwerpen of the rapport (`rapport_topics` is ready, nothing in the rapport uses it
-yet), with its numbers as part 2 of the note. The speed of the tab on a large folder was not measured.
+**Next action:** the user's answers to stop 2 (above). Then sub-task d of the step in `PLAN.md` and `/step-finish`. Not measured: the speed of the tab on a large folder, and the time of
+a class of rapporten in the app itself.
 
 **The user's tests of M5.9** on a copy of real data: `docs/manual-test.md`, M-TOE-18, M-TOE-19, M-TOE-20 and M-GRP-5.
 

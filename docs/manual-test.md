@@ -207,6 +207,12 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       Toetsoverzicht and leerlingprofiel show one line; the picker in Toets bewerken offers only the new one.
 - [ ] **M-LLN-6** (1.5, M5.10) Two PCs: keep the tab open on "Alle jaren", scrolled down, while the colleague renames an onderwerp. The new name comes in;
       the choice and the place stay. Check the tab with the keyboard, in dark mode and in a narrow window.
+- [ ] **M-TOE-21** (1.5, stop 2 of M5.10) "Rapport genereren" of a toets with onderwerpen and scores: the block Onderwerpen under the Scoretabel. Calculate one
+      onderwerp by hand from the Scoretabel above it: Jij with an empty vraag as 0, Gem. as the averages added up (with Verdeelde punten half of a
+      vraag with two onderwerpen). In a havo/vwo klas a havo student has only the onderwerpen of havo, under the names of that list. Print one page in black and
+      white: the points in the circles can be read.
+- [ ] **M-TOE-22** (1.5, M5.10) The rapport of a toets without onderwerpen, of one with "Alleen totaal" and of a PO: no block, the same as in 1.3. "Rapport genereren"
+      of a toets with many vragen and onderwerpen: the block goes on on the next page under a repeated heading.
 - [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, with onderwerpen, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
       After "Toch opslaan" Maatwerk 1.3 can only read the folder, and it does not ask again. Any save of a list, a leerlijn or an
       onderwerp is that first one, so do this last, with M-OPD-13, on a fresh copy (after M-TOE-17, M-OPD-12 and M-OPD-14).
