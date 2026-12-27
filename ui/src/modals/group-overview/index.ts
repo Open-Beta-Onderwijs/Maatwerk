@@ -25,7 +25,7 @@ import { vakNumbers } from '../../services/vak-numbers';
 import { Store } from '../../store';
 import { openProfielModal } from '../profile';
 import { boxHtml, rttiHtml, verdelingHtml } from './charts';
-import { buildGroupModel, failsSummary, type GroupModel } from './model';
+import { buildGroupModel, failsSummary, graphModel, type GroupModel } from './model';
 import { fitHeat, observatiesHtml } from './observaties';
 import { boxBlocksHtml, obsPerClassHtml, wireBoxBlocks, type ClassSection } from './jaarlaag';
 import { cohortsOf, type Cohort } from '../../domain/cohorts';
@@ -220,13 +220,14 @@ async function openOverview(
     const pane = root.querySelector<HTMLElement>(`#gl-tab-${tab}`);
     if (!pane) return;
     rendered.add(tab);
+    const graphs = graphModel(model);
     if (tab === 'resultaten') pane.innerHTML = resultatenHtml(model, nameOf, sections);
-    else if (tab === 'cijferverdeling') pane.innerHTML = verdelingHtml(model);
+    else if (tab === 'cijferverdeling') pane.innerHTML = verdelingHtml(graphs);
     else if (tab === 'boxplot') {
       if (sections) {
-        pane.innerHTML = boxBlocksHtml(model, sections, nameOf);
+        pane.innerHTML = boxBlocksHtml(graphs, sections, nameOf);
         wireBoxBlocks(pane);
-      } else pane.innerHTML = boxHtml(model, nameOf);
+      } else pane.innerHTML = boxHtml(graphs, nameOf);
     } else if (tab === 'observaties') {
       pane.innerHTML =
         observatiesHtml(model, observaties()) +
@@ -240,7 +241,7 @@ async function openOverview(
         heatObserver = new ResizeObserver(() => fitHeat(pane));
         heatObserver.observe(wrap);
       }
-    } else pane.innerHTML = rttiHtml(model, Math.max(400, pane.clientWidth - 38));
+    } else pane.innerHTML = rttiHtml(graphs, Math.max(400, pane.clientWidth - 38));
     applyStyleData(pane);
   }
 

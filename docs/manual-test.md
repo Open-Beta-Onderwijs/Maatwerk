@@ -183,6 +183,9 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       periode. In a havo / vwo toets an onderwerp of both stands there once. A new poging with "Vragen van het origineel overnemen" has them too.
 - [ ] **M-TOE-18** (1.5, M5.9) "Overzicht openen" of a toets of a havo/vwo klas, tab RTTI-analyse: "RTTI-verloop dit schooljaar" has only
       the toetsen that this klas takes, the same ones as the RTTI-verloop in the groepsoverzicht. No toets of only a havo or a vwo klas.
+- [ ] **M-GRP-5** (1.5, M5.9) A student who changed class (havo to havo/vwo, or wiskunde B to A) and has results of the earlier class. Groepsoverzicht of
+      the new klas: Cijferverdeling, Boxplot and RTTI-analyse do not have the earlier toetsen and PO's; Resultaten and Observaties do, and the average is
+      the same as before. The RTTI-verloop of a toets of the new klas does not have them either. The leerlingprofiel shows all of them.
 - [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, with onderwerpen, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
       After "Toch opslaan" Maatwerk 1.3 can only read the folder, and it does not ask again. Any save of a list, a leerlijn or an
       onderwerp is that first one, so do this last, with M-OPD-13, on a fresh copy (after M-TOE-17, M-OPD-12 and M-OPD-14).

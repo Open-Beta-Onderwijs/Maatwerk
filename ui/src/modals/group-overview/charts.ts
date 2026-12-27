@@ -14,7 +14,7 @@ import { esc } from '../../utils/html';
 import { columnGrades, rttiColumns, type GroupModel } from './model';
 import { examNumber } from '../../domain/exam-info';
 
-const NO_TESTS = 'Nog geen toetsen voor deze jaarlaag.';
+const NO_TESTS = 'Deze groep heeft nog geen toetsen.';
 
 export function verdelingHtml(m: GroupModel): string {
   if (!m.columns.length) return emptyHtml(NO_TESTS);

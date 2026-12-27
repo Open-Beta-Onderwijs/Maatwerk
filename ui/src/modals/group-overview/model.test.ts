@@ -2,8 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';
-import { rttiHtml } from './charts';
-import { buildGroupModel, columnsOf, obsFits, obsRows, rttiColumns } from './model';
+import { boxHtml, rttiHtml, verdelingHtml } from './charts';
+import { buildGroupModel, columnsOf, graphModel, obsFits, obsRows, rttiColumns } from './model';
 import { heatPct } from './observaties';
 
 const q = (id: string) => ({ id, max_points: 10, rtti: 'R' as const });
@@ -37,7 +37,7 @@ describe('columns', () => {
     expect(cols[0]!.attempts.map((e) => e.id)).toEqual(['a', 'a-h']);
   });
 
-  it('leaves out a test the group does not take, unless a student has data for it', () => {
+  it('the tables leave out a test the group does not take, unless a student has data for it', () => {
     const exams = [
       exam({ id: 'own', volgnummer: 301, groepen: ['g'] }),
       exam({ id: 'other', volgnummer: 302, groepen: ['h'] }),
@@ -76,6 +76,61 @@ describe('columns', () => {
     // Without the core's numbers: the crate's year average over b1 and x, (8,2 + 6,4) / 2.
     const m = buildGroupModel({ group: wisb, students: [students[0]!], yearExams: exams, records });
     expect(m.rows[0]!.year?.shown).toBe(7.3);
+  });
+});
+
+// M5 decisions 146 and 148: the graphs are about the toetsen of the groep, the tables also have what a
+// student brought along from an earlier class.
+describe('the graphs of a group with a student who changed class', () => {
+  const observatie = { id: 'o1', naam: 'Netjes', toetstypes: ['toets', 'po'] } as Observatie;
+  const klas = { ...group, name: '3b', student_ids: ['1', '2'] };
+  const exams = [
+    exam({ id: 'h1', title: 'Havo-toets', volgnummer: 301, groepen: ['havo'], obs_ids: ['o1'] }),
+    exam({ id: 'hPo', title: 'Havo-PO', volgnummer: 302, groepen: ['havo'], kind: 'po' }),
+    exam({ id: 'hv1', title: 'Eigen toets', volgnummer: 303, groepen: ['g'], obs_ids: ['o1'] }),
+  ];
+  const records = new Map<string, ScoreRecord | null>([
+    [
+      '1',
+      {
+        scores: { h1: { q1: 2 }, hv1: { q1: 8 } },
+        overrides: { hPo: { cijfer: 7 } },
+        observations: { h1: ['o1'] },
+      },
+    ],
+    ['2', { scores: { hv1: { q1: 6 } } }],
+  ]);
+  const m = buildGroupModel({ group: klas, students, yearExams: exams, records });
+  const titles = (html: string) =>
+    ['Havo-toets', 'Havo-PO', 'Eigen toets'].filter((t) => html.includes(t));
+
+  it('Cijferverdeling, Boxplot and RTTI-analyse show only the toetsen of the group', () => {
+    const g = graphModel(m);
+    expect(titles(verdelingHtml(g))).toEqual(['Eigen toets']);
+    expect(titles(boxHtml(g, (s) => s.id))).toEqual(['Eigen toets']);
+    // Nor in the note about PO's under the RTTI-verloop.
+    expect(titles(rttiHtml(g, 800))).toEqual(['Eigen toets']);
+    expect(rttiColumns(g).map((c) => c.pcts[0])).toEqual([70]);
+    expect(g.rows.map((r) => r.cells.map((c) => c.grade))).toEqual([[8.2], [6.4]]);
+  });
+
+  it('Resultaten, Observaties and the year average keep the others', () => {
+    expect(m.columns.map((c) => c.original.id)).toEqual(['h1', 'hPo', 'hv1']);
+    expect(obsRows(m, [observatie])[0]!.total).toBe(1);
+    expect(graphModel(m).rows.map((r) => r.year)).toEqual(m.rows.map((r) => r.year));
+  });
+
+  it('a wiskunde A class has no graph of a wiskunde B toets of a student', () => {
+    const wisa: Group = { ...klas, vak: '1024' };
+    const wi = [
+      exam({ id: 'a1', volgnummer: 301, groepen: ['g'], vakken: ['1024'] }),
+      exam({ id: 'b1', volgnummer: 301, groepen: ['b'], vakken: ['1025'] }),
+      exam({ id: 'ab', volgnummer: 302, groepen: ['b'], vakken: ['1024', '1025'] }),
+    ];
+    const recs = new Map([['1', { scores: { a1: { q1: 5 }, b1: { q1: 5 }, ab: { q1: 5 } } }]]);
+    const model = buildGroupModel({ group: wisa, students, yearExams: wi, records: recs });
+    expect(model.columns.map((c) => c.original.id)).toEqual(['a1', 'ab']);
+    expect(graphModel(model).columns.map((c) => c.original.id)).toEqual(['a1']);
   });
 });
 

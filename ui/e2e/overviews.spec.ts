@@ -358,6 +358,80 @@ test('the RTTI-verloop has only the toetsen that the groepen of the open toets t
   expect(await badges(h2)).toEqual(['HV302', 'HV307', 'HV308']);
 });
 
+// M5 decisions 146 and 148: the graphs are of the groep, the tables and the profile have everything.
+test('a student who came from a havo class: graphs of the groep without the havo toets and PO', async ({
+  page,
+}) => {
+  const h2 = `nat-toets-h2-${YEAR}`;
+  const havo = `3h-nat-${YEAR}`;
+  await page.goto('/');
+  const klas = await readMockJson<object>(page, `${YEAR}/groups/3a-nat-${YEAR}.json`);
+  const base = await readMockJson<object>(page, `${YEAR}/exams/${h2}.json`);
+  const of = { groepen: [havo], schoolsoort: ['Havo'] };
+  // The student is still in the havo class too: a PO is refused while a member has no class in it.
+  const rel = `${YEAR}/scores/nat/900002.json`;
+  const rec = await readMockJson<{ scores: Record<string, object>; overrides?: object }>(page, rel);
+  await seedFiles(page, {
+    [`${YEAR}/groups/${havo}.json`]: {
+      ...{ ...klas, id: havo, name: '3h nat', schoolsoort: ['Havo'], student_ids: ['900002'] },
+    },
+    [`${YEAR}/exams/havo.json`]: {
+      ...base,
+      ...of,
+      id: 'havo',
+      title: 'Havo-toets',
+      volgnummer: 307,
+    },
+    [`${YEAR}/exams/havo-po.json`]: poExam({
+      ...of,
+      id: 'havo-po',
+      title: 'Havo-PO',
+      volgnummer: 308,
+      projectgroepen: [{ id: 'pg', naam: 'Zuilen', student_ids: ['900002'] }],
+    }),
+    [rel]: {
+      ...rec,
+      scores: { ...rec.scores, havo: rec.scores[h2] },
+      overrides: { ...rec.overrides, 'havo-po': { cijfer: 7, berekend: null } },
+    },
+  });
+  await login(page);
+  await screen(page, 'groepen');
+  await page.getByRole('button', { name: '3a nat', exact: true }).click();
+  const d = page.locator('.dlg').last();
+  // The table keeps both columns: they count in the year average.
+  await expect(d.locator('.gl-table thead')).toContainText('H307');
+  await expect(d.locator('.gl-table thead')).toContainText('H308');
+  for (const tab of ['cijferverdeling', 'boxplot', 'rtti']) {
+    await d.locator(`[data-tab="${tab}"]`).click();
+    const pane = d.locator(`#gl-tab-${tab}`);
+    await expect(pane).toContainText('HV302');
+    await expect(pane).not.toContainText(/H30[78]|Havo-/);
+  }
+  await d.locator('[data-tab="observaties"]').click();
+  await expect(d.locator('#gl-tab-observaties .ov-heat thead')).toContainText('H307');
+
+  // The profile has the whole history, the PO too.
+  await d.locator('[data-tab="resultaten"]').click();
+  await d.locator('[data-action="open-student-from-group"][data-id="900002"]').click();
+  const profile = page.locator('.modal-profile');
+  await expect(profile.locator('.pf-bars-host .pf-bar')).not.toHaveCount(0);
+  for (const badge of ['HV302', 'H307', 'H308'])
+    await expect(profile.locator('.pf-tests-host')).toContainText(badge);
+  await profile.locator('[data-tab="analyse"]').click();
+  await expect(profile.locator('.pf-rtti-host')).toContainText('Havo-toets');
+  await expect(profile.locator('.pf-rtti-host .ov-note')).toContainText('Havo-PO');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  await screen(page, 'toetsen');
+  await page.locator(`[data-action="exam-overview"][data-examid="${h2}"]`).first().click();
+  const x = page.locator('.dlg').last();
+  await x.locator('[data-tab="rtti-analyse"]').click();
+  await expect(x.locator('.xo-verloop__chart')).toContainText('HV302');
+  await expect(x.locator('.xo-verloop__chart')).not.toContainText('H307');
+});
+
 test.describe('PO verzameloverzicht (F-32)', () => {
   test('the Verzamelkaart opens the overview over the attempt that counts, with the H dot', async ({
     page,
@@ -372,7 +446,7 @@ test.describe('PO verzameloverzicht (F-32)', () => {
       description: 'HERKANSING',
       attempt: 2,
       volgnummer: undefined,
-      projectgroepen: [{ id: 'pg-1', naam: 'Valtoren', student_ids: ['900003'] }],
+      projectgroepen: [{ id: 'pg-1', naam: 'Valtoren', student_ids: ['900002'] }],
     });
     const rel = `${YEAR}/scores/nat/900003.json`;
     const rec = files[rel] as { scores: Record<string, unknown> };

@@ -25,22 +25,24 @@ PR #40 (M5.8) is merged by the user (`33e2047c`, 2026-12-27) and tagged `step-M5
 ### Done
 
 - **The proposal of stop 1** (`docs/notes/M5.9-results-per-onderwerp.md`), with the functions for `maatwerk-grades` in section 5.
-- **The RTTI-verloop** (decision 142): `ui/src/domain/class-exams.ts` holds the rule, for the groepsoverzicht and the Toetsoverzicht. No grade function
-  and no Rust changed. Failing tests first: `exam-overview.test.ts`, `overviews.spec.ts`. Manual test M-TOE-18.
+- **The RTTI-verloop of the Toetsoverzicht and the graphs of the groepsoverzicht** (decisions 142, 146, 148): `ui/src/domain/class-exams.ts` holds the
+  rule. No grade function and no Rust changed. Tests: `exam-overview.test.ts`, `model.test.ts`, `overviews.spec.ts`. Manual tests M-TOE-18, M-GRP-5.
 
 ### Not approved
 
 - The new numbers of the results per onderwerp, as the app shows them. The rules are (decision 144).
+- The graphs of a groep that takes no toets itself are now empty (one groep in the test data, "2e nat"; the note, "Measured again").
+
+### Questions for the user
+
+1. **A klas made later in the year, of the same schoolsoort and vak** ("2e nat": havo/vwo, its students come from 2a and 2c). Its toetsen are taken by 2a to 2c, not by
+   2e, so its graphs are empty. (a) Leave it; (b) a toets that a student brought along stays when it is for the schoolsoort and vak of the klas; a
+   havo toets and wiskunde B still go. Recommended: (b): it follows the user's words, and the graphs of 2e nat are then as before. Built: (a).
 
 ### Provisional choices (Claude, tell the user)
 
-All in the RTTI-verloop, copied from the groepsoverzicht (the note, "Choices by Claude"):
-
-1. A toets that none of the groepen takes stays when a student of them has data for it (somebody who changed class). One such student brings the
-   havo toetsen back into the graph of a havo/vwo klas. Without this exception the two graphs would differ.
-2. A toets without `groepen` (older data) stays for every class of its vak and jaarlaag.
-3. A toets also stays when a groep takes only its herkansing or inhaal.
-4. An open toets without a groep shows every toets of the jaarlaag, as before.
+For the graphs, see the note, "Choices by Claude". The main one: a toets without `groepen` (older data) is in the graph of a groep only when it is for all
+schoolsoorten of the groep.
 
 The graph of wiskunde in the bovenbouw no longer shows the other vakken of the sectie: that follows from the rule, but the user did not mention it.
 
@@ -63,7 +65,6 @@ WebKit on this PC: 942 passed, 7 failed. Three are the known drag tests (`po-gra
 
 ### Next action
 
-1. The rule of decision 146 in both overviews, with its tests, and the numbers note measured again.
-2. Sub-task a: `topic_results` and the others in `maatwerk-grades`, every example of the note first as a failing test; WASM; `grade-rules.md`.
+1. Sub-task a: `topic_results` and the others in `maatwerk-grades`, every example of the note first as a failing test; WASM; `grade-rules.md`.
    Then b (the tab), c (the card), d. The table of the new numbers goes into `docs/notes/M5.9-numbers.md` as part 2 (stop 2).
-3. M5.9 may run up to an open PR (user, 2026-12-27). **M5.10 does not start** without a new word of the user.
+2. M5.9 may run up to an open PR (user, 2026-12-27). **M5.10 does not start** without a new word of the user.

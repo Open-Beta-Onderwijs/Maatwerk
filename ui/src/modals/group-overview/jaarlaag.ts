@@ -65,7 +65,7 @@ export function boxBlocksHtml(
   sections: ClassSection[],
   nameOf: (s: GroupModel['rows'][number]['student']) => string,
 ): string {
-  if (!m.columns.length) return emptyHtml('Nog geen toetsen voor deze jaarlaag.');
+  if (!m.columns.length) return emptyHtml('Deze groepen hebben nog geen toetsen.');
   const points = (j: number, rows: number[]) =>
     rows
       .map((i) => m.rows[i]!)
