@@ -17,6 +17,9 @@ const regels = (r: ReturnType<typeof rapport>, id: string) =>
 const [ANNA, BRAM, CLEO, DAAN] = ['900301', '900302', '900303', '900304'] as const;
 const met = (questions: Partial<Question>[]) => ({ exam: { ...EXAM, questions } as Exam });
 
+const zonder = (o: object, key: string) =>
+  Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
+
 describe('block Onderwerpen of the rapport', () => {
   it('Verdeelde punten: the own list, empty and N as 0, a bonus question left out', () => {
     const r = rapport();
@@ -59,7 +62,7 @@ describe('block Onderwerpen of the rapport', () => {
   it('"—" while one of the questions has no result of the class', () => {
     const leeg = Object.fromEntries(
       Object.entries(SCORES).map(([id, rec]) => {
-        const { q4: _, ...ow } = (rec.scores?.ow ?? {}) as Record<string, unknown>;
+        const ow = zonder(rec.scores?.ow ?? {}, 'q4');
         return [id, rec.scores ? { ...rec, scores: { ow } } : rec];
       }),
     ) as typeof SCORES;
@@ -116,6 +119,6 @@ describe('block Onderwerpen of the rapport', () => {
     const { studentData, examInfo } = rapport();
     const kaal = rapport('verdeeld', { onderwerpen: null });
     expect(examInfo).toEqual(kaal.examInfo);
-    expect(studentData.map(({ onderwerpen: _, ...s }) => s)).toEqual(kaal.studentData);
+    expect(studentData.map((s) => zonder(s, 'onderwerpen'))).toEqual(kaal.studentData);
   });
 });

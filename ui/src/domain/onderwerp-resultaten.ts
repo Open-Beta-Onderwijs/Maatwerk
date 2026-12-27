@@ -68,7 +68,7 @@ export interface OnderwerpIndeling {
   regels(l: Leerling): EigenRegel[];
 }
 
-export interface EigenRegel {
+interface EigenRegel {
   key: string;
   vak: string;
   /** Of a whole (sub)domein its own name. */
