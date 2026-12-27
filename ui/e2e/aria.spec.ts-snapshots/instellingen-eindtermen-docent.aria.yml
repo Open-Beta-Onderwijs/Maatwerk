@@ -149,4 +149,12 @@
       - list "Onderwerpen van X2 Practicum":
         - listitem:
           - button "Meetverslag"
+    - heading "Toetsvragen met meer onderwerpen" [level=4]
+    - radiogroup "Toetsvragen met meer onderwerpen":
+      - 'radio /Verdeelde punten Een vraag van 4 punten met 2 onderwerpen telt bij elk onderwerp voor 2 punten\. In het voorbeeld: Kettingregel \d+%, Raaklijnen \d+%\./ [checked] [disabled]'
+      - text: "/Verdeelde punten Een vraag van 4 punten met 2 onderwerpen telt bij elk onderwerp voor 2 punten\\. In het voorbeeld: Kettingregel \\d+%, Raaklijnen \\d+%\\./"
+      - 'radio /Volle punten Een vraag van 4 punten met 2 onderwerpen telt bij elk onderwerp voor 4 punten\. In het voorbeeld: Kettingregel \d+%, Raaklijnen \d+%\./ [disabled]'
+      - text: "/Volle punten Een vraag van 4 punten met 2 onderwerpen telt bij elk onderwerp voor 4 punten\\. In het voorbeeld: Kettingregel \\d+%, Raaklijnen \\d+%\\./"
+    - paragraph: "Voorbeeld: vraag 1 (4 punten) gaat over Kettingregel en Raaklijnen, vraag 2 (2 punten) alleen over Kettingregel. Een leerling heeft op beide vragen 2 punten."
+    - paragraph: Geldt voor alle vakken van de sectie en direct ook voor eerdere toetsen. Cijfers veranderen niet.
     - status

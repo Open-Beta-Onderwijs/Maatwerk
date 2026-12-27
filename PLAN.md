@@ -159,6 +159,22 @@ number, date, "user" or "Claude (tell the user)".
 | 139 | (2026-12-26) **The picker of a mixed havo/vwo class (M5.8):** an onderwerp with the same name in both lists stands there once, marked "havo en vwo", also when the two came from separate suggestions and neither is a copy; choosing it links both. Adds to decision 46. A whole subdomein with the same name in both programmes is treated the same way                                                                                                                                                                        | user (the whole subdomein: Claude, tell the user)                                                |
 | 140 | (2026-12-26) **"Nieuwe poging" names the onderwerpen** in the text that says what comes along with "Vragen van het origineel overnemen"                                                                                                                                                                                                                                                                                                                                                                                          | user                                                                                             |
 | 141 | (2026-12-26) **Instellingen › Eindtermen names the toetsvragen and opdrachten that use an onderwerp,** not only their numbers (in M5.8). A toets or opdracht that the reader may not open (`docs/reference/rights.md`) is only counted. No new saved field                                                                                                                                                                                                                                                                       | user (how the names look: Claude, tell the user)                                                 |
+| 142 | (2026-12-27) **RTTI-verloop in the Toetsoverzicht (M5.9):** only the exams that at least one of the groepen of the open exam takes, the rule of the groepsoverzicht. The groepsoverzicht and the leerlingprofiel stay as they are                                                                                                                                                                                                                                                                                                | user                                                                                             |
+| 143 | (2026-12-27) **Results per onderwerp, the base rules:** the user approved the example in section 4, M5.9 (Kettingregel 75% / 67%, Raaklijnen 50% / 50%; Verdeelde punten is the default, the sectie chooses) and the rules: N and an invalid score are 0 points, empty is left out, bonus and diagnostic questions do not count, grades do not change. The special cases are not settled: they come as worked examples and need the user's OK before `maatwerk-grades` changes. Confirms decisions 51 and 54                     | user                                                                                             |
+| 144 | (2026-12-27) **Results per onderwerp, the special cases:** questions 1 to 7 of `docs/notes/M5.9-results-per-onderwerp.md`: **a** for each (a whole subdomein on its own line; every link is one part; divided over the student's own list; an onderwerp of both lists counts for both; the vak of the own class; an unknown one keeps its part; "2 vragen" are the normal questions). Also approves its sections 3 and 4 and the functions of 5. The numbers in the app still need the user's look before the merge              | user                                                                                             |
+| 145 | (2026-12-27) **RTTI-verloop in the Toetsoverzicht:** the percentages and the order stay as they are: everybody in the groepen of each toets, the original poging, by toetsnummer (question 9, a)                                                                                                                                                                                                                                                                                                                                 | user                                                                                             |
+| 146 | (2026-12-27) **The graphs of a groep follow the schoolsoort and vak of the groep,** in the groepsoverzicht and the Toetsoverzicht: only the toetsen and PO's that a groep takes, also when a student of it has results elsewhere (from havo to havo/vwo, from wiskunde B to A). A student overview shows the whole history of the student. Changes decision 142, also for the groepsoverzicht                                                                                                                                    | user ("a groep takes the toets" as the test: Claude, tell the user)                              |
+| 147 | (2026-12-27) **The before/after table of the RTTI-verloop** in `docs/notes/M5.9-numbers.md`, part 1, is OK (question 8). The approval covers the table as shown                                                                                                                                                                                                                                                                                                                                                                  | user                                                                                             |
+| 148 | (2026-12-27) **In the groepsoverzicht only the graphs follow decision 146.** The tables Resultaten and Observaties keep the column of a toets that a student brought along from an earlier class                                                                                                                                                                                                                                                                                                                                 | user                                                                                             |
+| 149 | (2026-12-27) **The new numbers of the results per onderwerp are OK** and may be merged: part 2 of `docs/notes/M5.9-numbers.md` as it stands (the user saw example 2, Toets H3, and the images of the tab and the card). A number that changes after this is not approved                                                                                                                                                                                                                                                         | user                                                                                             |
+| 150 | (2026-12-27) **Graphs of a groep: a toets that a student brought along from another class** stays out, unless it fits the schoolsoort and vak of the groep; then it is shown, as a havo/vwo toets that only the parallel class took. A havo-only toets in a havo/vwo groep and wiskunde B in a wiskunde A groep still stay out. Adds to decision 146; the tables stay as in 148                                                                                                                                                  | user ("fits": the vak and **all** schoolsoorten of one groep: Claude, tell the user)             |
+| 151 | (2026-12-27) **The leerlingprofiel orders the toetsen within one school year** by periode, then toetsnummer, as the groepsoverzicht. Built in M5.10                                                                                                                                                                                                                                                                                                                                                                              | user                                                                                             |
+| 152 | (2026-12-27) The final release build of M5.9 may replace `target/release/maatwerk.exe` (that of M5.8)                                                                                                                                                                                                                                                                                                                                                                                                                            | user                                                                                             |
+| 153 | (2026-12-27) **Toetsoverzicht, tab Onderwerpen, table Per leerling:** the headings of the onderwerpen are slanted like the rubric categories of a PO (Scores invoeren), the code always whole, in equal columns, and a long name ends in "…"                                                                                                                                                                                                                                                                                     | user (the table, 52 px columns and head height: Claude, tell the user)                           |
+| 154 | (2026-12-27) **Once the PR of M5.9 is open, work goes straight on with M5.10,** on a new branch from that of M5.9                                                                                                                                                                                                                                                                                                                                                                                                                | user                                                                                             |
+| 155 | (2026-12-27) **An onderwerp that havo and vwo both have by name stays one onderwerp in the results** after it is archived in one or both lists (review M5.9 M1, option a). Renamed in only one list, they become two. The picker stays as it is; no change of the data format. Adds to decisions 71, 139 and 144                                                                                                                                                                                                                 | user                                                                                             |
+| 156 | (2026-12-27) **Two choices in the graphs of a groep are OK:** a groep without a schoolsoort shows every toets of its vak that a student brought along; a toets for wiskunde A and B that only the B class takes also shows for a wiskunde A groep when one of its students made it. Adds to decision 150                                                                                                                                                                                                                         | user                                                                                             |
+| 157 | (2026-12-27) **`cargo deny` ignores RUSTSEC-2026-0724** (zbus 5.19.0, through tauri-plugin-opener 2.7.3; Linux and BSD only, local denial of service, fixed in zbus 6.9.0). Maatwerk does not call the part of the plugin that uses zbus. The exception goes once the plugin asks for a fixed zbus; it is re-checked on every update of the plugin                                                                                                                                                                               | user                                                                                             |
 
 ## 2. Working rules
 
@@ -187,7 +203,7 @@ number, date, "user" or "Claude (tell the user)".
 | M5.6  | Instellingen › Doorlopende leerlijn     | L    | done    |
 | M5.7  | Toets bewerken and Nieuwe toets         | L    | done    |
 | M5.8  | Onderwerpen on questions and opdrachten | L    | done    |
-| M5.9  | Results in the Toetsoverzicht           | L    | planned |
+| M5.9  | Results in the Toetsoverzicht           | L    | done    |
 | M5.10 | Leerlingprofiel and rapport             | L    | planned |
 | M5.11 | Demo, docs and release 1.5.0            | M    | planned |
 
@@ -487,12 +503,13 @@ combined exam, a totaal exam).
 
 **Goal:** the new numbers, and where a group and its students can still gain within one exam (board 144 A).
 
-**Decisions:** 51, 52, 54-56, 75.
+**Decisions:** 51, 52, 54-56, 75, 142-150, 153, 155-157.
 
 **Sub-tasks:**
 
 - **Stop 1 (new grade functions), before `maatwerk-grades` changes:** the proposal with worked examples, and the
-  user's explicit OK. Starting point: question 1 (max 4, Kettingregel and Raaklijnen) scored 2, question 2
+  user's explicit OK. The user approved the starting point and the base rules (decision 143); the special cases under
+  "Also" still need the OK. Starting point: question 1 (max 4, Kettingregel and Raaklijnen) scored 2, question 2
   (max 2, Kettingregel) scored 2.
 
   | Result       | Verdeelde punten | Volle punten |
@@ -517,15 +534,15 @@ combined exam, a totaal exam).
 
 - A question of a mixed class holds the ids of two lists. "Verdeeld" has to divide over the onderwerpen of the student's own list, and count the two ids of one copied onderwerp as one (part of stop 1).
 
-**Open point, before building: the RTTI history graph in the Toetsoverzicht** (user, 2026-12-26: the user looks at it). For a
+**The RTTI history graph in the Toetsoverzicht** (user, 2026-12-26; the rule: decision 142). For a
 havo / vwo exam "RTTI-verloop dit schooljaar, jaarlaag N" still shows havo-only and vwo-only exams, unlike the groepsoverzicht.
 
 - Read in the code at `6c4f76ac`, not tested in the app: `verloopPoints` (`ui/src/modals/exam-overview/rtti-obs.ts`) takes every
   original exam of the jaarlaag and looks neither at the schoolsoort nor at the chosen groepen of the open exam. `columnsOf`
   (`ui/src/modals/group-overview/model.ts`) leaves out an exam that none of its classes takes, unless a student has data for it.
-- Proposal, for the user to confirm: only exams that at least one of the open exam's groepen takes, the rule of the groepsoverzicht.
+- The rule (decision 142): only exams that at least one of the open exam's groepen takes, as in the groepsoverzicht.
 - It changes which numbers a teacher sees: a failing test first, `/numbers-diff` and the user's OK.
-- The groepsoverzicht and the leerlingprofiel are fine according to the user and stay as they are.
+- The leerlingprofiel stays as it is. The graphs of the groepsoverzicht follow decisions 146 and 150, as this graph does.
 
 **Stop 2 (numbers):** `/numbers-diff`: today's numbers are identical; a table of the new ones on the fixtures in
 `docs/notes/M5.9-numbers.md`. The user's explicit OK before the merge.
@@ -536,7 +553,7 @@ havo / vwo exam "RTTI-verloop dit schooljaar, jaarlaag N" still shows havo-only 
 
 **Goal:** results over several exams, and the block in the rapport (boards 145 A and 146 B).
 
-**Decisions:** 54-57, 65, 68, 69, 72, 75.
+**Decisions:** 54-57, 65, 68, 69, 72, 75, 151, 154.
 
 **Sub-tasks:**
 
@@ -545,7 +562,9 @@ havo / vwo exam "RTTI-verloop dit schooljaar, jaarlaag N" still shows havo-only 
   (empty as 0, the unrounded average: decisions 68 and 69) and for a best attempt without onderwerpen while the
   original has them.
 - **b. Tab Onderwerpen** in the profile. The profile already loads the exams of every year
-  (`modals/profile/data.ts`); measure it on a large folder. **Halfway (decision 72):** `/pause` and a fresh
+  (`modals/profile/data.ts`); measure it on a large folder. **The order of the toetsen** (decision 151): within one
+  school year by periode, then toetsnummer, as `columnsOf` in `modals/group-overview/model.ts`, wherever the profile lists
+  or draws them; now it is by toetsnummer. A failing test first; no number changes. **Halfway (decision 72):** `/pause` and a fresh
   session.
 - **c. Rapport:** the block under the Scoretabel in `rapport.typ` (`lollipop_track`, one scale over its rows;
   a third of a point is new there: "1,3" has to fit the circle), the data in `ui/src/domain/rapport.ts`

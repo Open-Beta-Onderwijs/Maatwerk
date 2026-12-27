@@ -586,3 +586,42 @@ details > .et-gebruik__lijst {
     padding-left: 16px;
   }
 }
+
+/* The card "Toetsvragen met meer onderwerpen" (step M5.9). */
+.et-tellingen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.et-telling {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+.et-telling:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.et-telling input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+.et-telling__tekst {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.et-telling__tekst b {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}

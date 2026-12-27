@@ -22,6 +22,8 @@ export interface OnderwerpVraag {
   /** One for an exam; an opdracht can have several. */
   jaarlagen: readonly string[];
   schooljaar: string;
+  /** Without what the leerlijn has when: that file is not read, and cannot fail. */
+  zonderLeerlijn?: boolean;
 }
 
 /** Where an exam or opdracht takes its onderwerpen from. */
@@ -74,7 +76,9 @@ async function laadBronnen(plek: Plek, v: OnderwerpVraag): Promise<(KeuzeBron & 
   return Promise.all(
     [...per].map(async ([programma, jaarlagen]) => {
       const vraag = { ...plek, schooljaar: v.schooljaar };
-      const plan = planVan(await window.maatwerk.leerlijnLijst(vraag, programma), programma);
+      const plan = v.zonderLeerlijn
+        ? { hoofdstukken: [] }
+        : planVan(await window.maatwerk.leerlijnLijst(vraag, programma), programma);
       return { ...namen, vak: plek.vak, soorten: [plek.schoolsoort], jaarlagen, programma, plan };
     }),
   );

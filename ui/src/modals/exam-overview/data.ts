@@ -74,6 +74,8 @@ export interface ExamOverviewData {
   grades: number[];
   graded: Graded[];
   attempts: StatAttempt[];
+  /** The group that a student counts in: one of the exam's. */
+  groupOf: (s: Student) => Group | undefined;
   /** Per group (one group per student), by name. */
   groups: GroupStats[];
   /** The exam's observaties (in the summary also those only a resit has), by name. */
@@ -209,6 +211,7 @@ export async function loadExamOverview(
     grades,
     graded,
     attempts,
+    groupOf,
     groups: [...groupStats.values()].sort((a, b) => a.group.name.localeCompare(b.group.name)),
     observaties,
     obs,

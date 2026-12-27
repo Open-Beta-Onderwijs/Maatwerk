@@ -6,6 +6,7 @@
 .dlg--po-scores {
   /* 20% taller than 120 px for long category names (step 37, user). */
   --po-sc-head-h: 144px;
+  --slant-h: var(--po-sc-head-h);
   --po-sc-cover-h: 8px;
   width: 1320px;
 }
@@ -87,37 +88,14 @@
   width: 46px;
   padding: 0;
 }
-.po-sc-slant {
-  position: relative;
-  height: calc(var(--po-sc-head-h) - 8px);
-}
-.po-sc-slant > span {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  display: flex;
-  gap: 0.3em;
-  /* The longest label that fits the head at 55°; a longer name ends in "…" (full name in the
-     column's tooltip). */
-  max-width: calc((var(--po-sc-head-h) - 26px) * 1.22);
-  transform-origin: left bottom;
-  transform: rotate(-55deg);
-  white-space: nowrap;
-}
-.po-sc-cat-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .po-sc-max {
-  flex: none;
   color: var(--muted);
   font-weight: 400;
 }
-.po-sc-cat--bonus .po-sc-slant > span {
+.po-sc-cat--bonus .slant > span {
   color: var(--accent-text);
 }
-.po-sc-cat--diagnostisch .po-sc-slant > span {
+.po-sc-cat--diagnostisch .slant > span {
   color: var(--muted);
   font-style: italic;
 }

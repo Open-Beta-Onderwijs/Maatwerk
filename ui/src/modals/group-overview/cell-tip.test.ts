@@ -15,6 +15,7 @@ const col = (extra: Partial<Column> = {}): Column => ({
   po: false,
   total: false,
   diagnostic: false,
+  inGraphs: true,
   obsIds: [],
   periode: '1',
   ...extra,

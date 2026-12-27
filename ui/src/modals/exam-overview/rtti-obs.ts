@@ -17,7 +17,9 @@ import {
   rttiPercents,
   type StatAttempt,
 } from '../../domain/statistics';
-import type { Exam, ScoreRecord, Student } from '../../domain/types';
+import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
+import { inGraphsOfClasses } from '../../domain/class-exams';
+import { groupFitsExam } from '../../domain/vakken';
 import { emptyHtml, NOTE_ICON } from '../../overview/common';
 import { obsBarsHtml, obsGroupBarsHtml } from '../../overview/obs-bars';
 import { rttiCardHtml } from '../../overview/rtti-card';
@@ -119,6 +121,10 @@ function rttiGradeGroupsHtml(data: ExamOverviewData): string {
  * The verloop's points: per original test of the jaarlaag (no PO's), by volgnummer, the RTTI of
  * the attempts of that test by the students of its groups (`takersOf`), pooled. Tests without RTTI
  * points are left out.
+ *
+ * `classes`: the groepen of the open test. Only the tests they take are shown, and those a student of
+ * theirs made elsewhere that fit one of them (M5 decisions 142, 146 and 150); without any there is
+ * nothing to go by, so all. `current`: the open test itself (the original), always shown.
  */
 export async function verloopPoints(
   exams: Exam[],
@@ -126,12 +132,25 @@ export async function verloopPoints(
   students: Student[],
   scoresOf: (s: Student) => Promise<ScoreRecord | null>,
   takersOf: (exam: Exam) => ReadonlySet<string> | null = () => null,
+  classes: readonly Group[] = [],
+  current?: string,
 ): Promise<RttiLinePoint[]> {
-  const tests = exams
-    .filter((e) => String(e.jaarlaag) === jaarlaag && !e.parent_id && !isPo(e) && !isTotalExam(e))
-    .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));
   const recs: (ScoreRecord | null)[] = [];
   for (const s of students) recs.push(await scoresOf(s));
+  const ofJaarlaag = exams.filter(
+    (e) =>
+      String(e.jaarlaag) === jaarlaag &&
+      (!classes.length || e.id === current || classes.some((g) => groupFitsExam(g, e))),
+  );
+  const members = new Set(classes.flatMap((g) => g.student_ids.map(String)));
+  const own = recs.filter((_, i) => members.has(String(students[i]!.id)));
+  const shown = (e: Exam) =>
+    !classes.length ||
+    e.id === current ||
+    inGraphsOfClasses([e, ...ofJaarlaag.filter((r) => r.parent_id === e.id)], classes, own);
+  const tests = ofJaarlaag
+    .filter((e) => !e.parent_id && !isPo(e) && !isTotalExam(e) && shown(e))
+    .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));
   return tests
     .map((exam) => {
       const takers = takersOf(exam);

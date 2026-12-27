@@ -134,6 +134,8 @@ export interface LijstPagina {
   /** Reads the newest files and draws. */
   ververs(): Promise<void>;
   collega(wie: string, pad: string): void;
+  /** `school.json` changed. */
+  schoolGewijzigd?(): void;
   stop(): void;
 }
 
@@ -180,14 +182,19 @@ export async function renderPerLijst(
     else if (p.paden.includes(ev.relPath))
       void Sync.changedByName(ev).then((wie) => p?.collega(wie, ev.relPath));
   });
+  const offSchool = Sync.on('school', () => {
+    if (body.isConnected) p?.schoolGewijzigd?.();
+  });
   const stop = () => {
     off();
+    offSchool();
     p?.stop();
   };
   /** Before the first drawing: until then the page that was there goes on, and is told of changes. */
   const neemOver = (): boolean => {
     if (!nieuwste()) {
       off();
+      offSchool();
       return false;
     }
     eind.get(body)?.();

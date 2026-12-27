@@ -176,6 +176,45 @@ export function rttiGemHistory<H extends HistoryEntry>(history: H[], selected: s
     : history.filter((h) => h.exam.academic_year === selected && !h.exam.diagnostic);
 }
 
+/** How a question with several onderwerpen counts (`secties.<sectie>.onderwerpTelling`). */
+export type Telling = 'verdeeld' | 'vol';
+
+/** One link of a question: the line it counts on and the totals above it. */
+export interface TopicLink {
+  /** The points are divided within a vak. */
+  vak: string;
+  item: string;
+  totals: string[];
+}
+
+/** Per question id. */
+export type TopicLinks = Record<string, TopicLink[]>;
+
+export interface TopicPoints {
+  points: Points;
+  /** A whole percent; `NVT`: a question of 0 points. */
+  pct: number | 'NVT';
+}
+
+/** Per key of a line or total, only those with something to measure. */
+export interface TopicResults {
+  items: Record<string, TopicPoints>;
+  totals: Record<string, TopicPoints>;
+}
+
+/**
+ * Results per onderwerp of one exam (M5 decisions 143, 144) in one call: per student with their own
+ * `links` (an index), pooled per group (indexes of students), and per key the normal questions.
+ */
+export const topicResults = (
+  exam: Pick<Exam, 'id' | 'kind' | 'questions'>,
+  links: TopicLinks[],
+  students: { questionScores: QuestionScores; links: number }[],
+  groups: number[][],
+  telling?: Telling,
+): { students: TopicResults[]; groups: TopicResults[]; questions: Record<string, number> } =>
+  coreCall('topicResults', exam, links, students, groups, telling);
+
 export interface ClassQuestion {
   classAvg: number;
   classPct: number;

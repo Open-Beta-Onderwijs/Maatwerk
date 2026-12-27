@@ -71,7 +71,7 @@ Golden file format (logic):
 }
 ```
 
-A suite of Maatwerk's own rules (`categories`) has `decisions` ("M3 decisions 40, ...") instead of
+A suite of Maatwerk's own rules (`categories`, `onderwerpen`) has `decisions` ("M3 decisions 40, ...") instead of
 `reference`; its `rule` is a sentence.
 
 `rule` points into `docs/reference/business-rules.md` (`BR`) or `typst-contract.md` (`TC`).

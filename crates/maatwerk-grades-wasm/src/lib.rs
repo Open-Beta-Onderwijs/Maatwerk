@@ -12,12 +12,14 @@ mod abi;
 
 use maatwerk_grades as g;
 use maatwerk_grades::rtti::Attempt;
+use maatwerk_grades::topics::{Links, Telling, TopicAttempt, TopicResults};
 use maatwerk_grades::{
     Exam, Group, HistoryEntry, Override, PoGrading, PoLine, Question, ScoreRecord,
 };
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 
 use serde_json::Value;
 use serde_json::value::RawValue;
@@ -45,6 +47,70 @@ struct IndexedEntry {
     r#override: Option<Override>,
     #[serde(default)]
     po: Option<PoGrading>,
+}
+
+/// A student of `topicResults`: the scores and the index of the links that count for them.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TopicArg {
+    #[serde(default)]
+    question_scores: g::model::QuestionScores,
+    links: usize,
+}
+
+/// (exam, sets of links, students, groups as indexes of students, the sectie's choice).
+type TopicArgs = (
+    Exam,
+    Vec<Links>,
+    Vec<TopicArg>,
+    Vec<Vec<usize>>,
+    Option<Telling>,
+);
+
+/// The reply of `topicResults`: per student, per group, and the number of questions per key.
+#[derive(Serialize)]
+struct TopicsReply {
+    students: Vec<TopicResults>,
+    groups: Vec<TopicResults>,
+    questions: BTreeMap<String, u32>,
+}
+
+/// `topicResults`: an exam for all its students at once, each with one of the `links`; `groups`
+/// hold indexes of students.
+fn topics(
+    exam: &Exam,
+    links: &[Links],
+    students: &[TopicArg],
+    groups: &[Vec<usize>],
+    telling: Telling,
+) -> Result<TopicsReply, String> {
+    let attempts = students
+        .iter()
+        .map(|s| {
+            Ok(TopicAttempt {
+                exam,
+                scores: &s.question_scores,
+                links: links
+                    .get(s.links)
+                    .ok_or_else(|| format!("no links {}", s.links))?,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let pooled = |group: &Vec<usize>| {
+        let of = group
+            .iter()
+            .map(|&i| attempts.get(i).copied().ok_or(format!("no student {i}")))
+            .collect::<Result<Vec<_>, String>>()?;
+        Ok(g::topics::pooled_topics(&of, telling))
+    };
+    Ok(TopicsReply {
+        students: attempts
+            .iter()
+            .map(|a| g::topics::topic_results(a.exam, a.scores, a.links, telling))
+            .collect(),
+        groups: groups.iter().map(pooled).collect::<Result<_, String>>()?,
+        questions: g::topics::topic_questions(exam, &links.iter().collect::<Vec<_>>()),
+    })
 }
 
 fn exam_at(table: &[Exam], i: usize) -> Result<&Exam, String> {
@@ -297,6 +363,16 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
         "questionStats" => {
             let (list,): (Vec<AttemptArg>,) = parse(args)?;
             json(g::rtti::question_stats(&attempts(&list)))
+        }
+        "topicResults" => {
+            let (exam, links, students, groups, telling): TopicArgs = parse(pad(args, 5))?;
+            json(topics(
+                &exam,
+                &links,
+                &students,
+                &groups,
+                telling.unwrap_or_default(),
+            )?)
         }
         "classQuestions" => {
             let (questions, all): (Vec<Question>, Vec<g::model::QuestionScores>) = parse(args)?;
@@ -615,6 +691,11 @@ mod tests {
             ("rttiByGradeGroup", json!([attempt])),
             ("questionStats", json!([attempt])),
             ("gradeGroupLabels", json!([])),
+            ("topicResults", json!([exam(), [], [], []])),
+            (
+                "topicResults",
+                json!([exam(), [{}], [{"links": 0}], [[0], []], "vol"]),
+            ),
             ("adviceBracket", json!([5, 10, null])),
             ("adviceBracket", json!([5, 10, {"laag_midden": "x"}])),
             ("classQuestions", json!([[question], [{"q1": 8}]])),
@@ -750,6 +831,13 @@ mod tests {
         bad(call("nope", "[]"));
         bad(call("calcGrade", "not json"));
         bad(call("calcGrade", "[1]"));
+        for args in [
+            json!([exam(), [], [{"links": 0}], []]),
+            json!([exam(), [], [], [[0]]]),
+            json!([exam(), [], [], [], "half"]),
+        ] {
+            bad(call("topicResults", &args.to_string()));
+        }
         // Review 1.0 m38: a step other than 0,5 and 1 (0,05 divided by zero, and panicked).
         for step in ["0.05", "0", "0.25", "2", "-1", "null", "\"1\""] {
             bad(call("histogram", &format!("[[5.0], {step}]")));

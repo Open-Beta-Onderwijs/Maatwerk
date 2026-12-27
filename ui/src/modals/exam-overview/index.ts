@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The exam overview modal (F-11; design spec 4.6, board 46; PLAN-2 decisions 35, 36): tabs
-// Resultaten, Cijferverdeling, Boxplot cijfers, Vraaganalyse, RTTI-analyse and Observaties, each
-// rendered when first opened. The verzameloverzicht (best attempt over the original and its
-// resits, computed by the caller) is the same modal with Vraaganalyse and RTTI-analyse disabled.
+// Resultaten, Cijferverdeling, Boxplot cijfers, Vraaganalyse, RTTI-analyse, Onderwerpen (step M5.9)
+// and Observaties, each rendered when first opened. The verzameloverzicht (best attempt over the
+// original and its resits, computed by the caller) is the same modal with Vraaganalyse,
+// RTTI-analyse and Onderwerpen disabled.
 // R-05: was modals/toets-overzicht.js.
 
 import {
@@ -19,7 +20,7 @@ import { examFailCountText, formatFixed } from '../../domain/format';
 import { gradeBarColor } from '../../domain/grade-colors';
 import { stats } from '../../domain/statistics';
 import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
-import { examTakers } from '../../domain/vakken';
+import { examTakers, takesExam } from '../../domain/vakken';
 import { applyStyleData } from '../../utils/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
@@ -34,13 +35,22 @@ import {
   type BestEntry,
   type ExamOverviewData,
 } from './data';
-import { resultatenHtml } from './resultaten';
+import { tellingVan } from '../../domain/onderwerp-resultaten';
+import type { OnderwerpStand } from '../../store/onderwerpen';
+import { laadExamOnderwerpen, onderwerpenHtml } from './onderwerpen';
+import { resultatenHtml, type Section } from './resultaten';
 import { observatiesHtml, rttiHtml, verloopHtml, verloopPoints } from './rtti-obs';
 import { compareStudents, fullName } from '../../domain/ids';
 import { isTotalExam } from '../../domain/total-exam';
 
 type TabId =
-  'resultaten' | 'cijferverdeling' | 'boxplots' | 'vraaganalyse' | 'rtti-analyse' | 'observaties';
+  | 'resultaten'
+  | 'cijferverdeling'
+  | 'boxplots'
+  | 'vraaganalyse'
+  | 'rtti-analyse'
+  | 'onderwerpen'
+  | 'observaties';
 
 const ONLY_INDIVIDUAL =
   'Dit tabblad is alleen beschikbaar voor individuele toetsen, niet voor het verzameloverzicht.';
@@ -48,9 +58,9 @@ const ONLY_INDIVIDUAL =
  * Off in the verzameloverzicht: the attempts' questions differ. Observaties stay on: every attempt
  * shares them, so the tab counts those of the attempt that counts (user 2026-11-22).
  */
-const SUMMARY_DISABLED = new Set<TabId>(['vraaganalyse', 'rtti-analyse']);
+const SUMMARY_DISABLED = new Set<TabId>(['vraaganalyse', 'rtti-analyse', 'onderwerpen']);
 const ONLY_QUESTIONS =
-  'Dit tabblad is niet beschikbaar voor een toets met alleen een puntentotaal: die heeft geen losse vragen en geen RTTI.';
+  'Dit tabblad is niet beschikbaar voor een toets met alleen een puntentotaal: die heeft geen losse vragen, geen RTTI en geen onderwerpen.';
 const EXAM_DELETED = 'Deze toets is verwijderd door een collega.';
 
 export interface OverviewTab {
@@ -61,8 +71,8 @@ export interface OverviewTab {
 }
 
 /**
- * The tabs, with Vraaganalyse and RTTI-analyse greyed out for the verzameloverzicht and for an
- * "alleen puntentotaal" exam (F-37, decision 99); the tooltip says why.
+ * The tabs, with Vraaganalyse, RTTI-analyse and Onderwerpen greyed out for the verzameloverzicht and
+ * for an "alleen puntentotaal" exam (F-37, decision 99); the tooltip says why.
  */
 export function overviewTabs(exam: Exam, isSummary: boolean): OverviewTab[] {
   const reason = isTotalExam(exam) ? ONLY_QUESTIONS : isSummary ? ONLY_INDIVIDUAL : null;
@@ -73,11 +83,21 @@ export function overviewTabs(exam: Exam, isSummary: boolean): OverviewTab[] {
       { id: 'boxplots', label: 'Boxplot cijfers' },
       { id: 'vraaganalyse', label: 'Vraaganalyse' },
       { id: 'rtti-analyse', label: 'RTTI-analyse' },
+      { id: 'onderwerpen', label: 'Onderwerpen' },
       { id: 'observaties', label: 'Observaties' },
     ] as OverviewTab[]
   ).map((t) =>
     reason && SUMMARY_DISABLED.has(t.id) ? { ...t, disabled: true, title: reason } : t,
   );
+}
+
+/** How the sectie lets a question with several onderwerpen count (M5 decision 51). */
+const telling = (exam: Exam) => tellingVan(Store.getSchoolSync().secties?.[exam.subject ?? '']);
+
+/** The tab Onderwerpen of the window that a refresh replaces: its lists, read again, and its place. */
+interface OnderwerpenVoor {
+  stand: OnderwerpStand;
+  links: number;
 }
 
 function summaryHtml(data: ExamOverviewData): string {
@@ -101,6 +121,7 @@ export async function openExamOverviewModal(
   isSummary = false,
   initialTab: TabId = 'resultaten',
   prefetched?: ExamOverviewData,
+  voor: OnderwerpenVoor | null = null,
 ): Promise<void> {
   // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
   const exam =
@@ -128,6 +149,47 @@ export async function openExamOverviewModal(
   let step: HistStep = 0.5;
   const rendered = new Set<TabId>();
 
+  function sectionsOf(d: ExamOverviewData): Section[] {
+    const sections = examGroups(exam!, year).map((g) => ({
+      name: `Groep ${g.name}`,
+      students: groupStudentsOf(g, d.students),
+    }));
+    // Nobody in its groups: everyone counts (M3 decision 98), so everyone with data is listed.
+    if (!sections.some((s) => s.students.length))
+      sections.push({
+        name: 'Niet in een groep van deze toets',
+        students: d.students.filter((s) => d.byStudent.has(String(s.id))).sort(compareStudents),
+      });
+    return sections;
+  }
+
+  /** How far the table of the tab Onderwerpen is scrolled sideways. */
+  const linksVan = (el: HTMLElement) => el.querySelector('.xo-ow-scroll')?.scrollLeft ?? 0;
+  function toonOnderwerpen(pane: HTMLElement, html: string, links = linksVan(pane)): void {
+    pane.innerHTML = html;
+    applyStyleData(pane);
+    const tabel = pane.querySelector('.xo-ow-scroll');
+    if (tabel) tabel.scrollLeft = links;
+  }
+
+  let onderwerpLezing = 0;
+  /** Reads the lists first; of two readings the last one is shown. */
+  async function renderOnderwerpen(pane: HTMLElement, d: ExamOverviewData): Promise<void> {
+    const maak = (stand: OnderwerpStand) =>
+      onderwerpenHtml(d, sectionsOf(d), stand, telling(d.exam), nameOf);
+    const nr = ++onderwerpLezing;
+    // A refresh has read them already: at once, so the window keeps its place.
+    if (voor) {
+      const { stand, links } = voor;
+      voor = null;
+      return toonOnderwerpen(pane, maak(stand), links);
+    }
+    const html = await laadExamOnderwerpen(d.exam, year)
+      .then(maak)
+      .catch(() => emptyHtml(LOAD_FAILED));
+    if (nr === onderwerpLezing && pane.isConnected) toonOnderwerpen(pane, html);
+  }
+
   function render(tab: TabId) {
     if (!data || !root || rendered.has(tab)) return;
     const pane = root.querySelector<HTMLElement>(`#tab-${tab}`);
@@ -135,22 +197,12 @@ export async function openExamOverviewModal(
     rendered.add(tab);
     const d = data;
     if (tab === 'resultaten') {
-      const students = d.students;
-      const sections = examGroups(exam!, year).map((g) => ({
-        name: `Groep ${g.name}`,
-        students: groupStudentsOf(g, students),
-      }));
-      // Nobody in its groups: everyone counts (M3 decision 98), so everyone with data is listed.
-      if (!sections.some((s) => s.students.length))
-        sections.push({
-          name: 'Niet in een groep van deze toets',
-          students: students.filter((s) => d.byStudent.has(String(s.id))).sort(compareStudents),
-        });
-      pane.innerHTML = resultatenHtml(d, sections, nameOf);
+      pane.innerHTML = resultatenHtml(d, sectionsOf(d), nameOf);
       keepNameColumnFitted(pane);
     } else if (tab === 'cijferverdeling') pane.innerHTML = verdelingHtml(d, step);
     else if (tab === 'boxplots') pane.innerHTML = boxHtml(d, nameOf);
     else if (tab === 'vraaganalyse') pane.innerHTML = vraagHtml(d);
+    else if (tab === 'onderwerpen') void renderOnderwerpen(pane, d);
     else if (tab === 'observaties') pane.innerHTML = observatiesHtml(d);
     else {
       pane.innerHTML = rttiHtml(d);
@@ -158,12 +210,15 @@ export async function openExamOverviewModal(
       if (host) {
         const width = host.clientWidth;
         const current = exam!.parent_id ?? exam!.id;
+        const groups = Store.getGroupsSync(year) as Group[];
         void verloopPoints(
           Store.getExamsSync(year) as Exam[],
           String(exam!.jaarlaag ?? ''),
           Store.getStudentsSync(year) as Student[],
           async (s) => (await Store.getStudentScores(s.id, year)) as ScoreRecord | null,
-          (e) => examTakers(e, Store.getGroupsSync(year) as Group[]),
+          (e) => examTakers(e, groups),
+          groups.filter((g) => takesExam(g, exam!)),
+          current,
         )
           .then((points) => {
             if (!host.isConnected) return;
@@ -219,6 +274,16 @@ export async function openExamOverviewModal(
           }
         }
       });
+      // The lists of the sectie: another name, a moved onderwerp, or one that came in.
+      const onderwerpenOpnieuw = () => {
+        const pane = el.querySelector<HTMLElement>('#tab-onderwerpen');
+        if (pane && data && rendered.has('onderwerpen')) void renderOnderwerpen(pane, data);
+      };
+      onModalSync('other', (ev) => {
+        if (ev.relPath.startsWith('eindtermen/')) onderwerpenOpnieuw();
+      });
+      // How a question with several onderwerpen counts.
+      onModalSync('school', onderwerpenOpnieuw);
       // Background changes: new scores or edits of this exam refresh the overview silently on
       // the same tab. (The verzameloverzicht is computed by the caller, so it is not refreshed.)
       if (!scoreOverride) {
@@ -228,9 +293,15 @@ export async function openExamOverviewModal(
         const refresh = modalRefresher(async () => {
           const fresh = await reloadExamOverview(examId, year, isSummary).catch(() => null);
           if (fresh === 'gone') return () => showReloadNotice(EXAM_DELETED, closeModal);
-          return fresh
-            ? () => openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh)
-            : null;
+          if (!fresh) return null;
+          const stand =
+            currentTab() === 'onderwerpen'
+              ? await laadExamOnderwerpen(fresh.exam, year).catch(() => null)
+              : null;
+          return () => {
+            const nu = stand && { stand, links: linksVan(el) };
+            return openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh, nu);
+          };
         });
         onModalSync('scores', (ev) => {
           if (ev.year === year && ev.subject === Store.getActiveSubject()) refresh();

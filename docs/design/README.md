@@ -481,7 +481,8 @@ lazy-loaded with placeholders (3.4):
    weighted year average, as on the card and the rapport, decision 12) and "SE" (examendossier
    average; only for groups whose tests count for an examendossier). JAAR columns on `--foot`. A
    test that the group does not take (M3 decision 47) has a column only when one of its students has
-   data for it.
+   data for it, here and in Observaties; the graphs (tabs 2 to 4) have it only when it is for the vak and
+   every schoolsoort of the group, as a toets of the parallel class (M5 decisions 146, 148, 150).
    Names as links with "· leerlingnummer" and the trend arrow. Grade pills; diagnostic tests
    grey italic and out of the averages. One column per original test with the attempt that
    counts and the resit dot (3.10). A PO cell is the student's PO grade; a student not in a
@@ -501,7 +502,7 @@ lazy-loaded with placeholders (3.4):
 
 Title "Overzicht: <toets>" with the test badge, subtitle "Jaarlaag <n> · <jaar>", summary line
 "<n> leerlingen · ● 6,4 ± 1,4 · 30% onvoldoende". Tabs: Resultaten, Cijferverdeling, Boxplot
-cijfers, Vraaganalyse, RTTI-analyse, Observaties.
+cijfers, Vraaganalyse, RTTI-analyse, Onderwerpen, Observaties.
 
 1. **Resultaten:** one table with a sticky `thead`; a heading row per group ("Groep 5A · 12
    leerlingen"); columns Naam, Totaal ("34 / 50"), Cijfer, an icon column per linked observatie
@@ -513,10 +514,24 @@ cijfers, Vraaganalyse, RTTI-analyse, Observaties.
    (name, max points, bar in the question's RTTI colour, percentage). Card "Score per vraag, per
    groep": a thin bar per group under each question, group legend.
 5. **RTTI-analyse:** RTTI cards for Alle leerlingen and each group (three per row), then the
-   RTTI-verloop of the jaarlaag over this school year with this test highlighted (3.10).
+   RTTI-verloop of the jaarlaag over this school year with this test highlighted (3.10): only the
+   tests that a groep of this test takes, and what a student of it made in another class when that fits
+   the group, as in the groepsoverzicht (M5 decisions 142, 146 and 150).
    Every tab counts the students of the groups that take the test (M3 decision 47), and so does each
    point of the RTTI-verloop for its own test.
-6. **Observaties:** three cards. "Observaties, alle leerlingen": observatie bars (percentage of
+6. **Onderwerpen** (M5.9, board 144 A, mock 148 A `M5OverzichtScherm.dc.html`): the results per onderwerp (grade rules, decision 36).
+   Card "Score per onderwerp, alle leerlingen", right "Verdeelde punten · 12 leerlingen" (the choice of the sectie, 4.21;
+   students with a score): per subdomein a bold row with its code, number of questions and total, without a bar; under it
+   its onderwerpen with "n vragen", a 13 px bar and the percentage; "Heel subdomein" last, "Onbekend onderwerp" at the
+   bottom in no subdomein. Bars: from 80% `#5DB97B`, from 55% `#F2C94C`, else `#E5736B`; own domeinen in `--eigen`. An onderwerp of
+   only bonus or diagnostic questions has no row. A line says how many questions have no onderwerp. Card "Per
+   leerling": a column of 52 px per onderwerp with a heading slanted at −55° as in Scores invoeren of a PO (4.13;
+   `slant-head.css`): the code whole ("C2 Kettingregel"), a long name cut off with "…" and whole in the tooltip, own
+   domeinen in `--eigen` (M5 decision 153); a section per group as in Resultaten, cells tinted in the
+   same steps (`--topic-high`, `-mid`, `-low`) with the points as tooltip, "—" without a result, and a row GROEP (the
+   points of the group together). A wide exam scrolls sideways, the names stay. An exam of two vakken: both cards per vak.
+   When a list cannot be read the tab says so and shows no percentages.
+7. **Observaties:** three cards. "Observaties, alle leerlingen": observatie bars (percentage of
    the students with a score). "Observaties per groep": a bar per group under each observatie,
    "n (p%)" of that group, group legend. "Observaties per cijfergroep": legend <4, 4-5, 5-6,
    6-7, 7-8, ≥8 (as `maatwerk-grades::grade_group`) with the group sizes, then a card per
@@ -525,7 +540,7 @@ cijfers, Vraaganalyse, RTTI-analyse, Observaties.
 
 **Verzameloverzicht** (best attempt over the original and its resits): the same modal; Cijfer
 shows the resit dot directly right of the grade, an empty column keeps space before the
-observatie icons; Vraaganalyse, RTTI-analyse and Observaties are disabled with the existing
+observatie icons; Vraaganalyse, RTTI-analyse and Onderwerpen are disabled with the existing
 tooltip.
 
 ### 4.7 Toetsen (V-11, F-12, F-27; boards 55, 56)
@@ -1064,6 +1079,9 @@ onderwerpen laden…" (only with suggestions). Every change saves at once.
   counted (M5 decision 141).
 - New suggestions are dashed chips with "Nieuw" and "Toevoegen"; an amber bar counts what is new or ends and opens
   "Wijzigingen bekijken". A docent sees "Vervalt", not what is new.
+- Last the card "Toetsvragen met meer onderwerpen" (M5.9): Verdeelde punten or Volle punten as two radio cards, each with
+  what it does to a vraag of 4 punten and the calculated example (Kettingregel 75% or 67%, Raaklijnen 50%). For the whole
+  sectie, saved at once; it does not ask for Maatwerk 1.5, as 1.3 keeps the field. A docent sees the choice.
 - A colleague changed the list: an amber bar with "Opnieuw laden", which keeps what is typed. Saving without it works on
   the newest list.
 

@@ -21,7 +21,7 @@ import {
 import { classVak } from '../../domain/category-sections';
 import { classOfStudents } from '../../domain/cohorts';
 import { groupFitsExam } from '../../domain/vakken';
-import { hasData } from '../../domain/has-data';
+import { familyOfClasses, inGraphsOfClasses } from '../../domain/class-exams';
 import {
   isFailShown,
   pooledRtti,
@@ -48,6 +48,8 @@ export interface Column {
   /** An "alleen puntentotaal" original (decision 99): no RTTI. */
   total: boolean;
   diagnostic: boolean;
+  /** In the graphs too; else a student brought it along and it does not fit: only the tables have it. */
+  inGraphs: boolean;
   /** The observaties linked to any attempt (a PO: the rubric's and every category's too). */
   obsIds: string[];
   periode: string;
@@ -126,7 +128,7 @@ function periodeOf(e: Exam): string {
  * The columns: originals of the jaarlaag with a volgnummer, by volgnummer, resits attached. A
  * class shows only the tests of its vak (user, 2026-12-10), a cohort those of its classes. A test
  * that none of the `classes` takes (M3 decision 47) is left out, unless a student here has data
- * for it.
+ * for it; the graphs have that one only when it fits a class (`graphModel`).
  */
 export function columnsOf(
   group: Group,
@@ -134,24 +136,18 @@ export function columnsOf(
   classes: readonly Group[] = [group],
   records: ReadonlyMap<string, ScoreRecord | null> = new Map(),
 ): Column[] {
-  const shown = (attempts: Exam[]) =>
-    attempts.some(
-      (e) =>
-        !e.groepen ||
-        classes.some((g) => e.groepen!.includes(g.id)) ||
-        [...records.values()].some((r) => hasData(r, e.id)),
-    );
   const exams = yearExams
     .filter((e) => String(e.jaarlaag) === String(group.jaarlaag ?? '') && e.volgnummer)
     .filter((e) => classes.some((g) => groupFitsExam(g, e)))
     .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));
   const originals = exams.filter((e) => !e.parent_id);
+  const recs = [...records.values()];
   const cols = originals.flatMap((original) => {
     const resits = exams
       .filter((e) => e.parent_id === original.id)
       .sort((a, b) => (a.attempt ?? 1) - (b.attempt ?? 1));
     const attempts = [original, ...resits];
-    if (!shown(attempts)) return [];
+    if (!familyOfClasses(attempts, classes, recs)) return [];
     const po = isPo(original);
     const obsIds = [
       ...new Set(attempts.flatMap((e) => (po ? poObsIds(e, rubricOf(e)) : (e.obs_ids ?? [])))),
@@ -163,6 +159,7 @@ export function columnsOf(
       po,
       total: !po && isTotalExam(original),
       diagnostic: !!original.diagnostic,
+      inGraphs: inGraphsOfClasses(attempts, classes, recs),
       obsIds,
       periode: periodeOf(original),
     };
@@ -215,6 +212,17 @@ function cellOf(col: Column, student: Student, rec: ScoreRecord | null | undefin
   };
 }
 
+function periodesOf(columns: readonly Column[]): GroupModel['periodes'] {
+  const periodes: { label: string; span: number }[] = [];
+  for (const c of columns) {
+    const label = c.periode === '—' ? 'GEEN PERIODE' : `PERIODE ${c.periode}`;
+    const last = periodes[periodes.length - 1];
+    if (last?.label === label) last.span++;
+    else periodes.push({ label, span: 1 });
+  }
+  return periodes;
+}
+
 export function buildGroupModel({
   group,
   students,
@@ -245,15 +253,23 @@ export function buildGroupModel({
       trend: (numbers ? n?.trend : trend(ownExams, rec))?.level ?? null,
     };
   });
-  const periodes: { label: string; span: number }[] = [];
-  for (const c of columns) {
-    const label = c.periode === '—' ? 'GEEN PERIODE' : `PERIODE ${c.periode}`;
-    const last = periodes[periodes.length - 1];
-    if (last?.label === label) last.span++;
-    else periodes.push({ label, span: 1 });
-  }
   const showSe = isUpperSchool(group.jaarlaag) || columns.some((c) => c.original.type === 'pta');
-  return { group, columns, rows, periodes, showSe, formats };
+  return { group, columns, rows, periodes: periodesOf(columns), showSe, formats };
+}
+
+/**
+ * The model for the graphs (Cijferverdeling, Boxplot, RTTI-analyse): the tests that the classes take,
+ * and of those a student made in another class only what fits (M5 decisions 146, 148 and 150). The
+ * averages stay.
+ */
+export function graphModel(m: GroupModel): GroupModel {
+  if (m.columns.every((c) => c.inGraphs)) return m;
+  const columns = m.columns.filter((c) => c.inGraphs);
+  const rows = m.rows.map((r) => ({
+    ...r,
+    cells: r.cells.filter((_, j) => m.columns[j]!.inGraphs),
+  }));
+  return { ...m, columns, rows, periodes: periodesOf(columns) };
 }
 
 /**

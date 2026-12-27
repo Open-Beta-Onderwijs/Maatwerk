@@ -1,6 +1,6 @@
 - 'dialog "Overzicht: Toets H2"':
   - banner:
-    - text: /\d+/
+    - text: HV302
     - 'heading "Overzicht: Toets H2" [level=2]'
     - paragraph: /Jaarlaag 3 · \d+-\d+/
     - button "Sluiten"
@@ -10,6 +10,7 @@
       - tab "Boxplot cijfers"
       - tab "Vraaganalyse" [selected]
       - tab "RTTI-analyse"
+      - tab "Onderwerpen"
       - tab "Observaties"
   - paragraph: /8 leerlingen · \d+,\d+ ± \d+,\d+ · 7 onvoldoendes \(\d+%\)/
   - tabpanel:
