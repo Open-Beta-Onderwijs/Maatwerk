@@ -446,7 +446,7 @@ test.describe('PO verzameloverzicht (F-32)', () => {
       description: 'HERKANSING',
       attempt: 2,
       volgnummer: undefined,
-      projectgroepen: [{ id: 'pg-1', naam: 'Valtoren', student_ids: ['900002'] }],
+      projectgroepen: [{ id: 'pg-1', naam: 'Valtoren', student_ids: ['900003'] }],
     });
     const rel = `${YEAR}/scores/nat/900003.json`;
     const rec = files[rel] as { scores: Record<string, unknown> };
