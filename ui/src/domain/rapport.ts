@@ -23,13 +23,18 @@ import {
   ranking,
   rapportBin,
   rapportBins,
+  rapportTopics,
   rapportTotals,
   studentGroup,
   type ClassQuestion,
   pct,
   scorePoints,
+  type Telling,
+  type TopicLinks,
 } from './statistics';
 import { compareStudents, fullName, studentJaarlaag } from './ids';
+import type { Onderwerpen } from './onderwerp-keuze';
+import { onderwerpIndeling, type OnderwerpIndeling } from './onderwerp-resultaten';
 import { examQuestionLabels } from './question-structure';
 import { isTotalExam } from './total-exam';
 import {
@@ -132,6 +137,85 @@ function assembleVragen(
     };
   });
   return total ? rows.filter((v) => v.kind === 'normal' || v.max > 0) : rows;
+}
+
+/** A line of the block Onderwerpen (M5 decisions 57, 158 to 162). */
+export interface RapportOnderwerp {
+  naam: string;
+  /** The labels of its normal questions: "I1, III10". */
+  vragen: string;
+  /** Points with one decimal, for the graph. */
+  score: number;
+  max: number;
+  /** Whole, from the unrounded points. */
+  pct: number;
+  /** Null ("—", no diamond) when one of its questions has no result of the class. */
+  class_avg: number | null;
+  class_pct: number | null;
+  dot_color: string;
+}
+
+export interface RapportOnderwerpen {
+  rijen: RapportOnderwerp[];
+  /** Verdeelde punten, and a question counts for more than one: a line explains the parts. */
+  verdeeld: boolean;
+}
+
+/** What the questions of the exam are linked to, and how the sectie counts them. */
+export interface OnderwerpInput {
+  onderwerpen: Onderwerpen;
+  telling: Telling;
+}
+
+/** The labels of the normal questions per line. */
+function vragenPerLijn(exam: Exam, links: TopicLinks): Map<string, string[]> {
+  const labels = examQuestionLabels(exam);
+  const uit = new Map<string, string[]>();
+  for (const q of exam.questions.filter((x) => qKind(x) === 'normal'))
+    for (const { item } of links[q.id] ?? [])
+      uit.set(item, [...(uit.get(item) ?? []), labels.get(q.id) ?? q.id]);
+  return uit;
+}
+
+/**
+ * The block Onderwerpen of one student: the lines of their own schoolsoorten and vak, in the order
+ * of the list. An unknown onderwerp keeps its part and has no line (M5 decision 159). Null without
+ * a line. `all`: the scores of the class, as for the Scoretabel.
+ */
+function assembleOnderwerpen(
+  exam: Exam,
+  indeling: OnderwerpIndeling,
+  telling: Telling,
+  student: { schoolsoorten: readonly string[]; vak: string | null },
+  questionScores: QuestionScores,
+  all: QuestionScores[],
+): RapportOnderwerpen | null {
+  const links = indeling.links(student);
+  const punten = rapportTopics(exam, questionScores, all, links, telling);
+  const vragen = vragenPerLijn(exam, links);
+  const regels = indeling.regels(student).filter((r) => punten[r.key]?.pct != null);
+  const vakken = new Set(regels.map((r) => r.vak));
+  const rijen = regels.map(({ key, vak, naam }): RapportOnderwerp => {
+    const p = punten[key]!;
+    return {
+      // Only when the student's own vak is not known.
+      naam: vakken.size > 1 ? `${naam} (${vakNaam(vak)})` : naam,
+      vragen: (vragen.get(key) ?? []).join(', '),
+      score: p.scored,
+      max: p.max,
+      pct: p.pct!,
+      class_avg: p.classAvg,
+      class_pct: p.classPct,
+      dot_color: scoreDotColor(p.scored, p.max),
+    };
+  });
+  if (!rijen.length) return null;
+  // The points of a question are divided within one vak.
+  const gedeeld = exam.questions.some((q) => {
+    const perVak = (links[q.id] ?? []).map((l) => l.vak);
+    return qKind(q) === 'normal' && new Set(perVak).size < perVak.length;
+  });
+  return { rijen, verdeeld: telling === 'verdeeld' && gedeeld };
 }
 
 /** The name of a sectie ("Wiskunde") or, for a vak key, of the vak. */
@@ -333,6 +417,8 @@ export interface RapportInput {
   adviesData: AdviesData;
   /** An exam of several vakken: per vak its own advice file, when it has one. */
   adviesByVak?: Record<string, AdviesData>;
+  /** For the block Onderwerpen; without it no student has one. */
+  onderwerpen?: OnderwerpInput | null;
 }
 
 /**
@@ -358,6 +444,7 @@ export function buildRapportData({
   observaties,
   adviesData,
   adviesByVak = {},
+  onderwerpen = null,
 }: RapportInput) {
   const examId = exam.id;
   const takers = examTakers(exam, groups);
@@ -430,7 +517,24 @@ export function buildRapportData({
     ? Math.max(...exam.questions.map((q) => q.max_points))
     : 1;
 
+  const indeling =
+    onderwerpen && !isTotalExam(exam)
+      ? onderwerpIndeling(exam.questions, onderwerpen.onderwerpen)
+      : null;
+
   const studentData = entries.map((e) => {
+    // Under the Scoretabel, so not without scores.
+    const blok =
+      indeling && e.hasScores
+        ? assembleOnderwerpen(
+            exam,
+            indeling,
+            onderwerpen!.telling,
+            { schoolsoorten: e.student.schoolsoort ?? [], vak: e.group?.vak ?? null },
+            e.questionScores,
+            allQuestionScores,
+          )
+        : null;
     const vragen = assembleVragen(exam, e.questionScores, classResults);
     const totals = rapportTotals(exam, e.questionScores);
     // An overwritten grade without scores has no advice per category (decision 6).
@@ -453,6 +557,7 @@ export function buildRapportData({
       score_pct: e.normalMax > 0 ? pct(e.scored, e.normalMax) : null,
       grade_bin: e.grade === null ? null : rapportBin(e.grade),
       vragen: e.hasScores ? vragen : [],
+      ...(blok ? { onderwerpen: blok } : {}),
       observaties: e.observaties,
       leeradvies_rows: buildLeeradviesRows(adviceTotals, e.advies, e.observaties),
       // A test of several vakken: the uitleg of the student's own (decision 188); the
