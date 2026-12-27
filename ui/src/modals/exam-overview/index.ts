@@ -19,7 +19,7 @@ import { examFailCountText, formatFixed } from '../../domain/format';
 import { gradeBarColor } from '../../domain/grade-colors';
 import { stats } from '../../domain/statistics';
 import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
-import { examTakers } from '../../domain/vakken';
+import { examTakers, takesExam } from '../../domain/vakken';
 import { applyStyleData } from '../../utils/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
@@ -158,12 +158,14 @@ export async function openExamOverviewModal(
       if (host) {
         const width = host.clientWidth;
         const current = exam!.parent_id ?? exam!.id;
+        const groups = Store.getGroupsSync(year) as Group[];
         void verloopPoints(
           Store.getExamsSync(year) as Exam[],
           String(exam!.jaarlaag ?? ''),
           Store.getStudentsSync(year) as Student[],
           async (s) => (await Store.getStudentScores(s.id, year)) as ScoreRecord | null,
-          (e) => examTakers(e, Store.getGroupsSync(year) as Group[]),
+          (e) => examTakers(e, groups),
+          groups.filter((g) => takesExam(g, exam!)),
         )
           .then((points) => {
             if (!host.isConnected) return;

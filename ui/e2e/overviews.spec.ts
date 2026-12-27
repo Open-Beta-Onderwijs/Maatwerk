@@ -324,6 +324,40 @@ async function openPoOverview(page: Page) {
   return d;
 }
 
+test('the RTTI-verloop has only the toetsen that the groepen of the open toets take (M5 decision 142)', async ({
+  page,
+}) => {
+  const h2 = `nat-toets-h2-${YEAR}`;
+  await page.goto('/');
+  const base = await readMockJson<object>(page, `${YEAR}/exams/${h2}.json`);
+  // Two more toetsen, each of one klas and made by one student of it.
+  const files: Record<string, unknown> = {};
+  for (const [id, volgnummer, groep, student] of [
+    ['cluster', 307, `3-nat-cluster-${YEAR}`, '900001'],
+    ['klas', 308, `3a-nat-${YEAR}`, '900002'],
+  ] as const) {
+    files[`${YEAR}/exams/${id}.json`] = { ...base, id, title: id, volgnummer, groepen: [groep] };
+    const rel = `${YEAR}/scores/nat/${student}.json`;
+    const rec = await readMockJson<{ scores: Record<string, object> }>(page, rel);
+    files[rel] = { ...rec, scores: { ...rec.scores, [id]: rec.scores[h2] } };
+  }
+  await seedFiles(page, files);
+  await login(page);
+  await screen(page, 'toetsen');
+  const badges = async (id: string) => {
+    await page.locator(`[data-action="exam-overview"][data-examid="${id}"]`).first().click();
+    const d = page.locator('.dlg').last();
+    await d.locator('[data-tab="rtti-analyse"]').click();
+    await expect(d.locator('.ov-rline__hl')).toBeAttached();
+    const text = (await d.locator('.xo-verloop__chart').textContent()) ?? '';
+    await d.getByRole('button', { name: 'Sluiten' }).click();
+    return ['HV302', 'HV307', 'HV308'].filter((badge) => text.includes(badge));
+  };
+  expect(await badges('cluster')).toEqual(['HV302', 'HV307']);
+  // H2 is of both klassen.
+  expect(await badges(h2)).toEqual(['HV302', 'HV307', 'HV308']);
+});
+
 test.describe('PO verzameloverzicht (F-32)', () => {
   test('the Verzamelkaart opens the overview over the attempt that counts, with the H dot', async ({
     page,

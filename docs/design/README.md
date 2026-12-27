@@ -513,7 +513,8 @@ cijfers, Vraaganalyse, RTTI-analyse, Observaties.
    (name, max points, bar in the question's RTTI colour, percentage). Card "Score per vraag, per
    groep": a thin bar per group under each question, group legend.
 5. **RTTI-analyse:** RTTI cards for Alle leerlingen and each group (three per row), then the
-   RTTI-verloop of the jaarlaag over this school year with this test highlighted (3.10).
+   RTTI-verloop of the jaarlaag over this school year with this test highlighted (3.10): only the
+   tests that a groep of this test takes, as in the groepsoverzicht (M5 decision 142).
    Every tab counts the students of the groups that take the test (M3 decision 47), and so does each
    point of the RTTI-verloop for its own test.
 6. **Observaties:** three cards. "Observaties, alle leerlingen": observatie bars (percentage of

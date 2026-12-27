@@ -21,7 +21,7 @@ import {
 import { classVak } from '../../domain/category-sections';
 import { classOfStudents } from '../../domain/cohorts';
 import { groupFitsExam } from '../../domain/vakken';
-import { hasData } from '../../domain/has-data';
+import { familyOfClasses } from '../../domain/class-exams';
 import {
   isFailShown,
   pooledRtti,
@@ -134,13 +134,6 @@ export function columnsOf(
   classes: readonly Group[] = [group],
   records: ReadonlyMap<string, ScoreRecord | null> = new Map(),
 ): Column[] {
-  const shown = (attempts: Exam[]) =>
-    attempts.some(
-      (e) =>
-        !e.groepen ||
-        classes.some((g) => e.groepen!.includes(g.id)) ||
-        [...records.values()].some((r) => hasData(r, e.id)),
-    );
   const exams = yearExams
     .filter((e) => String(e.jaarlaag) === String(group.jaarlaag ?? '') && e.volgnummer)
     .filter((e) => classes.some((g) => groupFitsExam(g, e)))
@@ -151,7 +144,7 @@ export function columnsOf(
       .filter((e) => e.parent_id === original.id)
       .sort((a, b) => (a.attempt ?? 1) - (b.attempt ?? 1));
     const attempts = [original, ...resits];
-    if (!shown(attempts)) return [];
+    if (!familyOfClasses(attempts, classes, [...records.values()])) return [];
     const po = isPo(original);
     const obsIds = [
       ...new Set(attempts.flatMap((e) => (po ? poObsIds(e, rubricOf(e)) : (e.obs_ids ?? [])))),

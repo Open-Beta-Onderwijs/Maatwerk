@@ -181,6 +181,8 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-17** (1.5, stop 2 of M5.8) Toets bewerken of a toets **with scores**: note three grades. Link an onderwerp to one vraag, and one to
       several at once: no question about the scores, and the grades are the same. The first group of the picker is what the leerlijn has for the klas and
       periode. In a havo / vwo toets an onderwerp of both stands there once. A new poging with "Vragen van het origineel overnemen" has them too.
+- [ ] **M-TOE-18** (1.5, M5.9) "Overzicht openen" of a toets of a havo/vwo klas, tab RTTI-analyse: "RTTI-verloop dit schooljaar" has only
+      the toetsen that this klas takes, the same ones as the RTTI-verloop in the groepsoverzicht. No toets of only a havo or a vwo klas.
 - [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, with onderwerpen, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
       After "Toch opslaan" Maatwerk 1.3 can only read the folder, and it does not ask again. Any save of a list, a leerlijn or an
       onderwerp is that first one, so do this last, with M-OPD-13, on a fresh copy (after M-TOE-17, M-OPD-12 and M-OPD-14).
