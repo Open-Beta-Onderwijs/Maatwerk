@@ -161,6 +161,9 @@ number, date, "user" or "Claude (tell the user)".
 | 141 | (2026-12-26) **Instellingen › Eindtermen names the toetsvragen and opdrachten that use an onderwerp,** not only their numbers (in M5.8). A toets or opdracht that the reader may not open (`docs/reference/rights.md`) is only counted. No new saved field                                                                                                                                                                                                                                                                       | user (how the names look: Claude, tell the user)                                                 |
 | 142 | (2026-12-27) **RTTI-verloop in the Toetsoverzicht (M5.9):** only the exams that at least one of the groepen of the open exam takes, the rule of the groepsoverzicht. The groepsoverzicht and the leerlingprofiel stay as they are                                                                                                                                                                                                                                                                                                | user                                                                                             |
 | 143 | (2026-12-27) **Results per onderwerp, the base rules:** the user approved the example in section 4, M5.9 (Kettingregel 75% / 67%, Raaklijnen 50% / 50%; Verdeelde punten is the default, the sectie chooses) and the rules: N and an invalid score are 0 points, empty is left out, bonus and diagnostic questions do not count, grades do not change. The special cases are not settled: they come as worked examples and need the user's OK before `maatwerk-grades` changes. Confirms decisions 51 and 54                     | user                                                                                             |
+| 144 | (2026-12-27) **Results per onderwerp, the special cases:** questions 1 to 7 of `docs/notes/M5.9-results-per-onderwerp.md`: **a** for each (a whole subdomein on its own line; every link is one part; divided over the student's own list; an onderwerp of both lists counts for both; the vak of the own class; an unknown one keeps its part; "2 vragen" are the normal questions). Also approves its sections 3 and 4 and the functions of 5. The numbers in the app still need the user's look before the merge              | user                                                                                             |
+| 145 | (2026-12-27) **RTTI-verloop in the Toetsoverzicht:** the percentages and the order stay as they are: everybody in the groepen of each toets, the original poging, by toetsnummer (question 9, a)                                                                                                                                                                                                                                                                                                                                 | user                                                                                             |
+| 146 | (2026-12-27) **The graphs of a groep follow the schoolsoort and vak of the groep,** in the groepsoverzicht and the Toetsoverzicht: only the toetsen and PO's that a groep takes, also when a student of it has results elsewhere (from havo to havo/vwo, from wiskunde B to A). A student overview shows the whole history of the student. Changes decision 142, also for the groepsoverzicht                                                                                                                                    | user ("a groep takes the toets" as the test: Claude, tell the user)                              |
 
 ## 2. Working rules
 
@@ -489,7 +492,7 @@ combined exam, a totaal exam).
 
 **Goal:** the new numbers, and where a group and its students can still gain within one exam (board 144 A).
 
-**Decisions:** 51, 52, 54-56, 75, 142, 143.
+**Decisions:** 51, 52, 54-56, 75, 142-146.
 
 **Sub-tasks:**
 
@@ -528,7 +531,7 @@ havo / vwo exam "RTTI-verloop dit schooljaar, jaarlaag N" still shows havo-only 
   (`ui/src/modals/group-overview/model.ts`) leaves out an exam that none of its classes takes, unless a student has data for it.
 - The rule (decision 142): only exams that at least one of the open exam's groepen takes, as in the groepsoverzicht.
 - It changes which numbers a teacher sees: a failing test first, `/numbers-diff` and the user's OK.
-- The groepsoverzicht and the leerlingprofiel are fine according to the user and stay as they are.
+- The leerlingprofiel stays as it is. The graphs of the groepsoverzicht follow the stricter rule of decision 146, as this graph does.
 
 **Stop 2 (numbers):** `/numbers-diff`: today's numbers are identical; a table of the new ones on the fixtures in
 `docs/notes/M5.9-numbers.md`. The user's explicit OK before the merge.

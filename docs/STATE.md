@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-27 (M5.9 started: the RTTI-verloop is built, seven questions wait for the user)
+Last updated: 2026-12-27 (M5.9 started: the user answered questions 1 to 7 and 9)
 Branch: `step/M5.9-results-per-onderwerp`
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -10,32 +10,22 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 
 ## M5.9 Results per onderwerp in the Toetsoverzicht
 
-Plan: `PLAN.md` section 4, M5.9; decisions 51, 52, 54-56, 75, 142, 143. There is **no PR yet**.
+Plan: `PLAN.md` section 4, M5.9; decisions 51, 52, 54-56, 75, 142-146. There is **no PR yet**.
 
 PR #40 (M5.8) is merged by the user (`33e2047c`, 2026-12-27) and tagged `step-M5.8`; `main` is merged into this branch without content changes.
 
+### Decided by the user (2026-12-27)
+
+- Questions 1 to 7 of [the proposal](notes/M5.9-results-per-onderwerp.md): **a** for each, with its sections 3, 4 and 5 (decision 144).
+- Question 9: the percentages and the order of the RTTI-verloop stay (decision 145).
+- **The graphs of a groep show only what a groep takes** (decision 146), also in the groepsoverzicht. A student overview shows everything.
+
 ### Questions for the user
 
-Seven about the numbers. The examples stand in [the proposal](notes/M5.9-results-per-onderwerp.md), section 2; "rest fine" also
-covers its sections 3 (what follows from earlier decisions) and 4 (six small choices). Recommended is always **a**.
-
-1. A question linked to a **whole subdomein**: (a) counts only in the total of the subdomein, on a line of its own; (b) at every onderwerp in it.
-2. Linked to a **whole subdomein and an onderwerp in it**: (a) two parts, so half each; (b) the onderwerp gets everything.
-3. A **havo/vwo class**: the points are divided over (a) the onderwerpen in the student's own list; (b) all onderwerpen of the question.
-4. An onderwerp of both lists while the question holds **only the id of one**: (a) counts for havo and vwo, as the picker shows; (b) only for that one.
-5. An exam of **wiskunde A and C**: a student counts (a) only in the vak of their own class; (b) in both.
-6. An **unknown onderwerp**: (a) keeps its part, on the line "Onbekend onderwerp"; (b) is ignored.
-7. **"2 vragen"** next to an onderwerp: (a) all normal questions of the exam with it; (b) only those that have a score.
-
-Two about the graph:
-
-8. **Is the table of [the RTTI-verloop before and after](notes/M5.9-numbers.md) OK?** Needed before the merge. Recommended: yes. In 934 of 934 comparable
-   toetsen of the test data the graph now has the same toetsen as that of the groepsoverzicht; no percentage of a toets that stays changed.
-9. **The percentages and the order in this graph stay as they were:** (a) keep: all students of the groepen of each toets, the original poging, by toetsnummer;
-   (b) as in the groepsoverzicht: only the students of the open toets's groepen, the poging that counts, by periode. Recommended: (a); it is a
-   change of numbers that nobody asked for.
-
-An answer such as "3b, rest fine" is enough.
+1. **Question 8: is the table of [the RTTI-verloop before and after](notes/M5.9-numbers.md) OK?** The user is reading a summary. It blocks only the merge.
+2. **Decision 146 in the groepsoverzicht:** (a) only the graphs (RTTI-analyse, Cijferverdeling, Boxplot) leave the toets of the earlier class out, while the
+   tables Resultaten and Observaties keep it; (b) the tables leave it out too. Recommended and built, provisionally: (a), as the year average of the
+   student still counts that grade.
 
 ### Done
 
@@ -45,8 +35,8 @@ An answer such as "3b, rest fine" is enough.
 
 ### Not approved
 
-- The special cases (questions 1 to 7), and with them every change of `maatwerk-grades`, the tab Onderwerpen and any new number.
-- The numbers of the RTTI-verloop (question 8). The rule itself is the user's (decision 142).
+- The new numbers of the results per onderwerp, as the app shows them. The rules are (decision 144).
+- The numbers of the RTTI-verloop (question 8). The rule itself is the user's (decisions 142 and 146).
 
 ### Provisional choices (Claude, tell the user)
 
@@ -79,7 +69,7 @@ WebKit on this PC: 942 passed, 7 failed. Three are the known drag tests (`po-gra
 
 ### Next action
 
-1. Get the answers to questions 1 to 9 and record them as decisions in `PLAN.md` (144 and on), with the date.
-2. Then sub-task a: `topic_results` and the others in `maatwerk-grades`, every example of the note first as a failing test; WASM; `grade-rules.md`.
+1. The rule of decision 146 in both overviews, with its tests, and the numbers note measured again.
+2. Sub-task a: `topic_results` and the others in `maatwerk-grades`, every example of the note first as a failing test; WASM; `grade-rules.md`.
    Then b (the tab), c (the card), d. The table of the new numbers goes into `docs/notes/M5.9-numbers.md` as part 2 (stop 2).
 3. M5.9 may run up to an open PR (user, 2026-12-27). **M5.10 does not start** without a new word of the user.
