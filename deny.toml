@@ -69,4 +69,11 @@ ignore = [
   # quick-xml 0.41, unreleased); re-checked at 55b and on every typst update (After 1.0).
   { id = "RUSTSEC-2026-0194", reason = "citationberg 0.7.0 pins quick-xml 0.38; local DoS only" },
   { id = "RUSTSEC-2026-0195", reason = "citationberg 0.7.0 pins quick-xml 0.38; local DoS only" },
+  # zbus 5.19.0 comes in through tauri-plugin-opener 2.7.3, the newest stable, which asks for ^5.9; on
+  # Linux and BSD only. Fixed in zbus >= 6.9.0. Impact: a local program can cut the app off from D-Bus
+  # (local denial of service); the plugin uses zbus only to show a file in its folder
+  # (`reveal_item_in_dir`), and Maatwerk only calls `open_path` (`src-tauri/src/render.rs`). M5
+  # decision 157 (user, 2026-12-27): goes once the plugin asks for a fixed zbus; re-checked on
+  # every update of the plugin.
+  { id = "RUSTSEC-2026-0724", reason = "tauri-plugin-opener 2.7.3 pins zbus 5; Linux/BSD only, local DoS, not called" },
 ]
