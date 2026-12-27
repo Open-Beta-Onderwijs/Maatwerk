@@ -930,7 +930,7 @@ Restyle on the dialog component with the same content and tabs (Cijferverloop, A
 body; footer "← Vorige (<naam>)" and "Volgende (<naam>) →". Header: name, stamklas pill,
 "<leerlingnummer> · ...". Wherever the profile lists or draws toetsen and PO's, those of one school year
 stand by periode, then toetsnummer, as the columns of the groepsoverzicht (M5 decision 151): without a
-periode first, and a herkansing or inhaal at its original.
+periode last, as in the tab Toetsen (M5 decision 160), and a herkansing or inhaal at its original.
 
 1. **Cijferverloop**
    - Card "Cijferverloop" (Onderbouw / Bovenbouw): a **bar chart**, one bar per test, grouped

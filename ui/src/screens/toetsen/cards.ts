@@ -8,6 +8,7 @@
 import { esc } from '../../components/dialog';
 import { skelLine } from '../../components/skeleton';
 import { attemptCode, attemptLabel, metaLine } from '../../domain/exam-info';
+import { periodeNr } from '../../domain/exam-order';
 import { isPo, rubricOf } from '../../domain/po';
 import { testKind, testKindLabel } from '../../domain/test-type';
 import { testBadgeHtml } from '../../components/test-badge';
@@ -132,12 +133,6 @@ export function toggleLabel(open: boolean, n: number): string {
   return open
     ? 'Inklappen <span aria-hidden="true">▴</span>'
     : `${n} pogingen <span aria-hidden="true">▾</span>`;
-}
-
-/** Periode of an exam as a number for sorting; none last. */
-export function periodeNr(e: Exam): number {
-  const n = parseInt(String(e.periode ?? ''), 10);
-  return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;
 }
 
 function periodeLabel(e: Exam): string {

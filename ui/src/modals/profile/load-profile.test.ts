@@ -49,7 +49,7 @@ describe('loadProfile', () => {
     expect(d?.counted.map((t) => t.exam.id)).toEqual(['h2']);
   });
 
-  // M5 decision 151: the order of the groepsoverzicht. The history itself stays by toetsnummer.
+  // M5 decisions 151 and 160: the order of the groepsoverzicht. The history itself stays by toetsnummer.
   it('orders the tests of a year by periode, then toetsnummer; a resit stands at its original', async () => {
     exams = [
       exam('late', { volgnummer: 401, periode: '3' }),
@@ -62,8 +62,8 @@ describe('loadProfile', () => {
     history = exams.map((e) => ({ ...made(e.id, 5), override: { cijfer: 6 } }));
     const d = await loadProfile('s1', YEAR);
     const ids = (tests: { exam: { id: string } }[] = []) => tests.map((t) => t.exam.id);
-    expect(ids(d?.attempts)).toEqual(['none', 'first', 'resit', 'added', 'po', 'late']);
-    expect(ids(d?.counted)).toEqual(['none', 'first', 'added', 'po', 'late']);
+    expect(ids(d?.attempts)).toEqual(['first', 'resit', 'added', 'po', 'late', 'none']);
+    expect(ids(d?.counted)).toEqual(['first', 'added', 'po', 'late', 'none']);
     expect(ids(d?.history)).toEqual(['late', 'po', 'first', 'added', 'none']);
   });
 

@@ -2,7 +2,7 @@
 
 // The order of the toetsen and PO's within one school year, in the groepsoverzicht and the
 // leerlingprofiel (M5 decision 151): by periode, then toetsnummer. Those without a periode come
-// first. Only an order: what counts and every number is `maatwerk-grades`.
+// last, as in the tab Toetsen (M5 decision 160). Only an order: what counts and every number is `maatwerk-grades`.
 
 import { families } from './attempts';
 import type { Exam } from './types';
@@ -11,8 +11,15 @@ import type { Exam } from './types';
 export const periodeOf = (e: Exam): string =>
   e.periode == null || e.periode === '' ? '—' : String(e.periode);
 
+/** The periode as a number for sorting; none last. */
+export function periodeNr(e: Exam): number {
+  const n = parseInt(String(e.periode ?? ''), 10);
+  return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;
+}
+
 /** Of two originals in one school year. */
 export const compareInYear = (a: Exam, b: Exam): number =>
+  periodeNr(a) - periodeNr(b) ||
   periodeOf(a).localeCompare(periodeOf(b), undefined, { numeric: true }) ||
   (a.volgnummer ?? 0) - (b.volgnummer ?? 0);
 
