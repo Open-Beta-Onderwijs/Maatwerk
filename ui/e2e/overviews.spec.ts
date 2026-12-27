@@ -671,7 +671,8 @@ test.describe('student profile (board 44)', () => {
     ]);
   });
 
-  // M5 decision 151: by periode, then toetsnummer, as the columns of the groepsoverzicht.
+  // M5 decisions 151 and 160: by periode, then toetsnummer, as the columns of the groepsoverzicht;
+  // H305 has no periode and stands last.
   test('a student who went from havo to havo/vwo: the toetsen of the year by periode', async ({
     page,
   }) => {
@@ -685,7 +686,7 @@ test.describe('student profile (board 44)', () => {
     const columns = await group.locator('.gl-table thead .test-badge').allTextContents();
     await group.locator(`[data-action="open-student-from-group"][data-id="${id}"]`).click();
     const d = page.locator('.modal-profile');
-    const order = ['H305', 'H301', 'HV301', 'H302', 'H303', 'HV302', 'H304', 'HV305', 'HV306'];
+    const order = ['H301', 'HV301', 'H302', 'H303', 'HV302', 'H304', 'HV305', 'HV306', 'H305'];
     await expect(d.locator('.pf-bars__badge')).toHaveText(order);
     await expect(d.locator('.pf-tests-host .test-badge')).toHaveText(order);
     expect(columns.filter((c) => order.includes(c))).toEqual(order);
