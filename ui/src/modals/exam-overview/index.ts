@@ -166,6 +166,7 @@ export async function openExamOverviewModal(
           async (s) => (await Store.getStudentScores(s.id, year)) as ScoreRecord | null,
           (e) => examTakers(e, groups),
           groups.filter((g) => takesExam(g, exam!)),
+          current,
         )
           .then((points) => {
             if (!host.isConnected) return;

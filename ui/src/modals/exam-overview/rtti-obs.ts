@@ -18,7 +18,7 @@ import {
   type StatAttempt,
 } from '../../domain/statistics';
 import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
-import { familyOfClasses } from '../../domain/class-exams';
+import { takenByClasses } from '../../domain/class-exams';
 import { groupFitsExam } from '../../domain/vakken';
 import { emptyHtml, NOTE_ICON } from '../../overview/common';
 import { obsBarsHtml, obsGroupBarsHtml } from '../../overview/obs-bars';
@@ -122,8 +122,9 @@ function rttiGradeGroupsHtml(data: ExamOverviewData): string {
  * the attempts of that test by the students of its groups (`takersOf`), pooled. Tests without RTTI
  * points are left out.
  *
- * `classes`: the groepen of the open test. Only the tests they take are shown, as in the
- * groepsoverzicht (`columnsOf`; M5 decision 142); without any there is nothing to go by, so all.
+ * `classes`: the groepen of the open test. Only the tests they take are shown, also when a student
+ * of theirs made others in an earlier class (M5 decisions 142 and 146); without any there is nothing
+ * to go by, so all. `current`: the open test itself (the original), always shown.
  */
 export async function verloopPoints(
   exams: Exam[],
@@ -132,11 +133,10 @@ export async function verloopPoints(
   scoresOf: (s: Student) => Promise<ScoreRecord | null>,
   takersOf: (exam: Exam) => ReadonlySet<string> | null = () => null,
   classes: readonly Group[] = [],
+  current?: string,
 ): Promise<RttiLinePoint[]> {
   const recs: (ScoreRecord | null)[] = [];
   for (const s of students) recs.push(await scoresOf(s));
-  const members = new Set(classes.flatMap((g) => g.student_ids.map(String)));
-  const theirs = recs.filter((_, i) => members.has(String(students[i]!.id)));
   const ofJaarlaag = exams.filter(
     (e) =>
       String(e.jaarlaag) === jaarlaag &&
@@ -144,7 +144,8 @@ export async function verloopPoints(
   );
   const shown = (e: Exam) =>
     !classes.length ||
-    familyOfClasses([e, ...ofJaarlaag.filter((r) => r.parent_id === e.id)], classes, theirs);
+    e.id === current ||
+    takenByClasses([e, ...ofJaarlaag.filter((r) => r.parent_id === e.id)], classes);
   const tests = ofJaarlaag
     .filter((e) => !e.parent_id && !isPo(e) && !isTotalExam(e) && shown(e))
     .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));

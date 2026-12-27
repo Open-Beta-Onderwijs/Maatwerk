@@ -9,7 +9,6 @@ import { Store } from '../../store';
 import { calcResults } from '../../domain/grades';
 import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
 import { totalQuestions } from '../../domain/total-exam';
-import { columnsOf } from '../group-overview/model';
 import { groupColor } from './charts';
 import { reloadExamOverview, type ExamOverviewData, type StudentData } from './data';
 import { overviewTabs } from './index';
@@ -60,11 +59,11 @@ describe('RTTI-verloop of the exam overview (decisions 32, 36)', () => {
   });
 });
 
-// M5 decision 142: the same tests as the RTTI-verloop of the groepsoverzicht of these groepen.
+// M5 decisions 142 and 146: what a groep of the open test takes, not what a student brings along.
 describe('RTTI-verloop: only the tests that the groepen of the open test take', () => {
-  const klas = (id: string, ids: string[], vak?: string): Group => ({
+  const klas = (id: string, ids: string[], more: Partial<Group> = {}): Group => ({
     ...{ id, name: id, jaarlaag: '1', student_ids: ids },
-    ...(vak ? { vak } : {}),
+    ...more,
   });
   const toets = (id: string, volgnummer: number, fields: Partial<Exam> = {}) =>
     exam({ id, volgnummer, jaarlaag: '1', ...fields });
@@ -75,6 +74,7 @@ describe('RTTI-verloop: only the tests that the groepen of the open test take', 
     classes: Group[],
     scores: Record<string, Record<string, number>>,
     takersOf?: (e: Exam) => ReadonlySet<string> | null,
+    current?: string,
   ) =>
     verloopPoints(
       exams,
@@ -87,6 +87,7 @@ describe('RTTI-verloop: only the tests that the groepen of the open test take', 
       }),
       takersOf,
       classes,
+      current,
     );
   const ids = (points: Awaited<ReturnType<typeof verloop>>) => points.map((p) => p.exam.id);
   const mixed = klas('1b', ['hv']);
@@ -105,37 +106,58 @@ describe('RTTI-verloop: only the tests that the groepen of the open test take', 
     expect(points.map((p) => p.pcts[0])).toEqual([80, 60]);
   });
 
-  it('as the groepsoverzicht: a test that a student of the groepen has data for stays', async () => {
+  it('a student who came from a havo class does not bring its tests and PO’s along', async () => {
     const exams = [
       toets('hv1', 101, { groepen: ['1b'] }),
       toets('h1', 102, { groepen: ['1a'] }),
-      toets('v1', 103, { groepen: ['1c'] }),
+      toets('hPo', 103, { groepen: ['1a'], kind: 'po', questions: [] }),
     ];
-    // hv came from the havo class.
-    const scores = { h: { h1: 5 }, hv: { hv1: 8, h1: 9 }, v: { v1: 5 } };
-    const takers = (e: Exam) => new Set(e.id === 'h1' ? ['h'] : ['hv', 'v']);
-    const points = await verloop(exams, [mixed], scores, takers);
-    expect(ids(points)).toEqual(['hv1', 'h1']);
-    // Still the class result of that test: its own takers only.
-    expect(points[1]!.pcts[0]).toBe(50);
-    expect(ids(points)).toEqual(
-      columnsOf(mixed, exams, [mixed], new Map([['hv', { scores: { h1: { q1: 9 } } }]])).map(
-        (c) => c.original.id,
-      ),
-    );
+    const scores = { h: { h1: 5 }, hv: { hv1: 8, h1: 9, hPo: 7 } };
+    expect(ids(await verloop(exams, [mixed], scores))).toEqual(['hv1']);
   });
 
-  it('as the groepsoverzicht: a herkansing counts for its original, no groepen for every class of the vak', async () => {
-    const wisa = klas('1b', ['hv'], '1024');
+  it('nor one who went from wiskunde B to A', async () => {
+    const wisa = klas('wisa', ['hv'], { vak: '1024' });
+    const exams = [
+      toets('a1', 101, { groepen: ['wisa'], vakken: ['1024'] }),
+      toets('b1', 101, { groepen: ['wisb'], vakken: ['1025'] }),
+      // Of both vakken, and only the class of wiskunde B takes it.
+      toets('ab', 102, { groepen: ['wisb'], vakken: ['1024', '1025'] }),
+    ];
+    const scores = { h: { b1: 5, ab: 5 }, hv: { a1: 8, b1: 9, ab: 4 } };
+    expect(ids(await verloop(exams, [wisa], scores))).toEqual(['a1']);
+  });
+
+  it('a herkansing that a groep takes keeps its original', async () => {
     const exams = [
       toets('orig', 101, { groepen: ['1a'] }),
       toets('orig-h', 101, { groepen: ['1b'], parent_id: 'orig' }),
-      toets('old', 102, { vakken: ['1024'] }),
-      toets('oldB', 103, { vakken: ['1025'] }),
     ];
-    const scores = { h: { orig: 5, old: 5, oldB: 5 } };
-    expect(ids(await verloop(exams, [wisa], scores))).toEqual(['orig', 'old']);
-    expect(columnsOf(wisa, exams).map((c) => c.original.id)).toEqual(['orig', 'old']);
+    expect(ids(await verloop(exams, [mixed], { h: { orig: 5 } }))).toEqual(['orig']);
+  });
+
+  it('a test without groepen (older data) fits by vak and by all schoolsoorten of the class', async () => {
+    const hv = klas('1b', ['hv'], { vak: '1024', schoolsoort: ['havo', 'vwo'] });
+    const exams = [
+      toets('any', 101),
+      toets('both', 102, { vakken: ['1024'], schoolsoort: ['havo', 'vwo'] }),
+      toets('havo', 103, { schoolsoort: ['havo'] }),
+      toets('wisb', 104, { vakken: ['1025'], schoolsoort: ['havo', 'vwo'] }),
+    ];
+    const scores = { hv: { any: 5, both: 5, havo: 5, wisb: 5 } };
+    expect(ids(await verloop(exams, [hv], scores))).toEqual(['any', 'both']);
+    // A havo class does the havo and the havo/vwo tests; an unknown schoolsoort fits every test.
+    const havo = { ...hv, schoolsoort: ['havo'] };
+    expect(ids(await verloop(exams, [havo], scores))).toEqual(['any', 'both', 'havo']);
+    const unknown = { ...hv, schoolsoort: [] };
+    expect(ids(await verloop(exams, [unknown], scores))).toEqual(['any', 'both', 'havo']);
+  });
+
+  it('the open test itself is always there', async () => {
+    const hv = klas('1b', ['hv'], { schoolsoort: ['havo', 'vwo'] });
+    const exams = [toets('havo', 101, { schoolsoort: ['havo'] }), toets('any', 102)];
+    const scores = { hv: { havo: 5, any: 5 } };
+    expect(ids(await verloop(exams, [hv], scores, undefined, 'havo'))).toEqual(['havo', 'any']);
   });
 
   it('without a groep to go by every test of the jaarlaag stays', async () => {
