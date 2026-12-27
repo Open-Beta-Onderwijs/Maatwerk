@@ -215,6 +215,45 @@ export const topicResults = (
 ): { students: TopicResults[]; groups: TopicResults[]; questions: Record<string, number> } =>
   coreCall('topicResults', exam, links, students, groups, telling);
 
+/** An attempt of `pooledTopics` by itself. */
+export interface TopicAttempt {
+  results: TopicResults;
+  /** Per key the normal questions, also without a score. */
+  questions: Record<string, number>;
+}
+
+/** Several attempts of one student together (M5 decision 158), each with its own exam and links. */
+export const pooledTopics = (
+  attempts: {
+    exam: Pick<Exam, 'id' | 'kind' | 'questions'>;
+    questionScores: QuestionScores;
+    links: TopicLinks;
+  }[],
+  telling?: Telling,
+): { pooled: TopicResults; attempts: TopicAttempt[] } =>
+  coreCall('pooledTopics', attempts, telling);
+
+/** An onderwerp in the rapport; percentages are whole, null when there is nothing to measure. */
+export interface RapportTopic {
+  /** The student's points and maximum with one decimal, for the graph. */
+  scored: number;
+  max: number;
+  pct: number | null;
+  /** Null when one of the questions has no result of the class. */
+  classAvg: number | null;
+  classPct: number | null;
+}
+
+/** The block Onderwerpen of one student (M5 decisions 158, 161); `all`: as for `classQuestions`. */
+export const rapportTopics = (
+  exam: Pick<Exam, 'id' | 'kind' | 'questions'>,
+  scores: QuestionScores | null | undefined,
+  all: QuestionScores[],
+  links: TopicLinks,
+  telling?: Telling,
+): Record<string, RapportTopic> =>
+  coreCall('rapportTopics', exam, scores ?? null, all, links, telling);
+
 export interface ClassQuestion {
   classAvg: number;
   classPct: number;

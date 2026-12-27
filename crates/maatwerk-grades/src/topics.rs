@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Results per onderwerp (M5 decisions 51, 52, 54, 143, 144; the worked examples are in
-//! `tests/golden/logic/onderwerpen.json`): points of the maximum, by the RTTI rules. Only normal
+//! Results per onderwerp (M5 decisions 51, 52, 54, 143, 144, 158, 161; the worked examples are in
+//! `tests/golden/logic/onderwerpen*.json`): points of the maximum, by the RTTI rules. Only normal
 //! questions with an entry count; `N` and an invalid score are 0 of the maximum.
 //!
 //! The crate knows no lists of onderwerpen. The caller says for each student which links of a
@@ -16,7 +16,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::grade::{Points, RttiPct};
 use crate::model::{Exam, Question, QuestionKind, QuestionScores, ScoreValue};
-use crate::round::clean;
+use crate::rapport::class_mean;
+use crate::round::{clean, round1};
 
 /// How a question with several onderwerpen counts: `secties.<sectie>.onderwerpTelling`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
@@ -88,6 +89,23 @@ fn results(sums: &Sums<'_>) -> BTreeMap<String, TopicPoints> {
         .collect()
 }
 
+/// `k` of the `n` links of a vak: with thirds, multiplied before it is divided.
+fn share(telling: Telling, x: f64, k: usize, n: usize) -> f64 {
+    match telling {
+        Telling::Verdeeld => x * k as f64 / n as f64,
+        Telling::Vol => x,
+    }
+}
+
+/// The links of a question per vak, each once.
+fn per_vak(links: &[Link]) -> BTreeMap<&str, BTreeMap<&str, &Link>> {
+    let mut vakken: BTreeMap<&str, BTreeMap<&str, &Link>> = BTreeMap::new();
+    for l in links {
+        vakken.entry(&l.vak).or_default().insert(&l.item, l);
+    }
+    vakken
+}
+
 /// The normal questions that have links.
 fn linked<'a>(
     exam: &'a Exam,
@@ -128,16 +146,8 @@ pub fn pooled_topics(attempts: &[TopicAttempt<'_>], telling: Telling) -> TopicRe
             };
             let max = q.max_points;
             let earned = ScoreValue::of(raw).valid_points(max).unwrap_or(0.0);
-            // `k` of the `n` links of a vak: with thirds, multiplied before it is divided.
-            let share = |x: f64, k: usize, n: usize| match telling {
-                Telling::Verdeeld => x * k as f64 / n as f64,
-                Telling::Vol => x,
-            };
-            let mut vakken: BTreeMap<&str, BTreeMap<&str, &Link>> = BTreeMap::new();
-            for l in links {
-                vakken.entry(&l.vak).or_default().insert(&l.item, l);
-            }
-            for of_vak in vakken.values() {
+            let share = |x: f64, k: usize, n: usize| share(telling, x, k, n);
+            for of_vak in per_vak(links).values() {
                 let n = of_vak.len();
                 let mut under: BTreeMap<&str, usize> = BTreeMap::new();
                 for link in of_vak.values() {
@@ -180,6 +190,86 @@ pub fn topic_questions(exam: &Exam, links: &[&Links]) -> BTreeMap<String, u32> {
         *out.entry(key.to_owned()).or_default() += 1;
     }
     out
+}
+
+/// An onderwerp in the rapport of one student. The percentages are whole and made from the
+/// unrounded points; `None` when there is nothing to measure.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RapportTopic {
+    /// One decimal; an empty question, `N` and an invalid score are 0 (M5 decision 68).
+    pub scored: f64,
+    /// One decimal.
+    pub max: f64,
+    pub pct: Option<f64>,
+    /// The averages of the questions (`class_question`) added up, one decimal; `None` when one of
+    /// them has no result of the class (M5 decisions 158 and 159).
+    pub class_avg: Option<f64>,
+    pub class_pct: Option<f64>,
+}
+
+/// The block Onderwerpen of one student: `all` are the scores of the class, as for
+/// `class_questions`. The class average is on the student's own links, so on the same maximum.
+pub fn rapport_topics(
+    exam: &Exam,
+    scores: &QuestionScores,
+    all: &[&QuestionScores],
+    links: &Links,
+    telling: Telling,
+) -> BTreeMap<String, RapportTopic> {
+    #[derive(Default)]
+    struct Sum {
+        own: Points,
+        class: f64,
+        no_class: bool,
+    }
+    let mut sums: BTreeMap<&str, Sum> = BTreeMap::new();
+    for (q, links) in linked(exam, links) {
+        let max = q.max_points;
+        let earned = scores
+            .get(&q.id)
+            .and_then(|raw| ScoreValue::of(raw).valid_points(max))
+            .unwrap_or(0.0);
+        let class = class_mean(q, all);
+        for of_vak in per_vak(links).values() {
+            let share = |x: f64| share(telling, x, 1, of_vak.len());
+            for item in of_vak.keys() {
+                let sum = sums.entry(item).or_default();
+                sum.own.scored += share(earned);
+                sum.own.max += share(max);
+                match class {
+                    Some(avg) => sum.class += share(avg),
+                    None => sum.no_class = true,
+                }
+            }
+        }
+    }
+    let whole = |scored: f64, max: f64| match (Points { scored, max }).pct() {
+        RttiPct::Pct(pct) => Some(pct),
+        RttiPct::Nvt => None,
+    };
+    sums.into_iter()
+        .map(
+            |(
+                item,
+                Sum {
+                    own,
+                    class,
+                    no_class,
+                },
+            )| {
+                let class = (!no_class).then_some(class);
+                let topic = RapportTopic {
+                    scored: round1(own.scored),
+                    max: round1(own.max),
+                    pct: whole(own.scored, own.max),
+                    class_avg: class.map(round1),
+                    class_pct: class.and_then(|avg| whole(avg, own.max)),
+                };
+                (item.to_owned(), topic)
+            },
+        )
+        .collect()
 }
 
 #[cfg(test)]
@@ -228,6 +318,31 @@ mod tests {
                         let want = RttiPct::Pct(exact(made as u64, students as u64 * max));
                         assert_eq!(r.items["o0"].pct, want, "{n} {max} {made}/{students}");
                         assert_eq!(r.totals["C"].pct, want, "{n} {max} {made}/{students}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_part_never_moves_a_percentage_of_the_rapport() {
+        for n in 1..=7 {
+            let links = links(n);
+            for max in 1..=7u64 {
+                let exam =
+                    exam_of(json!({"id": "e", "questions": [{"id": "q1", "max_points": max}]}));
+                let some = scores_of(json!({"q1": 1}));
+                let none = scores_of(json!({"q1": 0}));
+                for students in 1..=60usize {
+                    for made in [1, students / 3, students / 2, students] {
+                        let all: Vec<_> = (0..students)
+                            .map(|i| if i < made { &some } else { &none })
+                            .collect();
+                        let r = rapport_topics(&exam, &some, &all, &links, Telling::Verdeeld);
+                        let at = format!("{n} {max} {made}/{students}");
+                        assert_eq!(r["o0"].pct, Some(exact(1, max)), "{at}");
+                        let want = exact(made as u64, students as u64 * max);
+                        assert_eq!(r["o0"].class_pct, Some(want), "{at}");
                     }
                 }
             }

@@ -335,3 +335,28 @@ Filled in as the user answers (2026-11-08).
     | ----------------------------------------------------------------------------------------------- | ----------- | ----------- |
     | Kettingregel                                                                                    | 3 / 4 = 75% | 4 / 6 = 67% |
     | Raaklijnen                                                                                      | 1 / 2 = 50% | 2 / 4 = 50% |
+
+37. **Results per onderwerp over several toetsen (M5 decisions 54, 158):** the tab Onderwerpen of the leerlingprofiel. Of each toets the best
+    poging counts (rule 17), with its own questions and onderwerpen, and no diagnostic toetsen (rule 27). Their points are added up by rule 36
+    (`pooled_topics`); it is not the average of the percentages. "3 vragen" are the normal questions with the onderwerp, also without a
+    score, of the toetsen in which the student has a result for it. A toets whose best poging has no onderwerpen adds nothing.
+    Examples: `tests/golden/logic/onderwerpen-profiel.json`.
+
+    | Kettingregel              | Verdeeld      | Vol           |
+    | ------------------------- | ------------- | ------------- |
+    | Toets 1 (3 of 4, 4 of 6)  | 75%           | 67%           |
+    | Toets 2 (3 of 6)          | 50%           | 50%           |
+    | Together                  | 6 / 10 = 60%  | 7 / 12 = 58%  |
+    | With last year's (4 of 4) | 10 / 14 = 71% | 11 / 16 = 69% |
+
+38. **The block Onderwerpen of the rapport (M5 decisions 68, 158, 159, 161):** `rapport_topics`, by rule 36 with two differences. An empty
+    question is 0 of its maximum, as in the other numbers of the rapport (rule 24). Gemiddeld per onderwerp is the averages of its questions in the
+    Scoretabel (`class_question`, unrounded: empty is left out) added up, each for its part, so on the student's own maximum; "—" when one of the
+    questions has no result of the class. The two percentages are whole and made from unrounded points; the points, for the graph, have one decimal.
+    Examples: `tests/golden/logic/onderwerpen-rapport.json`.
+
+    | Question 1 (4: Kettingregel, Raaklijnen): Anna 4, Bram 2; question 2 (2: Kettingregel): Anna 2, Bram empty | Verdeeld      | Vol           |
+    | ---------------------------------------------------------------------------------------------------------- | ------------- | ------------- |
+    | Kettingregel, Bram                                                                                         | 1 / 4 = 25%   | 2 / 6 = 33%   |
+    | Kettingregel, Gem.                                                                                         | 3,5 / 4 = 88% | 5,0 / 6 = 83% |
+    | Raaklijnen, Gem.                                                                                           | 1,5 / 2 = 75% | 3,0 / 4 = 75% |

@@ -1,0 +1,993 @@
+{
+  "format": 1,
+  "suite": "onderwerpen-profiel",
+  "description": "Results per onderwerp over several toetsen of one student: every example of docs/notes/M5.10-results-per-onderwerp.md, calculated separately in exact fractions. Per item [scored, max, whole percent], for Verdeelde and Volle punten; `vragen`: the normal questions of the toetsen that have a result; `toetsen`: how many have one. Shared by maatwerk_grades::topics and ui/src/domain/onderwerp-profiel.ts.",
+  "decisions": "M5 decisions 54, 144, 158",
+  "cases": [
+    {
+      "id": "dit-jaar",
+      "rule": "Section 1: the points of the toetsen of one year are added up, not the percentages",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "t1",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                },
+                {
+                  "id": "2",
+                  "max_points": 2,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 2,
+              "2": 2
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                },
+                {
+                  "vak": "wi",
+                  "item": "Raaklijnen",
+                  "totals": []
+                }
+              ],
+              "2": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          },
+          {
+            "exam": {
+              "id": "t2",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 6,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 3
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "Kettingregel": [
+            6,
+            10,
+            60
+          ],
+          "Raaklijnen": [
+            1,
+            2,
+            50
+          ]
+        },
+        "vol": {
+          "Kettingregel": [
+            7,
+            12,
+            58
+          ],
+          "Raaklijnen": [
+            2,
+            4,
+            50
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 3,
+          "Raaklijnen": 1
+        },
+        "toetsen": 2
+      }
+    },
+    {
+      "id": "alle-jaren",
+      "rule": "Section 1: \"Alle jaren\" adds those of the years before",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "t1",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                },
+                {
+                  "id": "2",
+                  "max_points": 2,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 2,
+              "2": 2
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                },
+                {
+                  "vak": "wi",
+                  "item": "Raaklijnen",
+                  "totals": []
+                }
+              ],
+              "2": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          },
+          {
+            "exam": {
+              "id": "t2",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 6,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 3
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          },
+          {
+            "exam": {
+              "id": "v1",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 4
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "Kettingregel": [
+            10,
+            14,
+            71
+          ],
+          "Raaklijnen": [
+            1,
+            2,
+            50
+          ]
+        },
+        "vol": {
+          "Kettingregel": [
+            11,
+            16,
+            69
+          ],
+          "Raaklijnen": [
+            2,
+            4,
+            50
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 4,
+          "Raaklijnen": 1
+        },
+        "toetsen": 3
+      }
+    },
+    {
+      "id": "vraag-1",
+      "rule": "Question 1 a: the best poging has no onderwerpen, so its toets adds nothing",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "her",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 4
+            },
+            "links": {}
+          },
+          {
+            "exam": {
+              "id": "t",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 3
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "Kettingregel": [
+            3,
+            4,
+            75
+          ]
+        },
+        "vol": {
+          "Kettingregel": [
+            3,
+            4,
+            75
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 1
+        },
+        "toetsen": 1
+      }
+    },
+    {
+      "id": "vraag-2",
+      "rule": "Question 2 a: the same onderwerp in the lists of havo and vwo is one line",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "havo",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 4
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          },
+          {
+            "exam": {
+              "id": "vwo",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 2
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                },
+                {
+                  "vak": "wi",
+                  "item": "Raaklijnen",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "Kettingregel": [
+            5,
+            6,
+            83
+          ],
+          "Raaklijnen": [
+            1,
+            2,
+            50
+          ]
+        },
+        "vol": {
+          "Kettingregel": [
+            6,
+            8,
+            75
+          ],
+          "Raaklijnen": [
+            2,
+            4,
+            50
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "Raaklijnen": 1
+        },
+        "toetsen": 2
+      }
+    },
+    {
+      "id": "vraag-3",
+      "rule": "Question 3 a: an archived onderwerp and the new one with its name are one line",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "oud",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 1
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Newton",
+                  "totals": []
+                }
+              ]
+            }
+          },
+          {
+            "exam": {
+              "id": "nieuw",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 4
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Newton",
+                  "totals": []
+                },
+                {
+                  "vak": "wi",
+                  "item": "Wrijving",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "Newton": [
+            3,
+            6,
+            50
+          ],
+          "Wrijving": [
+            2,
+            2,
+            100
+          ]
+        },
+        "vol": {
+          "Newton": [
+            5,
+            8,
+            63
+          ],
+          "Wrijving": [
+            4,
+            4,
+            100
+          ]
+        },
+        "vragen": {
+          "Newton": 2,
+          "Wrijving": 1
+        },
+        "toetsen": 2
+      }
+    },
+    {
+      "id": "vraag-4",
+      "rule": "Question 4 a: all normal questions with the onderwerp, also the one that is still empty",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "t1",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                },
+                {
+                  "id": "2",
+                  "max_points": 2,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 3
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ],
+              "2": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          },
+          {
+            "exam": {
+              "id": "t2",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 2,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 1
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "Kettingregel": [
+            4,
+            6,
+            67
+          ]
+        },
+        "vol": {
+          "Kettingregel": [
+            4,
+            6,
+            67
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 3
+        },
+        "toetsen": 2
+      }
+    },
+    {
+      "id": "zonder-scores",
+      "rule": "A toets without a score for the onderwerp adds no points and no questions",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "t1",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                },
+                {
+                  "id": "2",
+                  "max_points": 2,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 2,
+              "2": 2
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                },
+                {
+                  "vak": "wi",
+                  "item": "Raaklijnen",
+                  "totals": []
+                }
+              ],
+              "2": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          },
+          {
+            "exam": {
+              "id": "hand",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {},
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "Kettingregel": [
+            3,
+            4,
+            75
+          ],
+          "Raaklijnen": [
+            1,
+            2,
+            50
+          ]
+        },
+        "vol": {
+          "Kettingregel": [
+            4,
+            6,
+            67
+          ],
+          "Raaklijnen": [
+            2,
+            4,
+            50
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "Raaklijnen": 1
+        },
+        "toetsen": 1
+      }
+    },
+    {
+      "id": "bonus-diagnostisch",
+      "rule": "N and an invalid score are 0; a bonus and a diagnostic question do not count",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "t",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                },
+                {
+                  "id": "2",
+                  "max_points": 4,
+                  "rtti": "R"
+                },
+                {
+                  "id": "3",
+                  "max_points": 4,
+                  "rtti": "R",
+                  "kind": "bonus"
+                },
+                {
+                  "id": "4",
+                  "max_points": 4,
+                  "rtti": "R",
+                  "kind": "diag"
+                },
+                {
+                  "id": "5",
+                  "max_points": 2,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": "N",
+              "2": 9,
+              "3": 4,
+              "4": 4,
+              "5": 2
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ],
+              "2": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ],
+              "3": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ],
+              "4": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ],
+              "5": [
+                {
+                  "vak": "wi",
+                  "item": "Kettingregel",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "Kettingregel": [
+            2,
+            10,
+            20
+          ]
+        },
+        "vol": {
+          "Kettingregel": [
+            2,
+            10,
+            20
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 3
+        },
+        "toetsen": 1
+      }
+    },
+    {
+      "id": "ander-vak",
+      "rule": "Wiskunde A and B are other lines; within each vak a question is divided over its own onderwerpen",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "t",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 3
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wisa",
+                  "item": "wisa Verbanden",
+                  "totals": []
+                },
+                {
+                  "vak": "wisb",
+                  "item": "wisb Kettingregel",
+                  "totals": []
+                },
+                {
+                  "vak": "wisb",
+                  "item": "wisb Raaklijnen",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "wisa Verbanden": [
+            3,
+            4,
+            75
+          ],
+          "wisb Kettingregel": [
+            1.5,
+            2,
+            75
+          ],
+          "wisb Raaklijnen": [
+            1.5,
+            2,
+            75
+          ]
+        },
+        "vol": {
+          "wisa Verbanden": [
+            3,
+            4,
+            75
+          ],
+          "wisb Kettingregel": [
+            3,
+            4,
+            75
+          ],
+          "wisb Raaklijnen": [
+            3,
+            4,
+            75
+          ]
+        },
+        "vragen": {
+          "wisa Verbanden": 1,
+          "wisb Kettingregel": 1,
+          "wisb Raaklijnen": 1
+        },
+        "toetsen": 1
+      }
+    },
+    {
+      "id": "derden",
+      "rule": "Thirds over toetsen: 1/3 of 4 points and 0 of 4 is an exact half percent (12,5), which goes up",
+      "input": {
+        "attempts": [
+          {
+            "exam": {
+              "id": "a",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 1
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "a",
+                  "totals": []
+                },
+                {
+                  "vak": "wi",
+                  "item": "b",
+                  "totals": []
+                },
+                {
+                  "vak": "wi",
+                  "item": "c",
+                  "totals": []
+                }
+              ]
+            }
+          },
+          {
+            "exam": {
+              "id": "b",
+              "questions": [
+                {
+                  "id": "1",
+                  "max_points": 4,
+                  "rtti": "R"
+                }
+              ]
+            },
+            "scores": {
+              "1": 0
+            },
+            "links": {
+              "1": [
+                {
+                  "vak": "wi",
+                  "item": "a",
+                  "totals": []
+                },
+                {
+                  "vak": "wi",
+                  "item": "b",
+                  "totals": []
+                },
+                {
+                  "vak": "wi",
+                  "item": "c",
+                  "totals": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "a": [
+            0.333333333,
+            2.666666667,
+            13
+          ],
+          "b": [
+            0.333333333,
+            2.666666667,
+            13
+          ],
+          "c": [
+            0.333333333,
+            2.666666667,
+            13
+          ]
+        },
+        "vol": {
+          "a": [
+            1,
+            8,
+            13
+          ],
+          "b": [
+            1,
+            8,
+            13
+          ],
+          "c": [
+            1,
+            8,
+            13
+          ]
+        },
+        "vragen": {
+          "a": 2,
+          "b": 2,
+          "c": 2
+        },
+        "toetsen": 2
+      }
+    }
+  ]
+}

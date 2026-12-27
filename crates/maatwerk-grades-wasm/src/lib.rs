@@ -113,6 +113,60 @@ fn topics(
     })
 }
 
+/// A toets of `pooledTopics`, with its own exam and links.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PooledArg {
+    exam: Exam,
+    #[serde(default)]
+    question_scores: g::model::QuestionScores,
+    #[serde(default)]
+    links: Links,
+}
+
+/// The reply of `pooledTopics`: the attempts together, and each by itself.
+#[derive(Serialize)]
+struct PooledReply {
+    pooled: TopicResults,
+    attempts: Vec<PooledPart>,
+}
+#[derive(Serialize)]
+struct PooledPart {
+    results: TopicResults,
+    questions: BTreeMap<String, u32>,
+}
+
+/// `pooledTopics`: the attempts of one student that count, each with its own exam and links.
+fn pooled(list: &[PooledArg], telling: Telling) -> PooledReply {
+    let attempts: Vec<_> = list
+        .iter()
+        .map(|a| TopicAttempt {
+            exam: &a.exam,
+            scores: &a.question_scores,
+            links: &a.links,
+        })
+        .collect();
+    PooledReply {
+        pooled: g::topics::pooled_topics(&attempts, telling),
+        attempts: attempts
+            .iter()
+            .map(|a| PooledPart {
+                results: g::topics::topic_results(a.exam, a.scores, a.links, telling),
+                questions: g::topics::topic_questions(a.exam, &[a.links]),
+            })
+            .collect(),
+    }
+}
+
+/// (exam, scores, scores of the class, links, the sectie's choice).
+type RapportTopicArgs = (
+    Exam,
+    Option<g::model::QuestionScores>,
+    Vec<g::model::QuestionScores>,
+    Links,
+    Option<Telling>,
+);
+
 fn exam_at(table: &[Exam], i: usize) -> Result<&Exam, String> {
     table
         .get(i)
@@ -373,6 +427,20 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
                 &groups,
                 telling.unwrap_or_default(),
             )?)
+        }
+        "pooledTopics" => {
+            let (list, telling): (Vec<PooledArg>, Option<Telling>) = parse(pad(args, 2))?;
+            json(pooled(&list, telling.unwrap_or_default()))
+        }
+        "rapportTopics" => {
+            let (exam, scores, all, links, telling): RapportTopicArgs = parse(pad(args, 5))?;
+            json(g::topics::rapport_topics(
+                &exam,
+                &scores.unwrap_or_default(),
+                &all.iter().collect::<Vec<_>>(),
+                &links,
+                telling.unwrap_or_default(),
+            ))
         }
         "classQuestions" => {
             let (questions, all): (Vec<Question>, Vec<g::model::QuestionScores>) = parse(args)?;
@@ -696,6 +764,13 @@ mod tests {
                 "topicResults",
                 json!([exam(), [{}], [{"links": 0}], [[0], []], "vol"]),
             ),
+            ("pooledTopics", json!([[]])),
+            (
+                "pooledTopics",
+                json!([[{"exam": exam()}, {"exam": exam(), "links": {}}], "vol"]),
+            ),
+            ("rapportTopics", json!([exam(), null, [], {}])),
+            ("rapportTopics", json!([exam(), {"q1": 8}, [{}], {}, "vol"])),
             ("adviceBracket", json!([5, 10, null])),
             ("adviceBracket", json!([5, 10, {"laag_midden": "x"}])),
             ("classQuestions", json!([[question], [{"q1": 8}]])),
