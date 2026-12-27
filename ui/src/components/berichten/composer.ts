@@ -89,6 +89,8 @@ export class Composer {
   } | null = null;
   private mode: 'new' | 'reply' | 'edit' = 'new';
   private busy = false;
+  /** Closes the list a moment after the input lost the focus. */
+  private blurTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly listId = `ber-sugg-${++uid}`;
 
   constructor(private readonly opts: ComposerOptions) {
@@ -123,6 +125,11 @@ export class Composer {
   focus(): void {
     this.input.focus();
     this.caretToEnd();
+  }
+
+  /** The thread is gone: nothing may run after it. */
+  destroy(): void {
+    clearTimeout(this.blurTimer);
   }
 
   /** The text (TAG_MARK per chip) and tags of the input. */
@@ -206,7 +213,8 @@ export class Composer {
     });
     this.input.addEventListener('blur', () => {
       // A click in the list lands after the blur; close once it had its chance.
-      setTimeout(() => {
+      clearTimeout(this.blurTimer);
+      this.blurTimer = setTimeout(() => {
         if (!this.el.contains(document.activeElement)) this.closeList();
       }, 150);
     });
