@@ -17,6 +17,7 @@ pub mod round;
 pub mod rtti;
 pub mod rubric;
 pub mod stats;
+pub mod topics;
 pub mod trend;
 
 pub use attempts::{

@@ -1,0 +1,2697 @@
+{
+  "format": 1,
+  "suite": "onderwerpen",
+  "description": "Results per onderwerp: every example of docs/notes/M5.9-results-per-onderwerp.md. Per item and per total [scored, max, whole percent], for Verdeelde and Volle punten; `vragen`: the normal questions. Shared by maatwerk_grades::topics and ui/src/domain/statistics.ts.",
+  "decisions": "M5 decisions 51, 52, 54, 143, 144",
+  "cases": [
+    {
+      "id": "basis",
+      "rule": "Section 1 (M5 decision 143): an equal part or all points; grades by the RTTI rules",
+      "input": {
+        "exam": {
+          "id": "basis",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Raaklijnen",
+                "totals": [
+                  "C1",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 2,
+              "q2": 2
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  4,
+                  75
+                ],
+                "Raaklijnen": [
+                  1,
+                  2,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  4,
+                  75
+                ],
+                "C1": [
+                  1,
+                  2,
+                  50
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  6,
+                  67
+                ],
+                "Raaklijnen": [
+                  2,
+                  4,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  6,
+                  67
+                ],
+                "C1": [
+                  2,
+                  4,
+                  50
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "Raaklijnen": 1,
+          "C2": 2,
+          "C1": 1,
+          "C": 2
+        }
+      }
+    },
+    {
+      "id": "vraag-1",
+      "rule": "Question 1a: a whole subdomein counts only in its total, on a line of its own",
+      "input": {
+        "exam": {
+          "id": "vraag-1",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            },
+            {
+              "id": "q3",
+              "max_points": 2,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Heel C2",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q3": [
+              {
+                "vak": "wi",
+                "item": "Productregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 1,
+              "q2": 2,
+              "q3": 1
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  2,
+                  2,
+                  100
+                ],
+                "Productregel": [
+                  1,
+                  2,
+                  50
+                ],
+                "Heel C2": [
+                  1,
+                  4,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  8,
+                  50
+                ],
+                "C": [
+                  4,
+                  8,
+                  50
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  2,
+                  2,
+                  100
+                ],
+                "Productregel": [
+                  1,
+                  2,
+                  50
+                ],
+                "Heel C2": [
+                  1,
+                  4,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  8,
+                  50
+                ],
+                "C": [
+                  4,
+                  8,
+                  50
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 1,
+          "Productregel": 1,
+          "Heel C2": 1,
+          "C2": 3,
+          "C": 3
+        }
+      }
+    },
+    {
+      "id": "vraag-2",
+      "rule": "Question 2a: a whole subdomein next to an onderwerp in it is one part",
+      "input": {
+        "exam": {
+          "id": "vraag-2",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Heel C2",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 1,
+              "q2": 2
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  2.5,
+                  4,
+                  63
+                ],
+                "Heel C2": [
+                  0.5,
+                  2,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  6,
+                  50
+                ],
+                "C": [
+                  3,
+                  6,
+                  50
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  6,
+                  50
+                ],
+                "Heel C2": [
+                  1,
+                  4,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  6,
+                  50
+                ],
+                "C": [
+                  3,
+                  6,
+                  50
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "Heel C2": 1,
+          "C2": 2,
+          "C": 2
+        }
+      }
+    },
+    {
+      "id": "vraag-3",
+      "rule": "Question 3a: the points are divided over the onderwerpen in the list of the student (Bram havo, Lotte vwo, the class)",
+      "input": {
+        "exam": {
+          "id": "vraag-3",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          },
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Raaklijnen",
+                "totals": [
+                  "C1",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 4,
+              "q2": 1
+            },
+            "links": 0
+          },
+          {
+            "scores": {
+              "q1": 2,
+              "q2": 2
+            },
+            "links": 1
+          }
+        ],
+        "groups": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  5,
+                  6,
+                  83
+                ]
+              },
+              "totals": {
+                "C2": [
+                  5,
+                  6,
+                  83
+                ],
+                "C": [
+                  5,
+                  6,
+                  83
+                ]
+              }
+            },
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  4,
+                  75
+                ],
+                "Raaklijnen": [
+                  1,
+                  2,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  4,
+                  75
+                ],
+                "C1": [
+                  1,
+                  2,
+                  50
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            }
+          ],
+          "groups": [
+            {
+              "items": {
+                "Kettingregel": [
+                  8,
+                  10,
+                  80
+                ],
+                "Raaklijnen": [
+                  1,
+                  2,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  8,
+                  10,
+                  80
+                ],
+                "C1": [
+                  1,
+                  2,
+                  50
+                ],
+                "C": [
+                  9,
+                  12,
+                  75
+                ]
+              }
+            }
+          ]
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  5,
+                  6,
+                  83
+                ]
+              },
+              "totals": {
+                "C2": [
+                  5,
+                  6,
+                  83
+                ],
+                "C": [
+                  5,
+                  6,
+                  83
+                ]
+              }
+            },
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  6,
+                  67
+                ],
+                "Raaklijnen": [
+                  2,
+                  4,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  6,
+                  67
+                ],
+                "C1": [
+                  2,
+                  4,
+                  50
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            }
+          ],
+          "groups": [
+            {
+              "items": {
+                "Kettingregel": [
+                  9,
+                  12,
+                  75
+                ],
+                "Raaklijnen": [
+                  2,
+                  4,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  9,
+                  12,
+                  75
+                ],
+                "C1": [
+                  2,
+                  4,
+                  50
+                ],
+                "C": [
+                  9,
+                  12,
+                  75
+                ]
+              }
+            }
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "Raaklijnen": 1,
+          "C2": 2,
+          "C1": 1,
+          "C": 2
+        }
+      }
+    },
+    {
+      "id": "vraag-4",
+      "rule": "Question 4a: an onderwerp of both lists counts for havo too when the question holds only the vwo id (the caller gives both the same link)",
+      "input": {
+        "exam": {
+          "id": "vraag-4",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 4,
+              "q2": 0
+            },
+            "links": 0
+          },
+          {
+            "scores": {
+              "q1": 2,
+              "q2": 1
+            },
+            "links": 0
+          }
+        ],
+        "groups": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  6,
+                  67
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  6,
+                  67
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            },
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  6,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  6,
+                  50
+                ],
+                "C": [
+                  3,
+                  6,
+                  50
+                ]
+              }
+            }
+          ],
+          "groups": [
+            {
+              "items": {
+                "Kettingregel": [
+                  7,
+                  12,
+                  58
+                ]
+              },
+              "totals": {
+                "C2": [
+                  7,
+                  12,
+                  58
+                ],
+                "C": [
+                  7,
+                  12,
+                  58
+                ]
+              }
+            }
+          ]
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  6,
+                  67
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  6,
+                  67
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            },
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  6,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  6,
+                  50
+                ],
+                "C": [
+                  3,
+                  6,
+                  50
+                ]
+              }
+            }
+          ],
+          "groups": [
+            {
+              "items": {
+                "Kettingregel": [
+                  7,
+                  12,
+                  58
+                ]
+              },
+              "totals": {
+                "C2": [
+                  7,
+                  12,
+                  58
+                ],
+                "C": [
+                  7,
+                  12,
+                  58
+                ]
+              }
+            }
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "C2": 2,
+          "C": 2
+        }
+      }
+    },
+    {
+      "id": "vraag-5",
+      "rule": "Question 5a: each student only in the vak of the own class (Amir wiskunde A, Chloé wiskunde C)",
+      "input": {
+        "exam": {
+          "id": "vraag-5",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "A",
+                "item": "A Verbanden",
+                "totals": [
+                  "A"
+                ]
+              },
+              {
+                "vak": "A",
+                "item": "A Formules",
+                "totals": [
+                  "A"
+                ]
+              }
+            ]
+          },
+          {
+            "q1": [
+              {
+                "vak": "C",
+                "item": "C Verbanden",
+                "totals": [
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 1
+            },
+            "links": 0
+          },
+          {
+            "scores": {
+              "q1": 4
+            },
+            "links": 1
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "A Verbanden": [
+                  0.5,
+                  2,
+                  25
+                ],
+                "A Formules": [
+                  0.5,
+                  2,
+                  25
+                ]
+              },
+              "totals": {
+                "A": [
+                  1,
+                  4,
+                  25
+                ]
+              }
+            },
+            {
+              "items": {
+                "C Verbanden": [
+                  4,
+                  4,
+                  100
+                ]
+              },
+              "totals": {
+                "C": [
+                  4,
+                  4,
+                  100
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "A Verbanden": [
+                  1,
+                  4,
+                  25
+                ],
+                "A Formules": [
+                  1,
+                  4,
+                  25
+                ]
+              },
+              "totals": {
+                "A": [
+                  1,
+                  4,
+                  25
+                ]
+              }
+            },
+            {
+              "items": {
+                "C Verbanden": [
+                  4,
+                  4,
+                  100
+                ]
+              },
+              "totals": {
+                "C": [
+                  4,
+                  4,
+                  100
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "A Verbanden": 1,
+          "A Formules": 1,
+          "A": 1,
+          "C Verbanden": 1,
+          "C": 1
+        }
+      }
+    },
+    {
+      "id": "per-vak",
+      "rule": "M5 decision 52: the points are divided within a vak (a student whose class has no known vak counts in both)",
+      "input": {
+        "exam": {
+          "id": "per-vak",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "A",
+                "item": "A Verbanden",
+                "totals": [
+                  "A"
+                ]
+              },
+              {
+                "vak": "A",
+                "item": "A Formules",
+                "totals": [
+                  "A"
+                ]
+              },
+              {
+                "vak": "C",
+                "item": "C Verbanden",
+                "totals": [
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 2
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "A Verbanden": [
+                  1,
+                  2,
+                  50
+                ],
+                "A Formules": [
+                  1,
+                  2,
+                  50
+                ],
+                "C Verbanden": [
+                  2,
+                  4,
+                  50
+                ]
+              },
+              "totals": {
+                "A": [
+                  2,
+                  4,
+                  50
+                ],
+                "C": [
+                  2,
+                  4,
+                  50
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "A Verbanden": [
+                  2,
+                  4,
+                  50
+                ],
+                "A Formules": [
+                  2,
+                  4,
+                  50
+                ],
+                "C Verbanden": [
+                  2,
+                  4,
+                  50
+                ]
+              },
+              "totals": {
+                "A": [
+                  2,
+                  4,
+                  50
+                ],
+                "C": [
+                  2,
+                  4,
+                  50
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "A Verbanden": 1,
+          "A Formules": 1,
+          "A": 1,
+          "C Verbanden": 1,
+          "C": 1
+        }
+      }
+    },
+    {
+      "id": "vraag-6",
+      "rule": "Question 6a: an unknown onderwerp keeps its part, in no subdomein",
+      "input": {
+        "exam": {
+          "id": "vraag-6",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Onbekend",
+                "totals": []
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 1,
+              "q2": 2
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  2.5,
+                  4,
+                  63
+                ],
+                "Onbekend": [
+                  0.5,
+                  2,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  2.5,
+                  4,
+                  63
+                ],
+                "C": [
+                  2.5,
+                  4,
+                  63
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  6,
+                  50
+                ],
+                "Onbekend": [
+                  1,
+                  4,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  6,
+                  50
+                ],
+                "C": [
+                  3,
+                  6,
+                  50
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "Onbekend": 1,
+          "C2": 2,
+          "C": 2
+        }
+      }
+    },
+    {
+      "id": "vraag-7",
+      "rule": "Question 7a: the normal questions of the exam, also one that is still empty; a bonus question is in nothing",
+      "input": {
+        "exam": {
+          "id": "vraag-7",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            },
+            {
+              "id": "q3",
+              "max_points": 2,
+              "rtti": "R",
+              "kind": "bonus"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q3": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 3,
+              "q3": 2
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  4,
+                  75
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  4,
+                  75
+                ],
+                "C": [
+                  3,
+                  4,
+                  75
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  4,
+                  75
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  4,
+                  75
+                ],
+                "C": [
+                  3,
+                  4,
+                  75
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "C2": 2,
+          "C": 2
+        }
+      }
+    },
+    {
+      "id": "drie-onderwerpen",
+      "rule": "Example 3.1: thirds",
+      "input": {
+        "exam": {
+          "id": "drie-onderwerpen",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Productregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Raaklijnen",
+                "totals": [
+                  "C1",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 3,
+              "q2": 1
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  2,
+                  3.333333333,
+                  60
+                ],
+                "Productregel": [
+                  1,
+                  1.333333333,
+                  75
+                ],
+                "Raaklijnen": [
+                  1,
+                  1.333333333,
+                  75
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  4.666666667,
+                  64
+                ],
+                "C1": [
+                  1,
+                  1.333333333,
+                  75
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  6,
+                  67
+                ],
+                "Productregel": [
+                  3,
+                  4,
+                  75
+                ],
+                "Raaklijnen": [
+                  3,
+                  4,
+                  75
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  6,
+                  67
+                ],
+                "C1": [
+                  3,
+                  4,
+                  75
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "Productregel": 1,
+          "Raaklijnen": 1,
+          "C2": 2,
+          "C1": 1,
+          "C": 2
+        }
+      }
+    },
+    {
+      "id": "twee-in-een-subdomein",
+      "rule": "Example 3.2: the subdomein counts the question once",
+      "input": {
+        "exam": {
+          "id": "twee-in-een-subdomein",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Productregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 2,
+              "q2": 2
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  4,
+                  75
+                ],
+                "Productregel": [
+                  1,
+                  2,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  6,
+                  67
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  6,
+                  67
+                ],
+                "Productregel": [
+                  2,
+                  4,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  6,
+                  67
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "Productregel": 1,
+          "C2": 2,
+          "C": 2
+        }
+      }
+    },
+    {
+      "id": "poging-origineel",
+      "rule": "Example 3.3: the original with its own links",
+      "input": {
+        "exam": {
+          "id": "poging-origineel",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Raaklijnen",
+                "totals": [
+                  "C1",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 1
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  0.5,
+                  2,
+                  25
+                ],
+                "Raaklijnen": [
+                  0.5,
+                  2,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  0.5,
+                  2,
+                  25
+                ],
+                "C1": [
+                  0.5,
+                  2,
+                  25
+                ],
+                "C": [
+                  1,
+                  4,
+                  25
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  1,
+                  4,
+                  25
+                ],
+                "Raaklijnen": [
+                  1,
+                  4,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  1,
+                  4,
+                  25
+                ],
+                "C1": [
+                  1,
+                  4,
+                  25
+                ],
+                "C": [
+                  1,
+                  4,
+                  25
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 1,
+          "Raaklijnen": 1,
+          "C2": 1,
+          "C1": 1,
+          "C": 1
+        }
+      }
+    },
+    {
+      "id": "poging-herkansing",
+      "rule": "Example 3.3: the herkansing with its own links",
+      "input": {
+        "exam": {
+          "id": "poging-herkansing",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 3
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  4,
+                  75
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  4,
+                  75
+                ],
+                "C": [
+                  3,
+                  4,
+                  75
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  3,
+                  4,
+                  75
+                ]
+              },
+              "totals": {
+                "C2": [
+                  3,
+                  4,
+                  75
+                ],
+                "C": [
+                  3,
+                  4,
+                  75
+                ]
+              }
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 1,
+          "C2": 1,
+          "C": 1
+        }
+      }
+    },
+    {
+      "id": "groep",
+      "rule": "Example 3.4: all points of the group together; an empty question is left out (Anna, Bram)",
+      "input": {
+        "exam": {
+          "id": "groep",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 3,
+              "q2": 1
+            },
+            "links": 0
+          },
+          {
+            "scores": {
+              "q2": 0
+            },
+            "links": 0
+          }
+        ],
+        "groups": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  6,
+                  67
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  6,
+                  67
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            },
+            {
+              "items": {
+                "Kettingregel": [
+                  0,
+                  2,
+                  0
+                ]
+              },
+              "totals": {
+                "C2": [
+                  0,
+                  2,
+                  0
+                ],
+                "C": [
+                  0,
+                  2,
+                  0
+                ]
+              }
+            }
+          ],
+          "groups": [
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  8,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  8,
+                  50
+                ],
+                "C": [
+                  4,
+                  8,
+                  50
+                ]
+              }
+            }
+          ]
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  6,
+                  67
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  6,
+                  67
+                ],
+                "C": [
+                  4,
+                  6,
+                  67
+                ]
+              }
+            },
+            {
+              "items": {
+                "Kettingregel": [
+                  0,
+                  2,
+                  0
+                ]
+              },
+              "totals": {
+                "C2": [
+                  0,
+                  2,
+                  0
+                ],
+                "C": [
+                  0,
+                  2,
+                  0
+                ]
+              }
+            }
+          ],
+          "groups": [
+            {
+              "items": {
+                "Kettingregel": [
+                  4,
+                  8,
+                  50
+                ]
+              },
+              "totals": {
+                "C2": [
+                  4,
+                  8,
+                  50
+                ],
+                "C": [
+                  4,
+                  8,
+                  50
+                ]
+              }
+            }
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 2,
+          "C2": 2,
+          "C": 2
+        }
+      }
+    },
+    {
+      "id": "n-ongeldig-diagnostisch",
+      "rule": "M5 decision 143: N and an invalid score are 0 of the maximum, a diagnostic question and one without onderwerp are in nothing; without scores there is no result",
+      "input": {
+        "exam": {
+          "id": "n-ongeldig-diagnostisch",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q2",
+              "max_points": 2,
+              "rtti": "R"
+            },
+            {
+              "id": "q3",
+              "max_points": 4,
+              "rtti": "R"
+            },
+            {
+              "id": "q4",
+              "max_points": 5,
+              "rtti": "R",
+              "kind": "diag"
+            },
+            {
+              "id": "q5",
+              "max_points": 3,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q2": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q3": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              }
+            ],
+            "q4": [
+              {
+                "vak": "wi",
+                "item": "Raaklijnen",
+                "totals": [
+                  "C1",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": "N",
+              "q2": 2,
+              "q3": "9",
+              "q4": 5,
+              "q5": 3
+            },
+            "links": 0
+          },
+          {
+            "scores": {},
+            "links": 0
+          },
+          {
+            "scores": {
+              "q5": 1
+            },
+            "links": 0
+          }
+        ],
+        "groups": []
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  2,
+                  10,
+                  20
+                ]
+              },
+              "totals": {
+                "C2": [
+                  2,
+                  10,
+                  20
+                ],
+                "C": [
+                  2,
+                  10,
+                  20
+                ]
+              }
+            },
+            {
+              "items": {},
+              "totals": {}
+            },
+            {
+              "items": {},
+              "totals": {}
+            }
+          ],
+          "groups": []
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  2,
+                  10,
+                  20
+                ]
+              },
+              "totals": {
+                "C2": [
+                  2,
+                  10,
+                  20
+                ],
+                "C": [
+                  2,
+                  10,
+                  20
+                ]
+              }
+            },
+            {
+              "items": {},
+              "totals": {}
+            },
+            {
+              "items": {},
+              "totals": {}
+            }
+          ],
+          "groups": []
+        },
+        "vragen": {
+          "Kettingregel": 3,
+          "C2": 3,
+          "C": 3
+        }
+      }
+    },
+    {
+      "id": "halve-procent",
+      "rule": "Section 5: a half goes up from the unrounded points: twice a third of 4 points, 1 scored once, is 12,5%",
+      "input": {
+        "exam": {
+          "id": "halve-procent",
+          "questions": [
+            {
+              "id": "q1",
+              "max_points": 4,
+              "rtti": "R"
+            }
+          ]
+        },
+        "links": [
+          {
+            "q1": [
+              {
+                "vak": "wi",
+                "item": "Kettingregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Productregel",
+                "totals": [
+                  "C2",
+                  "C"
+                ]
+              },
+              {
+                "vak": "wi",
+                "item": "Raaklijnen",
+                "totals": [
+                  "C1",
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "students": [
+          {
+            "scores": {
+              "q1": 1
+            },
+            "links": 0
+          },
+          {
+            "scores": {
+              "q1": 0
+            },
+            "links": 0
+          }
+        ],
+        "groups": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "output": {
+        "verdeeld": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  0.333333333,
+                  1.333333333,
+                  25
+                ],
+                "Productregel": [
+                  0.333333333,
+                  1.333333333,
+                  25
+                ],
+                "Raaklijnen": [
+                  0.333333333,
+                  1.333333333,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  0.666666667,
+                  2.666666667,
+                  25
+                ],
+                "C1": [
+                  0.333333333,
+                  1.333333333,
+                  25
+                ],
+                "C": [
+                  1,
+                  4,
+                  25
+                ]
+              }
+            },
+            {
+              "items": {
+                "Kettingregel": [
+                  0,
+                  1.333333333,
+                  0
+                ],
+                "Productregel": [
+                  0,
+                  1.333333333,
+                  0
+                ],
+                "Raaklijnen": [
+                  0,
+                  1.333333333,
+                  0
+                ]
+              },
+              "totals": {
+                "C2": [
+                  0,
+                  2.666666667,
+                  0
+                ],
+                "C1": [
+                  0,
+                  1.333333333,
+                  0
+                ],
+                "C": [
+                  0,
+                  4,
+                  0
+                ]
+              }
+            }
+          ],
+          "groups": [
+            {
+              "items": {
+                "Kettingregel": [
+                  0.333333333,
+                  2.666666667,
+                  13
+                ],
+                "Productregel": [
+                  0.333333333,
+                  2.666666667,
+                  13
+                ],
+                "Raaklijnen": [
+                  0.333333333,
+                  2.666666667,
+                  13
+                ]
+              },
+              "totals": {
+                "C2": [
+                  0.666666667,
+                  5.333333333,
+                  13
+                ],
+                "C1": [
+                  0.333333333,
+                  2.666666667,
+                  13
+                ],
+                "C": [
+                  1,
+                  8,
+                  13
+                ]
+              }
+            }
+          ]
+        },
+        "vol": {
+          "students": [
+            {
+              "items": {
+                "Kettingregel": [
+                  1,
+                  4,
+                  25
+                ],
+                "Productregel": [
+                  1,
+                  4,
+                  25
+                ],
+                "Raaklijnen": [
+                  1,
+                  4,
+                  25
+                ]
+              },
+              "totals": {
+                "C2": [
+                  1,
+                  4,
+                  25
+                ],
+                "C1": [
+                  1,
+                  4,
+                  25
+                ],
+                "C": [
+                  1,
+                  4,
+                  25
+                ]
+              }
+            },
+            {
+              "items": {
+                "Kettingregel": [
+                  0,
+                  4,
+                  0
+                ],
+                "Productregel": [
+                  0,
+                  4,
+                  0
+                ],
+                "Raaklijnen": [
+                  0,
+                  4,
+                  0
+                ]
+              },
+              "totals": {
+                "C2": [
+                  0,
+                  4,
+                  0
+                ],
+                "C1": [
+                  0,
+                  4,
+                  0
+                ],
+                "C": [
+                  0,
+                  4,
+                  0
+                ]
+              }
+            }
+          ],
+          "groups": [
+            {
+              "items": {
+                "Kettingregel": [
+                  1,
+                  8,
+                  13
+                ],
+                "Productregel": [
+                  1,
+                  8,
+                  13
+                ],
+                "Raaklijnen": [
+                  1,
+                  8,
+                  13
+                ]
+              },
+              "totals": {
+                "C2": [
+                  1,
+                  8,
+                  13
+                ],
+                "C1": [
+                  1,
+                  8,
+                  13
+                ],
+                "C": [
+                  1,
+                  8,
+                  13
+                ]
+              }
+            }
+          ]
+        },
+        "vragen": {
+          "Kettingregel": 1,
+          "Productregel": 1,
+          "Raaklijnen": 1,
+          "C2": 1,
+          "C1": 1,
+          "C": 1
+        }
+      }
+    }
+  ]
+}

@@ -158,6 +158,7 @@ affected (always afronden 1).
 - **Rapport exclusions:** a student with only N or only an override gets no rapport (B10).
 - **Ranking (T9):** the text says "beste 33%" but is about the top 10%; "beste 67%" is about the
   next 10%. 25 grades: 2 and 3 students. 30 grades: 3 and 3. Shown from 10 grades (the comment says 3).
+- **Results per onderwerp:** decision 36.
 - **Trend (decision 12, spec 2.4):** best attempt of the most recent counted test (decision 34) minus the
   weighted year average as shown (decision 33); `|d| < 0,5` level, `0,5..1,0` slight, above 1,0
   strong.
@@ -319,3 +320,16 @@ Filled in as the user answers (2026-11-08).
     outside the groups keeps their rapport and gets no top 10/20 line. When nobody in the groups has a
     score, the class result per question is "—". Before/after: `docs/archive/M3/notes/M3.5-rapport-numbers.md` and
     `docs/archive/M3/notes/M3.6-numbers.md`.
+36. **Results per onderwerp (M5 decisions 51, 52, 54, 143, 144):** points of the maximum per onderwerp, by the RTTI rules: normal questions
+    only, `N` and an invalid score are 0 of the maximum, empty is left out, bonus and diagnostic questions are in nothing. Grades do
+    not change. A question with several onderwerpen counts as the sectie chose (`onderwerpTelling`): with **Verdeelde punten** (the
+    default) each gets an equal part of its points and maximum, divided within a vak; with **Volle punten** each gets all of them. In a
+    total (subdomein, domein) a question counts once: the sum of its parts, or all its points. A group is pooled points. The percentage
+    is whole, a half goes up, and is made from unrounded sums (thirds). "2 vragen" counts the normal questions, also without a score.
+    The caller says per student which links count: those of the student's own lists and vak, a pair of both lists once, a whole
+    subdomein as a line of its own, an unknown one in no total. All examples: `tests/golden/logic/onderwerpen.json`.
+
+    | Question 1 (4 points: Kettingregel, Raaklijnen) scored 2; question 2 (2: Kettingregel) scored 2 | Verdeeld    | Vol         |
+    | ----------------------------------------------------------------------------------------------- | ----------- | ----------- |
+    | Kettingregel                                                                                    | 3 / 4 = 75% | 4 / 6 = 67% |
+    | Raaklijnen                                                                                      | 1 / 2 = 50% | 2 / 4 = 50% |
