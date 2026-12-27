@@ -17,6 +17,7 @@ import type {
   LijstStand,
 } from '../../domain/eindtermen';
 import { bladen, catalogusBladen, lijstVan, live } from '../../domain/eindtermen-lijst';
+import type { Telling } from '../../domain/statistics';
 import { vakkenOf } from '../../domain/vakken';
 import { openEigenDomein } from '../../modals/eindtermen/domein';
 import { heeftInhoud, openKopieren, type KopieBron } from '../../modals/eindtermen/kopieren';
@@ -32,6 +33,7 @@ import { cardButton } from './card';
 import { domeinKaarten, type Kaarten } from './eindtermen-kaarten';
 import { PaginaBasis } from './pagina-basis';
 import { klein, laadSoorten, renderPerLijst, soortNaam, type LijstKeuze } from './per-lijst';
+import { tellingKaart } from './telling-kaart';
 
 export type EindtermenApi = Pick<
   MaatwerkApi,
@@ -65,6 +67,7 @@ class Pagina extends PaginaBasis implements Kaarten {
   info: string | null = null;
   erbij: string | null = null;
   erbijTekst = '';
+  private telling: Telling;
   protected readonly naHerladen = ['erbij', 'klap', 'eigen-domein'];
 
   constructor(
@@ -79,6 +82,7 @@ class Pagina extends PaginaBasis implements Kaarten {
     this.titel = keuze.titel;
     this.catalogus = keuze.catalogus;
     this.paden = [`eindtermen/${keuze.stand.id}.json`];
+    this.telling = this.school.secties?.[this.sectie]?.onderwerpTelling ?? 'verdeeld';
     this.zet(keuze.stand);
     this.open = open.get(this.stand.id) ?? new Set(this.eersteOpen());
     open.set(this.stand.id, this.open);
@@ -125,7 +129,18 @@ class Pagina extends PaginaBasis implements Kaarten {
             ),
           ]
         : []),
+      tellingKaart(this.telling, this.mag, (t) => this.bewaarTelling(t)),
     ];
+  }
+
+  /** The choice of the sectie; a folder of 1.3 keeps it, so there is no question before it. */
+  private async bewaarTelling(t: Telling): Promise<void> {
+    await Store.updateSchool((s) => {
+      const sectie = s.secties?.[this.sectie];
+      if (!sectie) throw new Error('Deze sectie bestaat niet meer. Open Instellingen opnieuw.');
+      sectie.onderwerpTelling = t;
+    });
+    this.telling = t;
   }
 
   private meldingBalk(tekst: string): HTMLElement {

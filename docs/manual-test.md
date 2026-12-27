@@ -186,6 +186,8 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-19** (1.5, stop 2 of M5.9) "Overzicht openen" of a toets with onderwerpen and scores, tab Onderwerpen. Calculate one onderwerp of one
       student by hand (point at the cell for the points): with Verdeelde punten a vraag with two onderwerpen counts for half at each. In a havo/vwo
       klas a havo student has "—" at an onderwerp of only vwo. The grades and the other tabs are the same as before.
+- [ ] **M-TOE-20** (1.5, stop 2 of M5.9) As the voorzitter Instellingen › Eindtermen, the last card: choose "Volle punten". The tab Onderwerpen of the
+      same toets (M-TOE-19) says "Volle punten" and has other percentages; no grade changed. Put it back.
 - [ ] **M-GRP-5** (1.5, M5.9) A student who changed class (havo to havo/vwo, or wiskunde B to A) and has results of the earlier class. Groepsoverzicht of
       the new klas: Cijferverdeling, Boxplot and RTTI-analyse do not have the earlier toetsen and PO's; Resultaten and Observaties do, and the average is
       the same as before. The RTTI-verloop of a toets of the new klas does not have them either. The leerlingprofiel shows all of them.

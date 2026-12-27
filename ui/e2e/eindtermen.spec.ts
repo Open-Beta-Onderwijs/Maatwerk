@@ -831,6 +831,54 @@ test('a refused save says why and leaves the list as it is', async ({ page }) =>
   await expect(chip(page, 'Komt er niet')).toHaveCount(0);
 });
 
+// ── Toetsvragen met meer onderwerpen (step M5.9) ──────────────────────────────────────────────
+
+test('how a question with several onderwerpen counts is saved for the sectie', async ({ page }) => {
+  // Also in a folder that Maatwerk 1.3 opens: that keeps the field, so nothing is asked.
+  await seed(page, { [HAVO]: GEVULD }, '1.3.0');
+  const p = await voorzitter(page);
+  const sectie = async () =>
+    (
+      await readMockJson<{ minAppVersion: string; secties: Record<string, Json> }>(
+        page,
+        'school.json',
+      )
+    ).secties.nat!;
+  const verdeeld = p.getByRole('radio', { name: /^Verdeelde punten/ });
+  const vol = p.getByRole('radio', { name: /^Volle punten/ });
+  await expect(verdeeld).toBeChecked();
+  await expect(p.locator('.et-telling')).toContainText([
+    'Kettingregel 75%, Raaklijnen 50%',
+    'Kettingregel 67%, Raaklijnen 50%',
+  ]);
+  const was = await sectie();
+
+  // Refused: the choice goes back to what is saved.
+  await withMock(page, (m) => m.fail('writeJson', 'school.json'));
+  await vol.click();
+  await expect(toast(page)).toContainText('Niet opgeslagen');
+  await expect(verdeeld).toBeChecked();
+  expect(await sectie()).toEqual(was);
+  await withMock(page, (m) => m.clearFaults());
+
+  await vol.click();
+  await expect(toast(page)).toHaveText(/Volle punten opgeslagen/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await sectie()).toEqual({ ...was, onderwerpTelling: 'vol' });
+  // The same choice for the other list of the sectie.
+  await p.getByRole('button', { name: /^Vwo/ }).click();
+  await expect(vol).toBeChecked();
+});
+
+test('a docent sees the choice and cannot change it', async ({ page }) => {
+  await seed(page, { [HAVO]: GEVULD });
+  await login(page);
+  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  const radios = paneel(page).getByRole('radio');
+  await expect(radios).toHaveCount(2);
+  for (const r of await radios.all()) await expect(r).toBeDisabled();
+});
+
 // ── A slow or failing save, and a page that is left (review M5.5) ────────────────────────────
 
 /** Holds the saves of a list until `los()`. */

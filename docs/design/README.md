@@ -1076,6 +1076,9 @@ onderwerpen laden…" (only with suggestions). Every change saves at once.
   counted (M5 decision 141).
 - New suggestions are dashed chips with "Nieuw" and "Toevoegen"; an amber bar counts what is new or ends and opens
   "Wijzigingen bekijken". A docent sees "Vervalt", not what is new.
+- Last the card "Toetsvragen met meer onderwerpen" (M5.9): Verdeelde punten or Volle punten as two radio cards, each with
+  what it does to a vraag of 4 punten and the calculated example (Kettingregel 75% or 67%, Raaklijnen 50%). For the whole
+  sectie, saved at once; it does not ask for Maatwerk 1.5, as 1.3 keeps the field. A docent sees the choice.
 - A colleague changed the list: an amber bar with "Opnieuw laden", which keeps what is typed. Saving without it works on
   the newest list.
 
