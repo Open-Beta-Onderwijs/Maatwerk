@@ -180,6 +180,10 @@ number, date, "user" or "Claude (tell the user)".
 | 160 | (2026-12-27) **A toets without a periode comes last** in the leerlingprofiel and the groepsoverzicht, as in the tab Toetsen: one shared rule. Adds to decision 151                                                                                                                                                                                                                                                                                                                                                               | user                                                                                             |
 | 161 | (2026-12-27) **Rapport, block Onderwerpen: the columns Jij and Gem. show only a whole percentage,** no points; "Gemiddelde" is "Gem." there. The lollipop graph on the scale of points stays, and the Scoretabel does not change. Both percentages come from unrounded points: the student's with empty as 0 (decision 68), Gem. as in decision 158 (3,5 / 4 = 88%). Changes decisions 57 and 69 for this block                                                                                                                  | user                                                                                             |
 | 162 | (2026-12-27) **Rapport, block Onderwerpen: the student's points stay in the circle** of the lollipop graph ("2,7"), as in the sketches. Only the columns Jij and Gem. become percentages. Adds to decision 161                                                                                                                                                                                                                                                                                                                   | user                                                                                             |
+| 163 | (2026-12-27) **The numbers of the tab Onderwerpen in the leerlingprofiel are OK** (`docs/notes/M5.10-numbers.md`, part 1)                                                                                                                                                                                                                                                                                                                                                                                                        | user                                                                                             |
+| 164 | (2026-12-27) **A copied onderwerp with another name in the havo and the vwo list:** a student sees the name of their own list; with both schoolsoorten the havo name. In the leerlingprofiel and the rapport. Names only, no number changes                                                                                                                                                                                                                                                                                      | user                                                                                             |
+| 165 | (2026-12-27) **The tab Onderwerpen in the leerlingprofiel says whether the sectie uses Verdeelde or Volle punten,** as the Toetsoverzicht does                                                                                                                                                                                                                                                                                                                                                                                   | user                                                                                             |
+| 166 | (2026-12-27) **Leerlingprofiel: "Alle jaren" is split into "Onderbouw", "Bovenbouw" and "SE",** and the graph "Ten opzichte van het toetsgemiddelde" in the tab Cijferverloop gets a button "SE" too. Changes decision 56. The reading, **not confirmed yet**, is in sub-task b2                                                                                                                                                                                                                                                 | user (the reading: Claude, to confirm)                                                           |
 
 ## 2. Working rules
 
@@ -558,7 +562,7 @@ havo / vwo exam "RTTI-verloop dit schooljaar, jaarlaag N" still shows havo-only 
 
 **Goal:** results over several exams, and the block in the rapport (boards 145 A and 146 B).
 
-**Decisions:** 54-57, 65, 68, 69, 72, 75, 151, 154, 155, 158-162.
+**Decisions:** 54-57, 65, 68, 69, 72, 75, 151, 154, 155, 158-166.
 
 **Sub-tasks:**
 
@@ -571,6 +575,12 @@ havo / vwo exam "RTTI-verloop dit schooljaar, jaarlaag N" still shows havo-only 
   school year by periode, then toetsnummer, as `columnsOf` in `modals/group-overview/model.ts`, wherever the profile lists
   or draws them; now it is by toetsnummer. A failing test first; no number changes. **Halfway (decision 72):** `/pause` and a fresh
   session.
+- **b2. Tab Onderwerpen, second round** (after stop 2 is reached; decisions 164 to 166): the name of the student's own list, the line
+  Verdeelde or Volle punten, and the buttons Onderbouw, Bovenbouw and SE in place of "Alle jaren"; the button SE in the graph "Ten
+  opzichte van het toetsgemiddelde". The reading of decision 166, told to the user and **not
+  confirmed yet**: the tab has the chosen school year, Onderbouw, Bovenbouw and SE; Onderbouw and Bovenbouw split as in the Cijferverloop; SE is every
+  SE-toets of the student over all years, which also counts in Onderbouw or Bovenbouw; in the graph SE comes after the school years, with the SE-toetsen
+  and SE-PO's of all years. The results per button are new numbers: into the note, for the user's OK.
 - **c. Rapport:** the block under the Scoretabel in `rapport.typ` (`lollipop_track`, one scale over its rows;
   a third of a point is new there: "1,3" has to fit the circle), the data in `ui/src/domain/rapport.ts`
   (`buildRapportData`) and `ui/src/services/rapport.ts`, `docs/reference/typst-contract.md`, `rapport.rs`. Check a long exam (25 questions, 15

@@ -14,13 +14,13 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
   later (M5 decision 157).
 - **Tell the user:** "Choices by Claude" in `docs/notes/M5.9-numbers.md`, parts 1 and 2, and the measures of the slanted headings (M5 decision 153); section 4 of
   `docs/notes/M5.10-results-per-onderwerp.md` (M5 decision 159), and of `docs/notes/M5.10-numbers.md`.
-- **Not approved yet by the user:** the numbers of the profiel and of the rapport, `docs/notes/M5.10-numbers.md`, parts 1 and 2; the new golden `rapport-onderwerpen`.
+- **Not approved yet by the user:** the numbers of the rapport, `docs/notes/M5.10-numbers.md`, part 2, and the new golden `rapport-onderwerpen`. Part 1, the profiel, is OK (M5 decision 163).
+- **To confirm by the user:** how decision 166 is read (the buttons Onderbouw, Bovenbouw and SE in the leerlingprofiel, and what SE counts).
 - **M5.10, stop 2, for the user** (recommendation in brackets):
   1. The points in the circles of the block Onderwerpen: white, as in the Scoretabel (built), or dark, which reads better on yellow and in black and white (dark; the new golden is then
      blessed again).
   2. From about 15 to 20 vragen the rapport goes from 2 to 4 pages (accept).
   3. A question without any score in the class: the Scoretabel shows "0,0 / 4 (0%)", the block "—" (make the Scoretabel "—" too, later: it changes an existing number).
-  4. The name of an onderwerp that is copied and renamed: the rapport uses the student's own list, the Toetsoverzicht and the profiel that of the havo or newest list (leave it).
 - Nothing was said yet about the manual tests of M5.7 (M-TOE-12 to 16) and M5.8 (M-TOE-17, M-OPD-12 to 14) on a copy of real data.
 
 ## M5.10 Leerlingprofiel and rapport
@@ -40,7 +40,11 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 - The block Onderwerpen in the rapport (M5 decisions 161 and 162): `rapportTopics` in `ui/src/domain/rapport.ts`, `onderwerpen_section` in `rapport.typ`, the field in
   `docs/reference/typst-contract.md`, numbers, pages and time in part 2 of the note, manual tests M-TOE-21 and 22.
 
-**Next action:** the user's answers to stop 2 (above). Then sub-task d of the step in `PLAN.md` and `/step-finish`. Not measured: the speed of the tab on a large folder, and the time of
+- The name of a copied onderwerp in the rapport is that of the student's own list, with both schoolsoorten the havo name (M5 decision 164).
+
+**Next action**, two things next to each other: (1) the user's answers to stop 2 (above); (2) sub-task b2 in `PLAN.md`, not built yet: in the leerlingprofiel the name of the own list
+(`OnderwerpIndeling.regels` does it for one toets), the line Verdeelde or Volle punten, the buttons Onderbouw, Bovenbouw and SE in place of "Alle jaren", and SE in the graph "Ten opzichte van
+het toetsgemiddelde" (M5 decisions 164 to 166). Then sub-task d and `/step-finish`. Not measured: the speed of the tab on a large folder, and the time of
 a class of rapporten in the app itself.
 
 **The user's tests of M5.9** on a copy of real data: `docs/manual-test.md`, M-TOE-18, M-TOE-19, M-TOE-20 and M-GRP-5.
