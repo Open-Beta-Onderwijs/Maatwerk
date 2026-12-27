@@ -70,6 +70,18 @@ describe('loadProfile', () => {
     expect(ids(d?.history)).toEqual(['late', 'po', 'first', 'added', 'none']);
   });
 
+  // Review M5.10 m3: the history has them in the order in which the scores were entered.
+  it('an original stands before its herkansing, whichever score came first', async () => {
+    exams = [
+      exam('t', { volgnummer: 401 }),
+      exam('h1', { volgnummer: 401, parent_id: 't', attempt: 2 }),
+      exam('h2', { volgnummer: 401, parent_id: 'h1', attempt: 3 }),
+    ];
+    history = ['h2', 'h1', 't'].map((id) => made(id, 5));
+    const d = await loadProfile('s1', YEAR);
+    expect(d?.attempts.map((t) => t.exam.id)).toEqual(['t', 'h1', 'h2']);
+  });
+
   // M5 decision 166: the button SE of "Ten opzichte van het toetsgemiddelde".
   it('SE: every attempt of an SE-toets or SE-PO, by its original; never a diagnostic one', async () => {
     exams = [

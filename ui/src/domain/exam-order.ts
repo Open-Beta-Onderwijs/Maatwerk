@@ -23,6 +23,10 @@ export const compareInYear = (a: Exam, b: Exam): number =>
   periodeOf(a).localeCompare(periodeOf(b), undefined, { numeric: true }) ||
   (a.volgnummer ?? 0) - (b.volgnummer ?? 0);
 
+/** Of the attempts at one toets: the original, then its resits, as the groepsoverzicht. */
+const compareAttempts = (a: Exam, b: Exam): number =>
+  Number(!!a.parent_id) - Number(!!b.parent_id) || (a.attempt ?? 1) - (b.attempt ?? 1);
+
 type YearExam = Exam & { academic_year?: string };
 
 /**
@@ -50,7 +54,10 @@ export function inOrder<T extends { exam: YearExam }>(
   return [...tests].sort((a, b) => {
     const [x, y] = [places.get(a)!, places.get(b)!];
     return (
-      yearOf(a.exam).localeCompare(yearOf(b.exam)) || compareInYear(x.head, y.head) || x.nr - y.nr
+      yearOf(a.exam).localeCompare(yearOf(b.exam)) ||
+      compareInYear(x.head, y.head) ||
+      x.nr - y.nr ||
+      compareAttempts(a.exam, b.exam)
     );
   });
 }

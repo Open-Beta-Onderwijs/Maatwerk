@@ -142,7 +142,7 @@ function assembleVragen(
 /** A line of the block Onderwerpen (M5 decisions 57, 158 to 162). */
 interface RapportOnderwerp {
   naam: string;
-  /** The labels of its normal questions: "I1, III10". */
+  /** The labels of its normal questions: "1, 10", or "1a, 2" (`vragenPerLijn`). */
   vragen: string;
   /** Points with one decimal, for the graph. */
   score: number;
