@@ -17,7 +17,7 @@ const exam = (id: string, over: Partial<Exam> = {}): Exam =>
     questions: [{ id: 'q1', max_points: 10, rtti: 'R' }],
     ...over,
   }) as unknown as Exam;
-const exams = [
+let exams = [
   exam('t'),
   exam('h1', { parent_id: 't', attempt: 2 }),
   exam('h2', { parent_id: 'h1', attempt: 3 }),
@@ -27,10 +27,12 @@ const made = (id: string, points: number) => ({
   questionScores: { q1: points },
 });
 
+let history = [made('t', 4), made('h2', 8)]; // never made h1
+
 vi.mock('../../store', () => ({
   Store: {
     getStudents: async () => [{ id: 's1', stamklas: '4a' }],
-    getStudentHistory: async () => [made('t', 4), made('h2', 8)], // never made h1
+    getStudentHistory: async () => history,
     listYearsSync: () => [YEAR],
     getExamsSync: () => exams,
     getStudentScores: async () => null,
@@ -45,5 +47,34 @@ describe('loadProfile', () => {
     const d = await loadProfile('s1', YEAR);
     expect(d?.attempts.map((t) => t.exam.id)).toEqual(['t', 'h2']);
     expect(d?.counted.map((t) => t.exam.id)).toEqual(['h2']);
+  });
+
+  // M5 decision 151: the order of the groepsoverzicht. The history itself stays by toetsnummer.
+  it('orders the tests of a year by periode, then toetsnummer; a resit stands at its original', async () => {
+    exams = [
+      exam('late', { volgnummer: 401, periode: '3' }),
+      exam('po', { volgnummer: 402, periode: 2, kind: 'po' }),
+      exam('first', { volgnummer: 403, periode: '1' }),
+      exam('resit', { volgnummer: 403, periode: '4', parent_id: 'first', attempt: 2 }),
+      exam('added', { volgnummer: 404, periode: 1 }),
+      exam('none', { volgnummer: 405 }),
+    ];
+    history = exams.map((e) => ({ ...made(e.id, 5), override: { cijfer: 6 } }));
+    const d = await loadProfile('s1', YEAR);
+    const ids = (tests: { exam: { id: string } }[] = []) => tests.map((t) => t.exam.id);
+    expect(ids(d?.attempts)).toEqual(['none', 'first', 'resit', 'added', 'po', 'late']);
+    expect(ids(d?.counted)).toEqual(['none', 'first', 'added', 'po', 'late']);
+    expect(ids(d?.history)).toEqual(['late', 'po', 'first', 'added', 'none']);
+  });
+
+  it('two tests with the same periode and number follow the list of the year, not the scores', async () => {
+    exams = [
+      exam('h-original', { volgnummer: 401, periode: '1' }),
+      exam('hv', { volgnummer: 401, periode: '1' }),
+      exam('h-resit', { volgnummer: 401, periode: '1', parent_id: 'h-original', attempt: 2 }),
+    ];
+    history = ['hv', 'h-original', 'h-resit'].map((id) => made(id, 5));
+    const d = await loadProfile('s1', YEAR);
+    expect(d?.attempts.map((t) => t.exam.id)).toEqual(['h-original', 'h-resit', 'hv']);
   });
 });

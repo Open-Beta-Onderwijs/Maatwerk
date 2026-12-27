@@ -6,7 +6,7 @@
 // classes, and optionally category scores merged into the students' existing score files.
 
 import { expect, type Page } from '@playwright/test';
-import { TEACHER, withMock, YEAR } from './helpers';
+import { readMockJson, TEACHER, withMock, YEAR } from './helpers';
 
 export const PO_ID = 'po-valbeweging';
 export const RUBRIC_ID = 'rubric-onderzoek';
@@ -173,4 +173,52 @@ export async function poSeed(page: Page, o: SeedOptions = {}): Promise<Record<st
     }
   }
   return files;
+}
+
+/**
+ * A student of 3a nat (havo/vwo) who did periode 1 and the start of periode 2 in 3h nat (havo): four
+ * toetsen and a PO there, one toets without a periode, and the toetsen of 3a nat. The page is at `/`.
+ */
+export async function havoToHavoVwo(
+  page: Page,
+): Promise<{ files: Record<string, unknown>; id: string }> {
+  const id = '900002';
+  const klas = await readMockJson<object>(page, `${YEAR}/groups/3a-nat-${YEAR}.json`);
+  const h2 = `nat-toets-h2-${YEAR}`;
+  const h3 = `nat-toets-h3-${YEAR}`;
+  const base = await readMockJson<object>(page, `${YEAR}/exams/${h2}.json`);
+  const rel = `${YEAR}/scores/nat/${id}.json`;
+  const rec = await readMockJson<{ scores: Record<string, object>; overrides?: object }>(page, rel);
+  const havo = `3h-nat-${YEAR}`;
+  const of = { groepen: [havo], schoolsoort: ['Havo'] };
+  const toets = (n: number, periode: string | null, title: string) => ({
+    ...{ ...base, ...of, id: `havo-${n}`, volgnummer: n, periode, title },
+  });
+  const exams: Record<string, unknown>[] = [
+    toets(301, '1', 'Havo H1 Beweging'),
+    toets(302, '1', 'Havo H2 Krachten'),
+    poExam({
+      ...{ ...of, id: 'havo-303', volgnummer: 303, periode: '1', title: 'Havo-PO Remweg' },
+      projectgroepen: [{ id: 'pg', naam: 'Zuilen', student_ids: [id] }],
+    }),
+    toets(304, '2', 'Havo H3 Energie'),
+    toets(305, null, 'Havo Instaptoets'),
+  ];
+  const scores = Object.fromEntries(
+    exams.filter((e) => e.kind !== 'po').map((e) => [e.id, rec.scores[h2]]),
+  );
+  return {
+    id,
+    files: {
+      [`${YEAR}/groups/${havo}.json`]: {
+        ...{ ...klas, id: havo, name: '3h nat', schoolsoort: ['Havo'], student_ids: [id] },
+      },
+      ...Object.fromEntries(exams.map((e) => [`${YEAR}/exams/${String(e.id)}.json`, e])),
+      [rel]: {
+        ...rec,
+        scores: { ...rec.scores, [h3]: rec.scores[h3] ?? rec.scores[h2], ...scores },
+        overrides: { ...rec.overrides, 'havo-303': { cijfer: 7, berekend: null } },
+      },
+    },
+  };
 }

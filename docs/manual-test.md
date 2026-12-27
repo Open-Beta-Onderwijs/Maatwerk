@@ -194,6 +194,9 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       the new klas: Cijferverdeling, Boxplot and RTTI-analyse do not have the earlier toetsen and PO's, except those for the vak and all schoolsoorten of
       the new klas (a student from the parallel class); Resultaten and Observaties do, and the average is
       the same as before. The RTTI-verloop of a toets of the new klas does not have them either. The leerlingprofiel shows all of them.
+- [ ] **M-LLN-1** (1.5, M5.10) Leerlingprofiel of a student with a toets of an earlier periode that got a higher toetsnummer (added later). Cijferverloop, the
+      card "Ten opzichte van het toetsgemiddelde" and the cards of Analyse have the toetsen of a school year by periode, then toetsnummer, as the columns of
+      the groepsoverzicht. No grade, percentage or average changed.
 - [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, with onderwerpen, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
       After "Toch opslaan" Maatwerk 1.3 can only read the folder, and it does not ask again. Any save of a list, a leerlijn or an
       onderwerp is that first one, so do this last, with M-OPD-13, on a fresh copy (after M-TOE-17, M-OPD-12 and M-OPD-14).

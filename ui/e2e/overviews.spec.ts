@@ -5,7 +5,7 @@
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { login, readMockJson, seedFiles, YEAR } from './helpers';
-import { PO_ID, poExam, poSeed, RUBRIC_ID } from './po-seed';
+import { havoToHavoVwo, PO_ID, poExam, poSeed, RUBRIC_ID } from './po-seed';
 import { screen } from './views';
 
 async function openGroupOverview(page: Page, withPo = false) {
@@ -669,6 +669,31 @@ test.describe('student profile (board 44)', () => {
     await expect(d.locator('.pf-years-host .pf-dumb__title')).toContainText([
       '2025-2026 · jaarlaag 3',
     ]);
+  });
+
+  // M5 decision 151: by periode, then toetsnummer, as the columns of the groepsoverzicht.
+  test('a student who went from havo to havo/vwo: the toetsen of the year by periode', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const { files, id } = await havoToHavoVwo(page);
+    await seedFiles(page, files);
+    await login(page);
+    await screen(page, 'groepen');
+    await page.getByRole('button', { name: '3a nat', exact: true }).click();
+    const group = page.locator('.dlg').last();
+    const columns = await group.locator('.gl-table thead .test-badge').allTextContents();
+    await group.locator(`[data-action="open-student-from-group"][data-id="${id}"]`).click();
+    const d = page.locator('.modal-profile');
+    const order = ['H305', 'H301', 'HV301', 'H302', 'H303', 'HV302', 'H304', 'HV305', 'HV306'];
+    await expect(d.locator('.pf-bars__badge')).toHaveText(order);
+    await expect(d.locator('.pf-tests-host .test-badge')).toHaveText(order);
+    expect(columns.filter((c) => order.includes(c))).toEqual(order);
+    await d.locator('[data-tab="analyse"]').click();
+    // Without the PO and the puntentoets.
+    await expect(d.locator('.pf-rtti-host .pf-rgrid .test-badge')).toHaveText(
+      order.filter((c) => c !== 'H303' && c !== 'HV306'),
+    );
   });
 
   test('Analyse: an RTTI card per test without the PO, Gemiddeld, observaties', async ({

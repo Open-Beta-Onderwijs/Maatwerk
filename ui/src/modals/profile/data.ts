@@ -20,6 +20,7 @@ import { Store } from '../../store';
 import { studentJaarlaag } from '../../domain/ids';
 import { calcResults } from '../../domain/grades';
 import { resolveBestAttempts } from '../../domain/attempts';
+import { inOrder } from '../../domain/exam-order';
 
 /**
  * Per observatie, in how many of the year's tests and PO's the student got it. A test counts the
@@ -53,9 +54,9 @@ export interface ProfileTest extends HistoryEntry {
 
 export interface ProfileData {
   student: Student;
-  /** The attempts that count, with a grade, in history order. */
+  /** The attempts that count, with a grade, in the order of `inOrder` (M5 decision 151). */
   counted: ProfileTest[];
-  /** Every attempt with a grade (resits too). */
+  /** Every attempt with a grade (resits too), in the same order. */
   attempts: ProfileTest[];
   /** The best-attempt history (RTTI "Gemiddeld", decision 7). */
   history: HistoryEntry[];
@@ -85,8 +86,11 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
     ...h,
     res: calcResults(h.exam, h.questionScores, h.override, h.po) as Results,
   });
-  const counted = history.map(withRes).filter(graded);
-  const attempts = raw.map(withRes).filter(graded);
+  // Only what is shown gets the order of the groepsoverzicht: `history` keeps its own, as the numbers
+  // and the jaarlaag of a year are made from it.
+  const shown = (h: HistoryEntry[]) => inOrder(h.map(withRes).filter(graded), allExams);
+  const counted = shown(history);
+  const attempts = shown(raw);
   const jaarlaagByYear: Record<string, string> = {};
   for (const { exam } of history)
     if (exam.academic_year && !jaarlaagByYear[exam.academic_year])
