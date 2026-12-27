@@ -162,6 +162,8 @@ export class BerichtenThread {
     this.destroyed = true;
     this.offSync();
     this.el.remove();
+    // After the removal: taking a focused input out of the page can fire its blur.
+    this.composer.destroy();
   }
 
   /** Loads the thread, renders it and marks it read. */

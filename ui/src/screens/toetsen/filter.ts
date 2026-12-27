@@ -5,6 +5,7 @@
 // Schoolsoort of its category (its groups', else its own); without one it always passes.
 
 import { matchesPeriode } from '../../shell/filter-labels';
+import { periodeNr } from '../../domain/exam-order';
 import { testKind, type TestKind } from '../../domain/test-type';
 import {
   examCategorie,
@@ -17,7 +18,6 @@ import {
   type VakFilter,
 } from '../../domain/vakken';
 import type { Exam } from '../../domain/types';
-import { periodeNr } from './cards';
 
 interface ExamGroup extends TakerGroup {
   docenten?: string[];

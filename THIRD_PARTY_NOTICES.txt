@@ -6541,7 +6541,7 @@ SOFTWARE.
 MIT License (MIT)
 
 Used by:
-  field-offset 0.3.6
+  field-offset 0.3.8
 --------------------------------------------------------------------------------
 
 MIT License

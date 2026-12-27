@@ -19,8 +19,9 @@ pub struct ClassQuestion {
     pub class_pct: f64,
 }
 
-/// The class average on `q` over everyone with an entry: `N` and invalid are 0, empty is left out.
-pub fn class_question(q: &Question, all: &[&QuestionScores]) -> ClassQuestion {
+/// The unrounded class average on `q` over everyone with an entry: `N` and invalid are 0, empty is
+/// left out; `None` when nobody has one.
+pub(crate) fn class_mean(q: &Question, all: &[&QuestionScores]) -> Option<f64> {
     let earned: Vec<f64> = all
         .iter()
         .filter_map(|scores| scores.get(&q.id))
@@ -30,7 +31,12 @@ pub fn class_question(q: &Question, all: &[&QuestionScores]) -> ClassQuestion {
                 .unwrap_or(0.0)
         })
         .collect();
-    let avg = crate::stats::mean(&earned).unwrap_or(0.0);
+    crate::stats::mean(&earned)
+}
+
+/// The class's result on `q` (`class_mean`), 0 when nobody has an entry.
+pub fn class_question(q: &Question, all: &[&QuestionScores]) -> ClassQuestion {
+    let avg = class_mean(q, all).unwrap_or(0.0);
     ClassQuestion {
         class_avg: round1(avg),
         class_pct: if q.max_points > 0.0 {

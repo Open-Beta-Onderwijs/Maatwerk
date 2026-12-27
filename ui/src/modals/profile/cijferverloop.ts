@@ -4,7 +4,7 @@
 // counts (Onderbouw / Bovenbouw), grouped per school year with a label and a divider, the bar in
 // the test type colour (PO striped, diagnostic grey with a border), the grade above it in the
 // grade colour, badges under the axis, gridlines 2-10 and a dashed 5,5 line; no toetsgemiddelde.
-// "Ten opzichte van het toetsgemiddelde" (a school year): per test a 1-10 track with the test
+// "Ten opzichte van het toetsgemiddelde" (a school year, or the SE of all years): per test a 1-10 track with the test
 // average (◇) and its ±1 SD band, the student's dot and a green or red line between them.
 // "Gemiddeld cijfer per jaar": the same per school year (and the examendossier) against the
 // jaarlaag.
@@ -23,25 +23,24 @@ import type { TipContent } from '../../overview/tooltip';
 import { esc } from '../../utils/html';
 import type { ProfileTest, YearComparison } from './data';
 
-export type Bouw = 'onderbouw' | 'bovenbouw';
-
 /** Bar area height (px) and the room above a 10 for its label. */
 const CH = 240;
 const barH = (g: number) => Math.round((g / 10) * (CH - 22));
 
-export function toggleHtml(name: string, options: [string, string][], current: string): string {
-  return `<div class="btn-toggle-group" role="group">${options
+export function toggleHtml(
+  name: string,
+  options: [string, string][],
+  current: string,
+  label = '',
+): string {
+  const naam = label && ` aria-label="${esc(label)}"`;
+  return `<div class="btn-toggle-group" role="group"${naam}>${options
     .map(
       ([v, label]) =>
         `<button type="button" class="tog-btn pf-tog${v === current ? ' selected' : ''}" data-${name}="${esc(v)}" aria-pressed="${v === current}">${esc(label)}</button>`,
     )
     .join('')}</div>`;
 }
-
-export const inBouw = (t: ProfileTest, bouw: Bouw): boolean => {
-  const jl = parseInt(String(t.exam.jaarlaag ?? '0'), 10);
-  return bouw === 'onderbouw' ? jl >= 1 && jl <= 3 : jl >= 4 && jl <= 6;
-};
 
 /** The tooltip of a bar: badge and title, the grade, a PO's build-up and category scores. */
 export function barTip(t: ProfileTest): TipContent {

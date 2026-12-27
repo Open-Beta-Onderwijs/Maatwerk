@@ -4,7 +4,13 @@
 // decisions 46, 52, 75, 144). The points themselves are `topicResults` of the grade rules.
 
 import { qKind } from './grades';
-import { bekendIn, type Keuze, type KeuzeVak, type Onderwerpen } from './onderwerp-keuze';
+import {
+  bekendIn,
+  type Bekend,
+  type Keuze,
+  type KeuzeVak,
+  type Onderwerpen,
+} from './onderwerp-keuze';
 import type { Telling, TopicLink, TopicLinks } from './statistics';
 import type { Question } from './types';
 
@@ -24,10 +30,12 @@ interface OnderwerpRegel {
   code: string;
   naam: string;
   eigen: boolean;
+  /** A whole (sub)domein. */
+  heel: boolean;
 }
 
 /** A subdomein (or domein) with the lines in it; its key is that of its total. */
-interface OnderwerpBlok extends OnderwerpRegel {
+interface OnderwerpBlok extends Omit<OnderwerpRegel, 'heel'> {
   regels: OnderwerpRegel[];
 }
 
@@ -51,8 +59,22 @@ export interface OnderwerpIndeling {
   zonder: Question[];
   /** Those with only onderwerpen of another vak or schoolsoort. */
   elders: Question[];
-  /** The links that count for a student: the same object for students that share them. */
-  links(l: Leerling): TopicLinks;
+  /**
+   * The links that count for a student: the same object for students that share them. `lijnen`: on
+   * the lines of that one instead, for the results of several exams together.
+   */
+  links(l: Leerling, lijnen?: OnderwerpIndeling): TopicLinks;
+  /** The line of an onderwerp of this vak. */
+  lijn(vak: string, id: string): TopicLink | null;
+  /** All lines, each as the student's own list calls it: the rapport is for one student. */
+  regels(l: Leerling): EigenRegel[];
+}
+
+interface EigenRegel {
+  key: string;
+  vak: string;
+  /** Of a whole (sub)domein its own name. */
+  naam: string;
 }
 
 interface Plek {
@@ -68,9 +90,13 @@ interface Rij {
   volgorde: number;
   /** Which of the lists have it. */
   lijsten: number[];
+  /** What it is called in each list: these ids. */
+  ids: readonly string[];
+  naam: string;
 }
-/** A link, and the lists it counts in; null: in each. */
+/** A link, and the lists it counts in; null: in each. `id`: null for what no list has. */
 interface Deel {
+  id: string | null;
   link: TopicLink;
   lijsten: number[] | null;
 }
@@ -83,8 +109,11 @@ class VakIndeling implements VakRegels {
   private readonly delen = new Map<string, Deel[]>();
   private readonly plekken: KeuzeVak['plekken'];
   private readonly bronnen: KeuzeVak['bronnen'];
-  /** Per list all that it has, with what each was copied from. */
+  /** Per list all that it has. */
+  private readonly bekend: Map<string, Bekend>[];
+  /** The same, with what each was copied from. */
   private readonly kent: Set<string>[];
+  private readonly rijen = new Map<string, Rij>();
   private readonly ids: Set<string>;
 
   constructor(
@@ -96,15 +125,20 @@ class VakIndeling implements VakRegels {
     this.plekken = plekken;
     this.bronnen = bronnen;
     this.onbekend = this.key('totaal', '');
-    this.ids = new Set(bronnen.flatMap((b) => [...bekendIn(b)].map((x) => x.id)));
-    this.kent = bronnen.map((b) => new Set([...bekendIn(b)].flatMap((x) => [x.id, x.sleutel])));
-    const rijen = new Map<string, Rij>();
+    this.bekend = bronnen.map((b) => new Map([...bekendIn(b)].map((x) => [x.id, x])));
+    this.ids = new Set(this.bekend.flatMap((b) => [...b.keys()]));
+    this.kent = this.bekend.map((b) => new Set([...b.values()].flatMap((x) => [x.id, x.sleutel])));
+    const { rijen } = this;
     for (const q of questions) {
       const delen = new Map<string, Deel>();
       for (const id of q.onderwerpen ?? []) {
         if (this.o.isOnbekend(id)) {
           const item = this.key('onbekend', id);
-          delen.set(item, { link: { vak, item, totals: [this.onbekend] }, lijsten: null });
+          delen.set(item, {
+            id: null,
+            link: { vak, item, totals: [this.onbekend] },
+            lijsten: null,
+          });
           continue;
         }
         const rij = this.rij(id);
@@ -112,7 +146,8 @@ class VakIndeling implements VakRegels {
         const item = rij.regel.key;
         if (!rijen.has(item)) rijen.set(item, rij);
         delen.set(item, {
-          link: { vak, item, totals: [this.key('totaal', rij.plek.id)] },
+          id,
+          link: this.linkVan(rij),
           // Each id of a pair can add a list.
           lijsten: [...(delen.get(item)?.lijsten ?? []), ...rij.lijsten],
         });
@@ -124,6 +159,15 @@ class VakIndeling implements VakRegels {
 
   private key(soort: 'regel' | 'totaal' | 'onbekend', id: string): string {
     return `${this.vak}|${soort}|${id}`;
+  }
+
+  private linkVan({ regel, plek }: Rij): TopicLink {
+    return { vak: this.vak, item: regel.key, totals: [this.key('totaal', plek.id)] };
+  }
+
+  lijn(id: string): TopicLink | null {
+    const rij = this.rij(id);
+    return rij && this.linkVan(rij);
   }
 
   private rij(id: string): Rij | null {
@@ -144,10 +188,13 @@ class VakIndeling implements VakRegels {
         code: k.code,
         naam: heel ? `Heel ${k.soort}` : k.naam,
         eigen: k.eigen,
+        heel,
       },
       plek: p ? plekVan(p.heel) : heel ? { ...item!, id: eigenId } : this.plek(item!.onder ?? ''),
       volgorde: heel ? Infinity : p ? p.onderwerpen.indexOf(keuze!) : Number.MAX_SAFE_INTEGER,
       lijsten: this.kent.flatMap((lijst, n) => (zelfde.some((x) => lijst.has(x)) ? [n] : [])),
+      ids: p ? keuze!.ids : [id],
+      naam: k.naam,
     };
   }
 
@@ -179,6 +226,23 @@ class VakIndeling implements VakRegels {
     return [...uit.values()];
   }
 
+  /**
+   * The lines, named by the first of `lijsten` that has them: havo before vwo (M5 decision 164).
+   * Within a list what is offered goes before the archive.
+   */
+  regels(lijsten: readonly number[]): EigenRegel[] {
+    return this.blokken.flatMap((b) =>
+      b.regels.map(({ key }): EigenRegel => {
+        const { ids, naam } = this.rijen.get(key)!;
+        const eigen = lijsten
+          .map((n) => ids.flatMap((id) => this.bekend[n]!.get(id) ?? []))
+          .find((x) => x.length);
+        const eerst = eigen?.find((x) => !x.archief) ?? eigen?.[0];
+        return { key, vak: this.vak, naam: eerst?.naam ?? naam };
+      }),
+    );
+  }
+
   heeft(q: Question): boolean {
     return !!this.delen.get(q.id)?.length;
   }
@@ -193,10 +257,10 @@ class VakIndeling implements VakRegels {
     return eigen.length ? eigen : alle;
   }
 
-  links(q: Question, lijsten: readonly number[]): TopicLink[] {
+  links(q: Question, lijsten: readonly number[], lijnen?: OnderwerpIndeling): TopicLink[] {
     return (this.delen.get(q.id) ?? [])
       .filter((d) => !d.lijsten || d.lijsten.some((n) => lijsten.includes(n)))
-      .map((d) => d.link);
+      .map((d) => (d.id !== null && lijnen?.lijn(this.vak, d.id)) || d.link);
   }
 }
 
@@ -211,25 +275,30 @@ export function onderwerpIndeling(
   const vakken = met.vakken.map((v) => new VakIndeling(met, v, questions));
   const gemaakt = new Map<string, TopicLinks>();
   const normaal = questions.filter((q) => qKind(q) === 'normal');
+  const voorLeerling = ({ schoolsoorten, vak }: Leerling) => {
+    const eigen = vakken.filter((v) => v.vak === vak);
+    return (eigen.length ? eigen : vakken).map((v) => ({
+      v,
+      lijsten: v.lijstenVan(schoolsoorten),
+    }));
+  };
   return {
     vakken,
     zonder: normaal.filter((q) => !q.onderwerpen?.length),
     elders: normaal.filter((q) => q.onderwerpen?.length && !vakken.some((v) => v.heeft(q))),
-    links({ schoolsoorten, vak }) {
-      const eigen = vakken.filter((v) => v.vak === vak);
-      const voor = (eigen.length ? eigen : vakken).map((v) => ({
-        v,
-        lijsten: v.lijstenVan(schoolsoorten),
-      }));
+    lijn: (vak, id) => vakken.find((v) => v.vak === vak)?.lijn(id) ?? null,
+    regels: (l) => voorLeerling(l).flatMap(({ v, lijsten }) => v.regels(lijsten)),
+    links(l, lijnen) {
+      const voor = voorLeerling(l);
       const key = JSON.stringify(voor.map(({ v, lijsten }) => [v.vak, lijsten]));
-      const al = gemaakt.get(key);
+      const al = lijnen ? undefined : gemaakt.get(key);
       if (al) return al;
       const uit: TopicLinks = {};
       for (const q of questions) {
-        const links = voor.flatMap(({ v, lijsten }) => v.links(q, lijsten));
+        const links = voor.flatMap(({ v, lijsten }) => v.links(q, lijsten, lijnen));
         if (links.length) uit[q.id] = links;
       }
-      gemaakt.set(key, uit);
+      if (!lijnen) gemaakt.set(key, uit);
       return uit;
     },
   };

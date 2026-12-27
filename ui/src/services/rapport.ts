@@ -7,7 +7,13 @@
 import type { MaatwerkApi } from '../bridge/api';
 import { orFallback } from '../bridge/errors';
 import { buildPoRapportData, type PoRapportInput } from '../domain/po-rapport';
-import { buildRapportData, defaultTabData, rttiExplFile, type AdviesData } from '../domain/rapport';
+import {
+  buildRapportData,
+  defaultTabData,
+  rttiExplFile,
+  type AdviesData,
+  type OnderwerpInput,
+} from '../domain/rapport';
 import type { Exam, Group, Observatie, ScoreRecord, Student, StudentId } from '../domain/types';
 import { examVakken } from '../domain/vakken';
 
@@ -59,8 +65,16 @@ export async function loadAdviesByVak(
   return out;
 }
 
-/** Collects all student data for `exam` in `year` and compiles the Typst rapport. */
-export async function compileRapport(exam: Exam, year: string, { Store, api }: RapportDeps) {
+/**
+ * Collects all student data for `exam` in `year` and compiles the Typst rapport; `onderwerpen`: with
+ * the block Onderwerpen.
+ */
+export async function compileRapport(
+  exam: Exam,
+  year: string,
+  { Store, api }: RapportDeps,
+  onderwerpen: OnderwerpInput | null = null,
+) {
   const subject = exam?.subject;
 
   // Students, groups, scores and observaties of this subject
@@ -82,6 +96,7 @@ export async function compileRapport(exam: Exam, year: string, { Store, api }: R
     observaties: Store.getObservatiesSync(subject),
     adviesData: await loadAdviesData(exam, api),
     adviesByVak: await loadAdviesByVak(exam, api),
+    onderwerpen,
   });
   return api.renderRapportPdf(exam.id, studentData, examInfo);
 }

@@ -228,6 +228,10 @@ export function examTakers(exam: TakerExam, groups: readonly TakerGroup[]): Set<
   return out;
 }
 
+/** The groups in which the students of the exam take it; all when it has no such student. */
+export const takingGroups = <G extends TakerGroup>(exam: TakerExam, groups: G[]): G[] =>
+  examTakers(exam, groups) ? groups.filter((g) => takesExam(g, exam)) : groups;
+
 /**
  * The groups that name the class of a student for the exam (M3 decision 110): its own groups when
  * the student is in one of them, else all `groups`.

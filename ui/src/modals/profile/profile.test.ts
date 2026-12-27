@@ -7,7 +7,7 @@ vi.mock('../../store', () => ({ Store: {} }));
 import type { Results } from '../../domain/grades';
 import { setRubricLookup } from '../../domain/po';
 import type { Rubric } from '../../domain/rubric';
-import { barsHtml, barTip, dumbRowHtml, inBouw } from './cijferverloop';
+import { barsHtml, barTip, dumbRowHtml } from './cijferverloop';
 import type { Exam, ScoreRecord } from '../../domain/types';
 import { rttiCardsHtml } from './analyse';
 import { obsCounts, type ProfileData, type ProfileTest } from './data';
@@ -24,16 +24,11 @@ const test = (fields: Partial<ProfileTest['exam']>, grade: number, extra = {}): 
   },
   questionScores: {},
   res: { grade, rubricGrade: 8.8 } as Results,
+  bouw: 'onderbouw',
   ...extra,
 });
 
 describe('profile Cijferverloop (spec 4.15.1)', () => {
-  it('splits onderbouw (1-3) and bovenbouw (4-6)', () => {
-    expect(inBouw(test({ jaarlaag: '3' }, 6), 'onderbouw')).toBe(true);
-    expect(inBouw(test({ jaarlaag: '4' }, 6), 'onderbouw')).toBe(false);
-    expect(inBouw(test({ jaarlaag: '5' }, 6), 'bovenbouw')).toBe(true);
-  });
-
   it('groups the bars per school year with a divider after the first', () => {
     const html = barsHtml(
       [

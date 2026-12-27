@@ -266,6 +266,41 @@
   color: var(--muted);
   font-size: 12px;
 }
+/* The leerlingprofiel (step M5.10, board 145 A): with points, and a subdomein as a heading. */
+.xo-ow--punten {
+  grid-template-columns: minmax(130px, 230px) minmax(60px, 1fr) 54px 92px 74px;
+  gap: 14px;
+  min-height: 27px;
+}
+.xo-ow__p {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.xo-ow--punten .xo-ow__pct {
+  font-weight: 650;
+}
+.xo-ow-lijst {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dlg-body .xo-ow__plek {
+  margin: 13px 0 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.dlg-body .xo-ow__plek--eigen {
+  color: var(--eigen);
+}
+.xo-ow__uitleg {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
 /* A wide exam scrolls sideways under the names, which stay. */
 .xo-ow-scroll {
   overflow-x: auto;

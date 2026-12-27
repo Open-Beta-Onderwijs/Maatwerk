@@ -50,6 +50,23 @@ export const families = (exams: readonly Exam[]): Family[] =>
     exams.map(({ id, parent_id, attempt }) => ({ id, parent_id, attempt })),
   );
 
+/**
+ * The first attempt of the toets, which says for each attempt whether it is an SE-toets or diagnostic
+ * (as `se_average` and grade rule 32). `exams`: with their school year; a family is within one.
+ */
+export function originals(exams: readonly HistoryEntry['exam'][]) {
+  type YearExam = HistoryEntry['exam'];
+  const key = (e: YearExam, id = e.id) => `${e.academic_year ?? ''} ${id}`;
+  const head = new Map<string, YearExam>();
+  for (const year of new Set(exams.map((e) => e.academic_year))) {
+    const ofYear = exams.filter((e) => e.academic_year === year);
+    const byId = new Map(ofYear.map((e) => [e.id, e]));
+    for (const f of families(ofYear))
+      for (const id of f.attempts) head.set(key(ofYear[0]!, id), byId.get(f.head)!);
+  }
+  return (e: YearExam): YearExam => head.get(key(e)) ?? e;
+}
+
 /** The attempt that counts, of one student in a batch (bestAttemptMany). */
 export interface BestGrade {
   exam: Exam;

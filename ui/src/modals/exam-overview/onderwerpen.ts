@@ -12,7 +12,6 @@ import {
   TELLING_NAAM,
   type OnderwerpIndeling,
 } from '../../domain/onderwerp-resultaten';
-import { SCHOOLSOORTEN } from '../../domain/schoolsoort';
 import {
   topicResults,
   type Telling,
@@ -21,35 +20,20 @@ import {
   type TopicResults,
 } from '../../domain/statistics';
 import type { Exam, Question, Student } from '../../domain/types';
-import { examVakken, vakNaam } from '../../domain/vakken';
+import { vakNaam } from '../../domain/vakken';
 import { emptyHtml, studentCount } from '../../overview/common';
-import { laadOnderwerpen, type OnderwerpStand } from '../../store/onderwerpen';
+import { balkHtml, pctText, trede, vragenText } from '../../overview/onderwerp-balk';
+import { laadVoorToetsen, type OnderwerpStand } from '../../store/onderwerpen';
 import { esc } from '../../utils/html';
 import type { ExamOverviewData } from './data';
 import type { Section } from './resultaten';
 
 /** The lists of the exam, with the names of what its questions have. */
-export const laadExamOnderwerpen = (exam: Exam, year: string): Promise<OnderwerpStand> =>
-  laadOnderwerpen(
-    {
-      sectie: exam.subject ?? '',
-      vakken: examVakken(exam),
-      schoolsoorten: exam.schoolsoort?.length ? exam.schoolsoort : SCHOOLSOORTEN,
-      jaarlagen: [String(exam.jaarlaag ?? '')],
-      schooljaar: year,
-      zonderLeerlijn: true,
-    },
-    exam.questions.flatMap((q) => q.onderwerpen ?? []),
-  );
+export const laadExamOnderwerpen = async (exam: Exam, year: string): Promise<OnderwerpStand> =>
+  (await laadVoorToetsen([{ exam, year }]))[0]!;
 
-const vragen = (n: number): string => `${n} ${n === 1 ? 'vraag' : 'vragen'}`;
-const pctText = (p: TopicPoints | undefined): string =>
-  !p ? '—' : p.pct === 'NVT' ? 'NVT' : `${p.pct}%`;
 const puntenText = ({ points }: TopicPoints): string =>
   `${formatCompact(points.scored)} van ${formatCompact(points.max)} punten`;
-
-/** The step of the colour scale of a bar or cell. */
-const trede = (pct: number): string => (pct >= 80 ? 'hoog' : pct >= 55 ? 'midden' : 'laag');
 
 const eigenClass = (eigen: boolean): string => (eigen ? ' xo-ow--eigen' : '');
 
@@ -59,15 +43,11 @@ function rijHtml(
   p: TopicPoints | undefined,
   { plek = false, los = false, eigen = false } = {},
 ): string {
-  const bar =
-    p && typeof p.pct === 'number'
-      ? `<span class="xo-ow__bar xo-ow__bar--${trede(p.pct)}" data-w="${p.pct}%"></span>`
-      : '';
   const tip = p ? ` title="${esc(puntenText(p))}"` : '';
   return (
     `<div class="xo-ow${plek ? ' xo-ow--plek' : ''}${los ? ' xo-ow--los' : ''}${eigenClass(eigen)}"${tip}>` +
-    `<span class="xo-ow__naam">${esc(naam)}</span><span class="xo-ow__n">${vragen(n)}</span>` +
-    (plek ? '<span></span>' : `<span class="xo-ow__track" aria-hidden="true">${bar}</span>`) +
+    `<span class="xo-ow__naam">${esc(naam)}</span><span class="xo-ow__n">${vragenText(n)}</span>` +
+    (plek ? '<span></span>' : balkHtml(p)) +
     `<span class="xo-ow__pct">${pctText(p)}</span></div>`
   );
 }
@@ -80,7 +60,7 @@ function nietMee(list: readonly Question[], heeft: string, hebben: string): stri
   const punt = `${formatCompact(punten)} ${punten === 1 ? 'punt' : 'punten'}`;
   const rest =
     list.length === 1 ? `${heeft} en telt hier niet mee` : `${hebben} en tellen hier niet mee`;
-  return `<p class="xo-ow__rest">${vragen(list.length)} (${punt}) ${rest}.</p>`;
+  return `<p class="xo-ow__rest">${vragenText(list.length)} (${punt}) ${rest}.</p>`;
 }
 
 /** A column of the table; its result is an item or, for what is unknown, a total. */

@@ -86,6 +86,16 @@ that maintenance step; everything else stays open for later.
   2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
   **must ship before August 2027**. SLO keeps the new programmes in `slonl/curriculum-fo`, in another
   format than the current ones, so the generator needs a second reader.
+- **Scoretabel of the rapport: "—" for a vraag nobody has a score for (user, 2026-12-27; M5 decision 170):** now it says
+  "0,0 / 4 (0%)". The block Onderwerpen says "—" already. Changes a number that exists and the goldens that show it, so a
+  separate change.
+- **The rapporten of a whole jaarlaag at once (review M5.10 m1):** the block Onderwerpen calculates the averages of the class again for
+  every student, in the window itself. A class takes 0,05 s, 180 students 0,6 s, 600 students 9 s. One call for all students in
+  `maatwerk-grades`, without another number; needs the user's OK for the function.
+- **Three archived onderwerpen with one name in a list (review M5.10 m2):** at three places in the list and none still offered, they stay three
+  lines, although the name decides (M5 decision 158). Joining them changes a number in that rare case, so the user decides.
+- **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
+  folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need

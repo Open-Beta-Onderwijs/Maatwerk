@@ -7,7 +7,8 @@
 // year average and SD, and the jaarlaag's SE average over the peers of the student's own last
 // year (B16, decision 12). R-05: was modals/profiel.js.
 
-import type { HistoryEntry } from '../../domain/attempts';
+import { originals, type HistoryEntry } from '../../domain/attempts';
+import { bouwVan, type Bouw } from '../../domain/bouw';
 import type { Results } from '../../domain/grades';
 import type { Shown } from '../../domain/numbers';
 import { statsOfAverages, type AverageFormat, type Stats } from '../../domain/statistics';
@@ -20,6 +21,8 @@ import { Store } from '../../store';
 import { studentJaarlaag } from '../../domain/ids';
 import { calcResults } from '../../domain/grades';
 import { resolveBestAttempts } from '../../domain/attempts';
+import { inOrder } from '../../domain/exam-order';
+import { isSe } from '../../domain/test-type';
 
 /**
  * Per observatie, in how many of the year's tests and PO's the student got it. A test counts the
@@ -49,13 +52,14 @@ type YearExam = Exam & { academic_year?: string };
 export interface ProfileTest extends HistoryEntry {
   exam: YearExam;
   res: Results;
+  bouw: Bouw | null;
 }
 
 export interface ProfileData {
   student: Student;
-  /** The attempts that count, with a grade, in history order. */
+  /** The attempts that count, with a grade, in the order of `inOrder` (M5 decision 151). */
   counted: ProfileTest[];
-  /** Every attempt with a grade (resits too). */
+  /** Every attempt with a grade (resits too), in the same order. */
   attempts: ProfileTest[];
   /** The best-attempt history (RTTI "Gemiddeld", decision 7). */
   history: HistoryEntry[];
@@ -68,6 +72,29 @@ export interface ProfileData {
   currentJaarlaag: number;
 }
 
+/** The exams of these school years, each with its year. */
+export const examsOf = (years: readonly string[]): YearExam[] =>
+  years.flatMap((yr) =>
+    (Store.getExamsSync(yr) as Exam[]).map((e) => ({ ...e, academic_year: yr })),
+  );
+
+/** Every attempt of an SE-toets or SE-PO, of all years (M5 decision 166), by its original. */
+export function seAttempts(d: ProfileData): ProfileTest[] {
+  const origineel = originals(examsOf(d.years));
+  return d.attempts.filter((t) => !t.exam.diagnostic && isSe(origineel(t.exam)));
+}
+
+/** The student as in a school year (loaded with the history). */
+export const leerlingIn = (id: string, year: string): Student | undefined =>
+  (Store.getStudentsSync(year) as Student[]).find((s) => String(s.id) === id);
+
+/**
+ * The bouw of a toets for a student (M5 decision 173): the jaarlaag of the toets, on the schoolsoort
+ * that the student had in that school year; when that is not known, on that of the toets.
+ */
+export const toetsBouw = (id: string, exam: YearExam): Bouw | null =>
+  bouwVan(exam.jaarlaag, leerlingIn(id, exam.academic_year ?? '')?.schoolsoort, exam.schoolsoort);
+
 const graded = (t: { res: Results }) => t.res.grade !== null;
 
 export async function loadProfile(studentId: string, year: string): Promise<ProfileData | null> {
@@ -77,16 +104,18 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
   const raw = (await Store.getStudentHistory(studentId)) as HistoryEntry[];
   // The tests of every year (loaded with the history): a resit of a resit the student did not
   // make still leads to its original (decision 223, ultrareview 1.0 U7).
-  const allExams = (Store.listYearsSync() as string[]).flatMap((yr) =>
-    (Store.getExamsSync(yr) as Exam[]).map((e) => ({ ...e, academic_year: yr })),
-  );
+  const allExams = examsOf(Store.listYearsSync() as string[]);
   const history = resolveBestAttempts(raw, allExams) as HistoryEntry[];
   const withRes = (h: HistoryEntry): ProfileTest => ({
     ...h,
     res: calcResults(h.exam, h.questionScores, h.override, h.po) as Results,
+    bouw: toetsBouw(studentId, h.exam),
   });
-  const counted = history.map(withRes).filter(graded);
-  const attempts = raw.map(withRes).filter(graded);
+  // Only what is shown gets the order of the groepsoverzicht: `history` keeps its own, as the numbers
+  // and the jaarlaag of a year are made from it.
+  const shown = (h: HistoryEntry[]) => inOrder(h.map(withRes).filter(graded), allExams);
+  const counted = shown(history);
+  const attempts = shown(raw);
   const jaarlaagByYear: Record<string, string> = {};
   for (const { exam } of history)
     if (exam.academic_year && !jaarlaagByYear[exam.academic_year])

@@ -10,7 +10,9 @@ import { isPrintRequest } from '../utils/pdf-frame';
 import { openModal } from '../shell/modals';
 import { esc, type Dialog } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
+import { tellingVan } from '../domain/onderwerp-resultaten';
 import { isPo } from '../domain/po';
+import { isTotalExam } from '../domain/total-exam';
 import { skippedNoticeHtml } from './po-rapport-notice';
 import { printName } from '../domain/print';
 import type { Exam, Observatie } from '../domain/types';
@@ -18,6 +20,7 @@ import type { RenderedPdf } from '../bridge/api';
 import { userMessage } from '../bridge/errors';
 import { compilePoRapport, compileRapport } from '../services/rapport';
 import { Store } from '../store';
+import { laadVoorToetsen } from '../store/onderwerpen';
 import { loadPoContext } from './po-scores';
 
 /** What a render gives the viewer: the PDF (or why not), and the classes for the file name. */
@@ -26,7 +29,7 @@ interface Outcome {
   /** Why there is no PDF: a compile error (Typst's text) or a failed load. */
   error?: string;
   groupNames: (string | null | undefined)[];
-  /** HTML above the PDF (the PO's students without a rapport). */
+  /** HTML above the PDF (the PO's students without a rapport, no block Onderwerpen). */
   notice?: string;
   /** Shown instead of a PDF when there is nothing to render. */
   empty?: string;
@@ -60,6 +63,21 @@ export async function printOutput(outputId: string, name: unknown): Promise<void
   }
 }
 
+const ZONDER_ONDERWERPEN =
+  '<p class="rapport-skipped">Het blok Onderwerpen staat niet in dit rapport: een lijst met onderwerpen kon niet worden gelezen. Sluit het venster en probeer het opnieuw.</p>';
+
+/** What the block Onderwerpen needs; null for an exam without links, `leesbaar` false without a list. */
+async function rapportOnderwerpen(exam: Exam, year: string) {
+  if (isTotalExam(exam) || !exam.questions.some((q) => q.onderwerpen?.length)) return null;
+  const [stand] = await laadVoorToetsen([{ exam, year }]);
+  return {
+    // Without a list its onderwerpen would all be unknown.
+    leesbaar: stand!.compleet,
+    onderwerpen: stand!.onderwerpen,
+    telling: tellingVan(Store.getSchoolSync().secties?.[exam.subject ?? '']),
+  };
+}
+
 async function toetsOutcome(exam: Exam, year: string, histogram: boolean): Promise<Outcome> {
   let groupNames: (string | null | undefined)[] = [];
   const api = {
@@ -75,8 +93,9 @@ async function toetsOutcome(exam: Exam, year: string, histogram: boolean): Promi
       });
     },
   };
-  const result = await compileRapport(exam, year, { Store, api });
-  return { result, groupNames };
+  const blok = await rapportOnderwerpen(exam, year);
+  const result = await compileRapport(exam, year, { Store, api }, blok?.leesbaar ? blok : null);
+  return { result, groupNames, notice: blok && !blok.leesbaar ? ZONDER_ONDERWERPEN : '' };
 }
 
 async function poOutcome(exam: Exam, year: string): Promise<Outcome> {

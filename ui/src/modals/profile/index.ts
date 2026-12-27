@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The student profile (F-25; design spec 4.15, board 44): tabs Cijferverloop and Analyse on a
-// tinted body, footer "← Vorige (<naam>)" and "Volgende (<naam>) →" through the list it was
+// The student profile (F-25; design spec 4.15, board 44): tabs Cijferverloop, Analyse and
+// Onderwerpen (step M5.10, board 145 A) on a tinted body, footer "← Vorige (<naam>)" and "Volgende (<naam>) →" through the list it was
 // opened from. From an overview it stacks on top, so closing returns there; Vorige/Volgende
 // replace it in place. New scores and exam edits refresh it silently on the same tab. R-05: was
 // modals/profiel.js (Chart.js); now HTML and CSS like the other overviews.
@@ -15,6 +15,7 @@ import {
 } from '../../shell/modals';
 import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion } from '../../components/skeleton';
+import { bouwVan, type Bouw } from '../../domain/bouw';
 import type { Student } from '../../domain/types';
 import { applyStyleData } from '../../utils/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED } from '../../overview/common';
@@ -30,23 +31,41 @@ import {
   dumbLegend,
   dumbRowHtml,
   axisRowHtml,
-  inBouw,
   toggleHtml,
   yearRowsHtml,
-  type Bouw,
 } from './cijferverloop';
-import { examStats, loadProfile, yearComparisons, type ProfileData } from './data';
+import { examStats, loadProfile, seAttempts, yearComparisons, type ProfileData } from './data';
+import {
+  laadProfielOnderwerpen,
+  profielOnderwerpenHtml,
+  type OnderwerpKeuze,
+  type ProfielStand,
+} from './onderwerpen';
 import { fullName } from '../../domain/ids';
+import { tellingVan } from '../../domain/onderwerp-resultaten';
 import { sectieNaam } from '../../domain/vakken';
 import { studentChange } from '../../sync';
 
-type TabId = 'cijferverloop' | 'analyse';
+type TabId = 'cijferverloop' | 'analyse' | 'onderwerpen';
+const TABS: { id: TabId; label: string }[] = [
+  { id: 'cijferverloop', label: 'Cijferverloop' },
+  { id: 'analyse', label: 'Analyse' },
+  { id: 'onderwerpen', label: 'Onderwerpen' },
+];
+
+/** The tab Onderwerpen of the window that a refresh replaces: the choice, and the lists read again. */
+interface OnderwerpenVoor {
+  keuze: OnderwerpKeuze;
+  stand: ProfielStand | null;
+}
 
 interface WatchOptions {
   studentId: string;
   year: string;
   peers: Peer[] | null;
   activeTab: TabId;
+  /** What the tab Onderwerpen shows. */
+  keuze?: () => OnderwerpKeuze;
 }
 
 /** A student of the list the profile was opened from. */
@@ -60,7 +79,16 @@ function watchProfile(dialog: Dialog & { activeTab?: string }, o: WatchOptions) 
   const reopen = () => openProfielModal(o.studentId, o.peers, currentTab());
   const refresh = modalRefresher(async () => {
     const fresh = await loadProfile(o.studentId, o.year);
-    return fresh ? () => openProfielModal(o.studentId, o.peers, currentTab(), fresh) : null;
+    if (!fresh) return null;
+    // The lists first, so that the new window has its contents at once and keeps its place.
+    const stand =
+      currentTab() === 'onderwerpen'
+        ? await laadProfielOnderwerpen(fresh, o.year).catch(() => null)
+        : null;
+    return () => {
+      const voor = { keuze: o.keuze?.() ?? 'jaar', stand } as const;
+      return openProfielModal(o.studentId, o.peers, currentTab(), fresh, voor);
+    };
   });
   onModalSync('scores', (ev) => {
     if (ev.id === String(o.studentId) && ev.subject === Store.getActiveSubject()) refresh();
@@ -107,6 +135,7 @@ export async function openProfielModal(
   peers: Peer[] | null = null,
   activeTab: TabId = 'cijferverloop',
   prefetched?: ProfileData,
+  voor: OnderwerpenVoor | null = null,
 ): Promise<void> {
   const year = (leerlingenState.year || Store.getConfigSync().activeYear) as string;
   // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
@@ -149,13 +178,17 @@ export async function openProfielModal(
     return jl ? `${yr} · jaarlaag ${jl}` : yr;
   };
   const lastYear = d.years[d.years.length - 1]!;
-  let bouw: Bouw = d.currentJaarlaag >= 4 ? 'bovenbouw' : 'onderbouw';
+  let bouw: Bouw =
+    bouwVan(d.currentJaarlaag, d.student.schoolsoort, d.counted.at(-1)?.exam.schoolsoort) ??
+    'onderbouw';
   let jaar = lastYear;
   let rttiKey = lastYear;
+  let owKeuze = voor?.keuze ?? 'jaar';
+  let onderwerpen = voor?.stand ?? null;
   const yearOptions = d.years.map((yr): [string, string] => [yr, yr]);
   const rendered = new Set<TabId>();
   let root: HTMLElement | null = null;
-  let barTests = d.counted.filter((t) => inBouw(t, bouw));
+  let barTests = d.counted.filter((t) => t.bouw === bouw);
 
   function wireFooter(el: HTMLElement, dialog: Dialog & { activeTab?: string }) {
     el.querySelector('#prof-prev')?.addEventListener('click', () =>
@@ -173,24 +206,33 @@ export async function openProfielModal(
   };
 
   function renderBars() {
-    barTests = d!.counted.filter((t) => inBouw(t, bouw));
+    barTests = d!.counted.filter((t) => t.bouw === bouw);
     fill(root?.querySelector<HTMLElement>('.pf-bars-host'), barsHtml(barTests, yearLabel));
   }
 
-  /** The per-test rows of a school year; the averages are read per test. */
+  /** The per-test rows of a school year or of the SE; the averages are read per test. */
   async function renderTests() {
     const host = root?.querySelector<HTMLElement>('.pf-tests-host');
     if (!host) return;
     const key = jaar;
-    const tests = d!.attempts.filter((t) => t.exam.academic_year === key);
+    const se = key === 'se';
+    const tests = se ? seAttempts(d!) : d!.attempts.filter((t) => t.exam.academic_year === key);
     if (!tests.length)
-      return fill(host, '<p class="hint ov-empty">Geen cijfers in dit schooljaar.</p>');
+      return fill(
+        host,
+        `<p class="hint ov-empty">${se ? 'Geen cijfers voor SE-toetsen.' : 'Geen cijfers in dit schooljaar.'}</p>`,
+      );
     const rows: string[] = [];
     for (const t of tests) {
-      const s = await examStats(key, t.exam);
+      const yr = t.exam.academic_year ?? '';
+      const s = await examStats(yr, t.exam);
+      const title = `<span class="pf-dumb__title">${esc(t.exam.title ?? '')}</span>`;
       rows.push(
         dumbRowHtml(
-          `${examBadgeHtml(t.exam)}<span class="pf-dumb__title">${esc(t.exam.title ?? '')}</span>`,
+          examBadgeHtml(t.exam) +
+            (se
+              ? `<span class="pf-dumb__two">${title}<span class="pf-dumb__year">${esc(yearLabel(yr))}</span></span>`
+              : title),
           t.res.grade,
           s,
           'Toetsgemiddelde',
@@ -199,6 +241,33 @@ export async function openProfielModal(
       );
     }
     if (key === jaar && host.isConnected) fill(host, rows.join('') + axisRowHtml());
+  }
+
+  /** By the choice of the sectie (M5 decision 51). */
+  function toonOnderwerpen() {
+    const sectie = Store.getActiveSubject() as string | null;
+    const telling = tellingVan(Store.getSchoolSync().secties?.[sectie ?? '']);
+    if (onderwerpen)
+      fill(
+        root?.querySelector<HTMLElement>('.pf-ow-host'),
+        profielOnderwerpenHtml(onderwerpen, owKeuze, telling),
+      );
+  }
+
+  let onderwerpLezing = 0;
+  /** Of two readings the last one is shown. */
+  async function leesOnderwerpen() {
+    const nr = ++onderwerpLezing;
+    try {
+      const stand = await laadProfielOnderwerpen(d!, year);
+      if (nr !== onderwerpLezing) return;
+      onderwerpen = stand;
+      toonOnderwerpen();
+    } catch {
+      if (nr !== onderwerpLezing) return;
+      onderwerpen = null;
+      fill(root?.querySelector<HTMLElement>('.pf-ow-host'), emptyHtml(LOAD_FAILED));
+    }
   }
 
   function render(tab: TabId) {
@@ -223,7 +292,7 @@ export async function openProfielModal(
         ) +
         card(
           'Ten opzichte van het toetsgemiddelde',
-          toggleHtml('jaar', yearOptions, jaar),
+          toggleHtml('jaar', [...yearOptions, ['se', 'SE']], jaar),
           `${dumbLegend(first, 'Toetsgemiddelde')}<div class="pf-tests-host">${skelBlock(160)}</div>`,
         ) +
         card(
@@ -241,6 +310,24 @@ export async function openProfielModal(
       void yearComparisons(d!)
         .then((rows) => fill(years, yearRowsHtml(rows, yearLabel, first)))
         .catch(() => fill(years, emptyHtml(LOAD_FAILED)));
+    } else if (tab === 'onderwerpen') {
+      const keuzes: [OnderwerpKeuze, string][] = [
+        ['jaar', year],
+        ['onderbouw', 'Onderbouw'],
+        ['bovenbouw', 'Bovenbouw'],
+        ['se', 'SE'],
+      ];
+      pane.innerHTML =
+        `<div class="ov-stack">` +
+        card(
+          'Onderwerpen',
+          toggleHtml('ow', keuzes, owKeuze, 'Toetsen'),
+          `<div class="pf-ow-host">${skelBlock(200)}</div>`,
+        ) +
+        `</div>`;
+      applyStyleData(pane);
+      if (onderwerpen) toonOnderwerpen();
+      else void leesOnderwerpen();
     } else {
       pane.innerHTML =
         `<div class="ov-stack">` +
@@ -264,14 +351,12 @@ export async function openProfielModal(
       });
   };
 
-  const panes = (['cijferverloop', 'analyse'] as TabId[])
-    .map(
-      (t) =>
-        `<div class="tab-pane pf-pane${t === activeTab ? '' : ' hidden'}" id="tab-${t}" role="tabpanel">` +
-        skelRegion(`<div class="ov-stack">${skelBlock(300)}${skelBlock(200)}</div>`) +
-        `</div>`,
-    )
-    .join('');
+  const panes = TABS.map(
+    ({ id: t }) =>
+      `<div class="tab-pane pf-pane${t === activeTab ? '' : ' hidden'}" id="tab-${t}" role="tabpanel">` +
+      skelRegion(`<div class="ov-stack">${skelBlock(300)}${skelBlock(200)}</div>`) +
+      `</div>`,
+  ).join('');
 
   openModal({
     key: 'profile',
@@ -283,10 +368,7 @@ export async function openProfielModal(
     fixedHeight: true,
     grow: true,
     bodyClass: 'dlg-body--tinted',
-    tabs: [
-      { id: 'cijferverloop', label: 'Cijferverloop' },
-      { id: 'analyse', label: 'Analyse' },
-    ],
+    tabs: TABS,
     activeTab,
     onTab: (id: string) => {
       root
@@ -298,8 +380,16 @@ export async function openProfielModal(
     body: panes,
     onShow: (el: HTMLElement, dlg: Dialog) => {
       root = el;
-      watchProfile(dlg, { studentId, year, peers, activeTab });
+      watchProfile(dlg, { studentId, year, peers, activeTab, keuze: () => owKeuze });
       wireFooter(el, dlg);
+      // The lists of the sectie, and how a question with several onderwerpen counts.
+      const opnieuw = () => {
+        if (rendered.has('onderwerpen')) void leesOnderwerpen();
+      };
+      onModalSync('other', (ev) => {
+        if (ev.relPath.startsWith('eindtermen/')) opnieuw();
+      });
+      onModalSync('school', opnieuw);
       // Removed with the modal (review 29 n4).
       dlg.onCleanup(
         installGradeTips(el, (key) => {
@@ -319,6 +409,9 @@ export async function openProfielModal(
           void renderTests().catch(() =>
             fill(el.querySelector<HTMLElement>('.pf-tests-host'), emptyHtml(LOAD_FAILED)),
           );
+        } else if (btn.dataset.ow) {
+          owKeuze = btn.dataset.ow as OnderwerpKeuze;
+          toonOnderwerpen();
         } else if (btn.dataset.rtti) {
           rttiKey = btn.dataset.rtti;
           fill(

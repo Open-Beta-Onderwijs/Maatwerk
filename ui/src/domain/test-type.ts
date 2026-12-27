@@ -19,6 +19,9 @@ export function testKind(exam: TestTypeFields | null | undefined): TestKind {
   return se ? 'se' : 'toets';
 }
 
+/** An SE-toets or an SE-PO. */
+export const isSe = (exam: TestTypeFields): boolean => ['se', 'se-po'].includes(testKind(exam));
+
 /** Classes of the `.test-badge` for a kind. */
 export function testKindBadgeClass(kind: TestKind): string {
   return kind === 'toets' ? 'test-badge' : `test-badge test-badge--${kind}`;

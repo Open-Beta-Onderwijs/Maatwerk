@@ -11,7 +11,8 @@ import { planVan } from '../domain/leerlijn';
 import { type KeuzeBron, keuzeVakken, Onderwerpen, programmaVan } from '../domain/onderwerp-keuze';
 import type { Namen } from '../domain/opdracht-onderwerpen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
-import { vakkenInJaarlaag, vakkenOf, vakSchool } from '../domain/vakken';
+import type { Exam } from '../domain/types';
+import { examVakken, vakkenInJaarlaag, vakkenOf, vakSchool } from '../domain/vakken';
 import { getConfigSync } from './session';
 
 export interface OnderwerpVraag {
@@ -66,8 +67,12 @@ async function laadNamen({ vak, schoolsoort }: Plek, schooljaar: string) {
 }
 
 /** The list of a plek, once per programme that the jaarlagen have. */
-async function laadBronnen(plek: Plek, v: OnderwerpVraag): Promise<(KeuzeBron & { id: string })[]> {
-  const namen = await laadNamen(plek, v.schooljaar);
+async function laadBronnen(
+  plek: Plek,
+  v: OnderwerpVraag,
+  lees: typeof laadNamen,
+): Promise<(KeuzeBron & { id: string })[]> {
+  const namen = await lees(plek, v.schooljaar);
   const per = new Map<string | null, string[]>();
   for (const j of v.jaarlagen) {
     const programma = programmaVan(namen.catalogus, j);
@@ -88,6 +93,7 @@ async function laadBronnen(plek: Plek, v: OnderwerpVraag): Promise<(KeuzeBron & 
 export async function laadOnderwerpen(
   v: OnderwerpVraag,
   ids: readonly string[],
+  lees = laadNamen,
 ): Promise<OnderwerpStand> {
   const vakken = vakkenVan(v);
   const plekken = vakken.flatMap((vak) => {
@@ -95,7 +101,7 @@ export async function laadOnderwerpen(
     const hier = van.filter((s) => soortenVan(vak).includes(s));
     return (hier.length ? hier : van).map((schoolsoort): Plek => ({ vak, schoolsoort }));
   });
-  const gelezen = await Promise.allSettled(plekken.map((p) => laadBronnen(p, v)));
+  const gelezen = await Promise.allSettled(plekken.map((p) => laadBronnen(p, v, lees)));
   // Vwo and gymnasium share a list, as gl and tl can.
   const bronnen = new Map<string, KeuzeBron & { id: string }>();
   const fouten: OnderwerpStand['fouten'] = [];
@@ -120,7 +126,7 @@ export async function laadOnderwerpen(
     .flatMap((vak) => soortenVan(vak).map((schoolsoort): Plek => ({ vak, schoolsoort })))
     .filter((p) => !plekken.some((x) => x.vak === p.vak && x.schoolsoort === p.schoolsoort));
   const namen = await Promise.allSettled(
-    elders.map(async (p) => ({ ...(await laadNamen(p, v.schooljaar)), ...p })),
+    elders.map(async (p) => ({ ...(await lees(p, v.schooljaar)), ...p })),
   );
   const goed = namen.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
   return {
@@ -139,6 +145,40 @@ export async function laadOnderwerpen(
     fouten,
     compleet: !fouten.length && goed.length === namen.length,
   };
+}
+
+/**
+ * The lists of each exam, with the names of what its questions have; without the leerlijn, which the
+ * results do not use. Each list is read once, and exams with the same lists share their stand.
+ */
+export async function laadVoorToetsen(
+  toetsen: readonly { exam: Exam; year: string }[],
+): Promise<OnderwerpStand[]> {
+  const gelezen = new Map<string, ReturnType<typeof laadNamen>>();
+  const lees: typeof laadNamen = (plek, schooljaar) => {
+    const key = JSON.stringify([plek.vak, plek.schoolsoort, schooljaar]);
+    const al = gelezen.get(key) ?? laadNamen(plek, schooljaar);
+    gelezen.set(key, al);
+    return al;
+  };
+  const vragen = toetsen.map(({ exam, year }): OnderwerpVraag => ({
+    sectie: exam.subject ?? '',
+    vakken: examVakken(exam),
+    schoolsoorten: exam.schoolsoort?.length ? exam.schoolsoort : SCHOOLSOORTEN,
+    jaarlagen: [String(exam.jaarlaag ?? '')],
+    schooljaar: year,
+    zonderLeerlijn: true,
+  }));
+  const keys = vragen.map((v) => JSON.stringify(v));
+  const standen = new Map<string, Promise<OnderwerpStand>>();
+  keys.forEach((key, i) => {
+    if (standen.has(key)) return;
+    const ids = toetsen
+      .filter((_, j) => keys[j] === key)
+      .flatMap(({ exam }) => exam.questions.flatMap((q) => q.onderwerpen ?? []));
+    standen.set(key, laadOnderwerpen(vragen[i]!, ids, lees));
+  });
+  return Promise.all(keys.map((key) => standen.get(key)!));
 }
 
 const JAARLAGEN = ['1', '2', '3', '4', '5', '6'];

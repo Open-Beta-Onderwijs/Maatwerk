@@ -17,6 +17,9 @@
 //     label, rtti, rtti_color, score (or none), max,
 //     class_avg, class_pct (both none without class results: "—", no diamond), dot_color
 //   ),
+//   onderwerpen, optional: (verdeeld: bool (the line about divided points),
+//     rijen: array of (naam, vragen (their labels), score, max (points, one decimal), pct (whole),
+//                      class_avg, class_pct (both none: "—", no diamond), dot_color)),
 //   observaties: array of (icon, naam, uitleg),
 //   leeradvies_rows: array of (cat, score_str, advies),
 //   uitleg_rtti: (R, T1, T2, I: string), optional: this student's RTTI uitleg (a wiskunde test
@@ -176,20 +179,21 @@
   calc.max(1, int(calc.ceil(gm)))
 }
 
-#let lollipop_track(q, global_max, dots) = {
+// `score_front`: the student's circle over the diamond, so that the score is always readable (the
+// block Onderwerpen, M5 decision 159); in the scoretabel the diamond lies on top.
+#let lollipop_track(q, global_max, dots, width: TRACK_W, score_front: false) = {
   let gm = float(_scale_max(global_max))
-  let sx = if q.score == none { 0.0 } else { float(q.score) / gm * TRACK_W }
-  let mx = float(q.max)  / gm * TRACK_W
-  let ax = if q.class_avg == none { none } else { float(q.class_avg) / gm * TRACK_W }
+  let sx = if q.score == none { 0.0 } else { float(q.score) / gm * width }
+  let mx = float(q.max)  / gm * width
+  let ax = if q.class_avg == none { none } else { float(q.class_avg) / gm * width }
 
-  let cat_clr = _color(q.rtti_color)
   let avg_y   = if ax != none and calc.abs(ax - sx) < OVERLAP { BL + 0.18 } else { BL }
 
   canvas(length: 1cm, {
     import draw: line, circle, rect, content
 
-    // Invisible bounding box so the cell is always TRACK_W × TRACK_H
-    rect((0, 0), (TRACK_W, TRACK_H), stroke: none, fill: none)
+    // Invisible bounding box so the cell is always width × TRACK_H
+    rect((0, 0), (width, TRACK_H), stroke: none, fill: none)
 
     // Dashed segment — from score (or 0 if not entered) to question maximum
     let dash_x = 0.0
@@ -216,17 +220,8 @@
       fill: none, stroke: none,
     )
 
-    // Student circle ● and score
-    circle(
-      (sx, BL), radius: dots.r,
-      fill: _color(q.dot_color), stroke: none,
-    )
-    // Not entered: "0" in the toets rapport; the PO rapport passes "—" (review 24 n3).
-    if q.score == none { content((sx, BL), text(white, dots.size, q.at("none_text", default: "0"))) }
-    else { content((sx, BL), text(white, dots.size)[#_num(q.score)]) }
-
     // Class average diamond ◇  (raised if it would overlap the student circle)
-    if ax != none {
+    let diamond = if ax != none {
       line(
         (ax, avg_y + R_CLS), (ax + R_CLS, avg_y),
         (ax, avg_y - R_CLS), (ax - R_CLS, avg_y),
@@ -235,19 +230,34 @@
         close: false,
       )
     }
+    if score_front { diamond }
+
+    // Student circle ● and score
+    circle(
+      (sx, BL), radius: dots.r,
+      fill: _color(q.dot_color), stroke: none,
+    )
+    // Not entered: "0" in the toets rapport; the PO rapport passes "—" (review 24 n3).
+    if q.score == none { content((sx, BL), text(white, dots.size, q.at("none_text", default: "0"))) }
+    else { content((sx, BL), text(white, q.at("score_size", default: dots.size))[#_num(q.score)]) }
+
+    if not score_front { diamond }
   })
 }
 
-#let scale_track(global_max, dots) = {
+// `rows`: the dots of the rows below, when these are not `dots`.
+#let scale_track(global_max, dots, width: TRACK_W, rows: none) = {
   let gm = _scale_max(global_max)
   canvas(length: 1cm, {
     import draw: line, content, rect, circle
 
-    rect((0, 0), (TRACK_W, TRACK_H), stroke: none, fill: none)
+    rect((0, 0), (width, TRACK_H), stroke: none, fill: none)
+    // As the invisible circle in `lollipop_track`: 0 at the same place as in the rows.
+    if rows != none { circle((0, BL), radius: rows.r, fill: none, stroke: none) }
 
     // Baseline
     line(
-      (0.0, BL), (TRACK_W, BL),
+      (0.0, BL), (width, BL),
       stroke: (paint: gray.lighten(40%), thickness: 0.5pt),
     )
 
@@ -257,12 +267,12 @@
     // would touch the maximum's is left out (41: ..., 35, 41; review 47 M1, user's OK). The rows
     // below still show every score.
     let step = if gm > 100 { 10 } else if gm > 20 { 5 } else if gm > 10 { 2 } else { 1 }
-    let x_of(v) = float(v) / float(gm) * TRACK_W
+    let x_of(v) = float(v) / float(gm) * width
     let ticks = range(0, gm + 1, step: step).filter(v =>
       v == 0 or v == gm or x_of(gm) - x_of(v) >= 2 * dots.r + 0.05)
     if calc.rem(gm, step) != 0 { ticks.push(gm) }
     for v in ticks {
-      let x = float(v) / float(gm) * TRACK_W
+      let x = float(v) / float(gm) * width
       line((x, BL - 0.1), (x, BL + 0.1), stroke: gray)
       circle((x, BL), radius: dots.r, fill: gray.darken(10%), stroke: none)
       content((x, BL), text(white, dots.size)[#v])
@@ -324,6 +334,54 @@
       })
     }).flatten()
   )
+}
+
+// ── Onderwerpen (step M5.10, board 146 B; M5 decisions 57, 158 to 162) ─────────
+// Drawn as the scoretabel, on the scale of points, but the two columns have only percentages.
+// `dots`: one size for the exam, as in the scoretabel; the scale is that of these rows, and its
+// markers always have the size for whole points (M5 decision 167).
+// The track is shorter than there (5,4 cm): most names then fit on one line, and the numbers of four or
+// five questions.
+#let ONDERWERP_W = 5.4 // cm
+#let NAAM_W = 4.4cm
+#let onderwerpen_section(blok, dots) = {
+  // With its table: a label alone at the end of a page says nothing.
+  block(sticky: true, section_label[Onderwerpen])
+
+  set text(size: 9pt)
+  set table.cell(breakable: false)
+  let gm = blok.rijen.fold(0, (a, r) => calc.max(a, r.max))
+  let pct(p) = if p == none { [—] } else [#int(p)%]
+  // Room above and below a text of two lines; a row of one line stays as high as in the scoretabel.
+  let tekst(body) = table.cell(inset: (x: 4pt, y: 3.5pt), body)
+  // Only a word that is wider than the column is broken.
+  let naam(s) = context s.split(" ").map(w =>
+    text(hyphenate: measure(w).width > NAAM_W - 8pt, w)).join(" ")
+  table(
+    columns: (NAAM_W, 1fr, 1.4cm, ONDERWERP_W * 1cm + 0.8cm, 1.6cm),
+    align:   left + horizon,
+    stroke:  zebra_stroke,
+    fill:    zebra_fill,
+    inset:   (x: 4pt, y: 0pt),
+
+    // Repeated on the next page.
+    table.header([*Onderwerp*], [*Vragen*], [*Jij (●)*], scale_track(gm, _dots(false), width: ONDERWERP_W, rows: dots), [*Gem. (◇)*]),
+
+    ..blok.rijen.map(r => (
+      tekst(naam(r.naam)),
+      tekst[#r.vragen],
+      pct(r.pct),
+      lollipop_track(
+        // "16,7" only fits the circle in smaller figures.
+        r + (score_size: if _num(r.score).len() > 3 { 5pt } else { dots.size }),
+        gm, dots, width: ONDERWERP_W, score_front: true,
+      ),
+      pct(r.class_pct),
+    )).flatten()
+  )
+  if blok.verdeeld {
+    text(8pt, fill: gray.darken(30%))[Een vraag met meer onderwerpen telt voor elk onderwerp een deel van de punten.]
+  }
 }
 
 // ── Observations section ───────────────────────────────────────────────────────
@@ -716,6 +774,9 @@
     s.vragen.any(q => _has_fraction(q.score) or _has_fraction(q.max)))
   let dots = _dots(half)
   let total = exam_info.at("total", default: false)
+  let onderwerpen = student_data.map(s => s.at("onderwerpen", default: none))
+  let ow_dots = _dots(onderwerpen.any(o => o != none and o.rijen.any(r =>
+    _has_fraction(r.score) or _has_fraction(r.max))))
   for (i, student) in student_data.enumerate() {
     let vragen = student.vragen.map(_guard_vraag)
     student_start(i, exam_info.subject_display + " " + exam_info.name + " \u{2014} " + student.name)
@@ -732,6 +793,10 @@
     if not student.at("grade_only", default: false) {
       lollipop_chart(vragen, exam_info.global_max_points, dots, rtti: not total)
       v(10pt)
+      if onderwerpen.at(i) != none {
+        onderwerpen_section(onderwerpen.at(i), ow_dots)
+        v(10pt)
+      }
     }
     obs_section(student.observaties)
     v(10pt)

@@ -37,6 +37,25 @@ describe('columns', () => {
     expect(cols[0]!.attempts.map((e) => e.id)).toEqual(['a', 'a-h']);
   });
 
+  // M5 decision 160, as the tab Toetsen.
+  it('those without a periode come last', () => {
+    const exams = [
+      exam({ id: 'leeg', volgnummer: 301, periode: '' }),
+      exam({ id: 'geen', volgnummer: 302 }),
+      exam({ id: 'p10', volgnummer: 303, periode: '10' }),
+      exam({ id: 'p2', volgnummer: 304, periode: '2' }),
+    ];
+    const cols = columnsOf(group, exams);
+    expect(cols.map((c) => c.original.id)).toEqual(['p2', 'p10', 'leeg', 'geen']);
+    expect(
+      buildGroupModel({ group, students, yearExams: exams, records: new Map() }).periodes,
+    ).toEqual([
+      { label: 'PERIODE 2', span: 1 },
+      { label: 'PERIODE 10', span: 1 },
+      { label: 'GEEN PERIODE', span: 2 },
+    ]);
+  });
+
   it('the tables leave out a test the group does not take, unless a student has data for it', () => {
     const exams = [
       exam({ id: 'own', volgnummer: 301, groepen: ['g'] }),

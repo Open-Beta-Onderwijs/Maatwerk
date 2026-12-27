@@ -98,9 +98,13 @@ const msg = (id: string, author: string, at: string, extra: Partial<Message> = {
   ...extra,
 });
 
+/** The threads of the running test; destroyed after it, as their owner does in the app. */
+const mounted: BerichtenThread[] = [];
+
 async function mount(messages: Message[], lastRead: string | null = null, extra = {}) {
   const api = fakeApi(messages, lastRead);
   const thread = new BerichtenThread(ctx(extra), api);
+  mounted.push(thread);
   document.body.append(thread.el);
   await thread.load();
   return { api, thread, el: thread.el };
@@ -135,10 +139,22 @@ beforeEach(() => {
   vi.useRealTimers();
 });
 afterEach(() => {
+  mounted.splice(0).forEach((t) => t.destroy());
   document.body.replaceChildren();
+  vi.useRealTimers();
 });
 
 describe('BerichtenThread', () => {
+  it('destroy leaves no timer behind, also right after the input lost the focus', async () => {
+    const { el, thread } = await mount([]);
+    vi.useFakeTimers();
+    const input = el.querySelector<HTMLElement>('.ber-input')!;
+    input.dispatchEvent(new FocusEvent('blur'));
+    expect(vi.getTimerCount()).toBe(1);
+    thread.destroy();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('shows the header, own and deleted messages, quotes and the Nieuw divider', async () => {
     const { el, api } = await mount(
       [

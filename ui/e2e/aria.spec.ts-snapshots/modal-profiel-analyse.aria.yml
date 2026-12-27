@@ -7,6 +7,7 @@
     - tablist:
       - tab "Cijferverloop"
       - tab "Analyse" [selected]
+      - tab "Onderwerpen"
   - tabpanel:
     - heading "RTTI-scores per toets" [level=3]
     - group:

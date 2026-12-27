@@ -20,6 +20,7 @@ import {
 } from '../../domain/numbers';
 import { classVak } from '../../domain/category-sections';
 import { classOfStudents } from '../../domain/cohorts';
+import { compareInYear, periodeOf } from '../../domain/exam-order';
 import { groupFitsExam } from '../../domain/vakken';
 import { familyOfClasses, inGraphsOfClasses } from '../../domain/class-exams';
 import {
@@ -120,10 +121,6 @@ function shownOf(raw: number | null, fmt: AverageFormat): Shown | null {
   return { raw, shown, fails: isFailShown(shown) };
 }
 
-function periodeOf(e: Exam): string {
-  return e.periode == null || e.periode === '' ? '—' : String(e.periode);
-}
-
 /**
  * The columns: originals of the jaarlaag with a volgnummer, by volgnummer, resits attached. A
  * class shows only the tests of its vak (user, 2026-12-10), a cohort those of its classes. A test
@@ -164,11 +161,8 @@ export function columnsOf(
       periode: periodeOf(original),
     };
   });
-  // By periode (as the header groups them), volgnummer within a periode.
-  const order = [...new Set(cols.map((c) => c.periode))].sort((a, b) =>
-    a.localeCompare(b, undefined, { numeric: true }),
-  );
-  return order.flatMap((p) => cols.filter((c) => c.periode === p));
+  // By periode, as the header groups them.
+  return cols.sort((x, y) => compareInYear(x.original, y.original));
 }
 
 function obsOf(rec: ScoreRecord | null | undefined, e: Exam): string[] {

@@ -1,10 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// tests/golden/logic/onderwerpen.json: the approved examples of the results per onderwerp (M5
-// decisions 143 and 144) through the WebAssembly, as crates/maatwerk-grades/tests/topics_golden.rs.
+// tests/golden/logic/onderwerpen*.json: the examples of the results per onderwerp (M5
+// decisions 143, 144, 158 and 161) through the WebAssembly, as crates/maatwerk-grades/tests/topics_golden.rs.
 
 import { describe, expect, it } from 'vitest';
-import { topicResults, type TopicLinks, type TopicResults } from '../../src/domain/statistics';
+import {
+  pooledTopics,
+  rapportTopics,
+  topicResults,
+  type TopicLinks,
+  type TopicResults,
+} from '../../src/domain/statistics';
 import type { Exam, QuestionScores } from '../../src/domain/types';
 import { loadGolden } from '../golden';
 
@@ -53,4 +59,37 @@ describe('results per onderwerp golden', () => {
       topicResults(exam, links, list, [], 'verdeeld'),
     );
   });
+});
+
+describe('several toetsen of one student', () => {
+  for (const c of loadGolden('onderwerpen-profiel').cases) {
+    const { attempts } = c.input as {
+      attempts: { exam: Exam; scores: QuestionScores; links: TopicLinks }[];
+    };
+    const output = c.output as Record<'verdeeld' | 'vol', Lines>;
+    const list = attempts.map(({ scores, ...a }) => ({ ...a, questionScores: scores }));
+    for (const telling of ['verdeeld', 'vol'] as const)
+      it(`${c.id}, ${telling}: ${c.rule}`, () => {
+        const r = pooledTopics(list, telling);
+        expect(lines(r.pooled.items)).toEqual(output[telling]);
+        expect(r.attempts).toHaveLength(attempts.length);
+      });
+  }
+});
+
+describe('the block Onderwerpen of the rapport', () => {
+  for (const c of loadGolden('onderwerpen-rapport').cases) {
+    const input = c.input as {
+      exam: Exam;
+      links: TopicLinks;
+      scores: QuestionScores;
+      class: QuestionScores[];
+    };
+    const output = c.output as Record<'verdeeld' | 'vol', object>;
+    for (const telling of ['verdeeld', 'vol'] as const)
+      it(`${c.id}, ${telling}: ${c.rule}`, () => {
+        const { exam, scores, links } = input;
+        expect(rapportTopics(exam, scores, input.class, links, telling)).toEqual(output[telling]);
+      });
+  }
 });

@@ -6,12 +6,15 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   YEAR,
   cardMenu,
+  examMenuItem,
   examMenuPick,
   login,
   readMockJson,
+  seedFiles,
   watchErrors,
   withMock,
 } from './helpers';
+import { RESULTATEN, resultatenSeed } from './onderwerpen-seed';
 
 const WARNING = 'warning: unknown font family: Comic\n  ┌─ opdracht.typ:3:12';
 
@@ -71,6 +74,43 @@ test("the rapport shows Typst's warnings, folded, above the PDF", async ({ page 
   await expect(panel.locator('pre').first()).toHaveText(WARNING);
   await expect(page.locator('.rapport-pdf-frame')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+// M5.10: the numbers and the lines are tested in Vitest and Rust; here the lists of the folder.
+test('the rapport has the block Onderwerpen, and says so when a list cannot be read', async ({
+  page,
+}) => {
+  await seedFiles(page, await resultatenSeed(page));
+  await login(page);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await examMenuItem(page, RESULTATEN, 'Rapport genereren');
+  await expect(page.locator('.rapport-pdf-frame')).toBeVisible();
+  await expect(page.locator('.rapport-skipped')).toHaveCount(0);
+  const namen = () =>
+    withMock(page, (m) => {
+      type Leerling = { student_nr: string; onderwerpen?: { rijen: { naam: string }[] } };
+      const call = m.calls.filter(([name]) => name === 'renderRapportPdf').at(-1)!;
+      const van = (id: string) =>
+        (call[2] as Leerling[])
+          .find((s) => s.student_nr === id)!
+          .onderwerpen?.rijen.map((r) => r.naam);
+      return [van('900001'), van('900002')];
+    });
+  const [havo, vwo] = await namen();
+  expect(havo).toContain('Wetten van Newton');
+  expect(havo).not.toContain('Cirkelbaan van een satelliet');
+  // The copy in the vwo list has another name.
+  expect(vwo).toEqual(expect.arrayContaining(['Newton 1, 2 en 3', 'Cirkelbaan van een satelliet']));
+
+  await page.evaluate(() => {
+    const m = (window as unknown as { __maatwerkMock: { eindtermenLijst: unknown } })
+      .__maatwerkMock;
+    m.eindtermenLijst = () => Promise.reject(new Error('EBUSY: resource busy or locked'));
+  });
+  await page.getByRole('checkbox', { name: 'Cijferhistogram weergeven' }).uncheck();
+  await expect(page.locator('.rapport-skipped')).toHaveText(/^Het blok Onderwerpen staat niet/);
+  await expect(page.locator('.rapport-pdf-frame')).toBeVisible();
+  expect(await namen()).toEqual([undefined, undefined]);
 });
 
 // F-14 (step 30): a score on one question below X points (or N) gets the linked opdrachten.

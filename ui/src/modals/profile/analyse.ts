@@ -19,7 +19,11 @@ import { attemptCode } from '../../domain/exam-info';
 import type { ProfileData, ProfileTest } from './data';
 import { byObsName } from '../../overview/obs-bars';
 
-/** The attempts of a school year, or of the examendossier (`se`). */
+/**
+ * The attempts of a school year, or of the examendossier (`se`): by their own type, as the card
+ * "Gemiddeld". `seAttempts` goes by the original; a resit gets the type of its original, so only
+ * older files can differ.
+ */
 function rttiTests(d: ProfileData, key: string): ProfileTest[] {
   return d.attempts.filter((t) =>
     key === 'se' ? t.exam.type === 'pta' : t.exam.academic_year === key,
