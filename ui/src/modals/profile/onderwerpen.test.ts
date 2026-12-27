@@ -3,7 +3,7 @@
 // @vitest-environment jsdom
 
 // The tab Onderwerpen of the profile: which attempts count, what is said about the rest, and the
-// name of a vak (M5 decisions 54, 75, 158, 159).
+// name of a vak (M5 decisions 54, 75, 158, 159, 164, 166).
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HistoryEntry } from '../../domain/attempts';
@@ -69,7 +69,7 @@ vi.mock('../../store/onderwerpen', () => ({
 }));
 
 import type { ProfileData } from './data';
-import { laadProfielOnderwerpen, profielOnderwerpenHtml } from './onderwerpen';
+import { laadProfielOnderwerpen, profielOnderwerpenHtml, type OnderwerpKeuze } from './onderwerpen';
 
 const [A, B] = ['1024', '1025']; // wiskunde A and B
 const NU = '2025-2026';
@@ -91,7 +91,7 @@ const groep = (id: string, vak: string, ids = ['1']): Group => ({
 /** The tab for best attempts, each with its score on the one question. */
 async function tab(
   best: [year: string, exam: Exam, score: number | null][],
-  year: string | null = NU,
+  keuze: OnderwerpKeuze = 'jaar',
   schoolsoort = ['Vwo'],
 ): Promise<HTMLElement> {
   for (const [yr, e] of best) (store.exams[yr] ??= []).push(e);
@@ -105,7 +105,7 @@ async function tab(
     years: [...new Set(best.map(([yr]) => yr))].sort(),
   } as unknown as ProfileData;
   const el = document.createElement('div');
-  el.innerHTML = profielOnderwerpenHtml(await laadProfielOnderwerpen(d, NU), year, 'verdeeld');
+  el.innerHTML = profielOnderwerpenHtml(await laadProfielOnderwerpen(d, NU), keuze, 'verdeeld');
   return el;
 }
 const tekst = (e: Element | null) => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -148,7 +148,7 @@ describe('what counts', () => {
         [TOEN, toets('a', beide, more), 4],
         [NU, toets('b', beide, more), 2],
       ],
-      null,
+      'bovenbouw',
     );
     expect(rijen(el)).toEqual([
       'Raaklijnen 75% 3 / 4 p 2 vragen',
@@ -164,13 +164,110 @@ describe('what counts', () => {
         [TOEN, toets('a', [`${A}-Vwo-ra`, `${B}-Vwo-ra`], { vakken: [A, B] } as never), 4],
         [NU, toets('b', RA), 1],
       ],
-      null,
+      'bovenbouw',
     );
     expect(koppen(el)).toEqual(['C1 Afgeleide', 'Wiskunde A · C1 Afgeleide']);
     expect(rijen(el)).toEqual([
       'Raaklijnen 25% 1 / 4 p 1 vraag',
       'Raaklijnen 100% 4 / 4 p 1 vraag',
     ]);
+  });
+});
+
+describe('Onderbouw, Bovenbouw and SE (M5 decision 166)', () => {
+  const [EERST, LATER] = ['2022-2023', '2023-2024'];
+  const pta = { type: 'pta' } as const;
+  const teksten = (el: Element) => [
+    ...rijen(el),
+    tekst(el.querySelector('.xo-ow__uitleg')).split(' · ')[0],
+  ];
+  const best = (): Parameters<typeof tab>[0] => {
+    const sem = { id: '1', schoolsoort: ['Vwo'] };
+    Object.assign(store.students, { [EERST]: [sem], [LATER]: [sem] });
+    Object.assign(store.groups, { [EERST]: [groep('g', B)], [LATER]: [groep('g', B)] });
+    return [
+      [EERST, toets('k2', RA, { jaarlaag: '2' }), 1],
+      [LATER, toets('k3', RA, { jaarlaag: '3' }), 2],
+      [LATER, toets('k3-se', RA, { jaarlaag: '3', volgnummer: 302, ...pta }), 4],
+      [TOEN, toets('k4-se', RA, pta), 3],
+      [NU, toets('k5', RA, { jaarlaag: '5' }), 0],
+      [NU, toets('k5-se', RA, { jaarlaag: '5', volgnummer: 502, ...pta }), 4],
+    ];
+  };
+
+  it('by the jaarlaag of the toets; an SE-toets is in its bouw too', async () => {
+    const toon = (k: OnderwerpKeuze) => {
+      store.exams = {};
+      return tab(best(), k).then(teksten);
+    };
+    expect(await toon('jaar')).toEqual(['Raaklijnen 50% 4 / 8 p 2 vragen', '2 toetsen']);
+    expect(await toon('onderbouw')).toEqual([
+      'Raaklijnen 58% 7 / 12 p 3 vragen',
+      '3 toetsen uit 2 schooljaren',
+    ]);
+    expect(await toon('bovenbouw')).toEqual([
+      'Raaklijnen 58% 7 / 12 p 3 vragen',
+      '3 toetsen uit 2 schooljaren',
+    ]);
+    expect(await toon('se')).toEqual([
+      'Raaklijnen 92% 11 / 12 p 3 vragen',
+      '3 SE-toetsen uit 3 schooljaren',
+    ]);
+  });
+
+  it('SE goes by the original, as the SE average; a diagnostic toets is never one', async () => {
+    store.exams = { [NU]: [toets('t', RA, pta), toets('u', RA, { volgnummer: 402 })] };
+    const el = await tab(
+      [
+        [NU, toets('t-h', RA, { parent_id: 't', attempt: 2 }), 3],
+        [NU, toets('u-h', RA, { parent_id: 'u', attempt: 2, volgnummer: 402, ...pta }), 0],
+        [NU, toets('d', RA, { diagnostic: true, volgnummer: 403, ...pta }), 0],
+      ],
+      'se',
+    );
+    expect(teksten(el)).toEqual(['Raaklijnen 75% 3 / 4 p 1 vraag', '1 SE-toets uit 1 schooljaar']);
+  });
+
+  it('nothing to show: of which part', async () => {
+    const leeg = async (keuze: OnderwerpKeuze, exam: Exam, score: number | null = 1) => {
+      store.exams = {};
+      return tekst(await tab([[NU, exam, score]], keuze));
+    };
+    const k3 = { jaarlaag: '3' };
+    expect(await leeg('onderbouw', toets('a', RA))).toBe(
+      'Geen toetsen met scores per vraag in de onderbouw.',
+    );
+    expect(await leeg('bovenbouw', toets('a', RA, k3))).toBe(
+      'Geen toetsen met scores per vraag in de bovenbouw.',
+    );
+    expect(await leeg('se', toets('a', RA))).toBe('Geen SE-toetsen met scores per vraag.');
+    expect(await leeg('onderbouw', toets('a', [], k3))).toMatch(
+      /^De toetsen van deze leerling in de onderbouw hebben nog geen onderwerpen\./,
+    );
+    expect(await leeg('se', toets('a', [], pta))).toMatch(
+      /^De SE-toetsen van deze leerling hebben nog geen onderwerpen\./,
+    );
+    expect(await leeg('bovenbouw', toets('a', RA), null)).toBe(
+      'Nog geen resultaten per onderwerp voor deze leerling in de bovenbouw.',
+    );
+    expect(await leeg('se', toets('a', RA, pta), null)).toBe(
+      'Nog geen resultaten per onderwerp voor deze leerling in de SE-toetsen.',
+    );
+  });
+
+  it('names only the toetsen without onderwerpen of the chosen part', async () => {
+    const zonder = (id: string, more: Partial<Exam>): [string, Exam, number] => [
+      ...([NU, toets(id, [], more), 1] as const),
+    ];
+    const el = await tab(
+      [
+        [NU, toets('se', RA, pta), 3],
+        zonder('gewoon', { volgnummer: 402 }),
+        zonder('ook-se', { volgnummer: 403, ...pta }),
+      ],
+      'se',
+    );
+    expect(tekst(el.querySelector('.xo-ow__rest'))).toMatch(/^1 toets heeft .* \S+03 ook-se\.$/);
   });
 });
 
@@ -184,12 +281,12 @@ describe('the name of a copied onderwerp (M5 decision 164)', () => {
   ];
 
   it('is that of the list of the student now, also for toetsen of the old schoolsoort', async () => {
-    expect(rijen(await tab([havo()], null))).toEqual(['Alleen Vwo 75% 3 / 4 p 1 vraag']);
+    expect(rijen(await tab([havo()], 'bovenbouw'))).toEqual(['Alleen Vwo 75% 3 / 4 p 1 vraag']);
   });
 
   it('with both schoolsoorten the havo one', async () => {
     const vwo: [string, Exam, number] = [NU, toets('b', [`${B}-Vwo-los`]), 1];
-    expect(rijen(await tab([havo(), vwo], null, ['Havo', 'Vwo']))).toEqual([
+    expect(rijen(await tab([havo(), vwo], 'bovenbouw', ['Havo', 'Vwo']))).toEqual([
       'Alleen Havo 50% 4 / 8 p 2 vragen',
     ]);
   });
@@ -208,7 +305,7 @@ describe('what it says', () => {
       /^1 toets heeft geen onderwerpen en telt hier niet mee: \S+02 zonder\.$/,
     );
     store.exams = {};
-    const alle = await tab(best, null);
+    const alle = await tab(best, 'bovenbouw');
     expect(tekst(alle.querySelector('.xo-ow__uitleg'))).toMatch(/^2 toetsen uit 2 schooljaren/);
     // The lists of a toets without onderwerpen are not read.
     expect(store.gelezen).not.toContain(`${NU} zonder`);

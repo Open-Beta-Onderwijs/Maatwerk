@@ -4,12 +4,15 @@
 // Vitest; here the tab with its lists over two school years, and a colleague's changes.
 
 import { expect, test, type Page } from '@playwright/test';
+import { bouwSeed, NOOR } from './bouw-seed';
 import { HAVO_LIJST, openProfiel, profielSeed, SEM } from './onderwerpen-seed';
 import { readMockJson, seedFiles, withMock, YEAR } from './helpers';
 
 const LIJST = 'eindtermen/1023_havo.json';
 const host = (page: Page) => page.locator('.pf-ow-host');
-const alleJaren = (page: Page) => page.getByRole('button', { name: 'Alle jaren' });
+const knop = (page: Page, name: string) =>
+  host(page).locator('xpath=..').getByRole('button', { name });
+const onderbouw = (page: Page) => knop(page, 'Onderbouw');
 const rij = (page: Page, naam: string) =>
   host(page)
     .getByRole('listitem')
@@ -19,7 +22,7 @@ const extern = (page: Page, rel: string, data: unknown) =>
 const lezingen = (page: Page) =>
   withMock(page, (m) => m.calls.filter(([naam]) => naam === 'eindtermenLijst').length);
 
-test('this year and all years: only the best attempts, each with its own lists', async ({
+test('this year and the onderbouw: only the best attempts, each with its own lists', async ({
   page,
 }) => {
   await seedFiles(page, await profielSeed(page));
@@ -44,10 +47,10 @@ test('this year and all years: only the best attempts, each with its own lists',
   // With the keyboard; the focus stays on the switch.
   await page.getByRole('button', { name: YEAR }).last().focus();
   await page.keyboard.press('Tab');
-  await expect(alleJaren(page)).toBeFocused();
+  await expect(onderbouw(page)).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(alleJaren(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(alleJaren(page)).toBeFocused();
+  await expect(onderbouw(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(onderbouw(page)).toBeFocused();
   await expect(host(page).locator('.xo-ow__uitleg')).toHaveText(
     '4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen',
   );
@@ -59,10 +62,29 @@ test('this year and all years: only the best attempts, each with its own lists',
   expect(await lezingen(page)).toBe(gelezen);
 });
 
+test('Onderbouw, Bovenbouw and SE of a student with toetsen in all three', async ({ page }) => {
+  await seedFiles(page, await bouwSeed(page));
+  await openProfiel(page, 'onderwerpen', [NOOR, '5v nat']);
+  const uitleg = host(page).locator('.xo-ow__uitleg');
+  await expect(uitleg).toContainText('2 toetsen · beste poging');
+  await onderbouw(page).click();
+  await expect(uitleg).toContainText('2 toetsen uit 1 schooljaar · beste poging');
+  // The name of the vwo list, which no toets of the onderbouw uses (M5 decision 164).
+  await expect(rij(page, 'Newton 1, 2 en 3')).toHaveText('Newton 1, 2 en 348%3,8 / 8 p3 vragen');
+  await expect(rij(page, 'Meetverslag schrijven')).toBeVisible();
+  await knop(page, 'Bovenbouw').click();
+  await expect(uitleg).toContainText('5 toetsen uit 3 schooljaren · beste poging');
+  await expect(rij(page, 'Newton 1, 2 en 3')).toHaveText('Newton 1, 2 en 362%9 / 14,5 p4 vragen');
+  await expect(rij(page, 'Meetverslag schrijven')).toHaveCount(0);
+  await knop(page, 'SE').click();
+  await expect(uitleg).toContainText('3 SE-toetsen uit 3 schooljaren · beste poging');
+  await expect(rij(page, 'Newton 1, 2 en 3')).toHaveText('Newton 1, 2 en 367%3 / 4,5 p2 vragen');
+});
+
 test('changes of a colleague come in: a name, the choice of the sectie', async ({ page }) => {
   await seedFiles(page, await profielSeed(page));
   await openProfiel(page);
-  await alleJaren(page).click();
+  await onderbouw(page).click();
   await expect(rij(page, 'Arbeid en energie')).toBeVisible();
   const onderwerpen = HAVO_LIJST.onderwerpen.map((o) =>
     o.id === 'ow-h3' ? { ...o, naam: 'Arbeid' } : o,
@@ -74,14 +96,14 @@ test('changes of a colleague come in: a name, the choice of the sectie', async (
   school.secties.nat = { ...school.secties.nat, onderwerpTelling: 'vol' };
   await extern(page, 'school.json', school);
   await expect(rij(page, 'Arbeid')).toContainText('4 / 5 p');
-  await expect(alleJaren(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(onderbouw(page)).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('new scores: the choice and the place stay, without placeholders', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 560 });
   await seedFiles(page, await profielSeed(page));
   await openProfiel(page);
-  await alleJaren(page).click();
+  await onderbouw(page).click();
   await expect(rij(page, 'Meetverslag schrijven')).toBeVisible();
   const body = page.locator('.modal-profile .dlg-body');
   await body.evaluate((el) => (el.scrollTop = 150));
@@ -101,7 +123,7 @@ test('new scores: the choice and the place stay, without placeholders', async ({
   await extern(page, rel, rec);
   await expect(page.locator('.pf-ow-host:not([data-oud])')).toBeVisible();
   await expect(rij(page, 'Eenparige beweging')).toContainText('2,5 / 11 p');
-  await expect(alleJaren(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(onderbouw(page)).toHaveAttribute('aria-pressed', 'true');
   expect(await body.evaluate((el) => el.scrollTop)).toBe(150);
   expect(await page.evaluate(() => (window as unknown as { __leeg: boolean }).__leeg)).toBe(false);
 });

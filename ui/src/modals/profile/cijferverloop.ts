@@ -44,7 +44,7 @@ export function toggleHtml(
     .join('')}</div>`;
 }
 
-export const inBouw = (t: ProfileTest, bouw: Bouw): boolean => {
+export const inBouw = (t: Pick<ProfileTest, 'exam'>, bouw: Bouw): boolean => {
   const jl = parseInt(String(t.exam.jaarlaag ?? '0'), 10);
   return bouw === 'onderbouw' ? jl >= 1 && jl <= 3 : jl >= 4 && jl <= 6;
 };

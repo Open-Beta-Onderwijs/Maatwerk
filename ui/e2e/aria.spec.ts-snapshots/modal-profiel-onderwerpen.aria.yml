@@ -10,9 +10,11 @@
       - tab "Onderwerpen" [selected]
   - tabpanel:
     - heading "Onderwerpen" [level=3]
-    - group "Schooljaar":
+    - group "Toetsen":
       - button /\d+-\d+/
-      - button "Alle jaren" [pressed]
+      - button "Onderbouw" [pressed]
+      - button "Bovenbouw"
+      - button "SE"
     - paragraph: 4 toetsen uit 2 schooljaren · beste poging, zonder diagnostische toetsen
     - heading "C1 Kracht en beweging" [level=4]
     - list:

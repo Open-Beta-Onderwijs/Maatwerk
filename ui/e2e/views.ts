@@ -440,7 +440,7 @@ export const VIEWS: View[] = [
     seed: (p) => profielSeed(p),
     open: async (p) => {
       await openProfiel(p);
-      await p.getByRole('button', { name: 'Alle jaren' }).click();
+      await p.getByRole('button', { name: 'Onderbouw' }).click();
       await p.locator('.pf-ow-host .xo-ow').first().waitFor();
     },
   },

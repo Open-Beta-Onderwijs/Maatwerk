@@ -36,7 +36,12 @@ import {
   type Bouw,
 } from './cijferverloop';
 import { examStats, loadProfile, yearComparisons, type ProfileData } from './data';
-import { laadProfielOnderwerpen, profielOnderwerpenHtml, type ProfielStand } from './onderwerpen';
+import {
+  laadProfielOnderwerpen,
+  profielOnderwerpenHtml,
+  type OnderwerpKeuze,
+  type ProfielStand,
+} from './onderwerpen';
 import { fullName } from '../../domain/ids';
 import { tellingVan } from '../../domain/onderwerp-resultaten';
 import { sectieNaam } from '../../domain/vakken';
@@ -51,7 +56,7 @@ const TABS: { id: TabId; label: string }[] = [
 
 /** The tab Onderwerpen of the window that a refresh replaces: the choice, and the lists read again. */
 interface OnderwerpenVoor {
-  alleJaren: boolean;
+  keuze: OnderwerpKeuze;
   stand: ProfielStand | null;
 }
 
@@ -60,8 +65,8 @@ interface WatchOptions {
   year: string;
   peers: Peer[] | null;
   activeTab: TabId;
-  /** Whether the tab Onderwerpen shows "Alle jaren". */
-  alleJaren?: () => boolean;
+  /** What the tab Onderwerpen shows. */
+  keuze?: () => OnderwerpKeuze;
 }
 
 /** A student of the list the profile was opened from. */
@@ -82,7 +87,7 @@ function watchProfile(dialog: Dialog & { activeTab?: string }, o: WatchOptions) 
         ? await laadProfielOnderwerpen(fresh, o.year).catch(() => null)
         : null;
     return () => {
-      const voor = { alleJaren: o.alleJaren?.() ?? false, stand };
+      const voor = { keuze: o.keuze?.() ?? 'jaar', stand } as const;
       return openProfielModal(o.studentId, o.peers, currentTab(), fresh, voor);
     };
   });
@@ -177,7 +182,7 @@ export async function openProfielModal(
   let bouw: Bouw = d.currentJaarlaag >= 4 ? 'bovenbouw' : 'onderbouw';
   let jaar = lastYear;
   let rttiKey = lastYear;
-  let alleJaren = voor?.alleJaren ?? false;
+  let owKeuze = voor?.keuze ?? 'jaar';
   let onderwerpen = voor?.stand ?? null;
   const yearOptions = d.years.map((yr): [string, string] => [yr, yr]);
   const rendered = new Set<TabId>();
@@ -235,7 +240,7 @@ export async function openProfielModal(
     if (onderwerpen)
       fill(
         root?.querySelector<HTMLElement>('.pf-ow-host'),
-        profielOnderwerpenHtml(onderwerpen, alleJaren ? null : year, telling),
+        profielOnderwerpenHtml(onderwerpen, owKeuze, telling),
       );
   }
 
@@ -296,15 +301,17 @@ export async function openProfielModal(
         .then((rows) => fill(years, yearRowsHtml(rows, yearLabel, first)))
         .catch(() => fill(years, emptyHtml(LOAD_FAILED)));
     } else if (tab === 'onderwerpen') {
-      const keuzes: [string, string][] = [
+      const keuzes: [OnderwerpKeuze, string][] = [
         ['jaar', year],
-        ['alle', 'Alle jaren'],
+        ['onderbouw', 'Onderbouw'],
+        ['bovenbouw', 'Bovenbouw'],
+        ['se', 'SE'],
       ];
       pane.innerHTML =
         `<div class="ov-stack">` +
         card(
           'Onderwerpen',
-          toggleHtml('ow', keuzes, alleJaren ? 'alle' : 'jaar', 'Schooljaar'),
+          toggleHtml('ow', keuzes, owKeuze, 'Toetsen'),
           `<div class="pf-ow-host">${skelBlock(200)}</div>`,
         ) +
         `</div>`;
@@ -363,7 +370,7 @@ export async function openProfielModal(
     body: panes,
     onShow: (el: HTMLElement, dlg: Dialog) => {
       root = el;
-      watchProfile(dlg, { studentId, year, peers, activeTab, alleJaren: () => alleJaren });
+      watchProfile(dlg, { studentId, year, peers, activeTab, keuze: () => owKeuze });
       wireFooter(el, dlg);
       // The lists of the sectie, and how a question with several onderwerpen counts.
       const opnieuw = () => {
@@ -393,7 +400,7 @@ export async function openProfielModal(
             fill(el.querySelector<HTMLElement>('.pf-tests-host'), emptyHtml(LOAD_FAILED)),
           );
         } else if (btn.dataset.ow) {
-          alleJaren = btn.dataset.ow === 'alle';
+          owKeuze = btn.dataset.ow as OnderwerpKeuze;
           toonOnderwerpen();
         } else if (btn.dataset.rtti) {
           rttiKey = btn.dataset.rtti;

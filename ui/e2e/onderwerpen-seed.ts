@@ -372,12 +372,16 @@ export async function profielSeed(
   };
 }
 
-/** The leerlingprofiel of Sem, on a tab. */
-export async function openProfiel(page: Page, tab = 'onderwerpen'): Promise<void> {
+/** The leerlingprofiel of Sem or another student, on a tab. */
+export async function openProfiel(
+  page: Page,
+  tab = 'onderwerpen',
+  [id, groep] = [SEM, '3a nat'],
+): Promise<void> {
   await login(page);
   await page.locator('.nav-btn[data-screen="leerlingen"]').click();
   await page
-    .locator(`.cat-sub:has-text("3a nat") + .s-cards [data-action="profile"][data-id="${SEM}"]`)
+    .locator(`.cat-sub:has-text("${groep}") + .s-cards [data-action="profile"][data-id="${id}"]`)
     .first()
     .click();
   await page.locator(`.dlg [data-tab="${tab}"]`).click();
