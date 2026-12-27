@@ -265,13 +265,15 @@ const eigenDomeinen = (l: EindtermenLijst): MetDelen[] =>
 
 // ── What a question has ───────────────────────────────────────────────────────────────────────
 
-interface Bekend extends Omit<Koppeling, 'ids' | 'onbekend'> {
+export interface Bekend extends Omit<Koppeling, 'ids' | 'onbekend'> {
   id: string;
   sleutel: string;
+  /** Of an onderwerp: the id of its place. */
+  onder?: string;
 }
 
 /** Everything in a list that has a name, also what is in the archive or of another programme. */
-function* bekendIn({ catalogus, lijst, nummers }: NaamBron): Generator<Bekend> {
+export function* bekendIn({ catalogus, lijst, nummers }: NaamBron): Generator<Bekend> {
   const codes = new Map<string, { code: string; eigen: boolean }>();
   for (const p of catalogus.programmas)
     for (const d of p.domeinen)
@@ -304,6 +306,7 @@ function* bekendIn({ catalogus, lijst, nummers }: NaamBron): Generator<Bekend> {
   for (const o of lijst.onderwerpen)
     yield {
       id: o.id,
+      onder: o.onder,
       sleutel: sleutel(o),
       code: codes.get(o.onder)?.code ?? '',
       naam: o.naam,
@@ -346,6 +349,16 @@ export class Onderwerpen {
 
   kent(id: string): boolean {
     return this.bekend.has(id);
+  }
+
+  /** No list has it. */
+  isOnbekend(id: string): boolean {
+    return !this.kent(id) && !this.keuzeVan(id);
+  }
+
+  /** The choice that an id belongs to, and what the lists say about the id itself. */
+  vind(id: string): { keuze: Keuze | undefined; item: Bekend | undefined } {
+    return { keuze: this.keuzeVan(id), item: this.bekend.get(id) };
   }
 
   /** The choice that an id belongs to: its own, or that of the onderwerp it is a copy of. */

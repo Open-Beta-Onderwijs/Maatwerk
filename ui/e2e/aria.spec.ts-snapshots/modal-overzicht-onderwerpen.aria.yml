@@ -1,0 +1,170 @@
+- 'dialog "Overzicht: Toets H3"':
+  - banner:
+    - text: HV305
+    - 'heading "Overzicht: Toets H3" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse"
+      - tab "RTTI-analyse"
+      - tab "Onderwerpen" [selected]
+      - tab "Observaties"
+  - paragraph: /7 leerlingen · \d+,\d+ ± \d+,\d+ · 1 onvoldoende \(\d+%\)/
+  - tabpanel:
+    - region "Score per onderwerp":
+      - heading "Score per onderwerp, alle leerlingen" [level=3]
+      - text: /Verdeelde punten · 7 leerlingen C1 Kracht en beweging 7 vragen \d+% Eenparige beweging 3 vragen \d+% Wetten van Newton 2 vragen \d+% Luchtwrijving 2 vragen \d+% C2 Energieomzettingen 4 vragen \d+% Arbeid en energie 3 vragen \d+% Heel subdomein 2 vragen \d+% C3 Gravitatie 2 vragen \d+% Cirkelbaan van een satelliet 2 vragen \d+% X1 Practicum 2 vragen \d+% Meetverslag schrijven 2 vragen \d+%/
+      - paragraph: 2 vragen (6 punten) hebben geen onderwerp en tellen hier niet mee.
+    - region "Per leerling":
+      - heading "Per leerling" [level=3]
+      - group "Resultaten per leerling":
+        - table:
+          - rowgroup:
+            - row "Naam C1 Eenparige beweging C1 Wetten van Newton C1 Luchtwrijving C2 Arbeid en energie C2 Heel subdomein C3 Cirkelbaan van een satelliet X1 Meetverslag schrijven":
+              - columnheader "Naam"
+              - columnheader "C1 Eenparige beweging"
+              - columnheader "C1 Wetten van Newton"
+              - columnheader "C1 Luchtwrijving"
+              - columnheader "C2 Arbeid en energie"
+              - columnheader "C2 Heel subdomein"
+              - columnheader "C3 Cirkelbaan van een satelliet"
+              - columnheader "X1 Meetverslag schrijven"
+          - rowgroup:
+            - row "Groep 3 nat cluster · 3 leerlingen":
+              - rowheader "Groep 3 nat cluster · 3 leerlingen"
+              - cell
+            - row /Sem van den Dekker \d+% \d+% \d+% \d+% \d+% \d+% \d+%/:
+              - cell "Sem van den Dekker":
+                - button "Sem van den Dekker"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+            - row /D'Angelo O'Neill \d+% \d+% 0% \d+% \d+% — \d+%/:
+              - cell "D'Angelo O'Neill":
+                - button "D'Angelo O'Neill"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell "0%"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell "—"
+              - cell /\d+%/
+            - row /Lars 't Vos \d+% \d+% \d+% \d+% \d+% \d+% \d+%/:
+              - cell "Lars 't Vos":
+                - button "Lars 't Vos"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+            - row /GROEP \d+% \d+% \d+% \d+% \d+% \d+% \d+%/:
+              - cell "GROEP"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+          - rowgroup:
+            - row "Groep 3a nat · 8 leerlingen":
+              - rowheader "Groep 3a nat · 8 leerlingen"
+              - cell
+            - row /Sem van den Dekker \d+% \d+% \d+% \d+% \d+% \d+% \d+%/:
+              - cell "Sem van den Dekker":
+                - button "Sem van den Dekker"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+            - row /Marie-Claire 't Hart \d+% \d+% — — — \d+% —/:
+              - cell "Marie-Claire 't Hart":
+                - button "Marie-Claire 't Hart"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell "—"
+              - cell "—"
+              - cell "—"
+              - cell /\d+%/
+              - cell "—"
+            - row /Gijs Kok \d+% \d+% \d+% \d+% \d+% \d+% \d+%/:
+              - cell "Gijs Kok":
+                - button "Gijs Kok"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+            - row "Mila de Meijer — — — — — — —":
+              - cell "Mila de Meijer":
+                - button "Mila de Meijer"
+              - cell "—"
+              - cell "—"
+              - cell "—"
+              - cell "—"
+              - cell "—"
+              - cell "—"
+              - cell "—"
+            - row /D'Angelo O'Neill \d+% \d+% 0% \d+% \d+% — \d+%/:
+              - cell "D'Angelo O'Neill":
+                - button "D'Angelo O'Neill"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell "0%"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell "—"
+              - cell /\d+%/
+            - row /Olivia ter Østergaard \d+% \d+% \d+% \d+% \d+% \d+% \d+%/:
+              - cell "Olivia ter Østergaard":
+                - button "Olivia ter Østergaard"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+            - row /Lars 't Vos \d+% \d+% \d+% \d+% \d+% \d+% \d+%/:
+              - cell "Lars 't Vos":
+                - button "Lars 't Vos"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+            - row /Bram van Willems 7% \d+% \d+% \d+% 7% \d+% \d+%/:
+              - cell "Bram van Willems":
+                - button "Bram van Willems"
+              - cell "7%"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell "7%"
+              - cell /\d+%/
+              - cell /\d+%/
+            - row /GROEP \d+% \d+% \d+% \d+% \d+% \d+% \d+%/:
+              - cell "GROEP"
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/
+              - cell /\d+%/

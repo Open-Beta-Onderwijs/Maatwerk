@@ -10,6 +10,7 @@
       - tab "Boxplot cijfers"
       - tab "Vraaganalyse"
       - tab "RTTI-analyse" [selected]
+      - tab "Onderwerpen"
       - tab "Observaties"
   - paragraph: /8 leerlingen · \d+,\d+ ± \d+,\d+ · 7 onvoldoendes \(\d+%\)/
   - tabpanel:

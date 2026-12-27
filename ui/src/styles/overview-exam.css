@@ -196,3 +196,128 @@
 .ov-box__name {
   font-weight: 600;
 }
+
+/* ── Tab Onderwerpen (step M5.9, board 144 A) ──────────────────────────────── */
+.xo-ow {
+  display: grid;
+  grid-template-columns: minmax(150px, 270px) 74px minmax(60px, 1fr) 62px;
+  gap: 12px;
+  align-items: center;
+  min-height: 25px;
+  font-size: 13px;
+}
+.xo-ow--plek {
+  margin-top: 6px;
+}
+.xo-ow--los {
+  margin-top: 6px;
+}
+.xo-ow__naam {
+  padding-left: 26px;
+  overflow-wrap: anywhere;
+}
+.xo-ow--plek .xo-ow__naam,
+.xo-ow--los .xo-ow__naam {
+  padding-left: 0;
+}
+.xo-ow--plek .xo-ow__naam,
+.xo-ow--plek .xo-ow__pct {
+  font-weight: 650;
+}
+.xo-ow--eigen .xo-ow__naam,
+.xo-ow-table thead th.xo-ow--eigen {
+  color: var(--eigen);
+}
+.xo-ow__n {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.xo-ow__track {
+  height: 13px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+.xo-ow__bar {
+  display: block;
+  height: 100%;
+}
+.xo-ow__bar--hoog {
+  background: #5db97b;
+}
+.xo-ow__bar--midden {
+  background: #f2c94c;
+}
+.xo-ow__bar--laag {
+  background: #e5736b;
+}
+.xo-ow__pct {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.xo-ow__vak {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.xo-ow__rest {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* A wide exam scrolls sideways under the names, which stay. */
+.xo-ow-scroll {
+  overflow-x: auto;
+}
+.xo-ow-table thead {
+  position: static;
+}
+.xo-ow-table thead th.xo-ow-kop {
+  min-width: 92px;
+  max-width: 150px;
+  vertical-align: bottom;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+.xo-ow-table th:first-child,
+.xo-ow-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+.xo-ow-table tr.ov-foot td:first-child {
+  background: var(--foot);
+}
+.xo-ow-table tbody tr.ov-row:hover td:first-child {
+  background: color-mix(in srgb, var(--surface) 93%, rgb(127, 140, 160));
+}
+.xo-ow-groep {
+  white-space: nowrap;
+}
+.xo-ow-table tr.ov-section td {
+  border-bottom: 1px solid var(--border);
+}
+.xo-ow-table tr.ov-head-group th {
+  text-align: center;
+}
+.xo-ow-table tr.xo-ow-voet td {
+  height: 32px;
+  font-weight: 700;
+}
+.xo-ow-cel {
+  display: block;
+  padding: 3px 0;
+  border-radius: 5px;
+}
+.xo-ow-cel--hoog {
+  background: var(--topic-high);
+}
+.xo-ow-cel--midden {
+  background: var(--topic-mid);
+}
+.xo-ow-cel--laag {
+  background: var(--topic-low);
+}

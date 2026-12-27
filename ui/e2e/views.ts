@@ -21,6 +21,8 @@ import {
   openVragen,
   onderwerpenSeed,
   opdrachtenSeed,
+  openResultaten,
+  resultatenSeed,
 } from './onderwerpen-seed';
 import {
   eindtermenSeed,
@@ -404,6 +406,17 @@ export const VIEWS: View[] = [
       await p.locator(`.dlg [data-tab="${tab}"]`).click();
     },
   })),
+  // M5.9: the tab that needs questions with onderwerpen.
+  {
+    name: 'modal-overzicht-onderwerpen',
+    user: 'none',
+    target: 'modal',
+    seed: (p) => resultatenSeed(p),
+    open: async (p) => {
+      await openResultaten(p);
+      await p.locator('.xo-ow-table').waitFor();
+    },
+  },
   ...['cijferverloop', 'analyse'].map((tab): View => ({
     name: `modal-profiel-${tab}`,
     user: 'teacher',

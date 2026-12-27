@@ -205,3 +205,48 @@ export async function seedWiskunde(page: Page): Promise<void> {
     },
   });
 }
+
+/** A toets of the fixture with scores, for the tab Onderwerpen of its overview. */
+export const RESULTATEN = `nat-toets-h3-${YEAR}`;
+
+/**
+ * Its questions linked: a pair, a question with two onderwerpen, a whole subdomein, one in the
+ * archive, a bonus question, and one without an onderwerp. The first student is havo only and the
+ * second vwo only; the others have both, as their class.
+ */
+export async function resultatenSeed(
+  page: Page,
+  onderwerpTelling?: 'verdeeld' | 'vol',
+  onderwerpen: Record<string, string[]> = {
+    q1: ['ow-h1', 'ow-v1'],
+    q2: ['ow-h2', 'ow-v2', 'ow-v3'],
+    q3: ['ow-h1', 'ow-v1', 'ow-h3'],
+    q4: [C2],
+    q5: ['ow-h5', 'ow-h6'],
+    q6: ['ow-h1', 'ow-v1'],
+    q7: ['ow-h3'],
+    q8: ['ow-h2', 'ow-v2'],
+    q9: ['ow-v3'],
+    q10: ['ow-h3', C2],
+    q11: ['ow-h5'],
+    q12: ['ow-h6'],
+    q15: ['ow-h4'],
+  },
+): Promise<Record<string, unknown>> {
+  const files = await onderwerpenSeed(page, { id: RESULTATEN, onderwerpen });
+  const rel = `${YEAR}/students-${YEAR}.json`;
+  const list = await readMockJson<{ students: { schoolsoort: string[] }[] }>(page, rel);
+  const een = ['Havo', 'Vwo'];
+  const students = list.students.map((s, i) => (een[i] ? { ...s, schoolsoort: [een[i]] } : s));
+  const school = files['school.json'] as { secties: Record<string, object> };
+  const secties = { ...school.secties, nat: { ...school.secties.nat, onderwerpTelling } };
+  return { ...files, [rel]: { ...list, students }, 'school.json': { ...school, secties } };
+}
+
+/** The tab Onderwerpen of that toets. */
+export async function openResultaten(page: Page): Promise<void> {
+  await login(page);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await page.locator(`[data-action="exam-overview"][data-examid="${RESULTATEN}"]`).first().click();
+  await page.locator('.dlg [data-tab="onderwerpen"]').click();
+}

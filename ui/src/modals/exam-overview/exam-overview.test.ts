@@ -292,10 +292,10 @@ describe('exam overview of a total exam', () => {
   const greyed = (tabs: ReturnType<typeof overviewTabs>) =>
     tabs.filter((t) => t.disabled).map((t) => t.id);
 
-  it('greys out Vraaganalyse and RTTI-analyse with a tooltip, also in the verzameloverzicht', () => {
+  it('greys out Vraaganalyse, RTTI-analyse and Onderwerpen with a tooltip, also in the verzameloverzicht', () => {
     for (const isSummary of [false, true]) {
       const tabs = overviewTabs(total, isSummary);
-      expect(greyed(tabs)).toEqual(['vraaganalyse', 'rtti-analyse']);
+      expect(greyed(tabs)).toEqual(['vraaganalyse', 'rtti-analyse', 'onderwerpen']);
       expect(tabs.find((t) => t.id === 'vraaganalyse')!.title).toContain('alleen een puntentotaal');
     }
     expect(greyed(overviewTabs(exam({}), false))).toEqual([]);
