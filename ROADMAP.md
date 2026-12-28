@@ -128,8 +128,8 @@ starting points.
 Open items with their phase 2 ids. Sources: the "After 1.0" and "User requests" lists of
 `docs/archive/phase-2/backlog.md` (curated in step 55), the reviews of steps 53, 53b and 1.0,
 and the old roadmap (`docs/archive/phase-2/ROADMAP.md` section 4). The intake chat triages them
-into milestones. M3 close-out triage (user, 2026-12-24): the four items marked _Step M5.1_ go into
-that maintenance step; everything else stays open for later.
+into milestones. A milestone in front of an item (_M11._) says where it goes; the
+others are open.
 
 ### Features and requests
 
@@ -141,14 +141,6 @@ that maintenance step; everything else stays open for later.
   2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
   **must ship before August 2027**. SLO keeps the new programmes in `slonl/curriculum-fo`, in another
   format than the current ones, so the generator needs a second reader.
-- _Step M5.11._ **Scoretabel of the rapport: "—" for a vraag nobody has a score for (user, 2026-12-27; M5 decision 170):** now it says
-  "0,0 / 4 (0%)". The block Onderwerpen says "—" already. Changes a number that exists and the goldens that show it, so a
-  separate change.
-- _Step M5.11._ **The rapporten of a whole jaarlaag at once (review M5.10 m1):** the block Onderwerpen calculates the averages of the class again for
-  every student, in the window itself. A class takes 0,05 s, 180 students 0,6 s, 600 students 9 s. One call for all students in
-  `maatwerk-grades`, without another number; the user said yes (M5 decision 176).
-- _Step M5.11._ **Three archived onderwerpen with one name in a list (review M5.10 m2):** at three places in the list and none still offered, they stay three
-  lines, although the name decides (M5 decision 158). Joining them changes a number in that rare case; the user said yes (M5 decision 176) and sees the numbers first.
 - **The place of three archived onderwerpen with one name (review M5.11 m1; later, user, 2026-12-28, M5 decision 190):** when the first two have the same place, the one line stands there and
   not at the place of the last one (M5 decision 186), so its points count in another subdomein. The first loop of `voegGelijke`
   (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/archive/M5/notes/M5.11-numbers.md`.
@@ -160,7 +152,8 @@ that maintenance step; everything else stays open for later.
 - **The tooltip of an overwritten grade for the keyboard (review M5.12 m1; later, user, 2026-12-28, M5 decision 205):** Scores invoeren shows it only under the
   pointer, not for the cell selected with the arrow keys. A screen reader does get the text.
 - **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
-  folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`.
+  folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`. The tab Opdrachten with onderwerpen (M5.8) was not measured on such a folder either.
+- **An error toast can lie over the Opslaan button of a window (seen in M5.6, older):** it stays until it is closed.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
@@ -176,11 +169,8 @@ that maintenance step; everything else stays open for later.
 - **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
   optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
   it; the two quick-xml advisories ignored in `deny.toml` (decision 214); the zbus advisory
-  ignored there until tauri-plugin-opener asks for zbus 6.9.0 (M5 decision 157); cross-spawn 7.0.6
-  (dev-only, via eslint; see the next item). _Candidate for a small maintenance step._
-- _Step M5.1._ **cross-spawn update (M3.3, user 2026-12-23):** development-only, 7.0.0-7.1.0 has
-  GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; a fix is available through
-  `npm audit fix`.
+  ignored there until tauri-plugin-opener asks for zbus 6.9.0 (M5 decision 157).
+  _Candidate for a small maintenance step._
 - **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
   Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs).
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real
@@ -201,14 +191,6 @@ that maintenance step; everything else stays open for later.
   it, and the check under the commit lock). Measure on a large folder; act if it shows.
 - **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
   they name different school years.
-- _Step M5.1._ **M3.7 n1:** the job "Draft release" does not wait for the policy job, so a tag run with a red licence or advisory
-  check still makes a draft (`CI result` is red then). Adding `policy` to its `needs` closes it.
-- _Step M5.1._ **Badge cut off in Scores invoeren (M3.7):** in a window of about 1000 pixels wide (the smallest is 900) a
-  longer badge such as HV101 is partly behind the "?" button.
-- _Step M5.1._ **Flaky watcher test on macOS (M1 close-out):**
-  `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
-  CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
-  macOS (FSEvents) is the likely cause.
 - **4b `ReadDirectoryChangesW` overflow:** revisit if colleagues report missed changes.
 - **Disk grade cache (33b parts 2-4):** not needed after step 38's measurement; reopen if
   M-PERF-1 on a real copy is slow.
@@ -231,6 +213,8 @@ that maintenance step; everything else stays open for later.
 - **M5.8 m3 (with the first examenprogramma that replaces another):** a linked subdomein of the old programme shows on an opdracht as "van een
   andere sectie", without ✕. Decide that by the vak of the id. **M5.8 n1:** a click on an onderwerp in Instellingen › Eindtermen reads the exams
   twice. **M5.8 n2:** when a list does not open, the filter Periode counts its opdrachten as "Zonder periode" and does not say so.
+- **Comments that name `docs/notes/M5.*` (M5 close-out):** in 8 files (tests, goldens, `tools/eindtermen`); the notes are in
+  `docs/archive/M5/notes/` now. With the next change of those files.
 - **`u-*` utilities cleanup:** consolidate the `!important` one-declaration utilities into
   component classes.
 - **Review 1.0 n62:** 144 Rust lines and about 320 TS lines over 100 columns.
@@ -250,6 +234,9 @@ Closed by step 56: the pixel-baseline items (decision 241 replaces them with ARI
 Closed by M2.1: 56 m6 (the live procedures are in `docs/admin-procedures.md`).
 Closed by M3: 55b.1 (raw error text in the UI), fewer CI runs per release (first used by the tag
 `v1.3.0`), M3.4 M2 and M3.5 M1 and m1 (the class results in the rapport), the demo groups.
+Closed by M5: M5.1 did the cross-spawn update, M3.7 n1 (the draft release waits for the policy job), the badge in Scores invoeren and the
+flaky watcher test on macOS; M5.11 did the "—" in the Scoretabel, the rapporten of a whole jaarlaag (review M5.10 m1) and the archived
+onderwerpen with one name (review M5.10 m2, except the case of review M5.11 m1).
 Dropped at the M3 close-out (user, 2026-12-24): the logo on the rapport and the watermark on
 opdrachten; they stay where they are (M3 decision 120).
 
