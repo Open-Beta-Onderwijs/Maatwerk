@@ -318,7 +318,7 @@ Filled in as the user answers (2026-11-08).
     students (M3 decision 102), also one whose own jaarlaag is not the exam's (one vak in a higher
     year): that student has a rapport for the exam too (M3 decision 108). A student of the jaarlaag
     outside the groups keeps their rapport and gets no top 10/20 line. When nobody in the groups has a
-    score, the class result per question is "—". Before/after: `docs/archive/M3/notes/M3.5-rapport-numbers.md` and
+    score for a question, its class result is "—" (since M5 decision 170 per question; before, only when nobody had any score). Before/after: `docs/archive/M3/notes/M3.5-rapport-numbers.md` and
     `docs/archive/M3/notes/M3.6-numbers.md`.
 36. **Results per onderwerp (M5 decisions 51, 52, 54, 143, 144):** points of the maximum per onderwerp, by the RTTI rules: normal questions
     only, `N` and an invalid score are 0 of the maximum, empty is left out, bonus and diagnostic questions are in nothing. Grades do

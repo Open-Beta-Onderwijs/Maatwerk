@@ -95,7 +95,7 @@ export interface Vraag {
   /** Points, or null when not entered (also for a score that is not a number, T26). */
   score: number | null;
   max: number;
-  /** Null when nobody in the exam's groups has a score (M3 decision 102). */
+  /** Null when nobody in the exam's groups has a score for it (M3 decision 102, M5 decision 170). */
   class_avg: number | null;
   class_pct: number | null;
   dot_color: string;
@@ -106,13 +106,13 @@ const isNotEntered = (v: unknown) =>
 
 /**
  * The per-question data of one student. `classResults` is the class's result per question,
- * from `classQuestions`, null when there is none. An "alleen puntentotaal" exam (decision 99) has
+ * from `classQuestions`, null for a question without one. An "alleen puntentotaal" exam (decision 99) has
  * the rows P, B, D, labelled by id, without the bonus or diag. row when its maximum is 0.
  */
 function assembleVragen(
   exam: Pick<Exam, 'questions' | 'structureMode'>,
   questionScores: QuestionScores | undefined,
-  classResults: ClassQuestion[] | null,
+  classResults: (ClassQuestion | null)[],
 ): Vraag[] {
   const total = isTotalExam(exam);
   const labels = examQuestionLabels(exam);
@@ -121,7 +121,7 @@ function assembleVragen(
     // N, empty and invalid (text, negative, over the maximum) earn nothing: shown as "N / max"
     // with a grey dot (T26, decisions 4 and 5). The check is the grade rules' (step 38 answer D).
     const score = isNotEntered(raw) ? null : scorePoints(raw, q.max_points);
-    const result = classResults?.[i];
+    const result = classResults[i];
 
     const label = total ? q.id : (labels.get(q.id) ?? q.id);
 
@@ -534,10 +534,11 @@ export function buildRapportData({
   const counted = entries.filter(counts);
   const allQuestionScores = counted.filter((e) => e.hasScores).map((e) => e.questionScores);
   const allGrades = counted.flatMap((e) => (e.grade === null ? [] : [e.grade]));
-  // Nobody who counts has a score: no average, not one of 0.
-  const classResults = allQuestionScores.length
-    ? classQuestions(exam.questions, allQuestionScores)
-    : null;
+  // A question nobody who counts has a score for: no average, not one of 0 (M5 decision 170). `N` and
+  // an invalid score are scores, as in the average.
+  const classResults = classQuestions(exam.questions, allQuestionScores).map((r, i) =>
+    allQuestionScores.some((s) => exam.questions[i]!.id in s) ? r : null,
+  );
   const noTotals = { scored: 0, max: 0 };
   const globalMax = exam?.questions?.length
     ? Math.max(...exam.questions.map((q) => q.max_points))

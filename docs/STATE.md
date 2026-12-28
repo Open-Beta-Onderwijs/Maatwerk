@@ -32,7 +32,9 @@ Plan: `PLAN.md`, M5.11 (M5 decisions 158, 170, 172, 173, 176, 178). Runs up to i
   provisional, choice of Claude). When another list still offers two of them they stay apart. Numbers: `docs/notes/M5.11-numbers.md`, for the Stop.
 - **c.** The subdomeinen stand in the order of their code in the Toetsoverzicht and the rapport too, also for havo and vwo together
   (`onderwerpIndeling`, which the leerlingprofiel uses as well). Order only; no golden changed.
+- **d.** Scoretabel: a vraag that nobody in the class has a score for shows "—" and no diamond. Somebody with `N` has a score, so then it stays
+  0,0. No golden changed.
 
-**Next action:** sub-task d, the "—" in the Scoretabel.
+**Next action:** sub-task e, the SE average from klas 3 for vmbo.
 
 M5.10 is finished: `docs/archive/M5/state/M5.10.md`, review `docs/reviews/M5.10.md`.

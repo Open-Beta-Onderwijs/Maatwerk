@@ -295,6 +295,20 @@ describe('the rapport follows the grade decisions', () => {
     expect(one!.vragen[1]).toMatchObject({ class_avg: 10, class_pct: 50 });
   });
 
+  it('M5 decision 170: a question that nobody has a score for has no class average, not one of 0', async () => {
+    const [one] = await data({
+      '1': { scores: { e: { q1: 8 } } },
+      '2': { scores: { e: { q1: 4 } } },
+    });
+    expect(one!.vragen[0]).toMatchObject({ score: 8, class_avg: 6, class_pct: 60 });
+    expect(one!.vragen[1]).toMatchObject({ score: null, class_avg: null, class_pct: null });
+    // Only N, or only invalid: they have it, with 0 points.
+    for (const q2 of ['N', null, 99]) {
+      const [met] = await data({ '1': { scores: { e: { q1: 8, q2 } } } as ScoreRecord });
+      expect(met!.vragen[1]).toMatchObject({ score: null, class_avg: 0, class_pct: 0 });
+    }
+  });
+
   it('decisions 4 and 6: only N or only an override also gets a rapport (B10)', async () => {
     const rows = await data({
       '1': { scores: { e: { q1: 'N', q2: 'N' } } },
