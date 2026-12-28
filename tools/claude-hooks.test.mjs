@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The pure checks behind the Claude Code hooks (.claude/hooks, .claude/settings.json).
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, join, parse } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   encodingExempt,
   encodingProblem,
@@ -95,4 +100,89 @@ test('repoPath: repo-relative with /, null outside', () => {
   assert.equal(repoPath(inside, root), 'docs/a.md');
   assert.equal(repoPath(process.platform === 'win32' ? 'D:\\x' : '/x', root), null);
   assert.equal(repoPath(undefined, root), null);
+});
+
+test('reviews-only: the reviewer writes its review and scratch files outside the repository', () => {
+  const hook = fileURLToPath(new URL('../.claude/hooks/reviews-only.mjs', import.meta.url));
+  const win = process.platform === 'win32';
+  const base = mkdtempSync(join(tmpdir(), 'mw-hook-'));
+  const repo = join(base, 'Repo');
+  const scratch = join(base, 'scratch');
+  /** The hook's own process, as Claude Code starts it: true when the write is allowed. */
+  const allowed = (file) => {
+    const run = spawnSync(process.execPath, [hook], {
+      cwd: scratch,
+      env: { ...process.env, CLAUDE_PROJECT_DIR: repo },
+      input: JSON.stringify({ tool_input: { file_path: file } }),
+    });
+    assert.ok(run.status === 0 || run.status === 2, `${file}: exit ${run.status} ${run.stderr}`);
+    return run.status === 0;
+  };
+  try {
+    for (const dir of ['.claude/hooks', 'docs/reviews', 'docs/archive/M5/reviews', 'ui/src'])
+      mkdirSync(join(repo, dir), { recursive: true });
+    mkdirSync(scratch);
+    // A junction on Windows needs no extra rights.
+    symlinkSync(repo, join(base, 'link'), 'junction');
+
+    const yes = [
+      join(repo, 'docs/reviews/M6.1.md'),
+      join(repo, 'docs/archive/M5/reviews/M5.1.md'),
+      'docs/reviews/M6.1.md',
+      join(scratch, 'try.test.ts'),
+      join(scratch, 'new/folder/notes.md'),
+      `${repo}-other/x.ts`,
+    ];
+    const no = [
+      undefined,
+      '',
+      repo,
+      join(repo, 'ui/src/a.ts'),
+      join(repo, 'docs/STATE.md'),
+      join(repo, 'docs/reviews/a.ts'),
+      join(repo, '.claude/hooks/reviews-only.mjs'),
+      join(repo, '.claude/settings.json'),
+      join(repo, '..scratch.ts'),
+      // Relative: read from the repository, never as a way out of it.
+      'ui/src/a.ts',
+      '.claude/settings.json',
+      '../scratch/a.ts',
+      '~/a.ts',
+      // `..`, through the reviews folder and back in from outside.
+      `${repo}/docs/reviews/../STATE.md`,
+      `${repo}/docs/reviews/../../.claude/settings.json`,
+      `${scratch}/../${basename(repo)}/ui/src/a.ts`,
+      // A link to the repository.
+      join(base, 'link/ui/src/a.ts'),
+      join(base, 'link/new/folder/a.ts'),
+    ];
+    if (win) {
+      const { root } = parse(repo);
+      const rest = repo.slice(root.length);
+      const slashes = rest.split('\\').join('/');
+      const drive = root[0];
+      yes.push(join(repo, 'docs/reviews/M6.1.md').split('\\').join('/'));
+      no.push(
+        `${drive.toLowerCase()}:\\${rest}\\ui\\a.ts`,
+        `${drive.toUpperCase()}:\\${rest}\\ui\\a.ts`,
+        `${repo.toUpperCase()}\\UI\\A.TS`,
+        `${repo.toLowerCase()}\\.CLAUDE\\settings.json`,
+        `${drive}:/${slashes}/ui/a.ts`,
+        // Git Bash, device, share and drive-relative spellings.
+        `/${drive.toLowerCase()}/${slashes}/ui/a.ts`,
+        `\\\\?\\${repo}\\ui\\a.ts`,
+        `\\\\localhost\\${drive}$\\${rest}\\ui\\a.ts`,
+        `\\${rest}\\ui\\a.ts`,
+        `${drive}:ui\\a.ts`,
+        // Windows drops a dot or space at the end of a name.
+        `${repo}.\\ui\\a.ts`,
+        `${repo} \\ui\\a.ts`,
+        `${scratch}\\a.ts:stream`,
+      );
+    }
+    for (const file of yes) assert.ok(allowed(file), `allowed: ${file}`);
+    for (const file of no) assert.ok(!allowed(file), `refused: ${file}`);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });

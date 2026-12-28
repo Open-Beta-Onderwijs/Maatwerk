@@ -27,7 +27,8 @@ The step id, its section in `PLAN.md`, the base commit and the review file path.
 the diff file by file. Read the surrounding code where a change depends on it. Bash is for
 reading (`git`, `grep`, `ls`). PowerShell is for confirming a finding with a targeted run:
 `cargo test -p <crate> <test name>`, `npx vitest run <file> -w ui`, or a scratch test that you
-delete again (cargo only from PowerShell). The implementer has run the full gate: do not rerun
+delete again (cargo only from PowerShell). Write scratch files in the scratchpad; the hook refuses
+them in the repository. The implementer has run the full gate: do not rerun
 it, and do not edit, commit or push. Say in the finding whether a run confirmed it.
 
 ## Checklist
