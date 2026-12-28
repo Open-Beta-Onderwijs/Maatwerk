@@ -32,13 +32,13 @@ Downloads (PDF, XML, the dataset) are untrusted and not ours to spread: a folder
 
 1. Is there a newer release of SLO's dataset (`slonl/curriculum-examenprogramma`)? Change `COMMIT`, `RELEASE` and
    `SHA256` in `tools/eindtermen/examenprogramma.mjs`, and run it. The commit and the release also stand in
-   `THIRD_PARTY_LICENSES.md` (the attribution that CC BY asks for) and in `docs/notes/M5.2-catalogue.md`.
+   `THIRD_PARTY_LICENSES.md` (the attribution that CC BY asks for) and in `docs/archive/M5/notes/M5.2-catalogue.md`.
 2. It stops at a programme it does not know (`tabel.mjs`), a correction whose old value has changed
    (`correcties.json`), and **an id of the shipped file that is gone**. A school may have linked to that id. Keep
    the item, or, when it has to go, confirm the id with the reason in `VERDWENEN` (`tabel.mjs`).
 3. Compare with the law text: the Regeling examenprogramma's voortgezet onderwijs (BWBR0022061), the version in
    force on 1 August. What the law changed since the last version comes first. The method is in
-   `docs/notes/M5.2-catalogue.md` (after M5: `docs/archive/M5/`), "Method"; every correction names the passage it rests on.
+   `docs/archive/M5/notes/M5.2-catalogue.md`, "Method"; every correction names the passage it rests on.
    The scripts are not in the repo. How it was done: download the XML of that version (its address is in
    `manifest.xml` of the BWB repository, as in `tools/vakcodes/vakcodes.mjs`), write out bijlage 1 or 2 as one line per list
    item with its opening sentence in front, pair each eindterm with the lowest list item of the same domein, in both

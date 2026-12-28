@@ -10,23 +10,23 @@ table and the intake list. How work runs: `docs/process/README.md`.
 
 ## Milestones
 
-| Milestone | Version | Theme                                                       | Status                                                    |
-| --------- | ------- | ----------------------------------------------------------- | --------------------------------------------------------- |
-| M1        | 1.1     | README and demo                                             | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`)    |
-| M2        | 1.2     | Second admin login                                          | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`)    |
-| M3        | 1.3     | Vakken (with the layout of M4)                              | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`)    |
-| M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)               |
-| M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | current: planned 2026-12-25, steps M5.1-M5.12 (`PLAN.md`) |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | to plan                                                   |
-| M7        | 1.7     | Observaties and Onderwerpen together                        | to plan                                                   |
-| M8        | 1.8     | Opmerkingen on questions and exams                          | to plan                                                   |
-| M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | to plan                                                   |
-| M10       | 1.10    | Periode- and jaarrapporten                                  | to plan                                                   |
-| M11       | 1.11    | Jaarovergang, new school and help                           | to plan; ships before 2027-08-01                          |
-| M12       | 1.12    | Opdrachten editor                                           | to plan                                                   |
-| M13       | 1.13    | Exam composer (was M7)                                      | to plan                                                   |
-| M14       | 1.14    | Exam versions, answer sheets and scan grading (was M8)      | to plan                                                   |
-| M15       | 1.15    | Data dashboard over all secties                             | to plan                                                   |
+| Milestone | Version | Theme                                                       | Status                                                 |
+| --------- | ------- | ----------------------------------------------------------- | ------------------------------------------------------ |
+| M1        | 1.1     | README and demo                                             | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`) |
+| M2        | 1.2     | Second admin login                                          | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`) |
+| M3        | 1.3     | Vakken (with the layout of M4)                              | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`) |
+| M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)            |
+| M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | done: 1.5.0 on 2026-12-28 (archive `docs/archive/M5/`) |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | to plan                                                |
+| M7        | 1.7     | Observaties and Onderwerpen together                        | to plan                                                |
+| M8        | 1.8     | Opmerkingen on questions and exams                          | to plan                                                |
+| M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | to plan                                                |
+| M10       | 1.10    | Periode- and jaarrapporten                                  | to plan                                                |
+| M11       | 1.11    | Jaarovergang, new school and help                           | to plan; ships before 2027-08-01                       |
+| M12       | 1.12    | Opdrachten editor                                           | to plan                                                |
+| M13       | 1.13    | Exam composer (was M7)                                      | to plan                                                |
+| M14       | 1.14    | Exam versions, answer sheets and scan grading (was M8)      | to plan                                                |
+| M15       | 1.15    | Data dashboard over all secties                             | to plan                                                |
 
 Order set in the intake chat of 2026-12-19 (`docs/archive/M1/PLAN.md` decision 20). M7-M12 and M15 were
 added on 2026-12-28 and the old M7 and M8 became M13 and M14 (M5 decision 177); older documents use the old numbers. Each
@@ -57,7 +57,7 @@ starting points.
   periode. Both link to opdrachten and exam questions, with results per onderwerp in the
   Toetsoverzicht, the leerlingprofiel and the rapport. Also a new layout of Toets bewerken and Nieuwe
   toets with a Type per question (open, MC), and a yearly update list. Planned 2026-12-24/25
-  (`PLAN.md` decisions 35-88). Later: onderwerpen on observaties and opdrachten by
+  (`docs/archive/M5/PLAN.md` decisions 35-205, steps M5.1-M5.12). Later: onderwerpen on observaties and opdrachten by
   onderwerp score (M7), onderwerpen on rubrics, suggested onderwerpen for other vakken, the new examenprogramma's (first cohorts 2027 and
   2029).
 - **M6 Beoordeling (1.6):** other taxonomies next to RTTI (for example OBIT and Bloom), and
@@ -151,7 +151,7 @@ that maintenance step; everything else stays open for later.
   lines, although the name decides (M5 decision 158). Joining them changes a number in that rare case; the user said yes (M5 decision 176) and sees the numbers first.
 - **The place of three archived onderwerpen with one name (review M5.11 m1; later, user, 2026-12-28, M5 decision 190):** when the first two have the same place, the one line stands there and
   not at the place of the last one (M5 decision 186), so its points count in another subdomein. The first loop of `voegGelijke`
-  (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/notes/M5.11-numbers.md`.
+  (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/archive/M5/notes/M5.11-numbers.md`.
 - **RTTI-verloop: the dashed lines run through the percentages (user, 2026-12-28; M5 decision 200):** in the RTTI-analyse of a toets. After the fix
   make the README image `rtti-analyse` again (`npm run readme:shots`).
 - **Vraaganalyse says "1 punten" (user, 2026-12-28; M5 decision 200):** it should be "1 punt". After the fix make the README image `vraaganalyse` again.

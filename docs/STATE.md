@@ -13,19 +13,19 @@ copy of real data: OK (M5 decision 203); the archived STATE of M5.12 still says 
 The M5 close-out (`docs/process/milestone-closeout.md`):
 
 - [x] 1. Precondition.
-- [ ] 2. Archive.
+- [x] 2. Archive.
 - [ ] 3. Backlog. **Stop:** the user goes through the open items of the `ROADMAP.md` intake.
 - [ ] 4. Lessons. **Stop:** the user picks.
 - [ ] 5. Size check. 6. Next milestone (M6): the fresh `PLAN.md`. 7. GitHub. 8. Gate and PR.
 
-**Next action:** the archive, then the lists for the two stops. The branch has no `PLAN.md` between sections 2 and 6: do not merge it before section 6.
+**Next action:** the lists for the two stops. The branch has no `PLAN.md` between sections 2 and 6: do not merge it before section 6.
 
 ## Open questions
 
 - **Re-check on every update of `tauri-plugin-opener`:** the exception for zbus (RUSTSEC-2026-0724) in `deny.toml` goes once the plugin asks for zbus 6.9.0 or
   later (M5 decision 157).
-- **Tell the user:** "Choices by Claude" in `docs/archive/M5/state/M5.12.md`, in `docs/notes/M5.9-numbers.md`, parts 1 and 2, and the measures of the slanted headings (M5 decision
-  153); section 4 of `docs/notes/M5.10-results-per-onderwerp.md` (M5 decision 159); sections 4, 8, 11 and 12 of `docs/notes/M5.10-numbers.md`.
+- **Tell the user:** "Choices by Claude" in `docs/archive/M5/state/M5.12.md`, in `docs/archive/M5/notes/M5.9-numbers.md`, parts 1 and 2, and the measures of the slanted headings (M5 decision
+  153); section 4 of `docs/archive/M5/notes/M5.10-results-per-onderwerp.md` (M5 decision 159); sections 4, 8, 11 and 12 of `docs/archive/M5/notes/M5.10-numbers.md`.
 
 ## Manual tests of M5
 
