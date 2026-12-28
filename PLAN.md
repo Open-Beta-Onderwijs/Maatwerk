@@ -200,6 +200,7 @@ number, date, "user" or "Claude (tell the user)".
 | 180 | (2026-12-28) **Opmerkingen (M8)** are about one student: on the exam as a whole or on a specific question. A checkbox shows one to the student, on the rapport. They are notes for the teacher, or from the teacher to the student; Berichten are for teachers among themselves about exams and PO's                                                                                                                                                                                                                             | user                                                                                             |
 | 181 | (2026-12-28) **M9 also gets a profielkeuzerapport.** Its content, and who makes it, are for the planning of M9                                                                                                                                                                                                                                                                                                                                                                                                                   | user                                                                                             |
 | 182 | (2026-12-28) **The README images for 1.5.0:** a new first image of the Toetsen overview, Scores invoeren half filled in with an overwritten grade, new images of the Onderwerpen and the doorlopende leerlijn, and another order. "Wat Maatwerk doet" names both. The list is in M5.12, sub-task b; built there, not in M5.11                                                                                                                                                                                                    | user                                                                                             |
+| 183 | (2026-12-28) **The observaties of the demo follow the narrower definition of M7** (`ROADMAP.md`: an observatie is about a skill, not an onderwerp). In M5.12, sub-task a. The README changes of decision 182 wait for M5.12 too                                                                                                                                                                                                                                                                                                  | user (that only the content of the demo changes: the reading of Claude, tell the user)           |
 
 ## 2. Working rules
 
@@ -645,7 +646,7 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
 
 **Goal:** the demo and the README show M5, and 1.5.0 is released.
 
-**Decisions:** 30, 31, 64, 182.
+**Decisions:** 30, 31, 64, 182, 183.
 
 **Sub-tasks:**
 
@@ -656,6 +657,15 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
     verzamelkaart with an original and an inhaal needs no new data (an inhaal has only 1 to 3 students this year);
   - missing: onderwerpen, own domeinen and a leerlijn; a toets that is partly entered (each has the scores of all its
     students, or none yet); an overwritten grade (no record has `overrides`).
+
+  **The observaties of the demo** (decision 183): by the definition of M7 in `ROADMAP.md`, a skill and not an onderwerp. The user's words: "now
+  that I've defined what observations should be a bit more narrow (see M7), I'd like you to update the observations in the demo according to
+  that". The reading of Claude, not a decision of the user: only the content changes (`tools/fixtures/demo-content.mjs`: `OBSERVATIES`,
+  `PO_OBSERVATIES`, the `obs` of the opdrachten, and what uses them). The four categories, the link to an onderwerp and the archive are
+  features of M7 and are not built here. An observatie about an onderwerp becomes an onderwerp where that fits, so this goes together with the
+  onderwerpen of the demo, before the pre-rendered rapporten and the README images. The list of old and new observaties goes to the
+  user before it is final.
+
 - **b.** README (decision 182, below), release notes (older apps, what a sectie does first), `docs/manual-test.md`.
 - **c.** The user's manual test on a copy of real data, also two PCs in one folder.
 - **d.** `/step-finish`, tag (M5 decision 30); the version is 1.5.0 since M5.4 (decision 76). Then `/milestone-closeout`.
