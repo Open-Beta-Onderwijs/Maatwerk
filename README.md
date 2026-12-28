@@ -81,10 +81,10 @@ herhaling. Bij het maken van een toets staan de onderwerpen van die periode bove
   praktische opdrachten, en cijfers volgens de afspraken van je school (n-term, weging,
   afronding).
 - **Analyses** per toets, groep, jaarlaag en leerling, ook over de jaren heen.
-- **Onderwerpen:** voor de meeste vakken op vmbo, havo en vwo staan de domeinen en eindtermen van het
-  examenprogramma klaar. De sectie zet er haar eigen onderwerpen onder en maakt eigen domeinen voor de onderbouw.
-  Voor wiskunde en natuurkunde op havo en vwo doet Maatwerk een voorstel. Vragen en
-  opdrachten koppel je aan die onderwerpen.
+- **Onderwerpen:** voor de meeste vakken op vmbo, havo en vwo staan de domeinen en eindtermen
+  van het examenprogramma klaar. De sectie zet er haar eigen onderwerpen onder en maakt eigen
+  domeinen voor de onderbouw. Voor wiskunde en natuurkunde op havo en vwo doet Maatwerk een
+  voorstel. Vragen en opdrachten koppel je aan die onderwerpen.
 - **Doorlopende leerlijn** per vak en schoolsoort: hoofdstukken en onderwerpen per klas en
   periode, met wat nog niet is ingepland.
 - **Vakken en secties:** elk vak met zijn wettelijke vakcode, eigen vakken voor de onderbouw, en

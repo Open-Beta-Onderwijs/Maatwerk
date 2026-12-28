@@ -242,6 +242,11 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       After "Toch opslaan" Maatwerk 1.3 can only read the folder, and it does not ask again. Any save of a list, a leerlijn or an
       onderwerp is that first one, so do this last, with M-OPD-13, on a fresh copy (after M-TOE-17, M-OPD-12 and M-OPD-14).
 
+- [ ] **M-TOE-27** (1.5, M5.12) Toetsen: open a verzamelkaart (the button on its lower edge) that stands at the start of a periode, on the first and on a later row. The blue
+      outline does not run through "Periode 2". Also in the dark theme, and after making the window narrower.
+- [ ] **M-TOE-28** (1.5, M5.12) Scores invoeren: overwrite a grade and point at it. The tooltip has the look of the app and says "Met de hand overschreven cijfer" with
+      the calculated grade. It goes away while you type. Right-click puts the calculated grade back.
+
 ## Observaties (M-OBS)
 
 - [ ] **M-OBS-1** "+ Observatie toevoegen", edit, delete (with confirmation); filters by
@@ -422,6 +427,18 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-OPD-14** (1.5, stop 2 of M5.8) Instellingen › Eindtermen: click an onderwerp that is linked. Under it stand the toetsen with their
       vragen (also of a poging and of an earlier schooljaar) and the opdrachten with their version. As a docent the same names are there to read.
 
+## Eindtermen en leerlijn (M-EIN)
+
+- [ ] **M-EIN-1** (1.5, M5.12) Instellingen › Doorlopende leerlijn: in a hoofdstuk that has onderwerpen of several subdomeinen of one domein, each onderwerp stands on a
+      coloured chip that you can tell from the white behind it: blue for Introductie, teal for Eigen, dashed for Herhaling. Also in the dark theme.
+
+## Demo and README (M-DEMO)
+
+- [ ] **M-DEMO-1** (1.5, M5.12) Open the online demo after the release (before it: `npm run build:demo -w ui` and a preview). Havo 1, "1.1 Getallen": the tab Onderwerpen has results,
+      "Rapport genereren" shows the block Onderwerpen, and Instellingen › Eindtermen and Doorlopende leerlijn are filled. Only students with "N" at the last
+      two vragen have the observatie "Tijd niet goed verdeeld".
+- [ ] **M-DEMO-2** (1.5, M5.12) Read the README on GitHub: ten images in the order Toetsen to Doorlopende leerlijn, all readable without a click, also on a phone.
+
 ## Gebruikers and School (admin) (M-ADM)
 
 - [ ] **M-ADM-1** "+ Gebruiker toevoegen" with a JPG/PNG photo, edit, "Gebruiker
@@ -532,6 +549,12 @@ through OneDrive or a network share.
       while offline (OneDrive paused), then resume: note what remains. If no active admin is left,
       `maatwerk-cli admin reset-pin <copy>\data --user <id>` lets that admin in again with a new
       PIN and new recovery codes.
+- [ ] **M-SYNC-8** (1.5, M5.12) Two PCs with 1.5 in one folder. A (voorzitter) has Instellingen › Eindtermen open, B (secretaris) too: A adds an onderwerp, B gets the bar with
+      "Opnieuw laden" and keeps what B was typing. Then both change the leerlijn of the same vak: A moves one hoofdstuk, B another. After the sync both
+      changes are there. Both rename the same hoofdstuk: the second save is refused and the window stays open.
+- [ ] **M-SYNC-9** (1.5, M5.12) PC A has 1.5, PC B 1.3, in one fresh copy where nothing of 1.5 was saved. Both save scores: that works. A links an onderwerp to a vraag: the
+      question "Heeft iedereen Maatwerk 1.5?" comes. After "Annuleren" B can still save. After "Toch opslaan" and the sync B has the bar "Alleen lezen", also
+      while B had Scores invoeren open: the next score is refused with a message and nothing of A is lost. Start 1.5 on B: B can save again.
 
 ## Data format v2 (M-MIG)
 
