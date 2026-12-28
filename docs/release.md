@@ -104,9 +104,15 @@ The commands in `CLAUDE.md` (fmt, clippy, tests, lint, typecheck, Vitest, `cargo
 `npm audit --omit=dev` (must be clean; CI runs these too) and the manual checks the release
 notes promise (`docs/manual-test.md`).
 
+For a release, `docs/manual-test.md` starts with a short list of at most ten tests that only the
+real app on real data can show (numbers, older versions, two PCs). The user answers per id; the
+rest is optional.
+
 ## 3. Merge, tag, build
 
-1. PR into `main`; CI green (the required check `CI result`); the user merges with a merge
+1. Before the push that opens the PR, ask the user for the day of the release and set it in
+   `wat-is-nieuw.md`. If the day moves after CI is green, ask: a new run, or keep the date.
+   PR into `main`; CI green (the required check `CI result`); the user merges with a merge
    commit.
 2. Wait until the CI run of `main` on that merge commit is **green**: its packages become the
    release. When a job failed or got no runner, "Re-run failed jobs" on that run is enough.

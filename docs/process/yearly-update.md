@@ -7,7 +7,7 @@ Each July, when the new regelingen are out: the suggested onderwerpen, the exame
 as a normal release (`docs/release.md`) before the school year starts.
 
 Nothing here changes what a school has made. A school's onderwerpen are its own; the app shows what is new or
-ends as a badge (decision 41).
+ends as a badge (M5 decision 41).
 
 ## Who does what
 
@@ -44,14 +44,14 @@ Downloads (PDF, XML, the dataset) are untrusted and not ours to spread: a folder
    item with its opening sentence in front, pair each eindterm with the lowest list item of the same domein, in both
    directions, and read every difference in the law text itself.
 4. A new programme beside an old one: two rows in `PROGRAMMAS`, with `vanaf` and `tm` in `EXAMENJAREN`, so each
-   cohort keeps its own (decisions 42, 43). The onderwerpen need a list for the new one.
+   cohort keeps its own (M5 decisions 42, 43). The onderwerpen need a list for the new one.
    When a domein or subdomein of wiskunde or natuurkunde changed, run `node tools/eindtermen/onderwerpen.mjs` too.
 5. Update `BRON.controle` (version, what was compared) and run `npm run notices`.
 
 **Still to do, once:**
 
-- [ ] **Before August 2027:** the new wiskunde vmbo, vakcode 1156 (Staatscourant 2026, 33642; decision 81).
-- [ ] The eindterm texts of the programmes not yet compared in full (decision 87): havo except wiskunde and
+- [ ] **Before August 2027:** the new wiskunde vmbo, vakcode 1156 (Staatscourant 2026, 33642; M5 decision 81).
+- [ ] The eindterm texts of the programmes not yet compared in full (M5 decision 87): havo except wiskunde and
       natuurkunde, the other vwo programmes, and the vmbo, which was compared roughly. The table in "Method" says
       which are done; tick them off there. A few vakken a year is enough.
 
@@ -88,7 +88,7 @@ Downloads (PDF, XML, the dataset) are untrusted and not ours to spread: a folder
    Change `items` (the count) and `syllabi` too: both examenjaren while every number is the same in the two, only the
    newest once one differs (M5 decision 115). The examenjaren also stand in
    `THIRD_PARTY_LICENSES.md` and in the test `crates/maatwerk-core/src/eindtermen/onderwerpen/tests.rs`. The source line in the app follows from `syllabi`;
-   the user approved its words (decision 90), so ask when they have to change.
+   the user approved its words (M5 decision 90), so ask when they have to change.
 
 4. `node tools/eindtermen/onderwerpen.mjs` checks the list and writes `assets/eindtermen/onderwerpen.json`. It stops when an
    item has no onderwerp, a name is over 40 characters or an id is gone or used twice. It lists the ids that got another
@@ -96,8 +96,8 @@ Downloads (PDF, XML, the dataset) are untrusted and not ours to spread: a folder
    one that is removed for good goes into `verwijderd` with the reason. In a released version: `tm`, not `verwijderd`.
 5. The user reviews the changed names.
 
-**Rules for names:** our own words, short, as in the contents of a textbook (decision 91); the same name for the
-same thing in every list; no sentence of the syllabus, also not reworded (decision 90).
+**Rules for names:** our own words, short, as in the contents of a textbook (M5 decision 91); the same name for the
+same thing in every list; no sentence of the syllabus, also not reworded (M5 decision 90).
 
 ## 4. Release
 

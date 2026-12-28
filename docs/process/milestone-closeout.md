@@ -28,6 +28,8 @@ commit without edits (`docs(M<n>): archive`), so `git log --follow` keeps workin
 
 Then fix links (`npm run links`) in a separate commit and add a row to `docs/archive/README.md`.
 
+Until section 6 the branch has no `PLAN.md`: do not merge it before that.
+
 ## 3. Backlog
 
 - Move done items out of the `ROADMAP.md` intake (they are in the archived `PLAN.md` and the
