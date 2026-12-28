@@ -247,9 +247,9 @@ export function buildGroupModel({
       trend: (numbers ? n?.trend : trend(ownExams, rec))?.level ?? null,
     };
   });
-  const soorten = (classes ?? [group]).flatMap(
-    (g) => (g.schoolsoort as string[] | undefined) ?? [],
-  );
+  const soorten = (classes ?? [group])
+    .flatMap((g) => (g.schoolsoort as unknown[] | undefined) ?? [])
+    .filter((s): s is string => typeof s === 'string');
   const showSe =
     isUpperSchool(group.jaarlaag, soorten) || columns.some((c) => c.original.type === 'pta');
   return { group, columns, rows, periodes: periodesOf(columns), showSe, formats };

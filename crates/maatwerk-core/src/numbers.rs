@@ -75,7 +75,7 @@ mod tests {
     fn a_vmbo_student_in_klas_3_has_the_se_average() {
         use crate::storage::Expect;
         use serde_json::json;
-        let numbers = |soorten: &[&str]| {
+        let numbers = |own: &[&str], class: &[&str]| {
             let tmp = tempfile::tempdir().unwrap();
             let storage =
                 Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
@@ -99,12 +99,12 @@ mod tests {
             }
             write(
                 "2025-2026/students-2025-2026.json",
-                &json!({"students": [{"id": "s1", "stamklas": "3a", "schoolsoort": soorten}]}),
+                &json!({"students": [{"id": "s1", "stamklas": "3a", "schoolsoort": own}]}),
             );
             write(
                 "2025-2026/groups/g.json",
                 &json!({"id": "g", "name": "3a", "subject": "nat", "jaarlaag": "3",
-                    "schoolsoort": soorten, "student_ids": ["s1"]}),
+                    "schoolsoort": class, "student_ids": ["s1"]}),
             );
             let n = vak_numbers(&storage, "2025-2026", "nat").unwrap();
             let (s, g) = (n.students["s1"].clone(), n.groups["g"].clone());
@@ -118,9 +118,13 @@ mod tests {
         };
         let shown = (true, Some(8.0), true, Some(8.0));
         let hidden = (false, None, false, None);
-        assert_eq!(numbers(&["Vmbo-tl"]), shown);
-        assert_eq!(numbers(&["Havo"]), hidden);
-        assert_eq!(numbers(&["Vmbo-tl", "Havo"]), hidden);
+        assert_eq!(numbers(&["Vmbo-tl"], &["Vmbo-tl"]), shown);
+        assert_eq!(numbers(&["Havo"], &["Havo"]), hidden);
+        let both = &["Vmbo-tl", "Havo"][..];
+        assert_eq!(numbers(both, both), hidden);
+        // Only the class is vmbo: then it is what makes the other years be read.
+        let class_only = (false, Some(8.0), true, Some(8.0));
+        assert_eq!(numbers(&[], &["Vmbo-tl"]), class_only);
     }
 
     #[test]

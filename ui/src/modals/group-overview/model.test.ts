@@ -272,6 +272,8 @@ describe('cells', () => {
       ...[klas3(['Vmbo-tl']), klas3(['Vmbo-tl'], ['Vmbo-gl'])],
       ...[klas3(['Havo']), klas3(['Vmbo-tl', 'Havo']), klas3(['Vmbo-tl'], ['Havo'])],
     ]).toEqual([true, true, false, false, false]);
+    // Not written by the app: something else than a text in the list does not break the overview.
+    expect(klas3(['Vmbo-tl', null as unknown as string])).toBe(true);
   });
 });
 
