@@ -14,11 +14,13 @@ The M5 close-out (`docs/process/milestone-closeout.md`):
 
 - [x] 1. Precondition.
 - [x] 2. Archive.
-- [ ] 3. Backlog. **Stop:** the user goes through the open items of the `ROADMAP.md` intake.
-- [ ] 4. Lessons. **Stop:** the user picks.
-- [ ] 5. Size check. 6. Next milestone (M6): the fresh `PLAN.md`. 7. GitHub. 8. Gate and PR.
+- [ ] 3. Backlog: what M5 finished is out of the `ROADMAP.md` intake, three small items are in. **Stop:** the user goes through the open ones.
+- [ ] 4. Lessons: ten proposals are ready, none is applied. **Stop:** the user picks.
+- [x] 5. Size check: `CLAUDE.md` 129 lines, this file under 60, each rule file at most 33.
+- [ ] 6. Next milestone (M6): the fresh `PLAN.md`. 7. GitHub. 8. Gate and PR.
 
-**Next action:** the lists for the two stops. The branch has no `PLAN.md` between sections 2 and 6: do not merge it before section 6.
+**Next action:** the user's answers on the intake and the lessons; apply them, then section 6. The branch has no `PLAN.md` until section 6: do not
+merge it before that. M6 is not planned yet: its planning chat comes first or beside a maintenance step.
 
 ## Open questions
 
