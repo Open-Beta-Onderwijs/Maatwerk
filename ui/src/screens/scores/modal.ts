@@ -171,7 +171,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       const savedEl = el.querySelector<HTMLElement>('#sc-saved')!;
       session.onSaveState = () => showSaveState(savedEl);
       onModalCleanup(resetScoreModal);
-      onModalCleanup(installGradeTips(el, (nr) => overriddenTip(session.activeGridData, nr)));
+      onModalCleanup(installGradeTips(el, (_, cell) => overriddenTip(cell)));
 
       el.querySelector('#sc-edit-exam')!.addEventListener('click', () => {
         closeModal();

@@ -245,7 +245,8 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-27** (1.5, M5.12) Toetsen: open a verzamelkaart (the button on its lower edge) that stands at the start of a periode, on the first and on a later row. The blue
       outline does not run through "Periode 2". Also in the dark theme, and after making the window narrower.
 - [ ] **M-TOE-28** (1.5, M5.12) Scores invoeren: overwrite a grade and point at it. The tooltip has the look of the app and says "Met de hand overschreven cijfer" with
-      the calculated grade. It goes away while you type. Right-click puts the calculated grade back.
+      the calculated grade. It goes away while you type. Right-click puts the calculated grade back. Overwrite it again and press Delete with the pointer on
+      the grade: the tooltip goes at once.
 
 ## Observaties (M-OBS)
 

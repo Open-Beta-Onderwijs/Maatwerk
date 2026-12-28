@@ -104,24 +104,37 @@ const ROW_STATUS_TITLE: Record<string, string> = {
   override: 'Het cijfer van deze leerling is met de hand overschreven.',
 };
 
-/** The tooltip of an overwritten grade, of the student with this leerlingnummer. */
-export function overriddenTip(grids: readonly GridData[], nummer: string): TipContent | null {
-  const grid = grids.find((g) => g.some((r) => String(r[0]) === nummer));
-  const info = grid?.gradeInfo?.[grid.findIndex((r) => String(r[0]) === nummer)];
-  if (!info?.overridden) return null;
-  return {
-    head: 'Met de hand overschreven cijfer',
-    sub: `Berekend cijfer: ${formatGrade(info.calculatedGrade)}`,
-    extra: [
-      ...(info.stale
-        ? [
-            `Let op: het berekende cijfer is gewijzigd sinds het overschrijven (was ${formatGrade(info.berekend)}). Vul het cijfer opnieuw in om dit te bevestigen.`,
-          ]
-        : []),
-      'Leegmaken of rechtermuisklik herstelt het berekende cijfer.',
-    ],
-    obs: null,
-  };
+/** The tooltips of the overwritten grades by cell: a student can be in two groups of one toets. */
+const overriddenTips = new WeakMap<HTMLElement, TipContent>();
+
+/** The tooltip of a Cijfer cell; null when its grade is not overwritten. */
+export const overriddenTip = (cell: HTMLElement): TipContent | null =>
+  overriddenTips.get(cell) ?? null;
+
+type GradeInfo = NonNullable<GridData['gradeInfo']>[number];
+
+/** Gives a Cijfer cell its tooltip, and the same text to a screen reader; or takes both away. */
+function setOverriddenTip(td: HTMLTableCellElement, info: GradeInfo | undefined): void {
+  if (!info?.overridden) {
+    overriddenTips.delete(td);
+    delete td.dataset.tip;
+    td.removeAttribute('aria-description');
+    return;
+  }
+  const head = 'Met de hand overschreven cijfer';
+  const sub = `Berekend cijfer: ${formatGrade(info.calculatedGrade)}`;
+  const extra = [
+    ...(info.stale
+      ? [
+          `Let op: het berekende cijfer is gewijzigd sinds het overschrijven (was ${formatGrade(info.berekend)}). Vul het cijfer opnieuw in om dit te bevestigen.`,
+        ]
+      : []),
+    'Leegmaken of rechtermuisklik herstelt het berekende cijfer.',
+  ];
+  overriddenTips.set(td, { head, sub, extra, obs: null });
+  td.dataset.tip = 'cijfer';
+  td.dataset.tipAlign = 'right';
+  td.setAttribute('aria-description', [`${head}.`, `${sub}.`, ...extra].join(' '));
 }
 
 export function gridColumns(ctx: CellContext): GridColumn[] {
@@ -255,10 +268,7 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
     const overridden = !!info?.overridden;
     td.classList.toggle('grade-override', overridden);
     td.classList.toggle('grade-override-stale', overridden && !!info?.stale);
-    // The modal shows overriddenTip for the leerlingnummer.
-    if (overridden) td.dataset.tip = String(data[row]?.[0]);
-    else delete td.dataset.tip;
-    td.dataset.tipAlign = 'right';
+    setOverriddenTip(td, info);
     decorate(td, row, col);
   }
 

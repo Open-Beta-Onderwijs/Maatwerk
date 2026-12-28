@@ -484,6 +484,16 @@ test.describe('grade override', () => {
     await cell(page, 1, E.cijfer).hover();
     await cell(page, 0, E.cijfer).hover();
     await expect(tip).toHaveCount(0);
+    // Restored while the pointer stays on the cell (review M5.12 m2).
+    await typeInto(page, 0, E.cijfer, '6');
+    await cell(page, 1, E.cijfer).hover();
+    await cell(page, 0, E.cijfer).hover();
+    await expect(tip).toHaveCount(1);
+    await expect(cell(page, 0, E.cijfer)).toHaveAttribute('aria-description', /Berekend cijfer: /);
+    await select(page, 0, E.cijfer);
+    await page.keyboard.press('Delete');
+    await expect(cell(page, 0, E.cijfer)).not.toHaveClass(/grade-override/);
+    await expect(tip).toHaveCount(0);
   });
 
   test('G22b the menu opens by keyboard and its items are reachable (review 1.0 n45)', async ({
