@@ -10,23 +10,23 @@ table and the intake list. How work runs: `docs/process/README.md`.
 
 ## Milestones
 
-| Milestone | Version | Theme                                                  | Status                                                    |
-| --------- | ------- | ------------------------------------------------------ | --------------------------------------------------------- |
-| M1        | 1.1     | README and demo                                        | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`)    |
-| M2        | 1.2     | Second admin login                                     | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`)    |
-| M3        | 1.3     | Vakken (with the layout of M4)                         | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`)    |
-| M4        | -       | Layout of Leerlingen, Groepen and Toetsen              | merged into M3 (2026-12-20, M3 decision 31)               |
-| M5        | 1.5     | Eindtermen and Doorlopende leerlijn                    | current: planned 2026-12-25, steps M5.1-M5.12 (`PLAN.md`) |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes            | to plan                                                   |
-| M7        | 1.7     | Observaties and Onderwerpen together                   | to plan                                                   |
-| M8        | 1.8     | Opmerkingen on questions and exams                     | to plan                                                   |
-| M9        | 1.9     | Across vakken: leerlijn and Andere vakken              | to plan                                                   |
-| M10       | 1.10    | Periode- and jaarrapporten                             | to plan                                                   |
-| M11       | 1.11    | Jaarovergang, new school and help                      | to plan; ships before 2027-08-01                          |
-| M12       | 1.12    | Opdrachten editor                                      | to plan                                                   |
-| M13       | 1.13    | Exam composer (was M7)                                 | to plan                                                   |
-| M14       | 1.14    | Exam versions, answer sheets and scan grading (was M8) | to plan                                                   |
-| M15       | 1.15    | Data dashboard over all secties                        | to plan                                                   |
+| Milestone | Version | Theme                                                       | Status                                                    |
+| --------- | ------- | ----------------------------------------------------------- | --------------------------------------------------------- |
+| M1        | 1.1     | README and demo                                             | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`)    |
+| M2        | 1.2     | Second admin login                                          | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`)    |
+| M3        | 1.3     | Vakken (with the layout of M4)                              | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`)    |
+| M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)               |
+| M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | current: planned 2026-12-25, steps M5.1-M5.12 (`PLAN.md`) |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | to plan                                                   |
+| M7        | 1.7     | Observaties and Onderwerpen together                        | to plan                                                   |
+| M8        | 1.8     | Opmerkingen on questions and exams                          | to plan                                                   |
+| M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | to plan                                                   |
+| M10       | 1.10    | Periode- and jaarrapporten                                  | to plan                                                   |
+| M11       | 1.11    | Jaarovergang, new school and help                           | to plan; ships before 2027-08-01                          |
+| M12       | 1.12    | Opdrachten editor                                           | to plan                                                   |
+| M13       | 1.13    | Exam composer (was M7)                                      | to plan                                                   |
+| M14       | 1.14    | Exam versions, answer sheets and scan grading (was M8)      | to plan                                                   |
+| M15       | 1.15    | Data dashboard over all secties                             | to plan                                                   |
 
 Order set in the intake chat of 2026-12-19 (`docs/archive/M1/PLAN.md` decision 20). M7-M12 and M15 were
 added on 2026-12-28 and the old M7 and M8 became M13 and M14 (M5 decision 177); older documents use the old numbers. Each
@@ -96,6 +96,9 @@ starting points.
     The admin gets a switch for it. This changes a privacy rule: a teacher never reads the scores of another vak
     (`docs/reference/rights.md`, ADR-0006). The core has to give out only these results, not the score files, and the
     school may have to approve, so ask early.
+  - **Profielkeuzerapport:** a report per student for the choice of a profiel, over the vakken (user, 2026-12-28, M5
+    decision 181). For the planning: what is in it, for which jaarlagen and schoolsoorten, who makes it, and whether it
+    follows the same limits as Andere vakken (averages and exam results, no points).
 - **M10 Periode- and jaarrapporten (1.10):** the sectievoorzitter or secretaris makes a report over a periode or a year,
   with chosen graphs and own text. After M6 and M7, so it shows their results.
 - **M11 Jaarovergang, new school and help (1.11):** wizards Jaarovergang and Opzetten nieuwe school for the admins, a
