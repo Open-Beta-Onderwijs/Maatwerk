@@ -206,6 +206,11 @@ function samen(vak: string, bronnen: readonly KeuzeBron[], archief: boolean): Ke
     bronnen.filter((b) =>
       b.lijst.onderwerpen.some((o) => aangeboden.has(o.id) && r.ids.includes(o.id)),
     );
+  const neem = (blijft: Rij, weg: Rij) => {
+    blijft.ids.push(...weg.ids.filter((id) => !blijft.ids.includes(id)));
+    for (const [m, keys] of weg.in) blijft.in.set(m, [...(blijft.in.get(m) ?? []), ...keys]);
+    rijen.splice(rijen.indexOf(weg), 1);
+  };
   /** The name decides within a list too; only two that it both offers stay two. */
   const voegGelijke = ({ lijst }: KeuzeBron) => {
     const rijVan = (id: string) => rijen.find((r) => r.soort === 'onderwerp' && r.ids.includes(id));
@@ -221,10 +226,19 @@ function samen(vak: string, bronnen: readonly KeuzeBron[], archief: boolean): Ke
       if (!r || !s || s === r || anders.size > 1) continue;
       const [vanR, vanS] = [biedt(r), biedt(s)];
       if (vanR.some((b) => vanS.includes(b))) continue;
-      const [blijft, weg] = vanS.length || !vanR.length ? [s, r] : [r, s];
-      blijft.ids.push(...weg.ids.filter((id) => !blijft.ids.includes(id)));
-      for (const [m, keys] of weg.in) blijft.in.set(m, [...(blijft.in.get(m) ?? []), ...keys]);
-      rijen.splice(rijen.indexOf(weg), 1);
+      if (vanS.length || !vanR.length) neem(s, r);
+      else neem(r, s);
+    }
+    // Three or more, none offered: nothing to choose between, so one. Not when another list still
+    // offers two of them.
+    for (const x of lijst.onderwerpen.filter((o) => !aangeboden.has(o.id))) {
+      const zelfde = lijst.onderwerpen.filter((o) => gelijk(o.naam, x.naam));
+      if (zelfde.some((o) => aangeboden.has(o.id))) continue;
+      const alle = [...new Set(zelfde.flatMap((o) => rijVan(o.id) ?? []))];
+      const open = alle.filter((r) => biedt(r).length);
+      if (alle.length < 2 || open.length > 1) continue;
+      const blijft = open[0] ?? alle.at(-1)!;
+      for (const r of alle) if (r !== blijft) neem(blijft, r);
     }
   };
   if (archief)
