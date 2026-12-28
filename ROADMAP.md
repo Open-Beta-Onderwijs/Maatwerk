@@ -157,6 +157,8 @@ that maintenance step; everything else stays open for later.
 - **Vraaganalyse says "1 punten" (user, 2026-12-28; M5 decision 200):** it should be "1 punt". After the fix make the README image `vraaganalyse` again.
 - **The Toetsoverzicht still has the browser's tooltip on an overwritten grade (review M5.12 n3; proposed by Claude, not decided):** Scores invoeren has that
   of the app since M5.12 (M5 decision 197). `gradeCell` in `ui/src/modals/exam-overview/resultaten.ts`, with its own copy of the text.
+- **The tooltip of an overwritten grade for the keyboard (review M5.12 m1; later, user, 2026-12-28, M5 decision 205):** Scores invoeren shows it only under the
+  pointer, not for the cell selected with the arrow keys. A screen reader does get the text.
 - **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
   folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
