@@ -199,6 +199,7 @@ number, date, "user" or "Claude (tell the user)".
 | 179 | (2026-12-28) **Andere vakken (M9):** a teacher sees the averages of the current year of the other vakken of a student, which open to the exam results, but no points; also onderwerpen and observaties. The admin gets a switch                                                                                                                                                                                                                                                                                                  | user                                                                                             |
 | 180 | (2026-12-28) **Opmerkingen (M8)** are about one student: on the exam as a whole or on a specific question. A checkbox shows one to the student, on the rapport. They are notes for the teacher, or from the teacher to the student; Berichten are for teachers among themselves about exams and PO's                                                                                                                                                                                                                             | user                                                                                             |
 | 181 | (2026-12-28) **M9 also gets a profielkeuzerapport.** Its content, and who makes it, are for the planning of M9                                                                                                                                                                                                                                                                                                                                                                                                                   | user                                                                                             |
+| 182 | (2026-12-28) **The README images for 1.5.0:** a new first image of the Toetsen overview, Scores invoeren half filled in with an overwritten grade, new images of the Onderwerpen and the doorlopende leerlijn, and another order. "Wat Maatwerk doet" names both. The list is in M5.12, sub-task b; built there, not in M5.11                                                                                                                                                                                                    | user                                                                                             |
 
 ## 2. Working rules
 
@@ -229,7 +230,7 @@ number, date, "user" or "Claude (tell the user)".
 | M5.8  | Onderwerpen on questions and opdrachten | L    | done    |
 | M5.9  | Results in the Toetsoverzicht           | L    | done    |
 | M5.10 | Leerlingprofiel and rapport             | L    | done    |
-| M5.11 | Last changes before 1.5.0               | M    | planned |
+| M5.11 | Last changes before 1.5.0               | M    | active  |
 | M5.12 | Demo, docs and release 1.5.0            | M    | planned |
 
 ## 4. Steps
@@ -644,16 +645,38 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
 
 **Goal:** the demo and the README show M5, and 1.5.0 is released.
 
-**Decisions:** 30, 31, 64.
+**Decisions:** 30, 31, 64, 182.
 
 **Sub-tasks:**
 
 - **a. Demo:** wiskunde with loaded onderwerpen, own domeinen in the onderbouw, a filled leerlijn, linked exams
-  and opdrachten; pre-rendered rapporten again.
-- **b.** README shots (a leerlijn and the results per onderwerp), release notes (older apps, what a sectie does
-  first), `docs/manual-test.md`.
+  and opdrachten; pre-rendered rapporten again. Also what the images of b need. Checked on 2026-12-28 in
+  `tools/fixtures/demo.mjs`:
+  - there: an inhaal of toets 3 in klas 1 to 3 and a herkansing of T2 in the exam years, in every school year, so a
+    verzamelkaart with an original and an inhaal needs no new data (an inhaal has only 1 to 3 students this year);
+  - missing: onderwerpen, own domeinen and a leerlijn; a toets that is partly entered (each has the scores of all its
+    students, or none yet); an overwritten grade (no record has `overrides`).
+- **b.** README (decision 182, below), release notes (older apps, what a sectie does first), `docs/manual-test.md`.
 - **c.** The user's manual test on a copy of real data, also two PCs in one folder.
 - **d.** `/step-finish`, tag (M5 decision 30); the version is 1.5.0 since M5.4 (decision 76). Then `/milestone-closeout`.
+
+**README, "Zo ziet het eruit"** (decision 182). The images come from `ui/e2e/readme-shots.spec.ts` (`npm run readme:shots`),
+on the demo. The order, each with a short text:
+
+1. **Toetsen overview** (new, now the first image): an expanded verzamelkaart with the original and an inhaal.
+2. **Scores invoeren:** the user's words: "show the top 3/4 of the scores filled, with one or two empty rows. The active
+   row is half filled", so that teachers see what it looks like in use. Read as: one or two empty rows among the filled ones,
+   the active row where the entering has got to, and nothing below it. One grade is overwritten, with its tooltip showing next to it.
+3. **Cijfers per groep.**
+4. **Vraaganalyse.**
+5. **Onderwerpen** (new): the tab of the toetsoverzicht.
+6. **RTTI-analyse** (moved, with its image).
+7. **Leerlingrapport** (moved up). Its page in the script (`RAPPORT_PAGE`) can change with the block Onderwerpen.
+8. **Observaties.**
+9. **Van observatie naar opdracht.**
+10. **Doorlopende leerlijn** (new): the last piece of the block.
+
+"Wat Maatwerk doet" also names the Onderwerpen and the doorlopende leerlijn.
 
 **Stop:** the user publishes the release.
 
