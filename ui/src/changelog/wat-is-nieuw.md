@@ -6,8 +6,8 @@ Eén sectie per versie, nieuwste bovenaan.
 ## 1.5.0 (25 december 2026)
 
 - In Instellingen › **Eindtermen** staan de onderwerpen van je sectie, onder de domeinen van het
-  examenprogramma of onder eigen domeinen. De voorzitter en de secretaris vullen ze in; voor wiskunde
-  en natuurkunde op havo en vwo doet Maatwerk een voorstel.
+  examenprogramma of onder eigen domeinen. De voorzitter, de secretaris en de beheerder vullen ze in;
+  voor wiskunde en natuurkunde op havo en vwo doet Maatwerk een voorstel.
 - In Instellingen › **Doorlopende leerlijn** staat wat in welke klas en periode aan bod komt.
 - In Toets bewerken koppel je **vragen aan onderwerpen**, ook als er al scores zijn. Het overzicht van
   de toets, het leerlingprofiel en het rapport tonen dan de **resultaten per onderwerp**. De cijfers
@@ -18,9 +18,9 @@ Eén sectie per versie, nieuwste bovenaan.
 - De grafieken van een groep en het RTTI-verloop tonen alleen nog de toetsen die bij het vak en de
   schoolsoort van de groep passen. In het leerlingprofiel staan de toetsen op volgorde van periode.
 - Op het vmbo staat het **SE-gemiddelde** nu ook in klas 3 op de kaarten.
-- Zodra iemand onderwerpen, een leerlijn of een meerkeuzevraag opslaat, kunnen collega's met
-  Maatwerk 1.3 alleen nog lezen. Maatwerk vraagt dat eerst. Zorg dat **iedereen** de nieuwe versie
-  gebruikt.
+- Zodra iemand onderwerpen, een leerlijn, een meerkeuzevraag of een toets met meer dan 10 opgaven
+  opslaat, kunnen collega's met Maatwerk 1.3 alleen nog lezen. Maatwerk vraagt dat eerst. Zorg dat
+  **iedereen** de nieuwe versie gebruikt.
 
 ## 1.3.0 (24 december 2026)
 
