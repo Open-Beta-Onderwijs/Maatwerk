@@ -218,6 +218,8 @@ number, date, "user" or "Claude (tell the user)".
 | 198 | (2026-12-28) **The README texts and images of 1.5.0 are OK,** with one change: "Maatwerk is gemaakt door Matthias Kortleven.", without "voor en met Open Beta Onderwijs". The copyright line stays. Settles decision 182                                                                                                                                                                                                                                                                                                         | user                                                                                             |
 | 199 | (2026-12-28) **The release notes 1.5.0 and "Nieuw in deze versie" are OK.** The date in `wat-is-nieuw.md` becomes the real day of the release: set it before the tag (`docs/release.md`, section 1). Settles decision 127                                                                                                                                                                                                                                                                                                        | user                                                                                             |
 | 200 | (2026-12-28) **Later, not in 1.5.0:** the dashed lines through the percentages in the RTTI-verloop, and "1 punten" in the Vraaganalyse. After those fixes the README images `rtti-analyse` and `vraaganalyse` are made again. In the ROADMAP intake                                                                                                                                                                                                                                                                              | user                                                                                             |
+| 201 | (2026-12-28) **The three flaws in the tooltip of an overwritten grade** (review M5.12 m1 to m3) are fixed before the release: a screen reader gets the calculated grade, the tooltip follows a cell that changes under the pointer, and a student in two groups of one toets gets the text of their own row. The visible text and look stay (decision 197)                                                                                                                                                                       | user                                                                                             |
+| 202 | (2026-12-28) **"Nieuw in deze versie" 1.5.0 changes on two points** (review M5.12 n1): the beheerder can fill in the onderwerpen too, and a toets with more than 10 opgaven also makes 1.3 read-only. The rest stays (decision 199)                                                                                                                                                                                                                                                                                              | user                                                                                             |
 
 ## 2. Working rules
 
@@ -663,7 +665,7 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
 
 **Goal:** the demo and the README show M5, and 1.5.0 is released.
 
-**Decisions:** 30, 31, 64, 127, 182 to 184, 192 to 200.
+**Decisions:** 30, 31, 64, 127, 182 to 184, 192 to 202.
 
 **Sub-tasks:**
 

@@ -22,8 +22,8 @@ Current step: none. M5.12 was the last step of M5 (`docs/archive/M5/state/M5.12.
 
 ## Open questions
 
-- **"Nieuw in deze versie" 1.5.0** (review M5.12 n1): it does not say that the beheerder can fill in onderwerpen too, nor that a toets with more than 10 opgaven also
-  makes 1.3 read-only. The release notes have both. Complete it, or leave it as approved?
+- **The tooltip of an overwritten grade for the keyboard** (review M5.12 m1): show it for the cell selected with the arrow keys too? It never did, and is not built. A
+  screen reader does get the text.
 - **Re-check on every update of `tauri-plugin-opener`:** the exception for zbus (RUSTSEC-2026-0724) in `deny.toml` goes once the plugin asks for zbus 6.9.0 or
   later (M5 decision 157).
 - **Tell the user:** "Choices by Claude" in `docs/archive/M5/state/M5.12.md`, in `docs/notes/M5.9-numbers.md`, parts 1 and 2, and the measures of the slanted headings (M5 decision
