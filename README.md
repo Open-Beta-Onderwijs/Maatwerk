@@ -142,7 +142,7 @@ beheerders doen (een nieuwe versie, beheerders en pincodes, herstelcodes, snapsh
 
 ## Makers en licentie
 
-Maatwerk is gemaakt door Matthias Kortleven, voor en met Open Beta Onderwijs.
+Maatwerk is gemaakt door Matthias Kortleven.
 
 Copyright © 2026 Open Beta Onderwijs - Matthias Kortleven.
 

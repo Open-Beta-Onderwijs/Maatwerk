@@ -152,6 +152,9 @@ that maintenance step; everything else stays open for later.
 - **The place of three archived onderwerpen with one name (review M5.11 m1; later, user, 2026-12-28, M5 decision 190):** when the first two have the same place, the one line stands there and
   not at the place of the last one (M5 decision 186), so its points count in another subdomein. The first loop of `voegGelijke`
   (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/notes/M5.11-numbers.md`.
+- **RTTI-verloop: the dashed lines run through the percentages (user, 2026-12-28; M5 decision 200):** in the RTTI-analyse of a toets. After the fix
+  make the README image `rtti-analyse` again (`npm run readme:shots`).
+- **Vraaganalyse says "1 punten" (user, 2026-12-28; M5 decision 200):** it should be "1 punt". After the fix make the README image `vraaganalyse` again.
 - **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
   folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals

@@ -214,6 +214,10 @@ number, date, "user" or "Claude (tell the user)".
 | 194 | (2026-12-28) **"Huiswerk niet bijgehouden", "Snel afgeleid in de les" and "Tijd niet goed verdeeld" have no opdracht** in the demo                                                                                                                                                                                                                                                                                                                                                                                               | user                                                                                             |
 | 195 | (2026-12-28) **An observatie of the demo must be true for the student who gets it:** "Tijd niet goed verdeeld" only for a student whose last questions are empty                                                                                                                                                                                                                                                                                                                                                                 | user                                                                                             |
 | 196 | (2026-12-28) **Two flaws in the look are fixed before the README images are made,** and the user gets images of before and after: the outline of an expanded verzamelkaart runs through the label of the periode (Toetsen), and onderwerpen in a white subdomein block have no visible shape (Doorlopende leerlijn)                                                                                                                                                                                                              | user                                                                                             |
+| 197 | (2026-12-28) **The tooltip of an overwritten grade** in Scores invoeren stays in the look of the app (82ac2902)                                                                                                                                                                                                                                                                                                                                                                                                                  | user                                                                                             |
+| 198 | (2026-12-28) **The README texts and images of 1.5.0 are OK,** with one change: "Maatwerk is gemaakt door Matthias Kortleven.", without "voor en met Open Beta Onderwijs". The copyright line stays. Settles decision 182                                                                                                                                                                                                                                                                                                         | user                                                                                             |
+| 199 | (2026-12-28) **The release notes 1.5.0 and "Nieuw in deze versie" are OK.** The date in `wat-is-nieuw.md` becomes the real day of the release: set it before the tag (`docs/release.md`, section 1). Settles decision 127                                                                                                                                                                                                                                                                                                        | user                                                                                             |
+| 200 | (2026-12-28) **Later, not in 1.5.0:** the dashed lines through the percentages in the RTTI-verloop, and "1 punten" in the Vraaganalyse. After those fixes the README images `rtti-analyse` and `vraaganalyse` are made again. In the ROADMAP intake                                                                                                                                                                                                                                                                              | user                                                                                             |
 
 ## 2. Working rules
 
@@ -659,7 +663,7 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
 
 **Goal:** the demo and the README show M5, and 1.5.0 is released.
 
-**Decisions:** 30, 31, 64, 127, 182 to 184, 192 to 196.
+**Decisions:** 30, 31, 64, 127, 182 to 184, 192 to 200.
 
 **Sub-tasks:**
 
@@ -682,7 +686,8 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
 
 - **b.** README (decision 182, below), release notes (older apps, what a sectie does first), `docs/manual-test.md`.
 - **c.** The user's manual test on a copy of real data, also two PCs in one folder.
-- **d.** `/step-finish`, tag (M5 decision 30); the version is 1.5.0 since M5.4 (decision 76). Then `/milestone-closeout`.
+- **d.** `/step-finish`; the version is 1.5.0 since M5.4 (decision 76). As the last commit before the merge: the real day of the release in
+  `ui/src/changelog/wat-is-nieuw.md` (decision 199). Then the merge, the tags (decision 30), the release, and `/milestone-closeout`.
 
 **README, "Zo ziet het eruit"** (decision 182). The images come from `ui/e2e/readme-shots.spec.ts` (`npm run readme:shots`),
 on the demo. The order, each with a short text:
