@@ -149,6 +149,9 @@ that maintenance step; everything else stays open for later.
   `maatwerk-grades`, without another number; the user said yes (M5 decision 176).
 - _Step M5.11._ **Three archived onderwerpen with one name in a list (review M5.10 m2):** at three places in the list and none still offered, they stay three
   lines, although the name decides (M5 decision 158). Joining them changes a number in that rare case; the user said yes (M5 decision 176) and sees the numbers first.
+- **The place of three archived onderwerpen with one name (review M5.11 m1; a question to the user):** when the first two have the same place, the one line stands there and
+  not at the place of the last one (M5 decision 186), so its points count in another subdomein. The first loop of `voegGelijke`
+  (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/notes/M5.11-numbers.md`.
 - **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
   folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals

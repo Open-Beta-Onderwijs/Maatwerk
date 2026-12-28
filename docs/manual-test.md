@@ -219,6 +219,8 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       order of their code (C1, C2, C3, and C10 after C9), own domeinen (X1) after them.
 - [ ] **M-LLN-10** (1.5, M5.10) A vmbo student of klas 3 or 4 with toetsen of klas 2 and 3: Cijferverloop opens on Bovenbouw. Klas 3 and 4 stand under Bovenbouw and
       klas 1 and 2 under Onderbouw, also in the tab Onderwerpen. A havo student of klas 3 opens on Onderbouw, as before. No grade or average changed.
+- [ ] **M-LLN-11** (1.5, M5.11) Leerlingprofiel of a vmbo student in klas 3 who has an SE-toets of an earlier year, in a year in which the sectie has no SE-toets yet: tab
+      Cijferverloop has the row "Examendossier (SE)" in "Gemiddeld cijfer per jaar", with the same average as the student card. Before 1.5 it came only in klas 4.
 - [ ] **M-TOE-21** (1.5, stop 2 of M5.10) "Rapport genereren" of a toets with onderwerpen and scores: the block Onderwerpen under the Scoretabel. Calculate one
       onderwerp by hand from the Scoretabel above it: Jij with an empty vraag as 0, Gem. as the averages added up (with Verdeelde punten half of a
       vraag with two onderwerpen). In a havo/vwo klas a havo student has only the onderwerpen of havo, under the names of that list. The points in the
