@@ -236,20 +236,20 @@ number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step  | Title                                   | Size | Status      |
-| ----- | --------------------------------------- | ---- | ----------- |
-| M5.1  | Maintenance                             | S    | done        |
-| M5.2  | Examenprogramma catalogue               | L    | done        |
-| M5.3  | Suggested onderwerpen, yearly update    | L    | done        |
-| M5.4  | Data model, rights and periodes (core)  | L    | done        |
-| M5.5  | Instellingen › Eindtermen               | L    | done        |
-| M5.6  | Instellingen › Doorlopende leerlijn     | L    | done        |
-| M5.7  | Toets bewerken and Nieuwe toets         | L    | done        |
-| M5.8  | Onderwerpen on questions and opdrachten | L    | done        |
-| M5.9  | Results in the Toetsoverzicht           | L    | done        |
-| M5.10 | Leerlingprofiel and rapport             | L    | done        |
-| M5.11 | Last changes before 1.5.0               | M    | done        |
-| M5.12 | Demo, docs and release 1.5.0            | M    | in progress |
+| Step  | Title                                   | Size | Status |
+| ----- | --------------------------------------- | ---- | ------ |
+| M5.1  | Maintenance                             | S    | done   |
+| M5.2  | Examenprogramma catalogue               | L    | done   |
+| M5.3  | Suggested onderwerpen, yearly update    | L    | done   |
+| M5.4  | Data model, rights and periodes (core)  | L    | done   |
+| M5.5  | Instellingen › Eindtermen               | L    | done   |
+| M5.6  | Instellingen › Doorlopende leerlijn     | L    | done   |
+| M5.7  | Toets bewerken and Nieuwe toets         | L    | done   |
+| M5.8  | Onderwerpen on questions and opdrachten | L    | done   |
+| M5.9  | Results in the Toetsoverzicht           | L    | done   |
+| M5.10 | Leerlingprofiel and rapport             | L    | done   |
+| M5.11 | Last changes before 1.5.0               | M    | done   |
+| M5.12 | Demo, docs and release 1.5.0            | M    | done   |
 
 ## 4. Steps
 
