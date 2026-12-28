@@ -82,10 +82,11 @@ starting points.
   - The tabs Onderwerpen and Observaties of the overviews become one, also showing observaties with a linked
     onderwerp. The groepsoverzicht has no tab Onderwerpen yet, so its results are new numbers.
   - Opdrachten assigned by result: "Onderwerp onder … %" next to "Cijfer onder …".
-- **M8 Opmerkingen on questions and exams (1.8):** comments on an individual question or on an exam as a whole,
-  optionally shown to students. For the planning: is a comment about one student, about the whole class, or both; where
-  students see it (the rapport is the likely place); and the border with Berichten, which teachers already use about an
-  exam. Changes the data format.
+- **M8 Opmerkingen on questions and exams (1.8):** a teacher writes a remark or note about one student: on the exam as a
+  whole, or on a specific question. It is a note for the teacher, or from the teacher to the student: a checkbox decides
+  whether the student sees it, on the rapport. Berichten stay what they are, communication between teachers about exams
+  and PO's (user, 2026-12-28, M5 decision 180). For the planning: whether a PO gets them too, and which teachers can read
+  a note that is not shown to the student. Changes the data format and the rapport.
 - **M9 Across vakken (1.9):**
   - **Leerlijn between secties:** a preferred order between onderwerpen of different vakken: Differentiëren (wiskunde B)
     after Snelheid bepalen met raaklijn (natuurkunde), Krachten (natuurkunde) after Goniometrische functies (wiskunde B).

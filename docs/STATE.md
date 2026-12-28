@@ -23,5 +23,5 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 **Next action (the user's):** merge `docs/M5.11-planning`. Then `/next-step` starts M5.11, Last changes before 1.5.0: the four changes of
 M5 decision 176 and the "—" of decision 170 (M5 decision 178). The demo, the docs and the release are M5.12.
 
-The planning of 2026-12-28 also set the milestones M7 to M15 in `ROADMAP.md` (M5 decisions 177 and 179). M5.10 is finished:
+The planning of 2026-12-28 also set the milestones M7 to M15 in `ROADMAP.md` (M5 decisions 177, 179 and 180). M5.10 is finished:
 `docs/archive/M5/state/M5.10.md`, review `docs/reviews/M5.10.md`.
