@@ -102,6 +102,35 @@ describe('the lines', () => {
     ]);
   });
 
+  it('the subdomeinen stand in the order of their code, also of havo and vwo together (M5 decision 172)', () => {
+    const met = (x: string, soort: string, codes: string[]): KeuzeBron => {
+      const b = bron(x, [soort], {
+        domeinen: [{ id: `${x}-eigen`, naam: `Eigen ${x}` }],
+        onderwerpen: [
+          ow(`${x}-e`, `${x}-eigen`, `Los ${x}`),
+          ...codes.map((c) => ow(`${x}-${c}`, `${x}${c}`, `Over ${c}`)),
+        ],
+      });
+      b.catalogus.programmas[0]!.domeinen = codes.map((c) => sub(`${x}${c}`, c, `Domein ${c}`));
+      return { ...b, nummers: { [`${x}-eigen`]: 'A' } };
+    };
+    const [H, V] = [met('h', 'Havo', ['B', 'C2', 'C10']), met('v', 'Vwo', ['C1', 'C3', 'D1'])];
+    const ids = [H, V].flatMap((b) => b.lijst.onderwerpen.map((o) => o.id));
+    for (const bronnen of [
+      [H, V],
+      [V, H],
+    ]) {
+      const d = deel(bronnen, [q('1', ids)]);
+      const codes = d.vakken[0]!.blokken.map((b) => b.code);
+      expect(codes.join(' ')).toBe('B C1 C2 C3 C10 D1 A A');
+      // The rapport, where each student has the lines of their own list with a result.
+      const namen = d.regels({ schoolsoorten: ['Vwo'], vak: 'wisb' }).map((r) => r.naam);
+      expect(namen.slice(0, 6)).toEqual(
+        ['B', 'C1', 'C2', 'C3', 'C10', 'D1'].map((c) => `Over ${c}`),
+      );
+    }
+  });
+
   it('a question without an onderwerp is counted, a bonus question is not', () => {
     const d = deel([havo], [q('1'), q('2', []), q('3', ['h-ke']), q('4', undefined, 3, 'bonus')]);
     expect(d.zonder.map((x) => x.id)).toEqual(['1', '2']);
@@ -320,6 +349,54 @@ describe('an archived onderwerp and another one with its name in one list', () =
     const l = lijst(...twee, ow('n1', 'hc2', 'Newton', oud));
     expect(regels([l], ['n1', 'n2', 'n3'])).toEqual(['C1 Newton', 'C2 Newton']);
     expect(regels([l], ['n1'])).toEqual(['C2 Newton']);
+  });
+
+  // Review M5.10 m2.
+  it('three or more in the archive and none offered are one, whatever their places and order', () => {
+    const eigen = [{ id: 'eigen', naam: 'Herhaling' }];
+    const newtons = (...plekken: string[]) => {
+      const onderwerpen = plekken.map((p, i) => ow(`n${i}`, p, 'Newton', oud));
+      return [bron('h', ['Havo'], { domeinen: eigen, onderwerpen })];
+    };
+    const ids = ['n0', 'n1', 'n2', 'n3'];
+    // At the place of the last one, as with two.
+    expect(regels(newtons('eigen', 'hc1', 'hc2'), ids)).toEqual(['C2 Newton']);
+    expect(regels(newtons('eigen', 'hc2', 'hc1'), ids)).toEqual(['C1 Newton']);
+    expect(regels(newtons('hc1', 'hc1', 'hc2', 'hc2'), ids)).toEqual(['C2 Newton']);
+    for (const plekken of [
+      ['hc1', 'hc1', 'hc2'],
+      ['hc1', 'hc2', 'hc1'],
+      ['hc2', 'hc1', 'hc1'],
+    ])
+      expect(regels(newtons(...plekken), ids)).toHaveLength(1);
+    // One question with two of them gives the other onderwerpen no smaller part.
+    const [h] = newtons('eigen', 'hc1', 'hc2');
+    h!.lijst.onderwerpen.push(ow('w', 'hc1', 'Wrijving'));
+    const d = deel([h!], [q('1', ['n0', 'n1', 'w'])]);
+    expect(d.links({ schoolsoorten: ['Havo'], vak: 'wisb' })['1']).toHaveLength(2);
+  });
+
+  it('three in the archive go with the one that the other list offers, but not with two', () => {
+    const h = bron('h', ['Havo'], {
+      domeinen: [{ id: 'eigen', naam: 'Herhaling' }],
+      onderwerpen: ['hc1', 'hc2', 'eigen'].map((p, i) => ow(`n${i + 1}`, p, 'Newton', oud)),
+    });
+    const vwo2 = (...o: ReturnType<typeof ow>[]) => bron('v', ['Vwo'], { onderwerpen: o });
+    const een = vwo2(ow('v1', 'vc1', 'Newton'));
+    for (const bronnen of [
+      [h, een],
+      [een, h],
+    ])
+      expect(regels(bronnen, ['n1', 'n2', 'n3', 'v1'])).toEqual(['C1 Newton']);
+    const twee = vwo2(ow('v1', 'vc1', 'Newton'), ow('v2', 'vc2', 'Newton'));
+    for (const bronnen of [
+      [h, twee],
+      [twee, h],
+    ]) {
+      const r = regels(bronnen, ['n1', 'n2', 'n3', 'v1', 'v2']);
+      expect(r).toContain('C1 Newton');
+      expect(r).toContain('C2 Newton');
+    }
   });
 
   it('is one with the copies of both in the other list', () => {

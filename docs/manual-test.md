@@ -194,6 +194,8 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       the new klas: Cijferverdeling, Boxplot and RTTI-analyse do not have the earlier toetsen and PO's, except those for the vak and all schoolsoorten of
       the new klas (a student from the parallel class); Resultaten and Observaties do, and the average is
       the same as before. The RTTI-verloop of a toets of the new klas does not have them either. The leerlingprofiel shows all of them.
+- [ ] **M-GRP-6** (1.5, M5.11) Groepsoverzicht of a vmbo klas 3: the SE column is always there, also in a year without an SE-toets (then with "—"), as in klas 4. A havo
+      or vwo klas 3, and a class with vmbo and havo together, has it only in a year with an SE-toets, as before. The averages are the same as before.
 - [ ] **M-LLN-1** (1.5, M5.10) Leerlingprofiel of a student with a toets of an earlier periode that got a higher toetsnummer (added later). Cijferverloop, the
       card "Ten opzichte van het toetsgemiddelde" and the cards of Analyse have the toetsen of a school year by periode, then toetsnummer, as the columns of
       the groepsoverzicht. One without a periode stands last, also in the groepsoverzicht. No grade, percentage or average changed.
@@ -217,12 +219,25 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       order of their code (C1, C2, C3, and C10 after C9), own domeinen (X1) after them.
 - [ ] **M-LLN-10** (1.5, M5.10) A vmbo student of klas 3 or 4 with toetsen of klas 2 and 3: Cijferverloop opens on Bovenbouw. Klas 3 and 4 stand under Bovenbouw and
       klas 1 and 2 under Onderbouw, also in the tab Onderwerpen. A havo student of klas 3 opens on Onderbouw, as before. No grade or average changed.
+- [ ] **M-LLN-11** (1.5, M5.11) Leerlingprofiel of a vmbo student in klas 3 who has an SE-toets of an earlier year, in a year in which the sectie has no SE-toets yet: tab
+      Cijferverloop has the row "Examendossier (SE)" in "Gemiddeld cijfer per jaar", with the same average as the student card. Before 1.5 it came only in klas 4.
 - [ ] **M-TOE-21** (1.5, stop 2 of M5.10) "Rapport genereren" of a toets with onderwerpen and scores: the block Onderwerpen under the Scoretabel. Calculate one
       onderwerp by hand from the Scoretabel above it: Jij with an empty vraag as 0, Gem. as the averages added up (with Verdeelde punten half of a
       vraag with two onderwerpen). In a havo/vwo klas a havo student has only the onderwerpen of havo, under the names of that list. The points in the
       header stand above the circles, also with an onderwerp of 25 points or more. With the numbering I1 or A1 the column Vragen has only the numbers.
 - [ ] **M-TOE-22** (1.5, M5.10) The rapport of a toets without onderwerpen, of one with "Alleen totaal" and of a PO: no block, the same as in 1.3. "Rapport genereren"
       of a toets with many vragen and onderwerpen: the block goes on on the next page under a repeated heading.
+- [ ] **M-TOE-23** (1.5, M5.11) Three archived onderwerpen with one name: make an own onderwerp, choose it for a vraag of a toets, archive it, and do this
+      twice more with the same name in the same list, each for another vraag. With all three in the archive the tab Onderwerpen of the Toetsoverzicht, the
+      rapport and the leerlingprofiel show one line, with the points of the three vragen together (Verdeelde punten: half of a vraag with two onderwerpen).
+      No grade changed.
+- [ ] **M-TOE-24** (1.5, M5.11) A toets of a havo/vwo klas with onderwerpen of several subdomeinen, one of them only in the list of vwo (C3 for example):
+      Toetsoverzicht, tab Onderwerpen, and the rapport of a vwo student have the subdomeinen in the order of their code (C1, C2, C3, D1, and C10 after C9), own
+      domeinen (X1) after them. The points and percentages per onderwerp are the same as before.
+- [ ] **M-TOE-25** (1.5, M5.11) Rapport of a toets with one vraag that nobody in the class has a score for yet: in the Scoretabel "Gemiddeld" says "—" at that vraag, without a
+      diamond; the other vragen are the same as before. Give one student `N` there: it says 0,0 with 0%, because `N` counts as 0 points.
+- [ ] **M-TOE-26** (1.5, M5.11) "Rapport genereren" for the largest toets of the school that has onderwerpen (several classes at once): the viewer does not wait longer than for a
+      toets of that size without onderwerpen. Compare the block Onderwerpen of two students with the Toetsoverzicht (point at the cell for the points).
 - [ ] **M-TOE-16** (1.5) The first toets with a meerkeuzevraag, with onderwerpen, or with more than 10 opgaven, asks "Heeft iedereen Maatwerk 1.5?".
       After "Toch opslaan" Maatwerk 1.3 can only read the folder, and it does not ask again. Any save of a list, a leerlijn or an
       onderwerp is that first one, so do this last, with M-OPD-13, on a fresh copy (after M-TOE-17, M-OPD-12 and M-OPD-14).
@@ -333,6 +348,10 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       the groups that take the exam, a group with scores has a lock. Untick a group without scores:
       it is gone from Scores invoeren and the grades stay the same. A student who left the groups
       keeps the grade on their own page but no longer counts on the card (M3 decision 98).
+- [ ] **M-CARD-4** (1.5, M5.11) Leerlingen and Groepen, vmbo klas 3 with SE-toetsen: the student cards show "laatste" and "SE" in turn and the group card "SE … · R …", as in
+      klas 4. Calculate the SE average of one student by hand. A havo or vwo klas 3 shows no SE, and in klas 4 to 6 every SE average is the same as before.
+- [ ] **M-CARD-5** (1.5, M5.11) A klas 3 with vmbo and havo together, or a Verzamelkaart of both: the vmbo students have the SE average on their own card, the card of the
+      class (and the Verzamelkaart) does not show it, and the havo students do not have it.
 
 ## Beheer (M-BEH, 0.19)
 

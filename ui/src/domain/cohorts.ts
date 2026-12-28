@@ -159,8 +159,10 @@ export function arrangeCards<G extends CohortGroup>(
  */
 export function cohortCardNumbers(cohort: Cohort, numbers: VakNumbers): GroupCardNumbers {
   const own = [...classOfStudents(cohort.groups)];
-  const upper =
-    isUpperSchool(cohort.jaarlaag) || cohort.groups.some((g) => numbers.groups[g.id]?.upper);
+  const upper = isUpperSchool(
+    cohort.jaarlaag,
+    cohort.groups.flatMap((g) => g.schoolsoort ?? []),
+  );
   const raws = (pick: 'average' | 'se') =>
     own
       .map(([id, g]) => numbersInVak(numbers, id, classVak(g))?.[pick]?.raw ?? null)

@@ -27,6 +27,7 @@ import {
   rapportTotals,
   studentGroup,
   type ClassQuestion,
+  type RapportTopic,
   pct,
   scorePoints,
   type Telling,
@@ -34,7 +35,7 @@ import {
 } from './statistics';
 import { compareStudents, fullName, studentJaarlaag } from './ids';
 import type { Onderwerpen } from './onderwerp-keuze';
-import { onderwerpIndeling, type OnderwerpIndeling } from './onderwerp-resultaten';
+import { onderwerpIndeling, type Leerling, type OnderwerpIndeling } from './onderwerp-resultaten';
 import { examQuestionLabels, examStructureMode } from './question-structure';
 import { isTotalExam } from './total-exam';
 import {
@@ -94,7 +95,7 @@ export interface Vraag {
   /** Points, or null when not entered (also for a score that is not a number, T26). */
   score: number | null;
   max: number;
-  /** Null when nobody in the exam's groups has a score (M3 decision 102). */
+  /** Null when nobody in the exam's groups has a score for it (M3 decision 102, M5 decision 170). */
   class_avg: number | null;
   class_pct: number | null;
   dot_color: string;
@@ -105,13 +106,13 @@ const isNotEntered = (v: unknown) =>
 
 /**
  * The per-question data of one student. `classResults` is the class's result per question,
- * from `classQuestions`, null when there is none. An "alleen puntentotaal" exam (decision 99) has
+ * from `classQuestions`, null for a question without one. An "alleen puntentotaal" exam (decision 99) has
  * the rows P, B, D, labelled by id, without the bonus or diag. row when its maximum is 0.
  */
 function assembleVragen(
   exam: Pick<Exam, 'questions' | 'structureMode'>,
   questionScores: QuestionScores | undefined,
-  classResults: ClassQuestion[] | null,
+  classResults: (ClassQuestion | null)[],
 ): Vraag[] {
   const total = isTotalExam(exam);
   const labels = examQuestionLabels(exam);
@@ -120,7 +121,7 @@ function assembleVragen(
     // N, empty and invalid (text, negative, over the maximum) earn nothing: shown as "N / max"
     // with a grey dot (T26, decisions 4 and 5). The check is the grade rules' (step 38 answer D).
     const score = isNotEntered(raw) ? null : scorePoints(raw, q.max_points);
-    const result = classResults?.[i];
+    const result = classResults[i];
 
     const label = total ? q.id : (labels.get(q.id) ?? q.id);
 
@@ -180,20 +181,18 @@ function vragenPerLijn(exam: Exam, links: TopicLinks): Map<string, string[]> {
 }
 
 /**
- * The block Onderwerpen of one student: the lines of their own schoolsoorten and vak, in the order
- * of the list. An unknown onderwerp keeps its part and has no line (M5 decision 159). Null without
- * a line. `all`: the scores of the class, as for the Scoretabel.
+ * The block Onderwerpen of one student: the lines of their own schoolsoorten and vak, by the code of
+ * their subdomein (M5 decision 172). An unknown onderwerp keeps its part and has no line (M5 decision 159). Null without
+ * a line. `punten`: that student's result of `rapportTopics`.
  */
 function assembleOnderwerpen(
   exam: Exam,
   indeling: OnderwerpIndeling,
   telling: Telling,
-  student: { schoolsoorten: readonly string[]; vak: string | null },
-  questionScores: QuestionScores,
-  all: QuestionScores[],
+  student: Leerling,
+  punten: Record<string, RapportTopic>,
 ): RapportOnderwerpen | null {
   const links = indeling.links(student);
-  const punten = rapportTopics(exam, questionScores, all, links, telling);
   const vragen = vragenPerLijn(exam, links);
   const regels = indeling.regels(student).filter((r) => punten[r.key]?.pct != null);
   const vakken = new Set(regels.map((r) => r.vak));
@@ -218,6 +217,31 @@ function assembleOnderwerpen(
     return qKind(q) === 'normal' && new Set(perVak).size < perVak.length;
   });
   return { rijen, verdeeld: telling === 'verdeeld' && gedeeld };
+}
+
+/** The block per student id, in one call. `all`: the scores of the class, as for the Scoretabel. */
+function onderwerpBlokken(
+  exam: Exam,
+  indeling: OnderwerpIndeling,
+  telling: Telling,
+  students: readonly (Leerling & { id: string; questionScores: QuestionScores })[],
+  all: QuestionScores[],
+): Map<string, RapportOnderwerpen | null> {
+  // The same object for students that share them.
+  const links = [...new Set(students.map((s) => indeling.links(s)))];
+  const punten = rapportTopics(
+    exam,
+    links,
+    students.map((s) => ({
+      questionScores: s.questionScores,
+      links: links.indexOf(indeling.links(s)),
+    })),
+    all,
+    telling,
+  );
+  return new Map(
+    students.map((s, i) => [s.id, assembleOnderwerpen(exam, indeling, telling, s, punten[i]!)]),
+  );
 }
 
 /** The name of a sectie ("Wiskunde") or, for a vak key, of the vak. */
@@ -510,10 +534,11 @@ export function buildRapportData({
   const counted = entries.filter(counts);
   const allQuestionScores = counted.filter((e) => e.hasScores).map((e) => e.questionScores);
   const allGrades = counted.flatMap((e) => (e.grade === null ? [] : [e.grade]));
-  // Nobody who counts has a score: no average, not one of 0.
-  const classResults = allQuestionScores.length
-    ? classQuestions(exam.questions, allQuestionScores)
-    : null;
+  // A question nobody who counts has a score for: no average, not one of 0 (M5 decision 170). `N` and
+  // an invalid score are scores, as in the average.
+  const classResults = classQuestions(exam.questions, allQuestionScores).map((r, i) =>
+    allQuestionScores.some((s) => exam.questions[i]!.id in s) ? r : null,
+  );
   const noTotals = { scored: 0, max: 0 };
   const globalMax = exam?.questions?.length
     ? Math.max(...exam.questions.map((q) => q.max_points))
@@ -524,19 +549,26 @@ export function buildRapportData({
       ? onderwerpIndeling(exam.questions, onderwerpen.onderwerpen)
       : null;
 
+  // Under the Scoretabel, so not without scores.
+  const blokken = indeling
+    ? onderwerpBlokken(
+        exam,
+        indeling,
+        onderwerpen!.telling,
+        entries
+          .filter((e) => e.hasScores)
+          .map((e) => ({
+            id: String(e.student.id),
+            schoolsoorten: e.student.schoolsoort ?? [],
+            vak: e.group?.vak ?? null,
+            questionScores: e.questionScores,
+          })),
+        allQuestionScores,
+      )
+    : null;
+
   const studentData = entries.map((e) => {
-    // Under the Scoretabel, so not without scores.
-    const blok =
-      indeling && e.hasScores
-        ? assembleOnderwerpen(
-            exam,
-            indeling,
-            onderwerpen!.telling,
-            { schoolsoorten: e.student.schoolsoort ?? [], vak: e.group?.vak ?? null },
-            e.questionScores,
-            allQuestionScores,
-          )
-        : null;
+    const blok = blokken?.get(String(e.student.id));
     const vragen = assembleVragen(exam, e.questionScores, classResults);
     const totals = rapportTotals(exam, e.questionScores);
     // An overwritten grade without scores has no advice per category (decision 6).

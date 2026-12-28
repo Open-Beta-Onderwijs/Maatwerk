@@ -262,6 +262,18 @@ describe('cells', () => {
     expect(
       buildGroupModel({ group: upper, students, yearExams: [], records: new Map() }).showSe,
     ).toBe(true);
+    // M5 decision 176: on the vmbo from klas 3, not when havo is in it.
+    const klas3 = (...soorten: string[][]) => {
+      const classes = soorten.map((schoolsoort) => ({ ...group, jaarlaag: '3', schoolsoort }));
+      const input = { group: classes[0]!, classes, students, yearExams: [], records: new Map() };
+      return buildGroupModel(input).showSe;
+    };
+    expect([
+      ...[klas3(['Vmbo-tl']), klas3(['Vmbo-tl'], ['Vmbo-gl'])],
+      ...[klas3(['Havo']), klas3(['Vmbo-tl', 'Havo']), klas3(['Vmbo-tl'], ['Havo'])],
+    ]).toEqual([true, true, false, false, false]);
+    // Not written by the app: something else than a text in the list does not break the overview.
+    expect(klas3(['Vmbo-tl', null as unknown as string])).toBe(true);
   });
 });
 

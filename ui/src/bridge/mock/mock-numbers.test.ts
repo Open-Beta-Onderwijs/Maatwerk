@@ -105,6 +105,41 @@ describe('vakNumbers on data the app does not write (review 1.0 Q1-Q3)', () => {
     expect(n.summaries.a?.grades).toEqual([7, 7]);
   });
 
+  it('a vmbo student in klas 3 has the SE average, one with havo has not (M5 decision 176)', () => {
+    const LAST = '2024-2025';
+    const files = (schoolsoort: string[]): NumbersFiles => {
+      const lists: Record<string, object[]> = {
+        [`${LAST}/exams`]: [{ ...test('oud', 1), subject: 'nat' }],
+        [`${LAST}/scores/nat`]: [{ overrides: { oud: { cijfer: 8 } } }],
+        [`${YEAR}/exams`]: [{ ...test('nu', 1, { type: 'regular' }), subject: 'nat' }],
+        [`${YEAR}/scores/nat`]: [{ overrides: { nu: { cijfer: 6 } } }],
+        [`${YEAR}/groups`]: [
+          ...[{ id: 'g', subject: 'nat', jaarlaag: '3', schoolsoort, student_ids: ['s1'] }],
+        ],
+      };
+      return {
+        read: (rel) =>
+          rel === `${YEAR}/students-${YEAR}.json`
+            ? { students: [{ id: 's1', stamklas: '3a', schoolsoort }] }
+            : null,
+        readAll: (dir) => (lists[dir] ?? []).map((data) => ({ name: 's1.json', data })),
+        years: () => [YEAR, LAST],
+      };
+    };
+    const of = (...schoolsoort: string[]) => {
+      const n = vakNumbers(files(schoolsoort), YEAR, 'nat', readFormats(null));
+      const { s1, g } = { ...n.students, ...n.groups } as never as {
+        s1: (typeof n.students)[string];
+        g: (typeof n.groups)[string];
+      };
+      expect(s1.average?.shown).toBe(6);
+      return [s1.upper, s1.se?.shown ?? null, g.upper, g.se?.mean ?? null];
+    };
+    expect(of('Vmbo-tl')).toEqual([true, 8, true, 8]);
+    expect(of('Havo')).toEqual([false, null, false, null]);
+    expect(of('Vmbo-tl', 'Havo')).toEqual([false, null, false, null]);
+  });
+
   it('a card counts the students of the exam’s groups (M3 decision 47)', () => {
     const groepen = ['g'];
     const exams = [

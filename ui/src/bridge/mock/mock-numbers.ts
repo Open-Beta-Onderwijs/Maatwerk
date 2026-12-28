@@ -12,6 +12,7 @@ import {
   type BestGrade,
   type HistoryEntry,
 } from '../../domain/attempts';
+import { isUpperSchool } from '../../domain/cards';
 import { examResultsMany } from '../../domain/grades';
 import { studentJaarlaag } from '../../domain/ids';
 import {
@@ -56,8 +57,8 @@ export interface NumbersFiles {
 const idText = (v: unknown): string | null =>
   typeof v === 'string' && v !== '' ? v : typeof v === 'number' ? String(v) : null;
 
-/** `Number(x)` of a jaarlaag, as `is_upper`. */
-function isUpper(j: unknown): boolean {
+/** `Number(x)` of a jaarlaag, and all of the schoolsoorten vmbo or not, as `is_upper`. */
+function isUpper(j: unknown, schoolsoort: unknown): boolean {
   const n =
     typeof j === 'number'
       ? j
@@ -68,8 +69,12 @@ function isUpper(j: unknown): boolean {
             ? Number(j.trim())
             : NaN
         : NaN;
-  return n >= 4 && n <= 6;
+  return isUpperSchool(n, soortenVan(schoolsoort));
 }
+
+/** As the core's `text_list`. */
+const soortenVan = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
 interface Year {
   year: string;
@@ -224,7 +229,7 @@ function* steps(
     if (!id) return [];
     // As the core (decision 230): `jaarlaag` first, the stamklas digits when it has none.
     const j = studentJaarlaag(s);
-    return [{ id, upper: isUpper(j) }];
+    return [{ id, upper: isUpper(j, s.schoolsoort) }];
   });
   const groups = f
     .readAll(`${year}/groups`)
@@ -234,10 +239,11 @@ function* steps(
       // As the crate's `text`: a string, or a number as text.
       id: idText(g.id) ?? '',
       jaarlaag: idText(g.jaarlaag) ?? undefined,
+      schoolsoort: g.schoolsoort as unknown,
       members: new Set<string>(g.student_ids.map(idText).filter(Boolean)),
       vak: typeof g.vak === 'string' && g.vak ? g.vak : null,
     }));
-  const upperGroups = groups.filter((g) => isUpper(g.jaarlaag));
+  const upperGroups = groups.filter((g) => isUpper(g.jaarlaag, g.schoolsoort));
   const inUpper = new Set(upperGroups.flatMap((g) => [...g.members]));
   const anyPta = current.exams.some((e) => e.type === 'pta');
   const needAll = students.some((s) => s.upper) || anyPta || upperGroups.length > 0;

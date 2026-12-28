@@ -199,6 +199,14 @@ number, date, "user" or "Claude (tell the user)".
 | 179 | (2026-12-28) **Andere vakken (M9):** a teacher sees the averages of the current year of the other vakken of a student, which open to the exam results, but no points; also onderwerpen and observaties. The admin gets a switch                                                                                                                                                                                                                                                                                                  | user                                                                                             |
 | 180 | (2026-12-28) **Opmerkingen (M8)** are about one student: on the exam as a whole or on a specific question. A checkbox shows one to the student, on the rapport. They are notes for the teacher, or from the teacher to the student; Berichten are for teachers among themselves about exams and PO's                                                                                                                                                                                                                             | user                                                                                             |
 | 181 | (2026-12-28) **M9 also gets a profielkeuzerapport.** Its content, and who makes it, are for the planning of M9                                                                                                                                                                                                                                                                                                                                                                                                                   | user                                                                                             |
+| 182 | (2026-12-28) **The README images for 1.5.0:** a new first image of the Toetsen overview, Scores invoeren half filled in with an overwritten grade, new images of the Onderwerpen and the doorlopende leerlijn, and another order. "Wat Maatwerk doet" names both. The list is in M5.12, sub-task b; built there, not in M5.11                                                                                                                                                                                                    | user                                                                                             |
+| 183 | (2026-12-28) **The observaties of the demo follow the narrower definition of M7** (`ROADMAP.md`: an observatie is about a skill, not an onderwerp). In M5.12, sub-task a. The README changes of decision 182 wait for M5.12 too                                                                                                                                                                                                                                                                                                  | user (that only the content of the demo changes: the reading of Claude, tell the user)           |
+| 184 | (2026-12-28) **The demo keeps a few observaties about an onderwerp until M7,** those that its opdrachten need, so that "Van observatie naar opdracht" stays as rich as it is now. The others follow the definition of M7. Assigning opdrachten by onderwerp score only comes in M7, which then replaces them. Adds to decision 183                                                                                                                                                                                               | user                                                                                             |
+| 185 | (2026-12-28) **The Stop of M5.11: the numbers of sub-tasks b, d and e and the look of c and d are OK** (`docs/notes/M5.11-numbers.md`). No golden or ARIA snapshot changed, and none is approved for a change                                                                                                                                                                                                                                                                                                                    | user                                                                                             |
+| 186 | (2026-12-28) **Archived onderwerpen with one name:** the one line stands at the place of the last one with that name. When the list of another schoolsoort still offers two of them, they stay apart. Adds to decision 158                                                                                                                                                                                                                                                                                                       | user                                                                                             |
+| 187 | (2026-12-28) **Scoretabel: a vraag where somebody has `N`, or an invalid score, keeps 0,0,** because `N` counts as 0 points. Adds to decision 170                                                                                                                                                                                                                                                                                                                                                                                | user                                                                                             |
+| 188 | (2026-12-28) **The SE average of a class with vmbo and havo together counts as havo,** also for classes together on one card. Its vmbo students see the SE average on their own card; the card of the class does not show it. Adds to decisions 175 and 176                                                                                                                                                                                                                                                                      | user                                                                                             |
+| 189 | (2026-12-28) **The groepsoverzicht of a vmbo klas 3 always has the SE column,** also in a year without an SE-toets, as klas 4 does                                                                                                                                                                                                                                                                                                                                                                                               | user                                                                                             |
 
 ## 2. Working rules
 
@@ -229,7 +237,7 @@ number, date, "user" or "Claude (tell the user)".
 | M5.8  | Onderwerpen on questions and opdrachten | L    | done    |
 | M5.9  | Results in the Toetsoverzicht           | L    | done    |
 | M5.10 | Leerlingprofiel and rapport             | L    | done    |
-| M5.11 | Last changes before 1.5.0               | M    | planned |
+| M5.11 | Last changes before 1.5.0               | M    | done    |
 | M5.12 | Demo, docs and release 1.5.0            | M    | planned |
 
 ## 4. Steps
@@ -617,7 +625,7 @@ explicit OK before any golden is re-blessed.
 
 **Goal:** the results per onderwerp and the rapport are right before they ship.
 
-**Decisions:** 158, 170, 172, 173, 176, 178.
+**Decisions:** 158, 170, 172, 173, 176, 178, 185 to 189.
 
 **Sub-tasks** (each its own commit, a failing test first):
 
@@ -644,16 +652,48 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
 
 **Goal:** the demo and the README show M5, and 1.5.0 is released.
 
-**Decisions:** 30, 31, 64.
+**Decisions:** 30, 31, 64, 182, 183, 184.
 
 **Sub-tasks:**
 
 - **a. Demo:** wiskunde with loaded onderwerpen, own domeinen in the onderbouw, a filled leerlijn, linked exams
-  and opdrachten; pre-rendered rapporten again.
-- **b.** README shots (a leerlijn and the results per onderwerp), release notes (older apps, what a sectie does
-  first), `docs/manual-test.md`.
+  and opdrachten; pre-rendered rapporten again. Also what the images of b need. Checked on 2026-12-28 in
+  `tools/fixtures/demo.mjs`:
+  - there: an inhaal of toets 3 in klas 1 to 3 and a herkansing of T2 in the exam years, in every school year, so a
+    verzamelkaart with an original and an inhaal needs no new data (an inhaal has only 1 to 3 students this year);
+  - missing: onderwerpen, own domeinen and a leerlijn; a toets that is partly entered (each has the scores of all its
+    students, or none yet); an overwritten grade (no record has `overrides`).
+
+  **The observaties of the demo** (decision 183): by the definition of M7 in `ROADMAP.md`, a skill and not an onderwerp. The user's words: "now
+  that I've defined what observations should be a bit more narrow (see M7), I'd like you to update the observations in the demo according to
+  that". The reading of Claude, not a decision of the user: only the content changes (`tools/fixtures/demo-content.mjs`: `OBSERVATIES`,
+  `PO_OBSERVATIES`, the `obs` of the opdrachten, and what uses them). The four categories, the link to an onderwerp and the archive are
+  features of M7 and are not built here. An observatie about an onderwerp becomes an onderwerp where that fits, except a few that the opdrachten need (decision 184, the
+  user's): assigning opdrachten by onderwerp score ("Onderwerp onder … %") only comes in M7. Which ones stay is chosen here. So this goes together
+  with the onderwerpen of the demo, before the pre-rendered rapporten and the README images. The list of old and new observaties, with
+  the ones that stay, goes to the user before it is final.
+
+- **b.** README (decision 182, below), release notes (older apps, what a sectie does first), `docs/manual-test.md`.
 - **c.** The user's manual test on a copy of real data, also two PCs in one folder.
 - **d.** `/step-finish`, tag (M5 decision 30); the version is 1.5.0 since M5.4 (decision 76). Then `/milestone-closeout`.
+
+**README, "Zo ziet het eruit"** (decision 182). The images come from `ui/e2e/readme-shots.spec.ts` (`npm run readme:shots`),
+on the demo. The order, each with a short text:
+
+1. **Toetsen overview** (new, now the first image): an expanded verzamelkaart with the original and an inhaal.
+2. **Scores invoeren:** the user's words: "show the top 3/4 of the scores filled, with one or two empty rows. The active
+   row is half filled", so that teachers see what it looks like in use. Read as: one or two empty rows among the filled ones,
+   the active row where the entering has got to, and nothing below it. One grade is overwritten, with its tooltip showing next to it.
+3. **Cijfers per groep.**
+4. **Vraaganalyse.**
+5. **Onderwerpen** (new): the tab of the toetsoverzicht.
+6. **RTTI-analyse** (moved, with its image).
+7. **Leerlingrapport** (moved up). Its page in the script (`RAPPORT_PAGE`) can change with the block Onderwerpen.
+8. **Observaties.**
+9. **Van observatie naar opdracht.**
+10. **Doorlopende leerlijn** (new): the last piece of the block.
+
+"Wat Maatwerk doet" also names the Onderwerpen and the doorlopende leerlijn.
 
 **Stop:** the user publishes the release.
 

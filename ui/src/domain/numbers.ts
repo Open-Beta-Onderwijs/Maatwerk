@@ -25,7 +25,7 @@ export interface NumbersBar {
 }
 
 export interface StudentNumbers {
-  /** Years 4-6. */
+  /** Years 4-6, on the vmbo 3-6. */
   upper: boolean;
   /** Grade per attempt id, for every attempt with one. */
   results: Record<string, number>;

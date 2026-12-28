@@ -11,7 +11,7 @@ use serde_json::{Map, Value};
 
 use crate::error::Result;
 use crate::grades::{Exam, Group};
-use crate::ids::{text_of, text_or_number};
+use crate::ids::{text_list, text_of, text_or_number};
 use crate::paths::RelPath;
 use crate::storage::Storage;
 use crate::vakken::items::{exam_takers, exam_vakken, group_vak};
@@ -35,7 +35,7 @@ pub struct YearData {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Student {
     pub id: String,
-    /// Years 4-6 (`isUpperSchool` of [`student_jaarlaag`]).
+    /// [`is_upper`] of [`student_jaarlaag`] and the student's schoolsoorten.
     pub upper: bool,
 }
 
@@ -49,11 +49,22 @@ fn js_number(v: &Value) -> Option<f64> {
     }
 }
 
-/// Years 4-6 (`isUpperSchool`).
-pub(crate) fn is_upper(jaarlaag: Option<&Value>) -> bool {
+/// Years 4-6, on the vmbo 3-6 (`isUpperSchool`, M5 decisions 173 and 176). Vmbo with havo in it
+/// counts as havo.
+pub(crate) fn is_upper(jaarlaag: Option<&Value>, schoolsoorten: &[String]) -> bool {
+    let vmbo = !schoolsoorten.is_empty() && schoolsoorten.iter().all(|s| s.starts_with("Vmbo-"));
+    let from = if vmbo { 3.0 } else { 4.0 };
     jaarlaag
         .and_then(js_number)
-        .is_some_and(|n| (4.0..=6.0).contains(&n))
+        .is_some_and(|n| (from..=6.0).contains(&n))
+}
+
+/// [`is_upper`] of a group.
+pub(crate) fn group_is_upper(g: &Group) -> bool {
+    is_upper(
+        g.jaarlaag.clone().map(Value::String).as_ref(),
+        &g.schoolsoort,
+    )
 }
 
 /// The leading digits of a stamklas (`jaarlaagFromStamklas`): "4h2" is "4"; a number counts as
@@ -161,7 +172,7 @@ pub(crate) fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student
         .iter()
         .filter_map(|s| {
             let id = text_of(s, "id")?.to_owned();
-            let upper = is_upper(Some(&student_jaarlaag(s)));
+            let upper = is_upper(Some(&student_jaarlaag(s)), &text_list(s.get("schoolsoort")));
             Some(Student { id, upper })
         })
         .collect())
@@ -198,18 +209,45 @@ mod tests {
 
     #[test]
     fn upper_school_as_the_cards() {
-        assert!(is_upper(Some(&json!("4"))));
-        assert!(is_upper(Some(&json!(6))));
-        assert!(is_upper(Some(&json!(" 5 "))));
-        assert!(!is_upper(Some(&json!("3"))));
-        assert!(!is_upper(Some(&json!(""))));
-        assert!(!is_upper(Some(&json!("4a"))));
+        let is_upper = |j: Option<Value>| super::is_upper(j.as_ref(), &["Havo".to_owned()]);
+        assert!(is_upper(Some(json!("4"))));
+        assert!(is_upper(Some(json!(6))));
+        assert!(is_upper(Some(json!(" 5 "))));
+        assert!(!is_upper(Some(json!("3"))));
+        assert!(!is_upper(Some(json!(""))));
+        assert!(!is_upper(Some(json!("4a"))));
         assert!(!is_upper(None));
         assert_eq!(jaarlaag_from_stamklas(Some(&json!("4h2"))), json!("4"));
         assert_eq!(jaarlaag_from_stamklas(Some(&json!("h4"))), json!(""));
         // `String(stamklas)` of the UI: a number counts as its text (review 38 m2).
         assert_eq!(jaarlaag_from_stamklas(Some(&json!(4))), json!("4"));
         assert_eq!(jaarlaag_from_stamklas(Some(&json!(null))), json!(""));
+    }
+
+    /// M5 decisions 173, 175 and 176, as `isUpperSchool`.
+    #[test]
+    fn on_the_vmbo_klas_3_is_upper_school() {
+        let upper = |soorten: &[&str]| -> String {
+            let soorten: Vec<String> = soorten.iter().map(|s| (*s).to_owned()).collect();
+            (0..=7)
+                .filter(|j| is_upper(Some(&json!(j)), &soorten))
+                .map(|j| j.to_string())
+                .collect()
+        };
+        for vmbo in ["Vmbo-bb", "Vmbo-kb", "Vmbo-gl", "Vmbo-tl"] {
+            assert_eq!(upper(&[vmbo]), "3456");
+        }
+        assert_eq!(upper(&["Vmbo-gl", "Vmbo-tl"]), "3456");
+        // With havo in the same year havo counts.
+        for other in [
+            &["Vmbo-tl", "Havo"][..],
+            &["Havo"],
+            &["Vwo"],
+            &["Gymnasium"],
+            &[],
+        ] {
+            assert_eq!(upper(other), "456", "{other:?}");
+        }
     }
 
     #[test]

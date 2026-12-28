@@ -28,9 +28,7 @@ pub fn vak_numbers(storage: &Storage, year: &str, vak: &str) -> Result<VakNumber
     let (groups, group_vakken) = load::read_groups(&group_files);
     let upper = students.iter().any(|s| s.upper)
         || current.exams.iter().any(crate::grades::Exam::is_pta)
-        || groups
-            .iter()
-            .any(|g| load::is_upper(g.jaarlaag.clone().map(serde_json::Value::String).as_ref()));
+        || groups.iter().any(load::group_is_upper);
     let mut all_years = vec![];
     if upper {
         for y in storage.list_years() {
@@ -71,6 +69,63 @@ fn check_args(year: &str, vak: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// M5 decision 176. The only SE-toets is of last year, so also the reading of the other years.
+    #[test]
+    fn a_vmbo_student_in_klas_3_has_the_se_average() {
+        use crate::storage::Expect;
+        use serde_json::json;
+        let numbers = |own: &[&str], class: &[&str]| {
+            let tmp = tempfile::tempdir().unwrap();
+            let storage =
+                Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+                    .unwrap();
+            let write = |path: &str, v: &serde_json::Value| {
+                let rel = crate::paths::RelPath::parse(path).unwrap();
+                storage.write_json(&rel, v, Expect::Any).unwrap();
+            };
+            for (year, kind, points) in [("2024-2025", "pta", 7), ("2025-2026", "regular", 5)] {
+                storage.ensure_year(year).unwrap();
+                let id = format!("t-{year}");
+                write(
+                    &format!("{year}/exams/{id}.json"),
+                    &json!({"id": id, "subject": "nat", "jaarlaag": "3", "volgnummer": 301, "type": kind,
+                    "n_term": 1, "questions": [{"id": "q1", "max_points": 9, "rtti": "R"}]}),
+                );
+                write(
+                    &format!("{year}/scores/nat/s1.json"),
+                    &json!({"scores": {id: {"q1": points}}}),
+                );
+            }
+            write(
+                "2025-2026/students-2025-2026.json",
+                &json!({"students": [{"id": "s1", "stamklas": "3a", "schoolsoort": own}]}),
+            );
+            write(
+                "2025-2026/groups/g.json",
+                &json!({"id": "g", "name": "3a", "subject": "nat", "jaarlaag": "3",
+                    "schoolsoort": class, "student_ids": ["s1"]}),
+            );
+            let n = vak_numbers(&storage, "2025-2026", "nat").unwrap();
+            let (s, g) = (n.students["s1"].clone(), n.groups["g"].clone());
+            assert_eq!(s.average.unwrap().shown, 6.0);
+            (
+                s.upper,
+                s.se.map(|x| x.shown),
+                g.upper,
+                g.se.map(|x| x.mean),
+            )
+        };
+        let shown = (true, Some(8.0), true, Some(8.0));
+        let hidden = (false, None, false, None);
+        assert_eq!(numbers(&["Vmbo-tl"], &["Vmbo-tl"]), shown);
+        assert_eq!(numbers(&["Havo"], &["Havo"]), hidden);
+        let both = &["Vmbo-tl", "Havo"][..];
+        assert_eq!(numbers(both, both), hidden);
+        // Only the class is vmbo: then it is what makes the other years be read.
+        let class_only = (false, Some(8.0), true, Some(8.0));
+        assert_eq!(numbers(&[], &["Vmbo-tl"]), class_only);
+    }
 
     #[test]
     fn year_and_vak_are_names_not_paths() {

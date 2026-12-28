@@ -83,7 +83,7 @@ describe('student card from the Rust numbers (F-07, F-08, step 38)', () => {
   });
 
   it('years 4 to 6 are upper school', () => {
-    expect(['1', '3', '4', '6', 7, null].map(isUpperSchool)).toEqual([
+    expect(['1', '3', '4', '6', 7, null].map((j) => isUpperSchool(j, ['Havo']))).toEqual([
       false,
       false,
       true,
@@ -91,5 +91,14 @@ describe('student card from the Rust numbers (F-07, F-08, step 38)', () => {
       false,
       false,
     ]);
+  });
+
+  it('on the vmbo from klas 3; with havo in it as havo (M5 decisions 173, 175, 176)', () => {
+    const upper = (soorten?: string[]) =>
+      ['', '1', '2', '3', '3a', '4', '5', '6', '7'].filter((j) => isUpperSchool(j, soorten)).join();
+    expect(upper(['Vmbo-tl'])).toBe('3,4,5,6');
+    expect(upper(['Vmbo-gl', 'Vmbo-tl'])).toBe('3,4,5,6');
+    for (const other of [['Vmbo-tl', 'Havo'], ['Vwo'], [], undefined])
+      expect(upper(other)).toBe('4,5,6');
   });
 });

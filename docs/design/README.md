@@ -454,7 +454,7 @@ group on the second row (80 below 1100 px), no line between Gast and Beheer.
 - **Card (variant C):** left name (600) and student number (12, muted); then one bar per test
   (7 px wide, height ∝ grade, grade bar colour, `title` with the grade); right the **year
   average** (17/700, grade colour) with the trend arrow, and below it "laatste X,X" (12).
-- **Years 4–6:** the small line alternates between "laatste X,X" and "SE X,X": each visible
+- **Years 4–6** (on the vmbo from klas 3, by the schoolsoort of the student; with havo in it as havo; M5 decision 176): the small line alternates between "laatste X,X" and "SE X,X": each visible
   ~3.8 s, 0.7 s cross-fade, cycle 9 s, all cards in sync. Hover shows both (`title`). Under
   reduced motion show "laatste X,X · SE X,X" on one line.
 - No grades yet: "Nog geen cijfers" (italic, muted).
@@ -467,7 +467,7 @@ group on the second row (80 below 1100 px), no line between Gast and Beheer.
   "<docent> · <n> leerlingen" (13, muted), student first names (13, muted, clamp 2 lines). Right:
   - lower school: "7,6 ± 1,4" (mean in grade colour, 17/700) and "14% onvoldoende" (12; danger
     colour from 20%);
-  - upper school (**variant B**): "SE 6,2 ± 1,3 · R 6,6 ± 1,5" on one line, then the
+  - upper school, as on the student cards, by the schoolsoorten of the class (**variant B**): "SE 6,2 ± 1,3 · R 6,6 ± 1,5" on one line, then the
     onvoldoende line.
 - No trend per group.
 
@@ -521,7 +521,7 @@ cijfers, Vraaganalyse, RTTI-analyse, Onderwerpen, Observaties.
    point of the RTTI-verloop for its own test.
 6. **Onderwerpen** (M5.9, board 144 A, mock 148 A `M5OverzichtScherm.dc.html`): the results per onderwerp (grade rules, decision 36).
    Card "Score per onderwerp, alle leerlingen", right "Verdeelde punten · 12 leerlingen" (the choice of the sectie, 4.21;
-   students with a score): per subdomein a bold row with its code, number of questions and total, without a bar; under it
+   students with a score): per subdomein, in the order of the codes with the own ones last (M5 decision 172), a bold row with its code, number of questions and total, without a bar; under it
    its onderwerpen with "n vragen", a 13 px bar and the percentage; "Heel subdomein" last, "Onbekend onderwerp" at the
    bottom in no subdomein. Bars: from 80% `#5DB97B`, from 55% `#F2C94C`, else `#E5736B`; own domeinen in `--eigen`. An onderwerp of
    only bonus or diagnostic questions has no row. A line says how many questions have no onderwerp. Card "Per

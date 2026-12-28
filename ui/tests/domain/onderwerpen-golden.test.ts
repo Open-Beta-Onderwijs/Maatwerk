@@ -89,7 +89,10 @@ describe('the block Onderwerpen of the rapport', () => {
     for (const telling of ['verdeeld', 'vol'] as const)
       it(`${c.id}, ${telling}: ${c.rule}`, () => {
         const { exam, scores, links } = input;
-        expect(rapportTopics(exam, scores, input.class, links, telling)).toEqual(output[telling]);
+        const student = { questionScores: scores, links: 0 };
+        expect(rapportTopics(exam, [links], [student], input.class, telling)).toEqual([
+          output[telling],
+        ]);
       });
   }
 });
