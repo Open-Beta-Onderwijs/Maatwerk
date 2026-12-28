@@ -91,7 +91,9 @@ Then `npm install` (updates `package-lock.json`), `npm run bindings` if commands
 
 Write `docs/release-notes/X.Y.Z.md`: short Dutch notes for teachers (what changed in the
 milestone, anything they must do; the SignPath line once Windows is signed). CI puts this file
-in the draft release, and the tag build fails without it. Commit both as
+in the draft release, and the tag build fails without it. Set the date of the version's section in
+`ui/src/changelog/wat-is-nieuw.md` ("Nieuw in deze versie") to the real day of the release: it is
+part of the app, so it has to be on the branch before the merge that gets the tag. Commit these as
 `chore(release): vX.Y.Z` on the milestone's last step branch. A fix `1.x.y` between milestones does the
 same on its own step branch.
 

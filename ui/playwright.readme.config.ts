@@ -19,7 +19,7 @@ export default defineConfig({
     timezoneId: 'Europe/Amsterdam',
     colorScheme: 'light',
     viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 1.5, // sharp on a phone or a HiDPI screen
     actionTimeout: 15_000,
   },
   webServer: {

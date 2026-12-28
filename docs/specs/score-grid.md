@@ -47,11 +47,12 @@ against Handsontable and then against the own grid (the grid driver `ui/e2e/grid
 
 ## Grade override (Cijfer column)
 
-| Id  | Rule                                                                                                                                                                                           | Test |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| G20 | Typing a grade 1,0–10,0 (comma or point) overrides the calculated grade, rounded to one decimal, saved as `overrides[exam] = { cijfer, berekend }`; the cell gets a blue border and a tooltip. | e2e  |
-| G21 | Empty input removes the override; invalid input shows an error toast and keeps the old value.                                                                                                  | e2e  |
-| G22 | When the calculated grade changes after an override, the cell is marked stale (warning); right-click offers "Berekend cijfer herstellen" and "Waarschuwing negeren".                           | e2e  |
+| Id   | Rule                                                                                                                                                                                                                                                                                                       | Test |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| G20  | Typing a grade 1,0–10,0 (comma or point) overrides the calculated grade, rounded to one decimal, saved as `overrides[exam] = { cijfer, berekend }`; the cell gets a blue border and a tooltip.                                                                                                             | e2e  |
+| G21  | Empty input removes the override; invalid input shows an error toast and keeps the old value.                                                                                                                                                                                                              | e2e  |
+| G22  | When the calculated grade changes after an override, the cell is marked stale (warning); right-click offers "Berekend cijfer herstellen" and "Waarschuwing negeren".                                                                                                                                       | e2e  |
+| G22a | Hovering an overridden grade shows the calculated grade in a tooltip of the app, not of the browser; it does not take the focus, goes while the menu is open and with the overwritten grade (also when that changes under the pointer). A screen reader gets the same text as the description of the cell. | e2e  |
 
 ## Observaties
 

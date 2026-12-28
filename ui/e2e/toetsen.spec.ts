@@ -397,6 +397,54 @@ test.describe('exam list (spec 4.7)', () => {
     await expect(cards.first()).toHaveAttribute('inert', '');
   });
 
+  // M5 decision 196: the outline ran through "Periode 2" above an open stack.
+  test('the outline of an open stack stays clear of the periode above it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { original } = await testWithResit(page);
+    const make = (id: string, volgnummer: number, periode: number, parent?: string): Exam => ({
+      ...original,
+      id,
+      title: parent ? `${id} — HERKANSING` : id,
+      groepen: undefined, // Jaarlaag 6 has none.
+      jaarlaag: '6',
+      periode,
+      volgnummer,
+      ...(parent ? { parent_id: parent, description: 'HERKANSING' } : { parent_id: undefined }),
+    });
+    // The first row starts periode 1, 2 and 3; the second row starts periode 4.
+    const ids = [1, 2, 3, 4].map((periode) => ({ id: `per-${periode}`, periode }));
+    const exams = ids.flatMap(({ id, periode }) => [
+      make(id, 600 + periode, periode),
+      make(`${id}-h`, 600 + periode, periode, id),
+    ]);
+    await seedFiles(page, Object.fromEntries(exams.map((e) => [examFile(e.id), e])));
+    await login(page);
+    await toetsen(page);
+    for (const width of [1920, 1280, 900])
+      for (const { id, periode } of ids) {
+        await page.setViewportSize({ width, height: 1080 });
+        const toggle = page.locator(`[data-action="exam-attempts"][data-examid="${id}"]`);
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        const cell = page.locator(`.tgrid-cell--stack[data-stack="${id}"]`);
+        await expect(cell.locator('.tgrid-per')).toHaveText(`Periode ${periode}`);
+        const outline = page.locator(`.ttray:has([data-stack-of="${id}"]) .ttray-outline`);
+        await expect
+          .poll(async () => {
+            const text = await cell.locator('.tgrid-per').evaluate((el) => {
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              return range.getBoundingClientRect().bottom;
+            });
+            // The stroke lies along the top of the SVG box.
+            return (await outline.boundingBox())!.y - text;
+          }, `${id} at ${width} px`)
+          .toBeGreaterThanOrEqual(0);
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      }
+  });
+
   test('reduced motion: the stack switches without transitions', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const { original } = await testWithResit(page);

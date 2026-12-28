@@ -13,6 +13,7 @@ import { parseScoreNum, type GridData } from '../../domain/scoregrid';
 import { examStructureMode, loneQuestionIds } from '../../domain/question-structure';
 import { isTotalExam } from '../../domain/total-exam';
 import type { Exam, Observatie, Question } from '../../domain/types';
+import type { TipContent } from '../../overview/tooltip';
 
 export type RowStatus = 'ok' | 'partial' | 'invalid';
 
@@ -102,6 +103,39 @@ const ROW_STATUS_TITLE: Record<string, string> = {
   partial: 'Nog niet alle scores van deze leerling zijn ingevuld.',
   override: 'Het cijfer van deze leerling is met de hand overschreven.',
 };
+
+/** The tooltips of the overwritten grades by cell: a student can be in two groups of one toets. */
+const overriddenTips = new WeakMap<HTMLElement, TipContent>();
+
+/** The tooltip of a Cijfer cell; null when its grade is not overwritten. */
+export const overriddenTip = (cell: HTMLElement): TipContent | null =>
+  overriddenTips.get(cell) ?? null;
+
+type GradeInfo = NonNullable<GridData['gradeInfo']>[number];
+
+/** Gives a Cijfer cell its tooltip, and the same text to a screen reader; or takes both away. */
+function setOverriddenTip(td: HTMLTableCellElement, info: GradeInfo | undefined): void {
+  if (!info?.overridden) {
+    overriddenTips.delete(td);
+    delete td.dataset.tip;
+    td.removeAttribute('aria-description');
+    return;
+  }
+  const head = 'Met de hand overschreven cijfer';
+  const sub = `Berekend cijfer: ${formatGrade(info.calculatedGrade)}`;
+  const extra = [
+    ...(info.stale
+      ? [
+          `Let op: het berekende cijfer is gewijzigd sinds het overschrijven (was ${formatGrade(info.berekend)}). Vul het cijfer opnieuw in om dit te bevestigen.`,
+        ]
+      : []),
+    'Leegmaken of rechtermuisklik herstelt het berekende cijfer.',
+  ];
+  overriddenTips.set(td, { head, sub, extra, obs: null });
+  td.dataset.tip = 'cijfer';
+  td.dataset.tipAlign = 'right';
+  td.setAttribute('aria-description', [`${head}.`, `${sub}.`, ...extra].join(' '));
+}
 
 export function gridColumns(ctx: CellContext): GridColumn[] {
   const { exam, obs, data, layout, rowStatus, decorate } = ctx;
@@ -234,14 +268,7 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
     const overridden = !!info?.overridden;
     td.classList.toggle('grade-override', overridden);
     td.classList.toggle('grade-override-stale', overridden && !!info?.stale);
-    td.title =
-      info && overridden
-        ? `Met de hand overschreven cijfer. Berekend cijfer: ${formatGrade(info.calculatedGrade)}.` +
-          (info.stale
-            ? `\nLet op: het berekende cijfer is gewijzigd sinds het overschrijven (was ${formatGrade(info.berekend)}). Vul het cijfer opnieuw in om dit te bevestigen.`
-            : '') +
-          `\nLeegmaken of rechtermuisklik herstelt het berekende cijfer.`
-        : '';
+    setOverriddenTip(td, info);
     decorate(td, row, col);
   }
 

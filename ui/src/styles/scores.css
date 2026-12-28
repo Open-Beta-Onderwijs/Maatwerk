@@ -273,3 +273,8 @@
   color: var(--grade-fail-text);
   font-weight: 600;
 }
+
+/* The menu of an overwritten grade goes before its tooltip. */
+body:has(.exam-menu) .ov-tip {
+  display: none;
+}

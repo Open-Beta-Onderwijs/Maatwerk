@@ -7,26 +7,28 @@ Een spreadsheet weet niet wat een toets is. Elke sectie bouwt haar eigen Excel-b
 formules die één collega begrijpt, tabbladen die uit de pas lopen en cijfers die net anders
 worden afgerond dan afgesproken. Maatwerk kent toetsen, herkansingen, PO's, weging en RTTI: je
 voert punten in, en de cijfers, analyses en rapporten volgen vanzelf, voor de hele sectie op
-dezelfde manier. En Maatwerk stopt niet bij het cijfer. Wat je bij het nakijken ziet (een
-rekenfout, een vergeten minteken, een vraag die niet goed gelezen is), leg je vast als
-**observatie**. Daarna krijgt elke leerling met één klik een **opdracht** die past bij wat die
-leerling fout deed, als nette PDF, op naam, zo uit te delen bij de toetsbespreking. Zo wordt
-nakijken het begin van de volgende les.
+dezelfde manier. En Maatwerk stopt niet bij het cijfer. Per **onderwerp** zie je
+wat een klas en een leerling al beheersen. En hoe een leerling werkt (een rekenfout, een vergeten
+eenheid, een vraag die niet goed gelezen is), leg je bij het nakijken vast als **observatie**.
+Daarna krijgt elke leerling met één klik een **opdracht** die daarbij past, als nette PDF, op
+naam, zo uit te delen bij de toetsbespreking. Zo wordt nakijken het begin van de volgende les.
 
 **[Probeer de demo →](https://open-beta-onderwijs.github.io/Maatwerk/demo/)** Een fictieve
 school in je browser: geen installatie, en niets wordt opgeslagen.
 
 ## Zo ziet het eruit
 
+**Toetsen.** Alle toetsen van het schooljaar bij elkaar, met het gemiddelde, de verdeling van de
+cijfers en de observaties die het vaakst voorkwamen. Een inhaaltoets of herkansing hoort bij het
+origineel: klap de verzamelkaart open en je ziet ze naast elkaar.
+
+![Het tabblad Toetsen, met een opengeklapte verzamelkaart](docs/images/readme/toetsen.png)
+
 **Scores invoeren.** Punten per vraag in een raster dat werkt als een spreadsheet: met het
-toetsenbord, of geplakt uit Excel. Observaties zet je erbij met F1, F2, …
+toetsenbord, of geplakt uit Excel. Het cijfer staat er meteen achter. Observaties zet je erbij met
+F1, F2, … Een cijfer dat je zelf aanpast, blijft herkenbaar, met het berekende cijfer erbij.
 
 ![Scores invoeren in het raster van een toets](docs/images/readme/scores-invoeren.png)
-
-**RTTI-analyse.** Per toets en per groep: hoe scoort de klas op reproductie, training,
-transfer en inzicht.
-
-![RTTI-analyse van een toets](docs/images/readme/rtti-analyse.png)
 
 **Cijfers per groep.** De boxplots zetten de groepen naast elkaar: de spreiding, de mediaan en
 elke leerling als stip, met de grens van 5,5.
@@ -38,19 +40,40 @@ alle leerlingen en per groep. Je ziet meteen welke vragen tegenvielen.
 
 ![Vraaganalyse van een toets](docs/images/readme/vraaganalyse.png)
 
-**Observaties.** Hoe vaak elke observatie bij deze toets voorkwam, in totaal en per groep.
+**Onderwerpen.** Koppel de vragen van een toets aan de onderwerpen van je sectie, en je ziet per
+onderwerp hoeveel van de punten de klas en elke leerling haalden. In het leerlingprofiel tellen
+de onderwerpen op over meer toetsen.
+
+![Resultaten per onderwerp van een toets](docs/images/readme/onderwerpen.png)
+
+**RTTI-analyse.** Per toets en per groep: hoe scoort de klas op reproductie, training,
+transfer en inzicht.
+
+![RTTI-analyse van een toets](docs/images/readme/rtti-analyse.png)
+
+**Leerlingrapport.** Per leerling de punten per vraag en per onderwerp naast het gemiddelde van de
+groep, de observaties en een leeradvies per RTTI-categorie, als PDF om mee te geven of te
+bespreken.
+
+![Een leerlingrapport als PDF](docs/images/readme/leerlingrapport.png)
+
+**Observaties.** Een observatie gaat over hoe een leerling werkt: slordig rekenen, een vraag half
+beantwoorden, of juist overzichtelijk uitwerken. Je ziet hoe vaak elke observatie bij deze toets
+voorkwam, in totaal en per groep.
 
 ![Observaties bij een toets](docs/images/readme/observaties.png)
 
-**Van observatie naar opdracht.** De observaties van het nakijken bepalen welke opdracht elke
-leerling krijgt. Maatwerk maakt ze in één keer, met de naam van de leerling erop.
+**Van observatie naar opdracht.** De observaties van het nakijken, en als je wilt ook een
+cijfergrens, bepalen welke opdracht elke leerling krijgt. Maatwerk maakt ze in één keer, met de naam
+van de leerling erop.
 
 ![Opdrachten genereren op basis van observaties](docs/images/readme/observaties-opdrachten.png)
 
-**Leerlingrapport.** Per leerling de punten per vraag naast het gemiddelde van de groep, de
-observaties en een leeradvies per RTTI-categorie, als PDF om mee te geven of te bespreken.
+**Doorlopende leerlijn.** De sectie legt vast welke onderwerpen in welke klas en periode aan bod
+komen, van de brugklas tot het examen. Komt een onderwerp later terug, dan staat het er als
+herhaling. Bij het maken van een toets staan de onderwerpen van die periode bovenaan.
 
-![Een leerlingrapport als PDF](docs/images/readme/leerlingrapport.png)
+![De doorlopende leerlijn van wiskunde in de onderbouw](docs/images/readme/leerlijn.png)
 
 ## Wat Maatwerk doet
 
@@ -58,6 +81,12 @@ observaties en een leeradvies per RTTI-categorie, als PDF om mee te geven of te 
   praktische opdrachten, en cijfers volgens de afspraken van je school (n-term, weging,
   afronding).
 - **Analyses** per toets, groep, jaarlaag en leerling, ook over de jaren heen.
+- **Onderwerpen:** voor de meeste vakken op vmbo, havo en vwo staan de domeinen en eindtermen
+  van het examenprogramma klaar. De sectie zet er haar eigen onderwerpen onder en maakt eigen
+  domeinen voor de onderbouw. Voor wiskunde en natuurkunde op havo en vwo doet Maatwerk een
+  voorstel. Vragen en opdrachten koppel je aan die onderwerpen.
+- **Doorlopende leerlijn** per vak en schoolsoort: hoofdstukken en onderwerpen per klas en
+  periode, met wat nog niet is ingepland.
 - **Vakken en secties:** elk vak met zijn wettelijke vakcode, eigen vakken voor de onderbouw, en
   schoolsoorten of vakken die samen toetsen maken, zoals vwo en gymnasium of wiskunde A en C.
 - **Observaties en opdrachten:** herbruikbare observaties, een eigen opdrachtenbank met een
@@ -113,7 +142,7 @@ beheerders doen (een nieuwe versie, beheerders en pincodes, herstelcodes, snapsh
 
 ## Makers en licentie
 
-Maatwerk is gemaakt door Matthias Kortleven, voor en met Open Beta Onderwijs.
+Maatwerk is gemaakt door Matthias Kortleven.
 
 Copyright © 2026 Open Beta Onderwijs - Matthias Kortleven.
 
@@ -121,6 +150,11 @@ Maatwerk is vrije software onder de GNU Affero General Public License, versie 3 
 (`AGPL-3.0-or-later`, zie [`LICENSE`](LICENSE)), zonder enige garantie. De onderdelen van
 derden staan in `THIRD_PARTY_LICENSES.md` en `THIRD_PARTY_NOTICES.txt`; wat je meegeeft als
 je Maatwerk verspreidt, staat in [`docs/install.md`](docs/install.md#licence-and-distribution).
+
+De domeinen, subdomeinen en eindtermen komen uit de dataset Examenprogramma's van SLO
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.nl)). Maatwerk heeft de gegevens
+geselecteerd, omgezet en waar nodig gecorrigeerd. SLO is niet betrokken bij Maatwerk.
+
 Broncode: <https://github.com/Open-Beta-Onderwijs/Maatwerk>.
 
 ## Ontwikkelen

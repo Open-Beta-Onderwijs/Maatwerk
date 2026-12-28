@@ -149,9 +149,14 @@ that maintenance step; everything else stays open for later.
   `maatwerk-grades`, without another number; the user said yes (M5 decision 176).
 - _Step M5.11._ **Three archived onderwerpen with one name in a list (review M5.10 m2):** at three places in the list and none still offered, they stay three
   lines, although the name decides (M5 decision 158). Joining them changes a number in that rare case; the user said yes (M5 decision 176) and sees the numbers first.
-- **The place of three archived onderwerpen with one name (review M5.11 m1; a question to the user):** when the first two have the same place, the one line stands there and
+- **The place of three archived onderwerpen with one name (review M5.11 m1; later, user, 2026-12-28, M5 decision 190):** when the first two have the same place, the one line stands there and
   not at the place of the last one (M5 decision 186), so its points count in another subdomein. The first loop of `voegGelijke`
   (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/notes/M5.11-numbers.md`.
+- **RTTI-verloop: the dashed lines run through the percentages (user, 2026-12-28; M5 decision 200):** in the RTTI-analyse of a toets. After the fix
+  make the README image `rtti-analyse` again (`npm run readme:shots`).
+- **Vraaganalyse says "1 punten" (user, 2026-12-28; M5 decision 200):** it should be "1 punt". After the fix make the README image `vraaganalyse` again.
+- **The Toetsoverzicht still has the browser's tooltip on an overwritten grade (review M5.12 n3; proposed by Claude, not decided):** Scores invoeren has that
+  of the app since M5.12 (M5 decision 197). `gradeCell` in `ui/src/modals/exam-overview/resultaten.ts`, with its own copy of the text.
 - **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
   folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals

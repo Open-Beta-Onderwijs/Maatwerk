@@ -207,6 +207,19 @@ number, date, "user" or "Claude (tell the user)".
 | 187 | (2026-12-28) **Scoretabel: a vraag where somebody has `N`, or an invalid score, keeps 0,0,** because `N` counts as 0 points. Adds to decision 170                                                                                                                                                                                                                                                                                                                                                                                | user                                                                                             |
 | 188 | (2026-12-28) **The SE average of a class with vmbo and havo together counts as havo,** also for classes together on one card. Its vmbo students see the SE average on their own card; the card of the class does not show it. Adds to decisions 175 and 176                                                                                                                                                                                                                                                                      | user                                                                                             |
 | 189 | (2026-12-28) **The groepsoverzicht of a vmbo klas 3 always has the SE column,** also in a year without an SE-toets, as klas 4 does                                                                                                                                                                                                                                                                                                                                                                                               | user                                                                                             |
+| 190 | (2026-12-28) **Three archived onderwerpen with one name, the first two at the same place** (review M5.11 m1): later. The one line stays at the place of those two for now, not at that of the last one as decision 186 says; the code does not change in M5. In the ROADMAP intake                                                                                                                                                                                                                                               | user                                                                                             |
+| 191 | (2026-12-28) **The row "Examendossier (SE)" in the leerlingprofiel of a vmbo klas 3** (review M5.11 m3) is OK and stays. Adds to decisions 188 and 189                                                                                                                                                                                                                                                                                                                                                                           | user                                                                                             |
+| 192 | (2026-12-28) **M5.12 starts from the open PR of M5.11** (#44), without waiting for the merge                                                                                                                                                                                                                                                                                                                                                                                                                                     | user                                                                                             |
+| 193 | (2026-12-28) **The observaties of the demo are OK** as `docs/notes/M5.12-demo-observaties.md` shows them: 10 stay, 8 stay for an opdracht, 12 become an onderwerp, 9 are new, and the 2 for a PO stay. Settles decisions 183 and 184                                                                                                                                                                                                                                                                                             | user                                                                                             |
+| 194 | (2026-12-28) **"Huiswerk niet bijgehouden", "Snel afgeleid in de les" and "Tijd niet goed verdeeld" have no opdracht** in the demo                                                                                                                                                                                                                                                                                                                                                                                               | user                                                                                             |
+| 195 | (2026-12-28) **An observatie of the demo must be true for the student who gets it:** "Tijd niet goed verdeeld" only for a student whose last questions are empty                                                                                                                                                                                                                                                                                                                                                                 | user                                                                                             |
+| 196 | (2026-12-28) **Two flaws in the look are fixed before the README images are made,** and the user gets images of before and after: the outline of an expanded verzamelkaart runs through the label of the periode (Toetsen), and onderwerpen in a white subdomein block have no visible shape (Doorlopende leerlijn)                                                                                                                                                                                                              | user                                                                                             |
+| 197 | (2026-12-28) **The tooltip of an overwritten grade** in Scores invoeren stays in the look of the app (82ac2902)                                                                                                                                                                                                                                                                                                                                                                                                                  | user                                                                                             |
+| 198 | (2026-12-28) **The README texts and images of 1.5.0 are OK,** with one change: "Maatwerk is gemaakt door Matthias Kortleven.", without "voor en met Open Beta Onderwijs". The copyright line stays. Settles decision 182                                                                                                                                                                                                                                                                                                         | user                                                                                             |
+| 199 | (2026-12-28) **The release notes 1.5.0 and "Nieuw in deze versie" are OK.** The date in `wat-is-nieuw.md` becomes the real day of the release: set it before the tag (`docs/release.md`, section 1). Settles decision 127                                                                                                                                                                                                                                                                                                        | user                                                                                             |
+| 200 | (2026-12-28) **Later, not in 1.5.0:** the dashed lines through the percentages in the RTTI-verloop, and "1 punten" in the Vraaganalyse. After those fixes the README images `rtti-analyse` and `vraaganalyse` are made again. In the ROADMAP intake                                                                                                                                                                                                                                                                              | user                                                                                             |
+| 201 | (2026-12-28) **The three flaws in the tooltip of an overwritten grade** (review M5.12 m1 to m3) are fixed before the release: a screen reader gets the calculated grade, the tooltip follows a cell that changes under the pointer, and a student in two groups of one toets gets the text of their own row. The visible text and look stay (decision 197)                                                                                                                                                                       | user                                                                                             |
+| 202 | (2026-12-28) **"Nieuw in deze versie" 1.5.0 changes on two points** (review M5.12 n1): the beheerder can fill in the onderwerpen too, and a toets with more than 10 opgaven also makes 1.3 read-only. The rest stays (decision 199)                                                                                                                                                                                                                                                                                              | user                                                                                             |
 
 ## 2. Working rules
 
@@ -225,20 +238,20 @@ number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step  | Title                                   | Size | Status  |
-| ----- | --------------------------------------- | ---- | ------- |
-| M5.1  | Maintenance                             | S    | done    |
-| M5.2  | Examenprogramma catalogue               | L    | done    |
-| M5.3  | Suggested onderwerpen, yearly update    | L    | done    |
-| M5.4  | Data model, rights and periodes (core)  | L    | done    |
-| M5.5  | Instellingen › Eindtermen               | L    | done    |
-| M5.6  | Instellingen › Doorlopende leerlijn     | L    | done    |
-| M5.7  | Toets bewerken and Nieuwe toets         | L    | done    |
-| M5.8  | Onderwerpen on questions and opdrachten | L    | done    |
-| M5.9  | Results in the Toetsoverzicht           | L    | done    |
-| M5.10 | Leerlingprofiel and rapport             | L    | done    |
-| M5.11 | Last changes before 1.5.0               | M    | done    |
-| M5.12 | Demo, docs and release 1.5.0            | M    | planned |
+| Step  | Title                                   | Size | Status |
+| ----- | --------------------------------------- | ---- | ------ |
+| M5.1  | Maintenance                             | S    | done   |
+| M5.2  | Examenprogramma catalogue               | L    | done   |
+| M5.3  | Suggested onderwerpen, yearly update    | L    | done   |
+| M5.4  | Data model, rights and periodes (core)  | L    | done   |
+| M5.5  | Instellingen › Eindtermen               | L    | done   |
+| M5.6  | Instellingen › Doorlopende leerlijn     | L    | done   |
+| M5.7  | Toets bewerken and Nieuwe toets         | L    | done   |
+| M5.8  | Onderwerpen on questions and opdrachten | L    | done   |
+| M5.9  | Results in the Toetsoverzicht           | L    | done   |
+| M5.10 | Leerlingprofiel and rapport             | L    | done   |
+| M5.11 | Last changes before 1.5.0               | M    | done   |
+| M5.12 | Demo, docs and release 1.5.0            | M    | done   |
 
 ## 4. Steps
 
@@ -652,7 +665,7 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
 
 **Goal:** the demo and the README show M5, and 1.5.0 is released.
 
-**Decisions:** 30, 31, 64, 182, 183, 184.
+**Decisions:** 30, 31, 64, 127, 182 to 184, 192 to 202.
 
 **Sub-tasks:**
 
@@ -675,7 +688,8 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
 
 - **b.** README (decision 182, below), release notes (older apps, what a sectie does first), `docs/manual-test.md`.
 - **c.** The user's manual test on a copy of real data, also two PCs in one folder.
-- **d.** `/step-finish`, tag (M5 decision 30); the version is 1.5.0 since M5.4 (decision 76). Then `/milestone-closeout`.
+- **d.** `/step-finish`; the version is 1.5.0 since M5.4 (decision 76). As the last commit before the merge: the real day of the release in
+  `ui/src/changelog/wat-is-nieuw.md` (decision 199). Then the merge, the tags (decision 30), the release, and `/milestone-closeout`.
 
 **README, "Zo ziet het eruit"** (decision 182). The images come from `ui/e2e/readme-shots.spec.ts` (`npm run readme:shots`),
 on the demo. The order, each with a short text:

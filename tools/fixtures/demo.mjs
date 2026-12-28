@@ -8,8 +8,9 @@
 //   3. the exams and scores of each year (decision 34): every student has an ability that drifts
 //      a little per year and an R/T1/T2/I profile, which give the points.
 //
-// The grade this file computes (`gradeEstimate`) only steers the moves; it is never written. The
-// app computes every grade it shows with `maatwerk-grades` from the points written here.
+// The grade this file computes (`gradeEstimate`) only steers the moves. The app
+// computes every grade it shows with `maatwerk-grades` from the points written here. The one
+// exception is `berekend` of the overwritten grade (`enterPartly`), which the app compares with its own.
 //
 // `buildDemo()` returns the model (for the checks in generate.test.mjs); `generateDemo(root)`
 // writes it and returns a short summary for the user's check (stop 0).
@@ -32,6 +33,14 @@ import {
   VOORNAMEN_X,
   opdrachtTyp,
 } from './demo-content.mjs';
+import {
+  PERIODES,
+  linkQuestions,
+  opdrachtOnderwerpen,
+  periodeBovenbouw,
+  periodeOnderbouw,
+  writeOnderwerpen,
+} from './demo-onderwerpen.mjs';
 import { placeExams, schoolVakken, WIS_OB } from './vakken.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -48,7 +57,9 @@ export const DEMO_YEARS = [
 const CURRENT = DEMO_YEARS.length - 1;
 /** In the current year only periods up to this one are scored (decision 34: mid-year). */
 const CURRENT_LAST_PERIOD = 2;
-const SEED = 2027;
+const SEED = 2050;
+/** The observaties have their own numbers: other observaties change no student and no score. */
+const SEED_OBS = 2028;
 const t0 = (y) => Date.UTC(2021 + y, 8, 1, 8, 0, 0); // 1 September of school year y
 const ADMIN = 'admin';
 
@@ -269,7 +280,7 @@ export function newStudent(ctx, level, jl, { abilityMean, wis } = {}) {
     geslacht,
     ability: gauss(r, abilityMean ?? ABILITY_MEAN[level], 0.7),
     rtti,
-    habit: r.pick(OBSERVATIES).id,
+    habit: (ctx.rObs ?? r).pick(OBSERVATIES).id,
     level,
     jl,
     letter: null,
@@ -531,10 +542,12 @@ export function makeQuestions(r, count) {
 }
 
 /**
- * Observaties offered on an exam, of its vakken and jaarlaag: those of its topic first, then the
- * general ones; the one for good work stays in (M3 decision 115).
+ * Observaties offered on an exam, of its vakken and jaarlaag: those of its topic, the one for good work,
+ * and then in turn one of each category (M3 decision 115, M5 decision 183). Which ones depends on the
+ * topic only, so the toets offers the same every year.
  */
 const OBS_PER_EXAM = 8;
+const OBS_TURNS = ['vakspecifiek', 'metacognitief', 'basis', 'gedrag'];
 function examObs(vakken, jl, topic) {
   const fits = OBSERVATIES.filter(
     (o) =>
@@ -543,9 +556,21 @@ function examObs(vakken, jl, topic) {
       (!o.topics || o.topics.includes(topic)) &&
       !o.not?.includes(topic),
   );
-  const first = fits.filter((o) => o.topics || o.weak === 0);
-  const general = fits.filter((o) => !first.includes(o));
-  return [...first, ...general].slice(0, OBS_PER_EXAM).map((o) => o.id);
+  const first = fits.filter((o) => o.topics || o.id === 'obs-demo-netjes');
+  // 17 is a start value with a good mix for the first toetsen, the ones in the README.
+  const own = prng([...`${jl} ${topic}`].reduce((a, c) => (a * 31 + c.codePointAt(0)) | 0, 17));
+  const rest = OBS_TURNS.map((cat) =>
+    shuffle(
+      own,
+      fits.filter((o) => o.cat === cat && !first.includes(o)),
+    ),
+  );
+  const out = [...first];
+  for (let i = 0; out.length < OBS_PER_EXAM && rest.some((l) => l.length); i++) {
+    const o = rest[i % rest.length].shift();
+    if (o) out.push(o);
+  }
+  return out.slice(0, OBS_PER_EXAM).map((o) => o.id);
 }
 
 function examOpdrachten(opdrachten, obsIds, vakken, jl) {
@@ -602,12 +627,13 @@ function yearExams(ctx, y, opdrachten) {
           vakken: [WIS_OB],
           n_term: [1, 1.2, 1, 0.9, 1.1, 1][k],
           weging: k % 3 === 2 ? 2 : 1,
-          periode: String(1 + Math.floor(k / 2)),
+          periode: String(periodeOnderbouw(k)),
           type: 'regular',
           structureMode: 'roman',
           questions: makeQuestions(r, r.int(10, 14)),
           obs_ids: obs,
           difficulty: PITCH.OB + gauss(r, 0, 0.16),
+          _onderwerpen: { key: jl, topic },
           _toets: k + 1,
           _groups: (g) => g.kind === 'class' && g.jl === jl && kind.levels.includes(g.level),
         });
@@ -631,12 +657,13 @@ function yearExams(ctx, y, opdrachten) {
             n_term: [1, 1.1, 1, 1][k],
             weging: k === 3 ? 2 : 1,
             weging_se: k === 3 ? 3 : 2,
-            periode: String([1, 1, 2, 3][k]),
+            periode: String(periodeBovenbouw(k)),
             type: 'pta',
             structureMode: 'roman',
             questions: makeQuestions(r, r.int(12, 16)),
             obs_ids: obs,
             difficulty: PITCH[code] + gauss(r, 0, 0.16),
+            _onderwerpen: { key: code, topic },
             _toets: k + 1,
             _groups,
           }),
@@ -662,6 +689,13 @@ function yearExams(ctx, y, opdrachten) {
     }
   }
   for (const e of exams) {
+    if (e._onderwerpen)
+      e.questions = linkQuestions(e.questions, {
+        ...e._onderwerpen,
+        vakken: e.vakken,
+        schoolsoorten: e.schoolsoort,
+        seed: e.id,
+      });
     e.difficulty += meanAbility(ctx.year, ctx.year.groups.filter(e._groups));
     const ops = examOpdrachten(opdrachten, e.obs_ids, e.vakken, e.jaarlaag);
     if (Object.keys(ops).length) e.opdrachten = ops;
@@ -755,17 +789,30 @@ function lostPerRtti(exam, scores) {
   return out;
 }
 
-/** The observaties of a student on an exam: those of its topic and of the points they lost. */
+/** "Tijd niet goed verdeeld" is about the last questions, and only true without points there. */
+const LATE = 'obs-demo-tijd';
+const lastQuestions = (exam) => exam.questions.slice(-2);
+
+/**
+ * The observaties of a student on an exam: those of its topic and of the points they lost. Each must
+ * be true for the student (M5 decision 195): good work stands alone, and a skill needs a lost point.
+ */
 function pickObs(r, s, exam, grade, scores) {
   const { chance, most } = OBS_CHANCE[s.jl <= 3 ? 'onderbouw' : 'bovenbouw'];
   if (!r.chance(chance[grade < 5.5 ? 0 : grade < 7 ? 1 : 2])) return null;
   const offered = OBSERVATIES.filter((o) => exam.obs_ids.includes(o.id));
-  const good = offered.find((o) => o.weak === 0);
-  if (good && grade >= 7.5 && r.chance(0.6)) return [good.id];
+  const good = offered.filter((o) => o.weak === 0);
+  if (good.length && grade >= 7.5 && r.chance(0.6)) return [r.pick(good).id];
   const lost = lostPerRtti(exam, scores);
   const weight = (o) =>
-    o.weak * (0.15 + lost[o.rtti]) * (o.topics ? 2.2 : 1) * (o.id === s.habit ? 3 : 1);
-  let pool = offered.filter((o) => o.weak > 0);
+    o.weak *
+    (0.15 + lost[o.rtti]) *
+    (o.topics || o.id === LATE ? 2.2 : 1) *
+    (o.id === s.habit ? 3 : 1);
+  const late = lastQuestions(exam).every((q) => !Number(scores[q.id]));
+  let pool = offered.filter(
+    (o) => o.weak > 0 && (o.cat === 'gedrag' || lost[o.rtti] > 0) && (o.id !== LATE || late),
+  );
   const n = grade < 5.5 ? r.int(most - 1, most) : grade < 7 ? r.int(1, most - 1) : 1;
   const out = [];
   while (out.length < n && pool.length) {
@@ -774,8 +821,12 @@ function pickObs(r, s, exam, grade, scores) {
     out.push(o.id);
     pool = pool.filter((c) => c !== o);
   }
-  return out.sort();
+  return out.length ? out.sort() : null;
 }
+
+/** Who missed a toets. More for the one with an inhaal, so that it has a few students. */
+const ABSENT = 0.03;
+const ABSENT_INHAAL = 0.08;
 
 /** Scores the year's exams; returns score records and each student's grade estimates. */
 function scoreYear(ctx, y, exams) {
@@ -852,7 +903,7 @@ function scoreYear(ctx, y, exams) {
     const away = [];
     const taught = lessons(year, exam);
     for (const s of takers) {
-      if (r.chance(0.03)) {
+      if (r.chance(exam._toets === 3 && s.jl <= 3 ? ABSENT_INHAAL : ABSENT)) {
         away.push(s.id);
         continue;
       }
@@ -860,8 +911,10 @@ function scoreYear(ctx, y, exams) {
       const grade = gradeEstimate(exam, scores);
       const record = rec(s.id);
       record.scores[exam.id] = scores;
-      const obs = pickObs(r, s, exam, grade, scores);
+      const obs = pickObs(ctx.rObs, s, exam, grade, scores);
       if (obs) record.observations[exam.id] = obs;
+      // Empty, not wrong: `N` counts as the 0 points that were there, so no grade changes.
+      if (obs?.includes(LATE)) for (const q of lastQuestions(exam)) scores[q.id] = 'N';
       addGrade(s.id, exam, grade);
     }
     absent.set(exam.id, away);
@@ -920,12 +973,57 @@ function scoreYear(ctx, y, exams) {
   return { records, resits, averages };
 }
 
+/**
+ * A toets that its docent is still entering (M5 decision 182): the group's list, by achternaam as in
+ * Scores invoeren, is filled for about three quarters, with two empty rows in between. The next
+ * row is half filled and below it there is nothing. One grade is overwritten by the docent.
+ */
+const PARTLY = { exam: '1-h-t4', group: 'H1Awi', filled: 0.75, empty: [0.3, 0.55] };
+function enterPartly(year) {
+  const exam = year.exams.find((e) => e.id === examId('wi', PARTLY.exam, year.name));
+  const group = year.groups.find((g) => g.name === PARTLY.group);
+  const nl = (a, b) => a.localeCompare(b, 'nl', { sensitivity: 'base' });
+  const rows = year.students
+    .filter((s) => group.student_ids.includes(s.id))
+    .sort((a, b) => nl(a.achternaam, b.achternaam) || nl(a.voornaam, b.voornaam));
+  const record = (s) => year.records.get(s.id);
+  const made = (s) => record(s)?.scores[exam.id];
+  const from = Math.round(rows.length * PARTLY.filled);
+  const active = rows.findIndex((s, i) => i >= from && made(s));
+  // Whoever was away has an empty row already; two in all.
+  const empty = rows.slice(0, active).flatMap((s, i) => (made(s) ? [] : [i]));
+  for (const f of PARTLY.empty) {
+    const i = Math.round(rows.length * f);
+    if (empty.length < 2 && !empty.includes(i)) empty.push(i);
+  }
+  rows.forEach((s, i) => {
+    if (!made(s) || (i < active && !empty.includes(i))) return;
+    const rec = record(s);
+    const scores = rec.scores[exam.id];
+    delete rec.observations[exam.id];
+    delete rec.scores[exam.id];
+    if (i !== active) return;
+    const done = exam.questions.slice(0, Math.ceil(exam.questions.length / 2));
+    rec.scores[exam.id] = Object.fromEntries(done.map((q) => [q.id, scores[q.id]]));
+  });
+  // Just below 5,5: the docent gives the student the voldoende.
+  const grade = (s) => gradeEstimate(exam, made(s));
+  const near = rows
+    .slice(0, active)
+    .filter((s) => made(s) && grade(s) < 5.4)
+    .reduce((a, b) => (grade(b) > grade(a) ? b : a));
+  record(near).overrides = {
+    [exam.id]: { cijfer: 5.5, berekend: round1(grade(near)) },
+  };
+  year.partly = { exam: exam.id, group: group.name, rows: rows.map((s) => s.id), active, empty };
+}
+
 // ── The whole model ─────────────────────────────────────────────────────────────────────────────
 
 /** Builds the demo school in memory (nothing written). */
 export function buildDemo() {
   const r = prng(SEED);
-  const ctx = { r, nextId: 210001, havoVwo: 0 };
+  const ctx = { r, rObs: prng(SEED_OBS), nextId: 210001, havoVwo: 0 };
 
   const opdrachten = OPDRACHTEN.map((o, i) => ({
     id: `opdracht_${t0(0) + 500 + i}`,
@@ -935,6 +1033,7 @@ export function buildDemo() {
     vakken: o.vakken,
     jaarlagen: o.jaarlagen,
     observaties: o.obs,
+    ...(o.onderwerpen.length && { onderwerpen: opdrachtOnderwerpen(o.vakken, o.onderwerpen) }),
     _meta: meta(t0(i % 4) + i * 86_400_000, DOCENTEN[i % 3].id),
     source: o,
   }));
@@ -973,7 +1072,10 @@ export function buildDemo() {
     placeExams(year.exams, year.groups.map(groupFile), demoSchool().secties);
     year.records = records;
     year.averages = averages;
-    if (year.y === CURRENT) break;
+    if (year.y === CURRENT) {
+      enterPartly(year);
+      break;
+    }
 
     // Moves into the next year (decision 32).
     const hv2 = year.students.filter((s) => s.level === 'HV' && s.jl === 2);
@@ -1157,7 +1259,7 @@ function writeBerichten(root, model) {
 }
 
 function examFile(e) {
-  const { _groups, _toets, difficulty, ...rest } = e;
+  const { _groups, _toets, _onderwerpen, difficulty, ...rest } = e;
   return {
     ...rest,
     questions: e.questions.map(({ diff, ...q }) => q),
@@ -1251,7 +1353,8 @@ export function generateDemo(root) {
     schoolsoort: SCHOOLSOORTEN,
     logo: 'afbeeldingen/school-logo.svg',
     watermerk: 'afbeeldingen/school-watermerk.svg',
-    minAppVersion: '1.3.0',
+    minAppVersion: '1.5.0',
+    periodes: PERIODES,
     ...school,
   });
   // Our own drawings (M3 decision 117); the rapport and the app make the black watermark light.
@@ -1263,11 +1366,12 @@ export function generateDemo(root) {
     );
   const by = DOCENTEN[0].id;
   for (const o of [...OBSERVATIES, ...PO_OBSERVATIES]) {
-    const { weak, rtti, topics, not, ...rest } = o;
+    const { cat, weak, rtti, topics, not, ...rest } = o;
     writeJson(root, `observaties/${o.id}.json`, { ...rest, _meta: meta(t0(0), by) });
   }
   writeJson(root, `rubrics/${RUBRIC.id}.json`, { ...RUBRIC, _meta: meta(t0(0), by) });
   writeBerichten(root, model);
+  writeOnderwerpen(root, by);
   for (const [vak, { jaarlagen }] of Object.entries(school.vakken))
     for (const jaarlaag of jaarlagen)
       writeText(

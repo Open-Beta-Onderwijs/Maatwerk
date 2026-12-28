@@ -90,12 +90,13 @@ export function placeTip(
 }
 
 /**
- * Shows tooltips for the `[data-tip]` cells in `root`; `lookup` gives the content of a key.
+ * Shows tooltips for the `[data-tip]` cells in `root`; `lookup` gives the content of a key (and
+ * its cell). A cell that is drawn again while its tooltip shows gets the new content.
  * Returns a function that removes the tooltip and the listeners.
  */
 export function installGradeTips(
   root: HTMLElement,
-  lookup: (key: string) => TipContent | null,
+  lookup: (key: string, cell: HTMLElement) => TipContent | null,
 ): () => void {
   const tip = document.createElement('div');
   tip.className = 'ov-tip';
@@ -106,15 +107,23 @@ export function installGradeTips(
   (root.closest('.dlg-backdrop') ?? document.body).appendChild(tip);
   let current: HTMLElement | null = null;
 
+  // The cell under the pointer can change without a mouse event: Delete, undo, a colleague.
+  const redrawn = new MutationObserver(() => {
+    if (current?.dataset.tip === undefined) hide();
+    else show(current);
+  });
   const hide = () => {
+    redrawn.disconnect();
     tip.hidden = true;
     current?.removeAttribute('aria-describedby');
     current = null;
   };
   const show = (cell: HTMLElement) => {
-    const content = lookup(cell.dataset.tip ?? '');
-    if (!content) return hide();
+    const content = lookup(cell.dataset.tip ?? '', cell);
+    hide();
+    if (!content) return;
     current = cell;
+    redrawn.observe(cell, { attributeFilter: ['data-tip', 'aria-description'] });
     tip.innerHTML = tipHtml(content);
     tip.classList.remove('ov-tip--wide');
     tip.hidden = false;
@@ -153,6 +162,7 @@ export function installGradeTips(
     root.removeEventListener('focusin', over);
     root.removeEventListener('focusout', out);
     root.removeEventListener('scroll', hide, true);
+    redrawn.disconnect();
     tip.remove();
   };
 }

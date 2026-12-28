@@ -463,6 +463,46 @@ test.describe('grade override', () => {
     await expect(page.getByText('Berekend cijfer herstellen')).toBeVisible();
   });
 
+  // M5 decision 182: the README image shows this tooltip, which a native one cannot.
+  test('G22a an overridden grade has a tooltip, also while another row has the focus', async ({
+    page,
+  }) => {
+    await openGrid(page, EXAMS.empty);
+    await typeInto(page, 0, E.cijfer, '6');
+    await select(page, 1, 2);
+    const tip = page.locator('.ov-tip').filter({ visible: true });
+    await expect(tip).toHaveCount(0);
+    await cell(page, 0, E.cijfer).hover();
+    await expect(tip).toContainText('Met de hand overschreven cijfer');
+    await expect(tip).toContainText('Berekend cijfer: ');
+    expect(await selected(page)).toEqual([1, 2]);
+    // Not under the menu, and gone with the overwritten grade.
+    await cell(page, 0, E.cijfer).click({ button: 'right' });
+    await expect(page.getByRole('menuitem', { name: 'Berekend cijfer herstellen' })).toBeVisible();
+    await expect(tip).toHaveCount(0);
+    await page.getByRole('menuitem', { name: 'Berekend cijfer herstellen' }).click();
+    await cell(page, 1, E.cijfer).hover();
+    await cell(page, 0, E.cijfer).hover();
+    await expect(tip).toHaveCount(0);
+    // Restored while the pointer stays on the cell (review M5.12 m2).
+    await typeInto(page, 0, E.cijfer, '6');
+    await cell(page, 1, E.cijfer).hover();
+    await cell(page, 0, E.cijfer).hover();
+    await expect(tip).toHaveCount(1);
+    await expect(cell(page, 0, E.cijfer)).toHaveAttribute('aria-description', /Berekend cijfer: /);
+    await select(page, 0, E.cijfer);
+    await page.keyboard.press('Delete');
+    await expect(cell(page, 0, E.cijfer)).not.toHaveClass(/grade-override/);
+    await expect(tip).toHaveCount(0);
+    await typeInto(page, 0, E.cijfer, '6');
+    await cell(page, 1, E.cijfer).hover();
+    await cell(page, 0, E.cijfer).hover();
+    await expect(tip).toHaveCount(1);
+    await page.keyboard.press('Control+z');
+    await expect(cell(page, 0, E.cijfer)).not.toHaveClass(/grade-override/);
+    await expect(tip).toHaveCount(0);
+  });
+
   test('G22b the menu opens by keyboard and its items are reachable (review 1.0 n45)', async ({
     page,
   }) => {

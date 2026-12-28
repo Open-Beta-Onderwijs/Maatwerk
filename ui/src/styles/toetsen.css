@@ -26,10 +26,12 @@ html[data-theme='dark'] .tlist {
 .tgrid-cell--stack {
   z-index: 3; /* above its tray, whose closed cards lie behind it */
 }
-/* "Periode N" above the first card of a periode */
+/* "Periode N" above the first card of a periode. The text ends above the outline of an open stack,
+   which lies 8 px outside the card (stack-layout.ts). */
 .tgrid-per {
-  height: 20px;
+  height: 24px;
   font-size: 12px;
+  line-height: 14px;
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
