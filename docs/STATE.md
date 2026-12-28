@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-28 (M5.11 started)
+Last updated: 2026-12-28 (M5.11, step-finish)
 Branch: `step/M5.11-last-changes`, from `main` after the merge of the planning (PR #43, no tag)
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
@@ -20,7 +20,8 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 
 ## M5.11 Last changes before 1.5.0
 
-Plan: `PLAN.md`, M5.11 (M5 decisions 158, 170, 172, 173, 176, 178). Runs up to its Stop (numbers and goldens).
+Plan: `PLAN.md`, M5.11 (M5 decisions 158, 170, 172, 173, 176, 178, 185 to 189). The Stop is passed: the user approved the numbers and the look on 2026-12-28. No golden
+changed, and none is approved for a change.
 
 **Done:**
 
@@ -28,16 +29,16 @@ Plan: `PLAN.md`, M5.11 (M5 decisions 158, 170, 172, 173, 176, 178). Runs up to i
 - The demo's observaties (M5 decisions 183 and 184): in `PLAN.md`, M5.12, and `ROADMAP.md`, M7.
 - **a.** `rapport_topics` calculates for all students at once, so the averages of the class once. No number changed, no golden either. The
   block Onderwerpen for 30, 180 and 600 students: 16, 359 and 2926 ms before, 6, 15 and 58 ms after (25 questions of two onderwerpen).
-- **b.** Several archived onderwerpen with one name in a list, none still offered, are one line, at the place of the last one, as with two (the place:
-  provisional, choice of Claude). When another list still offers two of them they stay apart. Numbers: `docs/notes/M5.11-numbers.md`, for the Stop.
+- **b.** Several archived onderwerpen with one name in a list, none still offered, are one line, at the place of the last one, as with two (M5 decision 186). When another list still offers two of them they stay apart. Numbers: `docs/notes/M5.11-numbers.md`, for the Stop.
 - **c.** The subdomeinen stand in the order of their code in the Toetsoverzicht and the rapport too, also for havo and vwo together
   (`onderwerpIndeling`, which the leerlingprofiel uses as well). Order only; no golden changed.
 - **d.** Scoretabel: a vraag that nobody in the class has a score for shows "—" and no diamond. Somebody with `N` has a score, so then it stays
-  0,0. No golden changed.
+  0,0 (M5 decision 187). No golden changed.
 - **e.** The SE average shows from klas 3 on the vmbo (`is_upper` in core, `isUpperSchool` in the UI): on the student and group cards, the card of a combined
-  class and in the groepsoverzicht. On the fixtures only hidden averages appear, none that showed changes. Provisional (choice of Claude): a class,
-  or classes together, with vmbo and havo count as havo, so only the cards of the vmbo students themselves show it.
+  class and in the groepsoverzicht. On the fixtures only hidden averages appear, none that showed changes. A class,
+  or classes together, with vmbo and havo count as havo, so only the cards of the vmbo students themselves show it (M5 decision 188). The groepsoverzicht
+  of a vmbo klas 3 always has the SE column (M5 decision 189).
 
-**Next action:** the Stop: the user's look at the numbers of b, d and e and the PDFs of c and d (`docs/notes/M5.11-numbers.md`). Then sub-task f.
+**Next action:** sub-task f: `docs/manual-test.md` and `/step-finish`.
 
 M5.10 is finished: `docs/archive/M5/state/M5.10.md`, review `docs/reviews/M5.10.md`.
