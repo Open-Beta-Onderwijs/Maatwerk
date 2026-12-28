@@ -244,15 +244,17 @@ export interface RapportTopic {
   classPct: number | null;
 }
 
-/** The block Onderwerpen of one student (M5 decisions 158, 161); `all`: as for `classQuestions`. */
+/**
+ * The block Onderwerpen of every student (M5 decisions 158, 161), in one call: the averages of the
+ * class are calculated once. `links` of a student: the index of theirs; `all`: as for `classQuestions`.
+ */
 export const rapportTopics = (
   exam: Pick<Exam, 'id' | 'kind' | 'questions'>,
-  scores: QuestionScores | null | undefined,
+  links: TopicLinks[],
+  students: { questionScores: QuestionScores; links: number }[],
   all: QuestionScores[],
-  links: TopicLinks,
   telling?: Telling,
-): Record<string, RapportTopic> =>
-  coreCall('rapportTopics', exam, scores ?? null, all, links, telling);
+): Record<string, RapportTopic>[] => coreCall('rapportTopics', exam, links, students, all, telling);
 
 export interface ClassQuestion {
   classAvg: number;

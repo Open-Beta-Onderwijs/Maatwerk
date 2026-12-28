@@ -25,7 +25,10 @@ Plan: `PLAN.md`, M5.11 (M5 decisions 158, 170, 172, 173, 176, 178). Runs up to i
 **Done:**
 
 - The user's wishes for the README (M5 decision 182): in `PLAN.md`, M5.12.
+- The demo's observaties (M5 decisions 183 and 184): in `PLAN.md`, M5.12, and `ROADMAP.md`, M7.
+- **a.** `rapport_topics` calculates for all students at once, so the averages of the class once. No number changed, no golden either. The
+  block Onderwerpen for 30, 180 and 600 students: 16, 359 and 2926 ms before, 6, 15 and 58 ms after (25 questions of two onderwerpen).
 
-**Next action:** sub-task a, one call for the rapporten of all students.
+**Next action:** sub-task b, archived onderwerpen with one name.
 
 M5.10 is finished: `docs/archive/M5/state/M5.10.md`, review `docs/reviews/M5.10.md`.

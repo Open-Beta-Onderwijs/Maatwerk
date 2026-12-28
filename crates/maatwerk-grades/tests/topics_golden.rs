@@ -10,8 +10,8 @@ use maatwerk_grades::Exam;
 use maatwerk_grades::grade::RttiPct;
 use maatwerk_grades::model::QuestionScores;
 use maatwerk_grades::topics::{
-    Links, Telling, TopicAttempt, TopicPoints, TopicResults, pooled_topics, rapport_topics,
-    topic_questions, topic_results,
+    Links, RapportStudent, Telling, TopicAttempt, TopicPoints, TopicResults, pooled_topics,
+    rapport_topics, topic_questions, topic_results,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -192,7 +192,11 @@ fn every_example_of_the_rapport() {
         let input: RapportInput = serde_json::from_value(case["input"].clone()).unwrap();
         let all: Vec<_> = input.class.iter().collect();
         for (name, telling) in TELLINGEN {
-            let got = rapport_topics(&input.exam, &input.scores, &all, &input.links, telling);
+            let student = RapportStudent {
+                scores: &input.scores,
+                links: &input.links,
+            };
+            let got = &rapport_topics(&input.exam, &[student], &all, telling)[0];
             let read =
                 |v: Value| -> BTreeMap<String, RapportLine> { serde_json::from_value(v).unwrap() };
             assert_eq!(
