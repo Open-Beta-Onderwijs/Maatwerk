@@ -10,22 +10,30 @@ table and the intake list. How work runs: `docs/process/README.md`.
 
 ## Milestones
 
-| Milestone | Version | Theme                                         | Status                                                    |
-| --------- | ------- | --------------------------------------------- | --------------------------------------------------------- |
-| M1        | 1.1     | README and demo                               | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`)    |
-| M2        | 1.2     | Second admin login                            | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`)    |
-| M3        | 1.3     | Vakken (with the layout of M4)                | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`)    |
-| M4        | -       | Layout of Leerlingen, Groepen and Toetsen     | merged into M3 (2026-12-20, M3 decision 31)               |
-| M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | current: planned 2026-12-25, steps M5.1-M5.11 (`PLAN.md`) |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                                                   |
-| M7        | 1.7     | Exam composer                                 | to plan                                                   |
-| M8        | 1.8     | Exam versions, answer sheets and scan grading | to plan                                                   |
+| Milestone | Version | Theme                                                  | Status                                                    |
+| --------- | ------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| M1        | 1.1     | README and demo                                        | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`)    |
+| M2        | 1.2     | Second admin login                                     | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`)    |
+| M3        | 1.3     | Vakken (with the layout of M4)                         | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`)    |
+| M4        | -       | Layout of Leerlingen, Groepen and Toetsen              | merged into M3 (2026-12-20, M3 decision 31)               |
+| M5        | 1.5     | Eindtermen and Doorlopende leerlijn                    | current: planned 2026-12-25, steps M5.1-M5.12 (`PLAN.md`) |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes            | to plan                                                   |
+| M7        | 1.7     | Observaties and Onderwerpen together                   | to plan                                                   |
+| M8        | 1.8     | Opmerkingen on questions and exams                     | to plan                                                   |
+| M9        | 1.9     | Across vakken: leerlijn and Andere vakken              | to plan                                                   |
+| M10       | 1.10    | Periode- and jaarrapporten                             | to plan                                                   |
+| M11       | 1.11    | Jaarovergang, new school and help                      | to plan; ships before 2027-08-01                          |
+| M12       | 1.12    | Opdrachten editor                                      | to plan                                                   |
+| M13       | 1.13    | Exam composer (was M7)                                 | to plan                                                   |
+| M14       | 1.14    | Exam versions, answer sheets and scan grading (was M8) | to plan                                                   |
+| M15       | 1.15    | Data dashboard over all secties                        | to plan                                                   |
 
-Order set in the intake chat of 2026-12-19 (`docs/archive/M1/PLAN.md` decision 20). Each
+Order set in the intake chat of 2026-12-19 (`docs/archive/M1/PLAN.md` decision 20). M7-M12 and M15 were
+added on 2026-12-28 and the old M7 and M8 became M13 and M14 (M5 decision 177); older documents use the old numbers. Each
 milestone's details are worked out in its own planning chat; the scopes below are the user's
 starting points.
 
-### Milestone scopes (M2-M8)
+### Milestone scopes (M2-M15)
 
 - **M2 Second admin login (1.2):** a second admin with exactly the same rights as the first.
   A second login for the same admin account may be enough. Small; early because one admin is
@@ -49,8 +57,8 @@ starting points.
   periode. Both link to opdrachten and exam questions, with results per onderwerp in the
   Toetsoverzicht, the leerlingprofiel and the rapport. Also a new layout of Toets bewerken and Nieuwe
   toets with a Type per question (open, MC), and a yearly update list. Planned 2026-12-24/25
-  (`PLAN.md` decisions 35-88). Later: onderwerpen on observaties and rubrics, opdracht suggestions per
-  onderwerp, suggested onderwerpen for other vakken, the new examenprogramma's (first cohorts 2027 and
+  (`PLAN.md` decisions 35-88). Later: onderwerpen on observaties and opdrachten by
+  onderwerp score (M7), onderwerpen on rubrics, suggested onderwerpen for other vakken, the new examenprogramma's (first cohorts 2027 and
   2029).
 - **M6 Beoordeling (1.6):** other taxonomies next to RTTI (for example OBIT and Bloom), and
   other grading schemes next to the N-term (for example cesuur, goed per punt, fout per punt,
@@ -59,14 +67,55 @@ starting points.
   greyed places for OBIT, Bloom, Geen and Cesuur in Nieuwe toets and Toets bewerken (M5 decisions 61, 138).
   Nieuwe poging ("Poging toevoegen") gets an option for another cijferbepaling, such as Cesuur, for that poging;
   the taxonomie is the same for all pogingen of an exam (user, 2026-12-26).
-- **M7 Exam composer (1.7):** compose exam questions and whole exams with the existing editor.
+  The RTTI tabs and graphs everywhere follow the taxonomy of the toets (user, 2026-12-28). A sectie will usually
+  choose one for all its toetsen. Where toetsen with different taxonomies meet: never one average over two
+  taxonomies; a view shows one at a time, with a switch when there are more. Which one shows first is for the planning.
+- **M7 Observaties and Onderwerpen together (1.7):** with onderwerpen in place, an observatie is about a skill that does
+  not belong to one onderwerp. Changes the data format.
+  - Every observatie gets one of four categories: Gedragsobservaties (homework, attitude in class), Basisvaardigheden
+    (lezen, schrijven, rekenen), Metacognitieve vaardigheden (not checking whether the question is answered, not seeing
+    that 1000 km/h is too fast for a runner) and Vakspecifieke overkoepelende vaardigheden (significantie,
+    rekenfouten). What happens to the existing observaties is for the planning.
+  - An optional link from an observatie to an onderwerp, for example significantie to the Vaardigheden of natuurkunde.
+  - Archiving: an observatie in use cannot be deleted, but can go to the archive. The archive is an extra filter.
+  - Scores invoeren shows the emoji and the name, slanted like the rubric categories of a PO; now only the emoji.
+  - The tabs Onderwerpen and Observaties of the overviews become one, also showing observaties with a linked
+    onderwerp. The groepsoverzicht has no tab Onderwerpen yet, so its results are new numbers.
+  - Opdrachten assigned by result: "Onderwerp onder … %" next to "Cijfer onder …".
+- **M8 Opmerkingen on questions and exams (1.8):** comments on an individual question or on an exam as a whole,
+  optionally shown to students. For the planning: is a comment about one student, about the whole class, or both; where
+  students see it (the rapport is the likely place); and the border with Berichten, which teachers already use about an
+  exam. Changes the data format.
+- **M9 Across vakken (1.9):**
+  - **Leerlijn between secties:** a preferred order between onderwerpen of different vakken: Differentiëren (wiskunde B)
+    after Snelheid bepalen met raaklijn (natuurkunde), Krachten (natuurkunde) after Goniometrische functies (wiskunde B).
+    How is open; a sectie reads only its own lists now.
+  - **Leerling overview, tab Andere vakken:** graphs of the averages of the current year per vak, which open to the
+    exam results (grades), never points; also onderwerpen, observaties and shared observaties (user, 2026-12-28).
+    The admin gets a switch for it. This changes a privacy rule: a teacher never reads the scores of another vak
+    (`docs/reference/rights.md`, ADR-0006). The core has to give out only these results, not the score files, and the
+    school may have to approve, so ask early.
+- **M10 Periode- and jaarrapporten (1.10):** the sectievoorzitter or secretaris makes a report over a periode or a year,
+  with chosen graphs and own text. After M6 and M7, so it shows their results.
+- **M11 Jaarovergang, new school and help (1.11):** wizards Jaarovergang and Opzetten nieuwe school for the admins, a
+  Rondleiding for new users, and FAQ / Help in the user menu. With the new wiskunde vmbo from the intake. **Ships before
+  2027-08-01,** the start of the next school year; if it gets late, it moves forward in the order.
+- **M12 Opdrachten editor (1.12):** right before the composer, which uses the same editor.
+  - `lib.typ`: a few more standard Typst modules, three more styles for the existing blocks (a sectie chooses), Goed-,
+    Fout- and Deels-blokken, and an own module for simple plots of functions (wiskunde). An opdracht with a changed
+    copy of `lib.typ` does not get these by itself (ADR-0002).
+  - A mode that swaps the code editor for a simple WYSIWYG editor; the PDF view stays. After the blocks, which it has
+    to know. The riskiest item: start with a trial, and keep Typst code it cannot show intact as a code block.
+- **M13 Exam composer (1.13):** compose exam questions and whole exams with the existing editor.
   Questions carry metadata (points, taxonomy level, onderwerp from M5, and more), so an exam
   is imported into the grading part automatically. Design in its planning chat.
-- **M8 Exam versions, answer sheets and scan grading (1.8):** multiple-choice questions
+- **M14 Exam versions, answer sheets and scan grading (1.14):** multiple-choice questions
   shuffled into versions; an answer sheet printed per student by name; students answer on
   paper; the scanned PDF is graded by Maatwerk. Open questions stay graded by hand. Makes
   diagnostic exams (multiple choice only) possible, for students' insight into where they
   stand. Design in its planning chat.
+- **M15 Data dashboard (1.15):** data analysis over all secties and vakken, probably with its own login. Builds on the
+  rights of M9.
 
 ## Intake
 
@@ -82,18 +131,18 @@ that maintenance step; everything else stays open for later.
   decisions 109, 121), but no screen offers it.
 - **An onderwerp or own domein back from the archive (M5.5; proposed by Claude, not decided):** no screen shows the
   archive. Now only loading the suggestion or copying again brings one back.
-- **New wiskunde vmbo in the catalogue (user, 2026-12-25; M5 decision 81):** vakcode 1156, Staatscourant
+- _M11._ **New wiskunde vmbo in the catalogue (user, 2026-12-25; M5 decision 81):** vakcode 1156, Staatscourant
   2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
   **must ship before August 2027**. SLO keeps the new programmes in `slonl/curriculum-fo`, in another
   format than the current ones, so the generator needs a second reader.
-- **Scoretabel of the rapport: "—" for a vraag nobody has a score for (user, 2026-12-27; M5 decision 170):** now it says
+- _Step M5.11._ **Scoretabel of the rapport: "—" for a vraag nobody has a score for (user, 2026-12-27; M5 decision 170):** now it says
   "0,0 / 4 (0%)". The block Onderwerpen says "—" already. Changes a number that exists and the goldens that show it, so a
   separate change.
-- **The rapporten of a whole jaarlaag at once (review M5.10 m1):** the block Onderwerpen calculates the averages of the class again for
+- _Step M5.11._ **The rapporten of a whole jaarlaag at once (review M5.10 m1):** the block Onderwerpen calculates the averages of the class again for
   every student, in the window itself. A class takes 0,05 s, 180 students 0,6 s, 600 students 9 s. One call for all students in
-  `maatwerk-grades`, without another number; needs the user's OK for the function.
-- **Three archived onderwerpen with one name in a list (review M5.10 m2):** at three places in the list and none still offered, they stay three
-  lines, although the name decides (M5 decision 158). Joining them changes a number in that rare case, so the user decides.
+  `maatwerk-grades`, without another number; the user said yes (M5 decision 176).
+- _Step M5.11._ **Three archived onderwerpen with one name in a list (review M5.10 m2):** at three places in the list and none still offered, they stay three
+  lines, although the name decides (M5 decision 158). Joining them changes a number in that rare case; the user said yes (M5 decision 176) and sees the numbers first.
 - **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
   folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
