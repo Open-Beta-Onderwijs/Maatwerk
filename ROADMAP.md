@@ -77,6 +77,8 @@ starting points.
     that 1000 km/h is too fast for a runner) and Vakspecifieke overkoepelende vaardigheden (significantie,
     rekenfouten). What happens to the existing observaties is for the planning.
   - An optional link from an observatie to an onderwerp, for example significantie to the Vaardigheden of natuurkunde.
+  - The demo: once opdrachten can be assigned by onderwerp score, replace the few observaties about an onderwerp that it still has by
+    onderwerpen, and link their opdrachten to the onderwerp (M5 decision 184).
   - Archiving: an observatie in use cannot be deleted, but can go to the archive. The archive is an extra filter.
   - Scores invoeren shows the emoji and the name, slanted like the rubric categories of a PO; now only the emoji.
   - The tabs Onderwerpen and Observaties of the overviews become one, also showing observaties with a linked

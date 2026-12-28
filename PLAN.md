@@ -201,6 +201,7 @@ number, date, "user" or "Claude (tell the user)".
 | 181 | (2026-12-28) **M9 also gets a profielkeuzerapport.** Its content, and who makes it, are for the planning of M9                                                                                                                                                                                                                                                                                                                                                                                                                   | user                                                                                             |
 | 182 | (2026-12-28) **The README images for 1.5.0:** a new first image of the Toetsen overview, Scores invoeren half filled in with an overwritten grade, new images of the Onderwerpen and the doorlopende leerlijn, and another order. "Wat Maatwerk doet" names both. The list is in M5.12, sub-task b; built there, not in M5.11                                                                                                                                                                                                    | user                                                                                             |
 | 183 | (2026-12-28) **The observaties of the demo follow the narrower definition of M7** (`ROADMAP.md`: an observatie is about a skill, not an onderwerp). In M5.12, sub-task a. The README changes of decision 182 wait for M5.12 too                                                                                                                                                                                                                                                                                                  | user (that only the content of the demo changes: the reading of Claude, tell the user)           |
+| 184 | (2026-12-28) **The demo keeps a few observaties about an onderwerp until M7,** those that its opdrachten need, so that "Van observatie naar opdracht" stays as rich as it is now. The others follow the definition of M7. Assigning opdrachten by onderwerp score only comes in M7, which then replaces them. Adds to decision 183                                                                                                                                                                                               | user                                                                                             |
 
 ## 2. Working rules
 
@@ -646,7 +647,7 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
 
 **Goal:** the demo and the README show M5, and 1.5.0 is released.
 
-**Decisions:** 30, 31, 64, 182, 183.
+**Decisions:** 30, 31, 64, 182, 183, 184.
 
 **Sub-tasks:**
 
@@ -662,9 +663,10 @@ explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
   that I've defined what observations should be a bit more narrow (see M7), I'd like you to update the observations in the demo according to
   that". The reading of Claude, not a decision of the user: only the content changes (`tools/fixtures/demo-content.mjs`: `OBSERVATIES`,
   `PO_OBSERVATIES`, the `obs` of the opdrachten, and what uses them). The four categories, the link to an onderwerp and the archive are
-  features of M7 and are not built here. An observatie about an onderwerp becomes an onderwerp where that fits, so this goes together with the
-  onderwerpen of the demo, before the pre-rendered rapporten and the README images. The list of old and new observaties goes to the
-  user before it is final.
+  features of M7 and are not built here. An observatie about an onderwerp becomes an onderwerp where that fits, except a few that the opdrachten need (decision 184, the
+  user's): assigning opdrachten by onderwerp score ("Onderwerp onder … %") only comes in M7. Which ones stay is chosen here. So this goes together
+  with the onderwerpen of the demo, before the pre-rendered rapporten and the README images. The list of old and new observaties, with
+  the ones that stay, goes to the user before it is final.
 
 - **b.** README (decision 182, below), release notes (older apps, what a sectie does first), `docs/manual-test.md`.
 - **c.** The user's manual test on a copy of real data, also two PCs in one folder.
