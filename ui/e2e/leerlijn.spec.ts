@@ -159,6 +159,59 @@ test('Introductie, Herhaling, own and partly chosen (sub)domeinen', async ({ pag
   );
 });
 
+// M5 decision 196: white on white in a subdomein inside its domein, so the label had no shape.
+test('an onderwerp has a visible shape in every block, light and dark', async ({ page }) => {
+  await open(page, {
+    hoofdstukken: (id) => [
+      // C around C1, dom-1 around sub-1 and sub-2; the second time all of it is a herhaling.
+      hs(
+        'hs-1',
+        'Eerst',
+        '4',
+        [1],
+        [
+          id('Eenparige beweging'),
+          id('Energiebehoud'),
+          id('Grafieken en diagrammen'),
+          'ow-e2',
+          'ow-e4',
+        ],
+      ),
+      hs(
+        'hs-2',
+        'Later',
+        '5',
+        [1],
+        [id('Eenparige beweging'), id('Energiebehoud'), 'ow-e2', 'ow-e4'],
+      ),
+    ],
+  });
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+    const chips = await paneel(page)
+      .locator('.ll-kaart .ll-chip')
+      .evaluateAll((els) =>
+        els.map((el) => {
+          const { backgroundColor, borderTopColor } = getComputedStyle(el);
+          const om = el.parentElement!.closest('.ll-deel, .ll-kaart')!;
+          const none = 'rgba(0, 0, 0, 0)';
+          return {
+            naam: el.textContent,
+            eigen: el.classList.contains('ll-chip--eigen'),
+            genest: !!om.parentElement!.closest('.ll-deel'),
+            zichtbaar:
+              borderTopColor !== none ||
+              ![none, getComputedStyle(om).backgroundColor].includes(backgroundColor),
+          };
+        }),
+      );
+    // Both kinds, in a block inside a block.
+    for (const eigen of [false, true])
+      expect(chips.some((c) => c.genest && c.eigen === eigen)).toBe(true);
+    expect(chips.filter((c) => !c.zichtbaar)).toEqual([]);
+  }
+});
+
 test('a new onderwerp goes where the tooltip says', async ({ page }) => {
   const [d1, g1] = [itemVan('D1'), itemVan('G1')];
   await open(page);

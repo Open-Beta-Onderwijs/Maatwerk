@@ -244,6 +244,16 @@
 .ll-deel .ll-deel {
   background: var(--surface);
 }
+/* On that white block an onderwerp has its own colour again, as directly on a card. */
+.ll-deel .ll-deel .ll-chip {
+  background-color: var(--accent-soft);
+}
+.ll-deel .ll-deel .ll-chip--eigen {
+  background-color: var(--eigen-soft);
+}
+.ll-deel .ll-deel .ll-chip--herhaling {
+  background-color: transparent;
+}
 .ll-deel__kop {
   display: flex;
   align-items: baseline;
