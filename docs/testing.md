@@ -168,8 +168,10 @@ vakken of a combination (last year, `5v wisa1` and `5v wisc1`), cluster groups (
 only a total, a PO, weging 0, n-term 0 and 2,5, three wrongly typed scores (`HV303`), an inhaaltoets
 with other questions and a link to a deleted opdracht. `demo` = the public demo's made-up wiskunde sectie
 (`demo.mjs`, `demo-content.mjs`; PLAN.md M1.1): six school years up to 2026-2027, about 850
-students a year who keep their id while moving through the classes, about 5900 files, checked by
-`demo.test.mjs`. `manifest.json` pins a SHA-256 over the generated
+students a year who keep their id while moving through the classes, about 6200 files, checked by
+`demo.test.mjs`. Its onderwerpen and leerlijnen are in `demo-onderwerpen.mjs`: the suggestions of the catalogue in the bovenbouw (so
+an update of the catalogue changes this fixture), own domeinen in the onderbouw. One toets, 1.4 of `H1Awi`, is entered for three quarters
+and has one overwritten grade. `manifest.json` pins a SHA-256 over the generated
 tree (`npm test` checks it). Edge cases: bonus and diagnostic questions, `N`, invalid and
 missing scores, a resit chain with another structure, cluster groups, empty and one-student
 exams, diacritics, apostrophes, tussenvoegsels, a very long name, Typst-special characters

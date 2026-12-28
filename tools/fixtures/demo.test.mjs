@@ -8,7 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { BOVENBOUW_TOPICS, DOCENTEN, OBSERVATIES, ONDERBOUW_TOPICS } from './demo-content.mjs';
-import { DEMO_YEARS, buildDemo, generateDemo } from './demo.mjs';
+import { PERIODES, TOETS_ONDERWERPEN } from './demo-onderwerpen.mjs';
+import { DEMO_YEARS, buildDemo, generateDemo, gradeEstimate } from './demo.mjs';
 
 const model = buildDemo();
 const VWO = new Set(['V', 'G']);
@@ -386,6 +387,144 @@ test('every docent teaches the schoolsoorten of their groups; the demo docent ha
       );
   const h1a = model.years.at(-1).groups.find((g) => g.name === 'H1Awi');
   assert.equal(docent(h1a.docenten[0]).rol, 'docent');
+});
+
+/** The files of a folder, by their id. */
+const folder = (dir) =>
+  new Map(fs.readdirSync(path.join(root, dir)).map((f) => [f.slice(0, -5), read(`${dir}/${f}`)]));
+
+test('onderwerpen: loaded in the bovenbouw, own domeinen in the onderbouw (M5 decision 64)', () => {
+  const lijsten = folder('eindtermen');
+  assert.deepEqual([...lijsten.keys()].sort(), [
+    '1024_havo',
+    '1024_vwo',
+    '1025_havo',
+    '1025_vwo',
+    '1026_vwo',
+    '1027_vwo',
+    'x-wisob_havo',
+    'x-wisob_vwo',
+  ]);
+  const ids = [...lijsten.values()].flatMap((l) =>
+    [...l.domeinen, ...l.domeinen.flatMap((d) => d.subdomeinen), ...l.onderwerpen].map((x) => x.id),
+  );
+  assert.equal(new Set(ids).size, ids.length, 'an id twice');
+  for (const [id, l] of lijsten) {
+    const own = id.startsWith('x-wisob');
+    assert.equal(l.domeinen.length, own ? 5 : 0, id);
+    assert.ok(l.onderwerpen.length > 30, id);
+    const subs = l.domeinen.flatMap((d) => d.subdomeinen.map((s) => s.id));
+    for (const o of l.onderwerpen)
+      if (own) assert.ok(subs.includes(o.onder) && !o.bron, `${id} ${o.naam}`);
+      else assert.ok(o.bron, `${id} ${o.naam}`);
+  }
+  // The list of vwo was copied from havo, so both are one line in a havo/vwo class.
+  const havo = new Set(lijsten.get('x-wisob_havo').onderwerpen.map((o) => o.id));
+  const copies = lijsten.get('x-wisob_vwo').onderwerpen.filter((o) => o.herkomst);
+  assert.equal(copies.length, havo.size);
+  assert.ok(copies.every((o) => havo.has(o.herkomst)));
+});
+
+test('every question of a toets has an onderwerp of each list of the toets', () => {
+  const lijsten = [...folder('eindtermen').values()];
+  const of = new Map(lijsten.flatMap((l) => l.onderwerpen.map((o) => [o.id, l])));
+  for (const [key, topics] of Object.entries(TOETS_ONDERWERPEN)) {
+    const used = ONDERBOUW_TOPICS[key] ?? Object.values(BOVENBOUW_TOPICS[key]).flat();
+    for (const t of Object.keys(topics)) assert.ok(used.includes(t), `${key}: no toets ${t}`);
+  }
+  for (const year of model.years)
+    for (const e of year.exams.filter((x) => x.kind === 'toets')) {
+      const mine = lijsten.filter(
+        (l) => e.vakken.includes(l.vak) && l.schoolsoorten.some((s) => e.schoolsoort.includes(s)),
+      );
+      const names = new Set();
+      for (const q of e.questions) {
+        for (const id of q.onderwerpen) {
+          assert.ok(mine.includes(of.get(id)), `${year.name} ${e.id} ${q.id} ${id}`);
+          names.add(of.get(id).onderwerpen.find((o) => o.id === id).naam);
+        }
+        assert.ok(q.onderwerpen.length, `${year.name} ${e.id} ${q.id}`);
+      }
+      assert.ok(names.size >= 2, `${year.name} ${e.id}: ${[...names]}`);
+      for (const l of mine)
+        assert.ok(
+          e.questions.some((q) => q.onderwerpen.some((id) => of.get(id) === l)),
+          `${year.name} ${e.id}: nothing of ${l.id}`,
+        );
+    }
+});
+
+test('a leerlijn per list: every klas and periode has a hoofdstuk, and most is planned', () => {
+  const lijsten = folder('eindtermen');
+  const plannen = [...folder('leerlijn').values()];
+  assert.equal(plannen.length, lijsten.size);
+  assert.equal(read('school.json').periodes, PERIODES);
+  for (const p of plannen) {
+    const soort = p.schoolsoorten.includes('Havo') ? 'havo' : 'vwo';
+    const l = lijsten.get(`${p.vak}_${soort}`);
+    const klassen = p.vak === 'x-wisob' ? '123' : soort === 'havo' ? '45' : '456';
+    for (const jl of klassen)
+      for (let n = 1; n <= PERIODES; n++)
+        assert.ok(
+          p.hoofdstukken.some((h) => h.jaarlaag === jl && h.periodes.includes(n)),
+          `${p.id}: nothing in klas ${jl}, periode ${n}`,
+        );
+    const items = p.hoofdstukken.flatMap((h) => {
+      assert.ok(h.items.length, `${p.id} ${h.naam}`);
+      assert.equal(new Set(h.items).size, h.items.length, `${p.id} ${h.naam}`);
+      return h.items;
+    });
+    const planned = l.onderwerpen.filter((o) => items.includes(o.id) || items.includes(o.onder));
+    assert.ok(planned.length / l.onderwerpen.length > 0.85, `${p.id}: ${planned.length}`);
+    // Something comes back later, so the page shows Herhaling.
+    assert.ok(
+      new Set(items).size < items.length ||
+        p.hoofdstukken.some((h) => h.naam === 'Examentraining' && h.jaarlaag === klassen.at(-1)),
+      p.id,
+    );
+  }
+});
+
+test('one toets of the docent is entered for three quarters, with one overwritten grade (M5 decision 182)', () => {
+  const year = model.years.at(-1);
+  const { exam: id, group, rows } = year.partly;
+  const exam = year.exams.find((e) => e.id === id);
+  const g = year.groups.find((x) => x.name === group);
+  assert.equal(DOCENTEN.find((d) => d.id === g.docenten[0]).rol, 'docent');
+  assert.deepEqual([...rows].sort(), [...g.student_ids].sort());
+  const filled = rows.map((s) => Object.keys(year.records.get(s)?.scores[id] ?? {}).length);
+  const all = exam.questions.length;
+  const active = filled.findIndex((n) => n > 0 && n < all);
+  assert.ok(active / rows.length > 0.65 && active / rows.length < 0.8, `row ${active}`);
+  assert.ok(filled[active] >= all * 0.4 && filled[active] <= all * 0.65, `${filled[active]}`);
+  const above = filled.slice(0, active);
+  assert.equal(above.filter((n) => n === 0).length, 2);
+  assert.ok(above[0] && above[active - 1] && above.every((n) => n === 0 || n === all));
+  assert.ok(filled.slice(active + 1).every((n) => n === 0));
+  // The only overwritten grade of the demo, in a filled row.
+  const over = model.years.flatMap((y) =>
+    [...y.records.values()].filter((r) => r.overrides).map((r) => [y, r]),
+  );
+  assert.equal(over.length, 1);
+  const [y, rec] = over[0];
+  assert.equal(y, year);
+  assert.equal(filled[rows.indexOf(rec.student_id)], all);
+  const { cijfer, berekend } = rec.overrides[id];
+  assert.ok(Math.abs(berekend - gradeEstimate(exam, rec.scores[id])) <= 0.05 && cijfer > berekend);
+  // The other group is done, and nothing else of the year is half filled.
+  for (const r of year.records.values())
+    for (const [examId, scores] of Object.entries(r.scores)) {
+      const e = year.exams.find((x) => x.id === examId);
+      if (e.kind === 'toets' && r.student_id !== rows[active])
+        assert.equal(Object.keys(scores).length, e.questions.length, `${examId} ${r.student_id}`);
+    }
+});
+
+test('klas 1 havo has an inhaal of a few students, for the verzamelkaart', () => {
+  const year = model.years.at(-1);
+  const id = `wi-1-h-t3-inhaal-${year.name}`;
+  const made = [...year.records.values()].filter((r) => r.scores[id]).length;
+  assert.ok(made >= 3 && made <= 6, `${made}`);
 });
 
 test('Berichten: a read thread and an unread one on exams of the docent (decision 39)', () => {
