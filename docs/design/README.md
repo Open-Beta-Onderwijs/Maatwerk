@@ -551,7 +551,7 @@ Cards since step 33 (user, 2026-11-17); the list design of step 20 is replaced.
   the filter Soort resultaat names the five test types with their colour.
 - **Grid:** a section per jaarlaag ("JAARLAAG 5", 12/700 accent), three cards per row, column gap
   36 px, row gap 16 px. The periodes of a jaarlaag continue in reading order (left to right, then
-  down): a 20 px label row above every card shows "Periode N" on the first card of a periode; when
+  down): a 24 px label row above every card shows "Periode N" on the first card of a periode; when
   that card is not in the first column, a 2 px `--border` divider stands in the middle of the gap
   to its left.
 - **Card** (fixed height, 214 px in the mock; radius 12):
