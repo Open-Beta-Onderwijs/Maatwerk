@@ -187,7 +187,7 @@ for later, without a milestone.
   (`rights/access.rs` `may_read`); read it once per list.
 - _M6.1._ **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
   they name different school years.
-- _M6.1._ **53b n4, n6:** Instellingen stays usable while Opslaan runs; quitting drops unsaved Instellingen.
+- _M6.1._ **53b n4, n6:** Instellingen stays usable while Opslaan runs; quitting drops unsaved Instellingen (looks done: `quit-guard.ts` asks).
 - _M6.1._ **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
   folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`. The tab Opdrachten with onderwerpen (M5.8) was not measured on such a folder either.
 - _M6.1._ **M3.3 m4:** a change of vakken or combinations reads every year's files three times (the list, saving
@@ -238,7 +238,7 @@ with the code it touches; take a note out once it is done.
 - `crates/maatwerk-cli/`: `typst compile` has no time limit, and `render-serve` drops warnings in batch answers (developer tools only).
 - `crates/maatwerk-core/src/validate.rs`: **54a n6:** Gegevenscontrole does not name a `berichten-gelezen/<id>.json` whose gebruiker was
   removed (an orphan read-state file).
-- `ui/src/demo/`, `ui/src/screens/instellingen.ts`: **M1.1 n4:** the demo hides items by their Dutch group label (`'Gegevens'`); a flag on
+- _M6.1._ `ui/src/screens/instellingen.ts`, `ui/src/components/settings-menu.ts`: **M1.1 n4:** the demo hides items by their Dutch group label (`'Gegevens'`); a flag on
   the item would survive a rename.
 - `ui/e2e/readme-shots.spec.ts` and its images: **M1.1 n6:** the README PNGs are not optimised (there is no PNG tool in the project).
 - `tools/fixtures/generate.test.mjs`, `demo.test.mjs`: **M1.1 n7:** `npm test` generates the `demo` fixture twice; a shared temp tree
