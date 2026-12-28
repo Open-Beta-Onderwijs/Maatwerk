@@ -207,6 +207,9 @@ number, date, "user" or "Claude (tell the user)".
 | 187 | (2026-12-28) **Scoretabel: a vraag where somebody has `N`, or an invalid score, keeps 0,0,** because `N` counts as 0 points. Adds to decision 170                                                                                                                                                                                                                                                                                                                                                                                | user                                                                                             |
 | 188 | (2026-12-28) **The SE average of a class with vmbo and havo together counts as havo,** also for classes together on one card. Its vmbo students see the SE average on their own card; the card of the class does not show it. Adds to decisions 175 and 176                                                                                                                                                                                                                                                                      | user                                                                                             |
 | 189 | (2026-12-28) **The groepsoverzicht of a vmbo klas 3 always has the SE column,** also in a year without an SE-toets, as klas 4 does                                                                                                                                                                                                                                                                                                                                                                                               | user                                                                                             |
+| 190 | (2026-12-28) **Three archived onderwerpen with one name, the first two at the same place** (review M5.11 m1): later. The one line stays at the place of those two for now, not at that of the last one as decision 186 says; the code does not change in M5. In the ROADMAP intake                                                                                                                                                                                                                                               | user                                                                                             |
+| 191 | (2026-12-28) **The row "Examendossier (SE)" in the leerlingprofiel of a vmbo klas 3** (review M5.11 m3) is OK and stays. Adds to decisions 188 and 189                                                                                                                                                                                                                                                                                                                                                                           | user                                                                                             |
+| 192 | (2026-12-28) **M5.12 starts from the open PR of M5.11** (#44), without waiting for the merge                                                                                                                                                                                                                                                                                                                                                                                                                                     | user                                                                                             |
 
 ## 2. Working rules
 
@@ -225,20 +228,20 @@ number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step  | Title                                   | Size | Status  |
-| ----- | --------------------------------------- | ---- | ------- |
-| M5.1  | Maintenance                             | S    | done    |
-| M5.2  | Examenprogramma catalogue               | L    | done    |
-| M5.3  | Suggested onderwerpen, yearly update    | L    | done    |
-| M5.4  | Data model, rights and periodes (core)  | L    | done    |
-| M5.5  | Instellingen › Eindtermen               | L    | done    |
-| M5.6  | Instellingen › Doorlopende leerlijn     | L    | done    |
-| M5.7  | Toets bewerken and Nieuwe toets         | L    | done    |
-| M5.8  | Onderwerpen on questions and opdrachten | L    | done    |
-| M5.9  | Results in the Toetsoverzicht           | L    | done    |
-| M5.10 | Leerlingprofiel and rapport             | L    | done    |
-| M5.11 | Last changes before 1.5.0               | M    | done    |
-| M5.12 | Demo, docs and release 1.5.0            | M    | planned |
+| Step  | Title                                   | Size | Status      |
+| ----- | --------------------------------------- | ---- | ----------- |
+| M5.1  | Maintenance                             | S    | done        |
+| M5.2  | Examenprogramma catalogue               | L    | done        |
+| M5.3  | Suggested onderwerpen, yearly update    | L    | done        |
+| M5.4  | Data model, rights and periodes (core)  | L    | done        |
+| M5.5  | Instellingen › Eindtermen               | L    | done        |
+| M5.6  | Instellingen › Doorlopende leerlijn     | L    | done        |
+| M5.7  | Toets bewerken and Nieuwe toets         | L    | done        |
+| M5.8  | Onderwerpen on questions and opdrachten | L    | done        |
+| M5.9  | Results in the Toetsoverzicht           | L    | done        |
+| M5.10 | Leerlingprofiel and rapport             | L    | done        |
+| M5.11 | Last changes before 1.5.0               | M    | done        |
+| M5.12 | Demo, docs and release 1.5.0            | M    | in progress |
 
 ## 4. Steps
 
