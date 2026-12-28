@@ -294,6 +294,40 @@ test('observaties fit the toets, and the onderbouw has the most (M3 decision 115
   }
 });
 
+test('an observatie is true for the student who gets it (M5 decision 195)', () => {
+  const byId = new Map(OBSERVATIES.map((o) => [o.id, o]));
+  const late = new Map(); // school year -> how many ran out of time
+  for (const year of model.years) {
+    const exams = new Map(year.exams.map((e) => [e.id, e]));
+    for (const rec of year.records.values())
+      for (const [id, scores] of Object.entries(rec.scores)) {
+        const e = exams.get(id);
+        const obs = rec.observations[id] ?? [];
+        if (e.kind !== 'toets') continue;
+        const lost = (q) => (Number(scores[q.id]) || 0) < q.max_points;
+        if (obs.includes('obs-demo-tijd')) {
+          late.set(year.name, (late.get(year.name) ?? 0) + 1);
+          for (const q of e.questions.slice(-2))
+            assert.equal(
+              scores[q.id],
+              'N',
+              `${id} ${rec.student_id}: the last questions are not empty`,
+            );
+        }
+        const found = obs.map((o) => byId.get(o));
+        // Good work stands alone, and a skill that went wrong cost points in its RTTI category.
+        if (found.some((o) => o.weak === 0))
+          assert.equal(found.length, 1, `${id} ${rec.student_id}`);
+        for (const o of found.filter((x) => x.weak > 0 && x.cat !== 'gedrag'))
+          assert.ok(
+            e.questions.some((q) => q.rtti === o.rtti && lost(q)),
+            `${id} ${rec.student_id}: ${o.id} without a lost point`,
+          );
+      }
+  }
+  for (const year of model.years) assert.ok(late.get(year.name) >= 5, `${year.name}: too few`);
+});
+
 test('the observaties about an onderwerp are those of an opdracht about it (M5 decision 184)', () => {
   const bound = OBSERVATIES.filter((o) => o.cat === 'onderwerp').map((o) => o.id);
   assert.ok(bound.length <= 8, `${bound.length}`);

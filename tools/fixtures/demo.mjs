@@ -789,7 +789,14 @@ function lostPerRtti(exam, scores) {
   return out;
 }
 
-/** The observaties of a student on an exam: those of its topic and of the points they lost. */
+/** "Tijd niet goed verdeeld" is about the last questions, and only true without points there. */
+const LATE = 'obs-demo-tijd';
+const lastQuestions = (exam) => exam.questions.slice(-2);
+
+/**
+ * The observaties of a student on an exam: those of its topic and of the points they lost. Each must
+ * be true for the student (M5 decision 195): good work stands alone, and a skill needs a lost point.
+ */
 function pickObs(r, s, exam, grade, scores) {
   const { chance, most } = OBS_CHANCE[s.jl <= 3 ? 'onderbouw' : 'bovenbouw'];
   if (!r.chance(chance[grade < 5.5 ? 0 : grade < 7 ? 1 : 2])) return null;
@@ -798,8 +805,14 @@ function pickObs(r, s, exam, grade, scores) {
   if (good.length && grade >= 7.5 && r.chance(0.6)) return [r.pick(good).id];
   const lost = lostPerRtti(exam, scores);
   const weight = (o) =>
-    o.weak * (0.15 + lost[o.rtti]) * (o.topics ? 2.2 : 1) * (o.id === s.habit ? 3 : 1);
-  let pool = offered.filter((o) => o.weak > 0);
+    o.weak *
+    (0.15 + lost[o.rtti]) *
+    (o.topics || o.id === LATE ? 2.2 : 1) *
+    (o.id === s.habit ? 3 : 1);
+  const late = lastQuestions(exam).every((q) => !Number(scores[q.id]));
+  let pool = offered.filter(
+    (o) => o.weak > 0 && (o.cat === 'gedrag' || lost[o.rtti] > 0) && (o.id !== LATE || late),
+  );
   const n = grade < 5.5 ? r.int(most - 1, most) : grade < 7 ? r.int(1, most - 1) : 1;
   const out = [];
   while (out.length < n && pool.length) {
@@ -808,7 +821,7 @@ function pickObs(r, s, exam, grade, scores) {
     out.push(o.id);
     pool = pool.filter((c) => c !== o);
   }
-  return out.sort();
+  return out.length ? out.sort() : null;
 }
 
 /** Who missed a toets. More for the one with an inhaal, so that it has a few students. */
@@ -900,6 +913,8 @@ function scoreYear(ctx, y, exams) {
       record.scores[exam.id] = scores;
       const obs = pickObs(ctx.rObs, s, exam, grade, scores);
       if (obs) record.observations[exam.id] = obs;
+      // Empty, not wrong: `N` counts as the 0 points that were there, so no grade changes.
+      if (obs?.includes(LATE)) for (const q of lastQuestions(exam)) scores[q.id] = 'N';
       addGrade(s.id, exam, grade);
     }
     absent.set(exam.id, away);
