@@ -6,7 +6,7 @@
 
 | File            | Holds                                                                             | Lives                      |
 | --------------- | --------------------------------------------------------------------------------- | -------------------------- |
-| `ROADMAP.md`    | milestones (a minor version with a theme), the intake list                        | for good                   |
+| `ROADMAP.md`    | milestones (a minor version with a theme), the intake list, the parked notes      | for good                   |
 | `PLAN.md`       | decisions, working rules, status table and step sections of the current milestone | archived at close-out      |
 | `docs/STATE.md` | the current step: done, in progress, next action, open questions, gotchas         | sections archived per step |
 | `docs/reviews/` | the reviewer's report per step                                                    | archived at close-out      |
@@ -16,7 +16,8 @@
 ## A step, from plan to merge
 
 1. **Plan** in Claude desktop: the step section in `PLAN.md` (goal, sub-tasks, stops, size). A
-   design round first becomes a step section with `/design-round`.
+   design round first becomes a step section with `/design-round`. The planning also goes through the
+   "Parked notes" of `ROADMAP.md`: a note whose code the milestone changes anyway comes along.
 2. **`/next-step`** in Claude Code: reads `PLAN.md` and STATE, checks `git status`, runs the
    baseline gate, creates `step/M<n>.<k>-slug`, asks the step's opening questions.
 3. **Work**: a commit per sub-task with the tree green; STATE updated after each sub-task.
