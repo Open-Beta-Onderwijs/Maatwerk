@@ -7,7 +7,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { BOVENBOUW_TOPICS, DOCENTEN, OBSERVATIES, ONDERBOUW_TOPICS } from './demo-content.mjs';
+import {
+  BOVENBOUW_TOPICS,
+  DOCENTEN,
+  OBSERVATIES,
+  ONDERBOUW_TOPICS,
+  OPDRACHTEN,
+} from './demo-content.mjs';
 import { PERIODES, TOETS_ONDERWERPEN } from './demo-onderwerpen.mjs';
 import { DEMO_YEARS, buildDemo, generateDemo, gradeEstimate } from './demo.mjs';
 
@@ -277,13 +283,30 @@ test('observaties fit the toets, and the onderbouw has the most (M3 decision 115
         assert.ok(!o.jaarlagen.length || o.jaarlagen.includes(e.jaarlaag), `${e.id} ${o.id}`);
         assert.ok(!o.topics || o.topics.includes(topicOf(e)), `${e.id} ${o.id}`);
       }
-      if (Number(e.jaarlaag) <= 3)
+      // Of every kind of skill (M5 decision 183), and the one for good work.
+      for (const cat of ['gedrag', 'basis', 'metacognitief', 'vakspecifiek'])
         assert.ok(
-          offered.some((o) => o.topics),
-          `${e.id}: none of its topic`,
+          offered.some((o) => o.cat === cat),
+          `${e.id}: no ${cat}`,
         );
+      assert.ok(e.obs_ids.includes('obs-demo-netjes'), e.id);
     }
   }
+});
+
+test('the observaties about an onderwerp are those of an opdracht about it (M5 decision 184)', () => {
+  const bound = OBSERVATIES.filter((o) => o.cat === 'onderwerp').map((o) => o.id);
+  assert.ok(bound.length <= 8, `${bound.length}`);
+  for (const o of OBSERVATIES) if (o.cat === 'onderwerp') assert.ok(o.topics, o.id);
+  const known = new Set(OBSERVATIES.map((o) => o.id));
+  const used = OPDRACHTEN.flatMap((o) => {
+    for (const id of o.obs) assert.ok(known.has(id), `${o.naam}: ${id}`);
+    const mine = o.obs.filter((id) => bound.includes(id));
+    assert.ok(mine.length <= 1, `${o.naam}: ${mine}`);
+    if (mine.length) assert.ok(o.onderwerpen.length, o.naam);
+    return mine;
+  });
+  assert.deepEqual([...used].sort(), [...bound].sort());
 });
 
 test('onderbouw exams per schoolsoort kind: havo, havo/vwo (klas 1-2), vwo with gymnasium (decision 38)', () => {

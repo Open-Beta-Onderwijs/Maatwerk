@@ -27,7 +27,20 @@ Plan: `PLAN.md`, M5.12; decisions 30, 31, 64, 182-184, 190-192.
 
 - The start. Baseline: the full gate was green on be01c328 the same day; again on this branch lint, typecheck and the node tests.
 
-**Next action:** sub-task a, the demo data (`tools/fixtures/demo.mjs`, `demo-content.mjs`): onderwerpen, leerlijn, links, a toets that is partly entered;
-then the observaties. Stop there: the user sees the list of observaties before it is final.
+- Sub-task a, the demo data: 8 lists of onderwerpen (own domeinen in the onderbouw, the suggestions of the catalogue in the bovenbouw), a leerlijn for each,
+  every question of every toets linked, the opdrachten linked, toets 1.4 of `H1Awi` partly entered, an inhaal of a few students.
+- **Provisional:** the observaties of the demo by the definition of M7 (M5 decisions 183 and 184), with the full list in
+  `docs/notes/M5.12-demo-observaties.md`. The pre-renders of the demo are made again with them.
+
+**Choices by Claude, tell the user (all provisional)**
+
+- Another seed, so all demo students and scores differ from before. The observaties have random numbers of their own now: another list changes no score.
+- The demo school has three periodes. Six toetsen of the bovenbouw got a topic that is in the examenprogramma.
+- All suggestions of the catalogue are loaded, so an update of the catalogue changes the checksum of the demo. Wiskunde D havo has no list: the demo has no
+  groups for it.
+- A question is harder or easier by its onderwerp, so that the results per onderwerp differ. "Netjes noteren" and "Uitdaging" have no onderwerp.
+- The two observaties for a PO are unchanged. Homework, attention and time have no opdracht.
+
+**Next action:** the user says yes or no to the list of observaties. Then sub-task b, the README and its images. Not yet: release notes, exe, PR.
 
 M5.11 is finished: `docs/archive/M5/state/M5.11.md`, review `docs/reviews/M5.11.md`.

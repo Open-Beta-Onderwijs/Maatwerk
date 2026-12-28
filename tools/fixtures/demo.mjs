@@ -36,6 +36,7 @@ import {
 import {
   PERIODES,
   linkQuestions,
+  opdrachtOnderwerpen,
   periodeBovenbouw,
   periodeOnderbouw,
   writeOnderwerpen,
@@ -541,10 +542,12 @@ export function makeQuestions(r, count) {
 }
 
 /**
- * Observaties offered on an exam, of its vakken and jaarlaag: those of its topic first, then the
- * general ones; the one for good work stays in (M3 decision 115).
+ * Observaties offered on an exam, of its vakken and jaarlaag: those of its topic, the one for good work,
+ * and then in turn one of each category (M3 decision 115, M5 decision 183). Which ones depends on the
+ * topic only, so the toets offers the same every year.
  */
 const OBS_PER_EXAM = 8;
+const OBS_TURNS = ['vakspecifiek', 'metacognitief', 'basis', 'gedrag'];
 function examObs(vakken, jl, topic) {
   const fits = OBSERVATIES.filter(
     (o) =>
@@ -553,9 +556,21 @@ function examObs(vakken, jl, topic) {
       (!o.topics || o.topics.includes(topic)) &&
       !o.not?.includes(topic),
   );
-  const first = fits.filter((o) => o.topics || o.weak === 0);
-  const general = fits.filter((o) => !first.includes(o));
-  return [...first, ...general].slice(0, OBS_PER_EXAM).map((o) => o.id);
+  const first = fits.filter((o) => o.topics || o.id === 'obs-demo-netjes');
+  // 17 is a start value with a good mix for the first toetsen, the ones in the README.
+  const own = prng([...`${jl} ${topic}`].reduce((a, c) => (a * 31 + c.codePointAt(0)) | 0, 17));
+  const rest = OBS_TURNS.map((cat) =>
+    shuffle(
+      own,
+      fits.filter((o) => o.cat === cat && !first.includes(o)),
+    ),
+  );
+  const out = [...first];
+  for (let i = 0; out.length < OBS_PER_EXAM && rest.some((l) => l.length); i++) {
+    const o = rest[i % rest.length].shift();
+    if (o) out.push(o);
+  }
+  return out.slice(0, OBS_PER_EXAM).map((o) => o.id);
 }
 
 function examOpdrachten(opdrachten, obsIds, vakken, jl) {
@@ -779,8 +794,8 @@ function pickObs(r, s, exam, grade, scores) {
   const { chance, most } = OBS_CHANCE[s.jl <= 3 ? 'onderbouw' : 'bovenbouw'];
   if (!r.chance(chance[grade < 5.5 ? 0 : grade < 7 ? 1 : 2])) return null;
   const offered = OBSERVATIES.filter((o) => exam.obs_ids.includes(o.id));
-  const good = offered.find((o) => o.weak === 0);
-  if (good && grade >= 7.5 && r.chance(0.6)) return [good.id];
+  const good = offered.filter((o) => o.weak === 0);
+  if (good.length && grade >= 7.5 && r.chance(0.6)) return [r.pick(good).id];
   const lost = lostPerRtti(exam, scores);
   const weight = (o) =>
     o.weak * (0.15 + lost[o.rtti]) * (o.topics ? 2.2 : 1) * (o.id === s.habit ? 3 : 1);
@@ -1003,6 +1018,7 @@ export function buildDemo() {
     vakken: o.vakken,
     jaarlagen: o.jaarlagen,
     observaties: o.obs,
+    ...(o.onderwerpen.length && { onderwerpen: opdrachtOnderwerpen(o.vakken, o.onderwerpen) }),
     _meta: meta(t0(i % 4) + i * 86_400_000, DOCENTEN[i % 3].id),
     source: o,
   }));
@@ -1335,7 +1351,7 @@ export function generateDemo(root) {
     );
   const by = DOCENTEN[0].id;
   for (const o of [...OBSERVATIES, ...PO_OBSERVATIES]) {
-    const { weak, rtti, topics, not, ...rest } = o;
+    const { cat, weak, rtti, topics, not, ...rest } = o;
     writeJson(root, `observaties/${o.id}.json`, { ...rest, _meta: meta(t0(0), by) });
   }
   writeJson(root, `rubrics/${RUBRIC.id}.json`, { ...RUBRIC, _meta: meta(t0(0), by) });
