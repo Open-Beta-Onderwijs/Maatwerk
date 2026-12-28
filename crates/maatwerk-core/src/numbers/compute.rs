@@ -11,7 +11,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::format::Formats;
-use super::load::{Student, YearData, is_upper};
+use super::load::{Student, YearData, group_is_upper};
 use crate::grades::stats::Histogram;
 use crate::grades::{
     AverageFormat, BinStep, Exam, Group, HistoryEntry, Override, PoGrading, ScoreRecord, Stats,
@@ -58,7 +58,7 @@ impl Shown {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StudentNumbers {
-    /// Years 4-6: the cards show the SE.
+    /// Years 4-6, on the vmbo 3-6: the cards show the SE.
     pub upper: bool,
     /// Grade per attempt id, for every attempt with one.
     pub results: BTreeMap<String, f64>,
@@ -268,17 +268,7 @@ pub(crate) fn compute(
             .then_with(|| a.head.id.cmp(&b.head.id))
     });
 
-    let upper_groups: Vec<&Group> = groups
-        .iter()
-        .filter(|g| {
-            is_upper(
-                g.jaarlaag
-                    .as_ref()
-                    .map(|j| Value::String(j.clone()))
-                    .as_ref(),
-            )
-        })
-        .collect();
+    let upper_groups: Vec<&Group> = groups.iter().filter(|g| group_is_upper(g)).collect();
     let in_upper_group: HashSet<&str> = upper_groups
         .iter()
         .flat_map(|g| g.student_ids.iter().map(String::as_str))

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Onderbouw and bovenbouw in the leerlingprofiel (M5 decision 173): on the vmbo the bovenbouw starts
-// in klas 3, elsewhere in klas 4. The SE averages on the cards and in the groepsoverzicht do not use
-// this: they go by `isUpperSchool`.
+// Onderbouw and bovenbouw (M5 decision 173): on the vmbo the bovenbouw starts in klas 3, elsewhere in
+// klas 4. Used by the leerlingprofiel, and by `isUpperSchool` for the SE averages.
 
 export type Bouw = 'onderbouw' | 'bovenbouw';
 

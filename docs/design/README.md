@@ -454,7 +454,7 @@ group on the second row (80 below 1100 px), no line between Gast and Beheer.
 - **Card (variant C):** left name (600) and student number (12, muted); then one bar per test
   (7 px wide, height ∝ grade, grade bar colour, `title` with the grade); right the **year
   average** (17/700, grade colour) with the trend arrow, and below it "laatste X,X" (12).
-- **Years 4–6:** the small line alternates between "laatste X,X" and "SE X,X": each visible
+- **Years 4–6** (on the vmbo from klas 3, by the schoolsoort of the student; with havo in it as havo; M5 decision 176): the small line alternates between "laatste X,X" and "SE X,X": each visible
   ~3.8 s, 0.7 s cross-fade, cycle 9 s, all cards in sync. Hover shows both (`title`). Under
   reduced motion show "laatste X,X · SE X,X" on one line.
 - No grades yet: "Nog geen cijfers" (italic, muted).
@@ -467,7 +467,7 @@ group on the second row (80 below 1100 px), no line between Gast and Beheer.
   "<docent> · <n> leerlingen" (13, muted), student first names (13, muted, clamp 2 lines). Right:
   - lower school: "7,6 ± 1,4" (mean in grade colour, 17/700) and "14% onvoldoende" (12; danger
     colour from 20%);
-  - upper school (**variant B**): "SE 6,2 ± 1,3 · R 6,6 ± 1,5" on one line, then the
+  - upper school, as on the student cards, by the schoolsoorten of the class (**variant B**): "SE 6,2 ± 1,3 · R 6,6 ± 1,5" on one line, then the
     onvoldoende line.
 - No trend per group.
 

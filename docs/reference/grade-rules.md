@@ -189,7 +189,8 @@ Filled in as the user answers (2026-11-08).
 9. **Year average:** formula as in section 3; tests without a grade are skipped; a resit without
    an original counts with its own weging.
 10. **SE average:** formula as in section 3, over all years; the weight always comes from the
-    original test. (Correction: the code took it from the counting attempt.)
+    original test. (Correction: the code took it from the counting attempt.) The cards and the SE column of a class show it in klas 4 to
+    6, on the vmbo from klas 3 (M5 decisions 173 and 176; vmbo and havo together count as havo); the SE column also stands there in a year with an SE-toets.
 11. **Mean and SD:** divide by n; one student gives SD 0,0 on every screen, including the grid.
 12. **Populations:** as in section 3. Grid average Totaal uses real half points and the max of the
     normal questions (B4); jaarlaag SE peers come from the student's own last year (B16).

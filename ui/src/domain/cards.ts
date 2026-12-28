@@ -6,6 +6,7 @@
 // are crates/maatwerk-grades, decisions 9, 10, 12, 13, 21, 91-93); this file
 // only turns them into what the card draws.
 
+import { bouwVan } from './bouw';
 import { formatGrade } from './format';
 import { numbersInVak, type StudentNumbers, type VakNumbers } from './numbers';
 import type { AverageFormat, Histogram, Stats, Trend } from './statistics';
@@ -36,7 +37,7 @@ export interface StudentCard {
   /** The grade of the most recent counted test (the trend's "last"). */
   last: number | null;
   trend: Trend | null;
-  /** Years 4-6 only. */
+  /** Years 4-6 only, on the vmbo 3-6. */
   se: ShownAverage | null;
 }
 
@@ -78,10 +79,13 @@ export function studentCard(
   };
 }
 
-/** Years 4-6: SE averages on the cards (spec 4.3, 4.4). */
-export function isUpperSchool(jaarlaag: string | number | null | undefined): boolean {
+/** Years 4-6, on the vmbo 3-6: SE averages on the cards (spec 4.3, 4.4; M5 decision 176). */
+export function isUpperSchool(
+  jaarlaag: string | number | null | undefined,
+  schoolsoorten: readonly string[] | null | undefined,
+): boolean {
   const n = Number(jaarlaag);
-  return n >= 4 && n <= 6;
+  return n <= 6 && bouwVan(n, schoolsoorten) === 'bovenbouw';
 }
 
 export interface GroupCardNumbers {

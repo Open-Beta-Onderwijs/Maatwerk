@@ -158,6 +158,19 @@ describe('cohortCardNumbers', () => {
     expect(out.se).toBeNull();
   });
 
+  it('the SE averages from klas 4, on the vmbo from klas 3 (M5 decision 176)', () => {
+    const met = { ...numbers, students: { a: { average: shown(6), se: shown(7.1) } } };
+    const se = (jaarlaag: number, ...schoolsoort: string[]) => {
+      const all = ['x', 'y'].map((n) => g(n, jaarlaag, { schoolsoort, student_ids: ['a'] }));
+      const c = [...cohortsOf(all).values()][0]!;
+      return cohortCardNumbers(c, met as unknown as VakNumbers).se?.mean ?? null;
+    };
+    expect([se(2, 'Vmbo-tl'), se(3, 'Vmbo-tl'), se(3, 'Havo'), se(4, 'Havo')]).toEqual([
+      ...[null, 7.1, null, 7.1],
+    ]);
+    expect(se(3, 'Vmbo-tl', 'Havo')).toBeNull();
+  });
+
   // M3 decision 53: never one average over both vakken.
   it('a combination: each student with the average of the vak of their class', () => {
     const wi = (name: string, vak: string, ids: string[]) =>

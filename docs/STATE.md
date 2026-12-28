@@ -34,7 +34,10 @@ Plan: `PLAN.md`, M5.11 (M5 decisions 158, 170, 172, 173, 176, 178). Runs up to i
   (`onderwerpIndeling`, which the leerlingprofiel uses as well). Order only; no golden changed.
 - **d.** Scoretabel: a vraag that nobody in the class has a score for shows "—" and no diamond. Somebody with `N` has a score, so then it stays
   0,0. No golden changed.
+- **e.** The SE average shows from klas 3 on the vmbo (`is_upper` in core, `isUpperSchool` in the UI): on the student and group cards, the card of a combined
+  class and in the groepsoverzicht. On the fixtures only hidden averages appear, none that showed changes. Provisional (choice of Claude): a class,
+  or classes together, with vmbo and havo count as havo, so only the cards of the vmbo students themselves show it.
 
-**Next action:** sub-task e, the SE average from klas 3 for vmbo.
+**Next action:** the Stop: the user's look at the numbers of b, d and e and the PDFs of c and d (`docs/notes/M5.11-numbers.md`). Then sub-task f.
 
 M5.10 is finished: `docs/archive/M5/state/M5.10.md`, review `docs/reviews/M5.10.md`.
