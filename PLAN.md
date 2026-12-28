@@ -194,6 +194,11 @@ number, date, "user" or "Claude (tell the user)".
 | 174 | (2026-12-27) **M5.11 does not start yet:** the user first does some manual research and says when                                                                                                                                                                                                                                                                                                                                                                                                                                | user                                                                                             |
 | 175 | (2026-12-27) **The rule of decision 173 per toets is OK:** the schoolsoort of the student in that school year decides; with both vmbo and havo in one year, havo counts                                                                                                                                                                                                                                                                                                                                                          | user                                                                                             |
 | 176 | (2026-12-27) **Four changes are wanted, to be planned in the planning step before M5.11** (list in `docs/STATE.md`): code order of the subdomeinen in the Toetsoverzicht and the rapport too; the SE average from klas 3 for vmbo; archived onderwerpen with one name become one line; one call in `maatwerk-grades` for the rapporten of all students. That planning also decides when each is built                                                                                                                            | user                                                                                             |
+| 177 | (2026-12-28) **New milestones.** M7 Observaties and Onderwerpen, M8 Opmerkingen, M9 across vakken, M10 periode- and jaarrapporten, M11 jaarovergang, new school and help, M12 opdrachten editor, M15 dashboard. The exam composer becomes M13, exam versions and scan grading M14. M6 also gets the RTTI views per taxonomy. Scopes in `ROADMAP.md`. Changes decision 20                                                                                                                                                         | user                                                                                             |
+| 178 | (2026-12-28) **The four changes of decision 176 are built before 1.5.0,** in a new step M5.11, with the "—" in the Scoretabel (decision 170). Demo, docs and release become M5.12: where decisions 76 and 127 say M5.11 they mean M5.12. The research of decision 174 is done                                                                                                                                                                                                                                                    | user                                                                                             |
+| 179 | (2026-12-28) **Andere vakken (M9):** a teacher sees the averages of the current year of the other vakken of a student, which open to the exam results, but no points; also onderwerpen and observaties. The admin gets a switch                                                                                                                                                                                                                                                                                                  | user                                                                                             |
+| 180 | (2026-12-28) **Opmerkingen (M8)** are about one student: on the exam as a whole or on a specific question. A checkbox shows one to the student, on the rapport. They are notes for the teacher, or from the teacher to the student; Berichten are for teachers among themselves about exams and PO's                                                                                                                                                                                                                             | user                                                                                             |
+| 181 | (2026-12-28) **M9 also gets a profielkeuzerapport.** Its content, and who makes it, are for the planning of M9                                                                                                                                                                                                                                                                                                                                                                                                                   | user                                                                                             |
 
 ## 2. Working rules
 
@@ -224,7 +229,8 @@ number, date, "user" or "Claude (tell the user)".
 | M5.8  | Onderwerpen on questions and opdrachten | L    | done    |
 | M5.9  | Results in the Toetsoverzicht           | L    | done    |
 | M5.10 | Leerlingprofiel and rapport             | L    | done    |
-| M5.11 | Demo, docs and release 1.5.0            | M    | planned |
+| M5.11 | Last changes before 1.5.0               | M    | planned |
+| M5.12 | Demo, docs and release 1.5.0            | M    | planned |
 
 ## 4. Steps
 
@@ -607,9 +613,34 @@ explicit OK before any golden is re-blessed.
 
 **Views touched:** leerlingprofiel, rapport. **Size:** L.
 
-### M5.11 Demo, docs and release 1.5.0
+### M5.11 Last changes before 1.5.0
 
-**Not before the user says so** (decision 174).
+**Goal:** the results per onderwerp and the rapport are right before they ship.
+
+**Decisions:** 158, 170, 172, 173, 176, 178.
+
+**Sub-tasks** (each its own commit, a failing test first):
+
+- **a. One call for the rapporten of all students** (review M5.10 m1): `maatwerk-grades` calculates the averages of the
+  class once, not per student. No number changes: the goldens stay as they are. Measure 30, 180 and 600 students before
+  and after. First, so the other sub-tasks build on it.
+- **b. Archived onderwerpen with one name** (review M5.10 m2): three or more in one list, none still offered, become one line
+  (`voegGelijke`, `ui/src/domain/onderwerp-keuze.ts`). Changes a number in that case.
+- **c. Order of the subdomeinen** by code in the Toetsoverzicht and the rapport, as in the leerlingprofiel (decision 172),
+  also for a toets of havo and vwo together. Order only, no number changes.
+- **d. Scoretabel of the rapport:** a vraag nobody has a score for shows "—", not "0,0 / 4 (0%)" (decision 170).
+- **e. The SE average from klas 3 for vmbo:** `isUpperSchool` (`ui/src/domain/cards.ts`) and `is_upper`
+  (`crates/maatwerk-core/src/numbers/load.rs`) look only at the jaarlaag now. The rule for the schoolsoort is that of
+  decision 173 (`ui/src/domain/bouw.ts`). Expected from reading the code: no average that shows now changes, hidden ones
+  appear. Check that with `/numbers-diff`; with another outcome, stop.
+- **f.** `docs/manual-test.md`, `/step-finish`.
+
+**Stop (numbers and goldens):** the numbers of b, d and e before and after, and the rapport PDFs of c and d; the user's
+explicit OK before `rapport-onderwerpen` or another golden is re-blessed.
+
+**Views touched:** Toetsoverzicht, rapport, student and group cards. **Size:** M.
+
+### M5.12 Demo, docs and release 1.5.0
 
 **Goal:** the demo and the README show M5, and 1.5.0 is released.
 
