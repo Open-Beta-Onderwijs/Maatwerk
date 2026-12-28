@@ -30,7 +30,9 @@ Plan: `PLAN.md`, M5.11 (M5 decisions 158, 170, 172, 173, 176, 178). Runs up to i
   block Onderwerpen for 30, 180 and 600 students: 16, 359 and 2926 ms before, 6, 15 and 58 ms after (25 questions of two onderwerpen).
 - **b.** Several archived onderwerpen with one name in a list, none still offered, are one line, at the place of the last one, as with two (the place:
   provisional, choice of Claude). When another list still offers two of them they stay apart. Numbers: `docs/notes/M5.11-numbers.md`, for the Stop.
+- **c.** The subdomeinen stand in the order of their code in the Toetsoverzicht and the rapport too, also for havo and vwo together
+  (`onderwerpIndeling`, which the leerlingprofiel uses as well). Order only; no golden changed.
 
-**Next action:** sub-task c, the order of the subdomeinen.
+**Next action:** sub-task d, the "—" in the Scoretabel.
 
 M5.10 is finished: `docs/archive/M5/state/M5.10.md`, review `docs/reviews/M5.10.md`.

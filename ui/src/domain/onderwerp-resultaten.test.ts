@@ -102,6 +102,35 @@ describe('the lines', () => {
     ]);
   });
 
+  it('the subdomeinen stand in the order of their code, also of havo and vwo together (M5 decision 172)', () => {
+    const met = (x: string, soort: string, codes: string[]): KeuzeBron => {
+      const b = bron(x, [soort], {
+        domeinen: [{ id: `${x}-eigen`, naam: `Eigen ${x}` }],
+        onderwerpen: [
+          ow(`${x}-e`, `${x}-eigen`, `Los ${x}`),
+          ...codes.map((c) => ow(`${x}-${c}`, `${x}${c}`, `Over ${c}`)),
+        ],
+      });
+      b.catalogus.programmas[0]!.domeinen = codes.map((c) => sub(`${x}${c}`, c, `Domein ${c}`));
+      return { ...b, nummers: { [`${x}-eigen`]: 'A' } };
+    };
+    const [H, V] = [met('h', 'Havo', ['B', 'C2', 'C10']), met('v', 'Vwo', ['C1', 'C3', 'D1'])];
+    const ids = [H, V].flatMap((b) => b.lijst.onderwerpen.map((o) => o.id));
+    for (const bronnen of [
+      [H, V],
+      [V, H],
+    ]) {
+      const d = deel(bronnen, [q('1', ids)]);
+      const codes = d.vakken[0]!.blokken.map((b) => b.code);
+      expect(codes.join(' ')).toBe('B C1 C2 C3 C10 D1 A A');
+      // The rapport, where each student has the lines of their own list with a result.
+      const namen = d.regels({ schoolsoorten: ['Vwo'], vak: 'wisb' }).map((r) => r.naam);
+      expect(namen.slice(0, 6)).toEqual(
+        ['B', 'C1', 'C2', 'C3', 'C10', 'D1'].map((c) => `Over ${c}`),
+      );
+    }
+  });
+
   it('a question without an onderwerp is counted, a bonus question is not', () => {
     const d = deel([havo], [q('1'), q('2', []), q('3', ['h-ke']), q('4', undefined, 3, 'bonus')]);
     expect(d.zonder.map((x) => x.id)).toEqual(['1', '2']);

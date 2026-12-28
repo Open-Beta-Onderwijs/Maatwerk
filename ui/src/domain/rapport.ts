@@ -181,8 +181,8 @@ function vragenPerLijn(exam: Exam, links: TopicLinks): Map<string, string[]> {
 }
 
 /**
- * The block Onderwerpen of one student: the lines of their own schoolsoorten and vak, in the order
- * of the list. An unknown onderwerp keeps its part and has no line (M5 decision 159). Null without
+ * The block Onderwerpen of one student: the lines of their own schoolsoorten and vak, by the code of
+ * their subdomein (M5 decision 172). An unknown onderwerp keeps its part and has no line (M5 decision 159). Null without
  * a line. `punten`: that student's result of `rapportTopics`.
  */
 function assembleOnderwerpen(

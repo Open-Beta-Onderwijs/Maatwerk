@@ -101,6 +101,12 @@ interface Deel {
   lijsten: number[] | null;
 }
 
+/** By code, C2 before C10; the own domeinen after the programme's, and last what has no code (M5 decision 172). */
+const opCode = (a: OnderwerpBlok, b: OnderwerpBlok): number =>
+  Number(a.eigen) - Number(b.eigen) ||
+  Number(!a.code) - Number(!b.code) ||
+  a.code.localeCompare(b.code, 'nl', { numeric: true });
+
 /** The lines of one vak, and what each question has in it. */
 class VakIndeling implements VakRegels {
   readonly vak: string;
@@ -223,7 +229,7 @@ class VakIndeling implements VakRegels {
       uit.set(key, blok);
       blok.regels.push(regel);
     }
-    return [...uit.values()];
+    return [...uit.values()].sort(opCode);
   }
 
   /**

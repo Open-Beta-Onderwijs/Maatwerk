@@ -113,7 +113,8 @@ Package frames show up as `@preview/zero:0.7.1\src\quan.typ:15:25`, with backsla
 
 **`students[].onderwerpen`** (M5 decisions 57, 68, 158 to 162, 167, 168; Maatwerk only): `{rijen, verdeeld}`. The numbers are `rapport_topics` of the grade rules (rule 38);
 the UI, core and the template only format them. `verdeeld`: the line "Een vraag met meer onderwerpen telt voor elk onderwerp een deel van de punten." stands
-under the table, so with Verdeelde punten and when a question of this student is divided. One entry of `rijen`:
+under the table, so with Verdeelde punten and when a question of this student is divided. `rijen` stands by the code of the
+subdomein, the own domeinen last (M5 decision 172). One entry:
 
 | key                      | value                                                                                                                                               |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -74,12 +74,6 @@ function eigenNamen(
   return uit;
 }
 
-/** By code, C2 before C10; the own domeinen after the programme's, and last what has no code (M5 decision 172). */
-const opCode = (a: ProfielPlek, b: ProfielPlek): number =>
-  Number(a.eigen) - Number(b.eigen) ||
-  Number(!a.code) - Number(!b.code) ||
-  a.code.localeCompare(b.code, 'nl', { numeric: true });
-
 /**
  * @param toetsen in the order of time: an onderwerp stands at its place in the lists of the newest.
  * @param huidig the vakken of the student now, which come first.
@@ -124,7 +118,6 @@ export function profielOnderwerpen(
       });
       return met.length ? [{ code, naam, eigen, regels: met }] : [];
     });
-    plekken.sort(opCode);
     const los = uitslag('totals', onbekend);
     return plekken.length || los ? [{ vak, plekken, onbekend: los }] : [];
   });
