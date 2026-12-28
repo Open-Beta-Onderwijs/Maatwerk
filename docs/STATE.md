@@ -3,8 +3,7 @@
 # State
 
 Last updated: 2026-12-28 (M5.12 started)
-Branch: `step/M5.12-demo-docs-release`, from `step/M5.11-last-changes` at be01c328, whose PR #44 is still open (M5 decision 192). After its
-merge, when the orchestrator says so: tag the merge commit `step-M5.11`, then merge `origin/main` into this branch, no rebase.
+Branch: `step/M5.12-demo-docs-release`. PR #44 (M5.11) is merged as 94a84538, tagged `step-M5.11`, and `origin/main` is merged into this branch.
 
 Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is where). M3 is released:
 1.3.0 on 2026-12-24.
@@ -21,7 +20,7 @@ Phases 1-2, M1, M2 and M3 are history: `docs/archive/` (`README.md` says what is
 
 ## M5.12 Demo, docs and release 1.5.0
 
-Plan: `PLAN.md`, M5.12; decisions 30, 31, 64, 182-184, 190-192.
+Plan: `PLAN.md`, M5.12; decisions 30, 31, 64, 127, 182-184, 190-196.
 
 **Done**
 
@@ -29,18 +28,19 @@ Plan: `PLAN.md`, M5.12; decisions 30, 31, 64, 182-184, 190-192.
 
 - Sub-task a, the demo data: 8 lists of onderwerpen (own domeinen in the onderbouw, the suggestions of the catalogue in the bovenbouw), a leerlijn for each,
   every question of every toets linked, the opdrachten linked, toets 1.4 of `H1Awi` partly entered, an inhaal of a few students.
-- **Provisional:** the observaties of the demo by the definition of M7 (M5 decisions 183 and 184), with the full list in
+- The observaties of the demo by the definition of M7, OK by the user (M5 decisions 193 and 194), with the full list in
   `docs/notes/M5.12-demo-observaties.md`. The pre-renders of the demo are made again with them.
 
-**Choices by Claude, tell the user (all provisional)**
+**Choices by Claude, tell the user** (shown to the user only in part)
 
 - Another seed, so all demo students and scores differ from before. The observaties have random numbers of their own now: another list changes no score.
 - The demo school has three periodes. Six toetsen of the bovenbouw got a topic that is in the examenprogramma.
 - All suggestions of the catalogue are loaded, so an update of the catalogue changes the checksum of the demo. Wiskunde D havo has no list: the demo has no
   groups for it.
 - A question is harder or easier by its onderwerp, so that the results per onderwerp differ. "Netjes noteren" and "Uitdaging" have no onderwerp.
-- The two observaties for a PO are unchanged. Homework, attention and time have no opdracht.
+- The two observaties for a PO are unchanged.
 
-**Next action:** the user says yes or no to the list of observaties. Then sub-task b, the README and its images. Not yet: release notes, exe, PR.
+**Next action:** "Tijd niet goed verdeeld" only where it is true (decision 195), the two flaws in the look (decision 196), then
+sub-task b: the README and its images, release notes, manual tests. Not yet: exe, reviewer, PR.
 
 M5.11 is finished: `docs/archive/M5/state/M5.11.md`, review `docs/reviews/M5.11.md`.
