@@ -13,6 +13,7 @@ import { parseScoreNum, type GridData } from '../../domain/scoregrid';
 import { examStructureMode, loneQuestionIds } from '../../domain/question-structure';
 import { isTotalExam } from '../../domain/total-exam';
 import type { Exam, Observatie, Question } from '../../domain/types';
+import type { TipContent } from '../../overview/tooltip';
 
 export type RowStatus = 'ok' | 'partial' | 'invalid';
 
@@ -102,6 +103,26 @@ const ROW_STATUS_TITLE: Record<string, string> = {
   partial: 'Nog niet alle scores van deze leerling zijn ingevuld.',
   override: 'Het cijfer van deze leerling is met de hand overschreven.',
 };
+
+/** The tooltip of an overwritten grade, of the student with this leerlingnummer. */
+export function overriddenTip(grids: readonly GridData[], nummer: string): TipContent | null {
+  const grid = grids.find((g) => g.some((r) => String(r[0]) === nummer));
+  const info = grid?.gradeInfo?.[grid.findIndex((r) => String(r[0]) === nummer)];
+  if (!info?.overridden) return null;
+  return {
+    head: 'Met de hand overschreven cijfer',
+    sub: `Berekend cijfer: ${formatGrade(info.calculatedGrade)}`,
+    extra: [
+      ...(info.stale
+        ? [
+            `Let op: het berekende cijfer is gewijzigd sinds het overschrijven (was ${formatGrade(info.berekend)}). Vul het cijfer opnieuw in om dit te bevestigen.`,
+          ]
+        : []),
+      'Leegmaken of rechtermuisklik herstelt het berekende cijfer.',
+    ],
+    obs: null,
+  };
+}
 
 export function gridColumns(ctx: CellContext): GridColumn[] {
   const { exam, obs, data, layout, rowStatus, decorate } = ctx;
@@ -234,14 +255,10 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
     const overridden = !!info?.overridden;
     td.classList.toggle('grade-override', overridden);
     td.classList.toggle('grade-override-stale', overridden && !!info?.stale);
-    td.title =
-      info && overridden
-        ? `Met de hand overschreven cijfer. Berekend cijfer: ${formatGrade(info.calculatedGrade)}.` +
-          (info.stale
-            ? `\nLet op: het berekende cijfer is gewijzigd sinds het overschrijven (was ${formatGrade(info.berekend)}). Vul het cijfer opnieuw in om dit te bevestigen.`
-            : '') +
-          `\nLeegmaken of rechtermuisklik herstelt het berekende cijfer.`
-        : '';
+    // The modal shows overriddenTip for the leerlingnummer.
+    if (overridden) td.dataset.tip = String(data[row]?.[0]);
+    else delete td.dataset.tip;
+    td.dataset.tipAlign = 'right';
     decorate(td, row, col);
   }
 

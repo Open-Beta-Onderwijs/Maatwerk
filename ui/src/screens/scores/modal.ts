@@ -20,9 +20,11 @@ import { presenceUser } from '../../domain/login';
 import { Store } from '../../store';
 import { afterPaint, perfSpan } from '../../utils/perf';
 import { wireSpinners } from '../../utils/spinners';
+import { installGradeTips } from '../../overview/tooltip';
 import { saveNTerm } from './nterm';
 import { BERICHTEN_BUTTON_HTML, wireScoreBerichten } from './berichten';
 import { loadScoreGrid, modalState, takePrebuilt } from './build';
+import { overriddenTip } from './cells';
 import { onlyNTermDiffers, rosterSignature } from './roster';
 import {
   REMOTE_FLASH_COLOR,
@@ -169,6 +171,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       const savedEl = el.querySelector<HTMLElement>('#sc-saved')!;
       session.onSaveState = () => showSaveState(savedEl);
       onModalCleanup(resetScoreModal);
+      onModalCleanup(installGradeTips(el, (nr) => overriddenTip(session.activeGridData, nr)));
 
       el.querySelector('#sc-edit-exam')!.addEventListener('click', () => {
         closeModal();
