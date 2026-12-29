@@ -63,6 +63,29 @@ next number, date, "user" or "Claude (tell the user)".
 | 44  | (2026-12-29, M5 close-out) **The ten lessons of M5** are applied (rules, processes, `CLAUDE.md`). One changes what is allowed: the reviewer may write scratch files outside the repository; inside it only its review file. Adds to decision 28                                                                                                                                                                                                                                                                                         | user                                                                                 |
 | 45  | (2026-12-29, M5 close-out) **The manual tests of M5** count as covered by "Tests are OK" (M5 decision 203), without ticking them one by one. Whether M-SYNC-8 and 9, M-TOE-16 and M-OPD-13 were run is not reported; M-DEMO-1 and 2 are open                                                                                                                                                                                                                                                                                            | user (the four not reported: Claude, tell the user)                                  |
 | 46  | (2026-12-29, M5 close-out) **The older review minors** of phases 1 and 2 get one re-check, in M6.1; what does not come out of it as worth doing is dropped                                                                                                                                                                                                                                                                                                                                                                              | user                                                                                 |
+| 47  | (2026-12-29) **Cijferbepalingen in 1.6:** the N-term (unchanged), Cesuur, Goed per punt and Fout per punt. Cesuur is two straight lines, from 1 to the cesuur grade and from there to 10, not the CvTE formula. The formulas are in M6.2                                                                                                                                                                                                                                                                                                | user                                                                                 |
+| 48  | (2026-12-29) **The fields of Cesuur are a percentage and a grade.** The points of the percentage are calculated and shown; the formula uses the exact percentage (60% of 37 = 22,2)                                                                                                                                                                                                                                                                                                                                                     | user                                                                                 |
+| 49  | (2026-12-29) **Goed per punt counts from 0, Fout per punt from 10; the lowest grade is 1,0. The formula wins:** with Goed per punt full marks can stay below 10, with Fout per punt 0 points can stay above 1. The form shows the highest or lowest possible grade                                                                                                                                                                                                                                                                      | user                                                                                 |
+| 50  | (2026-12-29) **Two marks in a mixed class:** a toets has the choice "Eén cijfer" or "Havo en vwo apart". With two marks every student of the mixed class gets both, for the same work. The two norms have the same cijferbepaling with their own values. A class of one level gets only its own mark, also when a mixed class takes the same toets                                                                                                                                                                                      | user                                                                                 |
+| 51  | (2026-12-29) **Two averages,** one per level. A toets with one mark counts in both. An overwritten grade, the best poging and the trend work per mark, so a herkansing can count for havo and not for vwo                                                                                                                                                                                                                                                                                                                               | user                                                                                 |
+| 52  | (2026-12-29) **Which classes may be mixed:** at most two levels; vmbo/havo up to klas 2, havo/vwo up to klas 3. Vwo and Gymnasium are one level, and so are Vmbo-gl and Vmbo-tl. Mixes within the vmbo (bb/kb, kb/gl) are allowed, always with one mark. So two marks never meet an SE. Groep bewerken refuses other mixes; no existing class breaks the rule, so no migration, only a warning in Gegevenscontrole                                                                                                                      | user                                                                                 |
+| 53  | (2026-12-29) **Taxonomies in 1.6:** RTTI, OBIT (Onthouden, Begrijpen, Integreren, Toepassen), Bloom in the revised version (Onthouden, Begrijpen, Toepassen, Analyseren, Evalueren, Creëren) and Geen. Levels are never converted from one taxonomie to another. With Geen there are no level tabs or graphs, as with Alleen totaal; the analysis per vraag stays                                                                                                                                                                       | user                                                                                 |
+| 54  | (2026-12-29) **The sectie chooses a taxonomie per vak ("Staat voorop"):** it is the default in Nieuwe toets, and shown first where a view has toetsen of more taxonomies                                                                                                                                                                                                                                                                                                                                                                | user                                                                                 |
+| 55  | (2026-12-29) **Leeradvies for every level but the highest,** as RTTI has now. The default texts end with a short sentence that motivates ("Zet hem op!"). The texts for OBIT and Bloom are on board 166                                                                                                                                                                                                                                                                                                                                 | user                                                                                 |
+| 56  | (2026-12-29) **"Voldoende vanaf … punten"** stands after a norm: the lowest score in half points whose rounded grade is at least 5,5 (60% of 37 gives 22). A new number, so it comes from `maatwerk-grades`                                                                                                                                                                                                                                                                                                                             | user                                                                                 |
+| 57  | (2026-12-29) **"Cijfer onder …"** for opdrachten says which of the two marks it uses                                                                                                                                                                                                                                                                                                                                                                                                                                                    | user                                                                                 |
+| 58  | (2026-12-29) **Tooltips on Taxonomie and Cijferbepaling** in Nieuwe toets, Toets bewerken and Poging toevoegen: a taxonomie explains its levels, a cijferbepaling shows three settings of a toets of 20 points with a graph. The numbers come from `maatwerk-grades`. Texts and tables: `M6-tooltips.md` in `docs/notes/`                                                                                                                                                                                                               | user                                                                                 |
+| 59  | (2026-12-29) **A PO keeps its rubric grade:** no taxonomie and no other cijferbepaling. `N`, empty, invalid, bonus and diagnostic questions count in every cijferbepaling as they do now (`grade-rules.md`)                                                                                                                                                                                                                                                                                                                             | Claude, tell the user                                                                |
+| 60  | (2026-12-29) **The toets windows** (boards 155 B, 157 A): a norm block under the choice, one line per norm; the levels as one letter, for Bloom O B T A E C; the column is named after the taxonomie and Geen has none. The questions come in step 2 of Nieuwe toets, so step 1 says that the points of a percentage are not known yet                                                                                                                                                                                                  | user                                                                                 |
+| 61  | (2026-12-29) **Scores invoeren** (board 159 A): two columns for two marks. A cijferbepaling with one field stays in the header; Cesuur and two norms get a button that opens a bar under the header, so the grades stay in sight                                                                                                                                                                                                                                                                                                        | user                                                                                 |
+| 62  | (2026-12-29) **Overviews** (boards 161 C, 162 A, 163 A): in the groepsoverzicht a havo/vwo switch for the toetsen, while the last columns always show both averages, and the trend arrow follows the switch; the Toetsoverzicht has both marks side by side; the leerlingprofiel has both in one graph. The verloop is one graph with all levels, for every taxonomie. A switch between taxonomies stands there only when the view has more than one                                                                                    | user                                                                                 |
+| 63  | (2026-12-29) **The cards** (board 165) of Leerlingen, Groepen and Toetsen fade between havo and vwo, as the bovenbouw does for SE (`swap-clock.ts`). With havo or vwo in front the text is short: "8 onv. (34%)"; elsewhere it stays "8 onvoldoende (34%)". With reduced motion both stand there, still                                                                                                                                                                                                                                 | user                                                                                 |
+| 64  | (2026-12-29) **Instellingen and rapport** (boards 166, 167): the page RTTI-uitleg becomes "Taxonomieën", with "Staat voorop" per vak. The rapport has one sentence per cijferbepaling, with two marks "Op havoniveau … op vwoniveau …"                                                                                                                                                                                                                                                                                                  | user                                                                                 |
+| 65  | (2026-12-29) **M6 has five steps.** Two marks have no step of their own, so each screen changes once. M6.4 has a `/pause` halfway                                                                                                                                                                                                                                                                                                                                                                                                       | user                                                                                 |
+| 66  | (2026-12-29) **The new choices open at the end of M6.4.** Until then they are greyed in the app and in the demo, behind one constant that the tests and a development build can turn on. Replaces decision 33 at that moment                                                                                                                                                                                                                                                                                                            | user                                                                                 |
+| 67  | (2026-12-29) **The app version becomes 1.6.0 in M6.2,** before the first write that raises `minAppVersion` to 1.6.0; a 1.5.0 build would lock itself out (as M5 decision 76). The release itself stays in M6.5                                                                                                                                                                                                                                                                                                                          | Claude, tell the user                                                                |
+| 68  | (2026-12-29) **When a toets can have two marks:** its schoolsoorten are exactly the two levels of an allowed mix, in a klas where that mix is allowed. With a mixed class among its groepen "apart" is chosen at first, otherwise "Eén cijfer". Existing toetsen keep one mark                                                                                                                                                                                                                                                          | Claude, tell the user                                                                |
+| 69  | (2026-12-29) **Changing the taxonomie** of a toets whose questions have levels clears those levels, after a warning that says so. It changes for all pogingen at once                                                                                                                                                                                                                                                                                                                                                                   | Claude, tell the user                                                                |
 
 ## 2. Working rules
 
@@ -83,14 +106,18 @@ next number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step | Title       | Size | Status  |
-| ---- | ----------- | ---- | ------- |
-| M6.1 | Maintenance | L    | planned |
-| M6.2 | to plan     | -    | to plan |
+| Step | Title                                                 | Size | Status  |
+| ---- | ----------------------------------------------------- | ---- | ------- |
+| M6.1 | Maintenance                                           | L    | planned |
+| M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | planned |
+| M6.3 | Toets windows and Scores invoeren                     | L    | planned |
+| M6.4 | Overviews, leerlingprofiel and cards                  | L    | planned |
+| M6.5 | Taxonomieën, rapport and release 1.6.0                | L    | planned |
 
 ## 4. Steps
 
-M6.1 can start before the rest is planned.
+Planned on 2026-12-29. The boards 155 to 167 are on the canvas, page "beoordeling (M6)"; the mock files named below are in
+`docs/design/mocks/`.
 
 ### M6.1 Maintenance
 
@@ -142,29 +169,176 @@ A result of j or k that would change a grade number or the data format is a ques
 **Views touched:** Toetsoverzicht (RTTI-analyse, Vraaganalyse, Resultaten), groepsoverzicht (RTTI-verloop), Scores invoeren, Instellingen, the toasts.
 **Size:** L: a to h are small, i to k are the time-boxed half.
 
-### M6.2 and further: to plan
+### M6.2 Rules and data
 
-M6 is **not planned**. It needs its own planning chat in Claude desktop, from the scope in `ROADMAP.md` ("M6 Beoordeling"). That chat
-fills the step sections from M6.2 on (goal, decisions, sub-tasks, stops, size) and the status table; afterwards Claude Code checks
-the plan against the code, as for M3 and M5.
+**Goal:** every number and every stored field of M6 exists and is tested, without a change on a screen. With RTTI, the N-term and one mark
+every number stays what it is.
 
-**Fixed already** (the user, 2026-12-26 and 2026-12-28):
+**Decisions:** 33, 35, 47-53, 56, 57, 59, 65-69.
 
-- One taxonomie for all pogingen of a toets.
-- A poging may have its own cijferbepaling, such as Cesuur (decision 35). "Poging toevoegen" gets the option.
-- Never one average over two taxonomies: a view shows one at a time, with a switch when there are more.
-- The RTTI tabs and graphs everywhere follow the taxonomie of the toets.
-- The greyed places for OBIT, Bloom, Geen and Cesuur in Nieuwe toets and Toets bewerken are there (decision 33).
+**The formulas** (decisions 47 to 49). `S` points scored with bonus, `L` the maximum of the normal questions; between 1 and 10, rounded once to
+one decimal.
 
-**The chat decides:**
+- Cesuur, percentage `p`, grade `g`, `C = p × L`: `S ≤ C`: `1 + (g − 1) × S / C`; above it `g + (10 − g) × (S − C) / (L − C)`
+- Goed per punt `x`: `S / x`
+- Fout per punt `x`: `10 − (L − S) / x`
 
-1. Which view shows first where toetsen with different taxonomies meet, with OBIT, Bloom and Geen next to RTTI, and what a view shows for Geen.
-2. The exact calculation rules, with worked examples that the user approves: cesuur, goed per punt and fout per punt; rounding, the lowest
-   and highest grade, bonus questions, `N` and empty, and a grade overwritten by hand.
-3. Two marks per student for mixed havo/vwo classes: which one counts in the averages, the SE and the rapport.
-4. The data format: the new fields of a toets, and what an older app does with them (`minAppVersion`, read-only as with 1.5).
-5. A design round for the screens: the choice in Nieuwe toets, Toets bewerken and Poging toevoegen, the levels per question, the overviews and the
-   rapport.
+`L` = 40, cesuur 60% = 5,5 (24 points), `x` = 4:
 
-Also for that chat: the two notes marked _M6_ in the intake (`showExamEditor`, and a question without valid opties or a toets with more than 20 runs of
-questions), and the parked notes whose code M6 changes.
+| Points | N = 1 | Cesuur | Goed per punt | Fout per punt |
+| ------ | ----- | ------ | ------------- | ------------- |
+| 12     | 3,7   | 3,3    | 3,0           | 3,0           |
+| 20     | 5,5   | 4,8    | 5,0           | 5,0           |
+| 24     | 6,4   | 5,5    | 6,0           | 6,0           |
+| 30     | 7,8   | 7,2    | 7,5           | 7,5           |
+| 36     | 9,1   | 8,9    | 9,0           | 9,0           |
+
+**Stop 1 (rules and data format), before any code:** one note, `docs/notes/M6.2-rules.md`, and the user's explicit OK on both halves.
+
+_Rules, with worked examples._ The user approved the formulas and the table above; these cases still need the OK:
+
+- the lowest and highest value of each field, and `L` = 0;
+- bonus points above `L`, with every cijferbepaling;
+- two averages over a toets with one mark, a toets with two, an overwritten grade and a herkansing that counts for one level only;
+- a student who moves from a mixed class to havo or vwo, or back, during the year. Proposal: the averages follow the class of now; a toets with two
+  norms gives the mark of that level;
+- a toets that changes from one mark to two, or back, with grades already overwritten;
+- the SD, the histogram, the trend and the cijfergroepen per mark.
+
+_Data format._ Proposal, all additive; a field that is absent means what 1.5 does, so an existing toets does not change:
+
+| Where                                | Field                                             | Meaning                                                                                                            |
+| ------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| toets                                | `taxonomie`: `"obit"`, `"bloom"`, `"geen"`        | absent: RTTI. The same in all pogingen                                                                             |
+| question                             | `niveau`                                          | the level in OBIT or Bloom. Not in `rtti`: a 1.5 app would count the I of OBIT as Inzicht                          |
+| toets                                | `norm`: scheme and values, or values per level    | absent: `n_term`, one mark. Per poging                                                                             |
+| score file, `overrides[examId]`      | a grade per level next to `cijfer` and `berekend` | only for a toets with two marks                                                                                    |
+| `school.json`, per vak of the sectie | the taxonomie of decision 54                      | absent: RTTI                                                                                                       |
+| `templates/obit/`, `templates/bloom` | as `templates/rtti/<vakcode>_<jaar>.json`         | uitleg, leeradvies and grenswaarden; the same rights (`rights/access.rs`), also for an own vak (`locks/school.rs`) |
+
+`minAppVersion` goes to 1.6.0 at the first save of a taxonomie other than RTTI, a cijferbepaling other than the N-term, or two marks. **A question
+for this stop:** a 1.5 app is then read-only, but it still shows grades, and for such a toets it shows the grade by the N-term. Recommendation:
+accept that and say it in the release notes and in the warning before the first save, as for 1.5; the other way is to refuse the folder.
+
+**Sub-tasks:**
+
+- **a. The data format:** version 1.6.0 first (decision 67), then the fields in `model.rs` and `ui/src/domain/types.ts`, the schemas,
+  `data-files-v3.md`, the guard, the synthetic fixtures (a toets of each kind, a havo/vwo class). A restored older `school.json` keeps the highest
+  `minAppVersion` (as M5 decision 114).
+- **b. Gegevenscontrole:** an unknown taxonomie, a level that is not in it, a norm out of range, two marks where decision 68 does not allow them, a
+  class with a mix that decision 52 refuses. In a file of their own under `validate/`. With it the parked note 54a n6 (`berichten-gelezen` of a
+  removed gebruiker).
+- **c. Levels as a list:** `RttiPoints` with its four fields becomes a list of the levels of the taxonomie, in `maatwerk-grades`, the WASM and the
+  core. First only the rebuild, with RTTI: the goldens and numbers-parity do not change by a digit. Then OBIT, Bloom and Geen, and the pooling per
+  taxonomie, never across two.
+- **Halfway:** a to c are done and the tree is green; `/pause` and a fresh session.
+- **d. Cijferbepaling:** `calc_grade` takes a norm; "Voldoende vanaf"; the points of a percentage; the highest and lowest possible grade; the points
+  of the graph for the tooltips. `grade.rs` (828 lines) is split with it.
+- **e. Two marks:** the results, averages, best poging, trend, SD, histogram and ranking per mark (`averages.rs`, `attempts.rs`, `trend.rs`,
+  `stats.rs`), and which marks a student has (`groups.rs`).
+- **f. Core, WASM, bridge and mock:** `numbers/compute.rs`, `maatwerk-grades-wasm`, the bindings and `ui/src/domain/grades.ts` give one or two marks.
+  The screens still take the first. Measure the numbers of a large folder against `docs/perf.md`: this is more work per student.
+- **g.** `grade-rules.md` with the approved examples as tests, `/step-finish`.
+
+**Stop 2 (numbers), before the merge:** `/numbers-diff` in `docs/notes/M6.2-numbers.md`: the fixtures of before M6 give the same numbers; a table of the
+new ones next to the examples of stop 1. The user's explicit OK.
+
+**Views touched:** none, except Gegevenscontrole. **Size:** L.
+
+### M6.3 Toets windows and Scores invoeren
+
+**Goal:** a teacher can make a toets with any taxonomie, cijferbepaling and one or two marks, and enter its scores. Still greyed for users
+(decision 66).
+
+**Decisions:** 33, 35, 47-54, 56, 58-61, 66, 68, 69. Mocks: `M6NieuwScherm`, `M6VragenScherm`, `M6ScoresScherm`.
+
+**Sub-tasks:**
+
+- **a. Split `showExamEditor`** (`ui/src/modals/toets-edit.ts`, about 400 lines in one function for three windows; intake M5.7 m4). No change on the
+  screen: the ARIA snapshots stay as they are.
+- **b. The norm block** (board 155 B) in Nieuwe toets, Toets bewerken and Poging toevoegen, in place of `cijferRijen` in `toets-edit-gegevens.ts`: the
+  cijferbepaling, its fields, the points of the percentage, "Voldoende vanaf", the highest or lowest possible grade. "Eén cijfer" or "Havo en vwo
+  apart" (decision 68), named after the levels of the toets, so also "Vmbo en havo apart". The constant of decision 66. New rows use component
+  classes, no `u-*` utilities.
+- **c. Tooltips** (decision 58) on hover and keyboard focus, with the graph from the WASM. Text and tables: `docs/notes/M6-tooltips.md`.
+- **d. Taxonomie and step 2, Vragen** (board 157 A): the choice with the default of the sectie, the letters per question, the warning of decision 69.
+  A bericht about a vraag says "gewijzigd" also when its level in OBIT or Bloom changed. With it the intake item M5.7 n4: a question with
+  `type: "mc"` and no valid `opties` can be put right by choosing Open vraag, and a toets with more than 20 runs of questions gets no label twice.
+- **e. Groep bewerken** refuses a mix outside decision 52, with a sentence that says which mixes are allowed. Check whether groepen are also made in another way (an import, the new school year); the rule holds there too.
+- **Halfway:** `/pause` and a fresh session when b to e took long.
+- **f. Scores invoeren** (board 159 A): the columns, the bar under the header, overwriting per mark, the tooltip of an overwritten grade, saving a
+  norm as `nterm.ts` does now (the exam takes the value only once the save succeeded), the CSV export with a column per mark.
+- **g.** e2e for each kind of toets with the choices opened, keyboard and 1024 px; ARIA snapshots; `docs/design/README.md` (4.10, 4.11).
+  `/step-finish`.
+
+**Stop:** none planned halfway. For the user's look at the PR: before and after of the four windows, light and dark, and a few minutes with a
+development build that has the choices open.
+
+**Views touched:** Nieuwe toets, Toets bewerken, Poging toevoegen, Groep bewerken, Scores invoeren. **Size:** L.
+
+### M6.4 Overviews, leerlingprofiel and cards
+
+**Goal:** every view follows the taxonomie of the toets and shows one or two marks; then the new choices open.
+
+**Decisions:** 36-38, 50, 51, 53, 54, 62, 63, 65, 66. Mocks: `M6OverzichtScherm`, `M6KaartenItem`.
+
+**Sub-tasks:**
+
+- **a. The shared parts** in `ui/src/overview/`: the colours of up to six levels, light and dark (`docs/design/README.md` 2.6), the graph of
+  the levels (`rtti-line.ts`), the card (`rtti-card.ts`), the havo/vwo switch and the switch between taxonomies with the number of toetsen.
+- **b. Toetsoverzicht** (board 162 A): two marks in Resultaten, Cijferverdeling and Boxplot; the tab is named after the taxonomie ("Bloom-analyse")
+  and is not there with Geen; a card per cijfergroep has its own havo/vwo switch, because a student is in one cijfergroep per mark. Also the
+  Verzameloverzicht.
+- **Halfway (decision 65):** the Toetsoverzicht is done and the tree is green; `/pause` and a fresh session.
+- **c. Groepsoverzicht** (board 161 C) and the jaarlaag overview: the switch for the toetsen, both averages always in the last columns, the trend arrow with
+  the switch, "Niveau-analyse", the verloop per taxonomie. Which toetsen a groep shows stays decisions 36 to 38.
+- **d. Leerlingprofiel** (board 163 A): both marks in one graph, a light bar for havo and a full bar for vwo. A student who was in a mixed class and is
+  not any more, over more years, needs a test.
+- **e. Cards** (board 165): Leerlingen, Groepen and Toetsen fade with `swap-clock.ts`; bars, average, last grade and arrow belong to the mark that
+  is shown; the short "onv." with havo or vwo in front.
+- **f. The Rapport button** says for a toets with a new taxonomie, cijferbepaling or two marks that the rapport comes in M6.5, so none comes out wrong in
+  between. M6.5 takes this out.
+- **g.** e2e, ARIA snapshots, `docs/design/README.md` (4.3 to 4.7, 4.15).
+
+**Stop (before the choices open):** `/numbers-diff`: a school with only RTTI, the N-term and one mark sees the same numbers in every view. Before
+and after of all views, light and dark, and the user's OK to open the choices.
+
+- **h.** Open the choices (decision 66); with it the warning before the first save that makes a 1.5 app read-only. `/step-finish`.
+
+**Views touched:** Toetsoverzicht, Verzameloverzicht, groepsoverzicht, jaarlaag overview, leerlingprofiel, the cards of Leerlingen, Groepen
+and Toetsen. **Size:** L, the largest step of M6.
+
+### M6.5 Taxonomieën, rapport and release 1.6.0
+
+**Goal:** students read the right words, opdrachten follow the right mark, and 1.6.0 is out.
+
+**Decisions:** 29, 54, 55, 57, 64, 67. Mocks: `M6InstelItem`, `M6RapportItem`.
+
+**Sub-tasks:**
+
+- **a. Instellingen › Taxonomieën** (board 166) in place of RTTI-uitleg: "Staat voorop" per vak; uitleg, leeradvies and grenswaarden per
+  taxonomie and jaarlaag, with the texts of the board as default. `rtti-uitleg.ts` (536 lines) is split with it. The RTTI texts of a school do not
+  change; "Zet hem op!" is only in the default texts.
+- **b. Rapport** (board 167): `rapport.typ` has four fixed fills and categories, it gets the list of the taxonomie with six hatches; the sentence per
+  cijferbepaling; two marks with two histograms side by side; Geen without the level column, the uitleg and the level graphs. `rapport.rs`,
+  `ui/src/domain/rapport.ts`, `typst-contract.md`. Take out the message of M6.4 f. New goldens: OBIT, Bloom, Geen, two marks.
+- **Stop 1 (goldens):** the PDFs before and after in the scratchpad. A rapport with RTTI, the N-term and one mark does not change; the user's OK on
+  the new ones, and on any golden that does.
+- **c. "Cijfer onder …"** (decision 57): with two marks the rule names the level, in `modals/opdrachten-genereren/` and `domain/opdrachten.ts`. A rule of
+  before M6 on a toets that gets two marks: a question at the stop, with a proposal.
+- **d. The demo** (wiskunde only, decision 30): a toets with OBIT or Bloom, one with Cesuur and a havo/vwo class with two marks; the sample rapporten rendered
+  again. With it two parked notes: a sample rapport for a PO (M1.1 m1), and `npm test` makes the `demo` fixture once (M1.1 n7).
+- **e. Docs:** `docs/manual-test.md` for each kind of toets and for a 1.5 app next to 1.6 on one folder; the release notes and "Wat is nieuw" say
+  what an older app does; the README where it speaks of RTTI only.
+- **Stop 2 (the user):** the manual tests, also on a copy of real data (`.claude/rules/data-format.md`), before the release.
+- **f.** `/step-finish`. The version is 1.6.0 since M6.2; after the merge the tag and the draft release (`docs/release.md`). Then
+  `/milestone-closeout`.
+
+**Views touched:** Instellingen › Taxonomieën, rapport, Opdrachten genereren, the demo. **Size:** L.
+
+### The parked notes and M6
+
+The planning went through `ROADMAP.md`, "Parked notes" (decision 43). Done in M6, because the code changes anyway: 54a n6 (M6.2 b), M1.1 n4 (M6.1 f),
+M1.1 m1 and n7 (M6.5 d). As far as the changed lines go: lines over 100 columns, the `u-*` utilities, and files over 500 lines (`grade.rs`, `toets-edit.ts`,
+`rtti-uitleg.ts`; new checks outside `validate.rs`). The others stay parked: M6 does not change the watcher, `rights/scores.rs`, the `typst` commands of the
+CLI, the search of the tabs or how the README images are saved. The grade cache (33b) stays parked unless the measurement of M6.2 f is slow.

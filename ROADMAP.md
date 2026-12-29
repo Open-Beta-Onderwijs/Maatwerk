@@ -17,7 +17,7 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | M3        | 1.3     | Vakken (with the layout of M4)                              | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`) |
 | M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)            |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | done: 1.5.0 on 2026-12-28 (archive `docs/archive/M5/`) |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 (maintenance) planned, the rest to plan  |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 to M6.5 planned                          |
 | M7        | 1.7     | Observaties and Onderwerpen together                        | to plan                                                |
 | M8        | 1.8     | Opmerkingen on questions and exams                          | to plan                                                |
 | M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | to plan                                                |
@@ -200,7 +200,7 @@ for later, without a milestone.
 - _M6.1._ **Older review minors (phase 1 and steps 13-52):** the backlog sections not struck through in
   `docs/archive/phase-2/backlog.md`. Step 53 worked through that list (archived STATE, step 53)
   without striking every item, so most are done. One re-check; what is still true and worth it comes here, the rest is dropped.
-- _M6._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
+- _M6.3._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
   save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
   cannot be put right by choosing that; an exam with more than 20 runs of questions gets the last label more than once at a change.
 - **M5.8 m3 (with the first examenprogramma that replaces another):** a linked subdomein of the old programme shows on an opdracht as "van een
@@ -236,14 +236,14 @@ with the code it touches; take a note out once it is done.
 - `crates/maatwerk-core/src/rights/scores.rs`: **review 1.0 n9:** each score save decrypts the year's groups of every vak; milliseconds on a
   local copy.
 - `crates/maatwerk-cli/`: `typst compile` has no time limit, and `render-serve` drops warnings in batch answers (developer tools only).
-- `crates/maatwerk-core/src/validate.rs`: **54a n6:** Gegevenscontrole does not name a `berichten-gelezen/<id>.json` whose gebruiker was
+- _M6.2._ `crates/maatwerk-core/src/validate.rs`: **54a n6:** Gegevenscontrole does not name a `berichten-gelezen/<id>.json` whose gebruiker was
   removed (an orphan read-state file).
 - _M6.1._ `ui/src/screens/instellingen.ts`, `ui/src/components/settings-menu.ts`: **M1.1 n4:** the demo hides items by their Dutch group label (`'Gegevens'`); a flag on
   the item would survive a rename.
 - `ui/e2e/readme-shots.spec.ts` and its images: **M1.1 n6:** the README PNGs are not optimised (there is no PNG tool in the project).
-- `tools/fixtures/generate.test.mjs`, `demo.test.mjs`: **M1.1 n7:** `npm test` generates the `demo` fixture twice; a shared temp tree
+- _M6.5._ `tools/fixtures/generate.test.mjs`, `demo.test.mjs`: **M1.1 n7:** `npm test` generates the `demo` fixture twice; a shared temp tree
   halves it.
-- `ui/src/demo/renders.ts`, `ui/e2e/demo-renders.spec.ts`: **M1.1 m1 rest:** the PO rapport of the demo has no pre-render and shows the
+- _M6.5._ `ui/src/demo/renders.ts`, `ui/e2e/demo-renders.spec.ts`: **M1.1 m1 rest:** the PO rapport of the demo has no pre-render and shows the
   mock's placeholder PDF.
 - Any Rust or TS file: **review 1.0 n62:** lines over 100 columns (144 in Rust and about 320 in TS at 1.0).
 - `ui/src/styles/`: **`u-*` utilities:** move the `!important` one-declaration utilities into component classes.
