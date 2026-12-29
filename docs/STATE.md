@@ -2,16 +2,16 @@
 
 # State
 
-Last updated: 2026-12-29 (M5 close-out)
-Branch: `chore/M5-closeout`
+Last updated: 2026-12-29 (planning of M6)
+Branch: `docs/M6-plan`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
-Current step: none. M5 is released (1.5.0, 2026-12-28) and closed out: the archive, the intake, the lessons and the fresh `PLAN.md` for M6 are in
-the PR of `chore/M5-closeout`. The user merges it; the tag `closeout-M5` goes on the merge commit (the next `/next-step` sets it).
+Current step: none. M5 is released (1.5.0, 2026-12-28) and closed out (PR 46, merged). The tag `closeout-M5` goes on its merge commit `97e96f49`; the
+next `/next-step` sets it.
 
-**Next action:** M6.1 Maintenance, with `/next-step`. Beside it, and before M6.2: the planning chat for M6 in Claude desktop. What it has to decide
-is in `PLAN.md`, "M6.2 and further: to plan".
+**Next action:** M6.1 Maintenance, with `/next-step`. M6 is planned (2026-12-29): `PLAN.md`, M6.1 to M6.5. M6.2 starts with stop 1, the rules and
+the data format.
 
 ## Open questions
 
@@ -21,6 +21,8 @@ is in `PLAN.md`, "M6.2 and further: to plan".
   is in the `ROADMAP.md` intake, "Manual tests not run".
 
 ## Still to tell the user
+
+- **The planning of M6:** `PLAN.md`, decisions 59 and 67 to 69.
 
 Choices by Claude in M5 that the user saw only in part. All are built and released; a "no" becomes an intake item.
 
