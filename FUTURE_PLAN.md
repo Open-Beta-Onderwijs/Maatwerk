@@ -37,7 +37,7 @@ Planned in Claude desktop on 2026-12-29, against `main` at `2eda3a30`, before an
 | F10 | (2026-12-29) **Groepsoverzicht** (board 169): a row per onderwerp, a column per toets with the percentage of the group, and the year last. The year adds up the points of the toetsen; it is not the average of the percentages                                                                                                              | user                                                   |
 | F11 | (2026-12-29) **Leerlingprofiel:** an observatie shows "2 van 3 toetsen" for the chosen years. The table "Observaties per schooljaar" moves from the tab Analyse to under the list, so the comparison between years is not lost                                                                                                               | user (board 169); the table: Claude, tell the user     |
 | F12 | (2026-12-29) **Scores invoeren** (board 171 A): the icon with the name slanted above it, as the rubric categories of a PO. Sorted by category and by name (F3), **without** an extra row for the categories and without lines between them                                                                                                   | user                                                   |
-| F13 | (2026-12-29) **Tab Observaties** (board 173 A): a heading per category that folds, and the filters Categorie and Archief. A yellow bar "… observaties hebben nog geen categorie" with "Indelen…" stands there until all are sorted                                                                                                           | user                                                   |
+| F13 | (2026-12-29) **Tab Observaties** (board 173 A): a heading per category that folds, and the filters Categorie and Actief (options Actief, the default, Gearchiveerd and Alle). A yellow bar "… observaties hebben nog geen categorie" with "Indelen…" stands there until all are sorted                                                       | user                                                   |
 | F14 | (2026-12-29) **"Onderwerp onder … %"** (board 176) next to "Cijfer onder …" and "Vraag onder …": it looks at this toets only. The teacher adds the rule by hand; the opdrachten of the onderwerp are already ticked                                                                                                                          | user                                                   |
 | F15 | (2026-12-29) **Its details:** 55% at first, the border of the red colour in the overviews; strictly below, compared with the whole percentage that the overviews show; a student without a result for the onderwerp gets nothing. An onderwerp or a subdomein of the toets can be chosen                                                     | user (55, no result); Claude, tell the user (the rest) |
 | F16 | (2026-12-29) **Rapport:** the observaties stay where they are and in the same order; a linked one names its onderwerp, "(bij Kettingregel)". Categories are not shown to the student                                                                                                                                                         | user                                                   |
@@ -115,7 +115,7 @@ _Rules, with worked examples:_
 **Sub-tasks:**
 
 - **a. Tab Observaties** (board 173 A): headings per category that fold as those of Leerlingen, Groepen and Toetsen; an empty category has no heading;
-  the onderwerp as a pill on the card; the filters Categorie and Archief above Toetstype (`ui/src/screens/observaties/`). With it the parked notes 53 m8
+  the onderwerp as a pill on the card; the filters Categorie and Actief (Actief, Gearchiveerd, Alle) above Toetstype (`ui/src/screens/observaties/`). With it the parked notes 53 m8
   rest (tests for the match rules of the search) and 53 n4 (the redraw timer after leaving the tab), because `filter-bar.ts` and the search are
   touched anyway.
 - **b. Observatie bewerken** (board 174): Categorie with one line that explains the chosen one, required; Onderwerp per list with the picker of M5
@@ -126,7 +126,7 @@ _Rules, with worked examples:_
   chosen, one file at a time; what a colleague changed meanwhile is kept, and what failed stays in the list. A gast does not see the bar.
 - **d. Offering:** Toets bewerken, Nieuwe toets, Poging toevoegen, the rubric editor and Opdracht bewerken list by category (F3), without archived
   ones that they do not have already. An archived one that they do have says "in archief".
-- **e. Archive of onderwerpen (F8):** in Instellingen › Eindtermen a filter that shows archived onderwerpen and own domeinen, with "Terughalen"
+- **e. Archive of onderwerpen (F8):** in Instellingen › Eindtermen the same filter Actief (Actief, Gearchiveerd, Alle), which shows archived onderwerpen and own domeinen, with "Terughalen"
   (`eindtermen-kaarten.ts`, `eindtermen/wijzig.rs`). An onderwerp under an archived own domein brings the domein back too. Take the item out of the intake.
 - **f.** e2e with a colleague's save while a window is open, keyboard, 1024 px, light and dark; ARIA snapshots; `docs/design/README.md` (4.12, 4.16, 4.21).
   `/step-finish`.
