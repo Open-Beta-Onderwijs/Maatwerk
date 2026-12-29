@@ -28,6 +28,8 @@ commit without edits (`docs(M<n>): archive`), so `git log --follow` keeps workin
 
 Then fix links (`npm run links`) in a separate commit and add a row to `docs/archive/README.md`.
 
+Until section 6 the branch has no `PLAN.md`: do not merge it before that.
+
 ## 3. Backlog
 
 - Move done items out of the `ROADMAP.md` intake (they are in the archived `PLAN.md` and the
@@ -57,6 +59,8 @@ Then fix links (`npm run links`) in a separate commit and add a row to `docs/arc
   chat in Claude desktop fills them). When the next milestone was planned before the close-out
   (its decisions and step section in the archived `PLAN.md`, as for M2), move them over, with
   the changes made since; a step already started stays "in progress".
+- Go through the "Parked notes" of `ROADMAP.md` for every step that is written out here: take the ones whose code the
+  step changes anyway into its sub-tasks, leave the rest parked.
 - `ROADMAP.md` milestone table: `M<n>` done with its version and date; `M<n+1>` current.
 
 ## 7. GitHub

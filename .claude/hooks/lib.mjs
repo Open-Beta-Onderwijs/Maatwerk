@@ -3,8 +3,9 @@
 // Shared parts of the Claude Code hooks in this folder (`.claude/settings.json`, decision 249).
 // Pure functions are exported for tools/claude-hooks.test.mjs.
 
+import { lstatSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The repository root: the hook's CLAUDE_PROJECT_DIR, else two levels above this file. */
@@ -41,6 +42,43 @@ export function repoPath(file, root = ROOT) {
   if (!file) return null;
   const rel = relative(root, resolve(root, file)).split('\\').join('/');
   return rel && !rel.startsWith('..') && !isAbsolute(rel) ? rel : null;
+}
+
+/**
+ * The path as the disk has it: links followed, short names written out. Only the part that exists
+ * can be looked up; the rest is added as it is. Null for a link that leads nowhere.
+ */
+function onDisk(path) {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    if (lstatSync(path, { throwIfNoEntry: false })) return null;
+    const parent = dirname(path);
+    if (parent === path) return path;
+    const real = onDisk(parent);
+    return real && join(real, basename(path));
+  }
+}
+
+/**
+ * Whether the reviewer subagent may write `file`: a review in the repository, or a file outside
+ * it. Outside counts only for a full path in its plain spelling, so that no other way to write a
+ * path of the repository gets through; what is unclear is refused.
+ */
+export function reviewerMayWrite(file, root = ROOT) {
+  if (!file) return false;
+  const win = process.platform === 'win32';
+  const full = win ? /^[a-z]:[\\/]/i.test(file) : isAbsolute(file);
+  // A relative path is one in the repository. On Windows `/c/x`, `\\server\x` and `C:x` are neither.
+  if (!full && (isAbsolute(file) || (win && file.includes(':')))) return false;
+  const path = resolve(root, file);
+  // Windows drops a dot or space at the end of a name; a second `:` names a stream of a file.
+  if (win && (/[. ](?=[\\/]|$)/.test(path) || path.indexOf(':', 2) >= 0)) return false;
+  const [realRoot, real] = [onDisk(root), onDisk(path)];
+  if (!realRoot || !real) return false;
+  const rel = relative(realRoot, real).split('\\').join('/');
+  if (rel === '..' || rel.startsWith('../') || isAbsolute(rel)) return full;
+  return /^docs\/(archive\/[^/]+\/)?reviews\/[^/]+\.md$/.test(rel);
 }
 
 /** Prettier from the repository's own node_modules (the version `npm run lint` uses). */

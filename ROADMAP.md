@@ -10,23 +10,23 @@ table and the intake list. How work runs: `docs/process/README.md`.
 
 ## Milestones
 
-| Milestone | Version | Theme                                                       | Status                                                    |
-| --------- | ------- | ----------------------------------------------------------- | --------------------------------------------------------- |
-| M1        | 1.1     | README and demo                                             | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`)    |
-| M2        | 1.2     | Second admin login                                          | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`)    |
-| M3        | 1.3     | Vakken (with the layout of M4)                              | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`)    |
-| M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)               |
-| M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | current: planned 2026-12-25, steps M5.1-M5.12 (`PLAN.md`) |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | to plan                                                   |
-| M7        | 1.7     | Observaties and Onderwerpen together                        | to plan                                                   |
-| M8        | 1.8     | Opmerkingen on questions and exams                          | to plan                                                   |
-| M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | to plan                                                   |
-| M10       | 1.10    | Periode- and jaarrapporten                                  | to plan                                                   |
-| M11       | 1.11    | Jaarovergang, new school and help                           | to plan; ships before 2027-08-01                          |
-| M12       | 1.12    | Opdrachten editor                                           | to plan                                                   |
-| M13       | 1.13    | Exam composer (was M7)                                      | to plan                                                   |
-| M14       | 1.14    | Exam versions, answer sheets and scan grading (was M8)      | to plan                                                   |
-| M15       | 1.15    | Data dashboard over all secties                             | to plan                                                   |
+| Milestone | Version | Theme                                                       | Status                                                 |
+| --------- | ------- | ----------------------------------------------------------- | ------------------------------------------------------ |
+| M1        | 1.1     | README and demo                                             | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`) |
+| M2        | 1.2     | Second admin login                                          | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`) |
+| M3        | 1.3     | Vakken (with the layout of M4)                              | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`) |
+| M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)            |
+| M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | done: 1.5.0 on 2026-12-28 (archive `docs/archive/M5/`) |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 (maintenance) planned, the rest to plan  |
+| M7        | 1.7     | Observaties and Onderwerpen together                        | to plan                                                |
+| M8        | 1.8     | Opmerkingen on questions and exams                          | to plan                                                |
+| M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | to plan                                                |
+| M10       | 1.10    | Periode- and jaarrapporten                                  | to plan                                                |
+| M11       | 1.11    | Jaarovergang, new school and help                           | to plan; ships before 2027-08-01                       |
+| M12       | 1.12    | Opdrachten editor                                           | to plan                                                |
+| M13       | 1.13    | Exam composer (was M7)                                      | to plan                                                |
+| M14       | 1.14    | Exam versions, answer sheets and scan grading (was M8)      | to plan                                                |
+| M15       | 1.15    | Data dashboard over all secties                             | to plan                                                |
 
 Order set in the intake chat of 2026-12-19 (`docs/archive/M1/PLAN.md` decision 20). M7-M12 and M15 were
 added on 2026-12-28 and the old M7 and M8 became M13 and M14 (M5 decision 177); older documents use the old numbers. Each
@@ -57,7 +57,7 @@ starting points.
   periode. Both link to opdrachten and exam questions, with results per onderwerp in the
   Toetsoverzicht, the leerlingprofiel and the rapport. Also a new layout of Toets bewerken and Nieuwe
   toets with a Type per question (open, MC), and a yearly update list. Planned 2026-12-24/25
-  (`PLAN.md` decisions 35-88). Later: onderwerpen on observaties and opdrachten by
+  (`docs/archive/M5/PLAN.md` decisions 35-205, steps M5.1-M5.12). Later: onderwerpen on observaties and opdrachten by
   onderwerp score (M7), onderwerpen on rubrics, suggested onderwerpen for other vakken, the new examenprogramma's (first cohorts 2027 and
   2029).
 - **M6 Beoordeling (1.6):** other taxonomies next to RTTI (for example OBIT and Bloom), and
@@ -127,60 +127,54 @@ starting points.
 
 Open items with their phase 2 ids. Sources: the "After 1.0" and "User requests" lists of
 `docs/archive/phase-2/backlog.md` (curated in step 55), the reviews of steps 53, 53b and 1.0,
-and the old roadmap (`docs/archive/phase-2/ROADMAP.md` section 4). The intake chat triages them
-into milestones. M3 close-out triage (user, 2026-12-24): the four items marked _Step M5.1_ go into
-that maintenance step; everything else stays open for later.
+the old roadmap (`docs/archive/phase-2/ROADMAP.md` section 4), and the steps since. The user went through the
+list on 2026-12-29 (M5 close-out). An id in front of an item (_M6.1._, _M12._) says where it goes; an item without one is
+for later, without a milestone.
 
 ### Features and requests
 
-- **Splitting a shared list of vmbo-gl and vmbo-tl (M5.5; proposed by Claude, not decided):** the core can do it (M5
-  decisions 109, 121), but no screen offers it.
-- **An onderwerp or own domein back from the archive (M5.5; proposed by Claude, not decided):** no screen shows the
-  archive. Now only loading the suggestion or copying again brings one back.
+- _M6.1._ **RTTI-verloop: the dashed lines run through the percentages (user, 2026-12-28; M5 decision 200):** in the RTTI-analyse of a
+  toets. After the fix make the README image `rtti-analyse` again (`npm run readme:shots`).
+- _M6.1._ **Vraaganalyse says "1 punten" (user, 2026-12-28; M5 decision 200):** it should be "1 punt". After the fix make the README image
+  `vraaganalyse` again.
+- _M6.1._ **The Toetsoverzicht still has the browser's tooltip on an overwritten grade (review M5.12 n3):** Scores invoeren has that
+  of the app since M5.12 (M5 decision 197). `gradeCell` in `ui/src/modals/exam-overview/resultaten.ts`, with its own copy of the text.
+- _M6.1._ **The tooltip of an overwritten grade for the keyboard (review M5.12 m1; M5 decision 205):** Scores invoeren shows it only under the
+  pointer, not for the cell selected with the arrow keys. A screen reader does get the text.
+- _M6.1._ **An error toast can lie over the Opslaan button of a window (seen in M5.6, older):** it stays until it is closed.
+- _M7._ **An onderwerp or own domein back from the archive (M5.5):** no screen shows the archive. Now only loading the suggestion or
+  copying again brings one back.
 - _M11._ **New wiskunde vmbo in the catalogue (user, 2026-12-25; M5 decision 81):** vakcode 1156, Staatscourant
   2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
-  **must ship before August 2027**. SLO keeps the new programmes in `slonl/curriculum-fo`, in another
-  format than the current ones, so the generator needs a second reader.
-- _Step M5.11._ **Scoretabel of the rapport: "—" for a vraag nobody has a score for (user, 2026-12-27; M5 decision 170):** now it says
-  "0,0 / 4 (0%)". The block Onderwerpen says "—" already. Changes a number that exists and the goldens that show it, so a
-  separate change.
-- _Step M5.11._ **The rapporten of a whole jaarlaag at once (review M5.10 m1):** the block Onderwerpen calculates the averages of the class again for
-  every student, in the window itself. A class takes 0,05 s, 180 students 0,6 s, 600 students 9 s. One call for all students in
-  `maatwerk-grades`, without another number; the user said yes (M5 decision 176).
-- _Step M5.11._ **Three archived onderwerpen with one name in a list (review M5.10 m2):** at three places in the list and none still offered, they stay three
-  lines, although the name decides (M5 decision 158). Joining them changes a number in that rare case; the user said yes (M5 decision 176) and sees the numbers first.
-- **The place of three archived onderwerpen with one name (review M5.11 m1; later, user, 2026-12-28, M5 decision 190):** when the first two have the same place, the one line stands there and
+  **must ship before August 2027**, so its work starts early, before the rest of M11. SLO keeps the new programmes in
+  `slonl/curriculum-fo`, in another format than the current ones, so the generator needs a second reader.
+- _M12._ **D11 (P3):** image changes in an opdracht folder are not watched (`deleteImages` sends no
+  change event).
+- _M12._ **8b "jumps after an error":** preview clicks and cursor sync do nothing while the last compile
+  failed; needs the last good source kept and its offsets mapped onto the edited text (L).
+- **Splitting a shared list of vmbo-gl and vmbo-tl (M5.5):** the core can do it (M5
+  decisions 109, 121), but no screen offers it.
+- **The place of three archived onderwerpen with one name (review M5.11 m1; M5 decision 190):** when the first two have the same place, the one line stands there and
   not at the place of the last one (M5 decision 186), so its points count in another subdomein. The first loop of `voegGelijke`
-  (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/notes/M5.11-numbers.md`.
-- **RTTI-verloop: the dashed lines run through the percentages (user, 2026-12-28; M5 decision 200):** in the RTTI-analyse of a toets. After the fix
-  make the README image `rtti-analyse` again (`npm run readme:shots`).
-- **Vraaganalyse says "1 punten" (user, 2026-12-28; M5 decision 200):** it should be "1 punt". After the fix make the README image `vraaganalyse` again.
-- **The Toetsoverzicht still has the browser's tooltip on an overwritten grade (review M5.12 n3; proposed by Claude, not decided):** Scores invoeren has that
-  of the app since M5.12 (M5 decision 197). `gradeCell` in `ui/src/modals/exam-overview/resultaten.ts`, with its own copy of the text.
-- **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
-  folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`.
+  (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/archive/M5/notes/M5.11-numbers.md`.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
   features behind them.
-- **D11 (P3):** image changes in an opdracht folder are not watched (`deleteImages` sends no
-  change event).
 
 ### Platform, release and dependencies
 
+- _M6.1._ **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
+  optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
+  it; the two quick-xml advisories ignored in `deny.toml` (decision 214); the zbus advisory
+  ignored there until tauri-plugin-opener asks for zbus 6.9.0 (M5 decision 157). Look, and update only what is easy.
 - **X-03 Tauri 3** once 3.0 and its plugins are stable.
 - **X-11 rest: installer and updater**, and signing itself once the user has the certificates
   (CI is signing-ready since 55a).
-- **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
-  optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
-  it; the two quick-xml advisories ignored in `deny.toml` (decision 214); the zbus advisory
-  ignored there until tauri-plugin-opener asks for zbus 6.9.0 (M5 decision 157); cross-spawn 7.0.6
-  (dev-only, via eslint; see the next item). _Candidate for a small maintenance step._
-- _Step M5.1._ **cross-spawn update (M3.3, user 2026-12-23):** development-only, 7.0.0-7.1.0 has
-  GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; a fix is available through
-  `npm audit fix`.
 - **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
-  Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs).
+  Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs); for 1.5, M-DEMO-1 and 2 (after the release).
+  **Not reported** for 1.5: M-SYNC-8 and 9 (two PCs), M-TOE-16 and M-OPD-13 (1.3 next to 1.5). The user's "Tests are OK" covers the other
+  tests of M5 (M5 decision 203).
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real
   programs (ADR-0009 _verify_ rows); they carry the "bèta" tag.
 - **WebKit on Windows (38, 23):** three projectgroepen drag-and-drop tests fail locally under
@@ -189,67 +183,73 @@ that maintenance step; everything else stays open for later.
 
 ### Robustness and performance
 
-- **54a n6:** Gegevenscontrole does not mention a `berichten-gelezen/<id>.json` whose gebruiker
-  was removed (an orphan read-state file).
-- **8b "jumps after an error":** preview clicks and cursor sync do nothing while the last compile
-  failed; needs the last good source kept and its offsets mapped onto the edited text (L).
-- **M3.2 n5:** a gast's list of opdrachten reads `school.json` once per opdracht
+- _M6.1._ **M3.2 n5:** a gast's list of opdrachten reads `school.json` once per opdracht
   (`rights/access.rs` `may_read`); read it once per list.
-- **M3.3 m4:** a change of vakken or combinations reads every year's files three times (the list, saving
-  it, and the check under the commit lock). Measure on a large folder; act if it shows.
-- **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
+- _M6.1._ **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
   they name different school years.
-- _Step M5.1._ **M3.7 n1:** the job "Draft release" does not wait for the policy job, so a tag run with a red licence or advisory
-  check still makes a draft (`CI result` is red then). Adding `policy` to its `needs` closes it.
-- _Step M5.1._ **Badge cut off in Scores invoeren (M3.7):** in a window of about 1000 pixels wide (the smallest is 900) a
-  longer badge such as HV101 is partly behind the "?" button.
-- _Step M5.1._ **Flaky watcher test on macOS (M1 close-out):**
-  `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
-  CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
-  macOS (FSEvents) is the likely cause.
-- **4b `ReadDirectoryChangesW` overflow:** revisit if colleagues report missed changes.
-- **Disk grade cache (33b parts 2-4):** not needed after step 38's measurement; reopen if
-  M-PERF-1 on a real copy is slow.
-- **Review 1.0 n9:** each score save decrypts the year's groups of every vak
-  (`rights/scores.rs`); milliseconds on a local copy, act only if it shows.
-- **`maatwerk-cli`:** `typst compile` has no time limit; `render-serve` drops warnings in batch
-  answers (developer tools only).
+- _M6.1._ **53b n4, n6:** Instellingen stays usable while Opslaan runs; quitting drops unsaved Instellingen (looks done: `quit-guard.ts` asks).
+- _M6.1._ **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
+  folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`. The tab Opdrachten with onderwerpen (M5.8) was not measured on such a folder either.
+- _M6.1._ **M3.3 m4:** a change of vakken or combinations reads every year's files three times (the list, saving
+  it, and the check under the commit lock). Measure on a large folder; act if it shows.
 
 ### Code health
 
-- **M1.1 n4:** the demo hides Instellingen items by their Dutch group label (`'Gegevens'`); a
-  flag on the item would survive a rename. **M1.1 n6:** the README PNGs are not optimised
-  (1.2 MB for seven shots; no PNG tool in the project). **M1.1 n7:** `npm test` generates the
-  `demo` fixture twice (`generate.test.mjs` and `demo.test.mjs`); a shared temp tree halves it.
-- **M1.1 m1 rest:** the demo's PO rapport has no pre-render and shows the mock's placeholder
-  PDF.
-- **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
+- _M6.1._ **Comments that name `docs/notes/M5.*` (M5 close-out):** in 8 files (tests, goldens, `tools/eindtermen`); the notes are in
+  `docs/archive/M5/notes/` now.
+- _M6.1._ **Older review minors (phase 1 and steps 13-52):** the backlog sections not struck through in
+  `docs/archive/phase-2/backlog.md`. Step 53 worked through that list (archived STATE, step 53)
+  without striking every item, so most are done. One re-check; what is still true and worth it comes here, the rest is dropped.
+- _M6._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
   save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
   cannot be put right by choosing that; an exam with more than 20 runs of questions gets the last label more than once at a change.
 - **M5.8 m3 (with the first examenprogramma that replaces another):** a linked subdomein of the old programme shows on an opdracht as "van een
   andere sectie", without ✕. Decide that by the vak of the id. **M5.8 n1:** a click on an onderwerp in Instellingen › Eindtermen reads the exams
   twice. **M5.8 n2:** when a list does not open, the filter Periode counts its opdrachten as "Zonder periode" and does not say so.
-- **`u-*` utilities cleanup:** consolidate the `!important` one-declaration utilities into
-  component classes.
-- **Review 1.0 n62:** 144 Rust lines and about 320 TS lines over 100 columns.
-- **53 m7:** files over ~500 lines, named in the review. **53 m8 rest:** search match rules untested. **53 n4:** the search redraw timer runs
-  after leaving the tab.
 - **53b m1:** Uitloggen over the editor waits up to 30 s for it to close. **53b m3:** the
   jaarlaag overview does not notice its cohort changing shape. **53b m6:** any score file that
-  arrives through sync marks its author aanwezig, also an old one. **53b n4, n6, n7:** Instellingen
-  usable while Opslaan runs; quitting drops unsaved Instellingen; tab scrolling keys in WebView2
+  arrives through sync marks its author aanwezig, also an old one. **53b n7:** tab scrolling keys in WebView2
   and WebKitGTK.
-- **Older review minors (phase 1 and steps 13-52):** the backlog sections not struck through in
-  `docs/archive/phase-2/backlog.md`. Step 53 worked through that list (archived STATE, step 53)
-  without striking every item, so most are done. Re-check in the intake chat; carry over only
-  what is still true.
+
+### Closed and dropped
 
 Closed by step 56: the pixel-baseline items (decision 241 replaces them with ARIA snapshots).
 Closed by M2.1: 56 m6 (the live procedures are in `docs/admin-procedures.md`).
 Closed by M3: 55b.1 (raw error text in the UI), fewer CI runs per release (first used by the tag
 `v1.3.0`), M3.4 M2 and M3.5 M1 and m1 (the class results in the rapport), the demo groups.
+Closed by M5: M5.1 did the cross-spawn update, M3.7 n1 (the draft release waits for the policy job), the badge in Scores invoeren and the
+flaky watcher test on macOS; M5.11 did the "—" in the Scoretabel, the rapporten of a whole jaarlaag (review M5.10 m1) and the archived
+onderwerpen with one name (review M5.10 m2, except the case of review M5.11 m1).
 Dropped at the M3 close-out (user, 2026-12-24): the logo on the rapport and the watermark on
 opdrachten; they stay where they are (M3 decision 120).
+
+## Parked notes
+
+Small points that are not worth a step of their own (user, 2026-12-29). **The rule:** when a milestone or step is planned, go through
+this list. A note whose code the milestone changes anyway is done with it; the others stay parked. Each note starts
+with the code it touches; take a note out once it is done.
+
+- `crates/maatwerk-core/src/watcher/`: **4b `ReadDirectoryChangesW` overflow:** changes are missed when the watch buffer of Windows
+  overflows. Also look when colleagues report missed changes.
+- `crates/maatwerk-core/src/numbers/`, `ui/src/store/`: **33b parts 2-4, a grade cache on disk:** not needed after step 38's
+  measurement. Reopen if M-PERF-1 on a real copy is slow.
+- `crates/maatwerk-core/src/rights/scores.rs`: **review 1.0 n9:** each score save decrypts the year's groups of every vak; milliseconds on a
+  local copy.
+- `crates/maatwerk-cli/`: `typst compile` has no time limit, and `render-serve` drops warnings in batch answers (developer tools only).
+- `crates/maatwerk-core/src/validate.rs`: **54a n6:** Gegevenscontrole does not name a `berichten-gelezen/<id>.json` whose gebruiker was
+  removed (an orphan read-state file).
+- _M6.1._ `ui/src/screens/instellingen.ts`, `ui/src/components/settings-menu.ts`: **M1.1 n4:** the demo hides items by their Dutch group label (`'Gegevens'`); a flag on
+  the item would survive a rename.
+- `ui/e2e/readme-shots.spec.ts` and its images: **M1.1 n6:** the README PNGs are not optimised (there is no PNG tool in the project).
+- `tools/fixtures/generate.test.mjs`, `demo.test.mjs`: **M1.1 n7:** `npm test` generates the `demo` fixture twice; a shared temp tree
+  halves it.
+- `ui/src/demo/renders.ts`, `ui/e2e/demo-renders.spec.ts`: **M1.1 m1 rest:** the PO rapport of the demo has no pre-render and shows the
+  mock's placeholder PDF.
+- Any Rust or TS file: **review 1.0 n62:** lines over 100 columns (144 in Rust and about 320 in TS at 1.0).
+- `ui/src/styles/`: **`u-*` utilities:** move the `!important` one-declaration utilities into component classes.
+- Any file over about 500 lines: **53 m7:** split it when it is worked on; the review of step 53 names the first ones.
+- The search of the tabs (`ui/src/screens/cards/search.ts`, `ui/src/shell/filter-bar.ts`): **53 m8 rest:** the match rules are not all
+  tested. **53 n4:** the redraw timer still runs after leaving the tab.
 
 ## Decision log
 

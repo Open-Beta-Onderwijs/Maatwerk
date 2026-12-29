@@ -20,6 +20,8 @@ paths:
     gotchas). When the step merges its section moves to `docs/archive/M<n>/state/`.
   - Reviews: `docs/reviews/<step>.md`. Step notes (numbers tables, checklists):
     `docs/notes/<step>-<topic>.md`. Both are archived at the milestone close-out.
+    Code, tests and goldens name a note by its file name only (`M5.9-numbers.md`), because it moves
+    at the close-out.
   - `docs/archive/` is history: do not edit it except to add to it.
 - Cite a phase 3 decision with its milestone, in code and docs: `M2 decision 33`, not
   `decision 33` or `PLAN.md decision 33` (numbers restart in every `PLAN.md`, which is archived

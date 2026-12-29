@@ -83,11 +83,21 @@ It builds the exe from the final code, opens the PR and watches CI.
   change. Repair fixtures before a comparison, and use the same fixtures on both sides.
 - **Look at the test data** when a before/after table shows large changes: `school` had a bug since its first
   version.
-- **macOS runners:** GitHub cancels the job when none is free. Rerun the failed jobs, at most once per half
-  hour, and check first whether the user already did.
+- **macOS runners:** GitHub cancels the job when none is free (it has no steps then). Rerun only the failed jobs, at most
+  once per half hour, and check first whether the user already did. In M5 it took up to 8 attempts. Before a `v*` tag the
+  `main` run on that commit has to be green, or the tag builds everything itself, with the same wait for a runner.
 - **`gh`:** if `gh pr` is refused, use the REST API (`gh api repos/<owner>/<repo>/pulls`).
 - **PR events** may not reach the session: ask the user for a short "merged".
 - **A refused action** (auto mode) is reported to the user, not done another way.
+
+## Learned in M5
+
+- **Phases:** take sub-tasks that belong together as one phase with one brief, up to the next stop.
+- **Images:** send them in the chat with SendUserFile; the user cannot open a path from a phone. The subagent saves them in
+  the scratchpad and gives full paths; the orchestrator looks at them first.
+- **Texts to approve** (README, release notes) go to the user as files too.
+- **Order:** the process documents say what comes first. A brief that differs from them is reported, not followed silently:
+  the close-out comes after the release.
 
 ## Stopping and `/clear`
 

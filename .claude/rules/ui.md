@@ -11,6 +11,11 @@ paths:
   calls Tauri commands. No business logic in the UI beyond presentation; grade numbers come from
   the grades crate (`.claude/rules/grades.md`). The mock bridge (`ui/src/bridge/mock`) backs the
   e2e tests and the catalogue: keep it in step with a command change.
+- A window that edits writes only what the user changed, on the newest version of the file. What the
+  user and a colleague both changed is refused with a message. Test it with a colleague's save while
+  the window is open (majors in M5.6, M5.7 and M5.8).
+- Drawing again after a save, a sync or a slow answer keeps the focus, the cursor, typed text and the
+  scroll position. An answer for a page that was left, or for an older choice, draws nothing.
 - Look: the design spec is `docs/design/README.md` (the spec wins over the mocks in
   `docs/design/mocks`; read only the board you need, the mocks are large). Colours, sizes and
   radii come from `ui/src/styles/tokens.css`; check both light and dark, and the accents.

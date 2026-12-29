@@ -23,7 +23,8 @@ disable-model-invocation: true
    `docs/archive/M<n>/state/<step>.md` (create the folder; SPDX comment at the top); leave
    STATE with its header, open questions and "Next: the next step of `PLAN.md`". Mark the step
    done in the `PLAN.md` status table.
-5. **Push and PR**: `git push -u origin <branch>`, then `gh pr create --base main` with a title
+5. **Push and PR**: the last step of a milestone: first the date of the release (`docs/release.md`,
+   section 3). `git push -u origin <branch>`, then `gh pr create --base main` with a title
    `<step>: <title>` and a body: summary (what changed and why), how to try it, the review
    link, ARIA snapshot changes and which views, anything the user must check. End the body
    with the attribution line. When `gh pr` is refused, use REST:
