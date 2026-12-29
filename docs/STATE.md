@@ -13,6 +13,8 @@ next `/next-step` sets it.
 **Next action:** M6.1 Maintenance, with `/next-step`. M6 is planned (2026-12-29): `PLAN.md`, M6.1 to M6.5. M6.2 starts with stop 1, the rules and
 the data format.
 
+M7 is planned ahead (2026-12-29) in `FUTURE_PLAN.md`. Do not start it: the M6 close-out moves it into `PLAN.md`.
+
 ## Open questions
 
 - **Re-check on every update of `tauri-plugin-opener`:** the exception for zbus (RUSTSEC-2026-0724) in `deny.toml` goes once the plugin asks for zbus 6.9.0 or
@@ -23,6 +25,7 @@ the data format.
 ## Still to tell the user
 
 - **The planning of M6:** `PLAN.md`, decisions 59 and 67 to 69.
+- **The planning of M7:** `FUTURE_PLAN.md`, decisions F7, F18 and the parts of F3, F11 and F15 marked "tell the user".
 
 Choices by Claude in M5 that the user saw only in part. All are built and released; a "no" becomes an intake item.
 
