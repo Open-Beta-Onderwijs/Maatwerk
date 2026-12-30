@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>182 · Bouwsteen: tab Opmerkingen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column"><div style="flex: none; padding: 18px 28px 0; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}"><div style="display: flex; align-items: flex-start; gap: 14px"><div style="flex: 1"><h2 style="margin: 0; font-size: 22px; font-weight: 700; color: {{t.acc}}">{{titel}}</h2><span style="font-size: 13px; color: {{t.muted}}">{{subt}}</span></div><button aria-label="Sluiten" style="width: 36px; height: 36px; border: 1px solid {{t.border}}; border-radius: 7px; background: transparent; color: {{t.muted}}; font: inherit">✕</button></div><div role="tablist" style="display: flex; gap: 2px; margin-top: 10px"><sc-for list="{{tabs}}" as="b" hint-placeholder-count="6"><button role="tab" aria-selected="{{b.on}}" style="border: 0; background: transparent; padding: 8px 11px 10px; font: inherit; color: {{b.c}}; font-weight: {{b.fw}}; box-shadow: inset 0 -3px 0 {{b.bar}}; white-space: nowrap">{{b.l}}</button></sc-for></div></div>
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 16px 28px"><section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 14px 18px"><div style="display: flex; align-items: center; gap: 12px"><h3 style="flex: 1; margin: 0; font-size: 15px; font-weight: 600">{{kop}}</h3><div role="group" aria-label="Indeling" style="display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: {{t.s2}}"><sc-for list="{{s1}}" as="s" hint-placeholder-count="2"><button onClick="{{s.kies}}" aria-pressed="{{s.on}}" style="height: 28px; border: 0; border-radius: 7px; padding: 0 11px; background: {{s.bg}}; color: {{s.fg}}; font: inherit; font-size: 13px; font-weight: {{s.fw}}; white-space: nowrap">{{s.l}}</button></sc-for></div><div role="group" aria-label="Voor wie" style="display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: {{t.s2}}"><sc-for list="{{s2}}" as="s" hint-placeholder-count="2"><button onClick="{{s.kies}}" aria-pressed="{{s.on}}" style="height: 28px; border: 0; border-radius: 7px; padding: 0 11px; background: {{s.bg}}; color: {{s.fg}}; font: inherit; font-size: 13px; font-weight: {{s.fw}}; white-space: nowrap">{{s.l}}</button></sc-for></div></div><sc-for list="{{gr}}" as="g" hint-placeholder-count="3"><div style="margin-top: 16px; padding-bottom: 7px; display: flex; align-items: center; gap: 9px; font-weight: 650"><span>{{g.l}}</span><span style="font-size: 12px; font-weight: 400; color: {{t.muted}}">{{g.n}}</span></div><sc-for list="{{g.r}}" as="o" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: {{kol}}; gap: 14px; align-items: start; padding: 9px 0; border-top: 1px solid {{t.line}}; font-size: 13px; line-height: 1.45"><b style="font-weight: 600; color: {{t.acc}}">{{o.k}}</b><span style="color: {{t.muted}}; font-variant-numeric: tabular-nums">{{o.s}}</span><span>{{o.a}}<i style="font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; white-space: nowrap">{{o.m}}</i>{{o.b}}</span><span><span style="display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{o.pb}}; color: {{o.pc}}; border: 1px solid {{o.pr}}; white-space: nowrap">{{o.pl}}</span></span><span style="font-size: 12px; color: {{t.muted}}; text-align: right; white-space: nowrap">{{o.d}}</span></div></sc-for></sc-for></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scherm": {"editor": "enum", "options": ["toets", "profiel"], "default": "toets"}, "indeling": {"editor": "enum", "options": ["vraag", "leerling"], "default": "vraag"}, "theme": {"editor": "enum", "options": ["licht", "donker"], "default": "licht"}, "w": {"editor": "int", "default": 1160}, "h": {"editor": "int", "default": 830}, "$preview": {"width": 1160, "height": 830}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = {}; }
+  renderVals() {
+    const P = this.props, S = this.state ?? {}, dark = (P.theme ?? 'licht') === 'donker', v = P.variant ?? 'A';
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', s2: '#272C35', foot: '#22272F', border: '#30363F', line: '#2A3039', field: '#434A56', text: '#E7EAF0', muted: '#A3ABB8', acc: '#8DB6FF', soft: '#2F6FD633', mark: '#8DB6FF', amBg: '#3A2E17', amFg: '#E9B95A', full: '#1F4A2E', part: '#4A3F16', zero: '#552626', neg: '#FF8A80' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', s2: '#EEF0F3', foot: '#F7F8FA', border: '#E1E4EA', line: '#EEF0F3', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', acc: '#2560BF', soft: '#2F6FD61A', mark: '#2560BF', amBg: '#FDF1DC', amFg: '#8A5A00', full: '#DFF1E5', part: '#FCF1CF', zero: '#FBE1DE', neg: '#B42318' };
+    const VR = [['I1', 3], ['I2', 2], ['I3', 4], ['I4', 3], ['II5', 3], ['II6', 4], ['II7', 3], ['III8', 4], ['III9', 4], ['III10', 3], ['IV11', 3], ['IV12', 3]];
+    const LL = { 'Daan Visser': [2, 1, 1, 0, 1, 1, 1, 1, 0, 1, 2, 0], 'Emma Kok': [3, 2, 2, 2, 2, 2, 1, 2, 1, 2, 3, 2], 'Fleur de Boer': [3, 2, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3], 'Julia Hendriks': [3, 2, 3, 3, 3, 3, 3, 4, 2, 3, 3, 3], 'Mehmet Yilmaz': [3, 1, 3, 2, 3, 2, 2, 1, 1, 2, 3, 1], 'Sanne de Vries': [2, 2, 3, 3, 2, 1, 1, 3, 1, 2, 3, 3], 'Sem Dijkstra': [3, 1, 2, 2, 3, 3, 2, 1, 2, 1, 2, 2], 'Amira Haddou': [3, 2, 2, 2, 1, 3, 2, 3, 1, 3, 3, 2], 'Bas Vos': [1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 2, 1], 'Eva Mulder': [3, 2, 4, 2, 3, 3, 2, 3, 2, 2, 3, 3], 'Lars Bakker': [2, 2, 2, 1, 2, 2, 1, 2, 0, 2, 2, 1], 'Noor Jansen': [3, 2, 3, 3, 2, 4, 3, 3, 4, 3, 3, 2] };
+    const F = ['f′(x) = 2x · cos(x²)'];
+    const OP = [
+      { l: 'Daan Visser', q: null, a: 'Kom dinsdag even langs, dan maken we samen een plan voor de kettingregel.', z: true, d: 'J. de Vries · 29-12' },
+      { l: 'Daan Visser', q: 'I2', a: 'Je vergeet de afgeleide van het binnenste.', z: true, d: 'J. de Vries · 29-12' },
+      { l: 'Daan Visser', q: 'III8', a: 'Je vergeet de afgeleide van het binnenste.', z: true, d: 'J. de Vries · 29-12' },
+      { l: 'Mehmet Yilmaz', q: null, a: 'Kwam tien minuten te laat binnen en heeft geen extra tijd gekregen.', z: false, d: 'J. de Vries · 28-12' },
+      { l: 'Sem Dijkstra', q: 'III8', a: 'Bijna! Met het binnenste erbij wordt het ', m: F[0], b: '.', z: true, d: 'M. Smit · 29-12' },
+      { l: 'Bas Vos', q: 'III9', a: 'Goed begin. Stel eerst een formule op voor de oppervlakte.', z: true, d: 'J. de Vries · 29-12' },
+      { l: 'Lars Bakker', q: 'III9', a: 'Zelfde tussenantwoord als Bas: navragen.', z: false, d: 'M. Smit · 29-12' },
+      { l: 'Noor Jansen', q: 'III9', a: 'Mooie aanpak, vooral de controle aan het eind!', z: true, d: 'J. de Vries · 29-12' },
+    ].map((o) => ({ m: '', b: '', ...o }));
+
+    const pr = (P.scherm ?? 'toets') === 'profiel', ind = S.i ?? P.indeling ?? 'vraag', wie = S.w ?? 'Alle';
+    const seg = (xs, cur, f) => xs.map(([k, l]) => ({ l, on: k === cur, kies: () => this.setState(f(k)), bg: k === cur ? t.surface : 'transparent', fg: k === cur ? t.text : t.muted, fw: k === cur ? 600 : 400 }));
+    const max = Object.fromEntries(VR), sc = (o) => o.q ? LL[o.l][VR.findIndex((q) => q[0] === o.q)] + ' / ' + max[o.q] : '';
+    const pil = (o) => o.z ? { pl: 'Zichtbaar', pb: t.soft, pc: t.acc, pr: 'transparent' } : { pl: 'Alleen docenten', pb: 'transparent', pc: t.muted, pr: t.field };
+    const ok = (o) => wie === 'Alle' || (wie === 'z') === o.z, aant = (n) => n + (n === 1 ? ' opmerking' : ' opmerkingen');
+    let gr;
+    if (pr) {
+      const T1 = [['VG4B02 Differentiëren', 'cijfer 3,5 · periode 2', OP.filter((o) => o.l === 'Daan Visser').map((o) => ({ ...o, k: o.q ? 'Vraag ' + o.q : 'Hele toets', s: sc(o) }))], ['VG4B01 Functies en grafieken', 'cijfer 5,8 · periode 1', [{ k: 'Hele toets', s: '', a: 'Je werkt netjes. Neem de volgende keer meer tijd voor de laatste opgave.', z: true, d: 'J. de Vries · 14-10' }, { k: 'Vraag II4', s: '1 / 3', a: 'Schrijf het domein erbij: ', m: 'x ≥ −2', b: '.', z: true, d: 'J. de Vries · 14-10' }]], ['PO Modelleren met functies', 'cijfer 6,9 · periode 1', [{ k: 'Hele PO', s: '', a: 'Deed vooral het rekenwerk; de presentatie deed de rest van de groep.', z: false, d: 'M. Smit · 21-11' }]]];
+      gr = T1.map(([l, n, r]) => ({ l, n, r: r.filter(ok) }));
+    } else if (ind === 'vraag') {
+      const ks = [null, ...VR.map((q) => q[0])]; gr = ks.map((q) => { const r = OP.filter((o) => o.q === q && ok(o)); return { l: q ? 'Vraag ' + q : 'Hele toets', n: aant(r.length), r: r.map((o) => ({ ...o, k: o.l, s: sc(o) })) }; });
+    } else gr = Object.keys(LL).map((l) => { const r = OP.filter((o) => o.l === l && ok(o)); return { l, n: aant(r.length), r: r.map((o) => ({ ...o, k: o.q ? 'Vraag ' + o.q : 'Hele toets', s: sc(o) })) }; });
+    gr = gr.filter((g) => g.r.length).map((g) => ({ ...g, r: g.r.map((o) => ({ m: '', b: '', ...o, ...pil(o) })) }));
+    const tb = pr ? ['Cijferverloop', 'Analyse', 'Onderwerpen en observaties', 'Opmerkingen'] : ['Resultaten', 'RTTI-analyse', 'Vraaganalyse', 'Onderwerpen en observaties', 'Cijferverdeling', 'Opmerkingen'];
+    return { t, W: P.w ?? 1160, H: P.h ?? 830, kol: '130px 48px minmax(0, 1fr) 122px 128px', titel: pr ? 'Daan Visser' : 'VG4B02 Differentiëren', subt: pr ? 'VG4wisb1 · 4 vwo · wiskunde B' : 'VG4wisb1, VG4wisb2 · 12 leerlingen', kop: pr ? 'Opmerkingen bij Daan' : 'Opmerkingen bij deze toets', gr,
+      tabs: tb.map((l) => ({ l, on: l === 'Opmerkingen', c: l === 'Opmerkingen' ? t.acc : t.muted, fw: l === 'Opmerkingen' ? 650 : 400, bar: l === 'Opmerkingen' ? '#2F6FD6' : 'transparent' })),
+      s1: pr ? seg([['2026-2027', '2026-2027'], ['a', 'Alle jaren']], S.j ?? '2026-2027', (k) => ({ j: k })) : seg([['vraag', 'Per vraag'], ['leerling', 'Per leerling']], ind, (k) => ({ i: k })), s2: seg([['Alle', 'Alle'], ['z', 'Zichtbaar'], ['d', 'Alleen docenten']], wie, (k) => ({ w: k })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,13 +1,19 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-# Future plan: milestone M7, Observaties and Onderwerpen together (1.7)
+# Future plan: milestones M7 and M8
 
-**Temporary.** The plan of M7 waits here while `PLAN.md` holds M6; nothing in this file is started before M6 is closed out. The M6 close-out
-moves it into the fresh `PLAN.md` and deletes this file (`docs/process/milestone-closeout.md`, section 6). `/next-step` reads only `PLAN.md`.
+**Temporary.** Plans of milestones that are planned ahead wait here while `PLAN.md` holds M6; nothing in this file is started before the milestone
+in front of it is closed out. The M6 close-out moves part M7 into the fresh `PLAN.md`, the M7 close-out moves part M8; the last one deletes this file
+(`docs/process/milestone-closeout.md`, section 6). `/next-step` reads only `PLAN.md`.
+
+- [Part M7: Observaties and Onderwerpen together (1.7)](#part-m7-observaties-and-onderwerpen-together-17), decisions F1 to F18, steps M7.1 to M7.4
+- [Part M8: Opmerkingen on questions and exams (1.8)](#part-m8-opmerkingen-on-questions-and-exams-18), decisions G1 to G21, steps M8.1 to M8.3
+
+# Part M7: Observaties and Onderwerpen together (1.7)
 
 Planned in Claude desktop on 2026-12-29, against `main` at `2eda3a30`, before any step of M6 was built. Scope: `ROADMAP.md`.
 
-## When this moves into PLAN.md
+## M7: when this moves into PLAN.md
 
 1. The decisions below get the next free numbers of the new `PLAN.md`, and "F3" in the step sections becomes that number. Until then cite them as
    `M7 plan F3`, in no code.
@@ -21,7 +27,7 @@ Planned in Claude desktop on 2026-12-29, against `main` at `2eda3a30`, before an
 4. Intake items and parked notes that came up during M6: take along what M7 changes anyway (M6 decision 43).
 5. Choose whether M7 starts with a maintenance step, as M6 did. None is planned here.
 
-## 1. Decisions
+## M7: decisions
 
 | #   | Decision                                                                                                                                                                                                                                                                                                                                     | Who                                                    |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -44,7 +50,7 @@ Planned in Claude desktop on 2026-12-29, against `main` at `2eda3a30`, before an
 | F17 | (2026-12-29) **Not in M7:** onderwerpen on rubrics                                                                                                                                                                                                                                                                                           | user                                                   |
 | F18 | (2026-12-29) **M7 has four steps.** The app version becomes 1.7.0 in M7.1, before the first write that raises `minAppVersion` (as M6 decision 67). The release is in M7.4                                                                                                                                                                    | Claude, tell the user                                  |
 
-## 2. Status
+## M7: status
 
 | Step | Title                                                | Size | Status  |
 | ---- | ---------------------------------------------------- | ---- | ------- |
@@ -53,7 +59,7 @@ Planned in Claude desktop on 2026-12-29, against `main` at `2eda3a30`, before an
 | M7.3 | Scores invoeren and the combined tab                 | L    | planned |
 | M7.4 | Opdrachten, rapport, demo and release 1.7.0          | L    | planned |
 
-## 3. Steps
+## M7: steps
 
 The boards 168 to 176 are on the canvas "Maatwerk redesign", page "observaties en onderwerpen (M7)"; the mock files named below are in
 `docs/design/mocks/`. The numbers in the mocks are made up.
@@ -193,3 +199,172 @@ approved in M7.1. Before and after of the views, light and dark.
 
 The planning went through `ROADMAP.md`, "Parked notes" (M6 decision 43). Done in M7: 53 m8 rest and 53 n4 (M7.2 a). As far as the changed lines go: lines over 100
 columns, the `u-*` utilities, and files over 500 lines. The others stay parked. They are not marked in `ROADMAP.md` yet, because M6 may still change that list.
+
+# Part M8: Opmerkingen on questions and exams (1.8)
+
+Planned in Claude desktop on 2026-12-30, against `main` at `dc4bc797`, before any step of M6 or M7 was built. Scope: `ROADMAP.md`. A teacher writes an
+opmerking about one student, on a vraag or on the whole toets, for the student or only for teachers.
+
+## M8: when this moves into PLAN.md
+
+1. As points 1, 2, 4 and 5 of part M7: "G3" becomes the next free number, and until then it is cited as `M8 plan G3`, in no code.
+2. Check the plan against what M6 and M7 built, and change the text where it differs:
+   - Scores invoeren: the bar with the norm and two columns for the grade (M6.3 f), icon and slanted name (M7.3 a);
+   - the tabs of the Toetsoverzicht and the leerlingprofiel (M6.4, M7.3 b and d);
+   - the rapport: the blocks Observaties and Leeradvies and the goldens (M6.5 b, M7.4 b);
+   - what a gast can read, and the fields in the score file (`overrides` per level, M6.2).
+3. Look again whether `#num` means the same in `lib.typ` (package zero) and in the rapport (package unify).
+
+## M8: decisions
+
+All of 2026-12-30.
+
+| #   | Decision                                                                                                                                                                                                                                                                    | Who                                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| G1  | **One opmerking per student per place:** on one vraag, or on the toets as a whole. A checkbox "Zichtbaar voor leerling" decides whether the student sees it on the rapport                                                                                                  | user                                                                             |
+| G2  | **The checkbox is off** for a new opmerking, so nothing reaches a student by accident                                                                                                                                                                                       | user                                                                             |
+| G3  | **Who reads:** every teacher of the vak, as the scores. **The gast does not** read an opmerking that is not visible to the student                                                                                                                                          | user                                                                             |
+| G4  | **The gast does see the visible ones,** because the rapport preview of a gast shows them                                                                                                                                                                                    | Claude, tell the user                                                            |
+| G5  | **Who writes:** who may change the scores of that student for that toets, also an opmerking of a colleague. The app keeps who saved it last and when, and no history                                                                                                        | user (accepted default)                                                          |
+| G6  | **PO:** a new opmerking per leerling on the PO as a whole, with the checkbox. The opmerkingen of the projectgroep (per category and on the whole) stay as they are, plain text and always on the rapport                                                                    | user                                                                             |
+| G7  | **The opmerking per leerling belongs to the student,** as the own bonus and malus lines: it goes along to another projectgroep                                                                                                                                              | Claude, tell the user                                                            |
+| G8  | **Text:** bold (`*vet*`), italic (`_cursief_`), formulas between `$ $`, and `#quan`, `#num`, `#qty` and `#unit`. All else is ordinary text: `3*4`, `a_b` and a loose `#` stay as typed, and line breaks are kept                                                            | user                                                                             |
+| G9  | **Buttons B and I** in the window, and Ctrl+B and Ctrl+I (Cmd on a Mac)                                                                                                                                                                                                     | user (bold and italic); Claude, tell the user (the keys)                         |
+| G10 | **A preview stands under the text** as soon as there is something of G8 in it. It is drawn by Typst, so it looks as on the rapport                                                                                                                                          | user                                                                             |
+| G11 | **A mistake never breaks a rapport.** The window says what is wrong; the opmerking is saved anyway, and the part with the mistake comes on the rapport as typed                                                                                                             | user (accepted default)                                                          |
+| G12 | **`#quan` works in a leeradvies too,** next to `#qty`                                                                                                                                                                                                                       | user (accepted default)                                                          |
+| G13 | **Suggestions while typing:** texts used earlier on this vraag of this toets (or on the toets as a whole), the most used first. The student gets an own copy, so a later change of one does not change the other                                                            | user                                                                             |
+| G14 | **Scores invoeren** (board 177 A): a window at the cell, by a right click, Shift+F2, or the column Opm. for the toets as a whole. A blue corner in the cell, filled when the student sees it and open when only teachers do. Pointing at the cell shows the text            | user (the window and the corners); Claude, tell the user (Shift+F2, as in Excel) |
+| G15 | **Toetsoverzicht and leerlingprofiel** (board 181): a tab Opmerkingen, only when there are any. In the Toetsoverzicht per vraag or per leerling, in the profile per toets over the years; both with the filter Alle, Zichtbaar, Alleen docenten. Not in the groepsoverzicht | user                                                                             |
+| G16 | **The PO-overzicht** gets the same tab, one line per leerling                                                                                                                                                                                                               | Claude, tell the user                                                            |
+| G17 | **Rapport** (board 183): one block "Opmerkingen van je docent" between Observaties and Leeradvies, first the one on the toets, then a table per vraag. Not there without visible opmerkingen. On the PO rapport "Opmerking voor jou" under "Opmerking van de docent"        | user                                                                             |
+| G18 | **Each poging has its own opmerkingen.** A toets with only a total has only the one on the whole toets. They are not in the CSV export                                                                                                                                      | user (accepted defaults)                                                         |
+| G19 | **An opmerking counts as use:** a student, a vraag or a toets that has one is locked as one with scores (`edit-locks.md`)                                                                                                                                                   | Claude, tell the user                                                            |
+| G20 | **Not in M8:** a text for several students at once, search over all opmerkingen, opmerkingen on opdrachten. Berichten stay what they are, between teachers                                                                                                                  | user (the first; Berichten: M5 decision 180); Claude, tell the user (the rest)   |
+| G21 | **M8 has three steps.** The app version becomes 1.8.0 in M8.1, before the first write that raises `minAppVersion` (as F18). The release is in M8.3                                                                                                                          | Claude, tell the user                                                            |
+
+## M8: status
+
+| Step | Title                                      | Size | Status  |
+| ---- | ------------------------------------------ | ---- | ------- |
+| M8.1 | Rules and data: opmerkingen, rights, text  | M    | planned |
+| M8.2 | Writing: Scores invoeren and PO beoordelen | L    | planned |
+| M8.3 | Overviews, rapport, demo and release 1.8.0 | L    | planned |
+
+## M8: steps
+
+The boards 177 to 183 are on the canvas "Maatwerk redesign", page "opmerkingen (M8)"; the mock files named below are in
+`docs/design/mocks/`. The names and numbers in the mocks are made up. M8 changes no grade and no other number.
+
+### M8.1 Rules and data
+
+**Goal:** an opmerking can be stored, read, checked and drawn, without a change on a screen except Gegevenscontrole.
+
+**Decisions:** G1-G8, G10-G12, G18, G19, G21.
+
+**Stop 1 (data format and text), before any code:** one note, `docs/notes/M8.1-opmerkingen.md`, and the user's explicit OK on both halves.
+
+_Data format._ Proposal, additive, in the score file (`<year>/scores/<vak>/<id>.json`), next to `scores` and `observations`:
+
+```
+opmerkingen: { <examId>: { toets?: Opmerking, vragen?: { <questionId>: Opmerking } } }
+Opmerking = { tekst, zichtbaar?: true, door: <gebruikerId>, op: <UTC time> }
+```
+
+- `zichtbaar` absent: only teachers. So a field that gets lost hides an opmerking and never shows one.
+- `tekst` as typed, at most 2.000 characters; an empty text removes the opmerking, and an empty object its key.
+- A PO uses only `toets` (G6). It is not in `po`: what is there of the projectgroep is copied to every member.
+- **Why the score file:** the rights, the snapshots, the conflict check and the watcher are then those of the scores, and the overviews read the file already. The price
+  is point b: a gast reads this file, so the core has to take the hidden ones out.
+- **A question for this stop:** `minAppVersion` to 1.8.0 at the first opmerking. Recommendation: yes. A 1.7 app would leave
+  the opmerkingen out of a rapport without saying so, and does not take the hidden ones out of what a gast reads.
+
+_Text._ The rules of G8 with worked examples, one list that is the test of the core and of the UI:
+
+- `*vet*` and `_cursief_` only as a pair on one line, with no space at the inside and no letter or digit at the outside; so `3*4*5`, `snelheid_begin` and a single
+  `*` stay as typed. Bold in italic and the other way round;
+- `$x^2$` is a formula; a single `$` is a dollar sign; `\$`, `\*` and `\_` are the sign itself;
+- `#quan("3.5 m/s")` and the other three, with only a text between quotes as argument, and the form with `[ ]`. Any other `#` is ordinary text, also `#read(…)` and `#import`;
+- inside a formula no `#` at all: a formula cannot run code. The time limit of the rapport counts too.
+
+**Sub-tasks:**
+
+- **a. The data format:** version 1.8.0 first (G21), then `model.rs`, `ui/src/domain/types.ts`, `scores.schema.json`, `data-files-v3.md`, the guard and the
+  synthetic fixtures (made-up texts only).
+- **b. Rights in the core:** `opmerkingen` in `EXAM_KEYS` (`rights/scores.rs`), so the score lock holds per toets. A teacher outside the groepen of the
+  student may only remove, as the consequence of a deleted toets. In a PO the opmerking is as `ownLines`: who may grade the projectgroep does not
+  change that of a student outside their own groepen. For a gast the core leaves out what is not `zichtbaar`, in **every** way a score file reaches the UI (`rights/access.rs`: a single
+  read, a batch, a change event), with a test per way. `door` and `op` are set by the core and not by the UI. `ui/src/domain/rights.ts` follows. With it the parked note review 1.0 n9 (every
+  score save decrypts the groepen of every vak): look, and do it only when it is small.
+- **c. The text in the core:** one parser that makes a list of parts (text, bold, italic, formula, unit) and one function that draws one opmerking as SVG,
+  with the fonts and the scope of the rapport. A part that does not compile becomes ordinary text with its message in Dutch. A command for the preview: the latest text wins, and an older one that still runs is stopped, as in the
+  editor (`typst_svc/editor.rs`).
+- **d. `#quan` in a leeradvies (G12):** `quan` of package zero in `_eval_scope` of `rapport.typ`, set to Dutch numbers. The goldens do not change.
+- **e. Gegevenscontrole:** an opmerking of a toets or vraag that does not exist, an unknown gebruiker, no text, a text that is too long. In a file under `validate/`.
+- **f. Locks (G19):** deleting a student, a vraag, a toets or a PO, and a groep off a toets, look at `opmerkingen` too. With it the known gap that
+  `examHasScores` and `studentHasScores` skip `observations` and `po` (`edit-locks.md`, point 14).
+- **g.** `rights.md`, `edit-locks.md`, `typst-contract.md`, `/step-finish`.
+
+**Stop 2, before the merge:** the PDF and the SVG of the list of examples, next to each other, for the user's look.
+
+**Views touched:** Gegevenscontrole. **Size:** M.
+
+### M8.2 Writing: Scores invoeren and PO beoordelen
+
+**Goal:** a teacher writes an opmerking while scoring, without losing the pace of entering scores.
+
+**Decisions:** G1, G2, G5-G11, G13, G14, G18. Mocks: `M8ScoresScherm` (variant A), `M8Venster` (`staat`: seven states), `M8RapportItem` (middle).
+
+**Sub-tasks:**
+
+- **a. The window** (board 180), one component for Scores invoeren and the PO: text, checkbox, B and I, who saved it last, Verwijderen, Klaar. It opens next to the cell and stays within the
+  dialog, also at 1024 px. Escape, Klaar and a click beside it save, as a cell does; Ctrl+Enter too. The focus goes back to the cell. B and I put the marks around the
+  selection, or take them away.
+- **b. The preview** (G10, G11) under the text, 200 ms after typing, light and dark; the old one stays until the new one is there, so the window does not jump.
+  A mistake shows only once typing stops. In the browser demo there is no Typst: the preview there is for the rendered examples only.
+- **c. Suggestions** (G13): from the score files that the dialog already has, from two letters on, at most five, with the number of times. ↑ ↓ and Enter choose, Escape closes only the
+  list. The checkbox does not come along. A text of a student whose scores the teacher may not change is offered too: they may read it.
+- **Halfway:** a to c work in a test page and the tree is green; `/pause` and a fresh session.
+- **d. Scores invoeren** (board 177 A): the corner in the cell (filled or open, not by colour alone), the column Opm. after the grades, "Opmerking…" in the menu of a right click and Shift+F10
+  (`cell-menu.ts`; the grade cell keeps its own items), Shift+F2, the tooltip, the text for a screen reader, the legend and the help. A mark on a cell without a score too. The colours
+  of a score keep their meaning. A locked row shows its opmerkingen and does not open for writing.
+- **e. Saving:** through the queue of the scores (`session.ts`, `saveCell`), with undo and redo. When a colleague saved an opmerking on the same cell meanwhile: the window
+  says so and shows both texts, nothing is lost. Another cell of the same student is no conflict. Pasting scores and Delete on a cell do not touch its opmerking.
+- **f. PO** (board 183): in Projectgroep beoordelen the field per leerling under the bonus and malus per leerling, with the parts of a; in the PO scores the corner in the cell of the name.
+  A move to another projectgroep keeps it (G7), and the warning there says so.
+- **g.** e2e with two teachers at once, a gast, keyboard only, 1024 px, light and dark, WebKit; ARIA snapshots; `docs/design/README.md` (4.10, 4.13), `docs/specs/score-grid.md`;
+  measure Scores invoeren on a large folder against `docs/perf.md`. `/step-finish`.
+
+**Stop:** none planned halfway. For the user's look at the PR: a few minutes of entering scores with opmerkingen in a development build.
+
+**Views touched:** Scores invoeren, Scores invoeren (PO), Projectgroep beoordelen. **Size:** L.
+
+### M8.3 Overviews, rapport, demo and release 1.8.0
+
+**Goal:** the student reads what is meant for them, the teacher finds everything back, and 1.8.0 is out.
+
+**Decisions:** G3, G4, G6, G11, G15-G18, G21. Mocks: `M8OverzichtScherm` (`scherm`: toets, profiel), `M8RapportItem`.
+
+**Sub-tasks:**
+
+- **a. The tab Opmerkingen** (board 181) in the Toetsoverzicht, the leerlingprofiel and the PO-overzicht: one part in `ui/src/overview/`, with bold, italic and formulas drawn. Per vraag in the
+  order of the toets, per leerling by name; in the profile the newest toets first, with the school year or all years. A click on a line opens Scores invoeren at that cell. In the Verzameloverzicht the toets
+  stands with it. The drawings load when the tab opens, in one batch.
+- **b. Rapport** (board 183): `rapport.typ`, `rapport-po.typ`, `rapport.rs`, `ui/src/domain/rapport.ts`, `ui/src/domain/po-rapport.ts`, `typst-contract.md`. The template gets the parts of M8.1 c and never the
+  loose text. **Only `zichtbaar` opmerkingen go into the data of the rapport,** with a test that looks for the text of a hidden one in the whole PDF and in its data. A long opmerking may run over a page.
+  A vraag that is not on the toets any more is left out. Before printing, the window Rapport says how many opmerkingen have a mistake.
+- **Stop 1 (goldens):** the PDFs before and after in the scratchpad. A rapport without visible opmerkingen does not change; new goldens with bold, italic, a formula, a
+  unit and a mistake, and one for a PO.
+- **Halfway:** a and b are done and the tree is green; `/pause` and a fresh session.
+- **c. The demo:** opmerkingen on two toetsen and a PO, visible and hidden, with the pre-rendered drawings and PDFs. The README images only where they change.
+- **d. Docs:** `docs/manual-test.md` (also a 1.7 app next to 1.8, a gast, two teachers on two PCs); the release notes and "Wat is nieuw". They say that a hidden opmerking can be read by every teacher of
+  the vak, that a student or parent can ask the school to see what is written about them, and that a deleted one stays in the snapshots until they expire.
+- **Stop 2 (the user):** the manual tests, also on a copy of real data (`.claude/rules/data-format.md`), before the release.
+- **e.** `/step-finish`; after the merge the tag and the draft release (`docs/release.md`). Then `/milestone-closeout`.
+
+**Views touched:** Toetsoverzicht, Verzameloverzicht, leerlingprofiel, PO-overzicht, rapport, PO rapport, the demo. **Size:** L.
+
+### The parked notes and M8
+
+The planning went through `ROADMAP.md`, "Parked notes" (M6 decision 43) and the intake. In M8: review 1.0 n9, when it is small (M8.1 b), and point 14 of `edit-locks.md` (M8.1 f). As far as the changed lines go: lines over 100
+columns, the `u-*` utilities, and files over 500 lines. The others stay parked. They are not marked in `ROADMAP.md` yet, because M6 and M7 may still change that list.
