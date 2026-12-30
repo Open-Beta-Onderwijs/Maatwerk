@@ -14,7 +14,7 @@ next `/next-step` sets it.
 the data format.
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
-the M8 close-out M9. The design round of M9 waits for one OK: board 197.
+the M8 close-out M9. The design round of M9 waits for a last look at the changed boards and one answer (H27).
 
 ## Open questions
 
