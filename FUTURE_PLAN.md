@@ -7,7 +7,7 @@ in front of it is closed out. The M6 close-out moves part M7 into the fresh `PLA
 (`docs/process/milestone-closeout.md`, section 6). `/next-step` reads only `PLAN.md`.
 
 - [Part M7: Observaties and Onderwerpen together (1.7)](#part-m7-observaties-and-onderwerpen-together-17), decisions F1 to F18, steps M7.1 to M7.4
-- [Part M8: Opmerkingen on questions and exams (1.8)](#part-m8-opmerkingen-on-questions-and-exams-18), decisions G1 to G21, steps M8.1 to M8.3
+- [Part M8: Opmerkingen on questions and exams (1.8)](#part-m8-opmerkingen-on-questions-and-exams-18), decisions G1 to G22, steps M8.1 to M8.3
 
 # Part M7: Observaties and Onderwerpen together (1.7)
 
@@ -242,6 +242,7 @@ All of 2026-12-30.
 | G19 | **An opmerking counts as use:** a student, a vraag or a toets that has one is locked as one with scores (`edit-locks.md`)                                                                                                                                                   | Claude, tell the user                                                            |
 | G20 | **Not in M8:** a text for several students at once, search over all opmerkingen, opmerkingen on opdrachten. Berichten stay what they are, between teachers                                                                                                                  | user (the first; Berichten: M5 decision 180); Claude, tell the user (the rest)   |
 | G21 | **M8 has three steps.** The app version becomes 1.8.0 in M8.1, before the first write that raises `minAppVersion` (as F18). The release is in M8.3                                                                                                                          | Claude, tell the user                                                            |
+| G22 | **The Leeradvies in Observatie bewerken gets the preview too** (M8.2 g): the same block under the field, drawn as a leeradvies on the rapport. A leeradvies stays full Typst markup; the rules of G8 are only for opmerkingen. No B and I there                             | user (2026-12-30); Claude, tell the user (the second half)                       |
 
 ## M8: status
 
@@ -260,7 +261,7 @@ The boards 177 to 183 are on the canvas "Maatwerk redesign", page "opmerkingen (
 
 **Goal:** an opmerking can be stored, read, checked and drawn, without a change on a screen except Gegevenscontrole.
 
-**Decisions:** G1-G8, G10-G12, G18, G19, G21.
+**Decisions:** G1-G8, G10-G12, G18, G19, G21, G22.
 
 **Stop 1 (data format and text), before any code:** one note, `docs/notes/M8.1-opmerkingen.md`, and the user's explicit OK on both halves.
 
@@ -299,6 +300,8 @@ _Text._ The rules of G8 with worked examples, one list that is the test of the c
 - **c. The text in the core:** one parser that makes a list of parts (text, bold, italic, formula, unit) and one function that draws one opmerking as SVG,
   with the fonts and the scope of the rapport. A part that does not compile becomes ordinary text with its message in Dutch. A command for the preview: the latest text wins, and an older one that still runs is stopped, as in the
   editor (`typst_svc/editor.rs`).
+  The preview command takes a leeradvies as well (G22): not through the parser, but the way of the rapport (`sanitizeTypstMarkup`, `_guard_markup`, `_eval_scope`), with its
+  error in Dutch.
 - **d. `#quan` in a leeradvies (G12):** `quan` of package zero in `_eval_scope` of `rapport.typ`, set to Dutch numbers. The goldens do not change.
 - **e. Gegevenscontrole:** an opmerking of a toets or vraag that does not exist, an unknown gebruiker, no text, a text that is too long. In a file under `validate/`.
 - **f. Locks (G19):** deleting a student, a vraag, a toets or a PO, and a groep off a toets, look at `opmerkingen` too. With it the known gap that
@@ -313,7 +316,7 @@ _Text._ The rules of G8 with worked examples, one list that is the test of the c
 
 **Goal:** a teacher writes an opmerking while scoring, without losing the pace of entering scores.
 
-**Decisions:** G1, G2, G5-G11, G13, G14, G18. Mocks: `M8ScoresScherm` (variant A), `M8Venster` (`staat`: seven states), `M8RapportItem` (middle).
+**Decisions:** G1, G2, G5-G11, G13, G14, G18, G22. Mocks: `M8ScoresScherm` (variant A), `M8Venster` (`staat`: seven states), `M8RapportItem` (middle).
 
 **Sub-tasks:**
 
@@ -332,12 +335,14 @@ _Text._ The rules of G8 with worked examples, one list that is the test of the c
   says so and shows both texts, nothing is lost. Another cell of the same student is no conflict. Pasting scores and Delete on a cell do not touch its opmerking.
 - **f. PO** (board 183): in Projectgroep beoordelen the field per leerling under the bonus and malus per leerling, with the parts of a; in the PO scores the corner in the cell of the name.
   A move to another projectgroep keeps it (G7), and the warning there says so.
-- **g.** e2e with two teachers at once, a gast, keyboard only, 1024 px, light and dark, WebKit; ARIA snapshots; `docs/design/README.md` (4.10, 4.13), `docs/specs/score-grid.md`;
+- **g. Observatie bewerken** (G22): the preview of b under Leeradvies, as soon as the text has Typst markup in it. It opens with the window when the text already has some. A mistake is
+  shown with the warning that the rapport of every student with this observatie fails on it; saving stays possible. No board of its own: it looks as on board 180.
+- **h.** e2e with two teachers at once, a gast, keyboard only, 1024 px, light and dark, WebKit; ARIA snapshots; `docs/design/README.md` (4.10, 4.13 and Observatie bewerken), `docs/specs/score-grid.md`;
   measure Scores invoeren on a large folder against `docs/perf.md`. `/step-finish`.
 
 **Stop:** none planned halfway. For the user's look at the PR: a few minutes of entering scores with opmerkingen in a development build.
 
-**Views touched:** Scores invoeren, Scores invoeren (PO), Projectgroep beoordelen. **Size:** L.
+**Views touched:** Scores invoeren, Scores invoeren (PO), Projectgroep beoordelen, Observatie bewerken. **Size:** L.
 
 ### M8.3 Overviews, rapport, demo and release 1.8.0
 
