@@ -120,12 +120,12 @@ _Rules, with worked examples:_
   touched anyway.
 - **b. Observatie bewerken** (board 174): Categorie with one line that explains the chosen one, required; Onderwerp per list with the picker of M5
   (`onderwerp-kiezer.ts`), one choice. The picker offers a domein only when it has no subdomeinen; here every whole
-  domein can be chosen too (F4), and exam questions keep what they have. Taking out a vak or schoolsoort also takes out its link, and the window says so. "Naar archief" and "Uit archief", also in the menu of the card,
+  domein can be chosen too (F4), and exam questions keep what they have. Taking out a vak or schoolsoort also takes out its link, and the window says so. "Archiveren" and "Terughalen", also in the menu of the card,
   with the reason when it is not possible (F7).
 - **c. Observaties indelen** (board 174): all observaties without a category that the login may edit, four buttons each. Opslaan writes only what was
   chosen, one file at a time; what a colleague changed meanwhile is kept, and what failed stays in the list. A gast does not see the bar.
 - **d. Offering:** Toets bewerken, Nieuwe toets, Poging toevoegen, the rubric editor and Opdracht bewerken list by category (F3), without archived
-  ones that they do not have already. An archived one that they do have says "in archief".
+  ones that they do not have already. An archived one that they do have says "gearchiveerd".
 - **e. Archive of onderwerpen (F8):** in Instellingen › Eindtermen the same filter Actief (Actief, Gearchiveerd, Alle), which shows archived onderwerpen and own domeinen, with "Terughalen"
   (`eindtermen-kaarten.ts`, `eindtermen/wijzig.rs`). An onderwerp under an archived own domein brings the domein back too. Take the item out of the intake.
 - **f.** e2e with a colleague's save while a window is open, keyboard, 1024 px, light and dark; ARIA snapshots; `docs/design/README.md` (4.12, 4.16, 4.21).
