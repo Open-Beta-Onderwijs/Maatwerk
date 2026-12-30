@@ -1,13 +1,14 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-# Future plan: milestones M7 and M8
+# Future plan: milestones M7, M8 and M9
 
 **Temporary.** Plans of milestones that are planned ahead wait here while `PLAN.md` holds M6; nothing in this file is started before the milestone
-in front of it is closed out. The M6 close-out moves part M7 into the fresh `PLAN.md`, the M7 close-out moves part M8; the last one deletes this file
+in front of it is closed out. The M6 close-out moves part M7 into the fresh `PLAN.md`, the M7 close-out moves part M8, the M8 close-out part M9; the last one deletes this file
 (`docs/process/milestone-closeout.md`, section 6). `/next-step` reads only `PLAN.md`.
 
 - [Part M7: Observaties and Onderwerpen together (1.7)](#part-m7-observaties-and-onderwerpen-together-17), decisions F1 to F18, steps M7.1 to M7.4
 - [Part M8: Opmerkingen on questions and exams (1.8)](#part-m8-opmerkingen-on-questions-and-exams-18), decisions G1 to G23, steps M8.1 to M8.3
+- [Part M9: Across vakken (1.9)](#part-m9-across-vakken-19), decisions H1 to H24, steps M9.1 to M9.5 (the design round is still open)
 
 # Part M7: Observaties and Onderwerpen together (1.7)
 
@@ -376,3 +377,213 @@ _Text._ The rules of G8 with worked examples, one list that is the test of the c
 
 The planning went through `ROADMAP.md`, "Parked notes" (M6 decision 43) and the intake. In M8: review 1.0 n9, when it is small (M8.1 b), and point 14 of `edit-locks.md` (M8.1 f). As far as the changed lines go: lines over 100
 columns, the `u-*` utilities, and files over 500 lines. The others stay parked. They are not marked in `ROADMAP.md` yet, because M6 and M7 may still change that list.
+
+# Part M9: Across vakken (1.9)
+
+Planned in Claude desktop on 2026-12-30, against `main` at `f2ec4a57`, before any step of M6, M7 or M8 was built. Scope: `ROADMAP.md`. Three parts: the
+leerlijn between secties, the tab Andere vakken of a student, and an advice per vak for the profielkeuze.
+
+**The design round is still open.** No board was drawn for M9 yet; the places that need one are named in the steps ("board to draw"). M9.2 to M9.5 do
+not start before the round is done and its choices stand here.
+
+## M9: when this moves into PLAN.md
+
+1. As points 1, 2, 4 and 5 of part M7: "H3" becomes the next free number, and until then it is cited as `M9 plan H3`, in no code.
+2. Check the plan against what M6, M7 and M8 built, and change the text where it differs:
+   - two marks in a mixed class, the switch between taxonomies and the leerlingprofiel (M6.4);
+   - "Onderwerpen en observaties" in the leerlingprofiel, the categories and the archive of observaties, the links from an observatie to an onderwerp (M7.1, M7.3 d);
+   - the tab Opmerkingen, and what the core leaves out of a score file for a gast (M8.1 b): an opmerking never goes to another sectie;
+   - the preview of a text and its rules (M8.1 c), when the toelichting of an advice uses them.
+3. Ask whether the school has approved Andere vakken (H5).
+
+## M9: decisions
+
+All of 2026-12-30, unless a date stands there.
+
+| #   | Decision                                                                                                                                                                                                                                                                                      | Who                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| H1  | (2026-12-28, M5 decision 179) **Tab Andere vakken** in the leerlingprofiel: per vak the average of the current year, which opens to the results of the toetsen (grades). **Never points.** Also onderwerpen, observaties and shared observaties                                               | user                                                             |
+| H2  | **Who sees it is a setting of the admin** with two positions: only the teachers of that student, or all teachers. **The voorzitter and secretaris always see it**                                                                                                                             | user                                                             |
+| H3  | **"A teacher of that student"** is named in `docenten` of a groep that the student is in this school year, of any sectie. **The bestuur** sees it for every student, not only those of the own sectie, when logged in as bestuur                                                              | Claude, tell the user                                            |
+| H4  | **The setting starts at "only the teachers of that student".** The gast never sees the tab                                                                                                                                                                                                    | Claude, tell the user                                            |
+| H5  | **Open, for stop 1 of M9.1:** one more position "Uit", at which nobody sees the tab, and which is the start until the school has approved it (M5 decision 179: "the admin gets a switch"). It differs from "always" in H2, so the user decides. Recommendation: yes                           | open                                                             |
+| H6  | **The core gives out the results only,** through its own command: no score file, no points, no score per vraag, no opmerkingen. The rule "other vakken's scores: never" of `rights.md` stays for the files                                                                                    | Claude, tell the user                                            |
+| H7  | **Leerlijn between secties: one sectie sets the link.** An onderwerp gets "Komt na …", an onderwerp of another vak: Differentiëren (wiskunde B) after Snelheid bepalen met raaklijn (natuurkunde). The other sectie sees it, and both get a warning when the order in the leerlijnen is wrong | user                                                             |
+| H8  | **Every teacher may read the lists and leerlijnen of the other secties** (no student data is in them), so that an onderwerp can be chosen. Changing stays with the own sectie                                                                                                                 | Claude, tell the user                                            |
+| H9  | **A warning never stops a save.** It compares the first place (Introductie) of both onderwerpen. The same periode is shown, but is no warning; an onderwerp that is not planned gives "nog niet ingepland"                                                                                    | Claude, tell the user                                            |
+| H10 | **The profielkeuzerapport is built on an advice per vak.** A sectie gives an advice for each of its students at the step to the bovenbouw                                                                                                                                                     | user                                                             |
+| H11 | **The admin sets the levels,** for example Positief, Twijfel, Negatief: names and order, for the whole school                                                                                                                                                                                 | user                                                             |
+| H12 | **The sectie sets criteria for each level,** such as an average of at least 6,5, a certain toets of at least 7, no grade below 5. **Rules per level, no weights:** a student gets the highest level of which all criteria hold; the lowest level has none and is what is left                 | user (rules per level replace the weighing that was named first) |
+| H13 | **An advice per bovenbouw vak:** wiskunde A, B, C and D each have their own criteria and advice                                                                                                                                                                                               | user                                                             |
+| H14 | **Own fields:** a sectie adds fields with a name, such as Inzetbereidheid, and fills them in for each student. A field is a scale of 1 to 5, or yes or no, and can be used in a criterion                                                                                                     | user                                                             |
+| H15 | **The generated advice can be overwritten.** The generated one stays visible next to it                                                                                                                                                                                                       | user (visible: Claude, tell the user)                            |
+| H16 | **Who does what:** the voorzitter and secretaris set the fields and criteria. A teacher fills in and overwrites for the students of the own groepen, the bestuur for all students, as with the scores                                                                                         | Claude, tell the user                                            |
+| H17 | **The advices come together in four places:** a PDF per student, the tab Andere vakken, an overview per klas that shows what is missing, and an export to Excel or CSV                                                                                                                        | user                                                             |
+| H18 | **Every teacher of the student can make the PDF,** and so can the bestuur and the admin                                                                                                                                                                                                       | user (the bestuur and the admin: Claude, tell the user)          |
+| H19 | **For which klassen:** havo and vwo klas 3, vmbo klas 2. The admin can change it per schoolsoort                                                                                                                                                                                              | Claude, tell the user                                            |
+| H20 | **A criterion without a result** (the toets was not made, a field is empty) is not "no". When it decides, there is no generated advice but "Nog niet te bepalen", with what is missing                                                                                                        | Claude, tell the user                                            |
+| H21 | **Vaststellen:** the bestuur of a sectie fixes the advices of a vak. From then on a new grade does not change them, and only then do they stand on the PDF. It can be undone                                                                                                                  | Claude, tell the user                                            |
+| H22 | **A toelichting** per advice, optional, a short text that comes on the PDF                                                                                                                                                                                                                    | Claude, tell the user                                            |
+| H23 | **M9 has five steps.** The app version becomes 1.9.0 in M9.1, before the first write that raises `minAppVersion` (as F18). The release is in M9.5                                                                                                                                             | Claude, tell the user                                            |
+| H24 | **Not in M9:** a role for the mentor or decaan, a choice of the student in the app, weights, checks of the rules of a profiel (which vakken go together), an advice on the schoolsoort                                                                                                        | Claude, tell the user                                            |
+
+## M9: status
+
+| Step | Title                                              | Size | Status  |
+| ---- | -------------------------------------------------- | ---- | ------- |
+| M9.1 | Rules, rights and data                             | L    | planned |
+| M9.2 | Leerlijn between secties                           | M    | planned |
+| M9.3 | The tab Andere vakken                              | M    | planned |
+| M9.4 | Advies: levels, criteria, own fields, filling in   | L    | planned |
+| M9.5 | Rapport, overview per klas, export, demo and 1.9.0 | L    | planned |
+
+## M9: steps
+
+### M9.1 Rules, rights and data
+
+**Goal:** the core can give out the results of other vakken, store the links and the advices, and work out an advice, without a change on a screen except
+Gegevenscontrole.
+
+**Decisions:** H1-H9, H11-H16, H19-H21, H23.
+
+**Stop 1 (rights, data format and rules), before any code:** one note, `docs/notes/M9.1-rules.md`, and the user's explicit OK on each of the three parts, and on H5.
+
+_Rights._ This changes a privacy rule, so an amendment of ADR-0006 and the table of `rights.md` come first. A table with worked examples: a teacher with the student
+in a groep of another sectie; a teacher of two secties; a student who changed groep during the year; a teacher who logs in as docent and is also voorzitter; a
+deactivated user; the gast.
+
+_Data format._ Proposal, all additive:
+
+| Where                                     | Field                                                                                  | Meaning                                                                                                    |
+| ----------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `eindtermen/<vak>_<soort>.json`           | on an onderwerp `komtNa`: a list of ids                                                | onderwerpen or whole subdomeinen of another vak; absent when empty                                         |
+| `school.json`                             | `andereVakken`: `"docenten"` or `"alle"` (and `"uit"`, H5)                             | absent: the start position                                                                                 |
+| `school.json`                             | `advies`: `{ niveaus: [{ id, naam }], jaarlagen: { <schoolsoort>: <jaarlaag> } }`      | the levels from high to low; absent: no advice in this school                                              |
+| `<year>/advies/<sectie>/criteria.json`    | the fields, and per vak and schoolsoort the criteria per level                         | per school year, because a criterion can name a toets                                                      |
+| `<year>/advies/<sectie>/<studentId>.json` | the values of the fields; per vak `niveau` (overwritten), `toelichting`, `vastgesteld` | one file per student and sectie, so two teachers do not wait for each other, and the student can be locked |
+
+- **The generated advice is not stored** until it is fixed (H21); then the level and the date are.
+- **A question for this stop:** `minAppVersion` to 1.9.0 at the first file in `advies/`. Recommendation: yes, because a 1.8 app would delete a toets or student that an advice
+  uses. Not for `komtNa` and `andereVakken`; check first that a 1.8 app keeps them.
+
+_The rules of an advice._ With worked examples, in `grade-rules.md`:
+
+- kinds of criterion: the average of this year at least …; the result of a certain toets at least …; at most … grades below …; an own field at least …, or yes. To decide at the
+  stop: a percentage of an onderwerp at least …;
+- the average is compared as it is shown (`Shown`), so 6,45 that shows as 6,5 is 6,5. Grades: the best poging, without diagnostic toetsen;
+- a level holds when all its criteria hold. From high to low: one "no" goes to the next level; without a "no" but with an unknown one it stops at "Nog niet te
+  bepalen" (H20);
+- a mixed class with two marks: the criteria are per schoolsoort, so each uses its own mark. To decide at the stop: whether such a student gets an advice for both;
+- a student without a result at the sectie (a vak that starts in the bovenbouw): only fields and an overwritten level.
+
+**Sub-tasks:**
+
+- **a. The data format:** version 1.9.0 first (H23), then `model.rs`, `ui/src/domain/types.ts`, new schemas, `data-files-v3.md`, `storage-layout.md`, the guard, the snapshots, the watcher and the
+  synthetic fixtures.
+- **b. Rights in the core:** one function "teacher of the student" next to the score lock (`rights/`), new kinds for `advies/` in `rights/access.rs`, and the lists and leerlijnen open for every teacher (H8). A
+  teacher reads an advice of another sectie only through the command of c.
+- **c. The command for other vakken:** per sectie and vak the average, the results (title, periode, SE, date, grade), the percentages per onderwerp and the observaties of one student, from
+  `numbers::vak_numbers`. A test looks for points, scores per vraag and opmerkingen in all that it returns. **A finding to solve here:** which onderwerpen
+  belong together is worked out in TypeScript (`ui/src/domain/onderwerp-keuze.ts`), from the lists and the toetsen, which this teacher may not open. Proposal: the core counts per id, with the name from the
+  list, and does not join two lists. When that gives other numbers than the own profiel: stop and ask.
+- **d. The advice** as a pure function in `maatwerk-grades`. It is a new grade function, so it needs the OK of stop 1.
+- **e. Locks:** `komtNa` counts as use of the onderwerp of the other sectie (`eindtermen::gebruik`), so that is archived and not deleted. A toets that a criterion names, a field with values, a
+  level in use and a student with an advice are locked (`edit-locks.md`).
+- **f. Gegevenscontrole:** an unknown onderwerp in `komtNa`, one of the own vak, two onderwerpen that each come after the other; an advice of an unknown student, level, field or vak; a criterion of a
+  toets that is gone.
+- **g.** `rights.md`, ADR-0006, `edit-locks.md`, `grade-rules.md`, `tests/rights/session-commands.json`, `/step-finish`.
+
+**Stop 2, before the merge:** a table of made-up students with their criteria and advice next to the examples of stop 1; `/numbers-diff`: existing numbers do not change.
+
+**Views touched:** Gegevenscontrole. **Size:** L.
+
+### M9.2 Leerlijn between secties
+
+**Goal:** a sectie says which onderwerp of another vak has to come first, and both secties see when the plans do not fit.
+
+**Decisions:** H7-H9. **Board to draw:** the window with "Komt na …", the mark in the leerlijn and the list of links.
+
+**Sub-tasks:**
+
+- **a. "Komt na …"** in the window of an onderwerp (`ui/src/modals/eindtermen/onderwerp.ts`), with the picker of M5 for the vakken of other secties: first the vak, then its onderwerpen for the
+  same schoolsoort and the programme of the same cohort.
+- **b. Doorlopende leerlijn:** a mark on an onderwerp with a link, with the other onderwerp, its vak, klas and periode in the tooltip; a warning when the order is wrong. One list "Afstemming met andere
+  vakken" under the grid: what we need, and what others need from us. After moving a hoofdstuk the warnings are right at once.
+- **c. The other side:** at the onderwerp of natuurkunde stands "Nodig voor Differentiëren (wiskunde B)". That sectie cannot change the link. Archiving that onderwerp says which sectie uses it.
+- **d. Reading:** the page of another sectie can be opened to read, with the choice of the sectie on top as the admin has it now. The tab Opdrachten and Toets bewerken offer nothing of another sectie: that does not change.
+- **e.** Keep the speed: the lists of other secties are read when there is a link or when the picker opens. e2e with two secties, keyboard, 1024 px, light and dark; ARIA snapshots;
+  `docs/design/README.md`. `/step-finish`.
+
+**Views touched:** Instellingen › Eindtermen, Instellingen › Doorlopende leerlijn. **Size:** M.
+
+### M9.3 The tab Andere vakken
+
+**Goal:** a teacher sees how a student does in the other vakken, and nothing more than the school allows.
+
+**Decisions:** H1-H6. **Board to draw:** the tab (closed and open vak), and the setting.
+
+**Sub-tasks:**
+
+- **a. The setting** in Instellingen of the admin, with one sentence per position about who sees what, and that the bestuur always does.
+- **b. The tab** in the leerlingprofiel: a bar per vak with the average of this year; it opens to the toetsen with their grades, onderwerpen as percentages, and observaties. Two marks of a mixed class as in the profile of M6.
+  Vakken in the order of the school. The tab is not there when the login may not see it, and loads when it opens.
+- **c. Shared observaties:** one that several vakken use stands once on top, with the count per vak; the others stand with their vak, by category (M7).
+- **d. No comparison:** no average of the klas of another vak, because the teacher does not know that klas. (Claude, tell the user.)
+- **e.** A change of the setting, or of a groep, takes effect at once in an open window. e2e per role and per position; a test that the data in the UI holds no points; ARIA snapshots; measure on a
+  large folder against `docs/perf.md`, because every sectie is read. `/step-finish`.
+
+**Stop (numbers), before the merge:** the averages and grades of the tab are those of the profile in the vak itself, for the students of the `school` fixture.
+
+**Views touched:** leerlingprofiel, Instellingen (admin). **Size:** M.
+
+### M9.4 Advies: levels, criteria, own fields, filling in
+
+**Goal:** a sectie has an advice for each of its students, generated by its own rules, and changed by hand where needed.
+
+**Decisions:** H10-H16, H19-H22. **Boards to draw:** the levels (admin), the criteria of a sectie, and the table for filling in, with variants for the last two.
+
+**Sub-tasks:**
+
+- **a. Levels (admin):** names, order and the klas per schoolsoort. At least two levels. One in use can get another name, but cannot be removed.
+- **b. Criteria (bestuur):** per bovenbouw vak and schoolsoort the levels, each with its criteria as sentences ("Gemiddelde is ten minste 6,5"). "Kopieer van …" for wiskunde A to B, and from last
+  year without the toetsen. The number of students per level stands next to it at once, so a sectie sees what a rule does.
+- **c. Own fields (bestuur):** a name, scale 1 to 5 or yes and no, and an optional short explanation. A field belongs to the sectie, and all its vakken can use it.
+- **Halfway:** a to c are done and the tree is green; `/pause` and a fresh session.
+- **d. Filling in:** a table per groep, the students down; the average, the fields, and per vak the generated advice, the own choice and the toelichting. Works with the keyboard as Scores invoeren. A click on
+  an advice shows which criteria hold and which do not. An overwritten level looks different, and "Terug naar het gegenereerde advies" undoes it.
+- **e. Vaststellen** (H21) per vak, by the bestuur, with the number that is still missing or "Nog niet te bepalen" in the question before it.
+- **f.** e2e with two teachers at once, a teacher outside the groep, keyboard only, 1024 px, light and dark; ARIA snapshots; `docs/design/README.md`. `/step-finish`.
+
+**Stop (the user), before the merge:** the criteria of a real sectie, tried on a copy of real data, outside the repo.
+
+**Views touched:** Instellingen (admin and sectie), Advies invullen (new). **Size:** L.
+
+### M9.5 Rapport, overview per klas, export, demo and release 1.9.0
+
+**Goal:** the school has every advice in one place, and 1.9.0 is out.
+
+**Decisions:** H16-H18, H21-H23. **Boards to draw:** the PDF, and the overview per klas. For the round: whether the averages stand on the PDF too, or only the advices.
+
+**Sub-tasks:**
+
+- **a. Overview per klas:** the students of a stamklas or jaarlaag down, the vakken across, the level in the cell; what is missing or not fixed stands out, not by colour alone. A login sees the students that H2 allows; the admin sees all.
+- **b. The advices in the tab Andere vakken,** with "voorlopig" when they are not fixed.
+- **c. The PDF:** a new template in `crates/maatwerk-core/assets/templates`, one page per student: per vak the level and the toelichting, in the style of the rapport. Per student and for a whole klas. Only fixed advices; the
+  window says which vakken are missing. Values of own fields are not on it. (Claude, tell the user.)
+- **Stop 1 (goldens):** the PDFs in the scratchpad, before they become goldens.
+- **d. Export:** the overview of a as CSV that opens well in a Dutch Excel (`;`, decimal comma, UTF-8), and as .xlsx only when that needs no new dependency outside `deny.toml`. A text that starts with `=`, `+`, `-` or `@` is not run
+  as a formula. A teacher exports what the teacher sees.
+- **Halfway:** a to d are done and the tree is green; `/pause` and a fresh session.
+- **e. The demo:** a second sectie does not exist there (wiskunde only, M5 decision 64). For the user at the start of the step: a small second sectie with made-up results, or leave Andere vakken and the
+  links out of the demo. The advice for wiskunde A, B, C and D can be shown in any case.
+- **f. Docs:** `docs/manual-test.md` (also a 1.8 app next to 1.9, two secties on two PCs, every position of the setting); the release notes and "Wat is nieuw". They say who can see the results of other vakken,
+  and that the school decides that first.
+- **Stop 2 (the user):** the manual tests, also on a copy of real data (`.claude/rules/data-format.md`), before the release.
+- **g.** `/step-finish`; after the merge the tag and the draft release (`docs/release.md`). Then `/milestone-closeout`.
+
+**Views touched:** Overzicht adviezen (new), leerlingprofiel, the profielkeuzerapport (new), the demo. **Size:** L.
+
+### The parked notes and M9
+
+The planning went through `ROADMAP.md`, "Parked notes" (M6 decision 43). M9.1 b works in `rights/`: review 1.0 n9, if M8 left it. As far as the changed lines go: lines over 100 columns, the `u-*` utilities, and
+files over 500 lines. The others stay parked.
