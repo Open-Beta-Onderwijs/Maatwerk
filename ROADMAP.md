@@ -18,7 +18,7 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)            |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | done: 1.5.0 on 2026-12-28 (archive `docs/archive/M5/`) |
 | M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 to M6.5 planned                          |
-| M7        | 1.7     | Observaties and Onderwerpen together                        | to plan                                                |
+| M7        | 1.7     | Observaties and Onderwerpen together                        | planned: `FUTURE_PLAN.md`, until M6 is closed out      |
 | M8        | 1.8     | Opmerkingen on questions and exams                          | to plan                                                |
 | M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | to plan                                                |
 | M10       | 1.10    | Periode- and jaarrapporten                                  | to plan                                                |
@@ -71,7 +71,8 @@ starting points.
   choose one for all its toetsen. Where toetsen with different taxonomies meet: never one average over two
   taxonomies; a view shows one at a time, with a switch when there are more. Which one shows first is for the planning.
 - **M7 Observaties and Onderwerpen together (1.7):** with onderwerpen in place, an observatie is about a skill that does
-  not belong to one onderwerp. Changes the data format.
+  not belong to one onderwerp. Changes the data format. Planned 2026-12-29 (`FUTURE_PLAN.md`, steps M7.1-M7.4); where the plan
+  differs from the points below, the plan wins.
   - Every observatie gets one of four categories: Gedragsobservaties (homework, attitude in class), Basisvaardigheden
     (lezen, schrijven, rekenen), Metacognitieve vaardigheden (not checking whether the question is answered, not seeing
     that 1000 km/h is too fast for a runner) and Vakspecifieke overkoepelende vaardigheden (significantie,

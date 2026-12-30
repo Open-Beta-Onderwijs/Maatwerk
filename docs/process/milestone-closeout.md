@@ -59,6 +59,8 @@ Until section 6 the branch has no `PLAN.md`: do not merge it before that.
   chat in Claude desktop fills them). When the next milestone was planned before the close-out
   (its decisions and step section in the archived `PLAN.md`, as for M2), move them over, with
   the changes made since; a step already started stays "in progress".
+- **A `FUTURE_PLAN.md` in the root** is a milestone planned ahead (M7, 2026-12-29). When it is the next one: follow its section "When this moves
+  into PLAN.md", put its decisions and steps in the fresh `PLAN.md`, delete the file, and remove its mentions in `ROADMAP.md`, `docs/STATE.md` and here.
 - Go through the "Parked notes" of `ROADMAP.md` for every step that is written out here: take the ones whose code the
   step changes anyway into its sub-tasks, leave the rest parked.
 - `ROADMAP.md` milestone table: `M<n>` done with its version and date; `M<n+1>` current.
