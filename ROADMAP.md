@@ -19,7 +19,7 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | done: 1.5.0 on 2026-12-28 (archive `docs/archive/M5/`) |
 | M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 to M6.5 planned                          |
 | M7        | 1.7     | Observaties and Onderwerpen together                        | planned: `FUTURE_PLAN.md`, until M6 is closed out      |
-| M8        | 1.8     | Opmerkingen on questions and exams                          | to plan                                                |
+| M8        | 1.8     | Opmerkingen on questions and exams                          | planned: `FUTURE_PLAN.md`, until M7 is closed out      |
 | M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | to plan                                                |
 | M10       | 1.10    | Periode- and jaarrapporten                                  | to plan                                                |
 | M11       | 1.11    | Jaarovergang, new school and help                           | to plan; ships before 2027-08-01                       |
@@ -88,8 +88,8 @@ starting points.
 - **M8 Opmerkingen on questions and exams (1.8):** a teacher writes a remark or note about one student: on the exam as a
   whole, or on a specific question. It is a note for the teacher, or from the teacher to the student: a checkbox decides
   whether the student sees it, on the rapport. Berichten stay what they are, communication between teachers about exams
-  and PO's (user, 2026-12-28, M5 decision 180). For the planning: whether a PO gets them too, and which teachers can read
-  a note that is not shown to the student. Changes the data format and the rapport.
+  and PO's (user, 2026-12-28, M5 decision 180). A PO gets one per leerling, and every teacher of the vak can read a note that
+  is not shown to the student. Changes the data format and the rapport. Planned 2026-12-30 (`FUTURE_PLAN.md`, steps M8.1-M8.3).
 - **M9 Across vakken (1.9):**
   - **Leerlijn between secties:** a preferred order between onderwerpen of different vakken: Differentiëren (wiskunde B)
     after Snelheid bepalen met raaklijn (natuurkunde), Krachten (natuurkunde) after Goniometrische functies (wiskunde B).

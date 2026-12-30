@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>179 · Bouwsteen: het venster Opmerking</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 440px; height: 380px; box-sizing: border-box; padding: 20px; background: transparent"><div style="width: 400px; box-sizing: border-box; background: {{t.surface}}; color: {{t.text}}; border: 1px solid {{t.border}}; border-radius: 12px; box-shadow: 0 12px 32px rgba(16,24,40,.22); font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; line-height: 1.3"><b style="font-size: 15px">Opmerking bij {{waar}}</b><span style="display: block; font-size: 13px; color: {{t.muted}}">{{wie}}</span></div><button aria-label="Sluiten" style="width: 32px; height: 32px; border: 0; background: transparent; color: {{t.muted}}; font: inherit">✕</button></div>
+<div style="position: relative"><textarea rows="3" aria-label="Opmerking" placeholder="Typ een opmerking…" value="{{txt}}" onChange="{{typ}}" style="width: 100%; box-sizing: border-box; resize: none; border: 1px solid {{rand}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; padding: 9px 11px; font: inherit; line-height: 1.45; outline: 2px solid {{t.soft}}"></textarea></div>
+<sc-if value="{{sug}}" hint-placeholder-val="{{ false }}"><div role="listbox" aria-label="Eerder gebruikt bij deze vraag" style="border: 1px solid {{t.border}}; border-radius: 8px; overflow: hidden; font-size: 13px"><div style="padding: 6px 11px; font-size: 12px; font-weight: 600; color: {{t.muted}}; background: {{t.foot}}">Eerder gebruikt bij deze vraag</div><sc-for list="{{sugs}}" as="s" hint-placeholder-count="2"><div role="option" aria-selected="{{s.on}}" style="padding: 8px 11px; display: flex; gap: 10px; background: {{s.bg}}; border-top: 1px solid {{t.line}}"><span style="flex: 1">{{s.l}}</span><span style="color: {{t.muted}}; white-space: nowrap">{{s.n}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{form}}" hint-placeholder-val="{{ false }}"><div style="border-radius: 8px; background: {{t.foot}}; border: 1px solid {{t.border}}; padding: 8px 11px"><span style="display: block; font-size: 12px; font-weight: 600; color: {{t.muted}}; margin-bottom: 3px">Voorbeeld</span><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.4">{{va}}<b>{{vv}}</b>{{vt}}<i>{{vm}}</i>{{vb}}</span></div></sc-if>
+<sc-if value="{{fout}}" hint-placeholder-val="{{ false }}"><div role="status" style="border-radius: 8px; background: {{t.amBg}}; color: {{t.amFg}}; padding: 8px 11px; font-size: 13px; line-height: 1.45"><b>Deze formule klopt nog niet:</b> er mist een haakje sluiten. Zo komt de tekst letterlijk op het rapport.</div></sc-if>
+<div style="display: flex; align-items: center; gap: 6px"><label style="flex: 1; display: flex; align-items: center; gap: 9px; min-height: 30px; font-weight: 600"><input type="checkbox" checked="{{zicht}}" onChange="{{kies}}" style="width: 17px; height: 17px; margin: 0; accent-color: #2F6FD6">Zichtbaar voor leerling</label><button title="Vet (Ctrl+B)" aria-label="Vet" style="width: 32px; height: 30px; border: 1px solid {{t.border}}; border-radius: 7px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px"><b>B</b></button><button title="Cursief (Ctrl+I)" aria-label="Cursief" style="width: 32px; height: 30px; border: 1px solid {{t.border}}; border-radius: 7px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px"><i style="font-family: Georgia, serif">I</i></button></div>
+<div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid {{t.line}}; padding-top: 10px"><span style="flex: 1; font-size: 12px; color: {{t.muted}}">{{door}}</span><sc-if value="{{oud}}" hint-placeholder-val="{{ true }}"><button style="height: 32px; border: 0; border-radius: 7px; padding: 0 10px; background: transparent; color: {{t.neg}}; font: inherit; font-size: 13px; font-weight: 600">Verwijderen</button></sc-if><button style="height: 32px; border: 0; border-radius: 7px; padding: 0 14px; background: #2F6FD6; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Klaar</button></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"staat": {"editor": "enum", "options": ["ingevuld", "leeg", "suggestie", "formule", "eenheid", "opmaak", "fout"], "default": "ingevuld"}, "theme": {"editor": "enum", "options": ["licht", "donker"], "default": "licht"}, "$preview": {"width": 440, "height": 380}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = {}; }
+  renderVals() {
+    const P = this.props, S = this.state ?? {}, dark = (P.theme ?? 'licht') === 'donker', v = P.variant ?? 'A';
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', s2: '#272C35', foot: '#22272F', border: '#30363F', line: '#2A3039', field: '#434A56', text: '#E7EAF0', muted: '#A3ABB8', acc: '#8DB6FF', soft: '#2F6FD633', mark: '#8DB6FF', amBg: '#3A2E17', amFg: '#E9B95A', full: '#1F4A2E', part: '#4A3F16', zero: '#552626', neg: '#FF8A80' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', s2: '#EEF0F3', foot: '#F7F8FA', border: '#E1E4EA', line: '#EEF0F3', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', acc: '#2560BF', soft: '#2F6FD61A', mark: '#2560BF', amBg: '#FDF1DC', amFg: '#8A5A00', full: '#DFF1E5', part: '#FCF1CF', zero: '#FBE1DE', neg: '#B42318' };
+    const st = P.staat ?? 'ingevuld';
+    const TX = { leeg: '', suggestie: 'Je verg', ingevuld: 'Je vergeet de afgeleide van het binnenste.', formule: "Met het binnenste erbij wordt het $f'(x) = 2x dot cos(x^2)$.", opmaak: 'Je vergeet *de afgeleide* van het _binnenste_.', eenheid: 'Denk aan de eenheid: het is #quan("3.5 m/s").', fout: "Met het binnenste erbij wordt het $f'(x) = 2x dot cos(x^2$." };
+    const V = { formule: ['Met het binnenste erbij wordt het ', 'f′(x) = 2x · cos(x²)', '.'], eenheid: ['Denk aan de eenheid: het is 3,5 ', 'm/s', '.'], opmaak: ['Je vergeet ', '', '.'] }[st] ?? ['', '', ''];
+    const nieuw = st === 'leeg' || st === 'suggestie';
+    return { t, waar: P.waar ?? 'vraag III8', wie: P.wie ?? 'Daan Visser · 1 van 4 punten', txt: S.txt ?? TX[st], typ: (e) => this.setState({ txt: e.target.value }), rand: st === 'fout' ? '#C77700' : '#2F6FD6', sug: st === 'suggestie', form: !!V[1] || st === 'opmaak', vv: st === 'opmaak' ? 'de afgeleide' : '', vt: st === 'opmaak' ? ' van het ' : '', fout: st === 'fout', va: V[0], vm: st === 'opmaak' ? 'binnenste' : st === 'eenheid' ? '' : V[1], vb: (st === 'eenheid' ? V[1] : '') + V[2],
+      sugs: [['Je vergeet de afgeleide van het binnenste.', '3×'], ['Je vergeet haakjes om de hele term.', '1×']].map((s, i) => ({ l: s[0], n: s[1], on: i === 0, bg: i === 0 ? t.soft : 'transparent' })),
+      zicht: S.z ?? !nieuw, kies: () => this.setState({ z: !(S.z ?? !nieuw) }), oud: !nieuw, door: nieuw ? 'Nieuw' : 'J. de Vries · 29-12-2026' };
+  }
+}
+</script>
+</body>
+</html>
