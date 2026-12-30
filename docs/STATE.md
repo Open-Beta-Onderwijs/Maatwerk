@@ -14,7 +14,7 @@ next `/next-step` sets it.
 the data format.
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
-the M8 close-out M9. The design round of M9 waits for one choice: board 195.
+the M8 close-out M9. The design round of M9 waits for one OK: board 197.
 
 ## Open questions
 
@@ -28,7 +28,7 @@ the M8 close-out M9. The design round of M9 waits for one choice: board 195.
 - **The planning of M6:** `PLAN.md`, decisions 59 and 67 to 69.
 - **The planning of M7:** `FUTURE_PLAN.md`, decisions F7, F18 and the parts of F3, F11 and F15 marked "tell the user".
 - **The planning of M8:** `FUTURE_PLAN.md`, decisions G4, G7, G16, G19, G21 and the parts of G9, G14, G20 and G22 marked "tell the user".
-- **The planning of M9:** `FUTURE_PLAN.md`, decisions H3, H4, H6, H8, H9, H16, H19 to H24, the parts of H15 and H18 marked "tell the user".
+- **The planning of M9:** `FUTURE_PLAN.md`, decisions H3, H4, H6, H8, H9, H16, H19 to H25, the parts of H15 and H18 marked "tell the user".
 
 Choices by Claude in M5 that the user saw only in part. All are built and released; a "no" becomes an intake item.
 

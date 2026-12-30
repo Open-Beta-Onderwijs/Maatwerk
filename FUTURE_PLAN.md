@@ -8,7 +8,7 @@ in front of it is closed out. The M6 close-out moves part M7 into the fresh `PLA
 
 - [Part M7: Observaties and Onderwerpen together (1.7)](#part-m7-observaties-and-onderwerpen-together-17), decisions F1 to F18, steps M7.1 to M7.4
 - [Part M8: Opmerkingen on questions and exams (1.8)](#part-m8-opmerkingen-on-questions-and-exams-18), decisions G1 to G23, steps M8.1 to M8.3
-- [Part M9: Across vakken (1.9)](#part-m9-across-vakken-19), decisions H1 to H24, steps M9.1 to M9.5 (the design round is still open)
+- [Part M9: Across vakken (1.9)](#part-m9-across-vakken-19), decisions H1 to H25, steps M9.1 to M9.5 (board 197 waits for the OK of the user)
 
 # Part M7: Observaties and Onderwerpen together (1.7)
 
@@ -383,9 +383,10 @@ columns, the `u-*` utilities, and files over 500 lines. The others stay parked. 
 Planned in Claude desktop on 2026-12-30, against `main` at `f2ec4a57`, before any step of M6, M7 or M8 was built. Scope: `ROADMAP.md`. Three parts: the
 leerlijn between secties, the tab Andere vakken of a student, and an advice per vak for the profielkeuze.
 
-Design round 26 is on the canvas "Maatwerk redesign", page "across vakken (M9)": boards 186 to 196; the mock files named below are in `docs/design/mocks/`, and
+Design round 26 is on the canvas "Maatwerk redesign", page "across vakken (M9)": boards 186 to 197; the mock files named below are in `docs/design/mocks/`, and
 their names and numbers are made up. **Chosen** (user, 2026-12-30): 186 B; 188 C, a mix of A and B; 190; 192 with changed words and colours; 193 B; 194 with the vakken in
-alphabetical order. No remarks on 191. **Still open:** board 195, how the tab Andere vakken shows the observaties (A, B or C). M9.3 does not start before that.
+alphabetical order. No remarks on 191. 195 A and C together, C per periode.
+**For the user's OK:** board 197, the way to the advices (H25). M9.4 does not start before that.
 
 ## M9: when this moves into PLAN.md
 
@@ -403,7 +404,7 @@ All of 2026-12-30, unless a date stands there.
 
 | #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Who                                                                                                            |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| H1  | (2026-12-28, M5 decision 179) **Tab Andere vakken** in the leerlingprofiel: per vak the average of the current year, which opens to the results of the toetsen (grades). **Never points.** Also onderwerpen and observaties. **The observaties of all vakken stand together on top, by the four categories of M7** (user, 2026-12-30; the form: board 195, open)                                                                                                                                                                                                                                                           | user                                                                                                           |
+| H1  | (2026-12-28, M5 decision 179) **Tab Andere vakken** in the leerlingprofiel: per vak the average of the current year, which opens to the results of the toetsen (grades). **Never points.** Also onderwerpen and observaties. **The observaties of all vakken stand together on top, by the four categories of M7** (user, 2026-12-30), in two views with a switch: **"Per vak"**, a table of vakken by category and observatie, and **"Per periode"**, per category and periode how many toetsen have one. Not by date: a toets has a periode and no date                                                                  | user                                                                                                           |
 | H2  | **Who sees it is a setting of the admin** for who may look: only the teachers of that student, or all teachers. **The voorzitter and secretaris see it in both,** and nobody at "Uit" (H5)                                                                                                                                                                                                                                                                                                                                                                                                                                 | user                                                                                                           |
 | H3  | **"A teacher of that student"** is named in `docenten` of a groep that the student is in this school year, of any sectie. **The bestuur** sees it for every student, not only those of the own sectie, when logged in as bestuur                                                                                                                                                                                                                                                                                                                                                                                           | Claude, tell the user                                                                                          |
 | H4  | **The gast never sees the tab.** When the admin switches it on, "only the teachers of that student" is the first choice                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Claude, tell the user                                                                                          |
@@ -427,6 +428,7 @@ All of 2026-12-30, unless a date stands there.
 | H22 | **A toelichting** per advice, optional, a short text that comes on the PDF                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Claude, tell the user                                                                                          |
 | H23 | **M9 has five steps.** The app version becomes 1.9.0 in M9.1, before the first write that raises `minAppVersion` (as F18). The release is in M9.5                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Claude, tell the user                                                                                          |
 | H24 | **Not in M9:** a role for the mentor or decaan, a choice of the student in the app, weights, checks of the rules of a profiel (which vakken go together), an advice on the schoolsoort                                                                                                                                                                                                                                                                                                                                                                                                                                     | Claude, tell the user                                                                                          |
+| H25 | **The way to the advices** (board 197): a column "Advies" in the groepsoverzicht, tab Resultaten, after the toetsen and PO's and before JAAR, with one column per bovenbouw vak and "Invullen…" in its heading. The user named the column of a standard leerlingvolgsysteem; the exact place and the other ways are a proposal: the ⋮ menu of a groep card, "Profielkeuzeadviezen…" in the tab Leerlingen for the overview per klas                                                                                                                                                                                        | user (a column); the rest waits for the user's OK                                                              |
 
 ## M9: status
 
@@ -487,7 +489,7 @@ _The rules of an advice._ With worked examples, in `grade-rules.md`:
   synthetic fixtures.
 - **b. Rights in the core:** one function "teacher of the student" next to the score lock (`rights/`), new kinds for `advies/` in `rights/access.rs`, and the lists and leerlijnen open for every teacher (H8). A
   teacher reads an advice of another sectie only through the command of c.
-- **c. The command for other vakken:** per sectie and vak the average, the results (title, periode, SE, date, grade), the percentages per onderwerp and the observaties of one student, from
+- **c. The command for other vakken:** per sectie and vak the average, the results (title, periode, SE, grade), the percentages per onderwerp and the observaties of one student, from
   `numbers::vak_numbers`. A test looks for points, scores per vraag and opmerkingen in all that it returns. **A finding to solve here:** which onderwerpen
   belong together is worked out in TypeScript (`ui/src/domain/onderwerp-keuze.ts`), from the lists and the toetsen, which this teacher may not open. Proposal: the core counts per id, with the name from the
   list, and does not join two lists. When that gives other numbers than the own profiel: stop and ask.
@@ -534,9 +536,11 @@ _The rules of an advice._ With worked examples, in `grade-rules.md`:
 - **a. The setting** in Instellingen of the admin, with one sentence per position about who sees what, and that the bestuur does at both but not at "Uit".
 - **b. The tab** in the leerlingprofiel: a bar per vak with the average of this year; it opens to the toetsen with their grades, onderwerpen as percentages, and observaties. Two marks of a mixed class as in the profile of M6.
   Vakken in alphabetical order. The tab is not there when the login may not see it, and loads when it opens.
-- **c. Observaties of all vakken** on top, the own vak too, in the form of board 195 (mock `M9ObsScherm`; open). An observatie with several `subjects` counts in each vak where it was
+- **c. Observaties of all vakken** on top, the own vak too, as in board 195 (mock `M9ObsScherm`, variant AC), with the switch "Per vak" and "Per periode"; the choice is kept as the other view choices. An observatie with several `subjects` counts in each vak where it was
   given. A category counts the toetsen with at least one observatie of it, so vakken that use other observaties can still be compared. "Zonder categorie" stands last, and only when it has
-  something. Counts as "2 van 3 toetsen" (M7 plan F11). Vakspecifiek observaties of one vak stay with their vak, and count in the category.
+  something. Counts as "2 van 3 toetsen" (M7 plan F11). In "Per vak" an observatie of one vak has no row of its own, but counts in its category.
+  In "Per periode" stands "6 van 9 toetsen" with a block per toets, in the order of the vakken, because the app does not know which toets came first across vakken; a click names the toets
+  and its observaties. The periodes are those of the school (3 to 5); toetsen without a periode stand in a last column "Zonder periode", only when there are any.
 - **d. No comparison:** no average of the klas of another vak, because the teacher does not know that klas. (Claude, tell the user.)
 - **e.** A change of the setting, or of a groep, takes effect at once in an open window. e2e per role and per position; a test that the data in the UI holds no points; ARIA snapshots; measure on a
   large folder against `docs/perf.md`, because every sectie is read. `/step-finish`.
@@ -564,12 +568,15 @@ _The rules of an advice._ With worked examples, in `grade-rules.md`:
   values, the own choice and the toelichting; Escape or a click outside closes it. In a vak a new value in an own field changes the colours and the advice at once. An own field without a criterium
   in this vak stands there too, without a colour, or it could not be filled in anywhere. An own field is one value per student, the same in every vak of the sectie. With many criteria the
   table scrolls sideways and the name stays. An overwritten level has a border and a pencil, and "Terug naar het berekende advies" undoes it.
+- **The way in** (H25, mock `M9IngangItem`): the column in the groepsoverzicht (`ui/src/modals/group-overview/resultaten.ts`), only for a jaarlaag with advice (H19) and when the admin has set levels.
+  "Invullen…" opens the window of d for this groep; a click on one advice opens the small window with the criteria. When the sectie has no criteria yet, the column says "Nog geen criteria". The
+  row Gemiddelde stays empty there. The column is not in the numbers of the other tabs. Many toetsen: the table scrolls sideways as it does now. The ⋮ menu of a groep card gets "Profielkeuzeadvies invullen…".
 - **e. Vaststellen** (H21) per vak, by the bestuur, with the number that is still missing or "Nog niet te bepalen" in the question before it.
 - **f.** e2e with two teachers at once, a teacher outside the groep, keyboard only, 1024 px, light and dark; ARIA snapshots; `docs/design/README.md`. `/step-finish`.
 
 **Stop (the user), before the merge:** the criteria of a real sectie, tried on a copy of real data, outside the repo.
 
-**Views touched:** Instellingen (admin and sectie), Advies invullen (new). **Size:** L.
+**Views touched:** Instellingen (admin and sectie), groepsoverzicht, Groepen, Advies invullen (new). **Size:** L.
 
 ### M9.5 Rapport, overview per klas, export, demo and release 1.9.0
 
@@ -579,7 +586,7 @@ _The rules of an advice._ With worked examples, in `grade-rules.md`:
 
 **Sub-tasks:**
 
-- **a. Overview per klas:** the students of a stamklas or jaarlaag down, the vakken across in alphabetical order, the level in the cell; what is missing or not fixed stands out, not by colour alone. A login sees the students that H2 allows; the admin sees all.
+- **a. Overview per klas:** the students of a stamklas or jaarlaag down, the vakken across in alphabetical order, the level in the cell; what is missing or not fixed stands out, not by colour alone. A login sees the students that H2 allows; the admin sees all. It opens from the tab Leerlingen, with "Profielkeuzeadviezen…" next to the filters when a klas with advice is chosen (H25).
 - **b. The advices in the tab Andere vakken,** with "voorlopig" when they are not fixed.
 - **c. The PDF:** a new template in `crates/maatwerk-core/assets/templates`, one page per student: per vak the average as shown in the app, the level and the toelichting, in the style of the rapport. Per student and for a whole klas. Only fixed advices; the
   window says which vakken are missing. Values of own fields are not on it. (Claude, tell the user.)
