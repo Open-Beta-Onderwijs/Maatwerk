@@ -106,7 +106,7 @@ starting points.
 - **M10 Periode- and jaarrapporten (1.10):** the sectievoorzitter or secretaris makes a report over a periode or a year,
   with chosen graphs and own text. After M6 and M7, so it shows their results.
 - **M11 Jaarovergang, new school and help (1.11):** wizards Jaarovergang and Opzetten nieuwe school for the admins, a
-  Rondleiding for new users, and FAQ / Help in the user menu. With the new wiskunde vmbo from the intake. **Ships before
+  Rondleiding for new users, and FAQ / Help in the user menu. With the new wiskunde vmbo and the window "Nieuw examenprogramma" from the intake. **Ships before
   2027-08-01,** the start of the next school year; if it gets late, it moves forward in the order.
 - **M12 Opdrachten editor (1.12):** right before the composer, which uses the same editor.
   - `lib.typ`: a few more standard Typst modules, three more styles for the existing blocks (a sectie chooses), Goed-,
@@ -150,7 +150,7 @@ for later, without a milestone.
   2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
   **must ship before August 2027**, so its work starts early, before the rest of M11. SLO keeps the new programmes in
   `slonl/curriculum-fo`, in another format than the current ones, so the generator needs a second reader.
-- _M11, proposed (Claude, 2026-12-30; the user has not decided)._ **A window "Nieuw examenprogramma":** a new programme starts without onderwerpen and with an
+- _M11._ **A window "Nieuw examenprogramma" (user, 2026-12-30):** a new programme starts without onderwerpen and with an
   empty leerlijn, and "Kopieer onderwerpen van…" refuses the own list (`eindtermen/wijzig.rs`). The window shows which subdomeinen are added, changed and removed, and
   carries the onderwerpen and the leerlijn over, while the old cohorts keep theirs. First needed for wiskunde vmbo (1156). With it M5.8 m3 (below).
 - **A change inside a shipped programme is silent (found 2026-12-30):** a subdomein that is added or changed under the same programme id gives no badge and holds for every

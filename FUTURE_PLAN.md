@@ -383,7 +383,8 @@ columns, the `u-*` utilities, and files over 500 lines. The others stay parked. 
 Planned in Claude desktop on 2026-12-30, against `main` at `f2ec4a57`, before any step of M6, M7 or M8 was built. Scope: `ROADMAP.md`. Three parts: the
 leerlijn between secties, the tab Andere vakken of a student, and an advice per vak for the profielkeuze.
 
-**The design round is still open.** No board was drawn for M9 yet; the places that need one are named in the steps ("board to draw"). M9.2 to M9.5 do
+**The design round is still open.** Round 26 is on the canvas "Maatwerk redesign", page "across vakken (M9)": boards 186 (the criteria of a sectie, A or B)
+and 188 (filling in per groep, A or B), with the building blocks 187 and 189, not chosen yet. The other places that need one are named in the steps ("board to draw"). M9.2 to M9.5 do
 not start before the round is done and its choices stand here.
 
 ## M9: when this moves into PLAN.md
@@ -403,10 +404,10 @@ All of 2026-12-30, unless a date stands there.
 | #   | Decision                                                                                                                                                                                                                                                                                      | Who                                                              |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | H1  | (2026-12-28, M5 decision 179) **Tab Andere vakken** in the leerlingprofiel: per vak the average of the current year, which opens to the results of the toetsen (grades). **Never points.** Also onderwerpen, observaties and shared observaties                                               | user                                                             |
-| H2  | **Who sees it is a setting of the admin** with two positions: only the teachers of that student, or all teachers. **The voorzitter and secretaris always see it**                                                                                                                             | user                                                             |
+| H2  | **Who sees it is a setting of the admin** for who may look: only the teachers of that student, or all teachers. **The voorzitter and secretaris see it in both,** and nobody at "Uit" (H5)                                                                                                    | user                                                             |
 | H3  | **"A teacher of that student"** is named in `docenten` of a groep that the student is in this school year, of any sectie. **The bestuur** sees it for every student, not only those of the own sectie, when logged in as bestuur                                                              | Claude, tell the user                                            |
-| H4  | **The setting starts at "only the teachers of that student".** The gast never sees the tab                                                                                                                                                                                                    | Claude, tell the user                                            |
-| H5  | **Open, for stop 1 of M9.1:** one more position "Uit", at which nobody sees the tab, and which is the start until the school has approved it (M5 decision 179: "the admin gets a switch"). It differs from "always" in H2, so the user decides. Recommendation: yes                           | open                                                             |
+| H4  | **The gast never sees the tab.** When the admin switches it on, "only the teachers of that student" is the first choice                                                                                                                                                                       | Claude, tell the user                                            |
+| H5  | **A third position "Uit",** at which nobody sees the tab, also not the voorzitter and secretaris. It is the start, until the school has approved the tab. Limits "always" in H2                                                                                                               | user                                                             |
 | H6  | **The core gives out the results only,** through its own command: no score file, no points, no score per vraag, no opmerkingen. The rule "other vakken's scores: never" of `rights.md` stays for the files                                                                                    | Claude, tell the user                                            |
 | H7  | **Leerlijn between secties: one sectie sets the link.** An onderwerp gets "Komt na …", an onderwerp of another vak: Differentiëren (wiskunde B) after Snelheid bepalen met raaklijn (natuurkunde). The other sectie sees it, and both get a warning when the order in the leerlijnen is wrong | user                                                             |
 | H8  | **Every teacher may read the lists and leerlijnen of the other secties** (no student data is in them), so that an onderwerp can be chosen. Changing stays with the own sectie                                                                                                                 | Claude, tell the user                                            |
@@ -446,7 +447,7 @@ Gegevenscontrole.
 
 **Decisions:** H1-H9, H11-H16, H19-H21, H23.
 
-**Stop 1 (rights, data format and rules), before any code:** one note, `docs/notes/M9.1-rules.md`, and the user's explicit OK on each of the three parts, and on H5.
+**Stop 1 (rights, data format and rules), before any code:** one note, `docs/notes/M9.1-rules.md`, and the user's explicit OK on each of the three parts.
 
 _Rights._ This changes a privacy rule, so an amendment of ADR-0006 and the table of `rights.md` come first. A table with worked examples: a teacher with the student
 in a groep of another sectie; a teacher of two secties; a student who changed groep during the year; a teacher who logs in as docent and is also voorzitter; a
@@ -457,7 +458,7 @@ _Data format._ Proposal, all additive:
 | Where                                     | Field                                                                                  | Meaning                                                                                                    |
 | ----------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `eindtermen/<vak>_<soort>.json`           | on an onderwerp `komtNa`: a list of ids                                                | onderwerpen or whole subdomeinen of another vak; absent when empty                                         |
-| `school.json`                             | `andereVakken`: `"docenten"` or `"alle"` (and `"uit"`, H5)                             | absent: the start position                                                                                 |
+| `school.json`                             | `andereVakken`: `"docenten"` or `"alle"`                                               | absent: Uit (H5)                                                                                           |
 | `school.json`                             | `advies`: `{ niveaus: [{ id, naam }], jaarlagen: { <schoolsoort>: <jaarlaag> } }`      | the levels from high to low; absent: no advice in this school                                              |
 | `<year>/advies/<sectie>/criteria.json`    | the fields, and per vak and schoolsoort the criteria per level                         | per school year, because a criterion can name a toets                                                      |
 | `<year>/advies/<sectie>/<studentId>.json` | the values of the fields; per vak `niveau` (overwritten), `toelichting`, `vastgesteld` | one file per student and sectie, so two teachers do not wait for each other, and the student can be locked |
@@ -524,7 +525,7 @@ _The rules of an advice._ With worked examples, in `grade-rules.md`:
 
 **Sub-tasks:**
 
-- **a. The setting** in Instellingen of the admin, with one sentence per position about who sees what, and that the bestuur always does.
+- **a. The setting** in Instellingen of the admin, with one sentence per position about who sees what, and that the bestuur does at both but not at "Uit".
 - **b. The tab** in the leerlingprofiel: a bar per vak with the average of this year; it opens to the toetsen with their grades, onderwerpen as percentages, and observaties. Two marks of a mixed class as in the profile of M6.
   Vakken in the order of the school. The tab is not there when the login may not see it, and loads when it opens.
 - **c. Shared observaties:** one that several vakken use stands once on top, with the count per vak; the others stand with their vak, by category (M7).
