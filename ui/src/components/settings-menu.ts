@@ -43,6 +43,8 @@ export interface SettingsItem {
   intro?: string | (() => string);
   /** Old ids that open this item (deep links from before step 53b). */
   aliases?: string[];
+  /** Needs the data folder, which the public demo does not have: the demo leaves it out. */
+  needsFolder?: boolean;
   /**
    * What the page was built from (`Store.generation`): selected again with another value, a page
    * without unsaved changes is built again. Absent: the page is kept.
