@@ -266,6 +266,57 @@ describe('settingsMenu', () => {
       expect(await menu.resolveLeave()).toBe(true);
       expect(askSave).toHaveBeenCalledTimes(3);
     });
+
+    describe('while Opslaan runs (53b n4)', () => {
+      /** A page with a change whose save runs until `finish`. */
+      async function running(askSave = vi.fn()) {
+        let finish!: (ok: boolean) => void;
+        const save = vi.fn(() => new Promise<boolean>((resolve) => (finish = resolve)));
+        const menu = settingsMenu('t', pages(save), { askSave });
+        document.body.append(menu.element);
+        await menu.ready;
+        edit(menu, 'a');
+        (menu.element.querySelector('#settings-save') as HTMLElement).click();
+        return { menu, save, askSave, finish: (ok: boolean) => finish(ok) };
+      }
+      const later = () => new Promise((r) => setTimeout(r, 0));
+
+      it('the menu waits, and goes on without a question once it is saved', async () => {
+        const { menu, save, askSave, finish } = await running();
+        (menu.element.querySelector('[data-item="b"]') as HTMLElement).click();
+        await later();
+        expect(menu.selected()).toBe('a');
+        finish(true);
+        await vi.waitFor(() => expect(menu.selected()).toBe('b'));
+        expect(askSave).not.toHaveBeenCalled();
+        expect(save).toHaveBeenCalledTimes(1);
+      });
+
+      it('a tab waits; after a failed save it asks once, also for two clicks', async () => {
+        const { menu, askSave, finish } = await running(vi.fn(async () => 'cancel'));
+        const leave = [menu.resolveLeave(), menu.resolveLeave()];
+        await later();
+        expect(askSave).not.toHaveBeenCalled();
+        finish(false);
+        expect(await Promise.all(leave)).toEqual([false, false]);
+        expect(askSave).toHaveBeenCalledTimes(1);
+      });
+
+      it('a save that hangs does not keep the app open, and no second one starts', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        try {
+          const { menu, save, askSave, finish } = await running(vi.fn(async () => 'save'));
+          const leave = menu.resolveLeave();
+          await vi.advanceTimersByTimeAsync(8000);
+          expect(askSave).toHaveBeenCalledTimes(1);
+          expect(save).toHaveBeenCalledTimes(1);
+          finish(true);
+          expect(await leave).toBe(true);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+    });
   });
 
   it('builds a page again when what it was built from changed', async () => {

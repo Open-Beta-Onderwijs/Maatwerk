@@ -10,7 +10,7 @@
 // `ctx.markDirty()`) shows the save bar under the page ("Je hebt niet-opgeslagen wijzigingen op
 // <pagina>", Annuleren, Opslaan) and an orange dot at the page in the list. Annuleren builds the
 // page again from what is saved; leaving the page (or the tab: `resolveLeave`) asks
-// "Wijzigingen opslaan?". The selected page is remembered per menu key for the app session;
+// "Wijzigingen opslaan?"; while Opslaan runs, both wait for it first. The selected page is remembered per menu key for the app session;
 // other screens deep link with `rememberSettingsItem` (an item's `aliases` keep old ids working).
 
 import { userMessage } from '../bridge/errors';
@@ -89,6 +89,11 @@ export interface SettingsMenuOptions {
 /** The menu keys: the admin's and the sectiebestuur's Instellingen (step 45). */
 export const ADMIN_SETTINGS = 'instellingen-admin';
 export const SECTIE_SETTINGS = 'instellingen-sectie';
+
+/** How long leaving waits for a save that runs (as the window close, services/quit-guard.ts). */
+const SAVE_WAIT_MS = 8000;
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const remembered = new Map<string, string>();
 
@@ -261,7 +266,20 @@ export function settingsMenu(
     if (item) await build(item);
   }
 
-  async function save(id: string): Promise<boolean> {
+  /** The saves that run now, per page: the menu and the tabs wait for them (53b n4). */
+  const saving = new Map<string, Promise<boolean>>();
+
+  /** Saves the page; while its save runs, no second one starts: the caller gets that one. */
+  function save(id: string): Promise<boolean> {
+    let running = saving.get(id);
+    if (!running) {
+      running = saveNow(id).finally(() => saving.delete(id));
+      saving.set(id, running);
+    }
+    return running;
+  }
+
+  async function saveNow(id: string): Promise<boolean> {
     const handle = handles.get(id);
     if (!handle) return true;
     setBusy(saveBtn, true);
@@ -285,13 +303,26 @@ export function settingsMenu(
   }
 
   /** Asks about the shown page's unsaved changes; true when the caller may move on. */
-  async function settle(): Promise<boolean> {
+  async function settleNow(): Promise<boolean> {
+    // A save that hangs must not keep the app open: after a while the question comes after all.
+    const running = saving.get(current);
+    if (running) await Promise.race([running, pause(SAVE_WAIT_MS)]);
     if (!dirty.has(current)) return true;
     const choice = await askSave(find(current)!.label);
     if (choice === 'cancel') return false;
     if (choice === 'save') return save(current);
     await discard(current);
     return true;
+  }
+
+  let settling: Promise<boolean> | null = null;
+
+  /** One question at a time: two clicks during a save that then fails share the answer. */
+  function settle(): Promise<boolean> {
+    settling ??= settleNow().finally(() => {
+      settling = null;
+    });
+    return settling;
   }
 
   async function select(id: string): Promise<void> {
