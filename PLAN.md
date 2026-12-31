@@ -107,6 +107,8 @@ next number, date, "user" or "Claude (tell the user)".
 | 88  | (2026-12-31) **Two fields that the plan did not name** (question 18): `niveau` in a tag about a vraag in a bericht, and `voor` in a "Cijfer onder" rule. Read and checked from M6.2 on, written from M6.3 and M6.5                                                                                                                                                                                                                                                                                                                      | user                                                                                 |
 | 89  | (2026-12-31) **The choices of M6.1 by Claude are approved:** the perf build with its own identifier and settings folder; the measuring script and its options stay; M3.3 m4 stays parked; the slow first visits stay on the intake; a page of Instellingen takes no edits while it saves; leaving waits at most 8 seconds after Opslaan; the tooltip hides while a grade is typed; a vraag without a maximum shows no points                                                                                                            | user                                                                                 |
 | 90  | (2026-12-31, corrected by the user the same day) **A student in two groepen of one toets** is fixed in M6.3, not earlier. The app does not refuse it: that would be hard to build, and in practice it should not happen. The rows of that student in Scores invoeren always show and use the same scores and overwritten grades, so input in one row reaches the other at once. Also fine: one of the rows greyed out, with a message. M6.3 takes the simplest reliable one and tells the user which. Decision 82 stays as it is        | user                                                                                 |
+| 91  | (2026-12-31) **The choices by Claude of the first half of M6.2 are approved** (sub-tasks a to c; the list is in the STATE of M6.2): the mixes with vmbo, the warnings of Gegevenscontrole, the taxonomie of a sectie that follows its vak, and the RTTI calls that take RTTI toetsen only                                                                                                                                                                                                                                               | user                                                                                 |
+| 92  | (2026-12-31) **Small vakken with a mixed havo/vwo class in the bovenbouw:** Groep bewerken refuses a new mixed havo/vwo class in klas 4 or higher, as decision 52 says; no exception for small vakken. A class that already exists stays, is never refused, and keeps the warning in Gegevenscontrole                                                                                                                                                                                                                                   | user                                                                                 |
 
 ## 2. Working rules
 
@@ -195,7 +197,7 @@ A result of j or k that would change a grade number or the data format is a ques
 **Goal:** every number and every stored field of M6 exists and is tested, without a change on a screen. With RTTI, the N-term and one mark
 every number stays what it is.
 
-**Decisions:** 33, 35, 47-53, 56, 57, 59, 65-88.
+**Decisions:** 33, 35, 47-53, 56, 57, 59, 65-88, 91.
 
 **The formulas** (decisions 47 to 49). `S` points scored with bonus, `L` the maximum of the normal questions; between 1 and 10, rounded once to
 one decimal.
@@ -273,7 +275,7 @@ new ones next to the examples of stop 1. The user's explicit OK.
 **Goal:** a teacher can make a toets with any taxonomie, cijferbepaling and one or two marks, and enter its scores. Still greyed for users
 (decision 66).
 
-**Decisions:** 33, 35, 47-54, 56, 58-61, 66, 68, 69, 71-75, 77, 79, 88, 90. Mocks: `M6NieuwScherm`, `M6VragenScherm`, `M6ScoresScherm`.
+**Decisions:** 33, 35, 47-54, 56, 58-61, 66, 68, 69, 71-75, 77, 79, 88, 90, 92. Mocks: `M6NieuwScherm`, `M6VragenScherm`, `M6ScoresScherm`.
 
 **Sub-tasks:**
 
@@ -288,6 +290,8 @@ new ones next to the examples of stop 1. The user's explicit OK.
   A bericht about a vraag says "gewijzigd" also when its level in OBIT or Bloom changed. With it the intake item M5.7 n4: a question with
   `type: "mc"` and no valid `opties` can be put right by choosing Open vraag, and a toets with more than 20 runs of questions gets no label twice.
 - **e. Groep bewerken** refuses a mix outside decision 52, with a sentence that says which mixes are allowed. Check whether groepen are also made in another way (an import, the new school year); the rule holds there too.
+  Klas 4 and higher have no exception for a small vak, and a class that already exists is never refused (decision 92). To work out here: what the change of
+  school year does with an existing mixed class, kept as existing or a new class and so refused. Ask when the code does not settle it.
 - **Halfway:** `/pause` and a fresh session when b to e took long.
 - **f. Scores invoeren** (board 159 A): the columns, the bar under the header, overwriting per mark, the tooltip of an overwritten grade, saving a
   norm as `nterm.ts` does now (the exam takes the value only once the save succeeded), the CSV export with a column per mark.

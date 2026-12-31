@@ -37,7 +37,7 @@ Plan: `PLAN.md`, "M6.2 Rules and data". `origin/main` with M6.1 is merged into t
   (`crates/maatwerk-grades/tests/niveaus.rs`). No golden changed. The old and the new WebAssembly gave the same text on 61321 calls over the
   synthetic fixtures, except that a PO now also has an empty `niveaus`.
 
-**Choices by Claude, provisional**
+**Choices by Claude in a to c, approved by the user (2026-12-31, M6 decision 91)**
 
 - **The changelog has a section 1.6.0** dated 31 december 2026, because a test asks for one; text and date are settled in M6.5.
 - **Mixes (decision 52):** any vmbo level with havo is vmbo/havo, allowed up to klas 2; mixes within vmbo are allowed in every klas; three levels never.
@@ -62,9 +62,6 @@ Plan: `PLAN.md`, "M6.2 Rules and data". `origin/main` with M6.1 is merged into t
 
 ## Open questions
 
-- **Small vakken in the bovenbouw (M6.2 b):** decision 52 says that no class of today breaks the rule for mixes, but the synthetic school has havo/vwo classes
-  of wiskunde D in klas 4 and 5, and a real school may too. Gegevenscontrole now warns about them. Before Groep bewerken refuses such a class (M6.3 e): is
-  a small vak in the bovenbouw an exception? Recommended: keep the warning, and do not refuse a class that already exists.
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 
