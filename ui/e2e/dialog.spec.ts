@@ -266,6 +266,36 @@ test.describe('form rules (spec 3.7, 3.9)', () => {
     });
   }
 
+  // The desktop font of Linux can be much wider than Segoe UI (CI of PR 53): Cijfers went to a next line.
+  for (const name of ['modal-toets-edit', 'modal-herkansing']) {
+    test(`${name}: Cijferbepaling and Cijfers stay beside each other in a wide font`, async ({
+      page,
+    }) => {
+      await openView(page, view(name));
+      await page.evaluate(() =>
+        document.documentElement.style.setProperty('--font-ui', "Verdana, 'DejaVu Sans'"),
+      );
+      const row = topDialog(page).locator('.norm-keuze > .form-row');
+      const labels = row.locator(':scope > .form-group > label');
+      await expect(labels).toHaveText(['Cijferbepaling', 'Cijfers']);
+      const [first, second] = [
+        await labels.nth(0).boundingBox(),
+        await labels.nth(1).boundingBox(),
+      ];
+      expect(second!.y).toBe(first!.y);
+      // Every text fits in its button, and the last button in the row.
+      const over = await row
+        .locator('button')
+        .evaluateAll((all) => all.filter((b) => b.scrollWidth > b.clientWidth).length);
+      expect(over).toBe(0);
+      const [rij, knop] = [
+        await row.boundingBox(),
+        await row.locator('button').last().boundingBox(),
+      ];
+      expect(knop!.x + knop!.width).toBeLessThanOrEqual(rij!.x + rij!.width + 0.5);
+    });
+  }
+
   test('the PTA tick box is 36×36 and toggles aria-pressed', async ({ page }) => {
     await openView(page, view('modal-po-new'));
     const box = page.locator('#po-pta');

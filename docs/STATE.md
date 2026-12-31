@@ -15,6 +15,9 @@ M5 is released (1.5.0, 2026-12-28).
 Built and reviewed: [its STATE](archive/M6/state/M6.3.md), [review](reviews/M6.3.md). **Pull request:** [53](https://github.com/Open-Beta-Onderwijs/Maatwerk/pull/53), base `main`;
 its text lists what is not approved. Check the CI there.
 
+**CI on Linux failed once** (`dialog.spec.ts`, "labels in a row share one top"): in a wide desktop font "Cijfers" went to a line under "Cijferbepaling" in Toets bewerken.
+Fixed in `toetsen.css`: the space inside those buttons gives way instead. Nothing changes with the Windows font. The exe files are from before this fix.
+
 **Work stops here for tonight (user, 2026-12-31).** M6.4 does not start by itself.
 
 **Next action:** the user merges PR 53. Then tag the merge commit `step-M6.3` (`/next-step` does it), and start M6.4 only when the user says so.

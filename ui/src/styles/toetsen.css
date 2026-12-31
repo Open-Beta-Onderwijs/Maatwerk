@@ -859,6 +859,31 @@ button.tcard-title:hover {
   flex: none;
   margin: 0;
 }
+/* Cijferbepaling and Cijfers beside each other, also in a wider desktop font (Linux): the space
+   beside the texts of the buttons (12 px) gives way, not the row. */
+.norm-keuze > .form-row {
+  flex-wrap: nowrap;
+}
+.norm-keuze .norm-veld.form-group {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.norm-keuze .norm-veld .tog-btn {
+  justify-content: center;
+  padding: 0;
+}
+.norm-keuze .norm-veld .tog-btn::before,
+.norm-keuze .norm-veld .tog-btn::after {
+  content: '';
+  flex: 0 1 auto;
+  width: 12px;
+}
+/* The window is narrower than the dialog and the groepen are still beside the form: too narrow. */
+@media (min-width: 1001px) and (max-width: 1091px) {
+  .exam-gegevens .norm-keuze > .form-row {
+    flex-wrap: wrap;
+  }
+}
 .norm-blok {
   display: flex;
   flex-direction: column;
