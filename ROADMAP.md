@@ -187,10 +187,9 @@ for later, without a milestone.
 
 ### Robustness and performance
 
-- _M6.1._ **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
-  folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`. The tab Opdrachten with onderwerpen (M5.8) was not measured on such a folder either.
-- _M6.1._ **M3.3 m4:** a change of vakken or combinations reads every year's files three times (the list, saving
-  it, and the check under the commit lock). Measure on a large folder; act if it shows.
+- **The first visit of Opdrachten and Instellingen (measured 2026-12-31, M6.1 j):** on a large folder 118 to 153 ms for Opdrachten (133 opdrachten with
+  onderwerpen) and about 0,5 s for Instellingen as the admin; the budget is 100 ms. Later visits of Opdrachten are within it. Neither is profiled (`docs/perf.md`,
+  "Onderwerpen and combinations").
 
 ### Code health
 
@@ -233,6 +232,8 @@ with the code it touches; take a note out once it is done.
   overflows. Also look when colleagues report missed changes.
 - `crates/maatwerk-core/src/numbers/`, `ui/src/store/`: **33b parts 2-4, a grade cache on disk:** not needed after step 38's
   measurement. Reopen if M-PERF-1 on a real copy is slow.
+- `crates/maatwerk-core/src/renumber.rs`, `locks/school.rs`: **M3.3 m4:** a change of vakken or combinations reads every year's files three
+  times. Measured in M6.1: 0,2 s for the list and 0,4 s for saving, with three school years (`docs/perf.md`).
 - `crates/maatwerk-core/src/rights/scores.rs`: **review 1.0 n9:** each score save decrypts the year's groups of every vak; milliseconds on a
   local copy.
 - `crates/maatwerk-cli/`: `typst compile` has no time limit, and `render-serve` drops warnings in batch answers (developer tools only).

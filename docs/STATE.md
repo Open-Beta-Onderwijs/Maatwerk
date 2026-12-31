@@ -36,6 +36,8 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
 - **h** (5ffa904a): zbus 5.19.2 and zvariant 5.15.2; the rest stays, the reasons are in the `ROADMAP.md` intake, "Dependencies".
 - **i:** `maatwerk-cli encrypt` writes version 5 for a folder with vakken (it looked at `school.json` after sealing it, and found none);
   `measure.mjs` finds the login tiles; new: `tools/perf/folder.mjs`, `--profielen` and `--letter`; the perf build has its own identifier.
+- **j:** measured on a folder of 6328 files (`docs/perf.md`, "Onderwerpen and combinations"). The tab Onderwerpen went from 148 to 36 ms: one collator
+  in place of `localeCompare`. In the intake: the first visit of Opdrachten and of Instellingen; M3.3 m4 is a parked note now, with its numbers.
 - 4b67cd57 repairs `npm run typecheck`, which failed from be260907 on (a new test reached a build constant).
 
 **Approved by the user** (2026-12-31, relayed by the orchestrator; only what is listed here, a later change needs a new OK)
@@ -56,7 +58,7 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
 - In a folder of `maatwerk-cli encrypt` every file counts as changed outside Maatwerk (a red toast after the login).
 - The perf exe has its own settings folder now (`nl.openbetaonderwijs.maatwerk.perf`), so a measurement no longer touches this PC's own Maatwerk.
 
-**Next action:** sub-task j (measuring), then k and l.
+**Next action:** sub-task k, then l.
 
 ## Open questions
 
