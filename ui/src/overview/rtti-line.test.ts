@@ -10,7 +10,7 @@ import { cutLine, rttiLineHtml, rttiLineModel } from './rtti-line';
 it.each([
   ['a few toetsen', 4, 1000],
   ['many toetsen', 18, 1100],
-  ['many toetsen in a small window', 18, 800],
+  ['many toetsen in a small window', 14, 800],
 ])('draws no line through a percentage: %s (M5 decision 200)', (_, n, width) => {
   const points = Array.from({ length: n }, (__, i) => ({
     exam: { id: `t${i}`, volgnummer: 301 + i, questions: [] } as unknown as Exam,
@@ -31,7 +31,8 @@ it.each([
       .filter(Boolean)
       .map((piece) => piece.split('L').map((p) => p.split(',').map(Number))),
   );
-  // Still a line between every two toetsen, in every category.
+  // Still a line between every two toetsen, in every category (from about 40 px apart: closer than
+  // that a percentage takes the whole room between two dots).
   expect(ends.length).toBeGreaterThanOrEqual(4 * (n - 1));
   const through = ends.filter(([a, b]) =>
     Array.from({ length: 101 }, (__, k) => k / 100).some((k) => {

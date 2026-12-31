@@ -51,9 +51,15 @@ export interface LabelBox {
   y1: number;
 }
 
-/** The box of the label of `value` at (`lx`, `ly`); the digits are tabular (about 7 px, "%" 10). */
+/** From a dot to its label: a stub of line between the two would look like a stray mark. */
+const LABEL_DX = 9;
+
+/**
+ * The box of the label of `value` at (`lx`, `ly`), from its dot on; the digits are tabular (about
+ * 7 px, "%" 10).
+ */
 const labelBox = (lx: number, ly: number, value: number): LabelBox => ({
-  x0: lx - 2,
+  x0: lx - LABEL_DX,
   x1: lx + String(value).length * 7 + 12,
   y0: ly + 1,
   y1: ly + 13,
@@ -163,7 +169,7 @@ export function rttiLineModel(
         cx: xr(j),
         cy: yr(x.v),
         r: current ? 6 : 4.5,
-        lx: Math.round(xr(j) + 9),
+        lx: Math.round(xr(j) + LABEL_DX),
         ly: Math.round(tops[k]!),
         value: x.v,
         tip: `${x.cat} ${code}: ${x.v}%`,
