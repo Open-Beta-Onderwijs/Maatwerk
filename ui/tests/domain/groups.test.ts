@@ -57,6 +57,16 @@ describe('groupsFromCsvRows (step 44c, decisions 109-110)', () => {
     ]);
   });
 
+  it('makes no mixed class: a row has one schoolsoort (M6 decision 92)', () => {
+    const mixed = ['Havo, Vwo', 'Havo/Vwo', 'Havo en Vwo'].map((Schoolsoort) => ({
+      ...row('4hv na1', 'na', ''),
+      Schoolsoort,
+    }));
+    const { groups, skipped } = groupsFromCsvRows(mixed, teachers);
+    expect(groups).toEqual([]);
+    expect(skipped).toHaveLength(3);
+  });
+
   it('leaves an unknown or ambiguous docent out and says so', () => {
     const { groups, rows } = groupsFromCsvRows([row('4h na2', 'nat', 'Xy, bo, Vr')], teachers);
     expect(groups[0]!.docenten).toEqual(['u-jan']);

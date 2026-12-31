@@ -16,6 +16,7 @@ import {
   parseGroupName,
   studentJaarlaag,
 } from '../domain/ids';
+import { mixGeweigerd, mixTekst } from '../domain/mix';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import type { Group, Student, StudentId } from '../domain/types';
 import { renderGroepen } from '../screens/groepen';
@@ -479,6 +480,12 @@ export async function openGroupModal(id: string | null): Promise<void> {
     const schoolsoort = selectedValues('.ss-toggle', 'ss');
     if (schoolsoort.length === 0) {
       toast('Selecteer minimaal één schoolsoort.', 'error');
+      return;
+    }
+    if (mixGeweigerd(isEdit ? group : null, { schoolsoort, jaarlaag })) {
+      await alertDialog(mixTekst({ schoolsoort, jaarlaag }), {
+        title: 'Deze niveaus kunnen niet samen',
+      });
       return;
     }
     const docenten = selectedValues('.docent-toggle', 'docentId');

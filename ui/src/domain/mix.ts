@@ -53,3 +53,32 @@ export function tweeCijfers(
   if (!laag || !hoog || laag === hoog || !mixMag(schoolsoorten, jaarlaag)) return null;
   return [laag, hoog];
 }
+
+interface Klas {
+  schoolsoort?: readonly string[];
+  jaarlaag?: unknown;
+}
+
+/**
+ * Whether Groep toevoegen or Groep bewerken refuses the levels of a class: only a mix that is new.
+ * A class that has it already is never refused (decision 92).
+ */
+export function mixGeweigerd(was: Klas | null, wordt: Klas): boolean {
+  if (mixMag(wordt.schoolsoort ?? [], wordt.jaarlaag)) return false;
+  const zelfde =
+    was !== null &&
+    String(was.jaarlaag) === String(wordt.jaarlaag) &&
+    lagenVan(was.schoolsoort ?? []).join() === lagenVan(wordt.schoolsoort ?? []).join();
+  return !zelfde;
+}
+
+/** Why it is refused, and which mixes there are. */
+export function mixTekst({ schoolsoort = [], jaarlaag }: Klas): string {
+  const samen = `${schoolsoort.slice(0, -1).join(', ')} en ${schoolsoort.at(-1)}`;
+  return (
+    `${samen} kunnen in leerjaar ${jaarlaag} niet samen in één groep. Wel samen kunnen: ` +
+    'vmbo en havo tot en met leerjaar 2, havo en vwo tot en met leerjaar 3, en in elk leerjaar ' +
+    'vmbo-bb met vmbo-kb, en vmbo-kb met vmbo-gl en vmbo-tl. ' +
+    'Vwo en gymnasium tellen als één niveau, net als vmbo-gl en vmbo-tl.'
+  );
+}

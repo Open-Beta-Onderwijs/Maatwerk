@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { mixMag, tweeCijfers } from '../../src/domain/mix';
+import { mixGeweigerd, mixMag, mixTekst, tweeCijfers } from '../../src/domain/mix';
 
 /** The Rust source with its test tables: the rule itself is there. */
 const rust = readFileSync(
@@ -35,5 +35,30 @@ describe('the mixes of decision 52, as the core has them', () => {
 
   it('leaves an own schoolsoort out: it has no level', () => {
     expect(mixMag(['Havo', 'Kopklas'], '5')).toBe(true);
+  });
+});
+
+describe('Groep toevoegen and Groep bewerken (decision 92)', () => {
+  const klas = (jaarlaag: string, ...schoolsoort: string[]) => ({ jaarlaag, schoolsoort });
+
+  it('refuse a new mix that is not allowed', () => {
+    expect(mixGeweigerd(null, klas('4', 'Havo', 'Vwo'))).toBe(true);
+    expect(mixGeweigerd(null, klas('3', 'Havo', 'Vwo'))).toBe(false);
+    expect(mixGeweigerd(klas('4', 'Havo'), klas('4', 'Havo', 'Vwo'))).toBe(true);
+    expect(mixGeweigerd(klas('3', 'Havo', 'Vwo'), klas('4', 'Havo', 'Vwo'))).toBe(true);
+  });
+
+  it('never refuse a class that has the mix already', () => {
+    const bestaand = klas('5', 'Vwo', 'Havo');
+    expect(mixGeweigerd(bestaand, klas('5', 'Havo', 'Vwo'))).toBe(false);
+    // Gymnasium is the level it has already.
+    expect(mixGeweigerd(bestaand, klas('5', 'Havo', 'Vwo', 'Gymnasium'))).toBe(false);
+    expect(mixGeweigerd(bestaand, klas('5', 'Vwo'))).toBe(false);
+  });
+
+  it('say which levels, and which mixes are allowed', () => {
+    expect(mixTekst(klas('4', 'Havo', 'Vwo', 'Gymnasium'))).toMatch(
+      /^Havo, Vwo en Gymnasium kunnen in leerjaar 4 niet samen in één groep\. Wel samen kunnen: /,
+    );
   });
 });
