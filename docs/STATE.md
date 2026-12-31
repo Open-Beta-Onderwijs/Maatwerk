@@ -2,19 +2,38 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.1 done, PR 51 waits for the user)
-Branch: `step/M6.1-maintenance`
+Last updated: 2026-12-31 (M6.2, stop 1 waits for the user)
+Branch: `step/M6.2-rules-and-data`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
-Current step: none. M6.1 is done ([its STATE](archive/M6/state/M6.1.md), [review](reviews/M6.1.md)). M5 is released (1.5.0, 2026-12-28) and closed out (tag `closeout-M5`). M6.2 starts with stop 1, the rules and the data format.
+Current step: M6.2. M6.1 is done ([its STATE](archive/M6/state/M6.1.md), [review](reviews/M6.1.md)), PR 51 waits for the merge. M5 is released (1.5.0, 2026-12-28) and closed out (tag `closeout-M5`).
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.
 
-**Next action** (user, 2026-12-31): M6.2, the next step of `PLAN.md`, starts straight away from `step/M6.1-maintenance` (PR 51), without waiting for the merge.
-After the merge of M6.1: tag the merge commit `step-M6.1` and merge `origin/main` into the branch of M6.2, no rebase.
-Of stop 1 of M6.2 one question is answered (M6 decision 70, a 1.5 app); the rules and the table of the data format still need the user's OK.
+## M6.2 Rules and data
+
+Plan: `PLAN.md`, "M6.2 Rules and data". The branch starts from `step/M6.1-maintenance` at `2959ce39`, the open PR 51 (user, 2026-12-31: do not wait for the
+merge). Do not push to that branch. **After the merge of PR 51:** tag the merge commit `step-M6.1`, push the tag, and merge `origin/main` into this branch, no rebase.
+
+**Baseline** (2026-12-31): the full local gate passed at `0b5c8f32`, and only docs commits came after it. So here only lint, links and the tests of `maatwerk-grades`
+ran; all green.
+
+**Done**
+
+- A subagent does not wait for CI any more (user, 2026-12-31): `docs/process/remote-session.md`.
+- Stop 1, the note [M6.2-rules.md](notes/M6.2-rules.md): the open rules with examples and the exact data format. The approved table of `PLAN.md` came out the
+  same. No code, no version bump.
+
+**Waiting for the user: stop 1.** Eighteen questions in section 1 of the note, each with a recommendation (a). "1b, rest fine" is a complete answer. Rules: 1 limits of
+the fields, 2 bonus above full marks, 3 no normal points, 4 "Voldoende vanaf" without bonus, 5 a damaged norm, 6 averages and trend, 7 a herkansing with
+another number of marks, 8 which poging gives the levels, 9 one mark to two with overwritten cijfers, 10 another class, 11 a level the toets does not have, 12 two
+classes or none, 13 SD and histogram, 14 the average of the jaarlaag. Data format: 15 the fields, 16 the place of "Staat voorop", 17 the moment of
+`minAppVersion`, 18 two fields that the plan did not name.
+
+**Next action:** wait for the OK on both halves. Then record the answers as decisions in `PLAN.md` (from 71 on), correct the data-format table of M6.2 there, and start
+sub-task a (version 1.6.0 first, decision 67).
 
 ## Open questions
 
