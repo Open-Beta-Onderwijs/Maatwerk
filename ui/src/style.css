@@ -850,6 +850,7 @@ body::after {
 }
 
 /* ── Toast notifications ──────────────────────────────────────────────────── */
+/* shell/toast-place.ts moves it above a bar with buttons. */
 #toast-container {
   position: fixed;
   bottom: 24px;

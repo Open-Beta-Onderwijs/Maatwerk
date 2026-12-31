@@ -1,7 +1,7 @@
 {
   "format": 1,
   "suite": "onderwerpen-rapport",
-  "description": "The block Onderwerpen of the rapport: every example of docs/notes/M5.10-results-per-onderwerp.md, calculated separately in exact fractions. Points and averages with one decimal, percentages whole and from unrounded points. Shared by maatwerk_grades::topics and ui/src/domain/statistics.ts.",
+  "description": "The block Onderwerpen of the rapport: every example of M5.10-results-per-onderwerp.md, calculated separately in exact fractions. Points and averages with one decimal, percentages whole and from unrounded points. Shared by maatwerk_grades::topics and ui/src/domain/statistics.ts.",
   "decisions": "M5 decisions 68, 158, 159, 161",
   "cases": [
     {

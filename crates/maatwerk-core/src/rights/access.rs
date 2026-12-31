@@ -6,6 +6,8 @@
 //! observaties, photos). Default deny: a path that is not one of the kinds is read and written
 //! by nobody through the UI.
 
+use std::sync::OnceLock;
+
 use serde_json::{Map, Value};
 
 use super::{Role, Session, effective_role, forbidden, rtti_template_vak, score_file};
@@ -120,6 +122,9 @@ pub struct Access {
     user_id: Option<String>,
     /// `None`: no session, or a deactivated user.
     role: Option<Role>,
+    /// `school.json`, read when a rule first asks for it and once per command: a list judges
+    /// every file by the same school (M3.2 n5).
+    school: OnceLock<SchoolVakken>,
 }
 
 impl Access {
@@ -131,6 +136,7 @@ impl Access {
         Ok(Access {
             user_id: Some(session.user_id.clone()),
             role: effective_role(storage, session)?,
+            school: OnceLock::new(),
         })
     }
 
@@ -139,6 +145,7 @@ impl Access {
         Access {
             user_id: None,
             role: None,
+            school: OnceLock::new(),
         }
     }
 
@@ -147,7 +154,12 @@ impl Access {
         Access {
             user_id: None,
             role: Some(Role::Beheer),
+            school: OnceLock::new(),
         }
+    }
+
+    fn school(&self, storage: &Storage) -> &SchoolVakken {
+        self.school.get_or_init(|| SchoolVakken::of(storage))
     }
 
     /// The logged-in user (also of a deactivated one); `None` on the login screen.
@@ -187,7 +199,7 @@ impl Access {
         self.is_admin()
             || self
                 .vak()
-                .is_some_and(|sectie| SchoolVakken::of(storage).owns(sectie, vakken))
+                .is_some_and(|sectie| self.school(storage).owns(sectie, vakken))
     }
 
     /// Whether the session reads the eindtermen and leerlijn of a vak (M5 decisions 50 and 77):
@@ -196,7 +208,7 @@ impl Access {
         self.is_admin()
             || self
                 .vak()
-                .is_some_and(|sectie| SchoolVakken::of(storage).is_van(sectie, vak))
+                .is_some_and(|sectie| self.school(storage).is_van(sectie, vak))
     }
 
     /// [`Self::reads_eindtermen`] as an error, for the commands about one vak.
@@ -240,7 +252,7 @@ impl Access {
             Kind::Settings => self.is_admin(),
             Kind::Opdracht { id, json } => match &self.role {
                 Some(Role::Gast(vak)) => {
-                    let school = SchoolVakken::of(storage);
+                    let school = self.school(storage);
                     let fits = |o: &Value| school.owns(vak, &text_list(o.get("vakken")));
                     if json {
                         // As an exam: judged by its content once that is read.

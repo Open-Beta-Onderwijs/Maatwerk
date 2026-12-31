@@ -7,6 +7,7 @@
 // onvoldoende at the bottom. Upper school: Rapport and SE fade into each other
 // (decision 97, the shared card clock). No trend per group.
 
+import { countText } from '../domain/format';
 import { ICONS } from '../utils/icons';
 import {
   cardMenuButton,
@@ -32,7 +33,7 @@ import { arrangeCards, cohortCardNumbers, cohortsOf, type Cohort } from '../doma
 import { groupDistHtml, groupStatsHtml } from './cards/card-html';
 import { startSwapClock } from './cards/swap-clock';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
-import { countOfText, countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { sectionHtml, shownOfText, wireSections } from './cards/category-section';
 import { categorySections, countBy, groupPlace, placeKey } from '../domain/category-sections';
 import { skelLine } from '../components/skeleton';

@@ -20,7 +20,7 @@ import type { VakNumbers } from '../../domain/numbers';
 import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';
 import { applyStyleData } from '../../utils/style-data';
 import { installGradeTips } from '../../overview/tooltip';
-import { emptyHtml, LOAD_FAILED } from '../../overview/common';
+import { emptyHtml, LOAD_FAILED, studentCount } from '../../overview/common';
 import { vakNumbers } from '../../services/vak-numbers';
 import { Store } from '../../store';
 import { openProfielModal } from '../profile';
@@ -191,7 +191,7 @@ async function openOverview(
     const fails = model ? failsSummary(model) : '';
     return (
       `${cohort ? `Klassen ${scope.classes.map((g) => g.name).join(', ')}` : docent} · ` +
-      `${students.length} leerlingen${fails ? ` · ${fails}` : ''}`
+      `${studentCount(students.length)}${fails ? ` · ${fails}` : ''}`
     );
   };
   const showSubtitle = () => {

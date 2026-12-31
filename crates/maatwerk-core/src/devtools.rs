@@ -179,6 +179,8 @@ fn raise_to_floor(root: &Path) -> Result<()> {
 /// opdracht sources, the school logo and watermark) are left as they are; so is `snapshots/`.
 pub fn seal_in_place(root: &Path, kek: &Kek) -> Result<ToolReport> {
     check_plain(root)?;
+    // Before the loop: it seals `school.json`.
+    let version = sealed_version(root)?;
     let files = walk_all(root).map_err(|e| Error::io(".", e))?;
     let codec = create_key_file_with(root, kek)?;
     let mut report = ToolReport::default();
@@ -200,7 +202,7 @@ pub fn seal_in_place(root: &Path, kek: &Kek) -> Result<ToolReport> {
         write(root, codec.physical(&logical)?.as_str(), &sealed)?;
         fs::remove_file(&source).map_err(|e| Error::io(&rel, e))?;
     }
-    write(root, "config.json", &sealed_config(root)?)?;
+    write(root, "config.json", &sealed_config(root, version)?)?;
     report.files += 1;
     Ok(report)
 }
@@ -258,9 +260,9 @@ fn sealed_version(root: &Path) -> Result<u64> {
     })
 }
 
-/// `config.json` of the sealed folder: the plain one's fields, [`sealed_version`] and the
+/// `config.json` of the sealed folder: the plain one's fields, `version` and the
 /// normalised marker, stamped as the app writes it.
-fn sealed_config(root: &Path) -> Result<Vec<u8>> {
+fn sealed_config(root: &Path, version: u64) -> Result<Vec<u8>> {
     let mut config = match fs::read(root.join("config.json")) {
         Ok(bytes) => match serde_json::from_slice(&bytes) {
             Ok(Value::Object(map)) => map,
@@ -270,7 +272,7 @@ fn sealed_config(root: &Path) -> Result<Vec<u8>> {
         Err(e) => return Err(Error::io("config.json", e)),
     };
     config.remove("_meta");
-    config.insert("schema_version".into(), sealed_version(root)?.into());
+    config.insert("schema_version".into(), version.into());
     config.insert(NORMALISED_MARKER.into(), Value::Bool(true));
     Ok(integrity::stamped_text(&Value::Object(config))
         .1
@@ -436,6 +438,26 @@ mod tests {
         assert!(!dec.join(KEY_FILE).exists() && !dec.join("snapshots").exists());
         // The plain copy seals again.
         seal_folder(&dec, &tmp.path().join("again"), &kek).unwrap();
+    }
+
+    /// M6.1 i: the version is that of the folder. `school.json` is sealed and gone before
+    /// `config.json` is written, which made it 4 for every folder.
+    #[test]
+    fn encrypt_writes_the_version_of_the_folder_into_config_json() {
+        let tmp = tempfile::tempdir().unwrap();
+        let kek = Kek::from_bytes([7; 32]);
+        let version = |school: &str, name: &str| {
+            let src = tmp.path().join(format!("{name}-src"));
+            plain_folder(&src);
+            fs::write(src.join("school.json"), school).unwrap();
+            let enc = tmp.path().join(format!("{name}-enc"));
+            seal_folder(&src, &enc, &kek).unwrap();
+            config(&enc)["schema_version"].as_u64().unwrap()
+        };
+        let with = r#"{"naam":"S","minAppVersion":"1.3.0","vakken":{"1023":{"naam":"N"}}}"#;
+        assert_eq!(version(with, "1.3"), SCHEMA_VERSION);
+        let without = r#"{"naam":"S","minAppVersion":"0.47.0"}"#;
+        assert_eq!(version(without, "1.2"), ENCRYPTED_VERSION);
     }
 
     /// Decision 228 (review 1.0 m31): `encrypt` writes the folder floor into `school.json`, also

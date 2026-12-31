@@ -6,6 +6,7 @@
 // The grades fill in after the cards are there (screens/cards/student-grades.ts).
 // The admin keeps the plain list (no vak, so no grades), with edit and delete.
 
+import { countText } from '../domain/format';
 import { ICONS } from '../utils/icons';
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
@@ -22,7 +23,7 @@ import {
   type GradeCard,
   type GradeFill,
 } from './cards/student-grades';
-import { countOfText, countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import {
   sectionHtml,
   shownOfText,

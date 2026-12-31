@@ -1,7 +1,7 @@
 {
   "format": 1,
   "suite": "onderwerpen-profiel",
-  "description": "Results per onderwerp over several toetsen of one student: every example of docs/notes/M5.10-results-per-onderwerp.md, calculated separately in exact fractions. Per item [scored, max, whole percent], for Verdeelde and Volle punten; `vragen`: the normal questions of the toetsen that have a result; `toetsen`: how many have one. Shared by maatwerk_grades::topics and ui/src/domain/onderwerp-profiel.ts.",
+  "description": "Results per onderwerp over several toetsen of one student: every example of M5.10-results-per-onderwerp.md, calculated separately in exact fractions. Per item [scored, max, whole percent], for Verdeelde and Volle punten; `vragen`: the normal questions of the toetsen that have a result; `toetsen`: how many have one. Shared by maatwerk_grades::topics and ui/src/domain/onderwerp-profiel.ts.",
   "decisions": "M5 decisions 54, 144, 158",
   "cases": [
     {

@@ -3,6 +3,7 @@
 // Generating the opdrachten (one block per student, each on an odd page) or the answer key, and
 // showing the PDF. A failed batch lists every failed opdracht (T23).
 
+import { countText } from '../../domain/format';
 import type { Dialog } from '../../components/dialog';
 import { esc } from '../../utils/html';
 import { toast } from '../../shell/toast';
@@ -206,5 +207,5 @@ export async function generate(
     state.exam,
     includedStudents(state).map(({ group }) => group?.name),
   );
-  toast(`${what} gegenereerd (${res.pages} pagina's).`, 'success');
+  toast(`${what} gegenereerd (${countText(res.pages, 'pagina', "pagina's")}).`, 'success');
 }

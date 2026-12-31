@@ -9,7 +9,7 @@ const GLTL = ['gl', 'tl'];
 /**
  * Per programme: SLO's prefix (its programme ids change per release), our permanent id, the
  * vakcodes of Bijlage VI (assets/vakcodes/bijlage-vi.json) and the soorten of the law text.
- * The doubtful vakcodes are listed in docs/notes/M5.2-catalogue.md.
+ * The doubtful vakcodes are listed in M5.2-catalogue.md.
  */
 export const PROGRAMMAS = [
   // Talen

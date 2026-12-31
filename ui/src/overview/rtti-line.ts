@@ -4,6 +4,7 @@
 // left out by the caller, with a note), the test badges on the x-axis, a y-axis 0-100 %, dashed
 // lines, a dot per value with its percentage always shown right of it. Per test the four labels
 // are sorted and pushed apart to at least 14 px; the stack moves up if it would cross the axis.
+// A line stops at every percentage in its way and goes on behind it (M5 decision 200).
 // The current test gets an accent-tint band (the exam overview).
 
 import type { RttiCategory } from '../domain/grades';
@@ -42,6 +43,69 @@ export function spreadLabels(ys: readonly number[], bottom: number, gap = LABEL_
   return out;
 }
 
+/** The room a percentage takes: the text and a small margin, so that a line stays clear of it. */
+export interface LabelBox {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+
+/** From a dot to its label: a stub of line between the two would look like a stray mark. */
+const LABEL_DX = 9;
+
+/**
+ * The box of the label of `value` at (`lx`, `ly`), from its dot on; the digits are tabular (about
+ * 7 px, "%" 10).
+ */
+const labelBox = (lx: number, ly: number, value: number): LabelBox => ({
+  x0: lx - LABEL_DX,
+  x1: lx + String(value).length * 7 + 12,
+  y0: ly + 1,
+  y1: ly + 13,
+});
+
+type Point = readonly [x: number, y: number];
+type Piece = readonly [from: Point, to: Point];
+
+/** A piece of line shorter than this is a speck between two labels: left out. */
+const MIN_PIECE = 3;
+
+/** What is left of the line from `a` to `b` outside the boxes. */
+export function cutLine(a: Point, b: Point, boxes: readonly LabelBox[]): Piece[] {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const at = (t: number): Point => [a[0] + t * dx, a[1] + t * dy];
+  // Per box the part of the line inside it, as fractions of its length.
+  const inside = boxes
+    .map((box) => {
+      let from = 0;
+      let to = 1;
+      for (const [start, d, lo, hi] of [
+        [a[0], dx, box.x0, box.x1],
+        [a[1], dy, box.y0, box.y1],
+      ] as const) {
+        if (d === 0) {
+          if (start <= lo || start >= hi) return null;
+          continue;
+        }
+        const [t0, t1] = [(lo - start) / d, (hi - start) / d];
+        from = Math.max(from, Math.min(t0, t1));
+        to = Math.min(to, Math.max(t0, t1));
+      }
+      return from < to ? { from, to } : null;
+    })
+    .filter((part) => part !== null)
+    .sort((p, q) => p.from - q.from);
+  const out: Piece[] = [];
+  const length = Math.hypot(dx, dy);
+  let done = 0;
+  for (const { from, to } of [...inside, { from: 1, to: 1 }]) {
+    if ((from - done) * length >= MIN_PIECE) out.push([at(done), at(from)]);
+    done = Math.max(done, to);
+  }
+  return out;
+}
+
 interface RttiLineDot {
   cat: RttiCategory;
   cx: number;
@@ -62,7 +126,8 @@ export interface RttiLineModel {
   yt: number;
   yb: number;
   grid: { y: number; label: string }[];
-  lines: { cat: RttiCategory; points: string }[];
+  /** Per category the pieces of its line, clear of the labels. */
+  lines: { cat: RttiCategory; pieces: Piece[] }[];
   dots: RttiLineDot[];
   /** Badge centre per test, in percent of the width. */
   codes: { leftPct: number; exam: Exam }[];
@@ -87,15 +152,6 @@ export function rttiLineModel(
   const xr = (j: number) =>
     points.length === 1 ? (p0 + p1) / 2 : p0 + (j * (p1 - p0)) / (points.length - 1);
   const yr = (v: number) => yb - (v / 100) * (yb - yt);
-  const lines = RTTI_CATS.map((cat, ci) => ({
-    cat,
-    points: points
-      .map((p, j) =>
-        p.pcts[ci] == null ? null : `${xr(j).toFixed(1)},${yr(p.pcts[ci]!).toFixed(1)}`,
-      )
-      .filter((s): s is string => s !== null)
-      .join(' '),
-  }));
   const dots: RttiLineDot[] = [];
   points.forEach((p, j) => {
     const vals = RTTI_CATS.map((cat, ci) => ({ cat, v: p.pcts[ci] })).filter(
@@ -113,12 +169,21 @@ export function rttiLineModel(
         cx: xr(j),
         cy: yr(x.v),
         r: current ? 6 : 4.5,
-        lx: Math.round(xr(j) + 9),
+        lx: Math.round(xr(j) + LABEL_DX),
         ly: Math.round(tops[k]!),
         value: x.v,
         tip: `${x.cat} ${code}: ${x.v}%`,
       });
     });
+  });
+  const boxes = dots.map((d) => labelBox(d.lx, d.ly, d.value));
+  const lines = RTTI_CATS.map((cat) => {
+    const own = dots.filter((d) => d.cat === cat);
+    const pieces = own.slice(1).flatMap((d, i) => {
+      const prev = own[i]!;
+      return cutLine([prev.cx, prev.cy], [d.cx, d.cy], boxes);
+    });
+    return { cat, pieces };
   });
   const cur = points.findIndex((p) => p.exam.id === currentId);
   return {
@@ -160,10 +225,10 @@ export function rttiLineHtml(m: RttiLineModel, label: string): string {
     .join('');
   const axis = `<line class="ov-rline__axis" x1="${m.x0}" x2="${m.x0}" y1="${m.yt}" y2="${m.yb}"></line>`;
   const lines = m.lines
-    .filter((l) => l.points)
+    .filter((l) => l.pieces.length)
     .map(
       (l) =>
-        `<polyline points="${l.points}" fill="none" stroke="${RTTI_HEX[l.cat]}" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" opacity="0.75"></polyline>`,
+        `<path d="${l.pieces.map(([a, b]) => `M${f1(a[0])},${f1(a[1])}L${f1(b[0])},${f1(b[1])}`).join('')}" fill="none" stroke="${RTTI_HEX[l.cat]}" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" opacity="0.75"></path>`,
     )
     .join('');
   const dots = m.dots

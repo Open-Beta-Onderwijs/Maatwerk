@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Notifications in the corner (split from app.js in step 44b): a toast fades after a few
-// seconds; a persistent error stays until it is dismissed and is shown once per message.
+// seconds; a persistent error stays until it is dismissed and is shown once per message. Where they
+// stand: toast-place.ts.
 
 import { esc } from '../utils/html';
+import { keepToastsClear } from './toast-place';
 
 export type ToastType = 'info' | 'success' | 'error';
 
@@ -24,7 +26,9 @@ export function toast(message: string, type: ToastType = 'info'): void {
   const el = document.createElement('div');
   el.className = `toast toast-${type}`;
   el.textContent = message;
-  container().appendChild(el);
+  const host = container();
+  host.appendChild(el);
+  keepToastsClear(host);
   setTimeout(() => el.classList.add('show'), 10);
   setTimeout(() => {
     el.classList.remove('show');
@@ -50,6 +54,7 @@ export function persistentError(message: string, key?: string): void {
   el.innerHTML = `<span>${esc(message)}</span><button class="toast-dismiss">✕</button>`;
   el.querySelector('.toast-dismiss')?.addEventListener('click', () => el.remove());
   host.appendChild(el);
+  keepToastsClear(host);
 }
 
 /** Closes the persistent toast named `key`, if there is one. */

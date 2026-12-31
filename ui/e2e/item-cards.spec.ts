@@ -158,7 +158,7 @@ test('Opdrachten: the count follows the schoolsoort filter; no match closes the 
   await expect(count(page, 'opdrachten')).toHaveText(`${all} opdrachten`);
   await filterOption(page, 'schoolsoort', 'Havo').uncheck();
   await expect(cards).toHaveCount(1);
-  await expect(count(page, 'opdrachten')).toHaveText(`1 opdrachten van ${all}`);
+  await expect(count(page, 'opdrachten')).toHaveText(`1 opdracht van ${all}`);
   await expect(cards.first()).toHaveAttribute('data-opd-card', opdrachten[0]!.id);
 
   // A preview open (the sidebar folds into "Filters (n)"), then no opdracht matches: the empty

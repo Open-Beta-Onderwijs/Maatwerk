@@ -386,7 +386,7 @@ HTML/CSS; the app may use Chart.js where it gives the same result.
   tooltip name and grade), dashed 5,5 line, axis 1-10 below, "mediaan X,X" right.
 - **RTTI-verloop:** one point per test in date order (PO's skipped, with a note; diagnostic
   tests included), the test badges (2.5) on the x-axis, a y-axis 0/25/50/75/100%, lines dashed
-  (5 5, 75% opacity), a dot per value and **its percentage always shown** in the text shade (2.6),
+  (5 5, 75% opacity) that stop at every percentage in their way (M6.1), a dot per value and **its percentage always shown** in the text shade (2.6),
   right of the dot. Per test the four labels are sorted and pushed apart to at least 14 px (the
   stack moves up if it would cross the axis). Legend with the names of 2.6. The current test
   gets an accent-tint band where the chart sits in that test's overview.
@@ -396,7 +396,9 @@ HTML/CSS; the app may use Chart.js where it gives the same result.
 - **Grade tooltip:** hovering a grade or score cell shows a tooltip under the cell (aligned left
   in the left columns, right in the right ones): a title (test or category and grade), a sub line
   (attempt, projectgroep, "diagnostisch, telt niet mee"), the observaties (icon and name) or
-  "Geen observaties". Dark surface in the light theme, light in the dark theme. Cells with
+  "Geen observaties". Dark surface in the light theme, light in the dark theme. An overwritten grade
+  has one with the calculated grade, in the Toetsoverzicht and in Scores invoeren (there also for the
+  cell selected with the keyboard, M6.1). Cells with
   observaties get a 1 px dotted underline.
 - **Resit dot:** the existing `.attempt-badge` (16 px accent circle, I or H), placed directly to
   the right of the grade pill **without moving the pill** (grades stay aligned); tooltip

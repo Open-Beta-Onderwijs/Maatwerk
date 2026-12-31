@@ -33,7 +33,7 @@ export const laadExamOnderwerpen = async (exam: Exam, year: string): Promise<Ond
   (await laadVoorToetsen([{ exam, year }]))[0]!;
 
 const puntenText = ({ points }: TopicPoints): string =>
-  `${formatCompact(points.scored)} van ${formatCompact(points.max)} punten`;
+  `${formatCompact(points.scored)} van ${formatCompact(points.max)} ${points.max === 1 ? 'punt' : 'punten'}`;
 
 const eigenClass = (eigen: boolean): string => (eigen ? ' xo-ow--eigen' : '');
 

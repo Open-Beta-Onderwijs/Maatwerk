@@ -14,6 +14,7 @@ import {
   openModal,
   showReloadNotice,
 } from '../../shell/modals';
+import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import { isFail } from '../../domain/core';
 import { examFailCountText, formatFixed } from '../../domain/format';
@@ -22,9 +23,16 @@ import { stats } from '../../domain/statistics';
 import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
 import { examTakers, takesExam } from '../../domain/vakken';
 import { applyStyleData } from '../../utils/style-data';
-import { emptyHtml, examBadgeHtml, LOAD_FAILED, peersInView } from '../../overview/common';
+import {
+  emptyHtml,
+  examBadgeHtml,
+  LOAD_FAILED,
+  peersInView,
+  studentCount,
+} from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';
+import { installGradeTips } from '../../overview/tooltip';
 import { Store } from '../../store';
 import { examGroups, groupStudentsOf } from '../../screens/scores/roster';
 import { openProfielModal } from '../profile';
@@ -38,7 +46,7 @@ import {
 import { tellingVan } from '../../domain/onderwerp-resultaten';
 import type { OnderwerpStand } from '../../store/onderwerpen';
 import { laadExamOnderwerpen, onderwerpenHtml } from './onderwerpen';
-import { resultatenHtml, type Section } from './resultaten';
+import { gradeTip, resultatenHtml, type Section } from './resultaten';
 import { observatiesHtml, rttiHtml, verloopHtml, verloopPoints } from './rtti-obs';
 import { compareStudents, fullName } from '../../domain/ids';
 import { isTotalExam } from '../../domain/total-exam';
@@ -104,7 +112,7 @@ function summaryHtml(data: ExamOverviewData): string {
   const s = data.grades.length ? stats(data.grades) : null;
   if (!s) return '<p class="hint xo-summary">Nog geen scores ingevoerd.</p>';
   return (
-    `<p class="xo-summary">${data.grades.length} leerlingen · <span class="xo-summary__dot" data-bg="${gradeBarColor(s.mean)}"></span>` +
+    `<p class="xo-summary">${studentCount(data.grades.length)} · <span class="xo-summary__dot" data-bg="${gradeBarColor(s.mean)}"></span>` +
     ` <b>${formatFixed(s.mean)}</b> ± ${formatFixed(s.sd)} · ${examFailCountText(data.grades.filter((g) => isFail(g)).length, s.fails)}</p>`
   );
 }
@@ -253,8 +261,9 @@ export async function openExamOverviewModal(
     activeTab: start,
     body: `<div class="xo-summary-host"><p class="xo-summary">&nbsp;</p></div>${panes}`,
     onTab: (id: string) => show(id as TabId),
-    onShow: (el: HTMLElement) => {
+    onShow: (el: HTMLElement, dlg: Dialog) => {
       root = el;
+      dlg.onCleanup(installGradeTips(el, (id) => gradeTip(data?.byStudent.get(id))));
       el.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
         const name = t.closest<HTMLButtonElement>('[data-action="open-student-from-exam"]');

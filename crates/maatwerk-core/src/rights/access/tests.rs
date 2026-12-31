@@ -485,6 +485,29 @@ fn a_gast_reads_its_vak_and_only_its_vaks_opdrachten() {
     assert!(!reads(&s, g, "opdrachten/op-none/opdracht.typ"));
 }
 
+/// M3.2 n5: `school.json` was read again for every opdracht of the list.
+#[test]
+fn one_list_of_a_gast_is_judged_by_one_school() {
+    let (_t, s) = setup();
+    let g = session("gast-nat", "gast:nat");
+    let rel = "opdrachten/op-nat/opdracht.json";
+    let opdracht = json!({ "id": "op-nat", "vakken": ["1023"] });
+    let school = |code: &str| {
+        let school = json!({ "naam": "S", "vakken": { (code): { "naam": "Natuurkunde" } },
+            "secties": { "nat": { "gast": true, "vakken": [code] } } });
+        let path = RelPath::parse("school.json").unwrap();
+        s.write_json(&path, &school, Expect::Any).unwrap();
+    };
+    school("1023");
+    let list = access(&s, Some(&g));
+    assert!(list.may_read(&s, rel, Some(&opdracht)).unwrap());
+    school("1024");
+    assert!(list.may_read(&s, rel, Some(&opdracht)).unwrap());
+    // The next command reads it again.
+    let next = access(&s, Some(&g));
+    assert!(!next.may_read(&s, rel, Some(&opdracht)).unwrap());
+}
+
 #[test]
 fn a_deactivated_user_and_a_bare_docent_read_no_vak_data() {
     let (_t, s) = setup();

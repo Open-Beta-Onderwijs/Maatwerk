@@ -5,6 +5,7 @@ import type { CatalogusDomein, EindtermenLijst, Onderwerp } from './eindtermen';
 import {
   bladen,
   eigenBladen,
+  gelijk,
   handelAf,
   hernoemEigen,
   kopieVoorstel,
@@ -36,6 +37,17 @@ const DOMEINEN = [
   cat('b', 'B', 'Functies', [cat('b1', 'B1', 'Formules'), cat('b2', 'B2', 'Grafieken')]),
   cat('d', 'D', 'Meetkunde'),
 ];
+
+it.each([
+  ['Kracht', ' kracht ', true],
+  ['\u00c9nergie', 'e\u0301nergie', true],
+  ['Energie', '\u00c9nergie', false],
+  ['Kracht 1', 'Kracht 2', false],
+  ['', ' ', true],
+])('gelijk: %j and %j: %s (case and spaces do not count, accents do)', (a, b, uit) => {
+  expect(gelijk(a, b)).toBe(uit);
+});
+
 const ow = (id: string, at: string, naam: string, more: Partial<Onderwerp> = {}): Onderwerp => ({
   id,
   onder: at,

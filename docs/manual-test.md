@@ -247,6 +247,14 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-28** (1.5, M5.12) Scores invoeren: overwrite a grade and point at it. The tooltip has the look of the app and says "Met de hand overschreven cijfer" with
       the calculated grade. It goes away while you type. Right-click puts the calculated grade back. Overwrite it again and press Delete with the pointer on
       the grade: the tooltip goes at once.
+- [ ] **M-TOE-29** (1.6, M6.1) Toetsoverzicht of a toets with several toetsen before it, RTTI-analyse, and the Groepsoverzicht, RTTI-analyse: no dashed line
+      of the RTTI-verloop runs through a percentage, in the light and the dark theme.
+- [ ] **M-TOE-30** (1.6, M6.1) Toetsoverzicht, Vraaganalyse, of a toets with a vraag of one point: "1 punt". On Toetsen, Leerlingen and Opdrachten, with filters
+      that leave one card: "1 toets van …", "1 leerling van …", "1 opdracht van …".
+- [ ] **M-TOE-31** (1.6, M6.1) Toetsoverzicht, Resultaten: point at an overwritten grade, and go to it with Tab. The tooltip of the app says "Met de hand
+      overschreven cijfer" with the calculated grade. In Scores invoeren the same tooltip comes when the arrow keys reach such a grade.
+- [ ] **M-TOE-32** (1.6, M6.1) In a window with Opslaan at the bottom, cause an error (Leerling toevoegen, Opslaan without a leerlingnummer): the red message stands above the
+      buttons, also in a window of 1024 px wide, and it stays until you close it.
 
 ## Observaties (M-OBS)
 
@@ -370,6 +378,8 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       the right folder in Verkenner / Finder.
 - [ ] **M-BEH-4** Instellingen: the snapshot list shows the kinds; "Map openen" opens `snapshots`.
       CSV import: "Voorbeeld opslaan…" writes a file that Excel opens and that imports back.
+- [ ] **M-BEH-5** (1.6, M6.1) Instellingen: change something, choose Opslaan and at once another item of the menu or another tab. Maatwerk goes there after the
+      save, without a question. Change something and close the window: Maatwerk asks first.
 
 ## Opdrachten and the editor (M-OPD)
 

@@ -17,7 +17,7 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | M3        | 1.3     | Vakken (with the layout of M4)                              | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`) |
 | M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)            |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | done: 1.5.0 on 2026-12-28 (archive `docs/archive/M5/`) |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 to M6.5 planned                          |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 started                                  |
 | M7        | 1.7     | Observaties and Onderwerpen together                        | planned: `FUTURE_PLAN.md`, until M6 is closed out      |
 | M8        | 1.8     | Opmerkingen on questions and exams                          | planned: `FUTURE_PLAN.md`, until M7 is closed out      |
 | M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | planned: `FUTURE_PLAN.md`, until M8 is closed out      |
@@ -135,15 +135,6 @@ for later, without a milestone.
 
 ### Features and requests
 
-- _M6.1._ **RTTI-verloop: the dashed lines run through the percentages (user, 2026-12-28; M5 decision 200):** in the RTTI-analyse of a
-  toets. After the fix make the README image `rtti-analyse` again (`npm run readme:shots`).
-- _M6.1._ **Vraaganalyse says "1 punten" (user, 2026-12-28; M5 decision 200):** it should be "1 punt". After the fix make the README image
-  `vraaganalyse` again.
-- _M6.1._ **The Toetsoverzicht still has the browser's tooltip on an overwritten grade (review M5.12 n3):** Scores invoeren has that
-  of the app since M5.12 (M5 decision 197). `gradeCell` in `ui/src/modals/exam-overview/resultaten.ts`, with its own copy of the text.
-- _M6.1._ **The tooltip of an overwritten grade for the keyboard (review M5.12 m1; M5 decision 205):** Scores invoeren shows it only under the
-  pointer, not for the cell selected with the arrow keys. A screen reader does get the text.
-- _M6.1._ **An error toast can lie over the Opslaan button of a window (seen in M5.6, older):** it stays until it is closed.
 - _M7._ **An onderwerp or own domein back from the archive (M5.5):** no screen shows the archive. Now only loading the suggestion or
   copying again brings one back.
 - _M11._ **New wiskunde vmbo in the catalogue (user, 2026-12-25; M5 decision 81):** vakcode 1156, Staatscourant
@@ -165,23 +156,29 @@ for later, without a milestone.
 - **The place of three archived onderwerpen with one name (review M5.11 m1; M5 decision 190):** when the first two have the same place, the one line stands there and
   not at the place of the last one (M5 decision 186), so its points count in another subdomein. The first loop of `voegGelijke`
   (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/archive/M5/notes/M5.11-numbers.md`.
+- **Overlapping badges under the RTTI-verloop (user, 2026-12-31):** with many toetsen (seen with 18) the badges under the graph overlap
+  (`ui/src/overview/rtti-line.ts`, Toetsoverzicht and groepsoverzicht). The user's solution: stack them vertically when it is so crowded that they overlap.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
   features behind them.
+- **"1 / 1 punten" on the rapport (review M6.1 n3):** `crates/maatwerk-core/assets/templates/rapport.typ`, for a toets of one point in all.
 
 ### Platform, release and dependencies
 
-- _M6.1._ **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
-  optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
-  it; the two quick-xml advisories ignored in `deny.toml` (decision 214); the zbus advisory
-  ignored there until tauri-plugin-opener asks for zbus 6.9.0 (M5 decision 157). Look, and update only what is easy.
+- **Dependencies (55a.2),** looked at on 2026-12-31 (M6.1 h); look again at the next maintenance step:
+  - tauri-specta stays at rc.26 (newest rc.30, specta rc.29, still no stable release): every `Option` field becomes optional in the
+    bindings, so null handling changes all over the UI. Wait for 2.0.0.
+  - TypeScript stays at 6.0 (newest 7.1.2): typescript-eslint 8.79 supports it only below 6.1.
+  - The two quick-xml advisories stay ignored in `deny.toml` (decision 214): typst 0.15.1, hayagriva 0.10.1 and citationberg 0.7.0 are the newest and
+    still ask for quick-xml 0.38. Look at every typst update.
+  - Done: zbus 5.19.2 has the fix of RUSTSEC-2026-0724, and of two new advisories, so the exception is gone (M6 decision 39).
 - **X-03 Tauri 3** once 3.0 and its plugins are stable.
 - **X-11 rest: installer and updater**, and signing itself once the user has the certificates
   (CI is signing-ready since 55a).
 - **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
-  Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs); for 1.5, M-DEMO-1 and 2 (after the release).
-  **Not reported** for 1.5: M-SYNC-8 and 9 (two PCs), M-TOE-16 and M-OPD-13 (1.3 next to 1.5). The user's "Tests are OK" covers the other
+  Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs); for 1.5, M-DEMO-1 and 2 (after the release),
+  M-SYNC-8 and 9 (two PCs), M-TOE-16 and M-OPD-13 (1.3 next to 1.5) (user, 2026-12-31). The user's "Tests are OK" covers the other
   tests of M5 (M5 decision 203).
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real
   programs (ADR-0009 _verify_ rows); they carry the "bèta" tag.
@@ -191,23 +188,19 @@ for later, without a milestone.
 
 ### Robustness and performance
 
-- _M6.1._ **M3.2 n5:** a gast's list of opdrachten reads `school.json` once per opdracht
-  (`rights/access.rs` `may_read`); read it once per list.
-- _M6.1._ **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
-  they name different school years.
-- _M6.1._ **53b n4, n6:** Instellingen stays usable while Opslaan runs; quitting drops unsaved Instellingen (looks done: `quit-guard.ts` asks).
-- _M6.1._ **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
-  folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`. The tab Opdrachten with onderwerpen (M5.8) was not measured on such a folder either.
-- _M6.1._ **M3.3 m4:** a change of vakken or combinations reads every year's files three times (the list, saving
-  it, and the check under the commit lock). Measure on a large folder; act if it shows.
+- **A student in two groepen of one toets has two rows in Scores invoeren, and they do not follow each other (found 2026-12-31, M6.1; older than M6):**
+  own input refreshes only the row it was typed in (`ui/src/screens/scores/group-grid.ts`; the changes of a colleague do reach every row, through
+  `session.rowUpdaters`). Seen in the mock build: a score changed from 4 to 1 in the first groep; the second keeps 4 and the old grade. Typing 4 there
+  is **not saved** ("unchanged"), and overwriting the grade there stores the old computed grade beside it (`berekend`). Proposed for M6.3, which
+  changes this screen, or earlier; the user decides.
+- **The first visit of Opdrachten and Instellingen (measured 2026-12-31, M6.1 j):** on a large folder 118 to 153 ms for Opdrachten (133 opdrachten with
+  onderwerpen) and about 0,5 s for Instellingen as the admin; the budget is 100 ms. Later visits of Opdrachten are within it. Neither is profiled (`docs/perf.md`,
+  "Onderwerpen and combinations").
 
 ### Code health
 
-- _M6.1._ **Comments that name `docs/notes/M5.*` (M5 close-out):** in 8 files (tests, goldens, `tools/eindtermen`); the notes are in
-  `docs/archive/M5/notes/` now.
-- _M6.1._ **Older review minors (phase 1 and steps 13-52):** the backlog sections not struck through in
-  `docs/archive/phase-2/backlog.md`. Step 53 worked through that list (archived STATE, step 53)
-  without striking every item, so most are done. One re-check; what is still true and worth it comes here, the rest is dropped.
+- **An edit while RTTI-uitleg saves for another vak (found by reading, M6.1):** `switchVak` in `ui/src/screens/instellingen/rtti-uitleg.ts` saves and
+  then loads the other vak; what is typed in between is lost. Make the fields inert there too, as `settings-menu.ts` does since M6.1.
 - _M6.3._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
   save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
   cannot be put right by choosing that; an exam with more than 20 runs of questions gets the last label more than once at a change.
@@ -228,6 +221,10 @@ Closed by M3: 55b.1 (raw error text in the UI), fewer CI runs per release (first
 Closed by M5: M5.1 did the cross-spawn update, M3.7 n1 (the draft release waits for the policy job), the badge in Scores invoeren and the
 flaky watcher test on macOS; M5.11 did the "—" in the Scoretabel, the rapporten of a whole jaarlaag (review M5.10 m1) and the archived
 onderwerpen with one name (review M5.10 m2, except the case of review M5.11 m1).
+Closed by M6: M6.1 did the dashed lines of the RTTI-verloop and "1 punt" (M5 decision 200), the tooltip of an overwritten grade in the
+Toetsoverzicht and by keyboard (review M5.12 n3 and m1), the error toast over Opslaan, M3.2 n5, M3.3 n1, 53b n4 and n6 (checked in the app), M1.1 n4
+and the comments that name the notes of M5; `maatwerk-cli encrypt` and the measuring tools; the time of the tab Onderwerpen; the older review minors
+of phases 1 and 2 (the list: `docs/notes/M6.1-old-minors.md`).
 Dropped at the M3 close-out (user, 2026-12-24): the logo on the rapport and the watermark on
 opdrachten; they stay where they are (M3 decision 120).
 
@@ -241,19 +238,23 @@ with the code it touches; take a note out once it is done.
   overflows. Also look when colleagues report missed changes.
 - `crates/maatwerk-core/src/numbers/`, `ui/src/store/`: **33b parts 2-4, a grade cache on disk:** not needed after step 38's
   measurement. Reopen if M-PERF-1 on a real copy is slow.
+- `crates/maatwerk-core/src/renumber.rs`, `locks/school.rs`: **M3.3 m4:** a change of vakken or combinations reads every year's files three
+  times. Measured in M6.1: 0,2 s for the list and 0,4 s for saving, with three school years (`docs/perf.md`).
 - `crates/maatwerk-core/src/rights/scores.rs`: **review 1.0 n9:** each score save decrypts the year's groups of every vak; milliseconds on a
   local copy.
 - `crates/maatwerk-cli/`: `typst compile` has no time limit, and `render-serve` drops warnings in batch answers (developer tools only).
 - _M6.2._ `crates/maatwerk-core/src/validate.rs`: **54a n6:** Gegevenscontrole does not name a `berichten-gelezen/<id>.json` whose gebruiker was
   removed (an orphan read-state file).
-- _M6.1._ `ui/src/screens/instellingen.ts`, `ui/src/components/settings-menu.ts`: **M1.1 n4:** the demo hides items by their Dutch group label (`'Gegevens'`); a flag on
-  the item would survive a rename.
 - `ui/e2e/readme-shots.spec.ts` and its images: **M1.1 n6:** the README PNGs are not optimised (there is no PNG tool in the project).
 - _M6.5._ `tools/fixtures/generate.test.mjs`, `demo.test.mjs`: **M1.1 n7:** `npm test` generates the `demo` fixture twice; a shared temp tree
   halves it.
 - _M6.5._ `ui/src/demo/renders.ts`, `ui/e2e/demo-renders.spec.ts`: **M1.1 m1 rest:** the PO rapport of the demo has no pre-render and shows the
   mock's placeholder PDF.
 - Any Rust or TS file: **review 1.0 n62:** lines over 100 columns (144 in Rust and about 320 in TS at 1.0).
+- `crates/maatwerk-core/assets/fonts/`: **5a emoji font:** Noto Color Emoji is still the first version we bundled. A newer one adds emoji and can change how
+  the icons of observaties look, in the app and in the rapport.
+- `ui/src/components/dialog.ts` (`growWithContent`), `ui/src/styles/berichten-placement.css`: **53b n8:** Scores invoeren stays wider after its
+  Berichten panel closes.
 - `ui/src/styles/`: **`u-*` utilities:** move the `!important` one-declaration utilities into component classes.
 - Any file over about 500 lines: **53 m7:** split it when it is worked on; the review of step 53 names the first ones.
 - The search of the tabs (`ui/src/screens/cards/search.ts`, `ui/src/shell/filter-bar.ts`): **53 m8 rest:** the match rules are not all

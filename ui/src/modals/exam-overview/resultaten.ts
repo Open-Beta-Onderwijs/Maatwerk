@@ -8,13 +8,15 @@
 // the resit dot right of the grade and an empty column before the icons. A total exam (F-37) has
 // no RTTI columns.
 
-import { formatFixed, formatGrade, formatNumber } from '../../domain/format';
+import { formatFixed, formatNumber } from '../../domain/format';
 import { RTTI_CATS, RTTI_NAMES } from '../../domain/rtti-names';
 import { stats } from '../../domain/statistics';
 import type { Student } from '../../domain/types';
 import { examFailsText, ovPillHtml } from '../../overview/common';
+import { overriddenGradeTip, tipDescription } from '../../overview/overridden-tip';
 import { gradeWithDotHtml, resitInfo } from '../../overview/resit-dot';
 import { sdText } from '../../overview/sections';
+import type { TipContent } from '../../overview/tooltip';
 import { isTotalExam } from '../../domain/total-exam';
 import { esc } from '../../utils/html';
 import type { ExamOverviewData, StudentData } from './data';
@@ -37,20 +39,30 @@ function rttiText(d: StudentData | undefined, cat: RttiCat): string {
   return v == null ? '' : v === 'NVT' ? 'NVT' : `${v}%`;
 }
 
-function gradeCell(d: StudentData | undefined, isSummary: boolean): string {
+/** The tooltip of the grade of a student (Scores invoeren has the same); null when not overwritten. */
+export function gradeTip(d: StudentData | undefined): TipContent | null {
+  const r = d?.results;
+  if (!r?.overridden) return null;
+  const { calculatedGrade, overrideStale: stale } = r;
+  return overriddenGradeTip(
+    { calculatedGrade, stale, berekend: d?.override?.berekend ?? null },
+    false,
+  );
+}
+
+function gradeCell(id: string, d: StudentData | undefined, isSummary: boolean): string {
   const grade = d?.grade ?? null;
   const r = d?.results;
-  const overridden = !!r?.overridden;
-  const title = overridden
-    ? ` title="${esc(
-        `Met de hand overschreven cijfer. Berekend cijfer: ${formatGrade(r!.calculatedGrade)}.` +
-          (r!.overrideStale ? '\nHet berekende cijfer is gewijzigd sinds het overschrijven.' : ''),
-      )}"`
+  const tip = gradeTip(d);
+  const overridden = !!tip;
+  // In the tab order: the tooltip is there for the keyboard too.
+  const attrs = tip
+    ? ` data-tip="${esc(id)}" tabindex="0" aria-description="${esc(tipDescription(tip))}"`
     : '';
   const cls = `xo-grade${overridden ? ' xo-grade--override' : ''}${r?.overrideStale ? ' grade-override-stale' : ''}`;
   const dot = isSummary ? resitInfo(d?.attempt) : null;
   const pill = ovPillHtml(grade, false, overridden);
-  return `<td class="${cls}"${title}>${gradeWithDotHtml(pill, dot)}</td>`;
+  return `<td class="${cls}"${attrs}>${gradeWithDotHtml(pill, dot)}</td>`;
 }
 
 type RttiCat = (typeof RTTI_CATS)[number];
@@ -149,7 +161,7 @@ export function resultatenHtml(
             .join('');
           return (
             `<tr class="ov-row"><td class="ov-name-td"><button type="button" class="ov-name__link" data-action="open-student-from-exam" data-id="${esc(s.id)}">${esc(nameOf(s))}</button></td>` +
-            `<td class="xo-num xo-muted">${totaalText(d)}</td>${gradeCell(d, isSummary)}` +
+            `<td class="xo-num xo-muted">${totaalText(d)}</td>${gradeCell(String(s.id), d, isSummary)}` +
             (isSummary ? '<td></td>' : '') +
             `${obsCells}${rtti}</tr>`
           );

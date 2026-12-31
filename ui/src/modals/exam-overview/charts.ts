@@ -5,6 +5,7 @@
 // per row, step 1); boxplot rows Alle leerlingen and each group in the test's type colour;
 // Vraaganalyse restyled only (a bar per question in its RTTI colour, then a thin bar per group).
 
+import { countText } from '../../domain/format';
 import { qKind } from '../../domain/grades';
 import { examQuestionLabels } from '../../domain/question-structure';
 import { RTTI_HEX } from '../../domain/rtti-names';
@@ -88,7 +89,7 @@ export function vraagHtml(data: ExamOverviewData): string {
       const title = `${r.label}${r.q.rtti ? ` (${r.q.rtti})` : ''}: ${r.pct ?? '—'}%`;
       return (
         `<div class="xo-q" title="${esc(title)}"><span class="xo-q__label">${esc(r.label)}</span>` +
-        `<span class="xo-q__max">${esc(String(r.q.max_points ?? ''))} punten</span>${bar(r.pct, color, '')}` +
+        `<span class="xo-q__max">${r.q.max_points == null ? '' : esc(countText(Number(r.q.max_points), 'punt', 'punten'))}</span>${bar(r.pct, color, '')}` +
         `<span class="xo-q__pct">${r.pct == null ? '—' : `${r.pct}%`}</span></div>`
       );
     })

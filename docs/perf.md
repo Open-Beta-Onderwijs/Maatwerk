@@ -438,3 +438,40 @@ moved, it did not vanish. `leerlingen:grades` (~0,9 s at 4x) holds:
    (the other cards' DOM, built at the same time).
 
 A Groepen visit before Leerlingen would show the call's cost in `groepen:stats` instead.
+
+## Onderwerpen and combinations (step M6.1, 2026-12-31)
+
+Question: are the tab Onderwerpen of the leerlingprofiel (M5.10), the tab Opdrachten with onderwerpen (M5.8) and a change of vakken or
+combinations (M3.3) fast enough on a large folder? They were never measured.
+
+Setup: `node tools/perf/folder.mjs <dir>/plain` makes the `school` fixture with 60 more onderwerpen in each list of natuurkunde, linked to all 797
+questions of natuurkunde, 120 more opdrachten with three onderwerpen each, and a third school year (that of today): 6328 files. Then
+`maatwerk-cli encrypt` and `npm run build:perf`, on mains power, the same machine as before:
+
+- `measure.mjs --runs 5 --exams 2 --profielen 10` as the teacher of natuurkunde;
+- `measure.mjs --admin 1 --runs 4 --exams 0 --tabs opdrachten --letter 1025` as the admin: another letter for wiskunde B, so new toetsnummers.
+
+One run each, `first / median` in ms. The budget is < 100 ms for switching a tab.
+
+| Span                                    | 1x before | 1x after  | 4x before | 4x after  |
+| --------------------------------------- | --------- | --------- | --------- | --------- |
+| profiel:onderwerpen (the tab)           | 156 / 148 | 36 / 36   | 894 / 758 | 235 / 164 |
+| profiel:bovenbouw (its switch)          | 65 / 63   | 16 / 16   | 338 / 327 | 93 / 68   |
+| profiel:open                            | 112 / 62  | 122 / 59  | 530 / 294 | 456 / 269 |
+| tab:opdrachten, teacher                 | 161 / 54  | 118 / 50  | 782 / 326 | 568 / 250 |
+| tab:opdrachten, admin                   | 192 / 17  | 153 / 15  | 874 / 100 | 869 / 96  |
+| combinaties:open                        | 190       | 183       | 466       | 461       |
+| nummers:lijst (the list of new numbers) | 210 / 188 | 188 / 189 | 219 / 196 | 192 / 196 |
+| nummers:opslaan (saving it)             | 352 / 395 | 362 / 367 | 427 / 383 | 366 / 389 |
+
+Findings:
+
+- **The tab Onderwerpen was over the budget, and not by reading:** the lists take about 10 ms. 100 to 125 ms went to comparing names (`gelijk` in
+  `ui/src/domain/eindtermen-lijst.ts`): `localeCompare` with a locale and options, for every pair of names. One shared `Intl.Collator` gives the
+  same answer some 20 times faster. Fixed; now 36 ms.
+- **The first visit of Opdrachten** (133 opdrachten) stays somewhat over the budget at 1x, 118 to 153 ms; every later visit is within it. Not
+  profiled; in the `ROADMAP.md` intake.
+- **A change of vakken or combinations** reads every year three times (review M3.3 m4): once for the list, 0,2 s, and twice for saving, 0,4 s, with
+  three school years. The time is in Rust, off the UI thread. It is a rare action with a dialog in between, so nothing was changed.
+- **Found on the way:** the admin's first visit of Instellingen takes 0,5 s at 1x. Not profiled; in the intake.
+- Not measured: a folder in OneDrive that is not on this PC yet, a school laptop, WebKit, a real copy (M-PERF-1).

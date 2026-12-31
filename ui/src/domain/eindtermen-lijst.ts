@@ -37,8 +37,11 @@ export const live = <T extends { archief?: boolean }>(list: readonly T[] | undef
 /** Two items of different lists are the same one when this is equal (M5 decision 105). */
 export const sleutel = (x: { id: string; herkomst?: string }): string => x.herkomst ?? x.id;
 
-export const gelijk = (a: string, b: string): boolean =>
-  a.trim().localeCompare(b.trim(), 'nl', { sensitivity: 'accent' }) === 0;
+// One collator: `localeCompare` with options is some 20 times slower, and the lists of a student are
+// compared name by name (docs/perf.md, "Onderwerpen").
+const { compare } = new Intl.Collator('nl', { sensitivity: 'accent' });
+
+export const gelijk = (a: string, b: string): boolean => compare(a.trim(), b.trim()) === 0;
 
 /** The list of a stand; empty when there is no file yet. */
 export function lijstVan(

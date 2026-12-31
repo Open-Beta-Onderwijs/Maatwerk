@@ -7,7 +7,7 @@
 import { compareNames } from '../domain/ids';
 import type { Observatie } from '../domain/types';
 import { esc } from '../utils/html';
-import { pctOf } from './common';
+import { pctOf, studentCount } from './common';
 
 export interface ObsBarRow {
   obs: Observatie;
@@ -37,7 +37,7 @@ export function obsBarsHtml(rows: ObsBarRow[]): string {
   return `<div class="ov-obs">${rows
     .map(
       (r) =>
-        `<div class="ov-obs__row" title="${esc(`${r.n} van ${r.of} leerlingen`)}">${head(r.obs)}${bar(r.n, r.of)}</div>`,
+        `<div class="ov-obs__row" title="${esc(`${r.n} van ${studentCount(r.of)}`)}">${head(r.obs)}${bar(r.n, r.of)}</div>`,
     )
     .join('')}</div>`;
 }
@@ -67,7 +67,7 @@ export function obsGroupBarsHtml(series: ObsGroupSeries[], rows: ObsGroupRow[]):
         r.values
           .map(
             (v, i) =>
-              `<div class="ov-obs__row ov-obs__row--thin" title="${esc(`${series[i]!.name}: ${v.n} van ${v.of} leerlingen`)}"><span class="ov-obs__series">${esc(series[i]!.name)}</span>${bar(v.n, v.of, series[i]!.color)}</div>`,
+              `<div class="ov-obs__row ov-obs__row--thin" title="${esc(`${series[i]!.name}: ${v.n} van ${studentCount(v.of)}`)}"><span class="ov-obs__series">${esc(series[i]!.name)}</span>${bar(v.n, v.of, series[i]!.color)}</div>`,
           )
           .join('') +
         `</div>`,

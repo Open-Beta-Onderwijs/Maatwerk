@@ -3,6 +3,7 @@
 // "Leerlingen importeren" from a CSV file (split from leerling-edit.js in step 44b). Step 44c:
 // Geslacht and Stamklas normalised, "Tussenvoegsel uit Achternaam halen" with a live preview.
 
+import { studentCount } from '../overview/common';
 import { type StudentImportRow, decodeCsv, parseCSV, studentImportRows } from '../domain/csv';
 import { leerlingenState, renderLeerlingen } from '../screens/leerlingen';
 import { closeModal, openModal } from '../shell/modals';
@@ -112,7 +113,7 @@ export async function openStudentCSVImport(): Promise<void> {
           importBtn.disabled = false;
         }
         closeModal();
-        toast(`${students.length} leerlingen geïmporteerd voor ${year}.`, 'success');
+        toast(`${studentCount(students.length)} geïmporteerd voor ${year}.`, 'success');
         leerlingenState.year = year;
         renderLeerlingen();
       });
