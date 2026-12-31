@@ -474,6 +474,7 @@ fn check_references(
         .map(crate::vakken::model::SchoolVakken::read);
     let no_model = crate::vakken::model::SchoolVakken::default();
     eindtermen::check(json, model.as_ref(), out);
+    beoordeling::check(json, model.as_ref(), &exam_by, out);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -507,6 +508,17 @@ fn check_references(
                     IssueKind::Shape,
                     rel,
                     "Geen afkorting: vul er een in via Beheer › Gebruikers".into(),
+                );
+            }
+        } else if let Some(id) = rel
+            .strip_prefix(crate::berichten::READ_DIR)
+            .and_then(|r| r.strip_prefix('/')?.strip_suffix(".json"))
+        {
+            // Note 54a n6: what a removed gebruiker had read.
+            if !users.contains(id) {
+                out.missing(
+                    rel,
+                    format!("Gelezen berichten van gebruiker {id}, die niet bestaat"),
                 );
             }
         } else if rel.starts_with("observaties/") {
@@ -1757,6 +1769,7 @@ impl Found {
     }
 }
 
+mod beoordeling;
 mod eindtermen;
 mod messages;
 

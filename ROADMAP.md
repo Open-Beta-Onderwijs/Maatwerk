@@ -243,8 +243,6 @@ with the code it touches; take a note out once it is done.
 - `crates/maatwerk-core/src/rights/scores.rs`: **review 1.0 n9:** each score save decrypts the year's groups of every vak; milliseconds on a
   local copy.
 - `crates/maatwerk-cli/`: `typst compile` has no time limit, and `render-serve` drops warnings in batch answers (developer tools only).
-- _M6.2._ `crates/maatwerk-core/src/validate.rs`: **54a n6:** Gegevenscontrole does not name a `berichten-gelezen/<id>.json` whose gebruiker was
-  removed (an orphan read-state file).
 - `ui/e2e/readme-shots.spec.ts` and its images: **M1.1 n6:** the README PNGs are not optimised (there is no PNG tool in the project).
 - _M6.5._ `tools/fixtures/generate.test.mjs`, `demo.test.mjs`: **M1.1 n7:** `npm test` generates the `demo` fixture twice; a shared temp tree
   halves it.

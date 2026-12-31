@@ -833,6 +833,13 @@ the same score file, OneDrive makes a conflict copy.
 
 ## `validate-data`
 
+1.6 adds (`validate/beoordeling.rs`). Error: a damaged `norm`, per mark (no cijfer). Warnings: a norm outside the limits (it counts); two marks
+that do not fit the schoolsoorten and klas of the toets (M6 decision 68); a class with a mix of schoolsoorten that M6 decision 52 does not allow, in
+every school year; an unknown `taxonomie` or `niveau`, a `niveau` with RTTI or Geen, an RTTI letter with another taxonomie; a taxonomie
+that differs from the original's; `taxonomie` or `norm` on a PO; `apart` that is no object, has another key, or a cijfer that is no number or
+outside 1,0-10,0; `voor` that names a mark the toets does not have; a tag with an unknown `niveau`; "Staat voorop" for a vak that is not of the
+sectie, or with an unknown value. Also, not about these fields: a `berichten-gelezen/<id>.json` whose gebruiker does not exist.
+
 Review 1.0 adds (warnings): an `n_term` that is not a number or outside 0-3, a question without a
 numeric `max_points` or with a negative one, unusable `gemiddelden` or `snapshots` values in
 `instellingen.json`, and file names that are not valid Unicode.

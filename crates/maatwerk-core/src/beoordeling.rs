@@ -4,6 +4,8 @@
 //! (`docs/reference/data-files-v3.md`, "Beoordeling (1.6)"; M6 decisions 85 to 88). This module
 //! knows which files hold one of them, so the first one raises `minAppVersion`.
 
+pub(crate) mod mix;
+
 use maatwerk_grades::Taxonomie;
 use serde_json::Value;
 
