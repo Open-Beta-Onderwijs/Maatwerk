@@ -188,11 +188,11 @@ for later, without a milestone.
 
 ### Robustness and performance
 
-- **A student in two groepen of one toets has two rows in Scores invoeren, and they do not follow each other (found 2026-12-31, M6.1; older than M6):**
+- _M6.3._ **A student in two groepen of one toets has two rows in Scores invoeren, and they do not follow each other (found 2026-12-31, M6.1; older than M6):**
   own input refreshes only the row it was typed in (`ui/src/screens/scores/group-grid.ts`; the changes of a colleague do reach every row, through
   `session.rowUpdaters`). Seen in the mock build: a score changed from 4 to 1 in the first groep; the second keeps 4 and the old grade. Typing 4 there
-  is **not saved** ("unchanged"), and overwriting the grade there stores the old computed grade beside it (`berekend`). Proposed for M6.3, which
-  changes this screen, or earlier; the user decides.
+  is **not saved** ("unchanged"), and overwriting the grade there stores the old computed grade beside it (`berekend`). In M6.3 (user,
+  2026-12-31, M6 decision 90): the app does not let it happen; how is the opening question of that step.
 - **The first visit of Opdrachten and Instellingen (measured 2026-12-31, M6.1 j):** on a large folder 118 to 153 ms for Opdrachten (133 opdrachten with
   onderwerpen) and about 0,5 s for Instellingen as the admin; the budget is 100 ms. Later visits of Opdrachten are within it. Neither is profiled (`docs/perf.md`,
   "Onderwerpen and combinations").

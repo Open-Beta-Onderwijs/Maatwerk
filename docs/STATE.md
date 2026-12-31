@@ -2,46 +2,32 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.2, stop 1 waits for the user)
+Last updated: 2026-12-31 (M6.2, stop 1 approved)
 Branch: `step/M6.2-rules-and-data`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
-Current step: M6.2. M6.1 is done ([its STATE](archive/M6/state/M6.1.md), [review](reviews/M6.1.md)), PR 51 waits for the merge. M5 is released (1.5.0, 2026-12-28) and closed out (tag `closeout-M5`).
+Current step: M6.2. M6.1 is done ([its STATE](archive/M6/state/M6.1.md), [review](reviews/M6.1.md)), PR 51 is merged (c31ab228, tag `step-M6.1`). M5 is released (1.5.0, 2026-12-28) and closed out (tag `closeout-M5`).
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.
 
 ## M6.2 Rules and data
 
-Plan: `PLAN.md`, "M6.2 Rules and data". The branch starts from `step/M6.1-maintenance` at `2959ce39`, the open PR 51 (user, 2026-12-31: do not wait for the
-merge). Do not push to that branch. **After the merge of PR 51:** tag the merge commit `step-M6.1`, push the tag, and merge `origin/main` into this branch, no rebase.
+Plan: `PLAN.md`, "M6.2 Rules and data". `origin/main` with M6.1 is merged into the branch (870283fa).
 
-**Baseline** (2026-12-31): the full local gate passed at `0b5c8f32`, and only docs commits came after it. So here only lint, links and the tests of `maatwerk-grades`
-ran; all green.
+**Baseline** (2026-12-31): the full local gate passed at `0b5c8f32`, the last commit with code of M6.1.
 
 **Done**
 
 - A subagent does not wait for CI any more (user, 2026-12-31): `docs/process/remote-session.md`.
 - Stop 1, the note [M6.2-rules.md](notes/M6.2-rules.md): the open rules with examples and the exact data format. The approved table of `PLAN.md` came out the
-  same. No code, no version bump.
+  same. **Approved by the user, 2026-12-31:** answer a on all 18 questions (M6 decisions 71 to 88).
 
-**Waiting for the user: stop 1.** Eighteen questions in section 1 of the note, each with a recommendation (a). "1b, rest fine" is a complete answer. Rules: 1 limits of
-the fields, 2 bonus above full marks, 3 no normal points, 4 "Voldoende vanaf" without bonus, 5 a damaged norm, 6 averages and trend, 7 a herkansing with
-another number of marks, 8 which poging gives the levels, 9 one mark to two with overwritten cijfers, 10 another class, 11 a level the toets does not have, 12 two
-classes or none, 13 SD and histogram, 14 the average of the jaarlaag. Data format: 15 the fields, 16 the place of "Staat voorop", 17 the moment of
-`minAppVersion`, 18 two fields that the plan did not name.
-
-**Next action:** wait for the OK on both halves. Then record the answers as decisions in `PLAN.md` (from 71 on), correct the data-format table of M6.2 there, and start
-sub-task a (version 1.6.0 first, decision 67).
+**Next action:** sub-task a (version 1.6.0 first, decision 67), then b and c, up to "Halfway".
 
 ## Open questions
 
-- **A student in two groepen of one toets** (found in M6.1, an older bug): the two rows in Scores invoeren do not follow each other, and an input over a
-  stale value is not saved. `ROADMAP.md` intake, "Robustness and performance". It touches grade numbers (`berekend`), so: fix it in M6.3, or earlier?
-- **Choices of M6.1 by Claude, not yet approved:** the perf build has its own identifier and settings folder; `tools/perf/folder.mjs` and two options of
-  `measure.mjs` stay, to measure again; M3.3 m4 is parked, not fixed; the slow first visit of Opdrachten and Instellingen is an intake item; while
-  Opslaan runs, the page of Instellingen takes no edits (review M6.1 M1).
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 

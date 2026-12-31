@@ -87,6 +87,26 @@ next number, date, "user" or "Claude (tell the user)".
 | 68  | (2026-12-29) **When a toets can have two marks:** its schoolsoorten are exactly the two levels of an allowed mix, in a klas where that mix is allowed. With a mixed class among its groepen "apart" is chosen at first, otherwise "Eén cijfer". Existing toetsen keep one mark                                                                                                                                                                                                                                                          | Claude; confirmed by the user, 2026-12-31                                            |
 | 69  | (2026-12-29) **Changing the taxonomie** of a toets whose questions have levels clears those levels, after a warning that says so. It changes for all pogingen at once                                                                                                                                                                                                                                                                                                                                                                   | Claude; confirmed by the user, 2026-12-31                                            |
 | 70  | (2026-12-31) **A 1.5 app next to 1.6 is read-only,** once `minAppVersion` is 1.6.0, and still shows the grade by the N-term for a toets with a new cijferbepaling or two marks. Accepted. The warning before the first save that raises the version says so (M6.4 h), and so do the release notes of 1.6.0. Refusing the folder is rejected                                                                                                                                                                                             | user                                                                                 |
+| 71  | (2026-12-31) **Limits of the fields** (stop 1 of M6.2, `M6.2-rules.md`, question 1): Cesuur 5 to 95%, whole, and cijfer 1,0 to 10,0; Goed and Fout per punt 0,1 to 99; the N-term stays 0 to 3. The buttons − and + of the percentage go by 5                                                                                                                                                                                                                                                                                           | user                                                                                 |
+| 72  | (2026-12-31) **Bonus above full marks** (question 2): the formula goes on, so with Goed per punt bonus still raises the cijfer, up to 10                                                                                                                                                                                                                                                                                                                                                                                                | user                                                                                 |
+| 73  | (2026-12-31) **A toets with no normal points** (question 3) has no cijfer, with every cijferbepaling. An overwritten cijfer still counts                                                                                                                                                                                                                                                                                                                                                                                                | user                                                                                 |
+| 74  | (2026-12-31) **"Voldoende vanaf" and the highest cijfer** (question 4) leave bonus out: when full marks are not enough, "Geen voldoende mogelijk"                                                                                                                                                                                                                                                                                                                                                                                       | user                                                                                 |
+| 75  | (2026-12-31) **A damaged norm in a file** (question 5) gives no cijfer, and an error in Gegevenscontrole; with two marks only the damaged one is gone. A value outside the limits that can be calculated with counts as it is, with a warning                                                                                                                                                                                                                                                                                           | user                                                                                 |
+| 76  | (2026-12-31) **Averages and trend with two marks** (question 6): everything per mark, the average, the best poging and the trend. Makes decision 51 exact                                                                                                                                                                                                                                                                                                                                                                               | user                                                                                 |
+| 77  | (2026-12-31) **A herkansing may have another number of marks than the original** (question 7); one mark counts for both levels. Nieuwe poging starts with the choice of the original                                                                                                                                                                                                                                                                                                                                                    | user                                                                                 |
+| 78  | (2026-12-31) **Which poging gives the levels, onderwerpen and observaties** (question 8): one, the best poging for the highest level that the student has a mark for                                                                                                                                                                                                                                                                                                                                                                    | user                                                                                 |
+| 79  | (2026-12-31) **From one mark to two, or back, with overwritten cijfers** (question 9): an overwritten cijfer counts for both marks; back to one mark the calculated cijfer returns, after a warning that says how many it touches. The two stay in the file                                                                                                                                                                                                                                                                             | user                                                                                 |
+| 80  | (2026-12-31) **A student changes class during the year** (question 10): the class of now decides which averages there are, for the whole year; for an earlier school year the class of that year                                                                                                                                                                                                                                                                                                                                        | user                                                                                 |
+| 81  | (2026-12-31) **The class of now has a level that the toets does not have** (question 11): the nearest level, in the order vmbo, havo, vwo                                                                                                                                                                                                                                                                                                                                                                                               | user                                                                                 |
+| 82  | (2026-12-31) **A student in two classes of a vak, or in none** (question 12): the levels of both, with three levels the two highest; in none: the schoolsoort of the student in Leerlingen, and without one both marks                                                                                                                                                                                                                                                                                                                  | user                                                                                 |
+| 83  | (2026-12-31) **SD, histogram, cijfergroepen and ranking of a toets** (question 13): per mark, over the students who get that mark                                                                                                                                                                                                                                                                                                                                                                                                       | user                                                                                 |
+| 84  | (2026-12-31) **The average of the jaarlaag in the leerlingprofiel** (question 14): the same students as now; someone with two averages counts with the one that is looked at                                                                                                                                                                                                                                                                                                                                                            | user                                                                                 |
+| 85  | (2026-12-31) **The data format of M6** (question 15): section 4 of `M6.2-rules.md`, all additive. In the files it is described in `docs/reference/data-files-v3.md`                                                                                                                                                                                                                                                                                                                                                                     | user                                                                                 |
+| 86  | (2026-12-31) **"Staat voorop" is stored with the sectie** (question 16): `school.json` `secties.<sectie>.taxonomie`, by vak. The bestuur of the sectie may write it: one name more in the list of M5 decision 50                                                                                                                                                                                                                                                                                                                        | user                                                                                 |
+| 87  | (2026-12-31) **When a 1.5 app becomes read-only** (question 17): at the first save of a toets with something new. Choosing "Staat voorop" or writing texts does not do it                                                                                                                                                                                                                                                                                                                                                               | user                                                                                 |
+| 88  | (2026-12-31) **Two fields that the plan did not name** (question 18): `niveau` in a tag about a vraag in a bericht, and `voor` in a "Cijfer onder" rule. Read and checked from M6.2 on, written from M6.3 and M6.5                                                                                                                                                                                                                                                                                                                      | user                                                                                 |
+| 89  | (2026-12-31) **The choices of M6.1 by Claude are approved:** the perf build with its own identifier and settings folder; the measuring script and its options stay; M3.3 m4 stays parked; the slow first visits stay on the intake; a page of Instellingen takes no edits while it saves; leaving waits at most 8 seconds after Opslaan; the tooltip hides while a grade is typed; a vraag without a maximum shows no points                                                                                                            | user                                                                                 |
+| 90  | (2026-12-31) **A student in two groepen of one toets** is fixed in M6.3, not earlier. The user's words: "This is something that should not happen in the first place, so the fix could be just that maybe." So the direction is prevention; how is the opening question of M6.3. Decision 82 stays valid for classes that do not share a toets                                                                                                                                                                                          | user                                                                                 |
 
 ## 2. Working rules
 
@@ -107,13 +127,13 @@ next number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step | Title                                                 | Size | Status  |
-| ---- | ----------------------------------------------------- | ---- | ------- |
-| M6.1 | Maintenance                                           | L    | done    |
-| M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | planned |
-| M6.3 | Toets windows and Scores invoeren                     | L    | planned |
-| M6.4 | Overviews, leerlingprofiel and cards                  | L    | planned |
-| M6.5 | Taxonomieën, rapport and release 1.6.0                | L    | planned |
+| Step | Title                                                 | Size | Status      |
+| ---- | ----------------------------------------------------- | ---- | ----------- |
+| M6.1 | Maintenance                                           | L    | done        |
+| M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | in progress |
+| M6.3 | Toets windows and Scores invoeren                     | L    | planned     |
+| M6.4 | Overviews, leerlingprofiel and cards                  | L    | planned     |
+| M6.5 | Taxonomieën, rapport and release 1.6.0                | L    | planned     |
 
 ## 4. Steps
 
@@ -175,7 +195,7 @@ A result of j or k that would change a grade number or the data format is a ques
 **Goal:** every number and every stored field of M6 exists and is tested, without a change on a screen. With RTTI, the N-term and one mark
 every number stays what it is.
 
-**Decisions:** 33, 35, 47-53, 56, 57, 59, 65-69, 70.
+**Decisions:** 33, 35, 47-53, 56, 57, 59, 65-88.
 
 **The formulas** (decisions 47 to 49). `S` points scored with bonus, `L` the maximum of the normal questions; between 1 and 10, rounded once to
 one decimal.
@@ -194,9 +214,10 @@ one decimal.
 | 30     | 7,8   | 7,2    | 7,5           | 7,5           |
 | 36     | 9,1   | 8,9    | 9,0           | 9,0           |
 
-**Stop 1 (rules and data format), before any code:** one note, `docs/notes/M6.2-rules.md`, and the user's explicit OK on both halves.
+**Stop 1 (rules and data format), before any code: approved 2026-12-31,** answer a on all 18 questions (decisions 71 to 88). The rules, the examples and
+the exact format are in one note, `docs/notes/M6.2-rules.md`.
 
-_Rules, with worked examples._ The user approved the formulas and the table above; these cases still need the OK:
+_Rules, with worked examples._ These cases were asked:
 
 - the lowest and highest value of each field, and `L` = 0;
 - bonus points above `L`, with every cijferbepaling;
@@ -206,19 +227,21 @@ _Rules, with worked examples._ The user approved the formulas and the table abov
 - a toets that changes from one mark to two, or back, with grades already overwritten;
 - the SD, the histogram, the trend and the cijfergroepen per mark.
 
-_Data format._ Proposal, all additive; a field that is absent means what 1.5 does, so an existing toets does not change:
+_Data format._ All additive; a field that is absent means what 1.5 does, so an existing toets does not change. The exact shapes: section 4 of the note.
 
-| Where                                | Field                                             | Meaning                                                                                                            |
-| ------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| toets                                | `taxonomie`: `"obit"`, `"bloom"`, `"geen"`        | absent: RTTI. The same in all pogingen                                                                             |
-| question                             | `niveau`                                          | the level in OBIT or Bloom. Not in `rtti`: a 1.5 app would count the I of OBIT as Inzicht                          |
-| toets                                | `norm`: scheme and values, or values per level    | absent: `n_term`, one mark. Per poging                                                                             |
-| score file, `overrides[examId]`      | a grade per level next to `cijfer` and `berekend` | only for a toets with two marks                                                                                    |
-| `school.json`, per vak of the sectie | the taxonomie of decision 54                      | absent: RTTI                                                                                                       |
-| `templates/obit/`, `templates/bloom` | as `templates/rtti/<vakcode>_<jaar>.json`         | uitleg, leeradvies and grenswaarden; the same rights (`rights/access.rs`), also for an own vak (`locks/school.rs`) |
+| Where                                 | Field                                                        | Meaning                                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| toets                                 | `taxonomie`: `"obit"`, `"bloom"`, `"geen"`                   | absent: RTTI. The same in all pogingen                                                                             |
+| question                              | `niveau`                                                     | the level in OBIT or Bloom; `rtti` is then `""`, because a 1.5 app would count the I of OBIT as Inzicht            |
+| toets                                 | `norm`: `methode` and values, or values per level in `apart` | absent: `n_term`, one mark. Per poging. `n_term` stays in the file next to it                                      |
+| score file, `overrides[examId]`       | `apart`: per level `cijfer` and `berekend`                   | only for a toets with two marks, in place of `cijfer`; without it `cijfer` counts for both                         |
+| `school.json`, `secties.<sectie>`     | `taxonomie`: per vak, the choice of decision 54              | absent: RTTI                                                                                                       |
+| `templates/obit/`, `templates/bloom/` | as `templates/rtti/<vakcode>_<jaar>.json`                    | uitleg, leeradvies and grenswaarden; the same rights (`rights/access.rs`), also for an own vak (`locks/school.rs`) |
+| bericht, a tag of kind `vraag`        | `niveau`                                                     | the level when it was written; written from M6.3 on                                                                |
+| toets, `opdrachtenCijfer[]`           | `voor`: `"vmbo"`, `"havo"`, `"vwo"`                          | which of two marks "Cijfer onder" uses; written from M6.5 on                                                       |
 
-`minAppVersion` goes to 1.6.0 at the first save of a taxonomie other than RTTI, a cijferbepaling other than the N-term, or two marks.
-What a 1.5 app does then: decision 70.
+`minAppVersion` goes to 1.6.0 at the first save of a toets with `taxonomie` or `norm` (another taxonomie than RTTI, a cijferbepaling other than the N-term, or two
+marks), and of a file with one of the other new fields in it. Not for "Staat voorop" or for texts (decision 87). What a 1.5 app does then: decision 70.
 
 **Sub-tasks:**
 
@@ -250,7 +273,14 @@ new ones next to the examples of stop 1. The user's explicit OK.
 **Goal:** a teacher can make a toets with any taxonomie, cijferbepaling and one or two marks, and enter its scores. Still greyed for users
 (decision 66).
 
-**Decisions:** 33, 35, 47-54, 56, 58-61, 66, 68, 69. Mocks: `M6NieuwScherm`, `M6VragenScherm`, `M6ScoresScherm`.
+**Decisions:** 33, 35, 47-54, 56, 58-61, 66, 68, 69, 71-75, 77, 79, 88, 90. Mocks: `M6NieuwScherm`, `M6VragenScherm`, `M6ScoresScherm`.
+
+**Opening question (before sub-task g): a student in two groepen of one toets** (decision 90, the ROADMAP intake). The direction is that the app does not let
+it happen. To settle with the user:
+
+- **Where it is refused:** linking groepen to a toets, adding a student to a groep, the import, the new school year. In each of these, or in some?
+- **Folders where it is already so:** the rows in Scores invoeren still have to be right there.
+- **How it fits decision 82:** a student in two classes of one vak gets both marks. That stays valid for classes that do not share a toets.
 
 **Sub-tasks:**
 
@@ -268,7 +298,8 @@ new ones next to the examples of stop 1. The user's explicit OK.
 - **Halfway:** `/pause` and a fresh session when b to e took long.
 - **f. Scores invoeren** (board 159 A): the columns, the bar under the header, overwriting per mark, the tooltip of an overwritten grade, saving a
   norm as `nterm.ts` does now (the exam takes the value only once the save succeeded), the CSV export with a column per mark.
-- **g.** e2e for each kind of toets with the choices opened, keyboard and 1024 px; ARIA snapshots; `docs/design/README.md` (4.10, 4.11).
+- **g. A student in two groepen of one toets** (decision 90): what the opening question decides. A failing test first.
+- **h.** e2e for each kind of toets with the choices opened, keyboard and 1024 px; ARIA snapshots; `docs/design/README.md` (4.10, 4.11).
   `/step-finish`.
 
 **Stop:** none planned halfway. For the user's look at the PR: before and after of the four windows, light and dark, and a few minutes with a
@@ -280,7 +311,7 @@ development build that has the choices open.
 
 **Goal:** every view follows the taxonomie of the toets and shows one or two marks; then the new choices open.
 
-**Decisions:** 36-38, 50, 51, 53, 54, 62, 63, 65, 66. Mocks: `M6OverzichtScherm`, `M6KaartenItem`.
+**Decisions:** 36-38, 50, 51, 53, 54, 62, 63, 65, 66, 76, 78, 80-84. Mocks: `M6OverzichtScherm`, `M6KaartenItem`.
 
 **Sub-tasks:**
 
@@ -312,7 +343,7 @@ and Toetsen. **Size:** L, the largest step of M6.
 
 **Goal:** students read the right words, opdrachten follow the right mark, and 1.6.0 is out.
 
-**Decisions:** 29, 54, 55, 57, 64, 67. Mocks: `M6InstelItem`, `M6RapportItem`.
+**Decisions:** 29, 54, 55, 57, 64, 67, 83, 86, 88. Mocks: `M6InstelItem`, `M6RapportItem`.
 
 **Sub-tasks:**
 
