@@ -268,7 +268,7 @@ test('every card tab has a search at the top of the filters, as Leerlingen (step
   await expect(page.locator('#opdracht-list .icard').first()).toContainText(naam);
   // The search narrows: "N opdrachten van M" with N < M (review 53 m8: was either form).
   const count = page.locator('#filter-row-opdrachten .filter-count');
-  await expect(count).toHaveText(/^\d+ opdrachten? van \d+$/);
+  await expect(count).toHaveText(/^\d+ opdracht(en)? van \d+$/);
   const [shown, total] = (await count.textContent())!.match(/\d+/g)!.map(Number);
   expect(shown).toBeGreaterThan(0);
   expect(shown).toBeLessThan(total!);
