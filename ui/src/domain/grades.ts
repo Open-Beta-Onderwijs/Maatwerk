@@ -33,6 +33,15 @@ export interface Points {
 export type RttiCategory = 'R' | 'T1' | 'T2' | 'I';
 export type RttiPoints = Record<RttiCategory, Points>;
 
+/** A taxonomie with levels, as the rules name it. */
+export type TaxonomieMetNiveaus = 'rtti' | 'obit' | 'bloom';
+
+/** The points of one level, by its letter; lists go from low to high. */
+export interface NiveauStand extends Points {
+  niveau: string;
+  pct: RttiPct;
+}
+
 export interface Results {
   scored: number;
   normalMax: number;
@@ -45,6 +54,9 @@ export interface Results {
   overridden: boolean;
   /** The calculated grade changed since the override was set. */
   overrideStale: boolean;
+  /** The levels of OBIT or Bloom; empty for Geen and a PO, absent with RTTI: {@link niveausOf}. */
+  niveaus?: NiveauStand[];
+  /** The four of RTTI: 'NVT' for a toets with another taxonomie. */
   R: RttiPct;
   T1: RttiPct;
   T2: RttiPct;
@@ -52,6 +64,13 @@ export interface Results {
   rttiPoints: RttiPoints;
   /** A PO's grade from its rubric alone, before the bonus/malus lines (decision 28). */
   rubricGrade?: number;
+}
+
+/** The levels of a result from low to high, whatever the taxonomie; empty when it has none. */
+export function niveausOf(res: Results): NiveauStand[] {
+  if (res.niveaus) return res.niveaus;
+  const letters = ['R', 'T1', 'T2', 'I'] as const;
+  return letters.map((niveau) => ({ niveau, ...res.rttiPoints[niveau], pct: res[niveau] }));
 }
 
 /** The exact grade from points with the n-term and its bounds (decision 1). */
@@ -64,7 +83,8 @@ export function calcGrade(scored: number, max: number, nTerm: number): number {
  * file: its bonus/malus lines count (decision 28); a test ignores it.
  */
 export function calcResults(
-  exam: Pick<Exam, 'n_term' | 'questions'> & Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id'>>,
+  exam: Pick<Exam, 'n_term' | 'questions'> &
+    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie'>>,
   questionScores: QuestionScores,
   override?: Override | null,
   po?: PoGrading | null,
@@ -77,7 +97,8 @@ export function calcResults(
  * caller already resolved, or one category alone (the PO rapport, review 1.0 n39).
  */
 export function calcResultsWithRubric(
-  exam: Pick<Exam, 'n_term' | 'questions'> & Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id'>>,
+  exam: Pick<Exam, 'n_term' | 'questions'> &
+    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie'>>,
   rubric: unknown,
   questionScores: QuestionScores,
   override?: Override | null,
@@ -130,14 +151,14 @@ export function poWithLines(rubricGrade: number, lines: number): number {
 export function examResults(
   rec: ScoreRecord | null | undefined,
   exam: Pick<Exam, 'id' | 'n_term' | 'questions'> &
-    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id'>>,
+    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie'>>,
 ): Results | null {
   if (!hasGradeData(rec, exam.id)) return null;
   return coreCall('examResults', recordFor(rec, [exam]), forGrading(exam));
 }
 
 type GradedExam = Pick<Exam, 'id' | 'n_term' | 'questions'> &
-  Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id'>>;
+  Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie'>>;
 
 /**
  * examResults for many students and exams in one call into the rules (perf hotfix 0.24.1):

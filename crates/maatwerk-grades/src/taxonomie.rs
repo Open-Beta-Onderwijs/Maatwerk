@@ -2,6 +2,8 @@
 
 //! The taxonomie of a toets (M6 decisions 47 and 85): RTTI, OBIT, Bloom or none, with its levels.
 
+use serde::{Serialize, Serializer};
+
 /// `taxonomie` of an exam file; absent means RTTI.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub enum Taxonomie {
@@ -30,6 +32,17 @@ impl Taxonomie {
         }
     }
 
+    /// The name in JSON for the UI.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Rtti => "rtti",
+            Self::Obit => "obit",
+            Self::Bloom => "bloom",
+            Self::Geen => "geen",
+            Self::Onbekend => "onbekend",
+        }
+    }
+
     /// The levels from low to high, by the letters that the files hold.
     pub fn niveaus(self) -> &'static [&'static str] {
         match self {
@@ -38,6 +51,12 @@ impl Taxonomie {
             Self::Bloom => &["O", "B", "T", "A", "E", "C"],
             Self::Geen | Self::Onbekend => &[],
         }
+    }
+}
+
+impl Serialize for Taxonomie {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.key())
     }
 }
 

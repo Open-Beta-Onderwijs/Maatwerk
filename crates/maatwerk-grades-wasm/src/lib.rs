@@ -435,6 +435,14 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             let (history,): (Vec<HistoryEntry>,) = parse(args)?;
             json(g::rtti::pooled_rtti(&history))
         }
+        "pooledNiveaus" => {
+            let (history,): (Vec<HistoryEntry>,) = parse(args)?;
+            json(g::rtti::pooled_niveaus(&history))
+        }
+        "niveausByGradeGroup" => {
+            let (list,): (Vec<AttemptArg>,) = parse(args)?;
+            json(g::rtti::niveaus_by_grade_group(&attempts(&list)))
+        }
         "rttiByGradeGroup" => {
             let (list,): (Vec<AttemptArg>,) = parse(args)?;
             json(g::rtti::rtti_by_grade_group(&attempts(&list)))
@@ -468,7 +476,11 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
         }
         "rapportTotals" => {
             let (exam, scores): (Exam, Option<_>) = parse(args)?;
-            json(g::rapport::rapport_totals(
+            json(g::rapport::rapport_rtti(&exam, &scores.unwrap_or_default()))
+        }
+        "rapportNiveaus" => {
+            let (exam, scores): (Exam, Option<_>) = parse(args)?;
+            json(g::rapport::rapport_niveaus(
                 &exam,
                 &scores.unwrap_or_default(),
             ))
@@ -776,6 +788,8 @@ mod tests {
             ("boxStats", json!([[5.0]])),
             ("pooledRtti", json!([history])),
             ("rttiByGradeGroup", json!([attempt])),
+            ("pooledNiveaus", json!([history])),
+            ("niveausByGradeGroup", json!([attempt])),
             ("questionStats", json!([attempt])),
             ("gradeGroupLabels", json!([])),
             ("topicResults", json!([exam(), [], [], []])),
@@ -797,6 +811,7 @@ mod tests {
             ("adviceBracket", json!([5, 10, {"laag_midden": "x"}])),
             ("classQuestions", json!([[question], [{"q1": 8}]])),
             ("rapportTotals", json!([exam(), {"q1": 8}])),
+            ("rapportNiveaus", json!([exam(), {"q1": 8}])),
             ("rapportBins", json!([[5.0]])),
             ("rapportBin", json!([5.0])),
             ("ranking", json!([5.0, [5.0]])),

@@ -5,7 +5,7 @@
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 
-use crate::grade::Points;
+use crate::grade::{Points, RttiPct};
 use crate::taxonomie::Taxonomie;
 
 /// The most levels that a taxonomie has (Bloom).
@@ -64,7 +64,41 @@ impl<V: Copy + Default> PerNiveau<V> {
     }
 }
 
+/// One level in a list for the UI.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Stand<V> {
+    pub niveau: &'static str,
+    #[serde(flatten)]
+    pub value: V,
+}
+
+/// Points with their percentage.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Measured {
+    #[serde(flatten)]
+    pub points: Points,
+    pub pct: RttiPct,
+}
+
 impl NiveauPoints {
+    /// The levels from low to high, each with its points and percentage.
+    pub fn list(&self) -> Vec<Stand<Measured>> {
+        self.iter()
+            .map(|(niveau, points)| Stand {
+                niveau,
+                value: Measured {
+                    points,
+                    pct: points.pct(),
+                },
+            })
+            .collect()
+    }
+
+    /// A level has something to measure.
+    pub(crate) fn has_any(&self) -> bool {
+        self.iter().any(|(_, p)| p.max > 0.0)
+    }
+
     /// Adds the points of `other`. Two taxonomieen are never added up (M6 decision 53): points of
     /// another one change nothing.
     pub(crate) fn merge(&mut self, other: &Self) {

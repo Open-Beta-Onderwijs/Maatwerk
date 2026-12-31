@@ -84,8 +84,8 @@ pub struct Results {
     pub overridden: bool,
     /// The calculated grade moved since the override was set.
     pub override_stale: bool,
-    /// The points per level of the taxonomie. The JSON has the RTTI ones (see [`rtti_fields`]).
-    #[serde(flatten, serialize_with = "rtti_fields")]
+    /// The points per level of the taxonomie. In the JSON: see [`level_fields`].
+    #[serde(flatten, serialize_with = "level_fields")]
     pub niveaus: NiveauPoints,
     /// A PO's grade from its rubric alone, before the bonus/malus lines (decision 28); absent for
     /// a test.
@@ -100,13 +100,20 @@ impl Results {
     }
 }
 
-/// The levels in the JSON of [`Results`]: a percentage per RTTI category, and `rttiPoints`.
-fn rtti_fields<S: Serializer>(niveaus: &NiveauPoints, s: S) -> Result<S::Ok, S::Error> {
+/// The levels in the JSON of [`Results`]: the fields of RTTI (`R` .. `I`, `rttiPoints`), empty for
+/// another taxonomie, and with another one `niveaus`, the list of its levels (none for Geen and a
+/// PO). An RTTI toets has no `niveaus`, so its JSON is that of before M6.
+fn level_fields<S: Serializer>(niveaus: &NiveauPoints, s: S) -> Result<S::Ok, S::Error> {
+    let mut rtti = NiveauPoints::new(Taxonomie::Rtti);
+    rtti.merge(niveaus);
     let mut map = s.serialize_map(None)?;
-    for (letter, points) in niveaus.iter() {
+    for (letter, points) in rtti.iter() {
         map.serialize_entry(letter, &points.pct())?;
     }
-    map.serialize_entry("rttiPoints", niveaus)?;
+    map.serialize_entry("rttiPoints", &rtti)?;
+    if niveaus.taxonomie() != Taxonomie::Rtti {
+        map.serialize_entry("niveaus", &niveaus.list())?;
+    }
     map.end()
 }
 
@@ -118,6 +125,7 @@ fn rtti_fields<S: Serializer>(niveaus: &NiveauPoints, s: S) -> Result<S::Ok, S::
 ///   the row gradeable, so only invalid values give no grade.
 /// - Bonus: in the points, not in the maximum; on its own it gives a grade. Not in RTTI.
 /// - Diag: in nothing.
+/// - The same rules hold for the levels of OBIT and Bloom (M6 decision 53); Geen has no levels.
 /// - Override: replaces the grade; points and RTTI stay from the scores.
 pub fn calc_results(exam: &Exam, scores: &QuestionScores, over: Option<&Override>) -> Results {
     calc_results_with(exam, scores, over, None)
@@ -138,7 +146,7 @@ pub fn calc_results_with(
     let mut bonus_max = 0.0;
     let mut scored = 0.0;
     let mut gradeable = false;
-    let mut cats = NiveauPoints::new(Taxonomie::Rtti);
+    let mut cats = NiveauPoints::new(exam.taxonomie());
 
     for q in &exam.questions {
         let kind = q.kind();
@@ -161,7 +169,7 @@ pub fn calc_results_with(
         let earned = points.unwrap_or(0.0);
         scored = clean(scored + earned);
         if kind == QuestionKind::Normal
-            && let Some(cat) = cats.get_mut(&q.rtti)
+            && let Some(cat) = cats.get_mut(exam.letter(q))
         {
             cat.add(earned, q.max_points);
         }
@@ -258,7 +266,7 @@ fn calc_po_results(
         bonus_max,
         calculated,
         over,
-        NiveauPoints::new(Taxonomie::Rtti),
+        NiveauPoints::new(Taxonomie::Geen),
     );
     results.rubric_grade = rubric_grade;
     results

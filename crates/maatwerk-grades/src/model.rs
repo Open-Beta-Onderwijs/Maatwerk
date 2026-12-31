@@ -230,6 +230,16 @@ impl Exam {
         Taxonomie::of(self.taxonomie.as_deref())
     }
 
+    /// The letter of the level of `q`: `rtti` with RTTI, `niveau` with OBIT and Bloom. `""` when it
+    /// has none; a letter that is not in the taxonomie counts in no level either.
+    pub fn letter<'a>(&self, q: &'a Question) -> &'a str {
+        match self.taxonomie() {
+            Taxonomie::Rtti => &q.rtti,
+            Taxonomie::Obit | Taxonomie::Bloom => q.niveau.as_deref().unwrap_or(""),
+            Taxonomie::Geen | Taxonomie::Onbekend => "",
+        }
+    }
+
     /// A practical assignment: no RTTI (decision 19).
     pub fn is_po(&self) -> bool {
         self.kind.as_deref() == Some("po")

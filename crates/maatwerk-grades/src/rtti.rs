@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! RTTI and question statistics over several students or tests (decisions 4, 5, 7, 17).
+//! Statistics per level (RTTI, OBIT, Bloom) and per question over several students or tests (decisions 4, 5, 7, 17).
 //!
 //! Every figure is pooled: sum of points / sum of maxima, so a big test weighs more. Each attempt
 //! is read with its own questions (B14).
@@ -10,7 +10,7 @@ use serde::Serialize;
 use crate::attempts::HistoryEntry;
 use crate::grade::{Points, calc_results};
 use crate::model::{Exam, QuestionScores, ScoreValue};
-use crate::niveaus::NiveauPoints;
+use crate::niveaus::{Measured, NiveauPoints, Stand};
 use crate::stats::grade_group;
 use crate::taxonomie::Taxonomie;
 
@@ -23,7 +23,8 @@ pub struct Attempt<'a> {
     pub grade: Option<f64>,
 }
 
-/// Pooled RTTI points over `entries` (best attempts, decision 7).
+/// Pooled RTTI points over `entries` (best attempts, decision 7). A toets with another taxonomie
+/// is not in it: see [`pooled_niveaus`].
 pub fn pooled_rtti<'a>(entries: impl IntoIterator<Item = &'a HistoryEntry>) -> NiveauPoints {
     let mut total = NiveauPoints::new(Taxonomie::Rtti);
     for e in entries {
@@ -32,16 +33,69 @@ pub fn pooled_rtti<'a>(entries: impl IntoIterator<Item = &'a HistoryEntry>) -> N
     total
 }
 
-/// Pooled RTTI points per grade group (`<4` .. `≥8`); attempts without a grade are left out.
-pub fn rtti_by_grade_group(attempts: &[Attempt<'_>]) -> [NiveauPoints; 6] {
-    let mut groups = [NiveauPoints::new(Taxonomie::Rtti); 6];
-    for a in attempts {
+/// Pooled points per level over `entries`, apart for every taxonomie (M6 decision 53). In the
+/// order RTTI, OBIT, Bloom; a taxonomie in which nothing was measured is left out.
+pub fn pooled_niveaus<'a>(entries: impl IntoIterator<Item = &'a HistoryEntry>) -> Vec<Pooled> {
+    let mut totals = Taxonomie::MET_NIVEAUS.map(NiveauPoints::new);
+    for e in entries {
+        let points = calc_results(&e.exam, &e.question_scores, e.r#override.as_ref()).niveaus;
+        // Only the total of the same taxonomie takes them.
+        totals.iter_mut().for_each(|total| total.merge(&points));
+    }
+    totals
+        .iter()
+        .filter(|total| total.has_any())
+        .map(|total| Pooled {
+            taxonomie: total.taxonomie(),
+            niveaus: total.list(),
+        })
+        .collect()
+}
+
+/// The levels of one taxonomie, pooled.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Pooled {
+    pub taxonomie: Taxonomie,
+    pub niveaus: Vec<Stand<Measured>>,
+}
+
+/// Pooled points of `taxonomie` per grade group; the other toetsen and attempts without a grade
+/// are left out.
+fn by_grade_group(attempts: &[Attempt<'_>], taxonomie: Taxonomie) -> [NiveauPoints; 6] {
+    let mut groups = [NiveauPoints::new(taxonomie); 6];
+    for a in attempts.iter().filter(|a| a.exam.taxonomie() == taxonomie) {
         if let Some(grade) = a.grade {
             let points = calc_results(a.exam, a.scores, None).niveaus;
             groups[grade_group(grade)].merge(&points);
         }
     }
     groups
+}
+
+/// Pooled RTTI points per grade group (`<4` .. `≥8`); attempts without a grade are left out.
+pub fn rtti_by_grade_group(attempts: &[Attempt<'_>]) -> [NiveauPoints; 6] {
+    by_grade_group(attempts, Taxonomie::Rtti)
+}
+
+/// The levels per grade group of one taxonomie.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PerGradeGroup {
+    pub taxonomie: Taxonomie,
+    pub groepen: Vec<Vec<Stand<Measured>>>,
+}
+
+/// As [`rtti_by_grade_group`], apart for every taxonomie; the order and what is left out are those
+/// of [`pooled_niveaus`].
+pub fn niveaus_by_grade_group(attempts: &[Attempt<'_>]) -> Vec<PerGradeGroup> {
+    Taxonomie::MET_NIVEAUS
+        .into_iter()
+        .map(|taxonomie| (taxonomie, by_grade_group(attempts, taxonomie)))
+        .filter(|(_, groups)| groups.iter().any(NiveauPoints::has_any))
+        .map(|(taxonomie, groups)| PerGradeGroup {
+            taxonomie,
+            groepen: groups.iter().map(NiveauPoints::list).collect(),
+        })
+        .collect()
 }
 
 /// The pooled result of one question over the class (vraaganalyse).

@@ -102,6 +102,24 @@ fn the_fixture_has_every_new_field_and_no_problem() {
     let vwo = k.apart.unwrap().get(Niveau::Vwo).unwrap();
     assert_eq!((k.cijfer, vwo.cijfer), (None, Some(5.5)));
 
+    // The levels of every toets with a taxonomie are measured.
+    for (name, letters) in [
+        ("h2-obit", &["O", "B", "I", "T"][..]),
+        (
+            "h3-bloom-met-een-cesuur",
+            &["O", "B", "T", "A", "E", "C"][..],
+        ),
+    ] {
+        let results = maatwerk_grades::exam_results(&record, &exam(name)).unwrap();
+        let measured: Vec<_> = results
+            .niveaus
+            .iter()
+            .filter(|(_, points)| points.max > 0.0)
+            .map(|(letter, _)| letter)
+            .collect();
+        assert_eq!(measured, letters, "{name}");
+    }
+
     maatwerk_core::devtools::seal_in_place(&data, &maatwerk_core::vault::Kek::builtin()).unwrap();
     let report = maatwerk_core::validate::validate(&data).unwrap();
     assert!(report.files_checked >= 34);

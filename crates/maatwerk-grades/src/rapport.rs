@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::grade::Points;
 use crate::model::{Exam, Question, QuestionKind, QuestionScores, ScoreValue};
-use crate::niveaus::{NiveauPoints, PerNiveau};
+use crate::niveaus::{NiveauPoints, PerNiveau, Stand};
 use crate::round::{round0, round1};
 use crate::taxonomie::Taxonomie;
 
@@ -68,10 +68,32 @@ pub struct RapportCategory {
 /// The rapport's numbers of one student per level.
 pub type RapportTotals = PerNiveau<RapportCategory>;
 
-/// The advice table, bars and pie of one student. Unlike the grid, an empty question counts as 0
+/// [`rapport_totals`] with the four categories of RTTI, empty for another taxonomie.
+pub fn rapport_rtti(exam: &Exam, scores: &QuestionScores) -> RapportTotals {
+    let totals = rapport_totals(exam, scores);
+    if totals.taxonomie() == Taxonomie::Rtti {
+        totals
+    } else {
+        RapportTotals::new(Taxonomie::Rtti)
+    }
+}
+
+/// [`rapport_totals`] as a list of the levels of the toets, from low to high.
+pub fn rapport_niveaus(exam: &Exam, scores: &QuestionScores) -> Vec<Stand<RapportCategory>> {
+    rapport_totals(exam, scores)
+        .iter()
+        .map(|(niveau, value)| Stand { niveau, value })
+        .collect()
+}
+
+/// The advice table, bars and pie of one student, per level of the toets. Unlike the grid, an empty question counts as 0
 /// of its maximum here, as it does for the grade on the same page (decision 24).
 pub fn rapport_totals(exam: &Exam, scores: &QuestionScores) -> RapportTotals {
-    let mut points = NiveauPoints::new(Taxonomie::Rtti);
+    let mut points = NiveauPoints::new(if exam.is_po() {
+        Taxonomie::Geen
+    } else {
+        exam.taxonomie()
+    });
     if !exam.is_po() {
         for q in &exam.questions {
             if q.kind() != QuestionKind::Normal {
@@ -81,7 +103,7 @@ pub fn rapport_totals(exam: &Exam, scores: &QuestionScores) -> RapportTotals {
                 .get(&q.id)
                 .and_then(|raw| ScoreValue::of(raw).valid_points(q.max_points))
                 .unwrap_or(0.0);
-            if let Some(cat) = points.get_mut(&q.rtti) {
+            if let Some(cat) = points.get_mut(exam.letter(q)) {
                 cat.add(earned, q.max_points);
             }
         }

@@ -6,7 +6,14 @@
 
 import type { HistoryEntry } from './attempts';
 import { coreCall } from './core';
-import { recordFor, type Points, type RttiCategory, type RttiPoints } from './grades';
+import {
+  recordFor,
+  type NiveauStand,
+  type Points,
+  type RttiCategory,
+  type RttiPoints,
+  type TaxonomieMetNiveaus,
+} from './grades';
 import { forGrading } from './po';
 import type { Exam, Group, Question, QuestionScores, ScoreRecord } from './types';
 
@@ -159,12 +166,34 @@ export interface QuestionStat {
 export const questionStats = (attempts: StatAttempt[]): QuestionStat[] =>
   coreCall('questionStats', attempts);
 
-/** RTTI points per grade group, pooled over normal questions. */
+/** RTTI points per grade group, pooled over normal questions; other taxonomieen are not in it. */
 export const rttiByGradeGroup = (attempts: StatAttempt[]): RttiPoints[] =>
   coreCall('rttiByGradeGroup', attempts);
 
 /** RTTI points pooled over a student's attempts (decision 7). */
 export const pooledRtti = (history: HistoryEntry[]): RttiPoints => coreCall('pooledRtti', history);
+
+export interface PooledNiveaus {
+  taxonomie: TaxonomieMetNiveaus;
+  niveaus: NiveauStand[];
+}
+
+/**
+ * The points per level pooled over a student's attempts, apart for every taxonomie (M6 decision
+ * 53), in the order RTTI, OBIT, Bloom. A taxonomie in which nothing was measured is left out.
+ */
+export const pooledNiveaus = (history: HistoryEntry[]): PooledNiveaus[] =>
+  coreCall('pooledNiveaus', history);
+
+export interface NiveausPerGradeGroup {
+  taxonomie: TaxonomieMetNiveaus;
+  /** One list of levels per grade group. */
+  groepen: NiveauStand[][];
+}
+
+/** {@link rttiByGradeGroup}, apart for every taxonomie as in {@link pooledNiveaus}. */
+export const niveausByGradeGroup = (attempts: StatAttempt[]): NiveausPerGradeGroup[] =>
+  coreCall('niveausByGradeGroup', attempts);
 
 /**
  * The tests in a student's RTTI Gem.: those of a school year without the diagnostic ones (decision
@@ -272,11 +301,20 @@ export interface RapportCategory {
   share: number | null;
 }
 
-/** The rapport's RTTI numbers: an empty question is 0 of its max here (decision 24). */
+/**
+ * The rapport's RTTI numbers: an empty question is 0 of its max here (decision 24). Empty for a
+ * toets with another taxonomie: {@link rapportNiveaus} has every level.
+ */
 export const rapportTotals = (
-  exam: Pick<Exam, 'id' | 'kind' | 'questions'>,
+  exam: Pick<Exam, 'id' | 'kind' | 'questions' | 'taxonomie'>,
   scores: QuestionScores,
 ): Record<RttiCategory, RapportCategory> => coreCall('rapportTotals', exam, scores);
+
+/** The rapport's numbers per level of the toets, from low to high. */
+export const rapportNiveaus = (
+  exam: Pick<Exam, 'id' | 'kind' | 'questions' | 'taxonomie'>,
+  scores: QuestionScores,
+): (RapportCategory & { niveau: string })[] => coreCall('rapportNiveaus', exam, scores);
 
 /** The rapport histogram's 12 counts; null below 10 grades. */
 export const rapportBins = (grades: number[]): number[] | null => coreCall('rapportBins', grades);
