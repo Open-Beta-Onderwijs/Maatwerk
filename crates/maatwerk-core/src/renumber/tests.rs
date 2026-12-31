@@ -3,6 +3,7 @@
 use std::time::Duration;
 
 use serde_json::json;
+use time::macros::{datetime, offset};
 
 use super::*;
 use crate::storage::Expect;
@@ -563,7 +564,18 @@ fn an_exam_that_changed_meanwhile_keeps_what_is_there() {
 
 #[test]
 fn the_school_year_turns_over_on_1_august() {
-    let at = |secs| SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
-    assert_eq!(school_year(at(1_785_542_399)), "2025-2026"); // 2026-07-31 23:59:59
-    assert_eq!(school_year(at(1_785_542_400)), "2026-2027");
+    let year = |now| school_year_at(now, UtcOffset::UTC);
+    assert_eq!(year(datetime!(2026-07-31 23:59:59 UTC)), "2025-2026");
+    assert_eq!(year(datetime!(2026-08-01 0:00 UTC)), "2026-2027");
+}
+
+/// M3.3 n1: the UI counts in local time, so core does too.
+#[test]
+fn the_school_year_turns_over_at_midnight_on_the_pc() {
+    // 1 August in Dutch summer time; in UTC it is still 31 July until 2:00.
+    let year = |now: OffsetDateTime| school_year_at(now.to_offset(UtcOffset::UTC), offset!(+2));
+    assert_eq!(year(datetime!(2026-07-31 23:59:59 +2)), "2025-2026");
+    assert_eq!(year(datetime!(2026-08-01 0:30 +2)), "2026-2027");
+    assert_eq!(year(datetime!(2026-08-01 1:59 +2)), "2026-2027");
+    assert_eq!(year(datetime!(2026-08-01 2:00 +2)), "2026-2027");
 }

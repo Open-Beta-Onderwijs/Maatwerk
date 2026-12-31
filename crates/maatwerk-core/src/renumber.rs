@@ -16,6 +16,7 @@ use std::time::SystemTime;
 
 use serde::Serialize;
 use serde_json::Value;
+use time::{OffsetDateTime, UtcOffset};
 
 use crate::error::{Error, Result};
 use crate::ids::{text, text_of};
@@ -124,9 +125,18 @@ fn bad(message: impl Into<String>) -> Error {
     }
 }
 
-/// The school year of `now`: it turns over on 1 August (`currentSchoolYear` in the UI).
+/// The school year of `now`: it turns over on 1 August, local time of the PC (`currentSchoolYear`
+/// in the UI); UTC where the offset cannot be determined.
 pub(crate) fn school_year(now: SystemTime) -> String {
-    let now = time::OffsetDateTime::from(now);
+    let now = OffsetDateTime::from(now);
+    school_year_at(
+        now,
+        UtcOffset::local_offset_at(now).unwrap_or(UtcOffset::UTC),
+    )
+}
+
+fn school_year_at(now: OffsetDateTime, local: UtcOffset) -> String {
+    let now = now.to_offset(local);
     let from = now.year() - i32::from(u8::from(now.month()) < 8);
     format!("{from}-{}", from + 1)
 }
