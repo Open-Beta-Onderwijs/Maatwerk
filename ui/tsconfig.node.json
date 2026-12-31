@@ -6,5 +6,12 @@
     "allowImportingTsExtensions": true,
     "allowJs": true
   },
-  "include": ["vite.config.ts", "eslint.config.js", "vite", "tests", "src/domain/core-wasm.d.ts"]
+  "include": [
+    "vite.config.ts",
+    "eslint.config.js",
+    "vite",
+    "tests",
+    "src/build-info.d.ts",
+    "src/domain/core-wasm.d.ts"
+  ]
 }
