@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.1 done, its PR waits for the user)
+Last updated: 2026-12-31 (M6.1 done, PR 51 waits for the user)
 Branch: `step/M6.1-maintenance`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -12,7 +12,8 @@ Current step: none. M6.1 is done ([its STATE](archive/M6/state/M6.1.md), [review
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.
 
-Next: the next step of `PLAN.md` (M6.2, after the merge of M6.1).
+**Next action** (user, 2026-12-31): M6.2, the next step of `PLAN.md`, starts straight away from `step/M6.1-maintenance` (PR 51), without waiting for the merge.
+After the merge of M6.1: tag the merge commit `step-M6.1` and merge `origin/main` into the branch of M6.2, no rebase.
 
 ## Open questions
 
