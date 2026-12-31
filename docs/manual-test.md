@@ -255,6 +255,9 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       overschreven cijfer" with the calculated grade. In Scores invoeren the same tooltip comes when the arrow keys reach such a grade.
 - [ ] **M-TOE-32** (1.6, M6.1) In a window with Opslaan at the bottom, cause an error (Leerling toevoegen, Opslaan without a leerlingnummer): the red message stands above the
       buttons, also in a window of 1024 px wide, and it stays until you close it.
+- [ ] **M-TOE-33** (1.6, M6.2) No number changed: write down from Maatwerk 1.5 the average, SE and trend of three leerlingen, the average, SD and onvoldoendes of two
+      toetsen and one groep, and the RTTI percentages of one leerlingprofiel. Open a copy of the same folder in 1.6: all the same, and nothing asks
+      "Heeft iedereen Maatwerk 1.6?". Toets bewerken has no new fields yet.
 
 ## Observaties (M-OBS)
 
