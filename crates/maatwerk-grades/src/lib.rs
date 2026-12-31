@@ -12,11 +12,13 @@ pub mod averages;
 pub mod grade;
 pub mod groups;
 pub mod model;
+pub mod norm;
 pub mod rapport;
 pub mod round;
 pub mod rtti;
 pub mod rubric;
 pub mod stats;
+pub mod taxonomie;
 pub mod topics;
 pub mod trend;
 
@@ -32,9 +34,11 @@ pub use model::{
     Exam, Group, Override, PoGrading, PoLine, Question, QuestionKind, ScoreRecord, ScoreValue,
     score_points,
 };
+pub use norm::{Niveau, Norm, Normering};
 pub use round::{
     AverageFormat, Method, clean, is_fail, is_fail_shown, pct, round0, round1, shown_average,
     shown_difference,
 };
 pub use stats::{BinStep, BoxStats, Stats, box_stats, grade_group, histogram, stats};
+pub use taxonomie::Taxonomie;
 pub use trend::{Trend, TrendLevel, trend};

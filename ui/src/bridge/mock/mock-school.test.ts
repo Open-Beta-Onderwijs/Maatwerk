@@ -89,6 +89,12 @@ describe('instellingProblem', () => {
     expect(of(change((s) => (s.secties = { wi: { onderwerpTelling: 'half' } })))).toBe(
       'Sectie wi: onbekende onderwerptelling "half"',
     );
+    const taxonomie = (t: unknown) => change((s) => (s.secties = { wi: { taxonomie: t } }));
+    expect(of(taxonomie({ 1024: 'obit', 1026: 'geen' }))).toBeNull();
+    expect(of(taxonomie({ 1024: 'rtti' }))).toBe(
+      'Sectie wi: onbekende taxonomie "rtti" voor vak 1024',
+    );
+    expect(of(taxonomie('obit'))).toBe('Sectie wi: "taxonomie" is geen object');
     expect(of(change((s) => (s.vakken = { ['x-' + 'a'.repeat(39)]: {} })))).toMatch(/te lang/);
   });
 });

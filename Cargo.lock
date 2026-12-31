@@ -3223,6 +3223,7 @@ name = "maatwerk-cli"
 version = "1.6.0"
 dependencies = [
  "maatwerk-core",
+ "maatwerk-grades",
  "serde",
  "serde_json",
  "tempfile",

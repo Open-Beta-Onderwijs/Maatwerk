@@ -121,6 +121,11 @@
             "enum": ["verdeeld", "vol"],
             "description": "1.5 (M5 decision 51): how a question with several onderwerpen counts; absent = verdeeld."
           },
+          "taxonomie": {
+            "type": "object",
+            "description": "1.6 (M6 decision 86): \"Staat voorop\" per vak key; a vak that is absent has RTTI.",
+            "additionalProperties": { "enum": ["obit", "bloom", "geen"] }
+          },
           "combinatiesBevestigd": {
             "type": "boolean",
             "description": "1.3 (M3 decision 52): false or absent shows the bestuur the notice."

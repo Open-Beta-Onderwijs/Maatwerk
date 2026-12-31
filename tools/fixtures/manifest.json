@@ -10,5 +10,9 @@
   "demo": {
     "files": 6172,
     "hash": "94df6f124284e49eb9e52b1dab1d994b7e27765da6311c20d13adfbbf6c58fb9"
+  },
+  "beoordeling": {
+    "files": 34,
+    "hash": "daef2d8152a760b4b3bb2f7a4521f670cfcca0f3425a183a75463c9d822bbe61"
   }
 }

@@ -16,6 +16,7 @@ serde_json.workspace = true
 typst = "=0.15.1"
 
 [dev-dependencies]
+maatwerk-grades.workspace = true
 tempfile = "3.27.0"
 
 [lints]

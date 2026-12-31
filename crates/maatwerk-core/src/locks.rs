@@ -406,7 +406,7 @@ fn guard_group_fields(rel: &RelPath, old: &Value, new: Option<&Value>) -> Result
 
 /// The fields every member of a herkansing family shares (decision 5): changed for all at once
 /// (the verzamelkaart) or not at all. The Dutch name is for the message.
-const FAMILY_FIELDS: [(&str, &str); 12] = [
+const FAMILY_FIELDS: [(&str, &str); 13] = [
     ("type", "PTA"),
     ("diagnostic", "diagnostisch"),
     ("weging", "weging"),
@@ -419,6 +419,7 @@ const FAMILY_FIELDS: [(&str, &str); 12] = [
     ("groepen", "groepen"),
     ("kind", "soort toets"),
     ("rubric_id", "rubric"),
+    ("taxonomie", "taxonomie"),
 ];
 
 /// The PO fields that stay once its family has data (decision 8). The vakken have their own

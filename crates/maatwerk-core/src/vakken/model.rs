@@ -283,7 +283,7 @@ pub fn problems(school: &Value) -> Vec<String> {
     out
 }
 
-/// The settings of 1.5 in a `school.json` that this app cannot use: they count as absent.
+/// The settings of 1.5 and 1.6 in a `school.json` that this app cannot use: they count as absent.
 pub(crate) fn instelling_problems(school: &Value) -> Vec<String> {
     let mut out = Vec::new();
     if let Some(p) = school.get("periodes")
@@ -297,6 +297,20 @@ pub(crate) fn instelling_problems(school: &Value) -> Vec<String> {
             && !matches!(t.as_str(), Some("verdeeld" | "vol"))
         {
             out.push(format!("Sectie {key}: onbekende onderwerptelling {t}"));
+        }
+        let Some(per_vak) = sectie.get("taxonomie") else {
+            continue;
+        };
+        let Some(per_vak) = per_vak.as_object() else {
+            out.push(format!("Sectie {key}: \"taxonomie\" is geen object"));
+            continue;
+        };
+        for (vak, t) in per_vak {
+            if !matches!(t.as_str(), Some("obit" | "bloom" | "geen")) {
+                out.push(format!(
+                    "Sectie {key}: onbekende taxonomie {t} voor vak {vak}"
+                ));
+            }
         }
     }
     out

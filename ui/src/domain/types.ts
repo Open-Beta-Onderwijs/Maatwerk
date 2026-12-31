@@ -6,11 +6,37 @@
 export type Rtti = 'R' | 'T1' | 'T2' | 'I';
 export type QuestionKind = 'normal' | 'bonus' | 'diag';
 
+/**
+ * `taxonomie` of a toets (1.6, M6 decision 85) and of a vak in `secties.<sectie>.taxonomie`;
+ * absent: RTTI, which is never written.
+ */
+export type OpgeslagenTaxonomie = 'obit' | 'bloom' | 'geen';
+
+/** A level with its own mark (1.6); `vmbo` is the vmbo level of the toets, `vwo` also gymnasium. */
+type Niveau = 'vmbo' | 'havo' | 'vwo';
+
+/** The values of a cijferbepaling, per `methode` (1.6). */
+interface NormWaarden {
+  nterm: { n_term: number };
+  cesuur: { percentage: number; cijfer: number };
+  goed: { punten: number };
+  fout: { punten: number };
+}
+
+/** `norm` of a toets: for two marks the values are per level in `apart`, exactly two of them. */
+type Norm = {
+  [M in keyof NormWaarden]:
+    | { methode: M; apart: Partial<Record<Niveau, NormWaarden[M]>> }
+    | (M extends 'nterm' ? never : { methode: M; apart?: undefined } & NormWaarden[M]);
+}[keyof NormWaarden];
+
 export interface Question {
   id: string;
   max_points: number;
   /** Empty for a question without RTTI: every question of a total exam (decision 99). */
   rtti: Rtti | '';
+  /** 1.6: the level in OBIT (`O B I T`) or Bloom (`O B T A E C`); `rtti` is then `''`. */
+  niveau?: string;
   kind?: QuestionKind;
   /** 1.5 (M5 decision 106): a meerkeuzevraag with `opties` 2-6; an open vraag has neither. */
   type?: 'mc';
@@ -34,6 +60,10 @@ export interface Exam {
   jaarlaag?: string | number;
   schoolsoort?: string[];
   n_term?: number;
+  /** 1.6: absent is the N-term with one mark; `n_term` stays beside it. Per poging. */
+  norm?: Norm;
+  /** 1.6: absent is RTTI; the same in all pogingen, never on a PO. */
+  taxonomie?: OpgeslagenTaxonomie;
   /** `pta` is an SE test; anything else is a regular one. */
   type?: string;
   periode?: string | number | null;
@@ -86,8 +116,11 @@ export type ScoreValue = number | string | null;
 export type QuestionScores = Record<string, ScoreValue>;
 
 export interface Override {
-  cijfer: number | null;
+  /** Absent when `apart` holds the overwritten marks. */
+  cijfer?: number | null;
   berekend?: number | null;
+  /** 1.6: per level, for a toets with two marks; a level that is not in it is not overwritten. */
+  apart?: Partial<Record<Niveau, { cijfer: number; berekend?: number | null }>>;
 }
 
 /** Student ids are numbers in imported data and strings elsewhere (ADR-0003 C8). */
@@ -189,6 +222,8 @@ export interface VraagCard {
   vraag: string;
   /** Points: a score below this matches, and so does `N` (not attempted); an empty score not. */
   onder: number;
+  /** 1.6: which of two marks the rule uses; absent: the toets has one (M6 decision 88). */
+  voor?: Niveau;
   opdrachten?: string[];
 }
 

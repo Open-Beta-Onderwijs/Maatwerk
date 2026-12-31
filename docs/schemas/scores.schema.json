@@ -34,19 +34,53 @@
       "type": "object",
       "description": "examId -> teacher-typed grade",
       "additionalProperties": {
-        "type": "object",
-        "required": ["cijfer", "berekend"],
-        "additionalProperties": false,
-        "properties": {
-          "cijfer": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 10
+        "oneOf": [
+          {
+            "$ref": "#/$defs/cijfer"
           },
-          "berekend": {
-            "type": ["number", "null"],
-            "description": "calculated grade when the override was set"
+          {
+            "type": "object",
+            "description": "1.6 (M6 decisions 79 and 85): a toets with two marks; a level that is not in it is not overwritten.",
+            "required": ["apart"],
+            "additionalProperties": false,
+            "properties": {
+              "apart": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 2,
+                "additionalProperties": false,
+                "properties": {
+                  "vmbo": {
+                    "$ref": "#/$defs/cijfer"
+                  },
+                  "havo": {
+                    "$ref": "#/$defs/cijfer"
+                  },
+                  "vwo": {
+                    "$ref": "#/$defs/cijfer"
+                  }
+                }
+              }
+            }
           }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "cijfer": {
+      "type": "object",
+      "required": ["cijfer", "berekend"],
+      "additionalProperties": false,
+      "properties": {
+        "cijfer": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "berekend": {
+          "type": ["number", "null"],
+          "description": "calculated grade when the override was set"
         }
       }
     }

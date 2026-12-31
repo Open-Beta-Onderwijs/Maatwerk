@@ -81,6 +81,7 @@ import type {
   VakCatalogue,
 } from '../../domain/vak-catalogue';
 import * as eindtermen from './mock-eindtermen';
+import { BEOORDELING_MIN_APP_VERSION, needs16 } from './mock-beoordeling';
 import { instellingProblem, renumberDraft, schoolUsage, vakCatalogue } from './mock-school';
 import { MockEditor } from './mock-editor';
 import { cannedPdf } from './pdf';
@@ -1641,9 +1642,10 @@ export class MockApi implements MaatwerkApi {
   /**
    * The `minAppVersion` this write raises to, as `rubrics::guard_write`: a rubric or a PO
    * observatie 0.12.0, a PO exam 0.13.0 (step 22), a score file with a PO's grading 0.14.0
-   * (step 23), a total exam 0.40.0 (step 47); null for anything else.
+   * (step 23), a total exam 0.40.0 (step 47), the new things of 1.5 and 1.6; null for anything else.
    */
   private raisesPoVersion(relPath: string, data: Json): string | null {
+    if (needs16(relPath, data)) return BEOORDELING_MIN_APP_VERSION;
     if (eindtermen.needs15(relPath, data)) return eindtermen.EINDTERMEN_MIN_APP_VERSION;
     const versie = (data as { versie?: unknown } | null)?.versie;
     if (
@@ -2344,7 +2346,11 @@ export class MockApi implements MaatwerkApi {
       json,
       dir: (d) => this.jsonFilesIn(d),
       folders: (d) => this.list(d).filter((n) => this.dirs.has(`${d}/${n}`)),
-      put: (rel, data) => this.putFile(rel, encoder.encode(JSON.stringify(data, null, 2) + '\n')),
+      put: (rel, data) => {
+        // As the core's write guard: a tag with a level of OBIT or Bloom.
+        if (needs16(rel, data)) this.raiseMinAppVersion(BEOORDELING_MIN_APP_VERSION);
+        this.putFile(rel, encoder.encode(JSON.stringify(data, null, 2) + '\n'));
+      },
       session: () => {
         const role = this.rights.role();
         return this.authSession && role !== null ? { userId: this.authSession, role } : null;

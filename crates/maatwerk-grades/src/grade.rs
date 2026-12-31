@@ -408,6 +408,7 @@ pub(crate) mod tests {
         let over = Override {
             cijfer: Some(7.0),
             berekend: None,
+            apart: None,
         };
         assert_eq!(
             calc_results(&exam, &QuestionScores::new(), Some(&over)).grade,
@@ -512,6 +513,7 @@ pub(crate) mod tests {
             Override {
                 cijfer: Some(6.0),
                 berekend: Some(8.0),
+                apart: None,
             },
         );
         let r = exam_results(&rec, &po50()).unwrap();
@@ -691,6 +693,7 @@ pub(crate) mod tests {
         let over = Override {
             cijfer: Some(6.0),
             berekend: Some(4.6),
+            apart: None,
         };
         let res = calc_results(
             &exam,
@@ -718,6 +721,7 @@ pub(crate) mod tests {
         let only = Override {
             cijfer: Some(7.5),
             berekend: None,
+            apart: None,
         };
         let res = calc_results(&exam, &QuestionScores::new(), Some(&only));
         assert_eq!(res.grade, Some(7.5));
@@ -731,6 +735,7 @@ pub(crate) mod tests {
         let over = Override {
             cijfer: Some(6.25),
             berekend: None,
+            apart: None,
         };
         assert_eq!(
             calc_results(&four(), &QuestionScores::new(), Some(&over)).grade,

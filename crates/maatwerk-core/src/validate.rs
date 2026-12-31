@@ -214,7 +214,11 @@ fn place<'a>(rel: &'a str, keys: &SchoolKeys) -> Place<'a> {
         ["opdrachten", id, "opdracht.json"] => Place::Json(Some(("id", id))),
         ["opdrachten", _, f] if f.ends_with(".typ") => Place::Other,
         ["opdrachten", _, "images", f] if is_image(f) => Place::Other,
-        ["templates", "rtti", f] if is_template_name(f, keys) => Place::Json(None),
+        ["templates", taxonomie, f]
+            if crate::beoordeling::UITLEG_DIRS.contains(taxonomie) && is_template_name(f, keys) =>
+        {
+            Place::Json(None)
+        }
         [year, f] if is_year_name(year) && *f == format!("students-{year}.json") => {
             Place::Json(None)
         }
@@ -1425,8 +1429,10 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
             Some(_) => {}
         },
     }
-    // Decision 99: a total exam has P, B and D without RTTI.
+    // Decision 99: a total exam has P, B and D without RTTI. A toets with another taxonomie (1.6)
+    // has no RTTI either.
     let total = is_total_exam(exam);
+    let rtti = !total && exam.get("taxonomie").is_none_or(Value::is_null);
     if let Some(problem) = total_exam_problem(exam) {
         out.warn(IssueKind::Shape, rel, problem);
     }
@@ -1468,7 +1474,7 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
         }
         match q.get("rtti").and_then(Value::as_str) {
             Some("R" | "T1" | "T2" | "I") => {}
-            _ if total => {}
+            _ if !rtti => {}
             other => out.warn(
                 IssueKind::Shape,
                 rel,

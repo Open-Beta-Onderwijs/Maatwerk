@@ -416,7 +416,7 @@ export function createGroupGrid(
       items.push({
         icon: '✓',
         label: 'Waarschuwing negeren',
-        run: () => setGradeOverride(coords.row, ov.cijfer),
+        run: () => setGradeOverride(coords.row, ov.cijfer ?? null),
       });
     }
     if (pointed && e instanceof MouseEvent) showCellMenu(e.clientX, e.clientY, items);

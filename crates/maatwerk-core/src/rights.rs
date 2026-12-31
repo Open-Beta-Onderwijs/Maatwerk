@@ -321,7 +321,7 @@ fn check_settings_write(storage: &Storage, session: Option<&Session>) -> Result<
 }
 
 /// The vakcode of `templates/rtti/<vakcode>_<jaar>.json` (the RTTI uitleg and leeradvies per
-/// jaarlaag, C11, M3 decision 69; any ASCII case).
+/// jaarlaag, C11, M3 decision 69; any ASCII case), or of the same file of OBIT or Bloom.
 pub(crate) fn rtti_template_vak(rel: &str) -> Option<String> {
     let mut parts = rel.split('/');
     let (Some(dir), Some(sub), Some(file), None) =
@@ -329,7 +329,8 @@ pub(crate) fn rtti_template_vak(rel: &str) -> Option<String> {
     else {
         return None;
     };
-    if !dir.eq_ignore_ascii_case("templates") || !sub.eq_ignore_ascii_case("rtti") {
+    if !dir.eq_ignore_ascii_case("templates") || crate::beoordeling::uitleg_taxonomie(sub).is_none()
+    {
         return None;
     }
     let stem = file

@@ -129,10 +129,13 @@ export function schoolUsage(files: LockFiles): SchoolUsage {
     for (const v of new Set(texts(obj(data).subjects))) vak(v).observaties++;
   for (const o of files.opdrachten())
     for (const v of new Set(texts(obj(o).vakken))) vak(v).opdrachten++;
-  for (const { name, data } of files.dir('templates/rtti')) {
+  for (const { name, data } of ['rtti', 'obit', 'bloom'].flatMap((t) => [
+    ...files.dir(`templates/${t}`),
+  ])) {
     const [, key, jaarlaag] = /^(x-.*)_([^_]*)\.json$/.exec(name) ?? [];
     const { uitleg, leeradvies } = obj(data);
-    if (key && (hasText(uitleg) || hasText(leeradvies))) vak(key).uitleg.push(jaarlaag!);
+    if (!key || !(hasText(uitleg) || hasText(leeradvies))) continue;
+    vak(key).uitleg = [...new Set([...vak(key).uitleg, jaarlaag!])].sort();
   }
   const vakOf = (name: string) => vak(name.slice(0, name.indexOf('_')));
   const count = (list: unknown) => (Array.isArray(list) ? list.length : 0);
@@ -211,7 +214,7 @@ const keyOf = (school: VakSchool, e: Obj, groups: Obj[]): string => {
   return `${text(e.subject)}|${categorieKey({ ...c, vakken: [...c.vakken].sort() })}`;
 };
 
-/** As the 1.5 part of the core's `check_school_write`: a problem that was not there yet. */
+/** As the 1.5 and 1.6 part of the core's `check_school_write`: a problem that was not there yet. */
 export function instellingProblem(files: LockFiles, next: unknown): string | null {
   const problems = (s: Obj): string[] => {
     const { periodes } = s;
@@ -224,6 +227,17 @@ export function instellingProblem(files: LockFiles, next: unknown): string | nul
       ...telling
         .filter(([, t]) => t !== undefined && t !== 'verdeeld' && t !== 'vol')
         .map(([key, t]) => `Sectie ${key}: onbekende onderwerptelling ${JSON.stringify(t)}`),
+      ...secties.flatMap(([key, x]) => {
+        const { taxonomie } = obj(x);
+        if (taxonomie === undefined) return [];
+        if (typeof taxonomie !== 'object' || taxonomie === null || Array.isArray(taxonomie))
+          return [`Sectie ${key}: "taxonomie" is geen object`];
+        return Object.entries(taxonomie)
+          .filter(([, t]) => !['obit', 'bloom', 'geen'].includes(t as string))
+          .map(
+            ([vak, t]) => `Sectie ${key}: onbekende taxonomie ${JSON.stringify(t)} voor vak ${vak}`,
+          );
+      }),
     ];
   };
   const old = obj(files.json('school.json'));

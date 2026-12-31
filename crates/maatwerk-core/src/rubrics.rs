@@ -10,9 +10,10 @@
 //!   `school.json` `minAppVersion` to [`PO_MIN_APP_VERSION`] first (an additive change within v3:
 //!   an older app would list PO observaties in its test screens and know nothing of rubrics).
 //!   Since decision 228 every folder this app opens has `minAppVersion` 0.47.0 at least, so
-//!   these raises (0.12-0.45) are skipped: [`ensure_min_app_version`] acts only above it. The one
+//!   these raises (0.12-0.45) are skipped: [`ensure_min_app_version`] acts only above it. The
 //!   raise above it is that of 1.5: the first list of eindtermen, leerlijn, link to an onderwerp,
-//!   MC question or eleventh opgave (M5 decision 107).
+//!   MC question or eleventh opgave (M5 decision 107); and that of 1.6: the first toets with a
+//!   taxonomie or a norm (`beoordeling`, M6 decision 87).
 //! - [`guard_delete`]: a rubric in use cannot be deleted.
 //!
 //! The rules themselves are in `maatwerk_grades::rubric` (also compiled for the UI).
@@ -281,7 +282,9 @@ pub(crate) fn guard_write(
         || (is_exam_path(rel.as_str()) && crate::eindtermen::bestand::exam_needs_1_5(value))
         || (crate::versies::opdracht_json_id(rel.as_str()).is_some()
             && crate::eindtermen::bestand::has_onderwerpen(value));
-    let raise = if needs_1_5 {
+    let raise = if crate::beoordeling::needs_1_6(rel.as_str(), value) {
+        Some(crate::beoordeling::MIN_APP_VERSION)
+    } else if needs_1_5 {
         Some(crate::eindtermen::bestand::MIN_APP_VERSION)
     } else {
         raise

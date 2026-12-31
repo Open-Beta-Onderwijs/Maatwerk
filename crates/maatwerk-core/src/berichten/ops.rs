@@ -263,6 +263,7 @@ fn checked(input: &MessageInput, thread: &ThreadId, po: bool) -> Result<(String,
             label: label.to_owned(),
             max_points: if vraag { tag.max_points } else { None },
             rtti: if vraag { tag.rtti.clone() } else { None },
+            niveau: if vraag { tag.niveau.clone() } else { None },
         });
     }
     Ok((text, tags))

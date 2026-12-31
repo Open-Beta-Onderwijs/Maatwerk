@@ -210,6 +210,39 @@ fn the_bestuur_changes_only_its_own_combinations() {
     put(&admin, renamed).unwrap();
 }
 
+/// M6 decision 86: "Staat voorop" per vak is of the sectie.
+#[test]
+fn the_bestuur_chooses_the_taxonomie_of_its_own_vakken() {
+    use crate::eindtermen::testdata;
+    let (_t, s) = testdata::setup();
+    let school = testdata::get(&s, "school.json");
+    let change = |sectie: &str, value: Value| {
+        let mut new = school.clone();
+        new["secties"][sectie]["taxonomie"] = value;
+        new
+    };
+    let put = |who: &Session, new: Value| write(&s, Some(who), "school.json", Some(new));
+    let (wi, admin) = (testdata::bestuur(), session("admin", "beheer"));
+    for value in ["obit", "bloom", "geen"] {
+        put(&wi, change("wi", json!({ "1025": value }))).unwrap();
+        put(&admin, change("wi", json!({ "1025": value }))).unwrap();
+    }
+    assert!(refused(put(&wi, change("nat", json!({ "1023": "obit" })))));
+    for who in ["docent:wi", "gast:wi"] {
+        let new = change("wi", json!({ "1025": "obit" }));
+        assert!(refused(put(&session("gebr-d", who), new)), "{who}");
+    }
+    // A value that no app reads is refused for everybody; RTTI is the absence of one.
+    for bad in [
+        json!({ "1025": "rtti" }),
+        json!({ "1025": null }),
+        json!("obit"),
+    ] {
+        let r = put(&wi, change("wi", bad));
+        assert!(matches!(r, Err(Error::InvalidArgument { .. })), "{r:?}");
+    }
+}
+
 /// M5 decision 51: how a question with several onderwerpen counts is of the sectie.
 #[test]
 fn the_bestuur_sets_the_onderwerptelling_of_its_own_sectie() {

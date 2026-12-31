@@ -23,7 +23,9 @@
     "groepen": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "description": "1.3 (M3 decision 47): the ids of the groups that take the exam. Absent: every matching group (M3 decision 78)."
     },
     "subject": {
@@ -43,7 +45,9 @@
     "subcategories": {
       "description": "Wiskunde bovenbouw for several subcategories (decision 188); then no subcategory. Until 1.2, as subcategory.",
       "type": "array",
-      "items": { "enum": ["wisa", "wisb", "wisc", "wisd"] },
+      "items": {
+        "enum": ["wisa", "wisb", "wisc", "wisd"]
+      },
       "minItems": 2,
       "uniqueItems": true
     },
@@ -55,6 +59,13 @@
     },
     "n_term": {
       "type": "number"
+    },
+    "norm": {
+      "$ref": "#/$defs/norm"
+    },
+    "taxonomie": {
+      "enum": ["obit", "bloom", "geen"],
+      "description": "1.6 (M6 decision 85): absent = RTTI, which is never written. The same in all pogingen; never on a PO."
     },
     "weging": {
       "type": "number"
@@ -117,6 +128,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "voor": {
+            "$ref": "#/$defs/niveau",
+            "description": "1.6 (M6 decision 88): which of two marks the rule uses; absent = the toets has one."
           }
         }
       }
@@ -161,7 +176,11 @@
         },
         "rtti": {
           "enum": ["R", "T1", "T2", "I", ""],
-          "description": "'' only in a total exam"
+          "description": "'' in a total exam, and with a taxonomie (1.6)"
+        },
+        "niveau": {
+          "enum": ["O", "B", "I", "T", "A", "E", "C"],
+          "description": "1.6 (M6 decision 85): the level in OBIT (O B I T) or Bloom (O B T A E C); absent = none chosen."
         },
         "kind": {
           "enum": ["normal", "bonus", "diag"],
@@ -179,11 +198,16 @@
         },
         "onderwerpen": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "1.5 (M5 decision 105): ids of onderwerpen, subdomeinen or domeinen without subdomeinen; absent when empty."
         }
       },
-      "dependentRequired": { "type": ["opties"], "opties": ["type"] }
+      "dependentRequired": {
+        "type": ["opties"],
+        "opties": ["type"]
+      }
     },
     "meta": {
       "type": "object",
@@ -210,6 +234,334 @@
           "format": "date-time"
         }
       }
+    },
+    "niveau": {
+      "enum": ["vmbo", "havo", "vwo"]
+    },
+    "norm": {
+      "description": "1.6 (M6 decisions 71 and 85): the cijferbepaling, with its values or, for two marks, with values per level. Absent = the N-term of n_term, one mark. n_term stays beside it.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["methode", "apart"],
+          "additionalProperties": false,
+          "properties": {
+            "methode": {
+              "const": "nterm"
+            },
+            "apart": {
+              "$ref": "#/$defs/apart-nterm"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["methode", "percentage", "cijfer"],
+          "additionalProperties": false,
+          "properties": {
+            "methode": {
+              "const": "cesuur"
+            },
+            "percentage": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 95
+            },
+            "cijfer": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["methode", "apart"],
+          "additionalProperties": false,
+          "properties": {
+            "methode": {
+              "const": "cesuur"
+            },
+            "apart": {
+              "$ref": "#/$defs/apart-cesuur"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["methode", "punten"],
+          "additionalProperties": false,
+          "properties": {
+            "methode": {
+              "const": "goed"
+            },
+            "punten": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 99
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["methode", "apart"],
+          "additionalProperties": false,
+          "properties": {
+            "methode": {
+              "const": "goed"
+            },
+            "apart": {
+              "$ref": "#/$defs/apart-punten"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["methode", "punten"],
+          "additionalProperties": false,
+          "properties": {
+            "methode": {
+              "const": "fout"
+            },
+            "punten": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 99
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["methode", "apart"],
+          "additionalProperties": false,
+          "properties": {
+            "methode": {
+              "const": "fout"
+            },
+            "apart": {
+              "$ref": "#/$defs/apart-punten"
+            }
+          }
+        }
+      ]
+    },
+    "apart-nterm": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["vmbo", "havo"],
+          "additionalProperties": false,
+          "properties": {
+            "vmbo": {
+              "type": "object",
+              "required": ["n_term"],
+              "additionalProperties": false,
+              "properties": {
+                "n_term": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              }
+            },
+            "havo": {
+              "type": "object",
+              "required": ["n_term"],
+              "additionalProperties": false,
+              "properties": {
+                "n_term": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["havo", "vwo"],
+          "additionalProperties": false,
+          "properties": {
+            "havo": {
+              "type": "object",
+              "required": ["n_term"],
+              "additionalProperties": false,
+              "properties": {
+                "n_term": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              }
+            },
+            "vwo": {
+              "type": "object",
+              "required": ["n_term"],
+              "additionalProperties": false,
+              "properties": {
+                "n_term": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "apart-cesuur": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["vmbo", "havo"],
+          "additionalProperties": false,
+          "properties": {
+            "vmbo": {
+              "type": "object",
+              "required": ["percentage", "cijfer"],
+              "additionalProperties": false,
+              "properties": {
+                "percentage": {
+                  "type": "integer",
+                  "minimum": 5,
+                  "maximum": 95
+                },
+                "cijfer": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              }
+            },
+            "havo": {
+              "type": "object",
+              "required": ["percentage", "cijfer"],
+              "additionalProperties": false,
+              "properties": {
+                "percentage": {
+                  "type": "integer",
+                  "minimum": 5,
+                  "maximum": 95
+                },
+                "cijfer": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["havo", "vwo"],
+          "additionalProperties": false,
+          "properties": {
+            "havo": {
+              "type": "object",
+              "required": ["percentage", "cijfer"],
+              "additionalProperties": false,
+              "properties": {
+                "percentage": {
+                  "type": "integer",
+                  "minimum": 5,
+                  "maximum": 95
+                },
+                "cijfer": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              }
+            },
+            "vwo": {
+              "type": "object",
+              "required": ["percentage", "cijfer"],
+              "additionalProperties": false,
+              "properties": {
+                "percentage": {
+                  "type": "integer",
+                  "minimum": 5,
+                  "maximum": 95
+                },
+                "cijfer": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "apart-punten": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["vmbo", "havo"],
+          "additionalProperties": false,
+          "properties": {
+            "vmbo": {
+              "type": "object",
+              "required": ["punten"],
+              "additionalProperties": false,
+              "properties": {
+                "punten": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 99
+                }
+              }
+            },
+            "havo": {
+              "type": "object",
+              "required": ["punten"],
+              "additionalProperties": false,
+              "properties": {
+                "punten": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 99
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["havo", "vwo"],
+          "additionalProperties": false,
+          "properties": {
+            "havo": {
+              "type": "object",
+              "required": ["punten"],
+              "additionalProperties": false,
+              "properties": {
+                "punten": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 99
+                }
+              }
+            },
+            "vwo": {
+              "type": "object",
+              "required": ["punten"],
+              "additionalProperties": false,
+              "properties": {
+                "punten": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 99
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -33,7 +33,7 @@ pub struct VakUse {
     pub toetsen: u32,
     pub observaties: u32,
     pub opdrachten: u32,
-    /// The jaarlagen an own vak has RTTI-uitleg or leeradvies for (M3 decision 96). It keeps the
+    /// The jaarlagen an own vak has uitleg or leeradvies for, in any taxonomie (M3 decision 96). It keeps the
     /// vak and its code, not its sectie, so it is no "use".
     pub uitleg: Vec<String>,
     /// Its onderwerpen and own domeinen, archived ones too, and the hoofdstukken of its leerlijnen.
@@ -266,11 +266,21 @@ fn usage(storage: &Storage, years: &[Year], current: &str) -> Result<SchoolUsage
     Ok(out)
 }
 
-/// The own vakken with an RTTI-uitleg and the jaarlaag of each, sorted. Instellingen writes a file
-/// for every jaarlaag it saves: only one with a text counts, so emptying the fields releases the vak.
+/// The own vakken with an uitleg in any taxonomie and the jaarlaag of each, sorted. Instellingen
+/// writes a file for every jaarlaag it saves: only one with a text counts, so emptying the fields
+/// releases the vak.
 fn uitleg(storage: &Storage) -> Result<Vec<(String, String)>> {
-    let dir = RelPath::parse("templates/rtti")?;
     let mut out = Vec::new();
+    for taxonomie in crate::beoordeling::UITLEG_DIRS {
+        uitleg_in(storage, taxonomie, &mut out)?;
+    }
+    out.sort();
+    out.dedup();
+    Ok(out)
+}
+
+fn uitleg_in(storage: &Storage, taxonomie: &str, out: &mut Vec<(String, String)>) -> Result<()> {
+    let dir = RelPath::parse(&format!("templates/{taxonomie}"))?;
     for name in storage
         .list_dir(&dir, false)
         .map_err(|e| unreadable(dir.as_str(), &e))?
@@ -287,8 +297,7 @@ fn uitleg(storage: &Storage) -> Result<Vec<(String, String)>> {
             out.push((vak.to_owned(), jaarlaag.to_owned()));
         }
     }
-    out.sort();
-    Ok(out)
+    Ok(())
 }
 
 fn has_text(v: &Value) -> bool {
@@ -718,8 +727,17 @@ mod tests {
             json!({ "uitleg": { "R": uitleg, "T1": "" }, "leeradvies": { "R": { "laag": advies } },
                     "grenswaarden": { "R": { "laag_midden": 40, "midden_hoog": 70 } } })
         };
-        for (uitleg, advies) in [("Leren", ""), ("", "Oefenen")] {
-            put(&s, "templates/rtti/x-robot_1.json", file(uitleg, advies));
+        for (dir, uitleg, advies) in [
+            ("rtti", "Leren", ""),
+            ("obit", "Leren", ""),
+            ("bloom", "", "Oefenen"),
+            ("rtti", "", "Oefenen"),
+        ] {
+            for d in crate::beoordeling::UITLEG_DIRS {
+                put(&s, &format!("templates/{d}/x-robot_1.json"), file("", ""));
+            }
+            let path = format!("templates/{dir}/x-robot_1.json");
+            put(&s, &path, file(uitleg, advies));
             for next in [&gone, &renamed] {
                 let message = locked(write(&s, next));
                 assert!(message.contains("Robotica heeft nog RTTI-uitleg (klas 1)"));

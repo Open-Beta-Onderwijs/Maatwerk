@@ -15,6 +15,14 @@
     "nat-voorbeeldtoets-1-2025-2026": {
       "cijfer": 6,
       "berekend": 5.8
+    },
+    "wi-toets-k-2025-2026": {
+      "apart": {
+        "havo": {
+          "cijfer": 7,
+          "berekend": 5.5
+        }
+      }
     }
   }
 }

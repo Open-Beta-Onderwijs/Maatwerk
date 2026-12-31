@@ -8,7 +8,7 @@
 import { categorie, categorieBadge } from './categories';
 import { takersOfBoth, type LeerlingGroep } from './combined-vakken';
 import { SCHOOLSOORTEN } from './schoolsoort';
-import type { Combinaties, Vak } from './types';
+import type { Combinaties, OpgeslagenTaxonomie, Vak } from './types';
 import { sectieOf, vakkenOf, type VakSchool } from './vakken';
 
 /** A vak of Bijlage VI, as `vak_catalogue` returns it (`VakRow` in core). */
@@ -267,19 +267,38 @@ export function letterClash(
 
 /**
  * The school with `vak` in `sectie` (null: in none): out of any other sectie's list and
- * combinations, at the end of the new one's.
+ * combinations, at the end of the new one's. Its taxonomie moves along (M6 decision 86).
  */
 export function placeVak<T extends VakSchool>(school: T, vak: string, sectie: string | null): T {
   if (sectieOf(vak, school) === (sectie ?? undefined)) return school;
+  const from = sectieOf(vak, school);
+  const chosen = from === undefined ? undefined : school.secties?.[from]?.taxonomie?.[vak];
   const secties = Object.fromEntries(
     Object.entries(school.secties ?? {}).map(([key, s]) => {
       const vakken = (s?.vakken ?? []).filter((v) => v !== vak);
-      if (key === sectie) return [key, { ...s, vakken: [...vakken, vak] }];
+      if (key === sectie)
+        return [key, withTaxonomie({ ...s, vakken: [...vakken, vak] }, vak, chosen)];
       if (vakken.length === (s?.vakken ?? []).length) return [key, s];
-      return [key, { ...s, vakken, combinaties: withoutVak(s?.combinaties, vak) }];
+      const left = { ...s, vakken, combinaties: withoutVak(s?.combinaties, vak) };
+      return [key, withTaxonomie(left, vak, undefined)];
     }),
   );
   return { ...school, secties };
+}
+
+type VakSectie = NonNullable<NonNullable<VakSchool['secties']>[string]>;
+
+/** The sectie with this choice for `vak`; without one the vak has RTTI. */
+function withTaxonomie(
+  s: VakSectie,
+  vak: string,
+  chosen: OpgeslagenTaxonomie | undefined,
+): VakSectie {
+  const { taxonomie, ...rest } = s;
+  const next = { ...taxonomie };
+  delete next[vak];
+  if (chosen !== undefined) next[vak] = chosen;
+  return Object.keys(next).length ? { ...rest, taxonomie: next } : rest;
 }
 
 /** The school without the vak `key` (its sectie and combinations too). */
@@ -304,7 +323,8 @@ export function renameVak<T extends VakSchool>(school: T, from: string, to: stri
         schoolsoorten: s.combinaties?.schoolsoorten ?? [],
         vakken: (s.combinaties?.vakken ?? []).map(name),
       };
-      return [k, { ...s, vakken: name(s.vakken), combinaties }];
+      const renamed = { ...s, vakken: name(s.vakken), combinaties };
+      return [k, withTaxonomie(withTaxonomie(renamed, from, undefined), to, s.taxonomie?.[from])];
     }),
   );
   return { ...school, vakken, secties };

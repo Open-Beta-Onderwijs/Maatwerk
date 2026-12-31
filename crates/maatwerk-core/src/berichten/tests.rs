@@ -143,6 +143,7 @@ fn tag(kind: TagKind, id: &str, label: &str) -> Tag {
         label: label.to_owned(),
         max_points: None,
         rtti: None,
+        niveau: None,
     }
 }
 
@@ -442,11 +443,17 @@ fn the_text_must_match_its_tags_and_not_be_empty() {
     let m = send(with_tags("\u{FFFC}\nregel 2  ", vec![vraag.clone()])).unwrap();
     assert_eq!(m.text, "\u{FFFC}\nregel 2");
     assert_eq!(m.tags, [vraag]);
-    // Points and RTTI are kept only on a vraag tag.
+    // Points and the level are kept only on a vraag tag.
     let mut obs = tag(TagKind::Observatie, "o1", "Eenheden");
     obs.max_points = Some(1.0);
+    obs.niveau = Some("O".into());
     let m = send(with_tags("\u{FFFC}", vec![obs])).unwrap();
-    assert_eq!(m.tags[0].max_points, None);
+    assert_eq!((m.tags[0].max_points, &m.tags[0].niveau), (None, &None));
+    // M6 decision 88: the level of a question in OBIT or Bloom.
+    let mut obit = tag(TagKind::Vraag, "4", "4");
+    obit.niveau = Some("I".into());
+    let m = send(with_tags("\u{FFFC}", vec![obit.clone()])).unwrap();
+    assert_eq!(m.tags, [obit]);
 }
 
 #[test]

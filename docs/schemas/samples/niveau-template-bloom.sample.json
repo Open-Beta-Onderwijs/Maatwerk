@@ -1,0 +1,59 @@
+{
+  "uitleg": {
+    "O": "Uitleg O.",
+    "B": "Uitleg B.",
+    "T": "Uitleg T.",
+    "A": "Uitleg A.",
+    "E": "Uitleg E.",
+    "C": "Uitleg C."
+  },
+  "leeradvies": {
+    "O": {
+      "laag": "Oefen meer.",
+      "midden": "",
+      "hoog": ""
+    },
+    "B": {
+      "laag": "Oefen meer.",
+      "midden": "",
+      "hoog": ""
+    },
+    "T": {
+      "laag": "Oefen meer.",
+      "midden": "",
+      "hoog": ""
+    },
+    "A": {
+      "laag": "Oefen meer.",
+      "midden": "",
+      "hoog": ""
+    },
+    "E": {
+      "laag": "Oefen meer.",
+      "midden": "",
+      "hoog": ""
+    }
+  },
+  "grenswaarden": {
+    "O": {
+      "laag_midden": 40,
+      "midden_hoog": 70
+    },
+    "B": {
+      "laag_midden": 40,
+      "midden_hoog": 70
+    },
+    "T": {
+      "laag_midden": 40,
+      "midden_hoog": 70
+    },
+    "A": {
+      "laag_midden": 40,
+      "midden_hoog": 70
+    },
+    "E": {
+      "laag_midden": 40,
+      "midden_hoog": 70
+    }
+  }
+}

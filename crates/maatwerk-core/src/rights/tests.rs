@@ -665,6 +665,11 @@ fn rtti_template_paths_name_their_vak() {
         rtti_template_vak("templates/rtti/wi_1.json").as_deref(),
         Some("wi")
     );
+    // The texts of OBIT and Bloom have the same rights (M6 decision 85).
+    for path in ["templates/obit/nat_3.json", "Templates/Bloom/nat_3.json"] {
+        assert_eq!(rtti_template_vak(path).as_deref(), Some("nat"));
+    }
+    assert_eq!(rtti_template_vak("templates/geen/nat_3.json"), None);
     assert_eq!(rtti_template_vak("templates/rtti/nat.json"), None);
     assert_eq!(rtti_template_vak("templates/rtti/_3.json"), None);
     assert_eq!(rtti_template_vak("templates/rtti/sub/nat_3.json"), None);
@@ -734,11 +739,20 @@ fn a_bestuur_writes_the_rtti_uitleg_of_every_vak_of_its_sectie() {
     let b = session("gebr-b", Role::Bestuur("wi".into()));
     let text = json!({ "uitleg": {} });
     for file in ["x-wisob_2", "1024_4", "1027_6"] {
-        let rel = RelPath::parse(&format!("templates/rtti/{file}.json")).unwrap();
-        assert!(
-            check_json_write(&s, Some(&b), &rel, Some(&text)).is_ok(),
-            "{file}"
-        );
+        for dir in ["rtti", "obit", "bloom"] {
+            let rel = RelPath::parse(&format!("templates/{dir}/{file}.json")).unwrap();
+            assert!(
+                check_json_write(&s, Some(&b), &rel, Some(&text)).is_ok(),
+                "{dir} {file}"
+            );
+            let docent = session("gebr-d", Role::Docent(Some("wi".into())));
+            assert!(is_forbidden(check_json_write(
+                &s,
+                Some(&docent),
+                &rel,
+                Some(&text)
+            )));
+        }
     }
     let nat = RelPath::parse("templates/rtti/1023_4.json").unwrap();
     assert!(is_forbidden(check_json_write(

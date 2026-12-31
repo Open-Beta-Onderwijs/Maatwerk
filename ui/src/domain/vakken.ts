@@ -6,7 +6,7 @@
 // the mock backend passes its own.
 
 import { categorie, soortKey, type Categorie, type CategorieSchool } from './categories';
-import type { Combinaties, Exam, Group, Vak } from './types';
+import type { Combinaties, Exam, Group, OpgeslagenTaxonomie, Vak } from './types';
 
 /** One sectie of `school.json`, as far as the UI reads it. */
 interface Sectie {
@@ -15,6 +15,8 @@ interface Sectie {
   /** Vak keys, in the order of the lists and filters. */
   vakken?: string[];
   combinaties?: Partial<Combinaties>;
+  /** "Staat voorop" per vak (1.6, M6 decision 86). */
+  taxonomie?: Partial<Record<string, OpgeslagenTaxonomie>>;
 }
 
 export interface VakSchool extends CategorieSchool {
