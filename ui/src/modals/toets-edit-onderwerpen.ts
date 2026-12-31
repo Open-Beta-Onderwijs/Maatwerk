@@ -5,7 +5,9 @@
 // what they hold is `toets-edit-vragen.ts`'s.
 
 import type { NumberedQuestion } from '../domain/question-structure';
-import type { OnderwerpStand } from '../store/onderwerpen';
+import type { Exam } from '../domain/types';
+import { onModalSync } from '../shell/modals';
+import { laadOnderwerpen, type OnderwerpStand } from '../store/onderwerpen';
 import { onderwerpChip, tekenChips, wachtChip } from './onderwerp-chips';
 import { openOnderwerpKiezer } from './onderwerp-kiezer';
 
@@ -19,6 +21,47 @@ export interface OnderwerpBron {
   laad: (ids: readonly string[]) => Promise<OnderwerpStand>;
   /** Calls `fn` when a colleague changed a list or leerlijn. */
   bijWijziging: (fn: () => void) => void;
+}
+
+/** The lists for the vakken that are chosen in the toets window. */
+export function onderwerpBron(
+  dialoog: HTMLElement,
+  exam: Exam,
+  schooljaar: string,
+  nu: { vakken: () => string[]; periode: () => string | number | null | undefined },
+): OnderwerpBron {
+  const jaarlagen = [String(exam.jaarlaag ?? '')];
+  let lijsten: { key: string; stand: Promise<OnderwerpStand> } | null = null;
+  return {
+    in: dialoog,
+    jaarlagen,
+    periode: () => Number(nu.periode()) || null,
+    laad: (ids) => {
+      const vakken = nu.vakken();
+      const key = JSON.stringify(vakken);
+      if (lijsten?.key !== key) {
+        const stand = laadOnderwerpen(
+          {
+            sectie: exam.subject ?? '',
+            vakken,
+            schoolsoorten: exam.schoolsoort ?? [],
+            jaarlagen,
+            schooljaar,
+          },
+          ids,
+        );
+        lijsten = { key, stand };
+        stand.catch(() => (lijsten = null));
+      }
+      return lijsten!.stand;
+    },
+    bijWijziging: (fn) =>
+      onModalSync('other', (ev) => {
+        if (!/^(eindtermen|leerlijn)\//.test(ev.relPath)) return;
+        lijsten = null;
+        fn();
+      }),
+  };
 }
 
 export interface OnderwerpKolomOpties {
