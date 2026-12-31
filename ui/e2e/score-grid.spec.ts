@@ -537,6 +537,14 @@ test.describe('grade override', () => {
     await expect(tip).toHaveCount(0);
     await page.keyboard.press('ArrowUp');
     await expect(tip).toHaveCount(1);
+    // Not while a grade is typed (review M6.1 m2).
+    await page.keyboard.type('75');
+    await expect(page.locator('.score-grid-editor')).toBeFocused();
+    await expect(tip).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    await expect(tip).toHaveCount(1);
     // Another cell, and the pointer takes over.
     await page.keyboard.press('ArrowLeft');
     await expect(tip).toHaveCount(0);

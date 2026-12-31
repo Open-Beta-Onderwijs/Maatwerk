@@ -89,7 +89,7 @@ export function vraagHtml(data: ExamOverviewData): string {
       const title = `${r.label}${r.q.rtti ? ` (${r.q.rtti})` : ''}: ${r.pct ?? '—'}%`;
       return (
         `<div class="xo-q" title="${esc(title)}"><span class="xo-q__label">${esc(r.label)}</span>` +
-        `<span class="xo-q__max">${esc(countText(Number(r.q.max_points ?? 0), 'punt', 'punten'))}</span>${bar(r.pct, color, '')}` +
+        `<span class="xo-q__max">${r.q.max_points == null ? '' : esc(countText(Number(r.q.max_points), 'punt', 'punten'))}</span>${bar(r.pct, color, '')}` +
         `<span class="xo-q__pct">${r.pct == null ? '—' : `${r.pct}%`}</span></div>`
       );
     })

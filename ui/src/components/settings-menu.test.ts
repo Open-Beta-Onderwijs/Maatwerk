@@ -302,6 +302,35 @@ describe('settingsMenu', () => {
         expect(askSave).toHaveBeenCalledTimes(1);
       });
 
+      it.each([true, false])(
+        'the page takes no edits until then (saved: %s; review M6.1 M1)',
+        async (ok) => {
+          const { menu, finish } = await running();
+          const inert = () => menu.pane('a')!.hasAttribute('inert');
+          expect(inert()).toBe(true);
+          finish(ok);
+          await vi.waitFor(() => expect(inert()).toBe(false));
+          expect(menu.isDirty()).toBe(!ok);
+        },
+      );
+
+      it('a save that never ends asks again at every try, so the app can close (review M6.1 m1)', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        try {
+          const answers = ['save', 'discard'];
+          const { menu, askSave } = await running(vi.fn(async () => answers.shift()));
+          const first = menu.resolveLeave();
+          await vi.advanceTimersByTimeAsync(16000);
+          expect(await Promise.race([first, 'waits'])).toBe(false);
+          const second = menu.resolveLeave();
+          await vi.advanceTimersByTimeAsync(8000);
+          expect(await Promise.race([second, 'waits'])).toBe(true);
+          expect(askSave).toHaveBeenCalledTimes(2);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
       it('a save that hangs does not keep the app open, and no second one starts', async () => {
         vi.useFakeTimers({ toFake: ['setTimeout'] });
         try {

@@ -198,7 +198,8 @@ export async function renderInstellingen(
           const result = part.collect(latest);
           if ('problem' in result) {
             toast(result.problem, 'error');
-            result.input.focus();
+            // Once the page takes input again: it is inert while it saves (settings-menu.ts).
+            requestAnimationFrame(() => result.input.focus());
             return false;
           }
           try {

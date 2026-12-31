@@ -162,6 +162,7 @@ for later, without a milestone.
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
   features behind them.
+- **"1 / 1 punten" on the rapport (review M6.1 n3):** `crates/maatwerk-core/assets/templates/rapport.typ`, for a toets of one point in all.
 
 ### Platform, release and dependencies
 
@@ -198,6 +199,8 @@ for later, without a milestone.
 
 ### Code health
 
+- **An edit while RTTI-uitleg saves for another vak (found by reading, M6.1):** `switchVak` in `ui/src/screens/instellingen/rtti-uitleg.ts` saves and
+  then loads the other vak; what is typed in between is lost. Make the fields inert there too, as `settings-menu.ts` does since M6.1.
 - _M6.3._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
   save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
   cannot be put right by choosing that; an exam with more than 20 runs of questions gets the last label more than once at a change.

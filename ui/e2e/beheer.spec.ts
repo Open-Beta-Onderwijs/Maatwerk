@@ -725,6 +725,17 @@ test('School: Opslaan saves the name once, without a conflict', async ({ page })
   await expect(page.locator('.toast', { hasText: /gewijzigd|mislukt/ })).toHaveCount(0);
 });
 
+test('Instellingen: a wrong number is not saved, and its field has the focus', async ({ page }) => {
+  await adminSettings(page, 'programma');
+  const field = page.locator('#inst-compileTimeoutSeconds');
+  await field.fill('0');
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.toast').last()).toContainText('Tijdslimiet compileren');
+  await expect(field).toBeFocused();
+  await page.keyboard.type('5');
+  await expect(field).toHaveValue(/5/);
+});
+
 // Review 53b M1, M3: a page saves only its own fields over the newest file.
 test('Instellingen: two pages of one file save one after the other; another PC keeps its change', async ({
   page,

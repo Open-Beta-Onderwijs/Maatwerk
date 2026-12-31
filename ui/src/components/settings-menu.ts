@@ -95,7 +95,12 @@ export const SECTIE_SETTINGS = 'instellingen-sectie';
 /** How long leaving waits for a save that runs (as the window close, services/quit-guard.ts). */
 const SAVE_WAIT_MS = 8000;
 
-const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+/** Whether `running` saved within `SAVE_WAIT_MS`. */
+const waitFor = (running: Promise<boolean>) =>
+  Promise.race([
+    running,
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), SAVE_WAIT_MS)),
+  ]);
 
 const remembered = new Map<string, string>();
 
@@ -286,6 +291,9 @@ export function settingsMenu(
     if (!handle) return true;
     setBusy(saveBtn, true);
     cancelBtn.disabled = true;
+    // What is typed now would be in no save, and lost without a question (review M6.1 M1).
+    const body = paneBody(id);
+    body?.toggleAttribute('inert', true);
     try {
       const ok = await handle.save();
       if (ok) {
@@ -301,6 +309,7 @@ export function settingsMenu(
     } finally {
       setBusy(saveBtn, false);
       cancelBtn.disabled = false;
+      body?.toggleAttribute('inert', false);
     }
   }
 
@@ -308,11 +317,12 @@ export function settingsMenu(
   async function settleNow(): Promise<boolean> {
     // A save that hangs must not keep the app open: after a while the question comes after all.
     const running = saving.get(current);
-    if (running) await Promise.race([running, pause(SAVE_WAIT_MS)]);
+    if (running) await waitFor(running);
     if (!dirty.has(current)) return true;
     const choice = await askSave(find(current)!.label);
     if (choice === 'cancel') return false;
-    if (choice === 'save') return save(current);
+    // The same for the save chosen here: after a while the caller stays, and may try again.
+    if (choice === 'save') return waitFor(save(current));
     await discard(current);
     return true;
   }

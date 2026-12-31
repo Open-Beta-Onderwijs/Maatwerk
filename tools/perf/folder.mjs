@@ -3,7 +3,7 @@
 //   - 60 more onderwerpen in the lists of natuurkunde, linked to every question of natuurkunde;
 //   - 120 more opdrachten of natuurkunde with three onderwerpen each;
 //   - a third school year, that of today: the newest one again, under another name.
-// Synthetic, and the same every time. Then seal it with `maatwerk-cli encrypt`.
+// Synthetic; the same every time, but for the name of the third year. Then seal it with `maatwerk-cli encrypt`.
 //
 //   node tools/perf/folder.mjs <new folder>
 

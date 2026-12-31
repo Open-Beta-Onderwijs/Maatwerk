@@ -174,9 +174,10 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       const tips = installGradeTips(el, (_, cell) => overriddenTip(cell));
       onModalCleanup(tips);
       // The cell selected with the keys has it too; the grid handled the key before this. Not while the
-      // focus is in the menu of the cell.
+      // focus is in the menu of the cell, or a grade is typed.
       el.addEventListener('keydown', () => {
-        const grid = document.activeElement?.closest('.score-grid');
+        const at = document.activeElement;
+        const grid = at?.matches('.score-grid-editor') ? null : at?.closest('.score-grid');
         tips.point(grid?.querySelector<HTMLElement>('td.current') ?? null);
       });
 
