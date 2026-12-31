@@ -6,9 +6,16 @@
 
 import type { HistoryEntry } from './attempts';
 import { coreCall } from './core';
-import { recordFor, type Points, type RttiCategory, type RttiPoints } from './grades';
+import {
+  recordFor,
+  type NiveauStand,
+  type Points,
+  type RttiCategory,
+  type RttiPoints,
+  type TaxonomieMetNiveaus,
+} from './grades';
 import { forGrading } from './po';
-import type { Exam, Group, Question, QuestionScores, ScoreRecord } from './types';
+import type { Exam, Group, Niveau, Question, QuestionScores, ScoreRecord } from './types';
 
 export interface Stats {
   n: number;
@@ -61,9 +68,15 @@ export const scorePoints = (value: unknown, max: number): number | null =>
 export const statsOfAverages = (averages: number[], fmt?: AverageFormat): Stats | null =>
   coreCall('statsOfAverages', averages, fmt ?? null);
 
-/** The weighted year average over one year's tests, unrounded (decision 9). */
-export const yearAverage = (exams: Exam[], rec: ScoreRecord | null | undefined): number | null =>
-  coreCall('yearAverage', exams.map(forGrading), recordFor(rec, exams));
+/**
+ * The weighted year average over one year's tests, unrounded (decision 9). `niveau`: the level whose
+ * marks count (M6 decision 76), here and below; absent: of two marks the lower level.
+ */
+export const yearAverage = (
+  exams: Exam[],
+  rec: ScoreRecord | null | undefined,
+  niveau?: Niveau,
+): number | null => coreCall('yearAverage', exams.map(forGrading), recordFor(rec, exams), niveau);
 
 /** The SE average over a student's history of all years, unrounded (decision 10). */
 export const seAverage = (history: HistoryEntry[], exams: Exam[]): number | null =>
@@ -80,11 +93,13 @@ export const seAverage = (history: HistoryEntry[], exams: Exam[]): number | null
 export const yearAverageMany = (
   exams: Exam[],
   recs: readonly (ScoreRecord | null | undefined)[],
+  niveaus?: readonly (Niveau | undefined)[],
 ): (number | null)[] =>
   coreCall(
     'yearAverageMany',
     exams.map(forGrading),
     recs.map((rec) => recordFor(rec, exams)),
+    niveaus,
   );
 
 /**
@@ -159,12 +174,34 @@ export interface QuestionStat {
 export const questionStats = (attempts: StatAttempt[]): QuestionStat[] =>
   coreCall('questionStats', attempts);
 
-/** RTTI points per grade group, pooled over normal questions. */
+/** RTTI points per grade group, pooled over normal questions; other taxonomieen are not in it. */
 export const rttiByGradeGroup = (attempts: StatAttempt[]): RttiPoints[] =>
   coreCall('rttiByGradeGroup', attempts);
 
 /** RTTI points pooled over a student's attempts (decision 7). */
 export const pooledRtti = (history: HistoryEntry[]): RttiPoints => coreCall('pooledRtti', history);
+
+export interface PooledNiveaus {
+  taxonomie: TaxonomieMetNiveaus;
+  niveaus: NiveauStand[];
+}
+
+/**
+ * The points per level pooled over a student's attempts, apart for every taxonomie (M6 decision
+ * 53), in the order RTTI, OBIT, Bloom. A taxonomie in which nothing was measured is left out.
+ */
+export const pooledNiveaus = (history: HistoryEntry[]): PooledNiveaus[] =>
+  coreCall('pooledNiveaus', history);
+
+export interface NiveausPerGradeGroup {
+  taxonomie: TaxonomieMetNiveaus;
+  /** One list of levels per grade group. */
+  groepen: NiveauStand[][];
+}
+
+/** {@link rttiByGradeGroup}, apart for every taxonomie as in {@link pooledNiveaus}. */
+export const niveausByGradeGroup = (attempts: StatAttempt[]): NiveausPerGradeGroup[] =>
+  coreCall('niveausByGradeGroup', attempts);
 
 /**
  * The tests in a student's RTTI Gem.: those of a school year without the diagnostic ones (decision
@@ -272,11 +309,20 @@ export interface RapportCategory {
   share: number | null;
 }
 
-/** The rapport's RTTI numbers: an empty question is 0 of its max here (decision 24). */
+/**
+ * The rapport's RTTI numbers: an empty question is 0 of its max here (decision 24). Empty for a
+ * toets with another taxonomie: {@link rapportNiveaus} has every level.
+ */
 export const rapportTotals = (
-  exam: Pick<Exam, 'id' | 'kind' | 'questions'>,
+  exam: Pick<Exam, 'id' | 'kind' | 'questions' | 'taxonomie'>,
   scores: QuestionScores,
 ): Record<RttiCategory, RapportCategory> => coreCall('rapportTotals', exam, scores);
+
+/** The rapport's numbers per level of the toets, from low to high. */
+export const rapportNiveaus = (
+  exam: Pick<Exam, 'id' | 'kind' | 'questions' | 'taxonomie'>,
+  scores: QuestionScores,
+): (RapportCategory & { niveau: string })[] => coreCall('rapportNiveaus', exam, scores);
 
 /** The rapport histogram's 12 counts; null below 10 grades. */
 export const rapportBins = (grades: number[]): number[] | null => coreCall('rapportBins', grades);
@@ -335,17 +381,21 @@ export const trend = (
   exams: Exam[],
   rec: ScoreRecord | null | undefined,
   fmt?: AverageFormat,
-): Trend | null => coreCall('trend', exams.map(forGrading), recordFor(rec, exams), fmt ?? null);
+  niveau?: Niveau,
+): Trend | null =>
+  coreCall('trend', exams.map(forGrading), recordFor(rec, exams), fmt ?? null, niveau);
 
 /** `trend` for many students at once (decision 40 of M1.1). */
 export const trendMany = (
   exams: Exam[],
   recs: readonly (ScoreRecord | null | undefined)[],
   fmt?: AverageFormat,
+  niveaus?: readonly (Niveau | undefined)[],
 ): (Trend | null)[] =>
   coreCall(
     'trendMany',
     exams.map(forGrading),
     recs.map((rec) => recordFor(rec, exams)),
     fmt ?? null,
+    niveaus,
   );

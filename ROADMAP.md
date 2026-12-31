@@ -188,17 +188,23 @@ for later, without a milestone.
 
 ### Robustness and performance
 
-- **A student in two groepen of one toets has two rows in Scores invoeren, and they do not follow each other (found 2026-12-31, M6.1; older than M6):**
+- _M6.3._ **A student in two groepen of one toets has two rows in Scores invoeren, and they do not follow each other (found 2026-12-31, M6.1; older than M6):**
   own input refreshes only the row it was typed in (`ui/src/screens/scores/group-grid.ts`; the changes of a colleague do reach every row, through
   `session.rowUpdaters`). Seen in the mock build: a score changed from 4 to 1 in the first groep; the second keeps 4 and the old grade. Typing 4 there
-  is **not saved** ("unchanged"), and overwriting the grade there stores the old computed grade beside it (`berekend`). Proposed for M6.3, which
-  changes this screen, or earlier; the user decides.
+  is **not saved** ("unchanged"), and overwriting the grade there stores the old computed grade beside it (`berekend`). In M6.3 (user,
+  2026-12-31, M6 decision 90): the app does not refuse it; both rows always show and use the same scores and overwritten grades, or one row is
+  greyed out with a message, whichever is simplest and reliable.
 - **The first visit of Opdrachten and Instellingen (measured 2026-12-31, M6.1 j):** on a large folder 118 to 153 ms for Opdrachten (133 opdrachten with
   onderwerpen) and about 0,5 s for Instellingen as the admin; the budget is 100 ms. Later visits of Opdrachten are within it. Neither is profiled (`docs/perf.md`,
   "Onderwerpen and combinations").
 
+- **The average of a student with two vakken of one sectie at different levels (review M6.2 M1, the rest):** `StudentNumbers.average` and the trend over
+  both vakken together take one level for every toets, because `year_average_at` and `trend_at` (`maatwerk-grades`) take one. Each toets, the bars and
+  the average per vak (`byVak`) have the right mark. Rare; accepted for now (M6 decision 93).
+
 ### Code health
 
+- **M6.2 n1:** `compute()` in `crates/maatwerk-core/src/numbers/compute.rs` is some 340 lines; split it in students, per vak and groups.
 - **An edit while RTTI-uitleg saves for another vak (found by reading, M6.1):** `switchVak` in `ui/src/screens/instellingen/rtti-uitleg.ts` saves and
   then loads the other vak; what is typed in between is lost. Make the fields inert there too, as `settings-menu.ts` does since M6.1.
 - _M6.3._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
@@ -243,8 +249,6 @@ with the code it touches; take a note out once it is done.
 - `crates/maatwerk-core/src/rights/scores.rs`: **review 1.0 n9:** each score save decrypts the year's groups of every vak; milliseconds on a
   local copy.
 - `crates/maatwerk-cli/`: `typst compile` has no time limit, and `render-serve` drops warnings in batch answers (developer tools only).
-- _M6.2._ `crates/maatwerk-core/src/validate.rs`: **54a n6:** Gegevenscontrole does not name a `berichten-gelezen/<id>.json` whose gebruiker was
-  removed (an orphan read-state file).
 - `ui/e2e/readme-shots.spec.ts` and its images: **M1.1 n6:** the README PNGs are not optimised (there is no PNG tool in the project).
 - _M6.5._ `tools/fixtures/generate.test.mjs`, `demo.test.mjs`: **M1.1 n7:** `npm test` generates the `demo` fixture twice; a shared temp tree
   halves it.

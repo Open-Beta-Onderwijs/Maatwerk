@@ -31,7 +31,7 @@ vak of a login, group, exam and rubric is the sectie key.
 How a file belongs to a vak: exams, groups and rubrics by `subject`; observaties by
 `subjects[]`, opdrachten by `vakken[]` (both can name several vakken; every file in an opdracht
 folder follows its `opdracht.json`); score files by the path, `<year>/scores/<vak>/<id>.json`;
-RTTI templates by the file name (`templates/rtti/<vakcode>_<jaar>.json`, the sectie of that vakcode);
+RTTI templates by the file name (`templates/rtti/<vakcode>_<jaar>.json`, from 1.6 also `obit/` and `bloom/`, the sectie of that vakcode);
 berichten by their thread's exam, opdracht or rubric.
 
 ## Reading
@@ -108,7 +108,7 @@ the list of files that do not open (`tampered_files`).
 | own photo `afbeeldingen/<own id>.*`     | yes                                              | yes                                      | yes       | -            |
 | other photos, school logo and watermerk | -                                                | -                                        | yes       | -            |
 | students (`students-<year>.json`)       | -                                                | -                                        | yes       | -            |
-| `school.json` (incl. secties, gast)     | -                                                | two settings of the own sectie ¹¹        | yes ¹¹    | -            |
+| `school.json` (incl. secties, gast)     | -                                                | settings of the own sectie ¹¹            | yes ¹¹    | -            |
 | eindtermen and leerlijn (1.5)           | -                                                | of the vakken of the sectie ¹³           | yes ¹³    | -            |
 | `instellingen.json`                     | -                                                | -                                        | yes       | -            |
 | restore from snapshot, accept a stamp   | -                                                | -                                        | yes       | -            |
@@ -135,9 +135,9 @@ file restore on the start-up error screen.
 10. `rights::ADMIN_USER_FIELDS` (names, vakken, actief, isAdmin, colour, schoolsoort) only by the
     admin; the PIN fields only by the PIN flows.
 11. M3 decisions 57 and 61 (1.3): of `school.json` the bestuur changes only
-    `secties.<own>.combinaties` and `combinatiesBevestigd`, and from 1.5 `onderwerpTelling` (M5
-    decision 50). A write by anyone, the admin too, that adds a problem to the vakken or secties (`vakken::model::problems`, such as wiskunde A with
-    wiskunde D in one combination, or a `periodes` that is not 1-5) is refused with
+    `secties.<own>.combinaties` and `combinatiesBevestigd`, from 1.5 `onderwerpTelling` (M5
+    decision 50), and from 1.6 `taxonomie` (M6 decision 86). A write by anyone, the admin too, that adds a problem to the vakken or secties (`vakken::model::problems`, such as wiskunde A with
+    wiskunde D in one combination, a `periodes` that is not 1-5, or an unknown taxonomie) is refused with
     `invalid_argument`. Fewer periodes than the exams of this year need: `edit_locked` (`edit-locks.md` 2.8).
 
 12. M3 decision 90: a change of the combinations that touches toetsnummers goes through

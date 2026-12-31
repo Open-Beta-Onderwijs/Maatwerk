@@ -48,7 +48,7 @@ pub enum Kind {
     Rubric,
     /// A file in `opdrachten/<id>/`: the id, and whether it is `opdracht.json`.
     Opdracht { id: String, json: bool },
-    /// `templates/rtti/<vakcode>_<jaar>.json`: the vakcode.
+    /// `templates/rtti/<vakcode>_<jaar>.json`, also of OBIT and Bloom: the vakcode.
     Rtti(String),
     /// `eindtermen/<vak>_<soort>.json`: the vak.
     Eindtermen(String),
@@ -536,8 +536,8 @@ pub(super) fn check_other_write(
 }
 
 /// `school.json` is the admin's; the bestuur of a sectie changes the combinations of that sectie
-/// and accepts them (M3 decision 57), and how a question with several onderwerpen counts (M5
-/// decision 51), once the school has the vakken of 1.3. Nobody writes vakken
+/// and accepts them (M3 decision 57), how a question with several onderwerpen counts (M5
+/// decision 51) and which taxonomie comes first (M6 decision 86), once the school has the vakken of 1.3. Nobody writes vakken
 /// or secties with a problem that was not there yet, such as two vakken a student can take
 /// together in one combination (M3 decision 61), or takes the vakken away: the school would read
 /// as one of 1.2.
@@ -548,7 +548,12 @@ fn check_school_write(
     new: Option<&Value>,
 ) -> Result<()> {
     use crate::vakken::model::{MAX_OWN_KEY, has_vakken, problems};
-    const BESTUUR_FIELDS: [&str; 3] = ["combinaties", "combinatiesBevestigd", "onderwerpTelling"];
+    const BESTUUR_FIELDS: [&str; 4] = [
+        "combinaties",
+        "combinatiesBevestigd",
+        "onderwerpTelling",
+        "taxonomie",
+    ];
 
     let old = storage.read_json(rel)?;
     if *role != Role::Beheer {
@@ -575,7 +580,7 @@ fn check_school_write(
         if !allowed {
             return Err(forbidden(
                 "Alleen de beheerder mag dit wijzigen; de sectievoorzitter of -secretaris wijzigt \
-                 alleen de combinaties en de onderwerptelling van de eigen sectie.",
+                 alleen de combinaties, de onderwerptelling en de taxonomie van de eigen sectie.",
             ));
         }
     }

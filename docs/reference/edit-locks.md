@@ -166,7 +166,8 @@ loose.
 
 - A vak that a group, exam, observatie or opdracht of any year names is not removed and does not
   leave its sectie (M3 decision 70). A vak without a sectie can always get one.
-- An own vak (`x-…`) with an RTTI-uitleg or leeradvies text for any jaarlaag (`templates/rtti/`) is
+- An own vak (`x-…`) with an RTTI-uitleg or leeradvies text for any jaarlaag (`templates/rtti/`,
+  from 1.6 also `obit/` and `bloom/`) is
   not removed and keeps its code (M3 decision 96); its sectie, name and other fields stay free. A
   file without a text does not count, so emptying the fields in Instellingen releases it. For a
   jaarlaag the vak no longer has, the refusal says that the vak has to get it back first.
@@ -326,7 +327,7 @@ year)`. Commands `exam_has_data`, `students_with_data`; the UI's `examHasScores`
 4. **Exams** (2.3, 2.4, 10 m6): deleting an exam with data or with herkansingen; removing a
    question id while the exam has data; a PO's jaarlaag, schoolsoort, subcategorie or `rubric_id`
    changed while its family has data.
-5. **Families** (decision 5): family fields are `type`, `diagnostic`, `weging`, `weging_se`,
+5. **Families** (decision 5): family fields are `type`, `diagnostic`, `weging`, `weging_se`, `taxonomie` (1.6),
    `periode`, `jaarlaag`, `schoolsoort`, `subject`, `subcategory`, `kind`, `rubric_id`; an
    attempt keeps every observatie of its original and may keep its own older ones, never gain
    new ones (`resitObsIds`). A direct write that changes a family field of a family member, or an

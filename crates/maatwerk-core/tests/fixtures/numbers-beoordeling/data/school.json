@@ -1,0 +1,141 @@
+{
+  "naam": "Synthetische School",
+  "schoolsoort": [
+    "Havo",
+    "Vwo"
+  ],
+  "minAppVersion": "1.6.0",
+  "vakken": {
+    "1024": {
+      "naam": "Wiskunde A",
+      "codes": {
+        "havoVwo": "1024"
+      },
+      "jaarlagen": [
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "letter": "A",
+      "csv": [
+        "wa",
+        "wia",
+        "wisa"
+      ]
+    },
+    "1025": {
+      "naam": "Wiskunde B",
+      "codes": {
+        "havoVwo": "1025"
+      },
+      "jaarlagen": [
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "letter": "B",
+      "csv": [
+        "wb",
+        "wib",
+        "wisb"
+      ]
+    },
+    "1026": {
+      "naam": "Wiskunde C",
+      "codes": {
+        "havoVwo": "1026"
+      },
+      "jaarlagen": [
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Vwo"
+      ],
+      "letter": "C",
+      "csv": [
+        "wc",
+        "wic",
+        "wisc"
+      ]
+    },
+    "1027": {
+      "naam": "Wiskunde D",
+      "codes": {
+        "havoVwo": "1027"
+      },
+      "jaarlagen": [
+        "4",
+        "5",
+        "6"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "letter": "D",
+      "csv": [
+        "wd",
+        "wid",
+        "wisd"
+      ]
+    },
+    "x-wisob": {
+      "naam": "Wiskunde onderbouw",
+      "jaarlagen": [
+        "1",
+        "2",
+        "3"
+      ],
+      "schoolsoorten": [
+        "Havo",
+        "Vwo"
+      ],
+      "csv": [
+        "wiskunde",
+        "wis",
+        "wi"
+      ]
+    }
+  },
+  "secties": {
+    "wi": {
+      "voorzitter": "gebr-1756713700001",
+      "secretaris": null,
+      "gast": false,
+      "naam": "Wiskunde",
+      "emoji": "📐",
+      "vakken": [
+        "x-wisob",
+        "1024",
+        "1025",
+        "1026",
+        "1027"
+      ],
+      "combinaties": {
+        "schoolsoorten": [
+          [
+            "Havo",
+            "Vwo"
+          ]
+        ],
+        "vakken": []
+      },
+      "combinatiesBevestigd": true,
+      "taxonomie": {
+        "1025": "bloom",
+        "1026": "geen",
+        "x-wisob": "obit"
+      }
+    }
+  }
+}

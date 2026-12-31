@@ -3,6 +3,12 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
+## 1.6.0 (31 december 2026)
+
+- Bij een overschreven cijfer in het overzicht van een toets zie je nu het **berekende cijfer** als je
+  het aanwijst.
+- Een melding staat niet meer over de knop Opslaan heen.
+
 ## 1.5.0 (25 december 2026)
 
 - In Instellingen › **Eindtermen** staan de onderwerpen van je sectie, onder de domeinen van het

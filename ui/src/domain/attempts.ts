@@ -6,7 +6,7 @@
 import { coreCall } from './core';
 import { hasGradeData, recordFor } from './grades';
 import { forGrading, isPo, rubricOf } from './po';
-import type { Exam, Override, PoGrading, QuestionScores, ScoreRecord } from './types';
+import type { Exam, Niveau, Override, PoGrading, QuestionScores, ScoreRecord } from './types';
 
 /** One attempt in a student's history (getStudentHistory). */
 export interface HistoryEntry {
@@ -15,6 +15,8 @@ export interface HistoryEntry {
   override?: Override;
   /** A PO's `po[examId]`: its bonus/malus lines count (decision 28). */
   po?: PoGrading;
+  /** Which of two marks counts (M6 decision 80); absent: the lower level. */
+  niveau?: Niveau;
 }
 
 /** The best attempt of one student for a parent exam and its resits. */
@@ -75,11 +77,13 @@ export interface BestGrade {
 
 /**
  * bestAttempt's attempt and grade for many students in one call into the rules (perf hotfix
- * 0.24.1); records without data for any attempt are not sent.
+ * 0.24.1); records without data for any attempt are not sent. `niveaus`: per record the level whose
+ * marks count (M6 decision 76); absent: of two marks the lower level.
  */
 export function bestAttemptMany(
   recs: readonly (ScoreRecord | null | undefined)[],
   attempts: Exam[],
+  niveaus?: readonly (Niveau | undefined)[],
 ): (BestGrade | null)[] {
   const out: (BestGrade | null)[] = recs.map(() => null);
   const send: number[] = [];
@@ -91,6 +95,7 @@ export function bestAttemptMany(
     'bestAttemptMany',
     send.map((i) => recordFor(recs[i], attempts)),
     attempts.map(forGrading),
+    niveaus && send.map((i) => niveaus[i] ?? null),
   );
   const byId = new Map(attempts.map((e) => [e.id, e]));
   send.forEach((i, k) => {
@@ -103,11 +108,13 @@ export function bestAttemptMany(
 
 /**
  * The attempt with the highest grade (override included) among `attempts` (the parent first, then
- * its resits); the earliest wins a tie. Null when no attempt has a grade.
+ * its resits); the earliest wins a tie. Null when no attempt has a grade. `niveau`: the level whose
+ * marks count; absent: of two marks the lower level.
  */
 export function bestAttempt(
   rec: ScoreRecord | null | undefined,
   attempts: Exam[],
+  niveau?: Niveau,
 ): BestEntry | null {
   // Without scores or an override no attempt has a grade: no trip into the rules.
   if (!attempts.some((e) => hasGradeData(rec, e.id))) return null;
@@ -115,6 +122,7 @@ export function bestAttempt(
     'bestAttempt',
     recordFor(rec, attempts),
     attempts.map(forGrading),
+    niveau,
   );
   const exam = best && attempts.find((e) => e.id === best.examId);
   if (!best || !exam) return null;

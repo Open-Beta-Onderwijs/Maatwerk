@@ -1606,6 +1606,30 @@ fn a_berichten_read_state_file_is_known() {
     );
 }
 
+/// Note 54a n6: the read state of a gebruiker who was removed.
+#[test]
+fn a_read_state_without_its_gebruiker_is_told() {
+    let (_tmp, data) = copy();
+    fs::create_dir_all(data.join("berichten-gelezen")).unwrap();
+    for id in ["admin", "gebr-weg"] {
+        let path = data.join(format!("berichten-gelezen/{id}.json"));
+        fs::write(path, r#"{"gelezen":{}}"#).unwrap();
+    }
+    let report = check(&data).unwrap();
+    let told = |id: &str| -> Vec<String> {
+        issues_for(&report, &format!("berichten-gelezen/{id}.json"))
+            .iter()
+            .filter(|i| i.kind != IssueKind::Stamp)
+            .map(|i| i.message.clone())
+            .collect()
+    };
+    assert_eq!(told("admin"), [] as [&str; 0]);
+    assert_eq!(
+        told("gebr-weg"),
+        ["Gelezen berichten van gebruiker gebr-weg, die niet bestaat"]
+    );
+}
+
 /// M2.1 (data format: `pinTemporary`, an additive field): the golden folder with a second admin
 /// made through the core, with a temporary PIN, validates without an issue for that file.
 #[test]

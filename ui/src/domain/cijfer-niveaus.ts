@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Which of two marks counts for a student (M6 decisions 50 and 80 to 84). The rules are in Rust
+// (crates/maatwerk-grades/src/groups.rs); this file only gives them types.
+
+import { coreCall } from './core';
+import type { Results } from './grades';
+import { forGrading } from './po';
+import type { Exam, Group, Niveau, StudentId } from './types';
+
+/** The levels that a student has numbers for, the lower first. */
+interface StudentNiveaus {
+  /** Those of the averages over the exams; fewer than two: one average. */
+  gemiddelden: Niveau[];
+  /** Per exam those of the student's marks; empty for an exam with one mark. */
+  cijfers: Niveau[][];
+}
+
+/** `groups`: the classes that count, those of the vak in that school year. */
+export const niveausMany = (
+  students: readonly { id: StudentId; schoolsoort?: string[] }[],
+  groups: readonly Pick<Group, 'schoolsoort' | 'student_ids'>[],
+  exams: Exam[],
+): StudentNiveaus[] => coreCall('niveausMany', students, groups, exams.map(forGrading));
+
+/** The levels of a class, the lower first. */
+export const schoolsoortNiveaus = (schoolsoorten: string[]): Niveau[] =>
+  coreCall('schoolsoortNiveaus', schoolsoorten);
+
+/** Of these levels the one that counts when seen as `seen`: the nearest; null without a level. */
+export const niveauSeenAs = (niveaus: readonly Niveau[], seen: Niveau): Niveau | null =>
+  coreCall('niveauSeenAs', niveaus, seen);
+
+/** The grade that counts at a level; without one, of two marks the lower. */
+export function gradeAt(res: Results, niveau: Niveau | undefined): number | null {
+  if (!res.cijfers || !niveau) return res.grade;
+  const nearest = niveauSeenAs(
+    res.cijfers.map((c) => c.niveau),
+    niveau,
+  );
+  return res.cijfers.find((c) => c.niveau === nearest)?.grade ?? null;
+}

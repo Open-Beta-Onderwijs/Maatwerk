@@ -3,17 +3,19 @@
 // (docs/reference/data-files-v3.md). No real student data: every name is
 // assembled from the lists below with a seeded PRNG.
 //
-//   node tools/fixtures/generate.mjs <tiny|school|demo> <outDir> [--format 1.2]
+//   node tools/fixtures/generate.mjs <tiny|school|demo|beoordeling> <outDir> [--format 1.2]
 //
 // `--format 1.2` writes the format before the vakcodes (old-format.mjs), for the migration tests.
 // The same name always produces byte-identical files (tools/fixtures/manifest.json). `demo` is
 // the public demo's school (tools/fixtures/demo.mjs, PLAN.md M1.1), `school` a whole school with five
-// secties (tools/fixtures/school.mjs); the years of `tiny` are made here.
+// secties (tools/fixtures/school.mjs), `beoordeling` a class havo/vwo with every taxonomie and cijferbepaling
+// (tools/fixtures/beoordeling.mjs); the years of `tiny` are made here.
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateBeoordeling } from './beoordeling.mjs';
 import { copyFile, examId, groupId, meta, prng, writeJson, writeText } from './common.mjs';
 import { generateDemo } from './demo.mjs';
 import { linkExam, linkOpdracht, schoolSettings, writeEindtermen } from './eindtermen.mjs';
@@ -566,10 +568,11 @@ function tinyYear(p, r, observaties, opdrachten, secties) {
 
 export function generate(name, root) {
   if (name === 'demo') return generateDemo(root).root;
+  if (name === 'beoordeling') return generateBeoordeling(root);
   const p = PROFILES[name];
   if (!p)
     throw new Error(
-      `unknown fixture '${name}' (expected ${[...Object.keys(PROFILES), 'demo'].join(', ')})`,
+      `unknown fixture '${name}' (expected ${[...Object.keys(PROFILES), 'demo', 'beoordeling'].join(', ')})`,
     );
   const r = prng(p.seed);
   fs.mkdirSync(root, { recursive: true });
@@ -674,7 +677,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const [name, out, option, format] = process.argv.slice(2);
   if (!name || !out || (option && (option !== '--format' || format !== '1.2'))) {
     console.error(
-      'usage: node tools/fixtures/generate.mjs <tiny|school|demo> <outDir> [--format 1.2]',
+      'usage: node tools/fixtures/generate.mjs <tiny|school|demo|beoordeling> <outDir> [--format 1.2]',
     );
     process.exit(2);
   }

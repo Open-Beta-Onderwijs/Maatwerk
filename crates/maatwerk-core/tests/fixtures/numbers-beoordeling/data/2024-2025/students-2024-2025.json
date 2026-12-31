@@ -1,0 +1,38 @@
+{
+  "students": [
+    {
+      "id": "916011",
+      "voornaam": "Ivo",
+      "tussenvoegsel": "van",
+      "achternaam": "Eshuis",
+      "stamklas": "2v",
+      "geslacht": "V",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916013",
+      "voornaam": "Abel",
+      "tussenvoegsel": "",
+      "achternaam": "Bergsma",
+      "stamklas": "2v",
+      "geslacht": "M",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916014",
+      "voornaam": "Guus",
+      "tussenvoegsel": "",
+      "achternaam": "Dijkgraaf",
+      "stamklas": "2v",
+      "geslacht": "M",
+      "jaarlaag": "2",
+      "schoolsoort": []
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maatwerk.invalid/schemas/niveau-template.schema.json",
+  "title": "templates/<obit|bloom>/<vak>_<jaarlaag>.json",
+  "description": "1.6 (M6 decisions 55 and 85): explanation and advice per level of OBIT or Bloom, as templates/rtti/. leeradvies and grenswaarden have every level but the highest.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/obit"
+    },
+    {
+      "$ref": "#/$defs/bloom"
+    }
+  ],
+  "$defs": {
+    "obit": {
+      "type": "object",
+      "required": ["uitleg", "leeradvies", "grenswaarden"],
+      "properties": {
+        "uitleg": {
+          "type": "object",
+          "required": ["O", "B", "I", "T"],
+          "additionalProperties": false,
+          "properties": {
+            "O": {
+              "type": "string"
+            },
+            "B": {
+              "type": "string"
+            },
+            "I": {
+              "type": "string"
+            },
+            "T": {
+              "type": "string"
+            }
+          }
+        },
+        "leeradvies": {
+          "type": "object",
+          "required": ["O", "B", "I"],
+          "additionalProperties": false,
+          "properties": {
+            "O": {
+              "$ref": "#/$defs/advies"
+            },
+            "B": {
+              "$ref": "#/$defs/advies"
+            },
+            "I": {
+              "$ref": "#/$defs/advies"
+            }
+          }
+        },
+        "grenswaarden": {
+          "type": "object",
+          "required": ["O", "B", "I"],
+          "additionalProperties": false,
+          "properties": {
+            "O": {
+              "$ref": "#/$defs/grens"
+            },
+            "B": {
+              "$ref": "#/$defs/grens"
+            },
+            "I": {
+              "$ref": "#/$defs/grens"
+            }
+          }
+        }
+      }
+    },
+    "bloom": {
+      "type": "object",
+      "required": ["uitleg", "leeradvies", "grenswaarden"],
+      "properties": {
+        "uitleg": {
+          "type": "object",
+          "required": ["O", "B", "T", "A", "E", "C"],
+          "additionalProperties": false,
+          "properties": {
+            "O": {
+              "type": "string"
+            },
+            "B": {
+              "type": "string"
+            },
+            "T": {
+              "type": "string"
+            },
+            "A": {
+              "type": "string"
+            },
+            "E": {
+              "type": "string"
+            },
+            "C": {
+              "type": "string"
+            }
+          }
+        },
+        "leeradvies": {
+          "type": "object",
+          "required": ["O", "B", "T", "A", "E"],
+          "additionalProperties": false,
+          "properties": {
+            "O": {
+              "$ref": "#/$defs/advies"
+            },
+            "B": {
+              "$ref": "#/$defs/advies"
+            },
+            "T": {
+              "$ref": "#/$defs/advies"
+            },
+            "A": {
+              "$ref": "#/$defs/advies"
+            },
+            "E": {
+              "$ref": "#/$defs/advies"
+            }
+          }
+        },
+        "grenswaarden": {
+          "type": "object",
+          "required": ["O", "B", "T", "A", "E"],
+          "additionalProperties": false,
+          "properties": {
+            "O": {
+              "$ref": "#/$defs/grens"
+            },
+            "B": {
+              "$ref": "#/$defs/grens"
+            },
+            "T": {
+              "$ref": "#/$defs/grens"
+            },
+            "A": {
+              "$ref": "#/$defs/grens"
+            },
+            "E": {
+              "$ref": "#/$defs/grens"
+            }
+          }
+        }
+      }
+    },
+    "advies": {
+      "type": "object",
+      "required": ["laag", "midden", "hoog"],
+      "properties": {
+        "laag": {
+          "type": "string"
+        },
+        "midden": {
+          "type": "string"
+        },
+        "hoog": {
+          "type": "string"
+        }
+      }
+    },
+    "grens": {
+      "type": "object",
+      "required": ["laag_midden", "midden_hoog"],
+      "properties": {
+        "laag_midden": {
+          "type": "number",
+          "description": "percentage, default 40"
+        },
+        "midden_hoog": {
+          "type": "number",
+          "description": "percentage, default 70"
+        }
+      }
+    }
+  }
+}

@@ -292,7 +292,7 @@ two machines never write the same file:
 
 ```
 berichten/<thread-id>/<message-id>.json
-  { id, author, createdAt, text, tags: [ { kind, id, label, maxPoints?, rtti? } ],
+  { id, author, createdAt, text, tags: [ { kind, id, label, maxPoints?, rtti?, niveau? } ],
     quoteOf?, editedAt?, deleted? }
 berichten-gelezen/<id>.json   { gelezen: { <thread-id>: <time> } }   (0.47; was gebruikers/<id>.json berichtenGelezen)
 ```
@@ -734,7 +734,111 @@ missing or damaged `school.json` sets no limit (as today, pinned by a test).
 Why it is this way: the options and reasons per choice are in the proposal (this section at commit `0f084517`), the
 answers in M5 decisions 104-117. What the screens still have to settle stands at M5.5-M5.10 in the plan.
 
+## Beoordeling (1.6)
+
+M6 decisions 47-59, 68, 70-88 (the approval, 2026-12-31). 1.6 can grade a toets with another taxonomie than RTTI, with another
+cijferbepaling than the N-term, and with two marks. Every field is additive, and absent means what 1.5 does: an ordinary toets (RTTI,
+N-term, one mark) gets none of them, so its file does not change. All of it is read and guarded from M6.2; the app writes each part from
+the step that has its screen, and the choices open at the end of M6.4 (decision 66).
+
+| File                                   | Field                               | Absent means                                   |
+| -------------------------------------- | ----------------------------------- | ---------------------------------------------- |
+| `<year>/exams/<id>.json`               | `taxonomie`                         | RTTI                                           |
+| the same                               | `norm`                              | the N-term from `n_term`, one mark             |
+| the same, `questions[]`                | `niveau`                            | RTTI: see `rtti`; OBIT, Bloom: no level chosen |
+| the same, `opdrachtenCijfer[]`         | `voor` (written from M6.5)          | the toets has one mark                         |
+| `<year>/scores/…`, `overrides[examId]` | `apart`                             | `cijfer` counts, with two marks for both       |
+| `school.json`, `secties.<sectie>`      | `taxonomie`, "Staat voorop" per vak | RTTI                                           |
+| `templates/obit/`, `templates/bloom/`  | the files                           | the default texts of the app                   |
+| `berichten/…`, a tag of kind `vraag`   | `niveau` (written from M6.3)        | the tag has `rtti`, or no level                |
+
+`apart` holds values per level. Its keys are `"vmbo"`, `"havo"` and `"vwo"`: `vmbo` is the vmbo level of the toets, whichever it is, and
+`vwo` is vwo and gymnasium.
+
+### The toets: `taxonomie` and `niveau`
+
+```json
+{
+  "taxonomie": "obit",
+  "questions": [{ "id": "q1", "max_points": 4, "rtti": "", "niveau": "I", "kind": "normal" }]
+}
+```
+
+- **`taxonomie`** `"obit"`, `"bloom"` or `"geen"`; `"rtti"` is never written. The same in all pogingen: the core refuses a family that differs
+  (`edit-locks.md`). A toets with "Alleen puntentotaal" has none, unless it is a poging in a family that has one. Never on a PO.
+- **`niveau`**, one letter: `O B I T` for OBIT (Onthouden, Begrijpen, Integreren, Toepassen), `O B T A E C` for Bloom (Onthouden,
+  Begrijpen, Toepassen, Analyseren, Evalueren, Creëren), from low to high. Without one the question counts in the cijfer only. With Geen
+  there is none.
+- **`rtti`** is then `""`, which existed already for "Alleen puntentotaal" and counts in no category. An older app would otherwise count the I of
+  OBIT as Inzicht.
+
+### The toets: `norm`
+
+Per poging. One mark has its values in `norm`; two marks have them in `norm.apart`, with one `methode` for both and exactly two levels, next to
+each other.
+
+| `methode`  | Values, for one mark or per level             |
+| ---------- | --------------------------------------------- |
+| `"nterm"`  | `n_term` 0 to 3; only with `apart`            |
+| `"cesuur"` | `percentage` 5 to 95, whole; `cijfer` 1 to 10 |
+| `"goed"`   | `punten` 0,1 to 99                            |
+| `"fout"`   | `punten` 0,1 to 99                            |
+
+```json
+{ "n_term": 1, "norm": { "methode": "cesuur", "percentage": 60, "cijfer": 5.5 } }
+```
+
+```json
+{ "norm": { "methode": "nterm", "apart": { "havo": { "n_term": 1.2 }, "vwo": { "n_term": 0.8 } } } }
+```
+
+- **`n_term` stays in the file** next to `norm`, with the value it had: an older app needs it, and it is the way back to the N-term.
+- **Damaged** (an unknown `methode`, a value that is missing or no number, a percentage of 0 or 100, 0 punten, not exactly two levels): no
+  cijfer, and an error in Gegevenscontrole; with two marks only the damaged one is gone. An overwritten cijfer still counts. A value outside the
+  limits that can be calculated with counts as it is, with a warning (decision 75).
+
+### The score file: `apart`
+
+```json
+{ "overrides": { "toets-k": { "apart": { "havo": { "cijfer": 7, "berekend": 5.5 } } } } }
+```
+
+Per level `cijfer` and `berekend`, as they are for one mark. A level that is not in `apart` is not overwritten. An entry holds `apart` or `cijfer`:
+with two marks the app writes `apart` and removes `cijfer` and `berekend` (a `cijfer` that counted for both is first copied to the
+other level), with one mark the other way round.
+
+### `school.json` and the texts
+
+- **`secties.<sectie>.taxonomie`**: vak key to `"obit"`, `"bloom"` or `"geen"`. The bestuur of the sectie and the admin write it, as
+  `onderwerpTelling`. When a vak moves to another sectie, its value moves along; it follows a new code and goes with a removed vak.
+- **`templates/obit/<vak>_<jaarlaag>.json`** and **`templates/bloom/…`**: the three parts of `templates/rtti/` with the letters above as keys.
+  `leeradvies` and `grenswaarden` have every level but the highest (decision 55). The rights of RTTI-uitleg; an own vak with such a text is not
+  removed. Geen has no folder.
+
+### What a 1.5 app does
+
+**A saved toets with `taxonomie` or `norm` raises `minAppVersion` to 1.6.0** (`beoordeling::needs_1_6`, in `rubrics::guard_write`): first
+`school.json`, then the toets. So does a new or restored file with `niveau`, `voor` or `apart` in it; in practice the toets was there first. A
+save that is refused or meets a conflict raises nothing. From then on every 1.5 app of the school is read-only, as with 1.5 above.
+
+Nothing else raises: opening, an ordinary toets and its scores, "Staat voorop" and the texts for OBIT and Bloom. 1.5 keeps the setting, and does
+not open the folders; its Gegevenscontrole calls them "Bestand dat Maatwerk niet gebruikt" and removes nothing.
+
+It never goes down: not when a toets goes back to RTTI and the N-term, and not when an older `school.json` is restored
+(`snapshots::with_highest_min_version`). A new folder still starts at 1.3.0, `schema_version` stays 5, and there is no migration.
+
+**While it is read-only, 1.5 shows other numbers** for such a toets: it calculates with `n_term`, does not see an overwritten cijfer in `apart`,
+and shows an RTTI analysis with only "NVT" (decision 70, accepted). A 1.5 PC that is offline does not know of the raise; when it overwrites a cijfer in
+the same score file, OneDrive makes a conflict copy.
+
 ## `validate-data`
+
+1.6 adds (`validate/beoordeling.rs`). Error: a damaged `norm`, per mark (no cijfer). Warnings: a norm outside the limits (it counts); two marks
+that do not fit the schoolsoorten and klas of the toets (M6 decision 68); a class with a mix of schoolsoorten that M6 decision 52 does not allow, in
+every school year; an unknown `taxonomie` or `niveau`, a `niveau` with RTTI or Geen, an RTTI letter with another taxonomie; a taxonomie
+that differs from the original's; `taxonomie` or `norm` on a PO; `apart` that is no object, has another key, or a cijfer that is no number or
+outside 1,0-10,0; `voor` that names a mark the toets does not have; a tag with an unknown `niveau`; "Staat voorop" for a vak that is not of the
+sectie, or with an unknown value. Also, not about these fields: a `berichten-gelezen/<id>.json` whose gebruiker does not exist.
 
 Review 1.0 adds (warnings): an `n_term` that is not a number or outside 0-3, a question without a
 numeric `max_points` or with a negative one, unusable `gemiddelden` or `snapshots` values in

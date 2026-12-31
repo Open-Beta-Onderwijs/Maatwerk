@@ -12,11 +12,15 @@ use serde_json::Value;
 
 use super::format::Formats;
 use super::load::{Student, YearData, group_is_upper};
+use super::niveaus::{
+    CardGrades, ExamNiveau, GroupNiveau, Levels, StudentNiveau, VakNiveau, average_seen_as,
+};
 use crate::grades::stats::Histogram;
 use crate::grades::{
-    AverageFormat, BinStep, Exam, Group, HistoryEntry, Override, PoGrading, ScoreRecord, Stats,
-    Trend, best_attempt, exam_results, families, histogram, histogram_of_averages, is_fail_shown,
-    se_average, shown_average, stats, stats_of_averages, trend, year_average,
+    AverageFormat, BinStep, Exam, Group, HistoryEntry, Niveau, Override, PoGrading, ScoreRecord,
+    Stats, Trend, best_attempt_at, exam_results, families, histogram, histogram_of_averages,
+    is_fail_shown, schoolsoort_niveaus, se_average, shown_average, stats, stats_of_averages,
+    trend_at, year_average_at,
 };
 
 /// One bar of a student card: a test's best attempt, in volgnummer order.
@@ -55,6 +59,8 @@ impl Shown {
     }
 }
 
+/// Of two marks the fields below hold the one of the student's level, and for a student of two
+/// levels the lower; `per_niveau` holds both. The same for a group and a vak.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StudentNumbers {
@@ -70,19 +76,25 @@ pub struct StudentNumbers {
     /// upper-school group, and every student of a year with a PTA test (the group overview's SE
     /// column).
     pub se: Option<Shown>,
+    /// One per level, for a student with two averages; absent otherwise.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub per_niveau: Vec<StudentNiveau>,
 }
 
 /// The numbers of one exam card (an attempt, or a Verzamelkaart).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExamNumbers {
-    /// The grades that count, in student order.
+    /// The grades that count, in student order. Of two marks the lower, over who gets it.
     pub grades: Vec<f64>,
     pub stats: Option<Stats>,
     /// The mini histogram's bins (step 1).
     pub histogram: crate::grades::stats::Histogram,
     /// Observatie id -> number of students.
     pub obs: BTreeMap<String, usize>,
+    /// One per level, for a toets with two marks; absent otherwise.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub per_niveau: Vec<ExamNiveau>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -97,6 +109,9 @@ pub struct GroupNumbers {
     pub year_histogram: Option<Histogram>,
     /// The same of the SE averages.
     pub se_histogram: Option<Histogram>,
+    /// One per level, for a class of two levels in a year with a toets with two marks; absent otherwise.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub per_niveau: Vec<GroupNiveau>,
 }
 
 /// A student's numbers over one vak's exams (user, 2026-12-10): a wiskunde B group shows only the
@@ -108,6 +123,9 @@ pub struct PerVakNumbers {
     pub average: Option<Shown>,
     pub trend: Option<Trend>,
     pub se: Option<Shown>,
+    /// One per level, for a student with two averages; absent otherwise.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub per_niveau: Vec<VakNiveau>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -123,7 +141,8 @@ pub struct VakNumbers {
     pub summaries: BTreeMap<String, ExamNumbers>,
     pub groups: BTreeMap<String, GroupNumbers>,
     /// Per vakcode of a group, the members of its groups: their numbers over the exams of that vak
-    /// and those without one. A vak that every exam fits is left out: `students` has its numbers.
+    /// and those without one. A vak that every exam fits is left out when `students` has the same
+    /// numbers: its members have the same levels in it (M6 decision 82).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub by_vak: BTreeMap<String, BTreeMap<String, PerVakNumbers>>,
 }
@@ -170,7 +189,13 @@ impl PointerGet for Value {
 /// A student's attempts of the vak over all years, as `Store.getStudentHistory`: per year the
 /// exams in the score file's `scores`, then `overrides`; sorted by school year, then volgnummer
 /// (stable).
-fn history(id: &str, years: &[YearData]) -> Vec<HistoryEntry> {
+///
+/// `niveau`: of a toets with two marks the one that counts, by the student's classes of that year.
+fn history(
+    id: &str,
+    years: &[YearData],
+    niveau: impl Fn(&YearData, &Exam) -> Option<Niveau>,
+) -> Vec<HistoryEntry> {
     let mut out = vec![];
     for y in years {
         let Some(rec) = y.records.get(id) else {
@@ -206,6 +231,7 @@ fn history(id: &str, years: &[YearData]) -> Vec<HistoryEntry> {
                 question_scores,
                 r#override: ov,
                 po,
+                niveau: niveau(y, exam),
             });
         }
     }
@@ -223,11 +249,19 @@ fn history(id: &str, years: &[YearData]) -> Vec<HistoryEntry> {
 
 #[derive(Default)]
 struct Card {
-    grades: Vec<f64>,
+    grades: CardGrades,
     obs: BTreeMap<String, usize>,
 }
 
 impl Card {
+    /// `two`: the levels of the marks when the toets has two.
+    fn new(two: Option<[Niveau; 2]>) -> Self {
+        Self {
+            grades: CardGrades::new(two),
+            obs: BTreeMap::new(),
+        }
+    }
+
     fn count(&mut self, ids: Vec<String>) {
         for id in ids {
             *self.obs.entry(id).or_default() += 1;
@@ -235,11 +269,13 @@ impl Card {
     }
 
     fn finish(self) -> ExamNumbers {
+        let (grades, per_niveau) = self.grades.finish();
         ExamNumbers {
-            stats: stats(&self.grades),
-            histogram: histogram(&self.grades, BinStep::Whole),
-            grades: self.grades,
+            stats: stats(&grades),
+            histogram: histogram(&grades, BinStep::Whole),
+            grades,
             obs: self.obs,
+            per_niveau,
         }
     }
 }
@@ -275,10 +311,26 @@ pub(crate) fn compute(
         .collect();
     let all_exams: Vec<Exam> = all_years.iter().flat_map(|y| y.exams.clone()).collect();
     let any_pta = exams.iter().any(Exam::is_pta);
+    let levels = Levels::new(current, groups, group_vakken);
+    let other_years: HashMap<&str, Levels> = all_years
+        .iter()
+        .filter(|y| y.year != current.year)
+        .map(|y| (y.year.as_str(), Levels::new(y, &y.groups, &y.group_vakken)))
+        .collect();
+    // The mark of a toets that counts in the one SE average: of two the lower, by the classes of
+    // its school year (M6 decision 80). `vak`: only the classes of that vak.
+    let se_niveau = |s: &Student, vak: Option<&[String]>, y: &YearData, e: &Exam| {
+        let of_year = other_years.get(y.year.as_str()).unwrap_or(&levels);
+        let then = y.students.iter().find(|other| other.id == s.id);
+        let vakken = vak.or_else(|| y.vakken.get(&e.id).map(Vec::as_slice));
+        let marks = of_year.marks(then.unwrap_or(s), vakken, e);
+        marks.first().copied()
+    };
+    let vakken_of = |e: &Exam| current.vakken.get(&e.id).map(Vec::as_slice);
 
     let mut cards: HashMap<&str, Card> = exams
         .iter()
-        .map(|e| (e.id.as_str(), Card::default()))
+        .map(|e| (e.id.as_str(), Card::new(e.niveaus())))
         .collect();
     let mut summaries: BTreeMap<String, Card> = BTreeMap::new();
     let mut out_students = BTreeMap::new();
@@ -292,17 +344,48 @@ pub(crate) fn compute(
         };
         let raw = current.records.get(&s.id);
         let rec = record_of(raw);
+        let own = levels.of_year(s, exams);
+        let niveau = own.first().copied();
+        let mut per_niveau: Vec<StudentNiveau> = levels
+            .apart(&own)
+            .into_iter()
+            .flatten()
+            .map(|niveau| StudentNiveau {
+                niveau,
+                results: BTreeMap::new(),
+                bars: vec![],
+                average: Shown::of(year_average_at(exams, &rec, Some(niveau)), formats.r),
+                trend: trend_at(exams, &rec, formats.r, Some(niveau)),
+            })
+            .collect();
         let mut results = BTreeMap::new();
         for exam in exams {
-            let grade = exam_results(&rec, exam).and_then(|r| r.grade);
+            let result = exam_results(&rec, exam);
+            let vakken = vakken_of(exam);
+            let at = |niveau| levels.of_toets(s, vakken, &[exam], niveau);
+            let grade = result.as_ref().and_then(|r| r.grade_at(at(niveau)));
             let card = cards
                 .get_mut(exam.id.as_str())
                 .expect("every exam has a card");
             let counted = counts(&exam.id);
             if let Some(g) = grade {
                 results.insert(exam.id.clone(), g);
+                if counted && !card.grades.two() {
+                    card.grades.grades.push(g);
+                }
+            }
+            if let Some(result) = &result {
+                for of in &mut per_niveau {
+                    if let Some(g) = result.grade_at(at(Some(of.niveau))) {
+                        of.results.insert(exam.id.clone(), g);
+                    }
+                }
                 if counted {
-                    card.grades.push(g);
+                    for niveau in levels.marks(s, vakken, exam) {
+                        if let Some(g) = result.grade_at(Some(niveau)) {
+                            card.grades.push(niveau, g);
+                        }
+                    }
                 }
             }
             if counted {
@@ -311,22 +394,46 @@ pub(crate) fn compute(
         }
         let mut bars = vec![];
         for fam in &originals {
-            let best = best_attempt(&rec, &fam.attempts);
-            if let Some(b) = &best {
-                bars.push(Bar {
-                    exam_id: fam.head.id.clone(),
-                    grade: b.grade,
-                    diagnostic: fam.head.diagnostic,
-                });
+            let vakken = vakken_of(fam.head);
+            let best_at = |niveau| {
+                let niveau = levels.of_toets(s, vakken, &fam.attempts, niveau);
+                best_attempt_at(&rec, &fam.attempts, niveau)
+            };
+            let bar = |grade| Bar {
+                exam_id: fam.head.id.clone(),
+                grade,
+                diagnostic: fam.head.diagnostic,
+            };
+            let mut best = best_at(niveau);
+            bars.extend(best.as_ref().map(|b| bar(b.grade)));
+            for of in &mut per_niveau {
+                of.bars
+                    .extend(best_at(Some(of.niveau)).map(|b| bar(b.grade)));
             }
             if fam.attempts.len() > 1 {
-                let card = summaries.entry(fam.head.id.clone()).or_default();
+                // Any attempt with two marks makes the Verzamelkaart one of two.
+                let two = fam.attempts.iter().find(|a| a.niveaus().is_some());
+                let card = summaries
+                    .entry(fam.head.id.clone())
+                    .or_insert_with(|| Card::new(two.and_then(|a| a.niveaus())));
                 if !fam.attempts.iter().any(|a| counts(&a.id)) {
                     continue;
                 }
+                if let Some(two) = two {
+                    best = None;
+                    for niveau in levels.marks(s, vakken_of(two), two) {
+                        // The highest level comes last: its attempt gives the observaties (M6
+                        // decision 78).
+                        if let Some(b) = best_at(Some(niveau)) {
+                            card.grades.push(niveau, b.grade);
+                            best = Some(b);
+                        }
+                    }
+                } else if let Some(b) = &best {
+                    card.grades.grades.push(b.grade);
+                }
                 match &best {
                     Some(b) => {
-                        card.grades.push(b.grade);
                         card.count(obs_of(raw, b.exam));
                     }
                     None => {
@@ -342,7 +449,8 @@ pub(crate) fn compute(
         }
         let needs_se = s.upper || any_pta || in_upper_group.contains(s.id.as_str());
         let se_raw = if needs_se {
-            se_average(&history(&s.id, all_years), &all_exams)
+            let hist = history(&s.id, all_years, |y, e| se_niveau(s, None, y, e));
+            se_average(&hist, &all_exams)
         } else {
             None
         };
@@ -352,9 +460,10 @@ pub(crate) fn compute(
                 upper: s.upper,
                 results,
                 bars,
-                average: Shown::of(year_average(exams, &rec), formats.r),
-                trend: trend(exams, &rec, formats.r),
+                average: Shown::of(year_average_at(exams, &rec, niveau), formats.r),
+                trend: trend_at(exams, &rec, formats.r, niveau),
                 se: Shown::of(se_raw, formats.se),
+                per_niveau,
             },
         );
     }
@@ -377,9 +486,6 @@ pub(crate) fn compute(
                     .get(e.id.as_str())
                     .is_none_or(|s| s.iter().any(|x| x == vak))
             };
-            if exams.iter().chain(&all_exams).all(fits) {
-                continue;
-            }
             let exams_of: Vec<Exam> = exams.iter().filter(|e| fits(e)).cloned().collect();
             let all_of: Vec<Exam> = all_exams.iter().filter(|e| fits(e)).cloned().collect();
             let members: HashSet<&str> = groups
@@ -387,15 +493,28 @@ pub(crate) fn compute(
                 .filter(|g| group_vakken.get(&g.id).is_some_and(|s| s == vak))
                 .flat_map(|g| g.student_ids.iter().map(String::as_str))
                 .collect();
+            let only = [vak.to_owned()];
+            // `students` has the numbers, unless someone has another level in this vak.
+            if exams.iter().chain(&all_exams).all(fits)
+                && students
+                    .iter()
+                    .filter(|s| members.contains(s.id.as_str()))
+                    .all(|s| levels.averages(s, Some(&only), exams) == levels.of_year(s, exams))
+            {
+                continue;
+            }
             let mut out = BTreeMap::new();
             for s in students.iter().filter(|s| members.contains(s.id.as_str())) {
                 let rec = record_of(current.records.get(&s.id));
+                let own = levels.averages(s, Some(&only), &exams_of);
+                let niveau = own.first().copied();
                 let needs_se = s.upper || any_pta || in_upper_group.contains(s.id.as_str());
                 let se_raw = if needs_se {
-                    let hist: Vec<HistoryEntry> = history(&s.id, all_years)
-                        .into_iter()
-                        .filter(|h| fits(&h.exam))
-                        .collect();
+                    let hist: Vec<HistoryEntry> =
+                        history(&s.id, all_years, |y, e| se_niveau(s, Some(&only), y, e))
+                            .into_iter()
+                            .filter(|h| fits(&h.exam))
+                            .collect();
                     se_average(&hist, &all_of)
                 } else {
                     None
@@ -403,9 +522,22 @@ pub(crate) fn compute(
                 out.insert(
                     s.id.clone(),
                     PerVakNumbers {
-                        average: Shown::of(year_average(&exams_of, &rec), formats.r),
-                        trend: trend(&exams_of, &rec, formats.r),
+                        average: Shown::of(year_average_at(&exams_of, &rec, niveau), formats.r),
+                        trend: trend_at(&exams_of, &rec, formats.r, niveau),
                         se: Shown::of(se_raw, formats.se),
+                        per_niveau: levels
+                            .apart(&own)
+                            .into_iter()
+                            .flatten()
+                            .map(|niveau| {
+                                let average = year_average_at(&exams_of, &rec, Some(niveau));
+                                VakNiveau {
+                                    niveau,
+                                    average: Shown::of(average, formats.r),
+                                    trend: trend_at(&exams_of, &rec, formats.r, Some(niveau)),
+                                }
+                            })
+                            .collect(),
                     },
                 );
             }
@@ -418,25 +550,46 @@ pub(crate) fn compute(
         let members: HashSet<&str> = g.student_ids.iter().map(String::as_str).collect();
         // A group counts its members' numbers of its vak.
         let own = group_vakken.get(&g.id).and_then(|s| by_vak.get(s));
-        let of = |pick: &dyn Fn(Option<Shown>, Option<Shown>) -> Option<Shown>,
-                  fmt: AverageFormat| {
-            let raws: Vec<f64> = students
+        // The averages of its members, of two the one seen as the level given, and their SE.
+        let averages = |seen: Option<Niveau>| -> Vec<(Option<Shown>, Option<Shown>)> {
+            let of_vak = |id: &String| {
+                let n = own?.get(id)?;
+                let per = n.per_niveau.iter().map(|p| (p.niveau, p.average));
+                Some((n.average, per.collect::<Vec<_>>(), n.se))
+            };
+            let of_all = |id: &String| {
+                let n = out_students.get(id)?;
+                let per = n.per_niveau.iter().map(|p| (p.niveau, p.average));
+                Some((n.average, per.collect::<Vec<_>>(), n.se))
+            };
+            students
                 .iter()
                 .filter(|s| members.contains(s.id.as_str()))
                 .filter_map(|s| match own {
-                    Some(v) => v.get(&s.id).and_then(|n| pick(n.average, n.se)),
-                    None => out_students.get(&s.id).and_then(|n| pick(n.average, n.se)),
+                    Some(_) => of_vak(&s.id),
+                    None => of_all(&s.id),
                 })
-                .map(|a| a.raw)
-                .collect();
+                .map(|(average, per, se)| (average_seen_as(average, &per, seen), se))
+                .collect()
+        };
+        let of = |shown: Vec<Option<Shown>>, fmt: AverageFormat| {
+            let raws: Vec<f64> = shown.into_iter().flatten().map(|a| a.raw).collect();
             let stats = stats_of_averages(&raws, fmt);
             let hist = stats.map(|_| histogram_of_averages(&raws, fmt));
             (stats, hist)
         };
         let upper = upper_groups.iter().any(|u| u.id == g.id);
-        let (year, year_histogram) = of(&|average, _| average, formats.r);
+        let niveaus = schoolsoort_niveaus(&g.schoolsoort);
+        let year_at = |seen| {
+            let shown = averages(seen).into_iter().map(|(average, _)| average);
+            of(shown.collect(), formats.r)
+        };
+        let (year, year_histogram) = year_at(niveaus.first().copied());
         let (se, se_histogram) = if upper {
-            of(&|_, se| se, formats.se)
+            of(
+                averages(None).into_iter().map(|(_, se)| se).collect(),
+                formats.se,
+            )
         } else {
             (None, None)
         };
@@ -448,6 +601,19 @@ pub(crate) fn compute(
                 se,
                 year_histogram,
                 se_histogram,
+                per_niveau: levels
+                    .apart(&niveaus)
+                    .into_iter()
+                    .flatten()
+                    .map(|niveau| {
+                        let (year, year_histogram) = year_at(Some(niveau));
+                        GroupNiveau {
+                            niveau,
+                            year,
+                            year_histogram,
+                        }
+                    })
+                    .collect(),
             },
         );
     }
@@ -498,7 +664,7 @@ mod tests {
                 .map(|(id, v)| (id.to_owned(), v))
                 .collect(),
             vakken,
-            takers: HashMap::new(),
+            ..YearData::default()
         }
     }
 
@@ -506,6 +672,7 @@ mod tests {
         Student {
             id: id.into(),
             upper,
+            schoolsoorten: vec![],
         }
     }
 

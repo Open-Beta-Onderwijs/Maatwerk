@@ -11,7 +11,7 @@ use maatwerk_grades::attempts::families;
 use maatwerk_grades::grade::RttiPct;
 use maatwerk_grades::rtti::{Attempt, question_stats};
 use maatwerk_grades::{
-    BinStep, Exam, HistoryEntry, Override, ScoreRecord, best_attempt, box_stats, calc_grade,
+    BinStep, Exam, HistoryEntry, Norm, Override, ScoreRecord, best_attempt, box_stats, calc_grade,
     calc_results, clean, exam_results, grade_group, histogram, resolve_best_attempts, round1,
     se_average, stats, year_average,
 };
@@ -63,7 +63,7 @@ fn calc_grade_matches_the_sweep() {
             .iter()
             .map(|v| v.as_f64().unwrap())
             .collect();
-        let got = calc_grade(n[0], n[1], n[2]);
+        let got = calc_grade(n[0], n[1], Norm::Nterm { n_term: n[2] });
         assert!((got - n[3]).abs() < 1e-9, "{row}: {got}");
     }
 }
@@ -146,10 +146,10 @@ fn results_match_except_for_the_decisions() {
             "{id}: stale"
         );
 
-        assert_eq!(got.r, pct_of(&want["R"]), "{id}: R");
-        assert_eq!(got.t1, pct_of(&want["T1"]), "{id}: T1");
-        assert_eq!(got.t2, pct_of(&want["T2"]), "{id}: T2");
-        assert_eq!(got.i, pct_of(&want["I"]), "{id}: I");
+        assert_eq!(got.pct("R"), pct_of(&want["R"]), "{id}: R");
+        assert_eq!(got.pct("T1"), pct_of(&want["T1"]), "{id}: T1");
+        assert_eq!(got.pct("T2"), pct_of(&want["T2"]), "{id}: T2");
+        assert_eq!(got.pct("I"), pct_of(&want["I"]), "{id}: I");
         checked += 1;
     }
     assert!(checked > 35, "only {checked} cases");
@@ -213,6 +213,7 @@ impl Data {
                     question_scores: scores.cloned().unwrap_or_default(),
                     r#override: over,
                     po: None,
+                    niveau: None,
                 });
             }
         }

@@ -37,6 +37,9 @@ checks and relays their reports, and keeps track of what the user decided. Start
    the user will rely on: the merge, the CI, a command they are to type, the exe being newer than the last
    source change. Say what was not run; "the full gate passes" needs every check, `knip` included.
 7. **Do not guess about running work.** Until the report is in, say that it is running.
+8. **Watch CI yourself** (user, 2026-12-31). A subagent that waits for CI blocks the next work. It pushes, opens the PR where that
+   is its task, and reports at once. Watch the run in the background; when it fails, brief a subagent with the failing job
+   and its log.
 
 ### After a step's PR is opened
 
@@ -54,6 +57,7 @@ checks and relays their reports, and keeps track of what the user decided. Start
 - **What the user decided**, with the date, and what is _not_ approved. Ask to have it recorded.
 - **The work** in order, with a commit per sub-task, and the exact point to stop.
 - **What waits for the user**, and that the rest goes on meanwhile.
+- **No waiting for CI:** report right after the push or the PR, with the commit that CI runs on.
 - **Limits:** which branch and tag may be pushed; no merge, release, force push or history rewriting;
   synthetic data only; never weaken a test; which exe and `target` folders to leave alone; stop only its own
   processes; do not read `.env`.
@@ -64,7 +68,7 @@ checks and relays their reports, and keeps track of what the user decided. Start
 
 For step-finish also: the `reviewer` subagent is the one agent it may start (at M3.6 also a read-only one for a
 test check). If it cannot start agents it returns the reviewer's inputs, and does not review its own work.
-It builds the exe from the final code, opens the PR and watches CI.
+It builds the exe from the final code, opens the PR and reports at once; the orchestrator watches CI (step 6 of `/step-finish`).
 
 ## Messages to the user
 

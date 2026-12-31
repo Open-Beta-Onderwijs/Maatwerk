@@ -17,6 +17,7 @@ pub mod app_version;
 pub mod assets;
 pub mod assignment;
 pub mod auth;
+mod beoordeling;
 pub mod berichten;
 pub mod categories;
 pub mod copy_to_sectie;

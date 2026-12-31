@@ -41,6 +41,9 @@ pub struct Tag {
     /// A `vraag` tag: RTTI when written (decision 124).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rtti: Option<String>,
+    /// A `vraag` tag: the level in OBIT or Bloom when written (M6 decision 88).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub niveau: Option<String>,
 }
 
 /// One message (`berichten/<thread>/<id>.json`).

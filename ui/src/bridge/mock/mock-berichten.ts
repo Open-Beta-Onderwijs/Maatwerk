@@ -346,6 +346,7 @@ function checked(input: MessageInput, t: ThreadId, po: boolean): { text: string;
     if (tag.kind === 'vraag') {
       if (tag.maxPoints != null) out.maxPoints = tag.maxPoints;
       if (tag.rtti != null) out.rtti = tag.rtti;
+      if (tag.niveau != null) out.niveau = tag.niveau;
     }
     return out;
   });

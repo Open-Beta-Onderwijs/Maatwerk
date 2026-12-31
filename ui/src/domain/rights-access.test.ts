@@ -131,6 +131,7 @@ describe('otherWriteRefusal (check_other_write)', () => {
     expect(save(school({}), combined)).toBeNull();
     expect(save(school({}), school({ combinatiesBevestigd: true }))).toBeNull();
     expect(save(school({}), school({ onderwerpTelling: 'vol' }))).toBeNull();
+    expect(save(school({}), school({ taxonomie: { 1024: 'obit' } }))).toBeNull();
     expect(save(school({}), school({ gast: true }))).toMatch(/beheerder/);
     expect(save(school({}), school({}, 'X'))).toMatch(/beheerder/);
     expect(save(school({}), combined, { userId: 'u1', role: 'bestuur:kt' })).toMatch(/beheerder/);

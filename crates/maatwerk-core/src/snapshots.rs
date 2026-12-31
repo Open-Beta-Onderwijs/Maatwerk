@@ -697,6 +697,9 @@ fn with_highest_min_version(storage: &Storage, mut value: Value) -> Result<Value
     if crate::eindtermen::gebruik::needs_1_5(storage, lost)? {
         versions.push(crate::eindtermen::bestand::MIN_APP_VERSION.into());
     }
+    if crate::beoordeling::folder_needs_1_6(storage, lost)? {
+        versions.push(crate::beoordeling::MIN_APP_VERSION.into());
+    }
     let highest = (versions.into_iter())
         .filter_map(|v| Some((app_version::parse(&v)?, v)))
         .max();

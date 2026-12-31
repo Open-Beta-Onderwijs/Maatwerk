@@ -30,6 +30,8 @@ writing data, not numbers: checked separately in 19b.
 
 ## 2. One attempt
 
+Since 1.6 a toets can have another cijferbepaling, taxonomie or number of marks: rules 39 to 46 at the end of section 6.
+
 ### Grade (`calcGrade`)
 
 ```
@@ -364,3 +366,99 @@ Filled in as the user answers (2026-11-08).
     | Kettingregel, Bram                                                                                         | 1 / 4 = 25%   | 2 / 6 = 33%   |
     | Kettingregel, Gem.                                                                                         | 3,5 / 4 = 88% | 5,0 / 6 = 83% |
     | Raaklijnen, Gem.                                                                                           | 1,5 / 2 = 75% | 3,0 / 4 = 75% |
+
+### Cijferbepaling, taxonomie and two marks (M6)
+
+Approved by the user on 2026-12-31 (M6 decisions 47 to 53, 56, 59, 62, 71 to 84, 91 and 93). The questions and alternatives, with more examples:
+`M6.2-rules.md`. A toets with RTTI, the N-term and one mark has the numbers of before; no toets can get anything else on a screen before M6.4. A PO
+and a mix within the vmbo have one mark.
+
+The SE average stays one number, in which a toets with two marks counts with the lower mark that the student has by the classes of that school year (M6
+decision 93). The six other choices of that decision are in `M6.2-numbers.md`, part 3.
+
+39. **Cijferbepaling (`calc_grade`, `norm.rs`).** `S`: the points scored with bonus; `L`: the maximum of the normal questions. The cijfer is between 1
+    and 10 and is rounded once, to one decimal, a half up.
+    - **N-term:** section 2, unchanged.
+    - **Cesuur**, percentage `p` gives cijfer `g`, `C = p × L`, not rounded: `S ≤ C`: `1 + (g − 1) × S / C`; above it `g + (10 − g) × (S − C) / (L − C)`.
+    - **Goed per punt** `x`: `S / x`. **Fout per punt** `x`: `10 − (L − S) / x`.
+
+    `L` = 40, Cesuur 60% = 5,5 (24 punten), `x` = 4:
+
+    | Punten | N = 1 | Cesuur | Goed per punt | Fout per punt |
+    | ------ | ----- | ------ | ------------- | ------------- |
+    | 12     | 3,7   | 3,3    | 3,0           | 3,0           |
+    | 20     | 5,5   | 4,8    | 5,0           | 5,0           |
+    | 24     | 6,4   | 5,5    | 6,0           | 6,0           |
+    | 30     | 7,8   | 7,2    | 7,5           | 7,5           |
+    | 36     | 9,1   | 8,9    | 9,0           | 9,0           |
+
+40. **The edges of a cijferbepaling (M6 decisions 59, 71 to 73, 75).**
+    - Bonus above full marks: the formula goes on, up to 10. 22 of 20 punten with Goed per punt 2,5: 8,8 (full marks: 8,0).
+    - No normal points: no cijfer, with every cijferbepaling. Everything empty or invalid: no cijfer. Everything `N`: `S` is 0, so 1,0, but with
+      Fout per punt 2,5 of 20 punten 2,0.
+    - A damaged norm in a file: no cijfer, an overwritten one still counts; of two marks only the damaged one is gone. A value outside the
+      limits of the fields that can be calculated with, counts.
+41. **"Voldoende vanaf", the lowest and the highest cijfer (`norm_info`; M6 decisions 56, 74).** The lowest score in half points with a rounded cijfer
+    of at least 5,5; without bonus, so `None` ("Geen voldoende mogelijk") when full marks are not enough. The lowest and highest cijfer are those of
+    0 punten and of full marks. `norm_graph` gives the points of the line, not rounded.
+
+    | Toets                       | Voldoende vanaf | Laagste | Hoogste |
+    | --------------------------- | --------------- | ------- | ------- |
+    | 37 punten, Cesuur 60% = 5,5 | 22              | 1,0     | 10,0    |
+    | 20 punten, Goed per punt 4  | none            | 1,0     | 5,0     |
+    | 20 punten, Fout per punt 5  | 0               | 6,0     | 10,0    |
+
+42. **The levels of a taxonomie (`niveaus.rs`; M6 decision 53).** RTTI has R, T1, T2, I; OBIT O, B, I, T; Bloom O, B, T, A, E, C; Geen none. The rules of
+    RTTI hold for the levels of OBIT and Bloom: `N` and an invalid score are 0 of the maximum, empty is left out, bonus and diagnostic questions are in
+    nothing, a level without punten is "NVT", the percentage is whole. A question with an unknown level counts in the cijfer and in no level.
+    Results over several toetsen are added up per taxonomie, never together: the I of OBIT (Integreren) is not the I of RTTI (Inzicht).
+
+    | Toets | Taxonomie | Question of 10 punten | Scored | Levels                          |
+    | ----- | --------- | --------------------- | ------ | ------------------------------- |
+    | 1     | OBIT      | I                     | 9      | OBIT: I 90%; O, B and T "NVT"   |
+    | 2     | RTTI      | I                     | 4      | RTTI: I 40%; R, T1 and T2 "NVT" |
+    | both  |           |                       |        | OBIT: I 90% and RTTI: I 40%     |
+
+43. **Two marks (`Results.cijfers`; M6 decisions 50, 79).** A toets for two levels next to each other can have a norm per level: the same punten, two
+    cijfers. Of an overwritten cijfer:
+    - The one of a level replaces only that mark, with its own sign "gewijzigd".
+    - One that was given when the toets had one mark counts for both, until the teacher overwrites one of the two.
+    - Back to one mark: the calculated cijfer returns; those per level stay in the file and do not count.
+
+    A toets of 40 punten, Cesuur 50% = 5,5 for havo and 60% = 5,5 for vwo ("toets K"):
+
+    | Punten | Havo | Vwo |
+    | ------ | ---- | --- |
+    | 20     | 5,5  | 4,8 |
+    | 24     | 6,4  | 5,5 |
+    | 26     | 6,9  | 6,1 |
+    | 30     | 7,8  | 7,2 |
+
+44. **Which marks a student has (`groups.rs`; M6 decisions 80 to 82).** The levels of the classes of the vak in that school year: now, not those of when the
+    toets was made. Two classes: the levels of both, of three levels the two highest. No class: the schoolsoort of the student; empty: both marks. Per
+    level a student gets the nearest mark of the toets (order vmbo, havo, vwo). A student of vmbo/havo who made toets K has the havo cijfer for both.
+45. **Averages, best poging and trend per mark (`_at`; M6 decisions 51, 76, 77).** A student of two levels has two averages: one mark counts in both, of
+    two marks each in its own. Weging and Cijfergemiddelden are the same for both. The best poging and the trend are per mark too; a herkansing with
+    another number of marks than its original is allowed.
+
+    | Toets (toets K weging 2) | Havo           | Vwo                        |
+    | ------------------------ | -------------- | -------------------------- |
+    | N = 1, 24 of 40          | 6,4            | 6,4                        |
+    | K, 26 punten             | 6,9            | 6,1                        |
+    | as K, 20 punten          | 7,0 (by hand)  | 4,8                        |
+    | **Average**              | 27,2 / 4 = 6,8 | 23,4 / 4 = 5,85, shown 5,9 |
+
+    The levels of the taxonomie, the onderwerpen and the observaties come from one poging: the one that counts for the highest level of the student
+    (M6 decision 78). K, 22 punten: 6,0 and 5,1; herkansing with 60% and 65%, 24 punten: 5,5 and 5,2. The original counts for havo, the herkansing for
+    vwo, and the herkansing gives the levels.
+
+46. **Numbers of a toets, a class and a jaarlaag with two marks (M6 decisions 83, 84).** Average, SD, onvoldoende, histogram, cijfergroepen and
+    ranking are per mark, over the students who get that mark; what is about punten is not. A mixed class has its kaart numbers twice, over the averages
+    of each level. In a comparison with the jaarlaag everyone counts; a student with two averages counts with the one of the level that is looked at.
+
+    | Toets K                                                          | Havo | Vwo |
+    | ---------------------------------------------------------------- | ---- | --- |
+    | Class havo/vwo (20, 26, 30 punten) and vwo class (24, 32): count | 3    | 5   |
+    | Average                                                          | 6,7  | 6,3 |
+    | SD                                                               | 0,9  | 1,1 |
+    | Onvoldoende                                                      | 0%   | 20% |

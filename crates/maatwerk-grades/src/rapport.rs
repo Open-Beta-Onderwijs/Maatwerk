@@ -5,9 +5,11 @@
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
-use crate::grade::{Points, RttiPoints};
+use crate::grade::Points;
 use crate::model::{Exam, Question, QuestionKind, QuestionScores, ScoreValue};
+use crate::niveaus::{NiveauPoints, PerNiveau, Stand};
 use crate::round::{round0, round1};
+use crate::taxonomie::Taxonomie;
 
 /// The class's result on one question.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
@@ -52,7 +54,7 @@ pub fn class_questions(questions: &[Question], all: &[&QuestionScores]) -> Vec<C
     questions.iter().map(|q| class_question(q, all)).collect()
 }
 
-/// One RTTI category on the rapport.
+/// One level on the rapport.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
 pub struct RapportCategory {
     pub scored: f64,
@@ -63,20 +65,35 @@ pub struct RapportCategory {
     pub share: Option<f64>,
 }
 
-/// The rapport's RTTI numbers of one student.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
-#[serde(rename_all = "UPPERCASE")]
-pub struct RapportTotals {
-    pub r: RapportCategory,
-    pub t1: RapportCategory,
-    pub t2: RapportCategory,
-    pub i: RapportCategory,
+/// The rapport's numbers of one student per level.
+pub type RapportTotals = PerNiveau<RapportCategory>;
+
+/// [`rapport_totals`] with the four categories of RTTI, empty for another taxonomie.
+pub fn rapport_rtti(exam: &Exam, scores: &QuestionScores) -> RapportTotals {
+    let totals = rapport_totals(exam, scores);
+    if totals.taxonomie() == Taxonomie::Rtti {
+        totals
+    } else {
+        RapportTotals::new(Taxonomie::Rtti)
+    }
 }
 
-/// The advice table, bars and pie of one student. Unlike the grid, an empty question counts as 0
+/// [`rapport_totals`] as a list of the levels of the toets, from low to high.
+pub fn rapport_niveaus(exam: &Exam, scores: &QuestionScores) -> Vec<Stand<RapportCategory>> {
+    rapport_totals(exam, scores)
+        .iter()
+        .map(|(niveau, value)| Stand { niveau, value })
+        .collect()
+}
+
+/// The advice table, bars and pie of one student, per level of the toets. Unlike the grid, an empty question counts as 0
 /// of its maximum here, as it does for the grade on the same page (decision 24).
 pub fn rapport_totals(exam: &Exam, scores: &QuestionScores) -> RapportTotals {
-    let mut points = RttiPoints::default();
+    let mut points = NiveauPoints::new(if exam.is_po() {
+        Taxonomie::Geen
+    } else {
+        exam.taxonomie()
+    });
     if !exam.is_po() {
         for q in &exam.questions {
             if q.kind() != QuestionKind::Normal {
@@ -86,24 +103,18 @@ pub fn rapport_totals(exam: &Exam, scores: &QuestionScores) -> RapportTotals {
                 .get(&q.id)
                 .and_then(|raw| ScoreValue::of(raw).valid_points(q.max_points))
                 .unwrap_or(0.0);
-            if let Some(cat) = points.category(&q.rtti) {
+            if let Some(cat) = points.get_mut(exam.letter(q)) {
                 cat.add(earned, q.max_points);
             }
         }
     }
-    let total = points.r.max + points.t1.max + points.t2.max + points.i.max;
-    let category = |p: Points| RapportCategory {
+    let total: f64 = points.iter().map(|(_, p)| p.max).sum();
+    points.map(|p: Points| RapportCategory {
         scored: p.scored,
         max: p.max,
         pct: (p.max > 0.0).then(|| round0(100.0 * p.scored / p.max)),
         share: (total > 0.0 && p.max > 0.0).then(|| round0(100.0 * p.max / total)),
-    };
-    RapportTotals {
-        r: category(points.r),
-        t1: category(points.t1),
-        t2: category(points.t2),
-        i: category(points.i),
-    }
+    })
 }
 
 fn limit<'de, D: Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
@@ -273,14 +284,35 @@ mod tests {
             {"id": "y", "max_points": 5, "rtti": "R", "kind": "diag"}
         ]}));
         let t = rapport_totals(&exam, &scores_of(json!({"a": 8, "x": 5, "y": 5})));
-        assert_eq!((t.t1.scored, t.t1.max, t.t1.pct), (8.0, 30.0, Some(27.0)));
-        assert_eq!((t.i.scored, t.i.max, t.i.pct), (0.0, 30.0, Some(0.0)));
         assert_eq!(
-            advice_bracket(t.t1.scored, t.t1.max, Grenzen::default()),
+            (
+                t.get("T1").unwrap().scored,
+                t.get("T1").unwrap().max,
+                t.get("T1").unwrap().pct
+            ),
+            (8.0, 30.0, Some(27.0))
+        );
+        assert_eq!(
+            (
+                t.get("I").unwrap().scored,
+                t.get("I").unwrap().max,
+                t.get("I").unwrap().pct
+            ),
+            (0.0, 30.0, Some(0.0))
+        );
+        assert_eq!(
+            advice_bracket(
+                t.get("T1").unwrap().scored,
+                t.get("T1").unwrap().max,
+                Grenzen::default()
+            ),
             Some(Bracket::Laag)
         );
         // Not in this test: no percentage, no slice.
-        assert_eq!((t.r.pct, t.r.share), (None, None));
+        assert_eq!(
+            (t.get("R").unwrap().pct, t.get("R").unwrap().share),
+            (None, None)
+        );
     }
 
     #[test]
@@ -293,7 +325,7 @@ mod tests {
             {"id": "d", "max_points": 10, "rtti": "I"}
         ]}));
         let t = rapport_totals(&exam, &scores_of(json!({"a": 8, "b": 6})));
-        for cat in [t.r, t.t1, t.t2, t.i] {
+        for (_, cat) in t.iter() {
             assert_eq!(cat.share, Some(25.0));
         }
     }
@@ -304,7 +336,10 @@ mod tests {
         let exam =
             exam_of(json!({"id": "e", "questions": [{"id": "a", "max_points": 40, "rtti": "R"}]}));
         assert_eq!(
-            rapport_totals(&exam, &scores_of(json!({"a": 23}))).r.pct,
+            rapport_totals(&exam, &scores_of(json!({"a": 23})))
+                .get("R")
+                .unwrap()
+                .pct,
             Some(58.0)
         );
     }

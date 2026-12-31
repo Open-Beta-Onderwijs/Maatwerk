@@ -12,10 +12,12 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 
+use crate::norm::{Niveau, Norm, Normering};
 use crate::rubric::Rubric;
+use crate::taxonomie::Taxonomie;
 
 /// A number, a numeric string, or `None` for anything else.
-fn number_of(value: &Value) -> Option<f64> {
+pub(crate) fn number_of(value: &Value) -> Option<f64> {
     match value {
         Value::Number(n) => n.as_f64(),
         Value::String(s) => parse_number(s),
@@ -117,6 +119,9 @@ pub struct Question {
     /// `R`, `T1`, `T2` or `I`; anything else counts in no RTTI category (decision 18).
     #[serde(default, deserialize_with = "text")]
     pub rtti: String,
+    /// The level in OBIT or Bloom, one letter; absent or unknown: in no level (M6 decision 85).
+    #[serde(default, deserialize_with = "opt_text")]
+    pub niveau: Option<String>,
     #[serde(default, deserialize_with = "opt_text")]
     pub kind: Option<String>,
 }
@@ -138,6 +143,12 @@ pub struct Exam {
     pub id: String,
     #[serde(default, deserialize_with = "opt_number")]
     pub n_term: Option<f64>,
+    /// Another cijferbepaling than `n_term`, or two marks (M6 decision 85).
+    #[serde(default, deserialize_with = "opt_norm")]
+    pub norm: Option<Normering>,
+    /// As stored; read it with [`Exam::taxonomie`].
+    #[serde(default, deserialize_with = "opt_text")]
+    pub taxonomie: Option<String>,
     #[serde(default, deserialize_with = "nullable")]
     pub questions: Vec<Question>,
     #[serde(default, deserialize_with = "opt_id")]
@@ -176,6 +187,12 @@ pub struct Exam {
     pub rubric: Option<Rubric>,
 }
 
+/// `null` is no norm; anything else that is not one is a damaged norm (M6 decision 75).
+fn opt_norm<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Normering>, D::Error> {
+    let value = Value::deserialize(d)?;
+    Ok((!value.is_null()).then(|| Normering::read(&value)))
+}
+
 /// An attached rubric; anything that is not one reads as none.
 fn opt_rubric<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Rubric>, D::Error> {
     Ok(serde_json::from_value(Value::deserialize(d)?).ok())
@@ -207,6 +224,32 @@ impl Exam {
     /// The n-term; 1 when absent.
     pub fn n(&self) -> f64 {
         self.n_term.unwrap_or(1.0)
+    }
+
+    /// The cijferbepaling: `norm`, and without it the n-term with one mark.
+    pub fn normering(&self) -> Normering {
+        let n_term = self.n();
+        self.norm
+            .unwrap_or(Normering::Een(Some(Norm::Nterm { n_term })))
+    }
+
+    /// The levels of the two marks; `None` with one mark, as a PO always has.
+    pub fn niveaus(&self) -> Option<[Niveau; 2]> {
+        self.norm.filter(|_| !self.is_po())?.niveaus()
+    }
+
+    pub fn taxonomie(&self) -> Taxonomie {
+        Taxonomie::of(self.taxonomie.as_deref())
+    }
+
+    /// The letter of the level of `q`: `rtti` with RTTI, `niveau` with OBIT and Bloom. `""` when it
+    /// has none; a letter that is not in the taxonomie counts in no level either.
+    pub fn letter<'a>(&self, q: &'a Question) -> &'a str {
+        match self.taxonomie() {
+            Taxonomie::Rtti => &q.rtti,
+            Taxonomie::Obit | Taxonomie::Bloom => q.niveau.as_deref().unwrap_or(""),
+            Taxonomie::Geen | Taxonomie::Onbekend => "",
+        }
     }
 
     /// A practical assignment: no RTTI (decision 19).
@@ -291,6 +334,47 @@ pub struct Override {
     pub cijfer: Option<f64>,
     #[serde(default, deserialize_with = "opt_number")]
     pub berekend: Option<f64>,
+    /// The overwritten marks of a toets with two of them (M6 decision 79).
+    #[serde(default, deserialize_with = "opt_apart")]
+    pub apart: Option<ApartOverride>,
+}
+
+impl Override {
+    /// The overwritten grade of a toets with one mark.
+    pub(crate) fn one(&self) -> Overwritten {
+        Overwritten {
+            cijfer: self.cijfer,
+            berekend: self.berekend,
+        }
+    }
+}
+
+/// One overwritten mark.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize)]
+pub struct Overwritten {
+    #[serde(default, deserialize_with = "opt_json_number")]
+    pub cijfer: Option<f64>,
+    #[serde(default, deserialize_with = "opt_number")]
+    pub berekend: Option<f64>,
+}
+
+/// `overrides[examId].apart`: a level that is not in it is not overwritten.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct ApartOverride([Option<Overwritten>; 3]);
+
+impl ApartOverride {
+    pub fn get(&self, niveau: Niveau) -> Option<Overwritten> {
+        self.0[niveau as usize]
+    }
+}
+
+/// Anything that is not an object is no `apart`, and a damaged level is not overwritten.
+fn opt_apart<'de, D: Deserializer<'de>>(d: D) -> Result<Option<ApartOverride>, D::Error> {
+    let Value::Object(map) = Value::deserialize(d)? else {
+        return Ok(None);
+    };
+    let level = |n: Niveau| serde_json::from_value(map.get(n.key())?.clone()).ok();
+    Ok(Some(ApartOverride(Niveau::ALL.map(level))))
 }
 
 /// A list whose items may be damaged: those are skipped, the rest still counts.
@@ -458,6 +542,44 @@ mod tests {
     fn an_empty_parent_id_is_no_parent() {
         let exam: Exam = serde_json::from_value(json!({"parent_id": ""})).unwrap();
         assert_eq!(exam.parent_id, None);
+    }
+
+    /// The fields of 1.6 (M6 decision 85). An exam without them reads as before.
+    #[test]
+    fn the_fields_of_1_6_read() {
+        let exam = |v| serde_json::from_value::<Exam>(v).unwrap();
+        let obit = exam(json!({ "taxonomie": "obit", "questions": [
+            { "id": "q1", "max_points": 4, "rtti": "", "niveau": "I", "kind": "normal" },
+            { "id": "q2", "max_points": 4, "rtti": "", "kind": "normal" }] }));
+        assert_eq!(obit.taxonomie(), Taxonomie::Obit);
+        assert_eq!(obit.questions[0].niveau.as_deref(), Some("I"));
+        assert_eq!(obit.questions[1].niveau, None);
+        for plain in [json!({}), json!({ "taxonomie": null, "norm": null })] {
+            assert_eq!(exam(plain.clone()).taxonomie(), Taxonomie::Rtti);
+            assert_eq!(exam(plain).norm, None);
+        }
+        // Damaged is not the same as absent (M6 decision 75); `n_term` stays beside it.
+        let damaged = exam(json!({ "n_term": 1.5, "norm": 7 }));
+        assert_eq!(damaged.norm, Some(Normering::Een(None)));
+        assert_eq!(damaged.n(), 1.5);
+    }
+
+    #[test]
+    fn overwritten_marks_per_level_read() {
+        let rec: ScoreRecord = serde_json::from_value(json!({ "overrides": {
+            "toets-k": { "apart": { "havo": { "cijfer": 7, "berekend": 5.5 }, "vwo": 6 } },
+            "toets-1": { "cijfer": 6, "berekend": 5.5, "apart": "x" }
+        } }))
+        .unwrap();
+        let k = rec.overrides["toets-k"];
+        assert_eq!(k.cijfer, None);
+        let apart = k.apart.unwrap();
+        let havo = apart.get(Niveau::Havo).unwrap();
+        assert_eq!((havo.cijfer, havo.berekend), (Some(7.0), Some(5.5)));
+        assert_eq!(apart.get(Niveau::Vwo), None);
+        assert_eq!(apart.get(Niveau::Vmbo), None);
+        let one = rec.overrides["toets-1"];
+        assert_eq!((one.cijfer, one.apart), (Some(6.0), None));
     }
 
     #[test]

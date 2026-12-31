@@ -1,0 +1,112 @@
+{
+  "id": "wi-h5-fout-per-punt-2025-2026",
+  "title": "H5 Fout per punt",
+  "subject": "wi",
+  "vakken": [
+    "x-wisob"
+  ],
+  "jaarlaag": "2",
+  "schoolsoort": [
+    "Havo",
+    "Vwo"
+  ],
+  "kind": "toets",
+  "diagnostic": false,
+  "n_term": 1,
+  "norm": {
+    "methode": "fout",
+    "punten": 4
+  },
+  "weging": 1,
+  "periode": "3",
+  "type": "regular",
+  "structureMode": "roman",
+  "questions": [
+    {
+      "id": "q1",
+      "section": "I",
+      "number": 1,
+      "max_points": 5,
+      "rtti": "R",
+      "kind": "normal"
+    },
+    {
+      "id": "q2",
+      "section": "I",
+      "number": 2,
+      "max_points": 5,
+      "rtti": "T1",
+      "kind": "normal"
+    },
+    {
+      "id": "q3",
+      "section": "I",
+      "number": 3,
+      "max_points": 5,
+      "rtti": "T2",
+      "kind": "normal"
+    },
+    {
+      "id": "q4",
+      "section": "II",
+      "number": 4,
+      "max_points": 5,
+      "rtti": "I",
+      "kind": "normal"
+    },
+    {
+      "id": "q5",
+      "section": "II",
+      "number": 5,
+      "max_points": 5,
+      "rtti": "R",
+      "kind": "normal"
+    },
+    {
+      "id": "q6",
+      "section": "II",
+      "number": 6,
+      "max_points": 5,
+      "rtti": "T1",
+      "kind": "normal"
+    },
+    {
+      "id": "q7",
+      "section": "III",
+      "number": 7,
+      "max_points": 5,
+      "rtti": "T2",
+      "kind": "normal"
+    },
+    {
+      "id": "q8",
+      "section": "III",
+      "number": 8,
+      "max_points": 5,
+      "rtti": "I",
+      "kind": "normal"
+    },
+    {
+      "id": "q9",
+      "section": "III",
+      "number": 9,
+      "max_points": 2,
+      "rtti": "R",
+      "kind": "bonus"
+    }
+  ],
+  "obs_ids": [],
+  "_meta": {
+    "rev": 1,
+    "createdBy": "gebr-1756713700001",
+    "createdAt": "2025-10-10T08:00:00.000Z",
+    "updatedBy": "gebr-1756713700001",
+    "updatedAt": "2025-10-11T08:00:00.000Z"
+  },
+  "groepen": [
+    "2hv-wis-2025-2026",
+    "2h-wis-2025-2026",
+    "2v-wis-2025-2026"
+  ],
+  "volgnummer": 205
+}

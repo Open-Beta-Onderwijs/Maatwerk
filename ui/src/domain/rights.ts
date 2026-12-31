@@ -66,9 +66,9 @@ export function scoreFile(relPath: string): [string, string, string] | null {
   return m ? [m[1]!, m[2]!, m[3]!] : null;
 }
 
-/** As `rights::rtti_template_vak`: the vak key of `templates/rtti/<key>_<jaar>.json`, else null. */
+/** As `rights::rtti_template_vak`: the vak key of `templates/rtti/<key>_<jaar>.json`, or of OBIT or Bloom, else null. */
 export function rttiTemplateVak(relPath: string): string | null {
-  const m = /^templates\/rtti\/([^/]+)_([^/_]+)\.json$/i.exec(relPath);
+  const m = /^templates\/(?:rtti|obit|bloom)\/([^/]+)_([^/_]+)\.json$/i.exec(relPath);
   return m?.[1]?.toLowerCase() ?? null;
 }
 
@@ -433,7 +433,12 @@ const withoutCombinaties = (v: unknown, sectie: string): string => {
   const secties = isObj(school.secties) ? school.secties : {};
   const own = secties[sectie];
   if (!isObj(own)) return sortedJson(school);
-  const rest = without(own, ['combinaties', 'combinatiesBevestigd', 'onderwerpTelling']);
+  const rest = without(own, [
+    'combinaties',
+    'combinatiesBevestigd',
+    'onderwerpTelling',
+    'taxonomie',
+  ]);
   return sortedJson({ ...school, secties: { ...secties, [sectie]: rest } });
 };
 
@@ -477,7 +482,7 @@ export function otherWriteRefusal(
         withoutCombinaties(old, vak) === withoutCombinaties(next, vak);
       return ok
         ? null
-        : 'Alleen de beheerder mag dit wijzigen; de sectievoorzitter of -secretaris wijzigt alleen de combinaties en de onderwerptelling van de eigen sectie.';
+        : 'Alleen de beheerder mag dit wijzigen; de sectievoorzitter of -secretaris wijzigt alleen de combinaties, de onderwerptelling en de taxonomie van de eigen sectie.';
     }
     case 'students':
     case 'settings':

@@ -6,6 +6,7 @@
 pub mod compute;
 pub mod format;
 pub mod load;
+pub mod niveaus;
 
 pub use compute::VakNumbers;
 pub(crate) use compute::compute;
@@ -35,7 +36,9 @@ pub fn vak_numbers(storage: &Storage, year: &str, vak: &str) -> Result<VakNumber
             if y == year {
                 all_years.push(current.clone());
             } else {
-                all_years.push(load::load_year(storage, &y, vak, &rubrics, &[])?);
+                let mut other = load::load_year(storage, &y, vak, &rubrics, &[])?;
+                load::load_classes(storage, &mut other, vak)?;
+                all_years.push(other);
             }
         }
     }

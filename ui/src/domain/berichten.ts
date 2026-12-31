@@ -9,13 +9,15 @@ import { MONTHS } from './months';
 /** The kinds of tag (as the bridge's `TagKind`; domain code does not import the bridge). */
 export type TagKind = 'collega' | 'vraag' | 'observatie' | 'categorie' | 'leerling';
 
-/** A tag as stored in a message (`{ kind, id, label }`; a vraag also max points and RTTI). */
+/** A tag as stored in a message (`{ kind, id, label }`; a vraag also max points and its level). */
 export interface Tag {
   kind: TagKind;
   id: string;
   label: string;
   maxPoints?: number | null;
   rtti?: string | null;
+  /** 1.6: the level in OBIT or Bloom; not written yet (M6 decision 88). */
+  niveau?: string | null;
 }
 
 /** The parts of a message this module reads. */

@@ -2,27 +2,22 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.1 done, PR 51 waits for the user)
-Branch: `step/M6.1-maintenance`
+Last updated: 2026-12-31 (M6.2, stop 2 open)
+Branch: `step/M6.2-rules-and-data`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
-Current step: none. M6.1 is done ([its STATE](archive/M6/state/M6.1.md), [review](reviews/M6.1.md)). M5 is released (1.5.0, 2026-12-28) and closed out (tag `closeout-M5`). M6.2 starts with stop 1, the rules and the data format.
+Current step: M6.2 is built and reviewed ([its STATE](archive/M6/state/M6.2.md), [review](reviews/M6.2.md)); its PR waits for stop 2. M6.1 is done ([its STATE](archive/M6/state/M6.1.md), [review](reviews/M6.1.md)), PR 51 is merged (c31ab228, tag `step-M6.1`). M5 is released (1.5.0, 2026-12-28) and closed out (tag `closeout-M5`).
+
+**Next action:** the user reads [M6.2-numbers.md](notes/M6.2-numbers.md) (stop 2), parts 1 and 2; the seven choices of part 3 are approved (M6 decision 93). **No merge before their explicit OK.**
+After the OK the user merges, then `/next-step` for M6.3.
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.
 
-**Next action** (user, 2026-12-31): M6.2, the next step of `PLAN.md`, starts straight away from `step/M6.1-maintenance` (PR 51), without waiting for the merge.
-After the merge of M6.1: tag the merge commit `step-M6.1` and merge `origin/main` into the branch of M6.2, no rebase.
-Of stop 1 of M6.2 one question is answered (M6 decision 70, a 1.5 app); the rules and the table of the data format still need the user's OK.
-
 ## Open questions
 
-- **A student in two groepen of one toets** (found in M6.1, an older bug): the two rows in Scores invoeren do not follow each other, and an input over a
-  stale value is not saved. `ROADMAP.md` intake, "Robustness and performance". It touches grade numbers (`berekend`), so: fix it in M6.3, or earlier?
-- **Choices of M6.1 by Claude, not yet approved:** the perf build has its own identifier and settings folder; `tools/perf/folder.mjs` and two options of
-  `measure.mjs` stay, to measure again; M3.3 m4 is parked, not fixed; the slow first visit of Opdrachten and Instellingen is an intake item; while
-  Opslaan runs, the page of Instellingen takes no edits (review M6.1 M1).
+- **Stop 2 of M6.2:** the OK on parts 1 and 2 of the numbers note.
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 

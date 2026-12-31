@@ -1007,6 +1007,8 @@ export type Tag = {
 	maxPoints?: number | null,
 	/**  A `vraag` tag: RTTI when written (decision 124). */
 	rtti?: string | null,
+	/**  A `vraag` tag: the level in OBIT or Bloom when written (M6 decision 88). */
+	niveau?: string | null,
 };
 
 /**  The kinds of tag (`@`, `#`, `&`; decisions 101, 121). */

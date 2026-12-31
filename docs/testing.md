@@ -9,20 +9,20 @@ Electron app, is [`docs/archive/phase-2/testing.md`](archive/phase-2/testing.md)
 
 ## Commands
 
-| Command                                                       | What it does                                                                                                                   |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `npm test`                                                    | Vitest (UI) and the node tests (`tools/**/*.test.mjs`, `tests/**/*.test.mjs`)                                                  |
-| `cargo test --workspace` (PowerShell)                         | Rust unit and integration tests, the grade rules, the Typst and numbers goldens, the bindings check                            |
-| `npm run test:e2e` / `npm run test:e2e:webkit`                | Builds the mock UI, runs Playwright in Chromium / WebKit, ARIA snapshots included                                              |
-| `npm run catalogue -w ui -- [--views <tags>] [--out <dir>]`   | Screenshots of every view (or some sections) for a design check; not a test, not in CI; needs the release `maatwerk-cli`       |
-| `npm run catalogue:compare -w ui -- <before> <after>`         | One HTML page with two catalogue runs side by side                                                                             |
-| `npm run dev:demo` / `npm run build:demo -w ui`               | The public demo (mock build, `demo` fixture, role picker, banner): dev server, or a build into `ui/dist-demo`                  |
-| `npm run readme:shots`                                        | The README screenshots from the demo build into `docs/images/readme/`; not a test; needs the release `maatwerk-cli`            |
-| `npm run demo:renders`                                        | The demo's pre-rendered Typst output into `ui/src/demo/renders/` (commit it); needs the release `maatwerk-cli`                 |
-| `node tools/fixtures/generate.mjs <tiny\|school\|demo> <dir>` | Writes a synthetic data folder (`npm run data:dev` puts `school` in `data/` for `npm run dev`); `demo` also prints a summary   |
-| `node tools/numbers-golden.mjs` (PowerShell)                  | Rewrites the list-screen numbers golden that `numbers_golden.rs` and `ui/tests/numbers-golden.test.ts` check (`/numbers-diff`) |
-| `npm run bindings` (PowerShell)                               | Regenerates `ui/src/bridge/bindings.ts`; `cargo test` fails while it is stale (ADR-0005)                                       |
-| `npm run dev:mock`                                            | The UI in a browser on the in-memory `MockApi` (`MAATWERK_FIXTURE=school` for the big fixture, `demo` for the demo's school)   |
+| Command                                                                    | What it does                                                                                                                   |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`                                                                 | Vitest (UI) and the node tests (`tools/**/*.test.mjs`, `tests/**/*.test.mjs`)                                                  |
+| `cargo test --workspace` (PowerShell)                                      | Rust unit and integration tests, the grade rules, the Typst and numbers goldens, the bindings check                            |
+| `npm run test:e2e` / `npm run test:e2e:webkit`                             | Builds the mock UI, runs Playwright in Chromium / WebKit, ARIA snapshots included                                              |
+| `npm run catalogue -w ui -- [--views <tags>] [--out <dir>]`                | Screenshots of every view (or some sections) for a design check; not a test, not in CI; needs the release `maatwerk-cli`       |
+| `npm run catalogue:compare -w ui -- <before> <after>`                      | One HTML page with two catalogue runs side by side                                                                             |
+| `npm run dev:demo` / `npm run build:demo -w ui`                            | The public demo (mock build, `demo` fixture, role picker, banner): dev server, or a build into `ui/dist-demo`                  |
+| `npm run readme:shots`                                                     | The README screenshots from the demo build into `docs/images/readme/`; not a test; needs the release `maatwerk-cli`            |
+| `npm run demo:renders`                                                     | The demo's pre-rendered Typst output into `ui/src/demo/renders/` (commit it); needs the release `maatwerk-cli`                 |
+| `node tools/fixtures/generate.mjs <tiny\|school\|demo\|beoordeling> <dir>` | Writes a synthetic data folder (`npm run data:dev` puts `school` in `data/` for `npm run dev`); `demo` also prints a summary   |
+| `node tools/numbers-golden.mjs` (PowerShell)                               | Rewrites the list-screen numbers golden that `numbers_golden.rs` and `ui/tests/numbers-golden.test.ts` check (`/numbers-diff`) |
+| `npm run bindings` (PowerShell)                                            | Regenerates `ui/src/bridge/bindings.ts`; `cargo test` fails while it is stale (ADR-0005)                                       |
+| `npm run dev:mock`                                                         | The UI in a browser on the in-memory `MockApi` (`MAATWERK_FIXTURE=school` for the big fixture, `demo` for the demo's school)   |
 
 ## The suites
 
@@ -171,7 +171,8 @@ with other questions and a link to a deleted opdracht. `demo` = the public demo'
 students a year who keep their id while moving through the classes, about 6200 files, checked by
 `demo.test.mjs`. Its onderwerpen and leerlijnen are in `demo-onderwerpen.mjs`: the suggestions of the catalogue in the bovenbouw (so
 an update of the catalogue changes this fixture), own domeinen in the onderbouw. One toets, 1.4 of `H1Awi`, is entered for three quarters
-and has one overwritten grade. `manifest.json` pins a SHA-256 over the generated
+and has one overwritten grade. `beoordeling` (`beoordeling.mjs`, 34 files) = klas 2 of wiskunde with a class havo/vwo, a havo and a vwo
+class, and a toets of every taxonomie and cijferbepaling of 1.6; a fixture of its own, so the numbers and hashes of the others stay. `manifest.json` pins a SHA-256 over the generated
 tree (`npm test` checks it). Edge cases: bonus and diagnostic questions, `N`, invalid and
 missing scores, a resit chain with another structure, cluster groups, empty and one-student
 exams, diacritics, apostrophes, tussenvoegsels, a very long name, Typst-special characters

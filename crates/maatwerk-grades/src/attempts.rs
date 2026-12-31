@@ -9,6 +9,7 @@ use serde::Deserialize;
 
 use crate::grade::{calc_results_with, exam_results};
 use crate::model::{Exam, Override, PoGrading, QuestionScores, ScoreRecord};
+use crate::norm::Niveau;
 
 /// A test with its resits, in attempt order; a resit of a resit belongs to the original too. An
 /// orphan resit (its original is gone) is a family of its own, without an original.
@@ -116,9 +117,19 @@ pub struct BestEntry<'a> {
 /// The highest grade among `attempts` (override included), the earliest on a tie; attempts without
 /// a grade are skipped.
 pub fn best_attempt<'a>(rec: &ScoreRecord, attempts: &[&'a Exam]) -> Option<BestEntry<'a>> {
+    best_attempt_at(rec, attempts, None)
+}
+
+/// As [`best_attempt`], by the marks of one level (M6 decision 76): another attempt can count for
+/// havo than for vwo. `None`: of two marks the lower level.
+pub fn best_attempt_at<'a>(
+    rec: &ScoreRecord,
+    attempts: &[&'a Exam],
+    niveau: Option<Niveau>,
+) -> Option<BestEntry<'a>> {
     let mut best: Option<BestEntry<'a>> = None;
     for &exam in attempts {
-        let Some(grade) = exam_results(rec, exam).and_then(|r| r.grade) else {
+        let Some(grade) = exam_results(rec, exam).and_then(|r| r.grade_at(niveau)) else {
             continue;
         };
         if best.as_ref().is_none_or(|b| grade > b.grade) {
@@ -140,6 +151,10 @@ pub struct HistoryEntry {
     /// A PO's `po[examId]` of the score file: its bonus/malus lines count (decision 28).
     #[serde(default)]
     pub po: Option<PoGrading>,
+    /// Which of two marks counts: a level of the student in that school year (M6 decision 80).
+    /// `None`: the lower one.
+    #[serde(default)]
+    pub niveau: Option<Niveau>,
 }
 
 impl HistoryEntry {
@@ -150,7 +165,7 @@ impl HistoryEntry {
             self.r#override.as_ref(),
             self.po.as_ref(),
         )
-        .grade
+        .grade_at(self.niveau)
     }
 }
 
@@ -345,6 +360,7 @@ pub(crate) mod tests {
             question_scores,
             r#override: None,
             po: None,
+            niveau: None,
         }
     }
 

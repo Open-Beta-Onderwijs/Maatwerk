@@ -1,0 +1,122 @@
+{
+  "id": "wi-h3-bloom-met-een-cesuur-2025-2026",
+  "title": "H3 Bloom met een cesuur",
+  "subject": "wi",
+  "vakken": [
+    "x-wisob"
+  ],
+  "jaarlaag": "2",
+  "schoolsoort": [
+    "Havo",
+    "Vwo"
+  ],
+  "kind": "toets",
+  "diagnostic": false,
+  "n_term": 1,
+  "norm": {
+    "methode": "cesuur",
+    "percentage": 60,
+    "cijfer": 5.5
+  },
+  "taxonomie": "bloom",
+  "weging": 1,
+  "periode": "2",
+  "type": "regular",
+  "structureMode": "roman",
+  "questions": [
+    {
+      "id": "q1",
+      "section": "I",
+      "number": 1,
+      "max_points": 5,
+      "rtti": "",
+      "niveau": "O",
+      "kind": "normal"
+    },
+    {
+      "id": "q2",
+      "section": "I",
+      "number": 2,
+      "max_points": 5,
+      "rtti": "",
+      "niveau": "B",
+      "kind": "normal"
+    },
+    {
+      "id": "q3",
+      "section": "I",
+      "number": 3,
+      "max_points": 5,
+      "rtti": "",
+      "niveau": "T",
+      "kind": "normal"
+    },
+    {
+      "id": "q4",
+      "section": "II",
+      "number": 4,
+      "max_points": 5,
+      "rtti": "",
+      "niveau": "A",
+      "kind": "normal"
+    },
+    {
+      "id": "q5",
+      "section": "II",
+      "number": 5,
+      "max_points": 5,
+      "rtti": "",
+      "niveau": "E",
+      "kind": "normal"
+    },
+    {
+      "id": "q6",
+      "section": "II",
+      "number": 6,
+      "max_points": 5,
+      "rtti": "",
+      "niveau": "C",
+      "kind": "normal"
+    },
+    {
+      "id": "q7",
+      "section": "III",
+      "number": 7,
+      "max_points": 5,
+      "rtti": "",
+      "kind": "normal"
+    },
+    {
+      "id": "q8",
+      "section": "III",
+      "number": 8,
+      "max_points": 5,
+      "rtti": "",
+      "niveau": "B",
+      "kind": "normal"
+    },
+    {
+      "id": "q9",
+      "section": "III",
+      "number": 9,
+      "max_points": 2,
+      "rtti": "",
+      "niveau": "T",
+      "kind": "bonus"
+    }
+  ],
+  "obs_ids": [],
+  "_meta": {
+    "rev": 1,
+    "createdBy": "gebr-1756713700001",
+    "createdAt": "2025-10-08T08:00:00.000Z",
+    "updatedBy": "gebr-1756713700001",
+    "updatedAt": "2025-10-09T08:00:00.000Z"
+  },
+  "groepen": [
+    "2hv-wis-2025-2026",
+    "2h-wis-2025-2026",
+    "2v-wis-2025-2026"
+  ],
+  "volgnummer": 203
+}

@@ -183,8 +183,12 @@ mod tests {
             assert_eq!(ours.scored, theirs.scored, "{note}");
             assert_eq!(ours.normal_max, theirs.normal_max, "{note}");
             assert_eq!(ours.bonus_max, theirs.bonus_max, "{note}");
-            for pct in [&ours.r, &ours.t1, &ours.t2, &ours.i] {
-                assert_eq!(serde_json::to_value(pct).unwrap(), json!("NVT"), "{note}");
+            for level in ["R", "T1", "T2", "I"] {
+                assert_eq!(
+                    serde_json::to_value(ours.pct(level)).unwrap(),
+                    json!("NVT"),
+                    "{note}"
+                );
             }
         }
         // One worked number: 20 + bonus 3 of 28 with n 1.

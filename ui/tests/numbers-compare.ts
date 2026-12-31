@@ -83,6 +83,7 @@ export function compare(m: Pick<Manifest, 'data' | 'cases'>, formats?: Formats):
       const keys = new Set([...Object.keys(mock[part]), ...Object.keys(rust[part] ?? {})]);
       for (const k of keys) same(`${part} ${k}`, mock[part][k], rust[part]?.[k]);
     }
+    same('byVak', mock.byVak, rust.byVak);
   }
   return diffs;
 }

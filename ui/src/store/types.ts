@@ -2,7 +2,7 @@
 
 /** Shapes of the files the Store reads that have no domain type of their own. */
 
-import type { Combinaties, Meta, Vak } from '../domain/types';
+import type { Combinaties, Meta, OpgeslagenTaxonomie, Vak } from '../domain/types';
 
 /**
  * `gebruikers/<id>.json` (ADR-0003 C16). No index signature, so the narrower user shapes of the
@@ -41,6 +41,8 @@ interface Sectie {
   combinatiesBevestigd?: boolean;
   /** 1.5 (M5 decision 51): how a question with several onderwerpen counts; absent: `verdeeld`. */
   onderwerpTelling?: 'verdeeld' | 'vol';
+  /** 1.6 (M6 decision 86): "Staat voorop" per vak; a vak that is absent has RTTI. */
+  taxonomie?: Partial<Record<string, OpgeslagenTaxonomie>>;
   [key: string]: unknown;
 }
 

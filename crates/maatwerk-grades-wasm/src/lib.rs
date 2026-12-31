@@ -49,6 +49,8 @@ struct IndexedEntry {
     r#override: Option<Override>,
     #[serde(default)]
     po: Option<PoGrading>,
+    #[serde(default)]
+    niveau: Option<g::Niveau>,
 }
 
 /// A student of `topicResults` and `rapportTopics`: the scores and the index of the links that count for them.
@@ -216,11 +218,44 @@ struct BestArg {
 }
 
 /// The attempt that counts, as the UI reads it: its id and grade.
-fn best_arg(rec: &ScoreRecord, exams: &[&Exam]) -> Option<BestArg> {
-    g::best_attempt(rec, exams).map(|b| BestArg {
+fn best_arg(rec: &ScoreRecord, exams: &[&Exam], niveau: Option<g::Niveau>) -> Option<BestArg> {
+    g::best_attempt_at(rec, exams, niveau).map(|b| BestArg {
         exam_id: b.exam.id.clone(),
         grade: b.grade,
     })
+}
+
+/// The level per student of a batch form, an optional argument: which of two marks counts.
+type Niveaus = Option<Vec<Option<g::Niveau>>>;
+
+fn niveau_at(niveaus: &Niveaus, i: usize) -> Option<g::Niveau> {
+    niveaus.as_ref()?.get(i).copied().flatten()
+}
+
+/// A student of `niveausMany`.
+#[derive(Deserialize)]
+struct NiveauArg {
+    id: String,
+    /// The student's own, for one without a class.
+    #[serde(default)]
+    schoolsoort: Vec<String>,
+}
+
+/// The reply of `niveausMany`, per student.
+#[derive(Serialize)]
+struct NiveausReply {
+    /// The levels of the averages over the exams.
+    gemiddelden: Vec<g::Niveau>,
+    /// Per exam the levels of the marks of the student; empty for an exam with one mark.
+    cijfers: Vec<Vec<g::Niveau>>,
+}
+
+fn niveaus_of(s: &NiveauArg, groups: &[Group], exams: &[Exam]) -> NiveausReply {
+    let own = g::student_niveaus(&s.id, &s.schoolsoort, groups);
+    NiveausReply {
+        gemiddelden: g::average_niveaus(&own, exams),
+        cijfers: exams.iter().map(|e| g::exam_niveaus(&own, e)).collect(),
+    }
 }
 
 /// A test with its resits, as the UI reads it: ids.
@@ -269,8 +304,19 @@ fn json<T: Serialize>(value: T) -> Result<String, String> {
 pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
     match name {
         "calcGrade" => {
-            let (s, l, n): (f64, f64, f64) = parse(args)?;
-            json(g::calc_grade(s, l, n))
+            // The norm: an n-term, or an object as `norm` of a toets with one mark.
+            let (s, l, norm): (f64, f64, Value) = parse(args)?;
+            let norm = g::Norm::of(&norm).ok_or("not a norm")?;
+            json(g::calc_grade(s, l, norm))
+        }
+        // Both are empty for a norm that nothing can be calculated with, as while it is typed.
+        "normInfo" => {
+            let (norm, max): (Value, f64) = parse(args)?;
+            json(g::Norm::of(&norm).and_then(|norm| g::norm_info(norm, max)))
+        }
+        "normGraph" => {
+            let (norm, max): (Value, f64) = parse(args)?;
+            json(g::Norm::of(&norm).map_or_else(Vec::new, |norm| g::norm_graph(norm, max)))
         }
         "calcResults" => {
             // The 4th argument, a PO's `po[examId]`, is optional.
@@ -288,9 +334,10 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(g::exam_results(&rec.unwrap_or_default(), &exam))
         }
         "bestAttempt" => {
-            let (rec, exams): (Option<ScoreRecord>, Vec<Exam>) = parse(args)?;
+            // The level, which of two marks counts, is optional; so in every rule below.
+            let (rec, exams, niveau): (Option<ScoreRecord>, Vec<Exam>, _) = parse(pad(args, 3))?;
             let refs: Vec<&Exam> = exams.iter().collect();
-            json(best_arg(&rec.unwrap_or_default(), &refs))
+            json(best_arg(&rec.unwrap_or_default(), &refs, niveau))
         }
         // The batch forms (perf hotfix 0.24.1): one call for many students, so the exams cross
         // the boundary once instead of once per student. Per record the same rule as above.
@@ -306,11 +353,13 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(out)
         }
         "bestAttemptMany" => {
-            let (recs, exams): (Vec<Option<ScoreRecord>>, Vec<Exam>) = parse(args)?;
+            let (recs, exams, niveaus): (Vec<Option<ScoreRecord>>, Vec<Exam>, Niveaus) =
+                parse(pad(args, 3))?;
             let refs: Vec<&Exam> = exams.iter().collect();
             let out: Vec<_> = recs
                 .into_iter()
-                .map(|rec| best_arg(&rec.unwrap_or_default(), &refs))
+                .enumerate()
+                .map(|(i, rec)| best_arg(&rec.unwrap_or_default(), &refs, niveau_at(&niveaus, i)))
                 .collect();
             json(out)
         }
@@ -326,8 +375,8 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(out)
         }
         "yearAverage" => {
-            let (exams, rec): (Vec<Exam>, Option<ScoreRecord>) = parse(args)?;
-            json(g::year_average(&exams, &rec.unwrap_or_default()))
+            let (exams, rec, niveau): (Vec<Exam>, Option<ScoreRecord>, _) = parse(pad(args, 3))?;
+            json(g::year_average_at(&exams, &rec.unwrap_or_default(), niveau))
         }
         "seAverage" => {
             let (history, exams): (Vec<HistoryEntry>, Vec<Exam>) = parse(args)?;
@@ -336,23 +385,32 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
         // More batch forms (M1.1h, decision 40): the mock's vakNumbers for a whole vak. Per
         // student the same rule as the single form; the exams cross the boundary once.
         "yearAverageMany" => {
-            let (exams, recs): (Vec<Exam>, Vec<Option<ScoreRecord>>) = parse(args)?;
+            let (exams, recs, niveaus): (Vec<Exam>, Vec<Option<ScoreRecord>>, Niveaus) =
+                parse(pad(args, 3))?;
             let out: Vec<_> = recs
                 .into_iter()
-                .map(|rec| g::year_average(&exams, &rec.unwrap_or_default()))
+                .enumerate()
+                .map(|(i, rec)| {
+                    g::year_average_at(&exams, &rec.unwrap_or_default(), niveau_at(&niveaus, i))
+                })
                 .collect();
             json(out)
         }
         "trendMany" => {
-            let (exams, recs, fmt): (
+            let (exams, recs, fmt, niveaus): (
                 Vec<Exam>,
                 Vec<Option<ScoreRecord>>,
                 Option<g::AverageFormat>,
-            ) = parse(pad(args, 3))?;
+                Niveaus,
+            ) = parse(pad(args, 4))?;
             let fmt = fmt.unwrap_or_default();
             let out: Vec<_> = recs
                 .into_iter()
-                .map(|rec| g::trend(&exams, &rec.unwrap_or_default(), fmt))
+                .enumerate()
+                .map(|(i, rec)| {
+                    let niveau = niveau_at(&niveaus, i);
+                    g::trend_at(&exams, &rec.unwrap_or_default(), fmt, niveau)
+                })
                 .collect();
             json(out)
         }
@@ -374,6 +432,7 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
                             question_scores: h.question_scores,
                             r#override: h.r#override,
                             po: h.po,
+                            niveau: h.niveau,
                         })
                     })
                     .collect::<Result<Vec<_>, String>>()?;
@@ -435,6 +494,14 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             let (history,): (Vec<HistoryEntry>,) = parse(args)?;
             json(g::rtti::pooled_rtti(&history))
         }
+        "pooledNiveaus" => {
+            let (history,): (Vec<HistoryEntry>,) = parse(args)?;
+            json(g::rtti::pooled_niveaus(&history))
+        }
+        "niveausByGradeGroup" => {
+            let (list,): (Vec<AttemptArg>,) = parse(args)?;
+            json(g::rtti::niveaus_by_grade_group(&attempts(&list)))
+        }
         "rttiByGradeGroup" => {
             let (list,): (Vec<AttemptArg>,) = parse(args)?;
             json(g::rtti::rtti_by_grade_group(&attempts(&list)))
@@ -468,7 +535,11 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
         }
         "rapportTotals" => {
             let (exam, scores): (Exam, Option<_>) = parse(args)?;
-            json(g::rapport::rapport_totals(
+            json(g::rapport::rapport_rtti(&exam, &scores.unwrap_or_default()))
+        }
+        "rapportNiveaus" => {
+            let (exam, scores): (Exam, Option<_>) = parse(args)?;
+            json(g::rapport::rapport_niveaus(
                 &exam,
                 &scores.unwrap_or_default(),
             ))
@@ -493,18 +564,39 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             let (grade, grades): (f64, Vec<f64>) = parse(args)?;
             json(g::rapport::ranking(grade, &grades))
         }
+        "niveausMany" => {
+            let (students, groups, exams): (Vec<NiveauArg>, Vec<Group>, Vec<Exam>) = parse(args)?;
+            let out: Vec<_> = students
+                .iter()
+                .map(|s| niveaus_of(s, &groups, &exams))
+                .collect();
+            json(out)
+        }
+        "schoolsoortNiveaus" => {
+            let (schoolsoorten,): (Vec<String>,) = parse(args)?;
+            json(g::schoolsoort_niveaus(&schoolsoorten))
+        }
+        "niveauSeenAs" => {
+            let (niveaus, seen): (Vec<g::Niveau>, g::Niveau) = parse(args)?;
+            json(g::niveau_seen_as(&niveaus, seen))
+        }
         "studentGroup" => {
             let (student, exam, groups): (String, Exam, Vec<Group>) = parse(args)?;
             json(g::student_group(&student, &exam, &groups).map(|group| group.id.clone()))
         }
         "trend" => {
             // The r average's format is optional: missing is afronden 1.
-            let (exams, rec, fmt): (Vec<Exam>, Option<ScoreRecord>, Option<g::AverageFormat>) =
-                parse(pad(args, 3))?;
-            json(g::trend(
+            let (exams, rec, fmt, niveau): (
+                Vec<Exam>,
+                Option<ScoreRecord>,
+                Option<g::AverageFormat>,
+                _,
+            ) = parse(pad(args, 4))?;
+            json(g::trend_at(
                 &exams,
                 &rec.unwrap_or_default(),
                 fmt.unwrap_or_default(),
+                niveau,
             ))
         }
         "checkRubric" => {
@@ -734,6 +826,58 @@ mod tests {
         assert!(bad.contains("exam index 9"), "{bad}");
     }
 
+    /// Toets K of `M6.2-rules.md` with 26 of 40 punten: havo 6,9, vwo 6,1.
+    #[test]
+    fn the_level_chooses_the_mark() {
+        let norm = json!({"methode": "cesuur", "apart": {
+            "havo": {"percentage": 50, "cijfer": 5.5}, "vwo": {"percentage": 60, "cijfer": 5.5}
+        }});
+        let k = json!({"id": "k", "norm": norm, "questions": [{"id": "q", "max_points": 40}]});
+        let rec = json!({"scores": {"k": {"q": 26}}});
+        let marks = [
+            (json!(null), 6.9),
+            (json!("havo"), 6.9),
+            (json!("vwo"), 6.1),
+        ];
+        for (niveau, want) in &marks {
+            assert_eq!(
+                run("bestAttempt", json!([rec, [k], niveau]))["grade"],
+                *want
+            );
+            assert_eq!(run("yearAverage", json!([[k], rec, niveau])), *want);
+            assert_eq!(run("trend", json!([[k], rec, null, niveau]))["last"], *want);
+            let entry = json!({"exam": 0, "questionScores": {"q": 26}, "niveau": niveau});
+            let pta =
+                json!([{"id": "k", "type": "pta", "norm": k["norm"], "questions": k["questions"]}]);
+            assert_eq!(
+                run("seAverageMany", json!([pta, [[entry]], [0]])),
+                json!([want])
+            );
+        }
+        let levels: Vec<&Value> = marks.iter().map(|(niveau, _)| niveau).collect();
+        let recs = [&rec, &rec, &rec];
+        let all = json!([6.9, 6.9, 6.1]);
+        assert_eq!(run("yearAverageMany", json!([[k], recs, levels])), all);
+        let field = |v: Value, f: &str| -> Value {
+            v.as_array().unwrap().iter().map(|x| x[f].clone()).collect()
+        };
+        let best = run("bestAttemptMany", json!([recs, [k], levels]));
+        assert_eq!(field(best, "grade"), all);
+        let trends = run("trendMany", json!([[k], recs, null, levels]));
+        assert_eq!(field(trends, "last"), all);
+
+        let groups = json!([{"schoolsoort": ["Havo", "Vwo"], "student_ids": ["a"]}]);
+        let students = json!([{"id": "a"}, {"id": "b", "schoolsoort": ["Vwo"]}, {"id": "c"}]);
+        assert_eq!(
+            run("niveausMany", json!([students, groups, [k, exam()]])),
+            json!([
+                {"gemiddelden": ["havo", "vwo"], "cijfers": [["havo", "vwo"], []]},
+                {"gemiddelden": ["vwo"], "cijfers": [["vwo"], []]},
+                {"gemiddelden": ["havo", "vwo"], "cijfers": [["havo", "vwo"], []]},
+            ])
+        );
+    }
+
     #[test]
     fn every_function_answers_without_panicking() {
         let history = json!([{"exam": exam(), "questionScores": {"q1": 8}}]);
@@ -741,6 +885,9 @@ mod tests {
         let question = json!({"id": "q1", "max_points": 10, "rtti": "R"});
         for (name, args) in [
             ("calcGrade", json!([5, 10, 1])),
+            ("normInfo", json!([{"methode": "goed", "punten": 4}, 0])),
+            ("normInfo", json!([{"methode": "goed"}, 20])),
+            ("normGraph", json!([null, 20])),
             ("examResultsMany", json!([[], [exam()]])),
             ("examResultsMany", json!([[null, {"scores": {"e": 5}}], []])),
             ("bestAttemptMany", json!([[], [exam()]])),
@@ -754,6 +901,9 @@ mod tests {
             ("yearAverage", json!([[exam()], null])),
             ("seAverage", json!([history, [exam()]])),
             ("yearAverageMany", json!([[exam()], [null]])),
+            ("niveausMany", json!([[{"id": "1"}], [], [exam()]])),
+            ("schoolsoortNiveaus", json!([["Havo", "Isk"]])),
+            ("niveauSeenAs", json!([["havo"], "vwo"])),
             ("trendMany", json!([[exam()], [null]])),
             ("seAverageMany", json!([[exam()], [[{"exam": 0}]], [0]])),
             ("stats", json!([[5.0, 6.0]])),
@@ -776,6 +926,8 @@ mod tests {
             ("boxStats", json!([[5.0]])),
             ("pooledRtti", json!([history])),
             ("rttiByGradeGroup", json!([attempt])),
+            ("pooledNiveaus", json!([history])),
+            ("niveausByGradeGroup", json!([attempt])),
             ("questionStats", json!([attempt])),
             ("gradeGroupLabels", json!([])),
             ("topicResults", json!([exam(), [], [], []])),
@@ -797,6 +949,7 @@ mod tests {
             ("adviceBracket", json!([5, 10, {"laag_midden": "x"}])),
             ("classQuestions", json!([[question], [{"q1": 8}]])),
             ("rapportTotals", json!([exam(), {"q1": 8}])),
+            ("rapportNiveaus", json!([exam(), {"q1": 8}])),
             ("rapportBins", json!([[5.0]])),
             ("rapportBin", json!([5.0])),
             ("ranking", json!([5.0, [5.0]])),
@@ -946,6 +1099,9 @@ mod tests {
     #[test]
     fn numbers_survive_the_round_trip_exactly() {
         let v = run("calcGrade", json!([1, 3, 1]));
-        assert_eq!(v.as_f64().unwrap(), g::calc_grade(1.0, 3.0, 1.0));
+        assert_eq!(
+            v.as_f64().unwrap(),
+            g::calc_grade(1.0, 3.0, g::Norm::Nterm { n_term: 1.0 })
+        );
     }
 }

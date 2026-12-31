@@ -33,7 +33,8 @@
         "schoolsoorten": [["Havo", "Vwo"]],
         "vakken": []
       },
-      "combinatiesBevestigd": true
+      "combinatiesBevestigd": true,
+      "taxonomie": { "x-wisob": "obit" }
     }
   },
   "logo": "fotos/school-logo.png",

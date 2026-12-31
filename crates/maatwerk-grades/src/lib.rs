@@ -12,29 +12,41 @@ pub mod averages;
 pub mod grade;
 pub mod groups;
 pub mod model;
+pub mod niveaus;
+pub mod norm;
 pub mod rapport;
 pub mod round;
 pub mod rtti;
 pub mod rubric;
 pub mod stats;
+pub mod taxonomie;
 pub mod topics;
 pub mod trend;
 
 pub use attempts::{
-    BestEntry, Family, HistoryEntry, best_attempt, families, resolve_best_attempts,
+    BestEntry, Family, HistoryEntry, best_attempt, best_attempt_at, families, resolve_best_attempts,
 };
 pub use averages::{
     histogram_of_averages, mean_of_averages, se_average, stats_of_averages, year_average,
+    year_average_at,
 };
-pub use grade::{Results, RttiPct, calc_grade, calc_results, calc_results_with, exam_results};
-pub use groups::student_group;
+pub use grade::{
+    Cijfer, Mark, NormInfo, Results, RttiPct, calc_grade, calc_results, calc_results_with,
+    exam_results, norm_graph, norm_info,
+};
+pub use groups::{
+    average_niveaus, exam_niveaus, niveau_seen_as, schoolsoort_niveaus, student_group,
+    student_niveaus,
+};
 pub use model::{
     Exam, Group, Override, PoGrading, PoLine, Question, QuestionKind, ScoreRecord, ScoreValue,
     score_points,
 };
+pub use norm::{Niveau, Norm, Normering};
 pub use round::{
     AverageFormat, Method, clean, is_fail, is_fail_shown, pct, round0, round1, shown_average,
     shown_difference,
 };
 pub use stats::{BinStep, BoxStats, Stats, box_stats, grade_group, histogram, stats};
-pub use trend::{Trend, TrendLevel, trend};
+pub use taxonomie::Taxonomie;
+pub use trend::{Trend, TrendLevel, trend, trend_at};

@@ -335,11 +335,14 @@ export async function computeBestGradeMap(
 
 // examResults per (score record, exam), for the statistics on the list screens (Step 7c). A
 // cached record or exam that changes is replaced, never edited in place, so its identity is its
-// revision; n_term and the question list are checked anyway (the score modal adjusts a copy's
-// n_term). Results are read-only.
+// revision; the cijferbepaling, the taxonomie and the question list are checked anyway (the score
+// modal adjusts a copy's n_term). Results are read-only.
 type Results = ReturnType<typeof examResults>;
 interface MemoEntry {
   nTerm: Exam['n_term'];
+  /** As text: a norm may change in place. */
+  norm: string | undefined;
+  taxonomie: Exam['taxonomie'];
   questions: Exam['questions'];
   rubric: unknown;
   value: Results;
@@ -356,9 +359,18 @@ export function examResultsMemo(
   const hit = perExam.get(exam);
   // A PO is graded with its rubric: a reloaded rubric is a new object (review 22 m3).
   const rubric = rubricOf(exam as Exam);
-  if (hit && hit.nTerm === exam.n_term && hit.questions === exam.questions && hit.rubric === rubric)
+  const norm = exam.norm && JSON.stringify(exam.norm);
+  const { n_term: nTerm, taxonomie, questions } = exam;
+  if (
+    hit &&
+    hit.nTerm === nTerm &&
+    hit.norm === norm &&
+    hit.taxonomie === taxonomie &&
+    hit.questions === questions &&
+    hit.rubric === rubric
+  )
     return hit.value;
   const value = examResults(rec, exam);
-  perExam.set(exam, { nTerm: exam.n_term, questions: exam.questions, rubric, value });
+  perExam.set(exam, { nTerm, norm, taxonomie, questions, rubric, value });
   return value;
 }

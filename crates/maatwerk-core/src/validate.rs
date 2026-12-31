@@ -214,7 +214,11 @@ fn place<'a>(rel: &'a str, keys: &SchoolKeys) -> Place<'a> {
         ["opdrachten", id, "opdracht.json"] => Place::Json(Some(("id", id))),
         ["opdrachten", _, f] if f.ends_with(".typ") => Place::Other,
         ["opdrachten", _, "images", f] if is_image(f) => Place::Other,
-        ["templates", "rtti", f] if is_template_name(f, keys) => Place::Json(None),
+        ["templates", taxonomie, f]
+            if crate::beoordeling::UITLEG_DIRS.contains(taxonomie) && is_template_name(f, keys) =>
+        {
+            Place::Json(None)
+        }
         [year, f] if is_year_name(year) && *f == format!("students-{year}.json") => {
             Place::Json(None)
         }
@@ -470,6 +474,7 @@ fn check_references(
         .map(crate::vakken::model::SchoolVakken::read);
     let no_model = crate::vakken::model::SchoolVakken::default();
     eindtermen::check(json, model.as_ref(), out);
+    beoordeling::check(json, model.as_ref(), &exam_by, out);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -503,6 +508,17 @@ fn check_references(
                     IssueKind::Shape,
                     rel,
                     "Geen afkorting: vul er een in via Beheer › Gebruikers".into(),
+                );
+            }
+        } else if let Some(id) = rel
+            .strip_prefix(crate::berichten::READ_DIR)
+            .and_then(|r| r.strip_prefix('/')?.strip_suffix(".json"))
+        {
+            // Note 54a n6: what a removed gebruiker had read.
+            if !users.contains(id) {
+                out.missing(
+                    rel,
+                    format!("Gelezen berichten van gebruiker {id}, die niet bestaat"),
                 );
             }
         } else if rel.starts_with("observaties/") {
@@ -1425,8 +1441,10 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
             Some(_) => {}
         },
     }
-    // Decision 99: a total exam has P, B and D without RTTI.
+    // Decision 99: a total exam has P, B and D without RTTI. A toets with another taxonomie (1.6)
+    // has no RTTI either.
     let total = is_total_exam(exam);
+    let rtti = !total && exam.get("taxonomie").is_none_or(Value::is_null);
     if let Some(problem) = total_exam_problem(exam) {
         out.warn(IssueKind::Shape, rel, problem);
     }
@@ -1468,7 +1486,7 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
         }
         match q.get("rtti").and_then(Value::as_str) {
             Some("R" | "T1" | "T2" | "I") => {}
-            _ if total => {}
+            _ if !rtti => {}
             other => out.warn(
                 IssueKind::Shape,
                 rel,
@@ -1751,6 +1769,7 @@ impl Found {
     }
 }
 
+mod beoordeling;
 mod eindtermen;
 mod messages;
 

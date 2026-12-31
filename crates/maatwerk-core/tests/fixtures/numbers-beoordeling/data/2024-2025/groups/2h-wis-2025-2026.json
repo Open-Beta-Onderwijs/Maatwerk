@@ -1,0 +1,24 @@
+{
+  "id": "2h-wis-2025-2026",
+  "name": "2h wis",
+  "jaarlaag": "2",
+  "subject": "wi",
+  "vak": "x-wisob",
+  "schoolsoort": [
+    "Havo"
+  ],
+  "docenten": [
+    "gebr-1756713700001"
+  ],
+  "student_ids": [
+    "916011",
+    "916013"
+  ],
+  "_meta": {
+    "rev": 1,
+    "createdBy": "admin",
+    "createdAt": "2025-10-06T08:00:00.000Z",
+    "updatedBy": "admin",
+    "updatedAt": "2025-10-07T08:00:00.000Z"
+  }
+}

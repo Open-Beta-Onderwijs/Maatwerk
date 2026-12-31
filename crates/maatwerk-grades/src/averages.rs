@@ -2,8 +2,9 @@
 
 //! The weighted year average and the SE average of one student (decisions 9, 10).
 
-use crate::attempts::{HistoryEntry, best_attempt, best_of_history, families};
+use crate::attempts::{HistoryEntry, best_attempt_at, best_of_history, families};
 use crate::model::{Exam, ScoreRecord};
+use crate::norm::Niveau;
 use crate::round::{AverageFormat, is_fail_shown, round0, shown_average};
 use crate::stats::{BinStep, Histogram, Stats, histogram, mean, stats};
 
@@ -23,8 +24,14 @@ fn weighted(pairs: impl IntoIterator<Item = (f64, f64)>) -> Option<f64> {
 /// original. Tests without a grade are skipped, not counted as 0. Not rounded: the caller shows it
 /// through `round1`.
 pub fn year_average(exams: &[Exam], rec: &ScoreRecord) -> Option<f64> {
+    year_average_at(exams, rec, None)
+}
+
+/// As [`year_average`], over the marks of one level (M6 decision 76); a toets with one mark counts
+/// in the average of every level. `None`: of two marks the lower level.
+pub fn year_average_at(exams: &[Exam], rec: &ScoreRecord, niveau: Option<Niveau>) -> Option<f64> {
     weighted(families(exams).iter().filter_map(|family| {
-        let best = best_attempt(rec, &family.attempts)?;
+        let best = best_attempt_at(rec, &family.attempts, niveau)?;
         Some((family.head.weight(), best.grade))
     }))
 }
@@ -255,6 +262,7 @@ mod tests {
             question_scores: Default::default(),
             r#override: serde_json::from_value(json!({"cijfer": grade})).unwrap(),
             po: None,
+            niveau: None,
         }
     }
 

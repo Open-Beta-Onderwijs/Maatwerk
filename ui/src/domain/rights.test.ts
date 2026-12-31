@@ -25,6 +25,9 @@ describe('rttiTemplateVak (as rights::rtti_template_vak, step 45)', () => {
   it('names the vak of an RTTI uitleg file', () => {
     expect(rttiTemplateVak('templates/rtti/1023_3.json')).toBe('1023');
     expect(rttiTemplateVak('Templates/RTTI/X-WISOB_1.JSON')).toBe('x-wisob');
+    expect(rttiTemplateVak('templates/obit/1023_3.json')).toBe('1023');
+    expect(rttiTemplateVak('Templates/Bloom/1023_3.json')).toBe('1023');
+    expect(rttiTemplateVak('templates/geen/1023_3.json')).toBeNull();
     expect(rttiTemplateVak('templates/rtti/nat.json')).toBeNull();
     expect(rttiTemplateVak('templates/rtti/_3.json')).toBeNull();
     expect(rttiTemplateVak('templates/rtti/sub/nat_3.json')).toBeNull();
