@@ -369,12 +369,12 @@ Filled in as the user answers (2026-11-08).
 
 ### Cijferbepaling, taxonomie and two marks (M6)
 
-Approved by the user on 2026-12-31 (M6 decisions 47 to 53, 56, 59, 62, 71 to 84 and 91). The questions and alternatives, with more examples:
+Approved by the user on 2026-12-31 (M6 decisions 47 to 53, 56, 59, 62, 71 to 84, 91 and 93). The questions and alternatives, with more examples:
 `M6.2-rules.md`. A toets with RTTI, the N-term and one mark has the numbers of before; no toets can get anything else on a screen before M6.4. A PO
 and a mix within the vmbo have one mark.
 
-**Provisional, until the user's OK at stop 2** (`M6.2-numbers.md`, part 3): the SE average stays one number, in which a toets with two marks counts with
-the lower mark that the student has by the classes of that school year; and the six other choices in that table.
+The SE average stays one number, in which a toets with two marks counts with the lower mark that the student has by the classes of that school year (M6
+decision 93). The six other choices of that decision are in `M6.2-numbers.md`, part 3.
 
 39. **Cijferbepaling (`calc_grade`, `norm.rs`).** `S`: the points scored with bonus; `L`: the maximum of the normal questions. The cijfer is between 1
     and 10 and is rounded once, to one decimal, a half up.

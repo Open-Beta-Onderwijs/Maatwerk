@@ -9,15 +9,15 @@ Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says wha
 
 Current step: M6.2 is built and reviewed ([its STATE](archive/M6/state/M6.2.md), [review](reviews/M6.2.md)); its PR waits for stop 2. M6.1 is done ([its STATE](archive/M6/state/M6.1.md), [review](reviews/M6.1.md)), PR 51 is merged (c31ab228, tag `step-M6.1`). M5 is released (1.5.0, 2026-12-28) and closed out (tag `closeout-M5`).
 
-**Next action:** the user reads [M6.2-numbers.md](notes/M6.2-numbers.md) (stop 2), with the seven choices of its part 3. **No merge before their explicit OK.**
-After the OK: `grade-rules.md` no longer calls those choices provisional, the user merges, then `/next-step` for M6.3.
+**Next action:** the user reads [M6.2-numbers.md](notes/M6.2-numbers.md) (stop 2), parts 1 and 2; the seven choices of part 3 are approved (M6 decision 93). **No merge before their explicit OK.**
+After the OK the user merges, then `/next-step` for M6.3.
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.
 
 ## Open questions
 
-- **Stop 2 of M6.2:** the OK on the numbers note, and the choices 1 to 7 in it.
+- **Stop 2 of M6.2:** the OK on parts 1 and 2 of the numbers note.
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 

@@ -200,7 +200,7 @@ for later, without a milestone.
 
 - **The average of a student with two vakken of one sectie at different levels (review M6.2 M1, the rest):** `StudentNumbers.average` and the trend over
   both vakken together take one level for every toets, because `year_average_at` and `trend_at` (`maatwerk-grades`) take one. Each toets, the bars and
-  the average per vak (`byVak`) have the right mark. Rare; the user is asked in `M6.2-numbers.md`, part 3, choice 7.
+  the average per vak (`byVak`) have the right mark. Rare; accepted for now (M6 decision 93).
 
 ### Code health
 
