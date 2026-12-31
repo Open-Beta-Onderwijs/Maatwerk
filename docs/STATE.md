@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.2, stop 1 approved)
+Last updated: 2026-12-31 (M6.2, halfway)
 Branch: `step/M6.2-rules-and-data`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -29,10 +29,42 @@ Plan: `PLAN.md`, "M6.2 Rules and data". `origin/main` with M6.1 is merged into t
 - **After "Halfway"** (user, 2026-12-31): the second half (d to g, step-finish, opening the PR) follows straight away, without an OK. Stop 2 stays: the
   user's explicit OK on `docs/notes/M6.2-numbers.md` before the merge.
 
-**Next action:** sub-task a (version 1.6.0 first, decision 67), then b and c, up to "Halfway".
+- **a. The data format** (b52236bb version 1.6.0, d512ca71): taxonomie, `niveau`, `norm`, two marks and the two fields of decision 88, read and checked;
+  schemas, `types.ts`, mock, `data-files-v3.md`, `rights.md`. The guard is in `maatwerk-core/src/beoordeling.rs`. New fixture `beoordeling`
+  (`tools/fixtures/beoordeling.mjs`); the three existing ones are unchanged.
+- **b. Gegevenscontrole** (9b7f0b60): `validate/beoordeling.rs`, with note 54a n6.
+- **c. Levels as a list:** first the rebuild with RTTI (`niveaus.rs`), then OBIT, Bloom and Geen and the pooling per taxonomie
+  (`crates/maatwerk-grades/tests/niveaus.rs`). No golden changed. The old and the new WebAssembly gave the same text on 61321 calls over the
+  synthetic fixtures, except that a PO now also has an empty `niveaus`.
+
+**Choices by Claude, provisional**
+
+- **The changelog has a section 1.6.0** dated 31 december 2026, because a test asks for one; text and date are settled in M6.5.
+- **Mixes (decision 52):** any vmbo level with havo is vmbo/havo, allowed up to klas 2; mixes within vmbo are allowed in every klas; three levels never.
+- **A value finer than its field** (a cesuur that is not whole, more than one decimal) is a warning "buiten de grenzen"; it still counts.
+- **Unknown taxonomie or level is a warning, a damaged norm an error.** The core does not refuse to write a damaged norm; Gegevenscontrole reports it.
+- **`voor` in "Cijfer onder" on a toets with one mark** gives no warning yet (M6.5 c).
+- **A `school.json` that lost its version:** a toets that cannot be read then counts as one that needs 1.6.0, the safe side.
+- **The taxonomie of a sectie** follows a vak whose code is renamed and goes with a removed vak.
+- **"heeft nog RTTI-uitleg"** is also said for OBIT and Bloom texts of an own vak, until M6.4 renames the page.
+- **The RTTI calls of the screens** (`pooledRtti`, `rttiByGradeGroup`, `rapportTotals`) take RTTI toetsen only; a toets with another taxonomie shows NVT there
+  until M6.4. The new calls give a list per taxonomie, and leave out a taxonomie in which nothing was measured.
+
+**Gotchas**
+
+- The JSON of a result has `niveaus` only without RTTI: `ui/tests/domain/grades.test.ts` compares whole results with the goldens. Read levels with
+  `niveausOf` (`ui/src/domain/grades.ts`).
+- `Niveau` (vmbo, havo, vwo) is the level of a mark; `niveaus.rs` and `Question.niveau` are the levels of a taxonomie.
+- `tools/check-spdx.sh` takes more than two minutes: run it in the background.
+- `grade-rules.md` does not have the levels yet: with the rest in g.
+
+**Next action:** sub-task d (cijferbepaling: `calc_grade` takes a norm; split `grade.rs`), in a fresh session, then e to g, `/step-finish` and the PR.
 
 ## Open questions
 
+- **Small vakken in the bovenbouw (M6.2 b):** decision 52 says that no class of today breaks the rule for mixes, but the synthetic school has havo/vwo classes
+  of wiskunde D in klas 4 and 5, and a real school may too. Gegevenscontrole now warns about them. Before Groep bewerken refuses such a class (M6.3 e): is
+  a small vak in the bovenbouw an exception? Recommended: keep the warning, and do not refuse a class that already exists.
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 
