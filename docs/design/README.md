@@ -396,7 +396,9 @@ HTML/CSS; the app may use Chart.js where it gives the same result.
 - **Grade tooltip:** hovering a grade or score cell shows a tooltip under the cell (aligned left
   in the left columns, right in the right ones): a title (test or category and grade), a sub line
   (attempt, projectgroep, "diagnostisch, telt niet mee"), the observaties (icon and name) or
-  "Geen observaties". Dark surface in the light theme, light in the dark theme. Cells with
+  "Geen observaties". Dark surface in the light theme, light in the dark theme. An overwritten grade
+  has one with the calculated grade, in the Toetsoverzicht and in Scores invoeren (there also for the
+  cell selected with the keyboard, M6.1). Cells with
   observaties get a 1 px dotted underline.
 - **Resit dot:** the existing `.attempt-badge` (16 px accent circle, I or H), placed directly to
   the right of the grade pill **without moving the pill** (grades stay aligned); tooltip

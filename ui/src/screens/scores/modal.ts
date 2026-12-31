@@ -171,7 +171,14 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       const savedEl = el.querySelector<HTMLElement>('#sc-saved')!;
       session.onSaveState = () => showSaveState(savedEl);
       onModalCleanup(resetScoreModal);
-      onModalCleanup(installGradeTips(el, (_, cell) => overriddenTip(cell)));
+      const tips = installGradeTips(el, (_, cell) => overriddenTip(cell));
+      onModalCleanup(tips);
+      // The cell selected with the keys has it too; the grid handled the key before this. Not while the
+      // focus is in the menu of the cell.
+      el.addEventListener('keydown', () => {
+        const grid = document.activeElement?.closest('.score-grid');
+        tips.point(grid?.querySelector<HTMLElement>('td.current') ?? null);
+      });
 
       el.querySelector('#sc-edit-exam')!.addEventListener('click', () => {
         closeModal();

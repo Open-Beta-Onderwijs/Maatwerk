@@ -4,7 +4,7 @@
 // tooltip, the resit dot and the Stapgrootte toggle.
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { login, readMockJson, seedFiles, YEAR } from './helpers';
+import { login, readMockJson, seedFiles, withMock, YEAR } from './helpers';
 import { havoToHavoVwo, PO_ID, poExam, poSeed, RUBRIC_ID } from './po-seed';
 import { screen } from './views';
 
@@ -260,6 +260,54 @@ test.describe('exam overview (board 46)', () => {
       'Observaties per groep',
       'Observaties per cijfergroep',
     ]);
+  });
+
+  // Step M6.1: the tooltip of Scores invoeren, not the browser's.
+  test('an overwritten grade has the tooltip of the app: pointer, keyboard, a change meanwhile', async ({
+    page,
+  }) => {
+    const h2 = `nat-toets-h2-${YEAR}`;
+    const rel = `${YEAR}/scores/nat/900002.json`;
+    await page.goto('/');
+    const rec = await readMockJson<Record<string, object>>(page, rel);
+    const met = (berekend: number) => ({
+      ...rec,
+      overrides: { ...rec.overrides, [h2]: { cijfer: 9.1, berekend } },
+    });
+    await seedFiles(page, { [rel]: met(1.2) });
+    await login(page);
+    await screen(page, 'toetsen');
+    await page.locator(`[data-action="exam-overview"][data-examid="${h2}"]`).first().click();
+    const row = page.locator('.xo-table tr', { has: page.locator('[data-id="900002"]') }).first();
+    const cell = row.locator('.xo-grade--override');
+    const tip = page.locator('.ov-tip').filter({ visible: true });
+    await expect(cell).not.toHaveAttribute('title');
+    await cell.hover();
+    await expect(tip).toContainText('Met de hand overschreven cijfer');
+    await expect(tip).toContainText(/Berekend cijfer: \d+,\d/);
+    await expect(tip).toContainText('(was 1,2)');
+    // How to change it is for Scores invoeren only.
+    await expect(tip).not.toContainText('rechtermuisklik');
+    await page.locator('.xo-summary').hover();
+    await expect(tip).toHaveCount(0);
+
+    // Tab reaches it from the name before it.
+    await row.locator('.ov-name__link').focus();
+    await page.keyboard.press('Tab');
+    await expect(cell).toBeFocused();
+    await expect(tip).toContainText('(was 1,2)');
+    await expect(cell).toHaveAttribute('aria-description', /Berekend cijfer: .*\(was 1,2\)\.$/);
+
+    // A colleague changes it while the tooltip shows: the window is drawn again, no tooltip is left.
+    await withMock(page, (m, [f, data]) => m.externalWrite(f, data as never), [
+      rel,
+      met(3.4),
+    ] as const);
+    await expect(cell).toHaveAttribute('aria-description', /\(was 3,4\)/);
+    await expect(page.locator('.ov-tip')).toHaveCount(1);
+    await page.locator('.xo-summary').hover();
+    await cell.hover();
+    await expect(tip).toContainText('(was 3,4)');
   });
 
   test('the verzameloverzicht shows the resit dot, disables Vraaganalyse and RTTI-analyse', async ({

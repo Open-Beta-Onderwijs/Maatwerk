@@ -89,15 +89,32 @@ export function placeTip(
   return { left: clamp(side, MARGIN, maxLeft), top: clamp(middle, MARGIN, maxTop) };
 }
 
+export interface GradeTips {
+  /** Removes the tooltip and the listeners. */
+  (): void;
+  /**
+   * The cell chosen with the keyboard in a grid that keeps the focus itself (Scores invoeren): shows
+   * its tooltip, or none for a cell without one. It stays through the scrolling that brought the cell
+   * into view, until the pointer moves or another cell is chosen.
+   */
+  point(cell: HTMLElement | null): void;
+}
+
+/** Whether `cell` can be seen in `scroller`, which was scrolled. */
+function inView(cell: HTMLElement, scroller: EventTarget | null): boolean {
+  if (!(scroller instanceof Element) || !scroller.contains(cell)) return true;
+  const [c, s] = [cell.getBoundingClientRect(), scroller.getBoundingClientRect()];
+  return c.bottom > s.top && c.top < s.bottom && c.right > s.left && c.left < s.right;
+}
+
 /**
  * Shows tooltips for the `[data-tip]` cells in `root`; `lookup` gives the content of a key (and
  * its cell). A cell that is drawn again while its tooltip shows gets the new content.
- * Returns a function that removes the tooltip and the listeners.
  */
 export function installGradeTips(
   root: HTMLElement,
   lookup: (key: string, cell: HTMLElement) => TipContent | null,
-): () => void {
+): GradeTips {
   const tip = document.createElement('div');
   tip.className = 'ov-tip';
   tip.setAttribute('role', 'tooltip');
@@ -106,23 +123,33 @@ export function installGradeTips(
   // and not clipped by the dialog's rounded box.
   (root.closest('.dlg-backdrop') ?? document.body).appendChild(tip);
   let current: HTMLElement | null = null;
+  /** The tooltip that shows was asked for by `point`. */
+  let pointed = false;
+  /** Where the pointer was: a cell that scrolls under a still pointer sends mouse events too. */
+  let mouse = '';
+  const moved = (e: Event) => !(e instanceof MouseEvent) || `${e.clientX},${e.clientY}` !== mouse;
+  const track = (e: MouseEvent) => {
+    mouse = `${e.clientX},${e.clientY}`;
+  };
 
   // The cell under the pointer can change without a mouse event: Delete, undo, a colleague.
   const redrawn = new MutationObserver(() => {
     if (current?.dataset.tip === undefined) hide();
-    else show(current);
+    else show(current, pointed);
   });
   const hide = () => {
     redrawn.disconnect();
     tip.hidden = true;
     current?.removeAttribute('aria-describedby');
     current = null;
+    pointed = false;
   };
-  const show = (cell: HTMLElement) => {
+  const show = (cell: HTMLElement, byKeys = false) => {
     const content = lookup(cell.dataset.tip ?? '', cell);
     hide();
     if (!content) return;
     current = cell;
+    pointed = byKeys;
     redrawn.observe(cell, { attributeFilter: ['data-tip', 'aria-description'] });
     tip.innerHTML = tipHtml(content);
     tip.classList.remove('ov-tip--wide');
@@ -144,25 +171,38 @@ export function installGradeTips(
   const cellOf = (e: Event) =>
     (e.target as HTMLElement | null)?.closest?.<HTMLElement>('[data-tip]') ?? null;
   const over = (e: Event) => {
+    if (pointed && !moved(e)) return;
     const cell = cellOf(e);
     if (cell && root.contains(cell) && cell !== current) show(cell);
   };
   const out = (e: MouseEvent | FocusEvent) => {
+    if (pointed && !moved(e)) return;
     const to = e.relatedTarget as Node | null;
     if (current && (!to || !current.contains(to))) hide();
   };
+  const scrolled = (e: Event) => {
+    if (current && pointed && inView(current, e.target)) show(current, true);
+    else hide();
+  };
+  const point = (cell: HTMLElement | null) => {
+    if (cell?.dataset.tip !== undefined) show(cell, true);
+    else hide();
+  };
+  root.addEventListener('mousemove', track);
   root.addEventListener('mouseover', over);
   root.addEventListener('mouseout', out);
   root.addEventListener('focusin', over);
   root.addEventListener('focusout', out);
-  root.addEventListener('scroll', hide, true);
-  return () => {
+  root.addEventListener('scroll', scrolled, true);
+  const remove = () => {
+    root.removeEventListener('mousemove', track);
     root.removeEventListener('mouseover', over);
     root.removeEventListener('mouseout', out);
     root.removeEventListener('focusin', over);
     root.removeEventListener('focusout', out);
-    root.removeEventListener('scroll', hide, true);
+    root.removeEventListener('scroll', scrolled, true);
     redrawn.disconnect();
     tip.remove();
   };
+  return Object.assign(remove, { point });
 }

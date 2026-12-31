@@ -61,6 +61,28 @@ it('belongs to the cell, for a student in two groups of one toets (m3)', () => {
   expect(overriddenTip(second.td)?.sub).toBe('Berekend cijfer: 5,3');
 });
 
+it('keeps the tooltip of a cell chosen with the keys while the grid scrolls under a still pointer', () => {
+  const { td } = gradeCell(overwritten);
+  const tips = installGradeTips(document.body, (_, cell) => overriddenTip(cell));
+  remove = tips;
+  const tip = document.querySelector<HTMLElement>('.ov-tip')!;
+  const mouse = (type: string, x: number) =>
+    td.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: 5 }));
+  mouse('mousemove', 5);
+  tips.point(td);
+  expect(tip.hidden).toBe(false);
+  // The browser sends these when a cell scrolls away from under the pointer.
+  document.body.appendChild(document.createElement('div')).dispatchEvent(new Event('scroll'));
+  mouse('mouseout', 5);
+  expect(tip.hidden).toBe(false);
+  // The pointer really moves.
+  mouse('mouseout', 9);
+  expect(tip.hidden).toBe(true);
+  tips.point(td);
+  tips.point(gradeCell(calculated).td);
+  expect(tip.hidden).toBe(true);
+});
+
 it('follows a cell that is drawn again under the pointer (m2)', async () => {
   const { td, data, draw } = gradeCell(overwritten);
   remove = installGradeTips(document.body, (_, cell) => overriddenTip(cell));

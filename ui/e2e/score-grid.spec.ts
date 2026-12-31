@@ -503,6 +503,50 @@ test.describe('grade override', () => {
     await expect(tip).toHaveCount(0);
   });
 
+  // Review M5.12 m1, step M6.1: the pointer rests somewhere else all the time.
+  test('G22c the tooltip follows the cell selected with the keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 760, height: 560 });
+    await openGrid(page, EXAMS.h2);
+    await typeInto(page, 0, H2.cijfer, ''); // overwritten in the fixture
+    await typeInto(page, 1, H2.cijfer, '6');
+    await typeInto(page, 2, H2.cijfer, '7');
+    await select(page, 0, H2.q1);
+    const tip = page.locator('.ov-tip').filter({ visible: true });
+    // The grid scrolls sideways on the way to Cijfer.
+    for (let i = H2.q1; i < H2.cijfer; i++) await page.keyboard.press('ArrowRight');
+    await expect(tip).toHaveCount(0);
+    await page.keyboard.press('ArrowDown');
+    expect(await selected(page)).toEqual([1, H2.cijfer]);
+    await expect(tip).toContainText('Met de hand overschreven cijfer');
+    // Under or above its cell, also after the scrolling.
+    const near = async (row: number) => {
+      const [t, c] = [await tip.boundingBox(), await cell(page, row, H2.cijfer).boundingBox()];
+      return Math.min(Math.abs(t!.y - (c!.y + c!.height)), Math.abs(t!.y + t!.height - c!.y));
+    };
+    await expect.poll(() => near(1)).toBeLessThan(8);
+    await page.keyboard.press('ArrowDown');
+    await expect(tip).toHaveCount(1);
+    await expect.poll(() => near(2)).toBeLessThan(8);
+    // Not over the menu, and gone with the overwritten grade.
+    await page.keyboard.press('Shift+F10');
+    await expect(page.getByRole('menuitem', { name: 'Berekend cijfer herstellen' })).toBeFocused();
+    await expect(tip).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Delete');
+    await expect(cell(page, 2, H2.cijfer)).not.toHaveClass(/grade-override/);
+    await expect(tip).toHaveCount(0);
+    await page.keyboard.press('ArrowUp');
+    await expect(tip).toHaveCount(1);
+    // Another cell, and the pointer takes over.
+    await page.keyboard.press('ArrowLeft');
+    await expect(tip).toHaveCount(0);
+    await page.keyboard.press('ArrowRight');
+    await expect(tip).toHaveCount(1);
+    await cell(page, 1, H2.totaal).hover();
+    await cell(page, 2, H2.totaal).hover();
+    await expect(tip).toHaveCount(0);
+  });
+
   test('G22b the menu opens by keyboard and its items are reachable (review 1.0 n45)', async ({
     page,
   }) => {

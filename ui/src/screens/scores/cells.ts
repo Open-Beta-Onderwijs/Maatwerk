@@ -6,13 +6,14 @@
 
 import { esc } from '../../utils/html';
 import type { CellValue, Column } from '../../components/score-grid/score-grid';
-import { formatGrade, formatNumber, parseDecimalLoose } from '../../domain/format';
+import { formatNumber, parseDecimalLoose } from '../../domain/format';
 import { gradeCellColor } from '../../domain/grade-colors';
 import { qKind } from '../../domain/grades';
 import { parseScoreNum, type GridData } from '../../domain/scoregrid';
 import { examStructureMode, loneQuestionIds } from '../../domain/question-structure';
 import { isTotalExam } from '../../domain/total-exam';
 import type { Exam, Observatie, Question } from '../../domain/types';
+import { overriddenGradeTip, tipDescription } from '../../overview/overridden-tip';
 import type { TipContent } from '../../overview/tooltip';
 
 export type RowStatus = 'ok' | 'partial' | 'invalid';
@@ -121,20 +122,11 @@ function setOverriddenTip(td: HTMLTableCellElement, info: GradeInfo | undefined)
     td.removeAttribute('aria-description');
     return;
   }
-  const head = 'Met de hand overschreven cijfer';
-  const sub = `Berekend cijfer: ${formatGrade(info.calculatedGrade)}`;
-  const extra = [
-    ...(info.stale
-      ? [
-          `Let op: het berekende cijfer is gewijzigd sinds het overschrijven (was ${formatGrade(info.berekend)}). Vul het cijfer opnieuw in om dit te bevestigen.`,
-        ]
-      : []),
-    'Leegmaken of rechtermuisklik herstelt het berekende cijfer.',
-  ];
-  overriddenTips.set(td, { head, sub, extra, obs: null });
+  const tip = overriddenGradeTip(info, true);
+  overriddenTips.set(td, tip);
   td.dataset.tip = 'cijfer';
   td.dataset.tipAlign = 'right';
-  td.setAttribute('aria-description', [`${head}.`, `${sub}.`, ...extra].join(' '));
+  td.setAttribute('aria-description', tipDescription(tip));
 }
 
 export function gridColumns(ctx: CellContext): GridColumn[] {
