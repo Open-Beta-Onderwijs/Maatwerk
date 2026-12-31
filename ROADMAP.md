@@ -198,8 +198,13 @@ for later, without a milestone.
   onderwerpen) and about 0,5 s for Instellingen as the admin; the budget is 100 ms. Later visits of Opdrachten are within it. Neither is profiled (`docs/perf.md`,
   "Onderwerpen and combinations").
 
+- **The average of a student with two vakken of one sectie at different levels (review M6.2 M1, the rest):** `StudentNumbers.average` and the trend over
+  both vakken together take one level for every toets, because `year_average_at` and `trend_at` (`maatwerk-grades`) take one. Each toets, the bars and
+  the average per vak (`byVak`) have the right mark. Rare; the user is asked in `M6.2-numbers.md`, part 3, choice 7.
+
 ### Code health
 
+- **M6.2 n1:** `compute()` in `crates/maatwerk-core/src/numbers/compute.rs` is some 340 lines; split it in students, per vak and groups.
 - **An edit while RTTI-uitleg saves for another vak (found by reading, M6.1):** `switchVak` in `ui/src/screens/instellingen/rtti-uitleg.ts` saves and
   then loads the other vak; what is typed in between is lost. Make the fields inert there too, as `settings-menu.ts` does since M6.1.
 - _M6.3._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a

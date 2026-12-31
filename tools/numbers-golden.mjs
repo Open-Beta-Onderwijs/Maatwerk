@@ -83,6 +83,8 @@ function write(name, target, cases) {
     }
   }
 
+  if (name === 'beoordeling') addClasses(data);
+
   const years = fs.readdirSync(data).filter((n) => /^\d{4}-\d{4}$/.test(n));
   for (const [r, se] of cases) {
     // The CLI reads the format from the data folder: run it on a copy with the format set.
@@ -126,4 +128,54 @@ function write(name, target, cases) {
   fs.rmSync(golden, { recursive: true, force: true });
   fs.cpSync(fresh, golden, { recursive: true });
   console.log(`golden written to ${path.relative(ROOT, golden)}`);
+}
+
+/**
+ * The students who show which marks count (M6 decisions 80 to 82; review M6.2 m3): in classes of
+ * two vakken at different levels, in two classes of one vak, in none (with and without a
+ * schoolsoort), and in a class of another level last year, with an SE-toets with two marks.
+ */
+function addClasses(data) {
+  const [year, before] = ['2025-2026', '2024-2025'];
+  const file = (...parts) => path.join(data, ...parts);
+  const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+  const write = (f, v) => {
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, `${JSON.stringify(v, null, 2)}\n`);
+  };
+  const [twoVakken, twoClasses, soort, nothing] = ['916011', '916007', '916013', '916014'];
+
+  const group = (klas, y = year) => file(y, 'groups', `${klas}-wis-${year}.json`);
+  const havo = read(group('2h'));
+  const vwo = read(group('2v'));
+  const without = vwo.student_ids.filter((id) => id !== soort && id !== nothing);
+  write(group('2v'), { ...vwo, student_ids: [...without, twoClasses] });
+  const other = { ...havo, id: `2h-wib-${year}`, name: '2h wiB', vak: '1025' };
+  write(file(year, 'groups', `${other.id}.json`), { ...other, student_ids: [twoVakken, '916008'] });
+  const list = read(file(year, `students-${year}.json`));
+  for (const s of list.students) if (s.id === nothing) s.schoolsoort = [];
+  write(file(year, `students-${year}.json`), list);
+
+  const exams = fs.readdirSync(file(year, 'exams')).map((f) => read(file(year, 'exams', f)));
+  const two = exams.find((e) => e.title === 'H6 Twee cijfers');
+  const add = (y, id, groep, vak) => {
+    const extra = { id, title: id, type: 'pta', weging_se: 1, vakken: [vak], groepen: [groep] };
+    write(file(y, 'exams', `${id}.json`), { ...two, ...extra, volgnummer: 290 });
+  };
+  add(year, 'se-wib', other.id, '1025');
+  add(before, 'se-vorig-jaar', havo.id, havo.vak);
+  write(file(before, 'groups', `${havo.id}.json`), { ...havo, student_ids: [twoVakken, soort] });
+  write(file(before, `students-${before}.json`), {
+    students: list.students.filter((s) => [twoVakken, soort, nothing].includes(s.id)),
+  });
+  const scores = (y, id) => file(y, 'scores', 'wi', `${id}.json`);
+  for (const id of [twoVakken, '916008', soort, nothing]) {
+    const rec = read(scores(year, id));
+    const points = rec.scores[two.id];
+    if (id === twoVakken || id === '916008') {
+      rec.scores['se-wib'] = points;
+      write(scores(year, id), rec);
+    }
+    write(scores(before, id), { student_id: id, scores: { 'se-vorig-jaar': points } });
+  }
 }

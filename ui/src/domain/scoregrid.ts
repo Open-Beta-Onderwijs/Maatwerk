@@ -45,7 +45,7 @@ export type GridData = GridCell[][] & {
   gradeInfo?: Record<number, GradeInfo>;
 };
 
-type GridExam = Pick<Exam, 'n_term' | 'questions'>;
+type GridExam = Pick<Exam, 'n_term' | 'questions'> & Partial<Pick<Exam, 'taxonomie' | 'norm'>>;
 
 /** Scores may be typed with a decimal comma or point; the grid shows a comma. */
 export function parseScoreNum(v: unknown): number {

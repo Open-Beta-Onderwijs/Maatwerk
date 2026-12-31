@@ -1,0 +1,134 @@
+{
+  "id": "se-wib",
+  "title": "se-wib",
+  "subject": "wi",
+  "vakken": [
+    "1025"
+  ],
+  "jaarlaag": "2",
+  "schoolsoort": [
+    "Havo",
+    "Vwo"
+  ],
+  "kind": "toets",
+  "diagnostic": false,
+  "n_term": 1,
+  "norm": {
+    "methode": "cesuur",
+    "apart": {
+      "havo": {
+        "percentage": 50,
+        "cijfer": 5.5
+      },
+      "vwo": {
+        "percentage": 60,
+        "cijfer": 5.5
+      }
+    }
+  },
+  "weging": 2,
+  "periode": "3",
+  "type": "pta",
+  "structureMode": "roman",
+  "questions": [
+    {
+      "id": "q1",
+      "section": "I",
+      "number": 1,
+      "max_points": 5,
+      "rtti": "R",
+      "kind": "normal"
+    },
+    {
+      "id": "q2",
+      "section": "I",
+      "number": 2,
+      "max_points": 5,
+      "rtti": "T1",
+      "kind": "normal"
+    },
+    {
+      "id": "q3",
+      "section": "I",
+      "number": 3,
+      "max_points": 5,
+      "rtti": "T2",
+      "kind": "normal"
+    },
+    {
+      "id": "q4",
+      "section": "II",
+      "number": 4,
+      "max_points": 5,
+      "rtti": "I",
+      "kind": "normal"
+    },
+    {
+      "id": "q5",
+      "section": "II",
+      "number": 5,
+      "max_points": 5,
+      "rtti": "R",
+      "kind": "normal"
+    },
+    {
+      "id": "q6",
+      "section": "II",
+      "number": 6,
+      "max_points": 5,
+      "rtti": "T1",
+      "kind": "normal"
+    },
+    {
+      "id": "q7",
+      "section": "III",
+      "number": 7,
+      "max_points": 5,
+      "rtti": "T2",
+      "kind": "normal"
+    },
+    {
+      "id": "q8",
+      "section": "III",
+      "number": 8,
+      "max_points": 5,
+      "rtti": "I",
+      "kind": "normal"
+    },
+    {
+      "id": "q9",
+      "section": "III",
+      "number": 9,
+      "max_points": 2,
+      "rtti": "R",
+      "kind": "bonus"
+    }
+  ],
+  "obs_ids": [],
+  "_meta": {
+    "rev": 1,
+    "createdBy": "gebr-1756713700001",
+    "createdAt": "2025-10-11T08:00:00.000Z",
+    "updatedBy": "gebr-1756713700001",
+    "updatedAt": "2025-10-12T08:00:00.000Z"
+  },
+  "opdrachtenCijfer": [
+    {
+      "id": "cijfer-1759737600001",
+      "onder": 5.5,
+      "voor": "havo",
+      "opdrachten": []
+    },
+    {
+      "id": "cijfer-1759737600002",
+      "onder": 5.5,
+      "voor": "vwo",
+      "opdrachten": []
+    }
+  ],
+  "groepen": [
+    "2h-wib-2025-2026"
+  ],
+  "volgnummer": 290,
+  "weging_se": 1
+}

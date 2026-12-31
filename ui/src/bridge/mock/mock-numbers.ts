@@ -112,6 +112,33 @@ function loadYear(f: NumbersFiles, year: string, vak: string): Year {
   return { year, exams, records, diagnostic };
 }
 
+function loadStudents(f: NumbersFiles, year: string) {
+  const file = f.read(`${year}/students-${year}.json`);
+  // As the core: only `{ students: [...] }` (the v1 bare array is no longer read, step 42).
+  const list: any[] = Array.isArray(file?.students) ? file.students : [];
+  return list.flatMap((s) => {
+    const id = idText(s?.id);
+    if (!id) return [];
+    // As the core (decision 230): `jaarlaag` first, the stamklas digits when it has none.
+    const j = studentJaarlaag(s);
+    return [{ id, upper: isUpper(j, s.schoolsoort), schoolsoort: soortenVan(s.schoolsoort) }];
+  });
+}
+
+const loadGroups = (f: NumbersFiles, year: string, vak: string) =>
+  f
+    .readAll(`${year}/groups`)
+    .map(({ data }) => data)
+    .filter((g) => g && g.subject === vak && Array.isArray(g.student_ids) && g.student_ids.length)
+    .map((g) => ({
+      // As the crate's `text`: a string, or a number as text.
+      id: idText(g.id) ?? '',
+      jaarlaag: idText(g.jaarlaag) ?? undefined,
+      schoolsoort: g.schoolsoort as unknown,
+      members: new Set<string>(g.student_ids.map(idText).filter(Boolean)),
+      vak: typeof g.vak === 'string' && g.vak ? g.vak : null,
+    }));
+
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : [];
 
@@ -124,7 +151,11 @@ function obsOf(rec: any, exam: Exam): string[] {
   return [...new Set(out)];
 }
 
-function history(id: string, years: Year[], niveau: Niveau | undefined): HistoryEntry[] {
+function history(
+  id: string,
+  years: Year[],
+  niveau: (e: Exam) => Niveau | undefined,
+): HistoryEntry[] {
   const out: HistoryEntry[] = [];
   for (const y of years) {
     const rec = y.records.get(id);
@@ -140,7 +171,7 @@ function history(id: string, years: Year[], niveau: Niveau | undefined): History
         questionScores: qs && typeof qs === 'object' && !Array.isArray(qs) ? qs : {},
         override: rec.overrides?.[examId],
         po: rec.po?.[examId],
-        niveau,
+        niveau: niveau(exam),
       } as HistoryEntry);
     }
   }
@@ -253,28 +284,8 @@ function* steps(
   formats: Formats,
 ): Generator<void, VakNumbers> {
   const current = loadYear(f, year, vak);
-  const file = f.read(`${year}/students-${year}.json`);
-  // As the core: only `{ students: [...] }` (the v1 bare array is no longer read, step 42).
-  const list: any[] = Array.isArray(file?.students) ? file.students : [];
-  const students = list.flatMap((s) => {
-    const id = idText(s?.id);
-    if (!id) return [];
-    // As the core (decision 230): `jaarlaag` first, the stamklas digits when it has none.
-    const j = studentJaarlaag(s);
-    return [{ id, upper: isUpper(j, s.schoolsoort), schoolsoort: soortenVan(s.schoolsoort) }];
-  });
-  const groups = f
-    .readAll(`${year}/groups`)
-    .map(({ data }) => data)
-    .filter((g) => g && g.subject === vak && Array.isArray(g.student_ids) && g.student_ids.length)
-    .map((g) => ({
-      // As the crate's `text`: a string, or a number as text.
-      id: idText(g.id) ?? '',
-      jaarlaag: idText(g.jaarlaag) ?? undefined,
-      schoolsoort: g.schoolsoort as unknown,
-      members: new Set<string>(g.student_ids.map(idText).filter(Boolean)),
-      vak: typeof g.vak === 'string' && g.vak ? g.vak : null,
-    }));
+  const students = loadStudents(f, year);
+  const groups = loadGroups(f, year, vak);
   const upperGroups = groups.filter((g) => isUpper(g.jaarlaag, g.schoolsoort));
   const inUpper = new Set(upperGroups.flatMap((g) => [...g.members]));
   const anyPta = current.exams.some((e) => e.type === 'pta');
@@ -303,13 +314,22 @@ function* steps(
   // The levels of the students, as `numbers/niveaus.rs`: only with a toets with two marks.
   const marksOf = (e: Exam) => (e.norm ? niveausMany([{ id: '' }], [], [e])[0]!.cijfers[0]! : []);
   const twoMarks = new Map(exams.map((e) => [e.id, marksOf(e)]));
-  const thisYear = [...twoMarks.values()].some((two) => two.length > 0);
-  const anyTwo = thisYear || allExams.some((e) => marksOf(e).length > 0);
-  /** Per student the levels in the classes of these vakken. */
-  const niveausIn = (vakken: string[] | undefined, of: Exam[]) =>
+  const anyTwo = [...twoMarks.values()].some((two) => two.length > 0);
+  /** The vakken of an exam; undefined without one: every class counts. */
+  const vakkenOf = (e: Exam) => {
+    const vakken = examVakken(e);
+    return vakken.length ? vakken : undefined;
+  };
+  /** Per student the levels in the classes of these vakken, in the year of `classes`. */
+  const niveausIn = (
+    vakken: string[] | undefined,
+    of: Exam[],
+    list: readonly { id: string; schoolsoort: string[] }[] = students,
+    classes = groups,
+  ) =>
     niveausMany(
-      students,
-      groups
+      list,
+      classes
         .filter((g) => !vakken || !g.vak || vakken.includes(g.vak))
         .map((g) => ({ schoolsoort: soortenVan(g.schoolsoort), student_ids: [...g.members] })),
       of,
@@ -317,18 +337,42 @@ function* steps(
   const averageNiveaus = (vakken: string[] | undefined, of: Exam[]): Niveau[][] =>
     anyTwo ? niveausIn(vakken, of).map((n) => n.gemiddelden) : students.map(() => []);
   /** The two levels to give apart, else none. */
-  const apart = (own: Niveau[]) => (thisYear && own.length === 2 ? own : []);
-  const own = averageNiveaus(undefined, exams);
+  const apart = (own: Niveau[]) => (anyTwo && own.length === 2 ? own : []);
+  // A class of a vak without a toets says nothing about the marks (M6 decision 82).
+  const yearVakken = exams.every(vakkenOf) ? exams.flatMap(examVakken) : undefined;
+  const own = averageNiveaus(yearVakken, exams);
   const first = own.map((n): Niveau | undefined => n[0]);
-  const marks = new Map(
-    exams
-      .filter((e) => twoMarks.get(e.id)!.length)
-      .map((e) => {
-        const vakken = examVakken(e);
-        const levels = niveausIn(vakken.length ? vakken : undefined, [e]);
-        return [e.id, levels.map((n) => n.cijfers[0]!)];
-      }),
+  const levelsOf = new Map(
+    exams.filter((e) => twoMarks.get(e.id)!.length).map((e) => [e.id, niveausIn(vakkenOf(e), [e])]),
   );
+  const marks = new Map(
+    [...levelsOf].map(([id, levels]) => [id, levels.map((n) => n.cijfers[0]!)]),
+  );
+  /** The level that counts for student `k` in one toets, in the numbers at `niveau`. */
+  const ofToets = (k: number, attempts: Exam[], niveau: Niveau | undefined) => {
+    const two = attempts.find((e) => levelsOf.has(e.id));
+    if (!two || !niveau) return niveau;
+    return niveauSeenAs(levelsOf.get(two.id)![k]!.gemiddelden, niveau) ?? undefined;
+  };
+  /**
+   * The mark of a toets that counts in the SE average of student `k`: of two the lower, by the
+   * classes of its school year (M6 decision 80). `only`: only the classes of that vak.
+   */
+  const seMemo = new Map<string, Niveau[][]>();
+  const seNiveau = (k: number, only: string | undefined, e: Exam): Niveau | undefined => {
+    if (!marksOf(e).length) return undefined;
+    const key = JSON.stringify([e.academic_year, e.id, only]);
+    let of = seMemo.get(key);
+    if (!of) {
+      const y = e.academic_year!;
+      const then = y === year ? [] : loadStudents(f, y);
+      const list = students.map((s) => then.find((t) => t.id === s.id) ?? s);
+      const classes = y === year ? groups : loadGroups(f, y, vak);
+      const levels = niveausIn(only ? [only] : vakkenOf(e), [e], list, classes);
+      seMemo.set(key, (of = levels.map((n) => n.cijfers[0]!)));
+    }
+    return of[k]![0];
+  };
 
   const recs = students.map((s) => (current.records.get(s.id) ?? null) as ScoreRecord | null);
   yield;
@@ -340,7 +384,7 @@ function* steps(
         bestAttemptMany(
           ks.map((k) => recs[k]),
           o.attempts,
-          ks.map((k) => first[k]),
+          ks.map((k) => ofToets(k, o.attempts, first[k])),
         ),
       ),
     );
@@ -376,7 +420,7 @@ function* steps(
   );
   const seOf = yield* seAverages(
     students.map((s, k) => (needSe(s) ? k : -1)).filter((k) => k >= 0),
-    (k) => history(students[k]!.id, all, first[k]),
+    (k) => history(students[k]!.id, all, (e) => seNiveau(k, undefined, e)),
     allExams,
   );
   for (const [k, s] of students.entries()) {
@@ -395,13 +439,13 @@ function* steps(
       const r = results[k]?.[j];
       const c = per.get(e.id)!;
       const at = (niveau: Niveau | undefined) => (r ? gradeAt(r, niveau) : null);
-      const g = at(first[k]);
+      const g = at(ofToets(k, [e], first[k]));
       if (g !== null) {
         res[e.id] = g;
         if (counts(e, s.id) && !c.perNiveau.size) c.grades.push(g);
       }
       for (const of of perNiveau) {
-        const own = at(of.niveau);
+        const own = at(ofToets(k, [e], of.niveau));
         if (own !== null) of.results[e.id] = own;
       }
       if (counts(e, s.id))
@@ -421,7 +465,7 @@ function* steps(
       });
       if (best) bars.push(bar(best.grade));
       for (const of of perNiveau) {
-        const own = bestAttempt(rec, o.attempts, of.niveau);
+        const own = bestAttempt(rec, o.attempts, ofToets(k, o.attempts, of.niveau));
         if (own) of.bars.push(bar(own.grade));
       }
       if (o.attempts.length > 1) {
@@ -433,7 +477,7 @@ function* steps(
           best = null;
           // The highest level comes last: its attempt gives the observaties (M6 decision 78).
           for (const niveau of marks.get(two.id)![k]!) {
-            const own = bestAttempt(rec, o.attempts, niveau);
+            const own = bestAttempt(rec, o.attempts, ofToets(k, o.attempts, niveau));
             if (own) {
               c.perNiveau.get(niveau)!.push(own.grade);
               best = own;
@@ -463,7 +507,8 @@ function* steps(
   }
 
   // Per vak of a group (user, 2026-12-10), its members' numbers over the exams of that vak and
-  // those without one (an exam of several counts in each). A vak every exam fits is left out.
+  // those without one (an exam of several counts in each). A vak every exam fits is left out when
+  // its members have the same levels in it.
   const vakkenOfExam = new Map<string, string[]>();
   for (const y of [...all, current])
     for (const e of y.exams) {
@@ -475,12 +520,15 @@ function* steps(
     const codes = [...new Set(groups.flatMap((g) => (g.vak ? [g.vak] : [])))].sort();
     for (const code of codes) {
       const fits = (e: Exam) => vakkenOfExam.get(e.id)?.includes(code) ?? true;
-      if (exams.every(fits) && allExams.every(fits)) continue;
+      const members = new Set(groups.filter((g) => g.vak === code).flatMap((g) => [...g.members]));
+      const ks = students.map((s, k) => (members.has(s.id) ? k : -1)).filter((k) => k >= 0);
+      if (exams.every(fits) && allExams.every(fits)) {
+        const inVak = averageNiveaus([code], exams);
+        if (ks.every((k) => String(inVak[k]) === String(own[k]))) continue;
+      }
       const examsV = exams.filter(fits);
       const allV = allExams.filter(fits);
-      const members = new Set(groups.filter((g) => g.vak === code).flatMap((g) => [...g.members]));
       const out = new Map<string, PerVakNumbers>();
-      const ks = students.map((s, k) => (members.has(s.id) ? k : -1)).filter((k) => k >= 0);
       const ownV = averageNiveaus([code], examsV);
       const recsV = ks.map((k) => recs[k]);
       const firstV = ks.map((k) => ownV[k]![0]);
@@ -502,7 +550,8 @@ function* steps(
       );
       const seOfV = yield* seAverages(
         ks.filter((k) => needSe(students[k]!)),
-        (k) => history(students[k]!.id, all, ownV[k]![0]).filter((h) => fits(h.exam)),
+        (k) =>
+          history(students[k]!.id, all, (e) => seNiveau(k, code, e)).filter((h) => fits(h.exam)),
         allV,
       );
       ks.forEach((k, i) => {

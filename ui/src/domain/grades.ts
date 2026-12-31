@@ -120,7 +120,7 @@ export function normGraph(norm: EenNorm, max: number): [points: number, grade: n
  */
 export function calcResults(
   exam: Pick<Exam, 'n_term' | 'questions'> &
-    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie'>>,
+    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie' | 'norm'>>,
   questionScores: QuestionScores,
   override?: Override | null,
   po?: PoGrading | null,
@@ -134,7 +134,7 @@ export function calcResults(
  */
 export function calcResultsWithRubric(
   exam: Pick<Exam, 'n_term' | 'questions'> &
-    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie'>>,
+    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie' | 'norm'>>,
   rubric: unknown,
   questionScores: QuestionScores,
   override?: Override | null,
@@ -187,14 +187,14 @@ export function poWithLines(rubricGrade: number, lines: number): number {
 export function examResults(
   rec: ScoreRecord | null | undefined,
   exam: Pick<Exam, 'id' | 'n_term' | 'questions'> &
-    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie'>>,
+    Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie' | 'norm'>>,
 ): Results | null {
   if (!hasGradeData(rec, exam.id)) return null;
   return coreCall('examResults', recordFor(rec, [exam]), forGrading(exam));
 }
 
 type GradedExam = Pick<Exam, 'id' | 'n_term' | 'questions'> &
-  Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie'>>;
+  Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id' | 'taxonomie' | 'norm'>>;
 
 /**
  * examResults for many students and exams in one call into the rules (perf hotfix 0.24.1):

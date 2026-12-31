@@ -1,0 +1,350 @@
+{
+  "year": "2024-2025",
+  "vak": "wi",
+  "formats": {
+    "r": {
+      "methode": "afronden",
+      "decimalen": 1
+    },
+    "se": {
+      "methode": "afronden",
+      "decimalen": 1
+    }
+  },
+  "students": {
+    "916011": {
+      "upper": false,
+      "results": {
+        "se-vorig-jaar": 8.5
+      },
+      "bars": [
+        {
+          "examId": "se-vorig-jaar",
+          "grade": 8.5,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 8.5,
+        "shown": 8.5,
+        "fails": false
+      },
+      "trend": {
+        "last": 8.5,
+        "average": 8.5,
+        "d": 0.0,
+        "level": "level"
+      },
+      "se": {
+        "raw": 8.5,
+        "shown": 8.5,
+        "fails": false
+      }
+    },
+    "916013": {
+      "upper": false,
+      "results": {
+        "se-vorig-jaar": 7.3
+      },
+      "bars": [
+        {
+          "examId": "se-vorig-jaar",
+          "grade": 7.3,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 7.3,
+        "shown": 7.3,
+        "fails": false
+      },
+      "trend": {
+        "last": 7.3,
+        "average": 7.3,
+        "d": 0.0,
+        "level": "level"
+      },
+      "se": {
+        "raw": 7.3,
+        "shown": 7.3,
+        "fails": false
+      }
+    },
+    "916014": {
+      "upper": false,
+      "results": {
+        "se-vorig-jaar": 5.2
+      },
+      "bars": [
+        {
+          "examId": "se-vorig-jaar",
+          "grade": 5.2,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 5.2,
+        "shown": 5.2,
+        "fails": true
+      },
+      "trend": {
+        "last": 5.2,
+        "average": 5.2,
+        "d": 0.0,
+        "level": "level"
+      },
+      "se": {
+        "raw": 5.2,
+        "shown": 5.2,
+        "fails": true
+      },
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "results": {
+            "se-vorig-jaar": 5.2
+          },
+          "bars": [
+            {
+              "examId": "se-vorig-jaar",
+              "grade": 5.2,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 5.2,
+            "shown": 5.2,
+            "fails": true
+          },
+          "trend": {
+            "last": 5.2,
+            "average": 5.2,
+            "d": 0.0,
+            "level": "level"
+          }
+        },
+        {
+          "niveau": "vwo",
+          "results": {
+            "se-vorig-jaar": 4.5
+          },
+          "bars": [
+            {
+              "examId": "se-vorig-jaar",
+              "grade": 4.5,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 4.5,
+            "shown": 4.5,
+            "fails": true
+          },
+          "trend": {
+            "last": 4.5,
+            "average": 4.5,
+            "d": 0.0,
+            "level": "level"
+          }
+        }
+      ]
+    }
+  },
+  "exams": {
+    "se-vorig-jaar": {
+      "grades": [
+        8.5,
+        7.3
+      ],
+      "stats": {
+        "n": 2,
+        "mean": 7.9,
+        "sd": 0.6000000000000001,
+        "fails": 0.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {},
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "grades": [
+            8.5,
+            7.3
+          ],
+          "stats": {
+            "n": 2,
+            "mean": 7.9,
+            "sd": 0.6000000000000001,
+            "fails": 0.0
+          },
+          "histogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        },
+        {
+          "niveau": "vwo",
+          "grades": [],
+          "stats": null,
+          "histogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        }
+      ]
+    }
+  },
+  "summaries": {},
+  "groups": {
+    "2h-wis-2025-2026": {
+      "upper": false,
+      "year": {
+        "n": 2,
+        "mean": 7.9,
+        "sd": 0.6000000000000001,
+        "fails": 0.0
+      },
+      "se": null,
+      "yearHistogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "seHistogram": null
+    }
+  },
+  "byVak": {
+    "x-wisob": {
+      "916011": {
+        "average": {
+          "raw": 8.5,
+          "shown": 8.5,
+          "fails": false
+        },
+        "trend": {
+          "last": 8.5,
+          "average": 8.5,
+          "d": 0.0,
+          "level": "level"
+        },
+        "se": {
+          "raw": 8.5,
+          "shown": 8.5,
+          "fails": false
+        }
+      },
+      "916013": {
+        "average": {
+          "raw": 7.3,
+          "shown": 7.3,
+          "fails": false
+        },
+        "trend": {
+          "last": 7.3,
+          "average": 7.3,
+          "d": 0.0,
+          "level": "level"
+        },
+        "se": {
+          "raw": 7.3,
+          "shown": 7.3,
+          "fails": false
+        }
+      }
+    }
+  }
+}

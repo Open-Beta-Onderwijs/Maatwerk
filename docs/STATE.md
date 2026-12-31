@@ -48,17 +48,20 @@ Plan: `PLAN.md`, "M6.2 Rules and data". `origin/main` with M6.1 is merged into t
 - **g. The rules on paper:** `grade-rules.md` rules 39 to 46, and M-TOE-33 in `docs/manual-test.md` (8a25b9d3).
 - **Small vakken** (user, 2026-12-31, M6 decision 92): Groep bewerken refuses a new mixed havo/vwo class in klas 4 and higher, small vakken too; an existing
   class stays and keeps its warning (M6.3 e).
-- **Stop 2, the note** [M6.2-numbers.md](notes/M6.2-numbers.md): written. **Waits for the user's OK, before the merge.**
+- **Stop 2, the note** [M6.2-numbers.md](notes/M6.2-numbers.md): written; the choices below that decide a number are in its part 3. **Waits for the user's OK, before the merge.**
 
 **Provisional choices by Claude in d to g** (to confirm by the user; Claude recommends to keep them all)
 
 1. **The ordinary fields hold the mark of the lower level** (of a student: their first level); `perNiveau` holds both.
-2. **The SE average stays one number.** A SE-toets with two marks counts there with the mark of the student's lowest level of now, for earlier years too.
+2. **The SE average stays one number.** A SE-toets with two marks counts there with the lower mark that the student has, by the classes of that school year
+   (M6 decision 80).
 3. **A class whose schoolsoort has no known level** (an own schoolsoort): the student's own schoolsoort decides.
 4. **A student without any level** gets averages for the levels of the toetsen with two marks, at most the two highest.
 5. **The observaties of the Verzamelkaart** come from the highest level that has a cijfer.
 6. **The graph of the tooltip:** a point per half punt, at most 400 steps, not rounded; the lowest and highest cijfer are without bonus.
 7. **A student's overwritten grade that has both `apart` and `cijfer`** in the file: `apart` counts.
+8. **A student with two vakken of one sectie at different levels:** the average over both vakken together takes one level for all toetsen; each toets and
+   the average per vak have the right one (review M6.2 M1; `ROADMAP.md` intake).
 
 **Choices by Claude in a to c, approved by the user (2026-12-31, M6 decision 91)**
 

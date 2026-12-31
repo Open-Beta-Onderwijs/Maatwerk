@@ -29,6 +29,12 @@ pub struct YearData {
     /// Exam id -> the students whose grades count in its card (`exam_takers`); an exam that is not
     /// here counts everyone. Only for the year that is shown.
     pub takers: HashMap<String, HashSet<String>>,
+    /// Of another year with a SE-toets with two marks ([`load_classes`]): its students and classes,
+    /// for the level of a student in that year (M6 decision 80). Else empty.
+    pub students: Vec<Student>,
+    pub groups: Vec<Group>,
+    /// Group id -> its vakcode, for those `groups` that have one.
+    pub group_vakken: HashMap<String, String>,
 }
 
 /// A student of the year's list.
@@ -160,7 +166,22 @@ pub(crate) fn load_year(
         records,
         vakken,
         takers,
+        ..YearData::default()
     })
+}
+
+/// Adds the students and classes of `year` when the SE averages need them.
+pub(crate) fn load_classes(storage: &Storage, year: &mut YearData, vak: &str) -> Result<()> {
+    if year
+        .exams
+        .iter()
+        .any(|e| e.is_pta() && e.niveaus().is_some())
+    {
+        year.students = load_students(storage, &year.year)?;
+        (year.groups, year.group_vakken) =
+            read_groups(&load_group_files(storage, &year.year, vak)?);
+    }
+    Ok(())
 }
 
 /// The year's students (`students-<year>.json`), in file order.
