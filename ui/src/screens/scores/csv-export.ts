@@ -9,11 +9,19 @@
 import { formatFixed, formatGrade, formatNumber } from '../../domain/format';
 import { calcResults } from '../../domain/grades';
 import { examStructureMode, loneQuestionIds } from '../../domain/question-structure';
-import type { GridCell, GridData } from '../../domain/scoregrid';
+import {
+  computedColumns,
+  levelLetters,
+  markColumns,
+  type GridCell,
+  type GridData,
+} from '../../domain/scoregrid';
 import { stats } from '../../domain/statistics';
+import { niveauVan, taxonomieVan } from '../../domain/taxonomie';
 import { isTotalExam } from '../../domain/total-exam';
-import type { Exam, Observatie, ScoreRecord, Student } from '../../domain/types';
+import type { Exam, Niveau, Observatie, ScoreRecord, Student } from '../../domain/types';
 import { scoreGridData } from './grid-data';
+import { gridMarks } from './roster';
 
 const SEP = ';';
 const BOM = String.fromCharCode(0xfeff);
@@ -50,12 +58,15 @@ export interface CsvGroup {
   name: string;
   students: readonly Student[];
   records: readonly (ScoreRecord | null | undefined)[];
+  /** With two marks: which of them each student gets. */
+  marks?: Niveau[][] | null;
 }
 
 /**
  * The CSV of a test's Scores invoeren table. Columns: Groep, #, Naam, the questions, empty,
- * the observaties (an x when given), empty, Totaal, Cijfer, empty, R%, T1%, T2%, I%. Header
- * rows: RTTI, points (the Totaal column the maximum), Opgave, Vraag (with the column names).
+ * the observaties (an x when given), empty, Totaal, Cijfer, empty, R%, T1%, T2%, I%; with two marks
+ * a Cijfer per mark, and the levels of the taxonomie of the toets. Header rows: the level, points
+ * (the Totaal column the maximum), Opgave, Vraag (with the column names).
  */
 export function examScoresCsv(
   exam: Exam,
@@ -64,11 +75,17 @@ export function examScoresCsv(
 ): string {
   const N = exam.questions.length;
   const O = obs.length;
-  const TOFF = O > 0 ? O + 1 : 0;
+  // The same columns for every group: each mark that a student of one of them has.
+  const all = gridMarks(groups.some((g) => g.marks) ? groups.flatMap((g) => g.marks ?? []) : null);
+  const marksOf = (perRow: Niveau[][] | null | undefined) =>
+    all && { niveaus: all.niveaus, perRow: perRow ?? [] };
+  const at = computedColumns(exam, { marks: all }, O);
+  const letters = levelLetters(exam);
+  const taxonomie = taxonomieVan(exam);
   const total = isTotalExam(exam);
   const lone = loneQuestionIds(exam.questions, examStructureMode(exam));
   const obsBlank = O > 0 ? [...Array<string>(O).fill(''), ''] : [];
-  const tailBlank = ['', '', '', '', '', '', ''];
+  const tailBlank = ['', ...at.grades, '', ...letters].map(() => '');
   // The maximum the Totaal column shows (normal questions, B4), from the grade rules.
   const { normalMax } = calcResults(exam, {});
 
@@ -79,7 +96,7 @@ export function examScoresCsv(
     ...obsBlank,
   ];
   const rows: string[][] = [
-    [...head(['Groep', '#', 'Naam'], (q) => (total ? '' : q.rtti)), ...tailBlank],
+    [...head(['Groep', '#', 'Naam'], (q) => (total ? '' : niveauVan(q, taxonomie))), ...tailBlank],
     [
       ...head(['', '', ''], (q) => formatNumber(q.max_points)),
       formatNumber(normalMax),
@@ -94,12 +111,9 @@ export function examScoresCsv(
       '',
       ...(O > 0 ? [...obs.map((o) => o.naam ?? ''), ''] : []),
       'Totaal',
-      'Cijfer',
+      ...markColumns({ marks: all }).map((n) => (n ? `Cijfer ${n}` : 'Cijfer')),
       '',
-      'R%',
-      'T1%',
-      'T2%',
-      'I%',
+      ...letters.map((l) => `${l}%`),
     ],
   ];
 
@@ -119,15 +133,15 @@ export function examScoresCsv(
           '',
         ]
       : []),
-    points(row[N + 3 + TOFF]),
-    text(row[N + 4 + TOFF]),
+    points(row[at.totaal]),
+    ...at.grades.map((col) => text(row[col])),
     '',
-    ...[0, 1, 2, 3].map((k) => pct(row[N + 6 + TOFF + k])),
+    ...at.levels.map((col) => pct(row[col])),
   ];
 
   const grids: [string, GridData][] = groups.map((g) => [
     g.name,
-    scoreGridData(exam, g.students, g.records, obs),
+    scoreGridData(exam, g.students, g.records, obs, marksOf(g.marks)),
   ]);
   for (const [name, grid] of grids)
     for (const row of grid.slice(0, -2)) rows.push(line(name, row, false));
@@ -149,6 +163,7 @@ export function examScoresCsv(
         groups.flatMap((g) => g.students),
         groups.flatMap((g) => g.records),
         obs,
+        all,
       ),
     );
   return toCsv(rows);

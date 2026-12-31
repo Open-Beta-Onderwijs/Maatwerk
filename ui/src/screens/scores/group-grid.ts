@@ -17,21 +17,30 @@ import {
 import {
   computeRowStatus,
   failsText,
+  gradeInfoOf,
   groupStatus,
+  hasMark,
   isInvalidScore,
+  markColumns,
   normalizeScore,
   parseGradeInput,
   recomputeRow,
   recomputeSummaryRow,
-  sameOverride,
   scoreCellText,
   type GridData,
 } from '../../domain/scoregrid';
-import type { Exam, Observatie, Override, ScoreRecord, Student } from '../../domain/types';
+import {
+  markOf,
+  sameMarkOf,
+  sameOverride,
+  withMark,
+  type MarkOverride,
+} from '../../domain/overrides';
+import type { Exam, Niveau, Observatie, Override, ScoreRecord, Student } from '../../domain/types';
 import * as Presence from '../../presence';
 import { Store } from '../../store';
 import { showCellMenu, type CellMenuItem } from './cell-menu';
-import { gridColumns, gridLayout, isObsCol, isQCol, type RowStatus } from './cells';
+import { gridColumns, gridLayout, isGradeCol, isObsCol, isQCol, type RowStatus } from './cells';
 import { gridKeyHandler } from './grid-keys';
 import {
   REMOTE_FLASH_MS,
@@ -44,6 +53,8 @@ import {
   pushHistory,
   saveCell,
   session,
+  type CellId,
+  type GroupGridSync,
   type RemoteCursor,
 } from './session';
 
@@ -62,7 +73,14 @@ export function createGroupGrid(
   const firstDataRow = 0;
   const lastDataRow = layout.lastDataRow;
   const overrides = (gridData.overrides ??= {});
-  const gradeInfo = (gridData.gradeInfo ??= {});
+  gridData.gradeInfo ??= {};
+  /** The two levels of a toets with two marks. */
+  const niveaus = Object.keys(exam.norm?.apart ?? {}) as Niveau[];
+  /** The level of a Cijfer column; null for the only mark. */
+  const niveauOf = (col: number) => markColumns(gridData)[col - gradeCol] ?? null;
+  const infoOf = (row: number, col: number) => gradeInfoOf(gridData, row, col - gradeCol);
+  const cellId = (col: number): CellId =>
+    isGradeCol(layout, col) ? `cijfer${niveauOf(col) ?? ''}` : col;
 
   const editableCols = [
     ...Array.from({ length: layout.N }, (_, i) => firstQCol + i),
@@ -90,7 +108,10 @@ export function createGroupGrid(
 
   // ── Saving & background changes ───────────────────────────────────────────
   const save = (row: number, col: number, write: () => Promise<unknown>) =>
-    saveCell(students[row], col, write);
+    saveCell(students[row], cellId(col), write);
+  const unsaved = (row: number, col: number) => isUnsaved(students[row], cellId(col));
+  const saving = (row: number, col: number) =>
+    pendingSaves.has(cellKey(students[row], cellId(col)));
   // Saves are queued and may run after a switch of subject: pin this one.
   const subject = Store.getActiveSubject()!;
 
@@ -109,12 +130,11 @@ export function createGroupGrid(
     // An unsaved cell (its save failed) is replaced only by a value the colleague's file has
     // for it (3b n4); a file without one keeps the teacher's input and its mark, so the footer
     // and the cell keep saying "not saved" (review 53 M1).
-    const keepUnsaved = (col: number, present: boolean) =>
-      !present && isUnsaved(students[row], col);
+    const keepUnsaved = (col: number, present: boolean) => !present && unsaved(row, col);
     const setCell = (col: number, value: CellValue, present: boolean) => {
       if (gridData[row]![col] === value) return;
       if (isEditing(col)) return;
-      if (pendingSaves.has(cellKey(students[row], col))) return;
+      if (saving(row, col)) return;
       if (keepUnsaved(col, present)) return;
       gridData[row]![col] = value;
       clearUnsaved(students[row], col);
@@ -130,17 +150,26 @@ export function createGroupGrid(
       );
     });
     obsArr.forEach((o, oi) => setCell(obsStart + oi, obsIds.includes(o.id), obsIds.includes(o.id)));
+    // Per mark: of two the one may be changed here while the colleague overwrote the other.
     const override = rec?.overrides?.[exam.id];
-    if (
-      !sameOverride(override, overrides[row]) &&
-      !pendingSaves.has(cellKey(students[row], gradeCol)) &&
-      !isEditing(gradeCol) &&
-      !keepUnsaved(gradeCol, override !== undefined)
-    ) {
-      overrides[row] = override;
-      clearUnsaved(students[row], gradeCol);
-      flashUntil.set(`${row}:${gradeCol}`, Date.now() + REMOTE_FLASH_MS);
-      changed = true;
+    if (!sameOverride(override, overrides[row])) {
+      const mine = layout.gradeCols.filter(
+        (col) =>
+          saving(row, col) ||
+          isEditing(col) ||
+          keepUnsaved(col, markOf(override, niveauOf(col)) !== undefined),
+      );
+      const before = overrides[row];
+      let next = override;
+      for (const col of mine)
+        next = withMark(next, niveauOf(col), markOf(before, niveauOf(col)), niveaus);
+      overrides[row] = next;
+      for (const col of layout.gradeCols) {
+        if (mine.includes(col) || sameMarkOf(before, next, niveauOf(col))) continue;
+        clearUnsaved(students[row], cellId(col));
+        flashUntil.set(`${row}:${col}`, Date.now() + REMOTE_FLASH_MS);
+        changed = true;
+      }
     }
     if (!changed) return;
     refreshRow(row);
@@ -202,7 +231,7 @@ export function createGroupGrid(
     if (flashEnd !== undefined && !flashing) flashUntil.delete(`${row}:${col}`);
     if (flashing) td.style.boxShadow = `inset 0 0 0 2px ${session.remoteFlashColor}`;
     // A save of this cell failed: it is retried when the value is typed again.
-    td.classList.toggle('cell-unsaved', row <= lastDataRow && isUnsaved(students[row], col));
+    td.classList.toggle('cell-unsaved', row <= lastDataRow && unsaved(row, col));
     // The selection's cross-hair (G58): its row and column, stronger where they cross.
     const onRow = row === selectedCell.row;
     const onCol = col === selectedCell.col;
@@ -220,7 +249,12 @@ export function createGroupGrid(
     const rows = gridData.slice(0, summaryIdx);
     const s = groupStatus(rows, exam);
     const n = students.length;
-    const fails = failsText(rows.map((r) => r[gradeCol]));
+    const perMark = layout.gradeCols.flatMap((col) => {
+      const text = failsText(rows.map((r) => r[col]));
+      const niveau = niveauOf(col);
+      return text ? [niveau ? `${niveau}: ${text}` : text] : [];
+    });
+    const fails = perMark.join(' · ');
     info.textContent = `${n} ${n === 1 ? 'leerling' : 'leerlingen'} · ${s.text}${fails ? ` · ${fails}` : ''}`;
     info.dataset.level = s.level;
   }
@@ -228,7 +262,7 @@ export function createGroupGrid(
 
   // Recompute a student's row and the summary rows after a change, and redraw them (only
   // them: a modal can hold 10,000 cells).
-  // During one paste, cut or Delete the summary rows and the status line are recomputed once,
+  // During one paste, cut or Delete (session.groupGrids `begin`, `end`) the summary rows and the status line are recomputed once,
   // at the end (review 25 m4); `batch` collects the changed rows meanwhile.
   let batch: Set<number> | null = null;
   function refreshRow(row: number): void {
@@ -246,6 +280,35 @@ export function createGroupGrid(
     updateInfo();
   }
 
+  const sync: GroupGridSync = {
+    show(studentId, change) {
+      const row = students.findIndex((st) => String(st.id) === studentId);
+      if (row < 0 || grid.isDestroyed) return;
+      if ('overwritten' in change) overrides[row] = change.override;
+      else gridData[row]![change.col] = change.value;
+      if ('col' in change && obsCol(change.col))
+        refreshSummary([row]); // the ticked count
+      else refreshRow(row);
+    },
+    begin: () => (batch = new Set()),
+    end() {
+      const changed = batch;
+      batch = null;
+      if (changed?.size && !grid.isDestroyed) refreshSummary([...changed]);
+    },
+    recompute() {
+      if (grid.isDestroyed) return;
+      for (let row = firstDataRow; row <= lastDataRow; row++) recomputeRow(gridData, exam, row, O);
+      recomputeSummaryRow(gridData, summaryIdx, stdIdx, exam, O);
+      grid.render();
+      updateInfo();
+    },
+  };
+  session.groupGrids.push(sync);
+  /** In every row of the student, also in another group. */
+  const showEverywhere = (student: Student, change: Parameters<GroupGridSync['show']>[1]) =>
+    session.groupGrids.forEach((g) => g.show(String(student.id), change));
+
   // ── Scores ────────────────────────────────────────────────────────────────
   // Typed, pasted or cleared in a question cell. The cell shows the new value at once; the
   // save is queued (saveCell), so fast entry is never lost (U2).
@@ -256,7 +319,7 @@ export function createGroupGrid(
     const next = normalizeScore(newVal);
     const before = normalizeScore(oldVal).cell;
     // Unchanged: nothing to do, unless the last save of this cell failed.
-    if (next.cell === before && !isUnsaved(student, col)) return;
+    if (next.cell === before && !unsaved(row, col)) return;
 
     // Undo/redo only apply while the cell still holds the value this entry left behind (a
     // colleague may have changed it).
@@ -265,8 +328,7 @@ export function createGroupGrid(
     const applyScore = (str: CellValue) => {
       const { cell, value } = normalizeScore(str);
       if (!isInvalidScore(cell, q)) closePersistent(invalidKey);
-      gridData[row]![col] = cell;
-      refreshRow(row);
+      showEverywhere(student, { col, value: cell });
       return save(row, col, () => Store.setScore(student.id, exam.id, q.id, value, year, subject));
     };
     pushHistory({
@@ -299,8 +361,7 @@ export function createGroupGrid(
     if (!obs || !student || locked(row)) return;
     const prevVal = gridData[row]![col] === true;
     const apply = (val: boolean) => {
-      gridData[row]![col] = val;
-      refreshSummary([row]); // the ticked count
+      showEverywhere(student, { col, value: val });
       return save(row, col, () =>
         Store.setObservation(student.id, exam.id, obs.id, val, year, subject),
       );
@@ -317,47 +378,44 @@ export function createGroupGrid(
   }
 
   // ── Overwritten grades ────────────────────────────────────────────────────
-  // Set (cijfer) or remove (null) the overwritten grade of the student on `row`: undoable and
-  // saved at once. `berekend` remembers the calculated grade, so a later change of it can be
-  // flagged.
-  function setGradeOverride(row: number, cijfer: number | null): void {
+  // Set (cijfer) or remove (null) the overwritten grade of the student on `row`, of two marks the
+  // one of this column: undoable and saved at once. `berekend` remembers the calculated grade, so a
+  // later change of it can be flagged.
+  function setGradeOverride(row: number, col: number, cijfer: number | null): void {
     const student = students[row];
-    if (!student || locked(row)) return;
+    const niveau = niveauOf(col);
+    if (!student || locked(row) || !hasMark(gridData, row, niveau)) return;
     const prev = overrides[row];
-    const calc = gradeInfo[row]?.calculatedGrade ?? null;
-    const next: Override | undefined = cijfer === null ? undefined : { cijfer, berekend: calc };
-    const apply = (ov: Override | undefined) => {
-      overrides[row] = ov;
-      refreshRow(row);
-      return save(row, gradeCol, () =>
-        Store.setGradeOverride(
-          student.id,
-          exam.id,
-          ov?.cijfer ?? null,
-          ov?.berekend,
-          year,
-          subject,
-        ),
-      );
+    const calc = infoOf(row, col)?.calculatedGrade ?? null;
+    const mark: MarkOverride | undefined = cijfer === null ? undefined : { cijfer, berekend: calc };
+    const next = withMark(prev, niveau, mark, niveaus);
+    // On what is there now, here and in the file: of two marks the other one may have changed.
+    const apply = (from: Override | undefined, to: Override | undefined) => {
+      const edit = (now: Override | undefined) =>
+        sameOverride(now, from) ? to : withMark(now, niveau, markOf(to, niveau), niveaus);
+      showEverywhere(student, { overwritten: true, override: edit(overrides[row]) });
+      return save(row, col, () => Store.updateOverride(student.id, exam.id, edit, year, subject));
     };
     pushHistory({
       undo: () =>
-        sameOverride(overrides[row], next) ? apply(prev) : changedInBackground('ongedaan gemaakt'),
+        sameMarkOf(overrides[row], next, niveau)
+          ? apply(next, prev)
+          : changedInBackground('ongedaan gemaakt'),
       redo: () =>
-        sameOverride(overrides[row], prev)
-          ? apply(next)
+        sameMarkOf(overrides[row], prev, niveau)
+          ? apply(prev, next)
           : changedInBackground('opnieuw uitgevoerd'),
     });
-    void apply(next);
+    void apply(prev, next);
   }
 
-  // Typed into the Cijfer cell: a grade overwrites, empty restores the calculated one.
-  function gradeTyped(row: number, oldVal: CellValue, newVal: CellValue): void {
+  // Typed into a Cijfer cell: a grade overwrites, empty restores the calculated one.
+  function gradeTyped(row: number, col: number, oldVal: CellValue, newVal: CellValue): void {
     const raw = String(newVal ?? '').trim();
-    const prev = overrides[row];
-    const retry = isUnsaved(students[row], gradeCol);
+    const prev = markOf(overrides[row], niveauOf(col));
+    const retry = unsaved(row, col);
     if (raw === '') {
-      if (prev || retry) setGradeOverride(row, null);
+      if (prev || retry) setGradeOverride(row, col, null);
       return; // the calculated grade can't be removed
     }
     const cijfer = parseGradeInput(raw);
@@ -368,27 +426,27 @@ export function createGroupGrid(
     // Unchanged: nothing to do, except confirming a flagged override again, which accepts the
     // new calculated grade, or retrying a failed save.
     const unchanged = prev ? cijfer === prev.cijfer : raw === String(oldVal ?? '').trim();
-    if (unchanged && !gradeInfo[row]?.stale && !retry) return;
-    setGradeOverride(row, cijfer);
+    if (unchanged && !infoOf(row, col)?.stale && !retry) return;
+    setGradeOverride(row, col, cijfer);
   }
 
   // Edits from the grid: typed, pasted (also into observaties, U4), cut or cleared. One
   // paste, cut or Delete is one undo step.
   function onGridChange(changes: CellChange[]): void {
-    const changed = (batch = new Set<number>());
+    session.groupGrids.forEach((g) => g.begin());
     try {
       asOneStep(() => {
         for (const { row, col, oldValue, newValue } of changes) {
           if (row > lastDataRow || locked(row)) continue;
-          if (col === gradeCol) gradeTyped(row, oldValue, newValue);
-          else if (qCol(col)) scoreTyped(row, col, oldValue, newValue);
+          if (isGradeCol(layout, col)) {
+            if (hasMark(gridData, row, niveauOf(col))) gradeTyped(row, col, oldValue, newValue);
+          } else if (qCol(col)) scoreTyped(row, col, oldValue, newValue);
           else if (obsCol(col)) setObs(row, col - obsStart, newValue === true);
         }
       });
     } finally {
-      batch = null;
+      session.groupGrids.forEach((g) => g.end());
     }
-    if (changed.size) refreshSummary([...changed]);
   }
 
   // Right-click on an overwritten grade: "Berekend cijfer herstellen".
@@ -399,24 +457,25 @@ export function createGroupGrid(
     const td = pointed ?? (selected ? grid.getCell(selected[0], selected[1]) : null);
     if (!td || grid.isDestroyed) return;
     const coords = grid.getCoords(td);
-    if (!coords || coords.col !== gradeCol || coords.row < 0 || coords.row >= summaryIdx) return;
-    if (locked(coords.row)) return;
-    const ov = overrides[coords.row];
+    if (!coords || coords.row < 0 || coords.row >= summaryIdx) return;
+    const { row, col } = coords;
+    if (!isGradeCol(layout, col) || locked(row) || !hasMark(gridData, row, niveauOf(col))) return;
+    const ov = markOf(overrides[row], niveauOf(col));
     if (!ov) return;
     e.preventDefault();
     const items: CellMenuItem[] = [
       {
         icon: '↺',
         label: 'Berekend cijfer herstellen',
-        run: () => setGradeOverride(coords.row, null),
+        run: () => setGradeOverride(row, col, null),
       },
     ];
     // Accepting the new calculated grade = setting the same grade again.
-    if (gradeInfo[coords.row]?.stale) {
+    if (infoOf(row, col)?.stale) {
       items.push({
         icon: '✓',
         label: 'Waarschuwing negeren',
-        run: () => setGradeOverride(coords.row, ov.cijfer ?? null),
+        run: () => setGradeOverride(row, col, ov.cijfer),
       });
     }
     if (pointed && e instanceof MouseEvent) showCellMenu(e.clientX, e.clientY, items);
@@ -454,7 +513,8 @@ export function createGroupGrid(
     isEditable(row, col) {
       if (row === summaryIdx || row === stdIdx || locked(row)) return false;
       // Score cols, observaties, and Cijfer (typing there overwrites the grade).
-      return qCol(col) || obsCol(col) || col === gradeCol;
+      if (isGradeCol(layout, col)) return hasMark(gridData, row, niveauOf(col));
+      return qCol(col) || obsCol(col);
     },
     renderCell(td, row, col, value) {
       columns[col]?.render(td, row, col, value);

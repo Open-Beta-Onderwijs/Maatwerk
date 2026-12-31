@@ -59,6 +59,9 @@ html[data-theme='dark'] .po-sc-table {
   --grade-diagnostic-border: #9aa1ad;
   /* An RTTI category as text: letters and percentages (2.6). The fills are below. T1 and T2 keep
      the fill colour and stay under 4.5:1, the user's choice (decision 234). */
+  /* The second and fourth level of Bloom in Scores invoeren (board 159); the others are RTTI's. */
+  --bloom-2: #1f9e93;
+  --bloom-4: #7a62c9;
   --rtti-r-text: #307e3d;
   --rtti-t1-text: #2a9fc4;
   --rtti-t2-text: #e0922f;

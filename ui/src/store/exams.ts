@@ -5,6 +5,7 @@
 import { refusalReason } from '../bridge/errors';
 import { resitsOf } from '../domain/attempts';
 import { nextVolgnummer } from '../domain/ids';
+import { metWaarde, type NormPlek } from '../domain/norm-keuze';
 import { savedOpdrachtenFilter } from '../domain/opdrachten-filter';
 import {
   type Exam,
@@ -170,6 +171,24 @@ export function setExamNTerm(
 ): Promise<Exam> {
   return updateExamFields(year, examId, subject, (exam) => {
     exam.n_term = nTerm;
+  });
+}
+
+/**
+ * One value of the norm, merged as the N-term is. A cijferbepaling that a colleague changed into
+ * another one is not overwritten: a conflict.
+ */
+export function setExamNormWaarde(
+  examId: string,
+  plek: NormPlek,
+  value: number,
+  year: string,
+  subject = getActiveSubject(),
+): Promise<Exam> {
+  return updateExamFields(year, examId, subject, (exam) => {
+    const nieuw = metWaarde(exam, plek, value);
+    if (!nieuw) throw conflictError(exam._meta);
+    Object.assign(exam, nieuw);
   });
 }
 

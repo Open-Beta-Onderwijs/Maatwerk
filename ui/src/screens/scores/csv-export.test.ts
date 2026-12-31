@@ -108,6 +108,40 @@ describe('Scores exporteren naar CSV (user, 2026-12-10)', () => {
     expect(rows[8]![7]).toBe('1');
   });
 
+  it('two marks: a column each, empty for a student without it (M6.3 f)', () => {
+    const cesuur = { percentage: 50, cijfer: 5.5 };
+    const twee = {
+      ...exam,
+      taxonomie: 'geen',
+      norm: { methode: 'cesuur', apart: { havo: cesuur, vwo: { ...cesuur, percentage: 60 } } },
+    } as Exam;
+    const uit = parse(
+      examScoresCsv(
+        twee,
+        [
+          {
+            name: 'hv',
+            students: [st('11', 'Anna', 'Bakker')],
+            records: [rec({ q1: 2, q2: 1, q3: 1.5 })],
+            marks: [['havo', 'vwo']],
+          },
+          {
+            name: 'v',
+            students: [st('21', 'Cas', 'Smit')],
+            records: [rec({ q1: 2, q2: 3, q3: 4 })],
+            marks: [['vwo']],
+          },
+        ],
+        [],
+      ),
+    );
+    expect(uit[3]!.slice(6)).toEqual(['', 'Totaal', 'Cijfer havo', 'Cijfer vwo', '']);
+    expect(uit[4]!.slice(7)).toEqual(['4,5', '5,5', '4,8', '']);
+    expect(uit[5]!.slice(7)).toEqual(['9', '', '10,0', '']);
+    // Every row that is not blank has the same number of columns.
+    expect(new Set(uit.map((r) => r.length).filter((n) => n > 1))).toEqual(new Set([11]));
+  });
+
   it('PO: categories with their maximum, Punten and Cijfer statistics', () => {
     const po = parse(
       poScoresCsv(

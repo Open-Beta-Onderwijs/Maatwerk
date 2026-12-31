@@ -5,29 +5,35 @@
 // Standaarddeviatie rows. Pure: every number from domain/scoregrid (the grade rules).
 
 import {
+  computedColumns,
   recomputeRow,
   recomputeSummaryRow,
   scoreCellText,
   type GridCell,
   type GridData,
+  type GridMarks,
 } from '../../domain/scoregrid';
 import type { Exam, Observatie, ScoreRecord, Student } from '../../domain/types';
 import { fullName } from '../../domain/ids';
 
 /**
- * Row: [id, naam, ...N scores, spacer1, ...O obs, spacer2?, Totaal, Cijfer, spacer3, R%…I%];
- * the last two rows are the average (sentinel `__avg__`) and the standard deviation
- * (`__std__`).
+ * Row: [id, naam, ...N scores, spacer1, ...O obs, spacer2?, Totaal, Cijfer, spacer3, R%…I%], with
+ * a Cijfer per mark (`marks`) and the levels of the taxonomie of the toets; the last two rows are
+ * the average (sentinel `__avg__`) and the standard deviation (`__std__`).
  */
 export function scoreGridData(
   exam: Exam,
   students: readonly Student[],
   scoreRecs: readonly (ScoreRecord | null | undefined)[],
   obs: readonly Observatie[],
+  marks?: GridMarks,
 ): GridData {
   const O = obs.length;
   const N = exam.questions.length;
   const gridData: GridData = [];
+  if (marks) gridData.marks = marks;
+  const { levels, spacer, totaal } = computedColumns(exam, gridData, O);
+  const computed = Array<string>((levels.at(-1) ?? spacer) + 1 - totaal).fill('');
   students.forEach((s, si) => {
     const rec = scoreRecs[si];
     const examScores = rec?.scores?.[exam.id] ?? {};
@@ -42,15 +48,11 @@ export function scoreGridData(
       obs.forEach((o) => row.push(examObsIds.includes(o.id)));
       row.push(''); // spacer2
     }
-    row.push('', '', '', '', '', '', ''); // Totaal, Cijfer, spacer3, R%, T1%, T2%, I%
+    row.push(...computed);
     gridData.push(row);
   });
 
-  const trail = [
-    '',
-    ...(O > 0 ? [...Array<string>(O).fill(''), ''] : []),
-    ...Array<string>(7).fill(''),
-  ];
+  const trail = ['', ...(O > 0 ? [...Array<string>(O).fill(''), ''] : []), ...computed];
   gridData.push(['__avg__', 'Gemiddelde', ...Array<string>(N).fill(''), ...trail]);
   gridData.push(['__std__', 'Standaarddeviatie', ...Array<string>(N).fill(''), ...trail]);
   const avgIdx = gridData.length - 2;
@@ -64,4 +66,30 @@ export function scoreGridData(
   for (let ri = 0; ri < avgIdx; ri++) recomputeRow(gridData, exam, ri, O);
   recomputeSummaryRow(gridData, avgIdx, stdIdx, exam, O);
   return gridData;
+}
+
+/**
+ * A student who already has a row in an earlier group of the modal gets what that row shows: it can
+ * hold a value of which the save still runs or failed (M6 decision 90).
+ */
+export function adoptShownRows(
+  grid: GridData,
+  earlier: readonly GridData[],
+  exam: Exam,
+  O: number,
+): void {
+  const shown = new Map(earlier.flatMap((g) => g.slice(0, -2).map((r, i) => [r[0], { g, i }])));
+  const last = grid.length - 2;
+  let adopted = false;
+  for (let ri = 0; ri < last; ri++) {
+    const from = shown.get(grid[ri]![0]);
+    if (!from) continue;
+    adopted = true;
+    // The columns up to Totaal are the same in every group.
+    const end = exam.questions.length + 3 + O;
+    for (let col = 2; col < end; col++) grid[ri]![col] = from.g[from.i]![col];
+    (grid.overrides ??= {})[ri] = from.g.overrides?.[from.i];
+    recomputeRow(grid, exam, ri, O);
+  }
+  if (adopted) recomputeSummaryRow(grid, last, last + 1, exam, O);
 }

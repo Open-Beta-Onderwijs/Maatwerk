@@ -10,9 +10,16 @@ import { Store } from '../../store';
 import { nextIdle } from '../../utils/idle';
 import { perfSpan, timed } from '../../utils/perf';
 import { createGroupGrid } from './group-grid';
-import { examGroups, examObservaties, groupStudentsOf, rosterSignature } from './roster';
+import {
+  examGroups,
+  examObservaties,
+  gridMarks,
+  groupStudentsOf,
+  rosterSignature,
+  studentMarks,
+} from './roster';
 import { destroyGridInstances, scoreSavesDone, session } from './session';
-import { scoreGridData } from './grid-data';
+import { adoptShownRows, scoreGridData } from './grid-data';
 
 /**
  * Builds one grid per group. The first group is built at once; each further group waits for
@@ -83,7 +90,9 @@ export async function loadScoreGrid(
     const endCompute = perfSpan('scores:compute');
 
     const active = session.activeExam!;
-    const gridData = scoreGridData(active, groupStudents, scoreRecs, obs);
+    const marks = gridMarks(studentMarks(active, groupStudents, year));
+    const gridData = scoreGridData(active, groupStudents, scoreRecs, obs, marks);
+    adoptShownRows(gridData, session.activeGridData, active, obs.length);
     session.activeGridData.push(gridData);
     endCompute();
 

@@ -5,9 +5,9 @@
 
 import { userMessage } from '../../bridge/errors';
 import { persistentError, toast } from '../../shell/toast';
-import type { ScoreGrid } from '../../components/score-grid/score-grid';
-import { recomputeRow, recomputeSummaryRow, type GridData } from '../../domain/scoregrid';
-import type { Exam, Observatie, ScoreRecord, Student } from '../../domain/types';
+import type { CellValue, ScoreGrid } from '../../components/score-grid/score-grid';
+import type { GridData } from '../../domain/scoregrid';
+import type { Exam, Observatie, Override, ScoreRecord, Student } from '../../domain/types';
 import * as Presence from '../../presence';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError, noteReadOnly } from '../../services/read-only';
 import { beforeQuit } from '../../services/quit-guard';
@@ -19,6 +19,24 @@ export interface RemoteCursor {
   questionId: string;
   color: string;
   name: string;
+}
+
+/** A cell of a student, or what is overwritten for this exam. */
+type RowChange =
+  { col: number; value: CellValue } | { overwritten: true; override: Override | undefined };
+
+/** What a group grid does for the others. */
+export interface GroupGridSync {
+  /**
+   * A change made in one of the grids. A student in two groepen of one toets has a row in each: all
+   * of them show it at once (M6 decision 90).
+   */
+  show(studentId: string, change: RowChange): void;
+  /** Between these the changes are drawn as one. */
+  begin(): void;
+  end(): void;
+  /** Every row again, after a change of the norm. */
+  recompute(): void;
 }
 
 /** One undo step; returns false when the cell was changed by someone else since. */
@@ -39,6 +57,8 @@ export const session = {
   gridInstances: [] as ScoreGrid[],
   /** One per group grid: applies a colleague's score file to that student's row. */
   rowUpdaters: [] as ((studentId: string, rec: ScoreRecord | null) => void)[],
+  /** One per group grid. */
+  groupGrids: [] as GroupGridSync[],
   /** One per group grid: draws colleagues' positions in that grid. */
   cursorUpdaters: [] as ((cursors: RemoteCursor[]) => void)[],
   /** Groups, students and observaties shown; a change of these reloads the modal. */
@@ -63,7 +83,9 @@ export const session = {
 // Saves run one after the other, in the order they were made: a value typed while an earlier
 // save is still in flight is queued, never dropped (U2).
 let saveChain: Promise<unknown> = Promise.resolve();
-// Cells with a save in flight ("studentId:col" -> count). Background updates skip these, so a
+/** A cell of a student, the same in every grid: its column, or for an overwritten grade which mark. */
+export type CellId = number | `cijfer${string}`;
+// Cells with a save in flight ("studentId:cell" -> count). Background updates skip these, so a
 // slightly older file on disk never overwrites fresh input.
 export const pendingSaves = new Map<string, number>();
 /** Registered with the quit guard while saves are queued. */
@@ -71,20 +93,20 @@ let quitTask: (() => void) | null = null;
 // Saves that failed (conflict included) since the quit task was registered: closing the app
 // then asks first (review 37 M1).
 let failedSinceQuitTask = 0;
-// Cells whose last save failed ("studentId:col"); typing the same value again retries (G53).
+// Cells whose last save failed ("studentId:cell"); typing the same value again retries (G53).
 const unsavedCells = new Set<string>();
 
-export const cellKey = (student: Student | undefined, col: number) => `${student?.id}:${col}`;
-export const isUnsaved = (student: Student | undefined, col: number) =>
-  unsavedCells.has(cellKey(student, col));
+export const cellKey = (student: Student | undefined, cell: CellId) => `${student?.id}:${cell}`;
+export const isUnsaved = (student: Student | undefined, cell: CellId) =>
+  unsavedCells.has(cellKey(student, cell));
 /** Number of cells whose last save failed. */
 export const unsavedCount = () => unsavedCells.size;
 /**
  * A colleague's value replaced the cell: what is on disk is now what it shows, so it is no
  * longer "not saved" (review 3b n4). Returns whether it was marked.
  */
-export function clearUnsaved(student: Student | undefined, col: number): boolean {
-  const cleared = unsavedCells.delete(cellKey(student, col));
+export function clearUnsaved(student: Student | undefined, cell: CellId): boolean {
+  const cleared = unsavedCells.delete(cellKey(student, cell));
   if (cleared) session.onSaveState?.();
   return cleared;
 }
@@ -101,10 +123,10 @@ function renderAllGrids(): void {
  */
 export function saveCell(
   student: Student | undefined,
-  col: number,
+  cell: CellId,
   write: () => Promise<unknown>,
 ): Promise<unknown> {
-  const key = cellKey(student, col);
+  const key = cellKey(student, cell);
   pendingSaves.set(key, (pendingSaves.get(key) ?? 0) + 1);
   // Closing the app waits for the queued saves (step 37), only while there are any.
   if (!quitTask) {
@@ -295,6 +317,7 @@ export function destroyGridInstances(): void {
   session.gridInstances = [];
   unsavedCells.clear();
   session.rowUpdaters = [];
+  session.groupGrids = [];
   session.cursorUpdaters = [];
   session.activeRoster = null;
   session.activeGridData = [];
@@ -318,16 +341,7 @@ export function resetScoreModal({ keepGrids = false } = {}): void {
   }
 }
 
-/** Recalculates totals, grades and summary rows of every group (e.g. after an N-term change). */
+/** Recalculates totals, grades, summary rows and headings of every group after a change of the norm. */
 export function recomputeAllRows(): void {
-  const exam = session.activeExam;
-  if (!exam) return;
-  const O = session.activeObs.length;
-  session.activeGridData.forEach((gd) => {
-    const ai = gd.findIndex((r) => r[0] === '__avg__');
-    const si = gd.findIndex((r) => r[0] === '__std__');
-    for (let ri = 0; ri < ai; ri++) recomputeRow(gd, exam, ri, O);
-    recomputeSummaryRow(gd, ai, si, exam, O);
-  });
-  renderAllGrids();
+  session.groupGrids.forEach((g) => g.recompute());
 }

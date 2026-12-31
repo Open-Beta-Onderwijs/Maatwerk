@@ -4,16 +4,20 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   METHODE_KEUZES,
+  metWaarde,
   nTermVeld,
   normKeuze,
+  normKort,
   normNaam,
   normRegel,
   normUitleg,
   normVeld,
   VELDEN,
+  type Methode,
+  type NormPlek,
 } from '../../src/domain/norm-keuze';
 import { normVoorbeeld } from '../../src/domain/norm-voorbeeld';
-import type { Exam } from '../../src/domain/types';
+import type { Exam, Niveau } from '../../src/domain/types';
 
 type Norm = Exam['norm'];
 const cesuur = (percentage: number, cijfer = 5.5) => ({ percentage, cijfer });
@@ -95,6 +99,53 @@ describe('what a norm comes to', () => {
     ]);
     // No normal points: no cijfer, so nothing to say about it (decision 73).
     expect(normRegel(normKeuze({ n_term: 1 }), 0)).toBe('N-term 1,0');
+  });
+});
+
+describe('one value of a stored norm (M6.3 f)', () => {
+  const havo = cesuur(50);
+  const vwo = cesuur(60);
+  const plek = (methode: Methode, niveau: Niveau | null, waarde: NormPlek['waarde']) => ({
+    methode,
+    niveau,
+    waarde,
+  });
+
+  it('changes that value only', () => {
+    expect(metWaarde({}, plek('nterm', null, 'n_term'), 1.2)).toEqual({ n_term: 1.2 });
+    const fout = { norm: { methode: 'fout', punten: 4 } } as Pick<Exam, 'norm'>;
+    expect(metWaarde(fout, plek('fout', null, 'fout'), 3)).toEqual({
+      norm: { methode: 'fout', punten: 3 },
+    });
+    const twee = { norm: { methode: 'cesuur', apart: { havo, vwo } } } as Pick<Exam, 'norm'>;
+    expect(metWaarde(twee, plek('cesuur', 'vwo', 'cijfer'), 6)).toEqual({
+      norm: { methode: 'cesuur', apart: { havo, vwo: cesuur(60, 6) } },
+    });
+    expect(twee.norm).toEqual({ methode: 'cesuur', apart: { havo, vwo } });
+  });
+
+  it('is nothing when the toets has another cijferbepaling or other marks by now', () => {
+    const een = { norm: { methode: 'cesuur', ...havo } } as Pick<Exam, 'norm'>;
+    const twee = { norm: { methode: 'cesuur', apart: { havo, vwo } } } as Pick<Exam, 'norm'>;
+    expect(metWaarde(een, plek('nterm', null, 'n_term'), 1)).toBeNull();
+    expect(metWaarde({}, plek('goed', null, 'goed'), 4)).toBeNull();
+    expect(metWaarde({}, plek('nterm', 'havo', 'n_term'), 1)).toBeNull();
+    expect(metWaarde(een, plek('cesuur', 'havo', 'percentage'), 40)).toBeNull();
+    expect(metWaarde(twee, plek('cesuur', null, 'percentage'), 40)).toBeNull();
+    expect(metWaarde(twee, plek('cesuur', 'vmbo', 'percentage'), 40)).toBeNull();
+  });
+
+  it.each([
+    [{ methode: 'cesuur', apart: { havo, vwo } }, 'Cesuur: havo 50% · vwo 60%'],
+    [{ methode: 'cesuur', ...vwo }, 'Cesuur: 60% geeft 5,5'],
+    [
+      { methode: 'nterm', apart: { havo: { n_term: 1.2 }, vwo: { n_term: 0.8 } } },
+      'N-term: havo 1,2 · vwo 0,8',
+    ],
+    [{ methode: 'goed', punten: 4 }, 'Goed per punt: 4,0'],
+    [{ methode: 'cesuur' }, 'Cijferbepaling beschadigd'],
+  ])('in short: %j', (norm, tekst) => {
+    expect(normKort(normKeuze({ norm } as unknown as Exam))).toBe(tekst);
   });
 });
 

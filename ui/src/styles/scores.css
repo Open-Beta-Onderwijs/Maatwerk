@@ -103,6 +103,38 @@
   color: var(--text);
 }
 
+/* Cesuur and two marks: a button in the header, and the bar that it opens under it (board 159 A). */
+.sc-norm-knop {
+  white-space: nowrap;
+}
+.sc-norm {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 36px;
+  padding: 10px var(--sc-gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--foot);
+  font-size: var(--fs-secondary);
+}
+.sc-norm[hidden] {
+  display: none;
+}
+.sc-norm__lijn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.sc-norm .num-spinner {
+  height: 32px;
+}
+.sc-norm__voor,
+.sc-norm__uit {
+  color: var(--muted);
+}
+
 /* The ? button's shortcuts and explanation: on hover, keyboard focus or a click. */
 .sc-help-wrap {
   position: relative;

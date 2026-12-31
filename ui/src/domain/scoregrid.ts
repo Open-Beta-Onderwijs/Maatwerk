@@ -11,9 +11,9 @@
 //   N+3..N+2+O  = obs checkboxes (if O > 0)
 //   N+3+O       = spacer2 (if O > 0)
 //   N+3+TOFF    = Totaal
-//   N+4+TOFF    = Cijfer
-//   N+5+TOFF    = spacer3
-//   N+6+TOFF    = R%, then T1%, T2%, I%
+//   N+4+TOFF    = Cijfer; with two marks a column per mark (M6 decision 61)
+//   then        = spacer3
+//   then        = R%, T1%, T2%, I%, or the levels of the taxonomie of the toets (none for Geen)
 
 import { isFail, round1 } from './core';
 import {
@@ -24,15 +24,19 @@ import {
   parseDecimal,
   parseDecimalLoose,
 } from './format';
-import { calcResults } from './grades';
+import { calcResults, niveausOf } from './grades';
+import { markOf, sameOverride } from './overrides';
 import { classQuestions, scorePoints, stats } from './statistics';
+import { niveausVan, taxonomieVan } from './taxonomie';
 import { entryState } from './total-exam';
-import type { Exam, Override, Question, QuestionScores } from './types';
+import type { Exam, Niveau, Override, Question, QuestionScores } from './types';
+
+export { sameOverride };
 
 export type GridCell = string | boolean | number | null | undefined;
 
-/** What recomputeRow derived for a row's Cijfer cell (look and tooltip). */
-interface GradeInfo {
+/** What recomputeRow derived for a Cijfer cell (look and tooltip). */
+export interface GradeInfo {
   calculatedGrade: number | null;
   overridden: boolean;
   stale: boolean;
@@ -42,8 +46,18 @@ interface GradeInfo {
 /** Rows of one group's grid; `overrides` and `gradeInfo` are indexed by row. */
 export type GridData = GridCell[][] & {
   overrides?: Record<number, Override | undefined>;
-  gradeInfo?: Record<number, GradeInfo>;
+  /** Of the only mark, or of the first; `perMark`: of every column, null without that mark. */
+  gradeInfo?: Record<number, GradeInfo & { perMark?: (GradeInfo | null)[] }>;
+  /** Absent: one mark, in one column. */
+  marks?: GridMarks;
 };
+
+/** A toets with two marks: which of them the grid shows, and which the student of a row has. */
+export interface GridMarks {
+  /** A Cijfer column each, the lower level first. */
+  niveaus: readonly Niveau[];
+  perRow: readonly (readonly Niveau[])[];
+}
 
 type GridExam = Pick<Exam, 'n_term' | 'questions'> & Partial<Pick<Exam, 'taxonomie' | 'norm'>>;
 
@@ -63,13 +77,37 @@ export function parseGradeInput(raw: unknown): number {
   return round1(n);
 }
 
-export function sameOverride(
-  a: Partial<Override> | null | undefined,
-  b: Partial<Override> | null | undefined,
-): boolean {
-  return (
-    (a?.cijfer ?? null) === (b?.cijfer ?? null) && (a?.berekend ?? null) === (b?.berekend ?? null)
-  );
+/** The level of each Cijfer column; null for the only mark. */
+export const markColumns = (data: Pick<GridData, 'marks'>): readonly (Niveau | null)[] =>
+  data.marks?.niveaus ?? [null];
+
+/** Whether the student of `row` gets the mark of that column (M6 decision 50). */
+export const hasMark = (
+  data: Pick<GridData, 'marks'>,
+  row: number,
+  niveau: Niveau | null,
+): boolean => !niveau || !!data.marks?.perRow[row]?.includes(niveau);
+
+/** What is known of the grade in the `m`-th Cijfer column; undefined without that mark. */
+export const gradeInfoOf = (data: GridData, row: number, m: number): GradeInfo | undefined => {
+  const info = data.gradeInfo?.[row];
+  return info?.perMark ? (info.perMark[m] ?? undefined) : info;
+};
+
+/** The letters of the levels, a column each. An RTTI toets has its four, a total exam too (not shown). */
+export const levelLetters = (exam: Partial<Pick<Exam, 'taxonomie'>>): string[] =>
+  niveausVan(taxonomieVan(exam)).map((n) => n.letter);
+
+/** The computed columns after the observaties. */
+export function computedColumns(
+  exam: Pick<Exam, 'questions'> & Partial<Pick<Exam, 'taxonomie'>>,
+  data: Pick<GridData, 'marks'>,
+  O: number,
+): { totaal: number; grades: number[]; spacer: number; levels: number[] } {
+  const totaal = exam.questions.length + 3 + (O > 0 ? O + 1 : 0);
+  const grades = markColumns(data).map((_, m) => totaal + 1 + m);
+  const spacer = totaal + 1 + grades.length;
+  return { totaal, grades, spacer, levels: levelLetters(exam).map((_, k) => spacer + 1 + k) };
 }
 
 /**
@@ -159,49 +197,50 @@ function rowQuestionScores(row: GridCell[], exam: Pick<Exam, 'questions'>): Ques
  */
 export function recomputeRow(gridData: GridData, exam: GridExam, rowIdx: number, O = 0): void {
   const N = exam.questions.length;
-  const TOFF = O > 0 ? O + 1 : 0;
   const row = gridData[rowIdx]!;
   const questionScores = rowQuestionScores(row, exam);
+  const empty = Object.keys(questionScores).length === 0;
+  const at = computedColumns(exam, gridData, O);
 
   const override = gridData.overrides?.[rowIdx];
-  const setGradeInfo = (res: ReturnType<typeof calcResults>) => {
-    if (!gridData.gradeInfo) return;
-    gridData.gradeInfo[rowIdx] = {
-      calculatedGrade: res.calculatedGrade,
-      overridden: res.overridden,
-      stale: res.overrideStale,
-      berekend: override?.berekend ?? null,
-    };
-  };
-
-  if (Object.keys(questionScores).length === 0) {
-    setGradeInfo(calcResults(exam, {}, override));
-    row[N + 2] = ''; // spacer1
-    if (O > 0) row[N + 3 + O] = ''; // spacer2
-    row[N + 3 + TOFF] = '';
-    row[N + 4 + TOFF] = override ? formatGrade(override.cijfer) : '';
-    row[N + 5 + TOFF] = '';
-    row[N + 6 + TOFF] = '';
-    row[N + 7 + TOFF] = '';
-    row[N + 8 + TOFF] = '';
-    row[N + 9 + TOFF] = '';
-    return;
+  const res = calcResults(exam, questionScores, override);
+  const infoOf = (
+    mark: Pick<typeof res, 'calculatedGrade' | 'overridden' | 'overrideStale'>,
+    niveau: Niveau | null,
+  ): GradeInfo => ({
+    calculatedGrade: mark.calculatedGrade,
+    overridden: mark.overridden,
+    stale: mark.overrideStale,
+    berekend: markOf(override, niveau)?.berekend ?? null,
+  });
+  const marks = markColumns(gridData).map((niveau) => {
+    if (!hasMark(gridData, rowIdx, niveau)) return null;
+    const mark = niveau ? res.cijfers?.find((c) => c.niveau === niveau) : res;
+    return mark ? { grade: mark.grade, info: infoOf(mark, niveau) } : null;
+  });
+  if (gridData.gradeInfo) {
+    const first = marks[0]?.info ?? infoOf(res, null);
+    gridData.gradeInfo[rowIdx] = gridData.marks
+      ? { ...first, perMark: marks.map((m) => m?.info ?? null) }
+      : first;
   }
 
-  const res = calcResults(exam, questionScores, override);
-  setGradeInfo(res);
-  const pct = (v: number | 'NVT') => (v === 'NVT' ? 'NVT' : v + '%');
   row[N + 2] = ''; // spacer1
-  if (O > 0) row[N + 3 + O] = ''; // spacer2 — obs cols untouched
+  if (O > 0) row[N + 3 + O] = ''; // spacer2, obs cols untouched
   // Decimal comma (B5); the core's totals have no floating-point noise (decision 3).
   const totaal = `${formatNumber(res.scored)} / ${formatNumber(res.normalMax)}`;
-  row[N + 3 + TOFF] = res.hasBonus && res.scored > res.normalMax ? `${totaal} (+)` : totaal;
-  row[N + 4 + TOFF] = res.grade !== null ? formatGrade(res.grade) : '';
-  row[N + 5 + TOFF] = ''; // spacer3
-  row[N + 6 + TOFF] = pct(res.R);
-  row[N + 7 + TOFF] = pct(res.T1);
-  row[N + 8 + TOFF] = pct(res.T2);
-  row[N + 9 + TOFF] = pct(res.I);
+  const bonus = res.hasBonus && res.scored > res.normalMax;
+  row[at.totaal] = empty ? '' : bonus ? `${totaal} (+)` : totaal;
+  at.grades.forEach((col, m) => {
+    const grade = marks[m]?.grade ?? null;
+    row[col] = grade !== null ? formatGrade(grade) : '';
+  });
+  row[at.spacer] = ''; // spacer3
+  const levels = niveausOf(res);
+  levelLetters(exam).forEach((letter, k) => {
+    const pct = levels.find((l) => l.niveau === letter)?.pct ?? 'NVT';
+    row[at.levels[k]!] = empty ? '' : pct === 'NVT' ? 'NVT' : `${pct}%`;
+  });
 }
 
 /** Fills the "Gemiddelde" (summaryIdx) and "Standaarddeviatie" (stdIdx) rows. */
@@ -213,25 +252,19 @@ export function recomputeSummaryRow(
   O = 0,
 ): void {
   const N = exam.questions.length;
-  const TOFF = O > 0 ? O + 1 : 0;
+  const at = computedColumns(exam, gridData, O);
   // The max of the normal questions, as each row shows (B4, decision 12).
   const { normalMax } = calcResults(exam, {});
-  const totaals: number[] = [],
-    grades: number[] = [];
-
-  for (let r = 0; r < summaryIdx; r++) {
-    const totaalStr = gridData[r]![N + 3 + TOFF];
-    const gradeStr = gridData[r]![N + 4 + TOFF];
+  const isGrade = (v: GridCell) => !!v && v !== '—';
+  /** Of two marks one is enough. */
+  const hasGrade = (row: GridCell[]) => at.grades.some((col) => isGrade(row[col]));
+  const totaals: number[] = [];
+  for (const row of gridData.slice(0, summaryIdx)) {
     // Only rows with a grade, as on the exam card (decision 26).
-    if (totaalStr && gradeStr && gradeStr !== '—') {
-      // The points before " / " in the row's Totaal, half points included (B4, U5).
-      const scored = parseDecimalLoose(totaalStr);
-      if (!isNaN(scored)) totaals.push(scored);
-    }
-    if (gradeStr && gradeStr !== '—') {
-      const g = parseDecimalLoose(gradeStr);
-      if (!isNaN(g)) grades.push(g);
-    }
+    if (!row[at.totaal] || !hasGrade(row)) continue;
+    // The points before " / " in the row's Totaal, half points included (B4, U5).
+    const scored = parseDecimalLoose(row[at.totaal]);
+    if (!isNaN(scored)) totaals.push(scored);
   }
 
   function clearSpecialRow(row: GridCell[]) {
@@ -240,18 +273,28 @@ export function recomputeSummaryRow(
       for (let i = 0; i < O; i++) row[N + 3 + i] = '';
       row[N + 3 + O] = ''; // spacer2
     }
-    for (let c = N + 3 + TOFF; c <= N + 9 + TOFF; c++) row[c] = '';
+    for (const c of [at.totaal, ...at.grades, at.spacer, ...at.levels]) row[c] = '';
   }
 
   // Avg row
   const avgRow = gridData[summaryIdx]!;
   const totaalStats = stats(totaals);
-  const gradeStats = stats(grades);
   clearSpecialRow(avgRow);
-  avgRow[N + 3 + TOFF] = totaalStats
+  avgRow[at.totaal] = totaalStats
     ? `${formatFixed(totaalStats.mean)} / ${formatNumber(normalMax)}`
     : '';
-  avgRow[N + 4 + TOFF] = gradeStats ? formatFixed(gradeStats.mean) : '';
+  // Per mark, over the students who get it (M6 decision 83).
+  const gradeStats = at.grades.map((col) =>
+    stats(
+      gridData.slice(0, summaryIdx).flatMap((row) => {
+        const g = isGrade(row[col]) ? parseDecimalLoose(row[col]) : NaN;
+        return isNaN(g) ? [] : [g];
+      }),
+    ),
+  );
+  at.grades.forEach((col, m) => {
+    avgRow[col] = gradeStats[m] ? formatFixed(gradeStats[m].mean) : '';
+  });
 
   // Step 25 (decision 29): per question the class average as on the rapport (N counts 0, empty
   // is left out); per observatie how many are ticked; per RTTI category the mean of the
@@ -266,12 +309,8 @@ export function recomputeSummaryRow(
   for (let i = 0; i < O; i++) {
     avgRow[N + 3 + i] = rows.length ? String(rows.filter((r) => r[N + 3 + i] === true).length) : '';
   }
-  const graded = rows.filter((r) => {
-    const g = r[N + 4 + TOFF];
-    return g && g !== '—';
-  });
-  for (let k = 0; k < 4; k++) {
-    const col = N + 6 + TOFF + k;
+  const graded = rows.filter(hasGrade);
+  for (const col of at.levels) {
     const pcts = graded
       .map((r) => parseDecimalLoose(r[col]))
       .filter((p): p is number => Number.isFinite(p));
@@ -283,8 +322,10 @@ export function recomputeSummaryRow(
   if (stdIdx == null) return;
   const sdRow = gridData[stdIdx]!;
   clearSpecialRow(sdRow);
-  sdRow[N + 3 + TOFF] = totaalStats ? formatFixed(totaalStats.sd) : '';
-  sdRow[N + 4 + TOFF] = gradeStats ? formatFixed(gradeStats.sd) : '';
+  sdRow[at.totaal] = totaalStats ? formatFixed(totaalStats.sd) : '';
+  at.grades.forEach((col, m) => {
+    sdRow[col] = gradeStats[m] ? formatFixed(gradeStats[m].sd) : '';
+  });
 }
 
 /**

@@ -170,6 +170,42 @@ export function normVeld(k: NormKeuze, stored: Exam['norm']): Exam['norm'] {
   return { methode: k.methode, apart } as Exam['norm'];
 }
 
+/** Which value of a norm: of which cijferbepaling, and of which of two marks. */
+export interface NormPlek {
+  methode: Methode;
+  niveau: Niveau | null;
+  waarde: Waarde;
+}
+
+/** What the exam gets with this value; null: it has another cijferbepaling or other marks by now. */
+export function metWaarde(
+  exam: Pick<Exam, 'norm'>,
+  { methode, niveau, waarde }: NormPlek,
+  value: number,
+): Pick<Exam, 'n_term' | 'norm'> | null {
+  const { norm } = exam;
+  if (!norm) return methode === 'nterm' && !niveau ? { n_term: value } : null;
+  const veld = waarde === 'goed' || waarde === 'fout' ? 'punten' : waarde;
+  if (norm.methode !== methode) return null;
+  if (!niveau) return norm.apart ? null : { norm: { ...norm, [veld]: value } as Exam['norm'] };
+  const apart = norm.apart as Record<string, object> | undefined;
+  if (!apart?.[niveau]) return null;
+  const nieuw = { ...apart, [niveau]: { ...apart[niveau], [veld]: value } };
+  return { norm: { ...norm, apart: nieuw } as Exam['norm'] };
+}
+
+/** What a button can say of a norm: "Cesuur: havo 50% · vwo 60%", "Cesuur: 60% geeft 5,5". */
+export function normKort(k: NormKeuze): string {
+  if (!k.methode) return 'Cijferbepaling beschadigd';
+  const lijst = marks(k).map(({ niveau, norm }) => {
+    if (norm.methode === 'nterm') return `${niveau ?? ''} ${formatNTerm(norm.n_term)}`;
+    if (norm.methode !== 'cesuur') return `${niveau ?? ''} ${formatNTerm(norm.punten)}`;
+    const pct = `${formatNumber(norm.percentage)}%`;
+    return niveau ? `${niveau} ${pct}` : `${pct} geeft ${formatNTerm(norm.cijfer)}`;
+  });
+  return `${METHODEN[k.methode]}: ${lijst.map((s) => s.trim()).join(' · ')}`;
+}
+
 /** `n_term` beside it: only the N-term with one mark changes it. */
 export const nTermVeld = (k: NormKeuze, stored: number | undefined): number =>
   k.methode === 'nterm' && !k.apart ? k.een.n_term : (stored ?? 1);
