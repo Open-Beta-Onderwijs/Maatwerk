@@ -29,7 +29,10 @@ pub use attempts::{
 pub use averages::{
     histogram_of_averages, mean_of_averages, se_average, stats_of_averages, year_average,
 };
-pub use grade::{Results, RttiPct, calc_grade, calc_results, calc_results_with, exam_results};
+pub use grade::{
+    NormInfo, Results, RttiPct, calc_grade, calc_results, calc_results_with, exam_results,
+    norm_graph, norm_info,
+};
 pub use groups::student_group;
 pub use model::{
     Exam, Group, Override, PoGrading, PoLine, Question, QuestionKind, ScoreRecord, ScoreValue,

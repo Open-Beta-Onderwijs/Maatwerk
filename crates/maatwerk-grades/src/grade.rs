@@ -3,6 +3,7 @@
 //! The grade and RTTI of one attempt (decisions 1-6, 18).
 
 mod formula;
+mod norm_info;
 mod po;
 mod points;
 
@@ -10,6 +11,7 @@ use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 
 pub use formula::calc_grade;
+pub use norm_info::{NormInfo, norm_graph, norm_info};
 use po::calc_po_results;
 pub use points::{Points, RttiPct};
 
@@ -126,13 +128,11 @@ pub fn calc_results_with(
         }
     }
 
-    let calculated = (gradeable && normal_max > 0.0).then(|| {
-        if scored >= normal_max {
-            10.0
-        } else {
-            round1(calc_grade(scored, normal_max, exam.n()))
-        }
-    });
+    // A damaged norm gives no grade (M6 decision 75). Of two marks the first.
+    let (_, norm) = exam.normering().marks()[0];
+    let calculated = norm
+        .filter(|_| gradeable && normal_max > 0.0)
+        .map(|norm| round1(calc_grade(scored, normal_max, norm)));
     finish(scored, normal_max, bonus_max, calculated, over, cats)
 }
 

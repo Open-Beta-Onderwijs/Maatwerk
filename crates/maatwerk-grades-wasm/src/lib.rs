@@ -269,8 +269,19 @@ fn json<T: Serialize>(value: T) -> Result<String, String> {
 pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
     match name {
         "calcGrade" => {
-            let (s, l, n): (f64, f64, f64) = parse(args)?;
-            json(g::calc_grade(s, l, n))
+            // The norm: an n-term, or an object as `norm` of a toets with one mark.
+            let (s, l, norm): (f64, f64, Value) = parse(args)?;
+            let norm = g::Norm::of(&norm).ok_or("not a norm")?;
+            json(g::calc_grade(s, l, norm))
+        }
+        // Both are empty for a norm that nothing can be calculated with, as while it is typed.
+        "normInfo" => {
+            let (norm, max): (Value, f64) = parse(args)?;
+            json(g::Norm::of(&norm).and_then(|norm| g::norm_info(norm, max)))
+        }
+        "normGraph" => {
+            let (norm, max): (Value, f64) = parse(args)?;
+            json(g::Norm::of(&norm).map_or_else(Vec::new, |norm| g::norm_graph(norm, max)))
         }
         "calcResults" => {
             // The 4th argument, a PO's `po[examId]`, is optional.
@@ -753,6 +764,9 @@ mod tests {
         let question = json!({"id": "q1", "max_points": 10, "rtti": "R"});
         for (name, args) in [
             ("calcGrade", json!([5, 10, 1])),
+            ("normInfo", json!([{"methode": "goed", "punten": 4}, 0])),
+            ("normInfo", json!([{"methode": "goed"}, 20])),
+            ("normGraph", json!([null, 20])),
             ("examResultsMany", json!([[], [exam()]])),
             ("examResultsMany", json!([[null, {"scores": {"e": 5}}], []])),
             ("bestAttemptMany", json!([[], [exam()]])),
@@ -961,6 +975,9 @@ mod tests {
     #[test]
     fn numbers_survive_the_round_trip_exactly() {
         let v = run("calcGrade", json!([1, 3, 1]));
-        assert_eq!(v.as_f64().unwrap(), g::calc_grade(1.0, 3.0, 1.0));
+        assert_eq!(
+            v.as_f64().unwrap(),
+            g::calc_grade(1.0, 3.0, g::Norm::Nterm { n_term: 1.0 })
+        );
     }
 }

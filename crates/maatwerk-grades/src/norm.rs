@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The cijferbepaling of a toets as its file holds it: `norm` (M6 decisions 47-50, 71, 75 and 85).
-//! Read here; the formulas are not built yet, so every cijfer still comes from `n_term`.
+//! Read here; the formulas are in `grade/formula.rs`.
 
 use serde_json::{Map, Value};
 
@@ -44,6 +44,20 @@ pub enum Norm {
 }
 
 impl Norm {
+    /// One norm as the UI sends it: an n-term as a number, or an object with `methode` and its
+    /// values. `None`: nothing can be calculated with it.
+    pub fn of(value: &Value) -> Option<Self> {
+        match value {
+            Value::Object(values) => {
+                let methode = values.get("methode").and_then(Value::as_str)?;
+                Self::read(methode, values)
+            }
+            n_term => Some(Self::Nterm {
+                n_term: number_of(n_term)?,
+            }),
+        }
+    }
+
     /// `None`: damaged, nothing can be calculated with it.
     fn read(methode: &str, values: &Map<String, Value>) -> Option<Self> {
         let number = |key: &str| values.get(key).and_then(number_of);

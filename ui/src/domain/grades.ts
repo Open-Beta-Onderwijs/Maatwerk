@@ -6,6 +6,7 @@
 import { coreCall } from './core';
 import { forGrading } from './po';
 import type {
+  EenNorm,
   Exam,
   Override,
   PoGrading,
@@ -73,9 +74,31 @@ export function niveausOf(res: Results): NiveauStand[] {
   return letters.map((niveau) => ({ niveau, ...res.rttiPoints[niveau], pct: res[niveau] }));
 }
 
-/** The exact grade from points with the n-term and its bounds (decision 1). */
-export function calcGrade(scored: number, max: number, nTerm: number): number {
-  return coreCall('calcGrade', scored, max, nTerm);
+/** The exact grade from points by an n-term (decision 1) or another cijferbepaling (M6 decision 47). */
+export function calcGrade(scored: number, max: number, norm: number | EenNorm): number {
+  return coreCall('calcGrade', scored, max, norm);
+}
+
+/** What a cijferbepaling comes to on a toets, without bonus (M6 decision 74). */
+interface NormInfo {
+  /** The lowest score in half points that passes; `null`: "Geen voldoende mogelijk". */
+  voldoendeVanaf: number | null;
+  /** The rounded grade of 0 points. */
+  laagste: number;
+  /** The rounded grade of full marks. */
+  hoogste: number;
+  /** The exact points of the percentage of a Cesuur; `null` for the others. */
+  cesuurPunten: number | null;
+}
+
+/** `null` without normal points, or while a value is missing. */
+export function normInfo(norm: EenNorm, max: number): NormInfo | null {
+  return coreCall('normInfo', norm, max);
+}
+
+/** The graph of a cijferbepaling: points and unrounded grade, from 0 to full marks. */
+export function normGraph(norm: EenNorm, max: number): [points: number, grade: number][] {
+  return coreCall('normGraph', norm, max);
 }
 
 /**

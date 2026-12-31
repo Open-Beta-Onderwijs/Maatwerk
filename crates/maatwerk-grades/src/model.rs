@@ -12,7 +12,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 
-use crate::norm::{Niveau, Normering};
+use crate::norm::{Niveau, Norm, Normering};
 use crate::rubric::Rubric;
 use crate::taxonomie::Taxonomie;
 
@@ -224,6 +224,13 @@ impl Exam {
     /// The n-term; 1 when absent.
     pub fn n(&self) -> f64 {
         self.n_term.unwrap_or(1.0)
+    }
+
+    /// The cijferbepaling: `norm`, and without it the n-term with one mark.
+    pub fn normering(&self) -> Normering {
+        let n_term = self.n();
+        self.norm
+            .unwrap_or(Normering::Een(Some(Norm::Nterm { n_term })))
     }
 
     pub fn taxonomie(&self) -> Taxonomie {

@@ -30,6 +30,11 @@ type Norm = {
     | (M extends 'nterm' ? never : { methode: M; apart?: undefined } & NormWaarden[M]);
 }[keyof NormWaarden];
 
+/** The cijferbepaling of one mark as the rules take it, also the N-term. */
+export type EenNorm = {
+  [M in keyof NormWaarden]: { methode: M } & NormWaarden[M];
+}[keyof NormWaarden];
+
 export interface Question {
   id: string;
   max_points: number;

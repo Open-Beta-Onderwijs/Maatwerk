@@ -11,7 +11,7 @@ use maatwerk_grades::attempts::families;
 use maatwerk_grades::grade::RttiPct;
 use maatwerk_grades::rtti::{Attempt, question_stats};
 use maatwerk_grades::{
-    BinStep, Exam, HistoryEntry, Override, ScoreRecord, best_attempt, box_stats, calc_grade,
+    BinStep, Exam, HistoryEntry, Norm, Override, ScoreRecord, best_attempt, box_stats, calc_grade,
     calc_results, clean, exam_results, grade_group, histogram, resolve_best_attempts, round1,
     se_average, stats, year_average,
 };
@@ -63,7 +63,7 @@ fn calc_grade_matches_the_sweep() {
             .iter()
             .map(|v| v.as_f64().unwrap())
             .collect();
-        let got = calc_grade(n[0], n[1], n[2]);
+        let got = calc_grade(n[0], n[1], Norm::Nterm { n_term: n[2] });
         assert!((got - n[3]).abs() < 1e-9, "{row}: {got}");
     }
 }
