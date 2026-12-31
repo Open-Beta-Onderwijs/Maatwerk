@@ -11,11 +11,16 @@
 //   node tools/perf/measure.mjs --data <data folder> [--exe target/perf/release/maatwerk.exe]
 //     [--subject nat] [--user <id> | --admin 1] [--pin 12345] [--runs 5] [--exams 4]
 //     [--tabs leerlingen,groepen,...] [--cpu 4] [--menu-ms 300] [--json out.json]
+//     [--profielen 3] [--letter 1025]
 //
 // --cpu N slows the webview's CPU N times (CDP throttling), a stand-in for a
 // school laptop. --menu-ms is the pause between opening an exam menu and
 // choosing "Scores invoeren" (a person moving the mouse; the grids are prebuilt
 // meanwhile). The admin has no score modal: use --exams 0.
+// --profielen N opens the leerlingprofiel of N students of klas 6, and in each the
+// tab Onderwerpen; the folder has to have onderwerpen (tools/perf/folder.mjs).
+// --letter <vak> (with --admin 1) changes the letter of that vak --runs times: the
+// list of new toetsnummers, and saving it. That writes.
 // The login PIN is chosen at the first login if the user has none yet.
 // --data is the data folder itself (it becomes $MAATWERK_DATA_DIR), e.g. the
 // `shared/data` the fixture generator writes. The table's `first` column is a
@@ -80,10 +85,10 @@ async function login(page) {
   await tile.waitFor();
   await page.waitForTimeout(300);
   if ((await tile.getAttribute('aria-pressed')) !== 'true') await tile.click();
-  const role = args.admin ? 'beheer' : 'docent';
+  const group = args.admin ? 'beheer' : 'docenten';
   const badge = args.user
     ? page.locator(`.user-badge[data-user-id="${args.user}"]`)
-    : page.locator(`.login-group[data-role="${role}"] .user-badge[data-user-id]`);
+    : page.locator(`.login-group[data-group="${group}"] .user-badge[data-user-id]`);
   await badge.first().click();
   const first = page.locator('#pin-new');
   const again = page.locator('#pin-input');
@@ -153,6 +158,71 @@ async function openScores(page, { id, kind }) {
   await page.locator('.dlg-backdrop').waitFor({ state: 'detached' });
 }
 
+// Records `mw:<name>` from the next click to the first paint after `done` is in the page.
+async function clickUntil(page, name, button, done) {
+  const before = await countOf(page, `mw:${name}`);
+  await button.waitFor();
+  await page.evaluate(
+    ([span, selector]) => {
+      const onClick = () => {
+        const start = performance.now();
+        const look = () =>
+          document.querySelector(selector)
+            ? setTimeout(() => performance.measure(span, { start, end: performance.now() }))
+            : requestAnimationFrame(look);
+        requestAnimationFrame(look);
+      };
+      addEventListener('click', onClick, { capture: true, once: true });
+    },
+    [`mw:${name}`, done],
+  );
+  await button.click();
+  await waitForSpan(page, `mw:${name}`, before);
+}
+
+async function openProfiel(page, card) {
+  await card.scrollIntoViewIfNeeded();
+  await clickUntil(page, 'profiel:open', card, '.modal-profile .pf-bars');
+  await settle(page, 300);
+  const tab = page.locator('.modal-profile [data-tab="onderwerpen"]');
+  await clickUntil(page, 'profiel:onderwerpen', tab, '.pf-ow-host .xo-ow-lijst');
+  const all = page.locator('.modal-profile #tab-onderwerpen').getByRole('button', {
+    name: 'Bovenbouw',
+  });
+  await clickUntil(page, 'profiel:bovenbouw', all, '.pf-tog.selected[data-ow="bovenbouw"]');
+  await page.locator('.dlg .dlg-close').last().click();
+  await page.locator('.dlg-backdrop').waitFor({ state: 'detached' });
+}
+
+// The two commands behind a change of vakken or combinations: the list of new numbers, and the
+// save. Without the dialog between them, which waits for a person.
+async function changeLetter(page, vak) {
+  const item = page.locator('.settings-menu__item[data-item="combinaties"]');
+  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  await clickUntil(page, 'combinaties:open', item, '#combi-sectie');
+  await settle(page);
+  for (let r = 0; r < runs; r++) {
+    await page.evaluate(
+      async ([key, letter]) => {
+        const time = async (name, fn) => {
+          const start = performance.now();
+          const result = await fn();
+          performance.measure(`mw:${name}`, { start, end: performance.now() });
+          return result;
+        };
+        const api = window.maatwerk;
+        const school = await api.readJson('school.json');
+        school.vakken[key].letter = letter;
+        const plan = await time('nummers:lijst', () => api.renumberPlan(school));
+        const done = await time('nummers:opslaan', () => api.renumberApply(school, plan.controle));
+        if (!done.toegepast || !plan.toetsen.length) throw new Error('nothing was numbered');
+      },
+      [vak, r % 2 ? 'B' : 'X'],
+    );
+    await settle(page);
+  }
+}
+
 function stats(values) {
   const v = [...values].sort((a, b) => a - b);
   const q = (p) => v[Math.min(v.length - 1, Math.floor(p * v.length))];
@@ -184,6 +254,13 @@ try {
   }
   await login(page);
   await settle(page);
+  // "Wat is nieuw", at the first login of a version on this PC.
+  const nieuw = page.locator('.dlg .dlg-close');
+  if (await nieuw.count()) {
+    console.log(`closed first: ${await page.locator('.dlg').last().getAttribute('aria-label')}`);
+    await nieuw.last().click();
+    await page.locator('.dlg-backdrop').waitFor({ state: 'detached' });
+  }
   await switchTab(page, 'leerlingen');
   const students = await page.locator('#student-list .card').count();
 
@@ -201,6 +278,18 @@ try {
       for (const exam of examIds.slice(0, examCount)) await openScores(page, exam);
     }
   }
+
+  if (args.profielen) {
+    await switchTab(page, 'leerlingen');
+    // The groups are closed at first.
+    const closed = page.locator('#screen-leerlingen .cat [aria-expanded="false"]:visible');
+    while (await closed.count()) await closed.first().click();
+    // The last ones in a group are of klas 6: the most years behind them.
+    const cards = page.locator('.cat:not(.cat--zonder) .s-card[data-action="profile"]');
+    const n = await cards.count();
+    for (let i = 1; i <= Number(args.profielen); i++) await openProfiel(page, cards.nth(n - i));
+  }
+  if (args.letter) await changeLetter(page, args.letter);
 
   const result = await page.evaluate(() => ({
     measures: performance

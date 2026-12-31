@@ -34,6 +34,8 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
   Instellingen" is struck: checked in the real app (the perf build of this branch, a synthetic folder, the real close of the window).
 - **g** (4ec8d098, 387bf8c3): `school.json` once per list; the notes of M5 by file name. In the three goldens only `description` changed.
 - **h** (5ffa904a): zbus 5.19.2 and zvariant 5.15.2; the rest stays, the reasons are in the `ROADMAP.md` intake, "Dependencies".
+- **i:** `maatwerk-cli encrypt` writes version 5 for a folder with vakken (it looked at `school.json` after sealing it, and found none);
+  `measure.mjs` finds the login tiles; new: `tools/perf/folder.mjs`, `--profielen` and `--letter`; the perf build has its own identifier.
 - 4b67cd57 repairs `npm run typecheck`, which failed from be260907 on (a new test reached a build constant).
 
 **Approved by the user** (2026-12-31, relayed by the orchestrator; only what is listed here, a later change needs a new OK)
@@ -50,12 +52,11 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
 
 **Gotchas**
 
-- `target/perf/release/maatwerk.exe` is a perf build of this branch (up to 4b67cd57), ready for j. `target/release/maatwerk.exe` is still that of 1.5.0.
-- A folder of `maatwerk-cli encrypt` opens only after `schema_version` in its `config.json` is set to 5 by hand (sub-task i), and every file counts as
-  changed outside Maatwerk.
-- `tools/perf/measure.mjs` writes the last login into the `session.json` of this PC's own Maatwerk: copy it first and put it back.
+- `target/release/maatwerk.exe` is still that of 1.5.0.
+- In a folder of `maatwerk-cli encrypt` every file counts as changed outside Maatwerk (a red toast after the login).
+- The perf exe has its own settings folder now (`nl.openbetaonderwijs.maatwerk.perf`), so a measurement no longer touches this PC's own Maatwerk.
 
-**Next action:** sub-task i (the measuring tools), then j, k and l. Read `docs/perf.md` for j.
+**Next action:** sub-task j (measuring), then k and l.
 
 ## Open questions
 
