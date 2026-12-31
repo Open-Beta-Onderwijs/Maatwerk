@@ -3,6 +3,7 @@
 //! The grade and RTTI of one attempt (decisions 1-6, 18).
 
 mod formula;
+mod marks;
 mod norm_info;
 mod po;
 mod points;
@@ -11,6 +12,8 @@ use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 
 pub use formula::calc_grade;
+use marks::Marks;
+pub use marks::{Cijfer, Mark};
 pub use norm_info::{NormInfo, norm_graph, norm_info};
 use po::calc_po_results;
 pub use points::{Points, RttiPct};
@@ -19,10 +22,12 @@ use crate::model::{
     Exam, Override, PoGrading, QuestionKind, QuestionScores, ScoreRecord, ScoreValue,
 };
 use crate::niveaus::NiveauPoints;
+use crate::norm::{Niveau, Norm, Normering};
 use crate::round::{clean, round1};
 use crate::taxonomie::Taxonomie;
 
-/// What one attempt comes to. `grade` is rounded to one decimal (decision 2).
+/// What one attempt comes to. `grade` is rounded to one decimal (decision 2). Of two marks, `grade`
+/// up to `override_stale` are those of the lower level.
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Results {
@@ -37,6 +42,9 @@ pub struct Results {
     pub overridden: bool,
     /// The calculated grade moved since the override was set.
     pub override_stale: bool,
+    /// Both marks, the lower level first; absent with one mark.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cijfers: Option<[Cijfer; 2]>,
     /// The points per level of the taxonomie. In the JSON: see [`level_fields`].
     #[serde(flatten, serialize_with = "level_fields")]
     pub niveaus: NiveauPoints,
@@ -47,6 +55,16 @@ pub struct Results {
 }
 
 impl Results {
+    /// The grade that counts for a student of `niveau`: one mark counts for every level (M6
+    /// decision 51), of two the nearest (M6 decision 81). `None`: the lower one.
+    pub fn grade_at(&self, niveau: Option<Niveau>) -> Option<f64> {
+        let (Some(cijfers), Some(niveau)) = (&self.cijfers, niveau) else {
+            return self.grade;
+        };
+        let nearest = niveau.nearest(cijfers.map(|c| c.niveau));
+        cijfers.iter().find(|c| c.niveau == nearest)?.mark.grade
+    }
+
     /// The percentage of a level; `NVT` when it has nothing to measure.
     pub fn pct(&self, letter: &str) -> RttiPct {
         self.niveaus.get(letter).unwrap_or_default().pct()
@@ -128,36 +146,39 @@ pub fn calc_results_with(
         }
     }
 
-    // A damaged norm gives no grade (M6 decision 75). Of two marks the first.
-    let (_, norm) = exam.normering().marks()[0];
-    let calculated = norm
-        .filter(|_| gradeable && normal_max > 0.0)
-        .map(|norm| round1(calc_grade(scored, normal_max, norm)));
-    finish(scored, normal_max, bonus_max, calculated, over, cats)
+    // A damaged norm gives no grade (M6 decision 75).
+    let calculated = |norm: Option<Norm>| {
+        norm.filter(|_| gradeable && normal_max > 0.0)
+            .map(|norm| round1(calc_grade(scored, normal_max, norm)))
+    };
+    let marks = match exam.normering() {
+        Normering::Een(norm) => Marks::one(calculated(norm), over),
+        Normering::Apart(two) => {
+            Marks::two(two.map(|(niveau, norm)| (niveau, calculated(norm))), over)
+        }
+    };
+    finish(scored, normal_max, bonus_max, marks, cats)
 }
 
-/// The results from the totals; the override replaces the grade.
+/// The results from the totals and the marks.
 fn finish(
     scored: f64,
     normal_max: f64,
     bonus_max: f64,
-    calculated: Option<f64>,
-    over: Option<&Override>,
+    Marks(mark, cijfers): Marks,
     cats: NiveauPoints,
 ) -> Results {
-    let cijfer = over.and_then(|o| o.cijfer);
-    let berekend = over.and_then(|o| o.berekend);
-
     Results {
         scored,
         normal_max,
         bonus_max,
         exam_max_total: clean(normal_max + bonus_max),
         has_bonus: bonus_max > 0.0,
-        grade: cijfer.map(round1).or(calculated),
-        calculated_grade: calculated,
-        overridden: cijfer.is_some(),
-        override_stale: cijfer.is_some() && berekend.map(round1) != calculated,
+        grade: mark.grade,
+        calculated_grade: mark.calculated_grade,
+        overridden: mark.overridden,
+        override_stale: mark.override_stale,
+        cijfers,
         niveaus: cats,
         rubric_grade: None,
     }

@@ -206,6 +206,7 @@ fn history(id: &str, years: &[YearData]) -> Vec<HistoryEntry> {
                 question_scores,
                 r#override: ov,
                 po,
+                niveau: None,
             });
         }
     }

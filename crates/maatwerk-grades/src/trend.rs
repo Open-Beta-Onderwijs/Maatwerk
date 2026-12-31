@@ -7,9 +7,10 @@ use std::cmp::Ordering;
 
 use serde::Serialize;
 
-use crate::attempts::{best_attempt, families};
-use crate::averages::year_average;
+use crate::attempts::{best_attempt_at, families};
+use crate::averages::year_average_at;
 use crate::model::{Exam, ScoreRecord};
+use crate::norm::Niveau;
 use crate::round::{AverageFormat, clean, shown_average};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -85,6 +86,17 @@ fn last_of(graded: Vec<Graded<'_>>) -> Option<Graded<'_>> {
 /// numbers on screen: the grade at one decimal and the year average under `fmt`, the school's
 /// format for it (decision 221). `None` without such a test.
 pub fn trend(exams: &[Exam], rec: &ScoreRecord, fmt: AverageFormat) -> Option<Trend> {
+    trend_at(exams, rec, fmt, None)
+}
+
+/// As [`trend`], with the last grade and the average of the same level (M6 decision 76). `None`: of
+/// two marks the lower level.
+pub fn trend_at(
+    exams: &[Exam],
+    rec: &ScoreRecord,
+    fmt: AverageFormat,
+    niveau: Option<Niveau>,
+) -> Option<Trend> {
     let graded = families(exams)
         .into_iter()
         .filter(|family| family.head.weight() > 0.0)
@@ -93,12 +105,12 @@ pub fn trend(exams: &[Exam], rec: &ScoreRecord, fmt: AverageFormat) -> Option<Tr
                 periode: family.head.periode,
                 volgnummer: family.head.volgnummer.unwrap_or(0.0),
                 id: &family.head.id,
-                grade: best_attempt(rec, &family.attempts)?.grade,
+                grade: best_attempt_at(rec, &family.attempts, niveau)?.grade,
             })
         })
         .collect();
     let last = last_of(graded)?.grade;
-    let average = shown_average(year_average(exams, rec)?, fmt);
+    let average = shown_average(year_average_at(exams, rec, niveau)?, fmt);
     let d = clean(last - average);
     Some(Trend {
         last,

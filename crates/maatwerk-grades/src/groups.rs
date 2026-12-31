@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The one rule for "the student's group" (decision 17, B19, B31).
+//! The one rule for "the student's group" (decision 17, B19, B31), and the levels that a student
+//! has marks for (M6 decisions 80 to 82).
+
+use std::collections::BTreeSet;
 
 use crate::model::{Exam, Group};
+use crate::norm::Niveau;
 
 fn matches_exam(group: &Group, exam: &Exam) -> bool {
     let same_vak = match (&group.subject, &exam.subject) {
@@ -35,6 +39,74 @@ pub fn student_group<'a>(student_id: &str, exam: &Exam, groups: &'a [Group]) -> 
         .find(|g| matches_exam(g, exam))
         .or_else(|| own.first())
         .copied()
+}
+
+/// Of more than two levels the two highest (M6 decision 82), the lower first.
+fn two_highest(niveaus: impl IntoIterator<Item = Niveau>) -> Vec<Niveau> {
+    let mut out: Vec<Niveau> = niveaus
+        .into_iter()
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    out.drain(..out.len().saturating_sub(2));
+    out
+}
+
+/// The levels of a student for one vak and school year, the lower first: those of all the student's
+/// classes in `groups`; without a class, or when no class has a known level, those of the student's
+/// own `schoolsoort`. Empty when that says nothing either: then every mark counts.
+///
+/// `groups`: the classes of the vak in that year.
+pub fn student_niveaus<'a>(
+    student_id: &str,
+    schoolsoort: &[String],
+    groups: impl IntoIterator<Item = &'a Group>,
+) -> Vec<Niveau> {
+    let niveaus =
+        |soorten: &[String]| two_highest(soorten.iter().filter_map(|s| Niveau::of_schoolsoort(s)));
+    let own: Vec<String> = groups
+        .into_iter()
+        .filter(|g| g.student_ids.iter().any(|id| id == student_id))
+        .flat_map(|g| g.schoolsoort.iter().cloned())
+        .collect();
+    let of_classes = niveaus(&own);
+    if of_classes.is_empty() {
+        niveaus(schoolsoort)
+    } else {
+        of_classes
+    }
+}
+
+/// The marks that a student of these levels ([`student_niveaus`]) has for `exam`, the lower first:
+/// per level the nearest one (M6 decision 81), both without a level. Empty for a toets with one
+/// mark, which counts for every level.
+pub fn exam_niveaus(niveaus: &[Niveau], exam: &Exam) -> Vec<Niveau> {
+    match exam.niveaus() {
+        None => Vec::new(),
+        Some(two) if niveaus.is_empty() => two.into(),
+        Some(two) => two_highest(niveaus.iter().map(|n| n.nearest(two))),
+    }
+}
+
+/// The levels that a student of these levels has an average for, the lower first: their own, and
+/// without one those of the toetsen in `exams` with two marks. At most two; empty when there is no
+/// such toets either, and with fewer than two there is one average.
+///
+/// The attempt that counts for the last one, the highest, gives the student's levels of the
+/// taxonomie, onderwerpen and observaties (M6 decision 78).
+pub fn average_niveaus(niveaus: &[Niveau], exams: &[Exam]) -> Vec<Niveau> {
+    if niveaus.is_empty() {
+        two_highest(exams.iter().filter_map(Exam::niveaus).flatten())
+    } else {
+        niveaus.to_vec()
+    }
+}
+
+/// The level whose average counts when students are compared as `seen` (M6 decision 84): the nearest
+/// of the student's own, so someone with one average counts with that one. `None` without a level.
+pub fn niveau_seen_as(niveaus: &[Niveau], seen: Niveau) -> Option<Niveau> {
+    let (low, high) = (*niveaus.first()?, *niveaus.last()?);
+    Some(seen.nearest([low, high]))
 }
 
 #[cfg(test)]

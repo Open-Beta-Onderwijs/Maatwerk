@@ -3,12 +3,14 @@
 //! The cijferbepaling of a toets as its file holds it: `norm` (M6 decisions 47-50, 71, 75 and 85).
 //! Read here; the formulas are in `grade/formula.rs`.
 
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::model::number_of;
 
 /// A level that has its own mark. The order is that of "nearest" (M6 decision 81).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Niveau {
     /// The vmbo level of the toets, whichever it is.
     Vmbo,
@@ -31,6 +33,21 @@ impl Niveau {
 
     pub fn of(key: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|n| n.key() == key)
+    }
+
+    /// Of the two levels of a toets, the one nearest to this (M6 decision 81).
+    pub fn nearest(self, [low, high]: [Self; 2]) -> Self {
+        if self <= low { low } else { high }
+    }
+
+    /// The level of a schoolsoort; an own schoolsoort has none.
+    pub fn of_schoolsoort(schoolsoort: &str) -> Option<Self> {
+        match schoolsoort {
+            "Havo" => Some(Self::Havo),
+            "Vwo" | "Gymnasium" => Some(Self::Vwo),
+            s if s.starts_with("Vmbo-") => Some(Self::Vmbo),
+            _ => None,
+        }
     }
 }
 
@@ -103,6 +120,14 @@ pub enum Normering {
 }
 
 impl Normering {
+    /// The levels of the two marks, the lower first; `None` with one mark.
+    pub fn niveaus(self) -> Option<[Niveau; 2]> {
+        match self {
+            Self::Een(_) => None,
+            Self::Apart(two) => Some(two.map(|(niveau, _)| niveau)),
+        }
+    }
+
     pub fn read(value: &Value) -> Self {
         let Some(norm) = value.as_object() else {
             return Self::Een(None);

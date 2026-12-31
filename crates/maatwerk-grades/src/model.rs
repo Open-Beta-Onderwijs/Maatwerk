@@ -233,6 +233,11 @@ impl Exam {
             .unwrap_or(Normering::Een(Some(Norm::Nterm { n_term })))
     }
 
+    /// The levels of the two marks; `None` with one mark, as a PO always has.
+    pub fn niveaus(&self) -> Option<[Niveau; 2]> {
+        self.norm.filter(|_| !self.is_po())?.niveaus()
+    }
+
     pub fn taxonomie(&self) -> Taxonomie {
         Taxonomie::of(self.taxonomie.as_deref())
     }
@@ -334,7 +339,17 @@ pub struct Override {
     pub apart: Option<ApartOverride>,
 }
 
-/// One overwritten mark of two.
+impl Override {
+    /// The overwritten grade of a toets with one mark.
+    pub(crate) fn one(&self) -> Overwritten {
+        Overwritten {
+            cijfer: self.cijfer,
+            berekend: self.berekend,
+        }
+    }
+}
+
+/// One overwritten mark.
 #[derive(Debug, Clone, Copy, PartialEq, Default, Deserialize)]
 pub struct Overwritten {
     #[serde(default, deserialize_with = "opt_json_number")]

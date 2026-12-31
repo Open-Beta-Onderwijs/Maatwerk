@@ -2,6 +2,7 @@
 
 //! The grade of a PO, from its rubric.
 
+use super::marks::Marks;
 use super::{Results, finish};
 use crate::model::{Exam, Override, PoGrading, QuestionScores, ScoreValue};
 use crate::niveaus::NiveauPoints;
@@ -57,8 +58,7 @@ pub(super) fn calc_po_results(
         scored,
         normal_max,
         bonus_max,
-        calculated,
-        over,
+        Marks::one(calculated, over),
         NiveauPoints::new(Taxonomie::Geen),
     );
     results.rubric_grade = rubric_grade;

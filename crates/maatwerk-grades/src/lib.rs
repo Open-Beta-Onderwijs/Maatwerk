@@ -24,16 +24,17 @@ pub mod topics;
 pub mod trend;
 
 pub use attempts::{
-    BestEntry, Family, HistoryEntry, best_attempt, families, resolve_best_attempts,
+    BestEntry, Family, HistoryEntry, best_attempt, best_attempt_at, families, resolve_best_attempts,
 };
 pub use averages::{
     histogram_of_averages, mean_of_averages, se_average, stats_of_averages, year_average,
+    year_average_at,
 };
 pub use grade::{
-    NormInfo, Results, RttiPct, calc_grade, calc_results, calc_results_with, exam_results,
-    norm_graph, norm_info,
+    Cijfer, Mark, NormInfo, Results, RttiPct, calc_grade, calc_results, calc_results_with,
+    exam_results, norm_graph, norm_info,
 };
-pub use groups::student_group;
+pub use groups::{average_niveaus, exam_niveaus, niveau_seen_as, student_group, student_niveaus};
 pub use model::{
     Exam, Group, Override, PoGrading, PoLine, Question, QuestionKind, ScoreRecord, ScoreValue,
     score_points,
@@ -45,4 +46,4 @@ pub use round::{
 };
 pub use stats::{BinStep, BoxStats, Stats, box_stats, grade_group, histogram, stats};
 pub use taxonomie::Taxonomie;
-pub use trend::{Trend, TrendLevel, trend};
+pub use trend::{Trend, TrendLevel, trend, trend_at};

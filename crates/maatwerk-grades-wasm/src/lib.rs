@@ -49,6 +49,8 @@ struct IndexedEntry {
     r#override: Option<Override>,
     #[serde(default)]
     po: Option<PoGrading>,
+    #[serde(default)]
+    niveau: Option<g::Niveau>,
 }
 
 /// A student of `topicResults` and `rapportTopics`: the scores and the index of the links that count for them.
@@ -385,6 +387,7 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
                             question_scores: h.question_scores,
                             r#override: h.r#override,
                             po: h.po,
+                            niveau: h.niveau,
                         })
                     })
                     .collect::<Result<Vec<_>, String>>()?;

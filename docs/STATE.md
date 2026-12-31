@@ -37,6 +37,11 @@ Plan: `PLAN.md`, "M6.2 Rules and data". `origin/main` with M6.1 is merged into t
   (`crates/maatwerk-grades/tests/niveaus.rs`). No golden changed. The old and the new WebAssembly gave the same text on 61321 calls over the
   synthetic fixtures, except that a PO now also has an empty `niveaus`.
 
+- **d. The cijferbepaling** (72382fef split of `grade.rs`, 762f01a7): `calc_grade` takes a `Norm`; `norm_info` ("Voldoende vanaf", the points of a
+  percentage, the lowest and highest cijfer) and `norm_graph` for M6.3. Tests: `crates/maatwerk-grades/tests/cijferbepaling.rs`.
+- **e. Two marks:** `Results.cijfers`, `grade_at`, and `_at` forms of the best poging, the average and the trend; the levels of a student in
+  `groups.rs`. Every example of the note is a test in `crates/maatwerk-grades/tests/twee_cijfers.rs`, with the same numbers.
+
 **Choices by Claude in a to c, approved by the user (2026-12-31, M6 decision 91)**
 
 - **The changelog has a section 1.6.0** dated 31 december 2026, because a test asks for one; text and date are settled in M6.5.
