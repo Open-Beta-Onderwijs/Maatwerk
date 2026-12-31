@@ -6,6 +6,17 @@
 
 import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
+import { keuzesOpen } from '../utils/beoordeling';
+import { pointTotals } from '../domain/exam-info';
+import { tweeCijfers } from '../domain/mix';
+import { nTermVeld, type NormKeuze, normKeuze, normVeld } from '../domain/norm-keuze';
+import {
+  metNiveau,
+  niveauVan,
+  opgeslagen,
+  type TaxonomieKeuze,
+  taxonomieVoorop,
+} from '../domain/taxonomie';
 import { onlyVak, sectieNaam } from '../domain/vakken';
 import { blankQuestions, numbered, withOpgaven } from '../domain/question-structure';
 import type { Exam, Question } from '../domain/types';
@@ -32,6 +43,9 @@ import {
   wireNummering,
 } from './toets-edit-gegevens';
 import { showExamEditor } from './toets-edit';
+import { wireNormBlok } from './norm-blok';
+import { installKeuzeTips } from './keuze-tips';
+import { wireTaxonomie, wisNiveaus, ZONDER_VRAGEN } from './taxonomie-keuze';
 import { makeExamId } from '../domain/ids';
 import { totalMaxima, totalQuestions } from '../domain/total-exam';
 import {
@@ -52,6 +66,10 @@ interface Concept {
   vakFromJaarlaag: boolean;
   /** The Weging that comes back after Diagnostisch. */
   wegingBefore: number | null;
+  /** The choice with the values of the other cijferbepalingen, and whether it was made by hand. */
+  norm: NormKeuze;
+  normGekozen: boolean;
+  taxonomie: TaxonomieKeuze;
 }
 
 /** The steps above a new test; the others cannot be clicked from here. */
@@ -112,6 +130,8 @@ export function openNewExamModal(
       const $ = <T extends HTMLElement = HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
       wireSpinners(el);
       const wegingEl = $('#f-eweging');
+      /** The taxonomie and the norm follow the vakken, schoolsoort, jaarlaag and groepen. */
+      let beoordelingVolgt = () => {};
       const wegingBefore = wireSoortKeuze(el, {
         weging: wegingEl,
         wegingSe: $('#f-eweging-se'),
@@ -144,6 +164,7 @@ export function openNewExamModal(
         followJaarlaag(el, sectie ?? '', toetsYear, jaarlaagNow());
         followVakken();
         groepen.refresh();
+        beoordelingVolgt();
       };
       const vakControls = vakField
         ? wireVakField(el, exam, {
@@ -167,6 +188,7 @@ export function openNewExamModal(
         },
         footer: $('#groepen-voet'),
         next: $<HTMLButtonElement>('#f-e-next'),
+        onChange: () => beoordelingVolgt(),
       });
       if (concept) follow();
       wireSoortField(el, follow);
@@ -179,9 +201,55 @@ export function openNewExamModal(
         });
       });
       wirePeriode(el);
-      wireNummering(el, (mode) => {
-        $('#f-etotal').closest<HTMLElement>('.form-group')!.hidden = mode !== 'total';
+      const isTotaal = () => chosenNummering(el) === 'total';
+      const groepenNu = () => {
+        const ids = groepen.read() ?? [];
+        return Store.getGroupsSync(toetsYear).filter((g) => ids.includes(g.id));
+      };
+      const taxonomie = wireTaxonomie(el, {
+        begin: concept?.taxonomie ?? 'rtti',
+        open: keuzesOpen(),
+        slot: () => (isTotaal() ? ZONDER_VRAGEN : null),
+        volgt: concept
+          ? undefined
+          : () =>
+              taxonomieVoorop(
+                Store.getSchoolSync().secties?.[sectie ?? '']?.taxonomie,
+                vakkenNow(),
+              ),
+        mag: async (nu) => {
+          const was = concept?.taxonomie;
+          const vragen = concept?.vragen ?? [];
+          if (!was || nu === was || !vragen.some((q) => niveauVan(q, was))) return true;
+          return wisNiveaus(was, false);
+        },
       });
+      const norm = wireNormBlok(el, {
+        begin: concept?.norm ?? normKeuze(exam),
+        nTermId: 'f-enterm',
+        open: keuzesOpen(),
+        gekozen: concept?.normGekozen,
+        niveaus: () => tweeCijfers(soortenNow(), jaarlaagNow()),
+        punten: () =>
+          isTotaal()
+            ? spinnerValue($('#f-etotal'))
+            : concept?.vragen
+              ? pointTotals(concept.vragen).normal
+              : null,
+        volgt: () =>
+          groepenNu().some((g) => tweeCijfers((g.schoolsoort as string[]) ?? [], jaarlaagNow())),
+      });
+      installKeuzeTips(el);
+      beoordelingVolgt = () => {
+        taxonomie.refresh();
+        norm.refresh();
+      };
+      wireNummering(el, () => {
+        $('#f-etotal').closest<HTMLElement>('.form-group')!.hidden = !isTotaal();
+        beoordelingVolgt();
+      });
+      for (const type of ['click', 'change', 'keyup'])
+        $('#f-etotal').addEventListener(type, norm.refresh);
 
       const initialForm = formSnapshot(el);
       // Back from step 2 it holds the questions too.
@@ -197,19 +265,27 @@ export function openNewExamModal(
         const title = $<HTMLInputElement>('#f-etitle').value.trim();
         const jaarlaag = jaarlaagNow() ?? '';
         const schoolsoort = soortenNow();
-        const nterm = spinnerValue($('#f-enterm'));
+        const nu = norm.read();
+        const tax = taxonomie.read() ?? 'rtti';
         const mode = chosenNummering(el);
         const points = spinnerValue($('#f-etotal'));
         const vakken = vakkenNow();
-        if (!title || isNaN(nterm) || !(points >= 1))
-          return missing('Vul alle velden in.', title ? '#f-enterm input' : '#f-etitle');
+        if (!title || !(points >= 1))
+          return missing('Vul alle velden in.', title ? '#f-etotal input' : '#f-etitle');
         if (!schoolsoort.length) return missing('Selecteer een schoolsoort.', '.ss-btn:enabled');
         if (!jaarlaag) return missing('Selecteer een jaarlaag.', '.jl-btn:enabled');
         if (vakControls && !vakken.length) return missing(VAK_MISSING, '.vak-btn:enabled');
         if (!groepen.ok()) return missing(GROEPEN_MISSING, '.groepen-list input:enabled');
 
         const { pta, diag } = chosenSoort(el);
-        const inOpgaven = concept?.vragen ?? blankQuestions(1);
+        const eerder = concept?.vragen;
+        const inOpgaven = !eerder
+          ? blankQuestions(1, tax)
+          : concept.taxonomie === tax
+            ? eerder
+            : eerder.map((q) => metNiveau(q, tax, ''));
+        const opslag = mode === 'total' ? undefined : opgeslagen(tax);
+        const normOpslag = normVeld(nu, undefined);
         const before = wegingBefore();
         const totaal = totalQuestions(points, punten[1], punten[2]);
         const nieuw: Exam = {
@@ -219,7 +295,9 @@ export function openNewExamModal(
           schoolsoort,
           ...(vakken.length ? { vakken } : {}),
           groepen: groepen.read(),
-          n_term: nterm,
+          n_term: nTermVeld(nu, 1),
+          ...(normOpslag ? { norm: normOpslag } : {}),
+          ...(opslag ? { taxonomie: opslag } : {}),
           weging_se: spinnerValue($('#f-eweging-se')),
           periode: chosenPeriode(el),
           ...kindFields(diag, pta, spinnerValue(wegingEl)),
@@ -235,13 +313,16 @@ export function openNewExamModal(
               exam: now,
               vragen:
                 mode === 'total'
-                  ? concept?.vragen
+                  ? eerder && inOpgaven
                   : mode === 'seq'
                     ? withOpgaven(now.questions, inOpgaven)
                     : now.questions,
               totaal: mode === 'total' ? now.questions : concept?.totaal,
               vakFromJaarlaag,
               wegingBefore: before,
+              norm: nu,
+              normGekozen: norm.gekozen(),
+              taxonomie: tax,
             }),
         });
       });

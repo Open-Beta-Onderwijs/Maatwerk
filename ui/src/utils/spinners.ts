@@ -9,6 +9,9 @@
 //     <input class="spin-val" value="1" />
 //     <button type="button" class="spin-btn spin-plus">+</button>
 //   </div>
+//
+// `data-fine`: what can be typed goes by this smaller step (a percentage: the buttons by 5, typing by
+// 1). `data-suffix`: a unit after the value.
 
 import { formatFixed, formatNumber, parseDecimalLoose } from '../domain/format';
 
@@ -20,9 +23,11 @@ function num(v: string | undefined, fallback: number): number {
 export function wireSpinners(root: ParentNode): void {
   root.querySelectorAll<HTMLElement>('.num-spinner').forEach((sp) => {
     const step = num(sp.dataset.step, 1);
+    const fine = num(sp.dataset.fine, step);
+    const suffix = sp.dataset.suffix ?? '';
     const min = num(sp.dataset.min, 0);
     const max = num(sp.dataset.max, 999);
-    const s = step.toString();
+    const s = fine.toString();
     const dot = s.indexOf('.');
     const dec = dot < 0 ? 0 : s.length - dot - 1;
     const inp = sp.querySelector<HTMLInputElement>('.spin-val');
@@ -30,10 +35,10 @@ export function wireSpinners(root: ParentNode): void {
     const current = () => num(sp.dataset.val, 0);
 
     function set(v: number) {
-      v = Math.min(max, Math.max(min, Math.round(v / step) * step));
+      v = Math.min(max, Math.max(min, Math.round(v / fine) * fine));
       v = parseFloat(v.toFixed(dec));
       sp.dataset.val = String(v);
-      inp!.value = formatFixed(v, dec);
+      inp!.value = formatFixed(v, dec) + suffix;
     }
 
     sp.querySelector('.spin-minus')?.addEventListener('click', () => set(current() - step));
@@ -42,7 +47,7 @@ export function wireSpinners(root: ParentNode): void {
     inp.addEventListener('change', () => {
       const v = parseDecimalLoose(inp.value);
       if (!isNaN(v)) set(v);
-      else inp.value = formatFixed(current(), dec);
+      else inp.value = formatFixed(current(), dec) + suffix;
     });
     inp.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowUp') {

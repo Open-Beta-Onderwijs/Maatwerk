@@ -16,7 +16,7 @@ export interface Tag {
   label: string;
   maxPoints?: number | null;
   rtti?: string | null;
-  /** 1.6: the level in OBIT or Bloom; not written yet (M6 decision 88). */
+  /** 1.6: the level in OBIT or Bloom (M6 decision 88). */
   niveau?: string | null;
 }
 
@@ -242,6 +242,7 @@ export interface Suggestion {
   /** A `vraag` tag stores these (decision 124). */
   maxPoints?: number;
   rtti?: string;
+  niveau?: string;
 }
 
 const fold = (s: string): string =>
@@ -272,6 +273,7 @@ export function tagOf(s: Suggestion): Tag {
   if (s.kind === 'vraag') {
     if (s.maxPoints !== undefined) tag.maxPoints = s.maxPoints;
     if (s.rtti !== undefined) tag.rtti = s.rtti;
+    if (s.niveau !== undefined) tag.niveau = s.niveau;
   }
   return tag;
 }

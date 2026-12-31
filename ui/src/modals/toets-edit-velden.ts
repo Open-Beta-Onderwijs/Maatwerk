@@ -4,8 +4,13 @@
 // and periode. A new test has these fields in its step 1 (toets-nieuw.ts), so not here.
 
 import type { ExamForm } from '../domain/exam-edit';
+import { keuzesOpen } from '../utils/beoordeling';
+import { nTermVeld, type NormKeuze, normKeuze, normVeld } from '../domain/norm-keuze';
 import { renumberFor } from '../domain/renumber';
+import { opgeslagen, type TaxonomieKeuze, taxonomieVan } from '../domain/taxonomie';
 import type { Exam } from '../domain/types';
+import { tweeCijfers } from '../domain/mix';
+import { isTotalExam } from '../domain/total-exam';
 import { examVakken } from '../domain/vakken';
 import { Store } from '../store';
 import { spinnerValue } from '../utils/spinners';
@@ -19,6 +24,9 @@ import {
   wireSoortKeuze,
 } from './exam-fields';
 import { GROEPEN_MISSING, scoredVakken, wireGroepen, type GroepenControls } from './exam-groepen';
+import { wireNormBlok } from './norm-blok';
+import { installKeuzeTips } from './keuze-tips';
+import { VIA_ORIGINEEL, wireTaxonomie, ZONDER_VRAGEN } from './taxonomie-keuze';
 import { VAK_MISSING, type VakControls, wireVakField } from './vak-field';
 
 export interface VeldenOpties {
@@ -30,12 +38,21 @@ export interface VeldenOpties {
   family: boolean;
   /** The students with data for this exam or an attempt (`scoredStudents`). */
   scored?: ReadonlySet<string> | null;
+  /** The normal points of the questions as they are now. */
+  punten: () => number;
+  /** Before another taxonomie (M6 decision 69), and after it. */
+  magTaxonomie: (nu: TaxonomieKeuze) => Promise<boolean>;
+  onTaxonomie: (nu: TaxonomieKeuze) => void;
+  onNorm: () => void;
 }
 
 type Velden = Omit<ExamForm, 'obs' | 'questions'>;
 
 export interface VeldenControls {
   vakken(): string[];
+  norm(): NormKeuze;
+  /** After a change of the questions. */
+  puntenGewijzigd(): void;
   read(): Velden;
   /** The vakken, groepen and number for `ids`, when one of the first two changed. */
   scope(ids: string[] | undefined): Partial<Exam>;
@@ -82,13 +99,35 @@ export function wireVelden(el: HTMLElement, withVak: Exam, o: VeldenOpties): Vel
     wirePeriode(el);
   }
 
+  const taxonomie = wireTaxonomie(el, {
+    begin: taxonomieVan(withVak),
+    open: keuzesOpen(),
+    slot: () => (withVak.parent_id ? VIA_ORIGINEEL : isTotalExam(withVak) ? ZONDER_VRAGEN : null),
+    mag: o.magTaxonomie,
+    onChange: o.onTaxonomie,
+  });
+  const norm = wireNormBlok(el, {
+    begin: normKeuze(withVak, o.punten()),
+    nTermId: 'f-enterm2',
+    open: keuzesOpen(),
+    niveaus: () => tweeCijfers(withVak.schoolsoort ?? [], withVak.jaarlaag),
+    punten: o.punten,
+    onChange: o.onNorm,
+  });
+
+  installKeuzeTips(el);
   return {
     vakken,
+    norm: norm.read,
+    puntenGewijzigd: norm.refresh,
     read: () => {
       const { pta, diag } = chosenSoort(el);
+      const gekozen = taxonomie.read();
       return {
         title: el.querySelector<HTMLInputElement>('#f-etitle2')!.value.trim(),
-        n_term: spinnerValue($('#f-enterm2')),
+        n_term: nTermVeld(norm.read(), withVak.n_term),
+        norm: normVeld(norm.read(), withVak.norm),
+        taxonomie: gekozen ? opgeslagen(gekozen) : withVak.taxonomie,
         soort: kindFields(diag, pta, spinnerValue(wegingEl)),
         weging_se: spinnerValue(wegingSeEl),
         periode: chosenPeriode(el),

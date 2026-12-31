@@ -10,10 +10,12 @@ import { confirmDialog, type Dialog } from '../components/dialog';
 import { yearSelects } from '../shell/year-selects';
 import { toast } from '../shell/toast';
 import { editedExam, type ExamForm } from '../domain/exam-edit';
-import { questionSummary } from '../domain/exam-info';
+import { pointTotals, questionSummary } from '../domain/exam-info';
+import { normKeuze, normRegel } from '../domain/norm-keuze';
 import { isPo } from '../domain/po';
 import { CHANGE_AFTER_SCORES } from '../domain/question-locks';
 import { numbered, type NumberedQuestion } from '../domain/question-structure';
+import { niveauVan, opgeslagen, type TaxonomieKeuze, taxonomieVan } from '../domain/taxonomie';
 import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
@@ -26,6 +28,7 @@ import { meldWijziging, toetsKop } from './toets-edit-kop';
 import { observatiesPaneel, wireObservaties } from './toets-edit-observaties';
 import { onderwerpBron } from './toets-edit-onderwerpen';
 import { slaToetsOp } from './toets-edit-opslaan';
+import { wisNiveaus } from './taxonomie-keuze';
 import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
 import { wireVelden } from './toets-edit-velden';
 import { VRAGEN_HTML, type VragenControls, wireVragen } from './toets-edit-vragen';
@@ -171,7 +174,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     key: 'exam-edit',
     bodyClass: 'exam-edit-body',
     footerHtml: `
-      <span class="exam-edit-summary" id="f-exam-summary"></span>
+      <span class="exam-edit-summary exam-edit-summary--regels"><span id="f-exam-summary"></span><span id="f-norm-regel"></span></span>
       <button class="btn btn--primary" id="f-esave">Opslaan</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
@@ -186,10 +189,27 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
 
       const summary = el.querySelector<HTMLElement>('#f-exam-summary')!;
       let vragen: VragenControls | null = null;
+      const normRegelEl = el.querySelector<HTMLElement>('#f-norm-regel')!;
+      const readQuestions = () =>
+        total ? readTotalQuestions(el, questions) : (vragen?.read() ?? questions);
+      const puntenNu = () => pointTotals(readQuestions()).normal;
+      let taxonomie = taxonomieVan(exam);
+      /** The questions and the norm in the footer (board 157). */
       const refreshSummary = () => {
-        summary.textContent = total
-          ? questionSummary(readTotalQuestions(el, questions), true)
-          : questionSummary(vragen?.read() ?? questions);
+        const opslag = taxonomie ? opgeslagen(taxonomie) : exam.taxonomie;
+        summary.textContent = questionSummary(readQuestions(), total, opslag);
+        normRegelEl.textContent = normRegel(velden?.norm() ?? normKeuze(exam), puntenNu());
+      };
+      const vragenGewijzigd = () => {
+        velden?.puntenGewijzigd();
+        refreshSummary();
+      };
+      /** Another taxonomie clears the levels, also of the attempts (M6 decision 69). */
+      const magTaxonomie = async (nu: TaxonomieKeuze) => {
+        const pogingen = isEdit ? Store.getResitsSync(exam.id, toetsYear) : [];
+        const alle = [readQuestions(), ...pogingen.map((r) => r.questions)].flat();
+        if (nu === taxonomie || !alle.some((q) => niveauVan(q, taxonomie))) return true;
+        return wisNiveaus(taxonomie, pogingen.length > 0);
       };
 
       wireSpinners(el);
@@ -202,6 +222,14 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             vakField,
             family: lockTopFields,
             scored,
+            punten: puntenNu,
+            magTaxonomie,
+            onTaxonomie: (nu) => {
+              taxonomie = nu;
+              vragen?.zetTaxonomie(nu);
+              refreshSummary();
+            },
+            onNorm: refreshSummary,
           });
 
       // Decision 11: a max or soort change of a question that may have scores asks once.
@@ -218,6 +246,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       if (!total)
         vragen = wireVragen(el, questions, {
           mode,
+          taxonomie,
           hasScores,
           highest,
           mayChange,
@@ -225,13 +254,13 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             vakken: () => velden?.vakken() ?? examVakken(withVak),
             periode: () => (el.querySelector('.per-btn') ? chosenPeriode(el) : exam.periode),
           }),
-          onChange: refreshSummary,
+          onChange: vragenGewijzigd,
         });
       refreshSummary();
       // A total exam: the steppers update the summary; no table to wire.
       const totalRow = el.querySelector<HTMLElement>('#f-total-points');
       for (const type of ['click', 'change', 'keyup'])
-        totalRow?.addEventListener(type, refreshSummary);
+        totalRow?.addEventListener(type, vragenGewijzigd);
 
       const hasAttempts = isEdit && !exam.parent_id && Store.examHasResits(exam.id, toetsYear);
       const observaties = wireObservaties(el, obsPaneel, {
@@ -243,7 +272,6 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         },
       });
 
-      const readQuestions = () => vragen?.read() ?? readTotalQuestions(el, questions);
       const opened = velden?.read();
       const openedRest = { questions: readQuestions(), obs: observaties.read() };
       /** The exam as a save writes it. A new test: step 1 made the rest. */

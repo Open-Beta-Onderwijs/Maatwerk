@@ -533,6 +533,10 @@ button.tcard-title:hover {
   font-size: var(--fs-secondary);
   font-variant-numeric: tabular-nums;
 }
+.exam-edit-summary--regels > span {
+  display: block;
+  white-space: pre-line;
+}
 .dlg--exam-edit .dlg-footer-spacer {
   display: none;
 }
@@ -842,11 +846,49 @@ button.tcard-title:hover {
 .exam-keuzes > .form-group > :not(label) {
   grid-column: 2;
 }
-.exam-cesuur {
+/* The cijferbepaling: the choices, and a line per norm in the block under it (board 155 B). */
+.norm-keuze {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dlg--attempt :is(.norm-keuze, .norm-veld#f-taxonomie) {
+  margin-top: 16px;
+}
+.norm-veld.form-group {
+  flex: none;
+  margin: 0;
+}
+.norm-blok {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--foot);
+}
+.norm-blok__lijn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.norm-blok__niveau {
+  min-width: 44px;
+}
+.norm-blok__veld {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
 }
-.exam-cesuur .num-spinner {
-  width: 96px;
+.norm-blok__veld .num-spinner {
+  width: 108px;
+}
+.norm-blok__uit {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-secondary);
 }
 .exam-vast {
   display: flex;
@@ -893,4 +935,91 @@ button.tcard-title:hover {
     border-top: 1px solid var(--border);
     border-left: 0;
   }
+}
+
+/* The tooltip of a taxonomie or cijferbepaling (board 155). */
+.keuze-tip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-sizing: border-box;
+  width: 392px;
+  max-width: calc(100vw - 16px);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.24);
+  font-size: var(--fs-secondary);
+  line-height: 1.45;
+  pointer-events: none;
+}
+.keuze-tip[hidden] {
+  display: none;
+}
+.keuze-tip__kop {
+  font-size: var(--fs-body);
+}
+.keuze-tip dl {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 5px 6px;
+  margin: 0;
+}
+.keuze-tip dt {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.keuze-tip dd {
+  margin: 0;
+}
+.keuze-tip svg text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.keuze-tip__raster {
+  stroke: var(--border);
+}
+.keuze-tip__grens {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.keuze-tip__lijn {
+  fill: none;
+  stroke-width: 2.25;
+}
+.keuze-tip__lijn--1 {
+  stroke: var(--accent-text);
+}
+.keuze-tip__lijn--2 {
+  stroke: var(--rtti-t2-text);
+  stroke-dasharray: 12 5;
+}
+.keuze-tip__lijn--3 {
+  stroke: var(--eigen-border);
+  stroke-dasharray: 2 4;
+}
+.keuze-tip table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+.keuze-tip :is(th, td) {
+  padding: 3px 0;
+  font-weight: 400;
+  text-align: right;
+}
+.keuze-tip thead th {
+  color: var(--muted);
+}
+.keuze-tip th:first-child {
+  text-align: left;
+}
+.keuze-tip th svg {
+  margin-right: 8px;
 }

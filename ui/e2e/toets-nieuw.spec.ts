@@ -243,7 +243,9 @@ test.describe('the file is that of the window before M5.7', () => {
   });
 });
 
-test('Taxonomie and Cesuur hold their place: off, with the reason', async ({ page }) => {
+test('the other taxonomieën and cijferbepalingen hold their place: off, with the reason', async ({
+  page,
+}) => {
   await login(page);
   await openNieuw(page);
   const dialog = page.getByRole('dialog');
@@ -254,19 +256,18 @@ test('Taxonomie and Cesuur hold their place: off, with the reason', async ({ pag
   await expect(cijfer.getByRole('button', { pressed: true })).toHaveText('N-term');
   for (const uit of [
     ...(await taxonomie.getByRole('button').all()).slice(1),
-    cijfer.getByRole('button', { name: 'Cesuur' }),
+    ...(await cijfer.getByRole('button').all()).slice(1),
   ]) {
     await expect(uit).toBeDisabled();
     await expect(uit).toHaveAttribute('title', later);
   }
   await expect(taxonomie.getByRole('button')).toHaveText(['RTTI', 'OBIT', 'Bloom', 'Geen']);
-  for (const id of ['#f-ecesuur-1', '#f-ecesuur-2']) {
-    await expect(page.locator(`${id} .spin-val`)).toBeDisabled();
-    await expect(page.locator(`${id} .spin-plus`)).toBeDisabled();
-  }
-  await expect(dialog.getByTitle(later).filter({ has: page.locator('#f-ecesuur-1') })).toHaveCount(
-    1,
-  );
+  await expect(cijfer.getByRole('button')).toHaveText([
+    'N-term',
+    'Cesuur',
+    'Goed per punt',
+    'Fout per punt',
+  ]);
 });
 
 test('back to step 1 keeps the questions, points and observaties; another numbering counts again', async ({

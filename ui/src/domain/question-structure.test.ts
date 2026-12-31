@@ -203,6 +203,19 @@ describe('opgaven (M5 decision 59)', () => {
     );
   });
 
+  it('more blocks than opgaven: the last opgave takes the rest, so no label comes twice', () => {
+    const stored = Array.from({ length: 23 }, (_, i) => ({
+      ...freshQuestion(`q${i + 1}`, undefined),
+      section: i % 2 ? '1' : '2',
+      number: 'a',
+    }));
+    for (const mode of ['alpha', 'roman', 'alpha2']) {
+      const names = labels(numbered(stored, mode), mode);
+      expect(new Set(names.split(' ')).size).toBe(23);
+    }
+    expect(labels(numbered(stored, 'alpha'), 'alpha')).toMatch(/ 19 20a 20b 20c 20d$/);
+  });
+
   it('a new question takes the points and type of the one before it, T1 and normal', () => {
     const mc: NumberedQuestion = {
       id: 'q1',

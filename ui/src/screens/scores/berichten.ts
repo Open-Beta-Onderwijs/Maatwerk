@@ -20,7 +20,7 @@ import type { TagState, ThreadContext } from '../../components/berichten/thread'
 import { examThreadId, type Suggestion, type Tag } from '../../domain/berichten';
 import { formatNumber } from '../../domain/format';
 import { examQuestionLabels } from '../../domain/question-structure';
-import type { Exam, Observatie } from '../../domain/types';
+import type { Exam, Observatie, Question } from '../../domain/types';
 import { onModalCleanup } from '../../shell/modals';
 import { Store } from '../../store';
 import { esc } from '../../utils/html';
@@ -33,6 +33,10 @@ import { examNumber } from '../../domain/exam-info';
 /** The header button, after the N-term stepper (design 3.1). */
 export const BERICHTEN_BUTTON_HTML = berichtenButtonHtml('sc-berichten');
 
+/** "4 pt · T1"; the level in OBIT or Bloom has a field of its own (M6 decision 88). */
+const puntenEnNiveau = (q: Question): string =>
+  [`${formatNumber(q.max_points)} pt`, q.rtti || q.niveau].filter(Boolean).join(' · ');
+
 function suggestions(p: People, exam: Exam, trigger: string): Suggestion[] {
   if (trigger === '@') return colleagueSuggestions(p);
   if (trigger === '&') return studentSuggestions(p);
@@ -41,15 +45,16 @@ function suggestions(p: People, exam: Exam, trigger: string): Suggestion[] {
     kind: 'vraag',
     id: q.id,
     label: labels.get(q.id) ?? q.id,
-    sub: [`${formatNumber(q.max_points)} pt`, q.rtti].filter(Boolean).join(' · '),
+    sub: puntenEnNiveau(q),
     section: 'Vragen',
     maxPoints: q.max_points,
     ...(q.rtti ? { rtti: q.rtti } : {}),
+    ...(q.niveau ? { niveau: q.niveau } : {}),
   }));
   return [...vragen, ...observatieSuggestions(p)];
 }
 
-/** Decision 124: a vraag tag keeps its label; "gewijzigd" when points or RTTI moved. */
+/** Decision 124: a vraag tag keeps its label; "gewijzigd" when points or the level moved. */
 function tagState(p: People, exam: Exam, tag: Tag): TagState {
   const people = peopleTagState(p, tag);
   if (people) return people;
@@ -58,9 +63,9 @@ function tagState(p: People, exam: Exam, tag: Tag): TagState {
   if (!q) return { removed: 'Deze vraag bestaat niet meer' };
   const pts = tag.maxPoints ?? q.max_points;
   const rtti = tag.rtti ?? q.rtti;
-  if (pts === q.max_points && rtti === q.rtti) return {};
-  const now = `${formatNumber(q.max_points)} pt${q.rtti ? ` · ${q.rtti}` : ''}`;
-  return { changed: `Gewijzigd sinds dit bericht: nu ${now}` };
+  const niveau = tag.niveau ?? q.niveau;
+  if (pts === q.max_points && rtti === q.rtti && niveau === q.niveau) return {};
+  return { changed: `Gewijzigd sinds dit bericht: nu ${puntenEnNiveau(q)}` };
 }
 
 /** The grid column of a `#` tag, or -1 (as `gridLayout` numbers them). */

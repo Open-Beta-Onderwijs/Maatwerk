@@ -120,6 +120,7 @@ export const Store = {
   studentHasExamData: scores.studentHasExamData,
   examHasScores: scores.examHasScores,
   highestEnteredScores: scores.highestEnteredScores,
+  apartOverschreven: scores.apartOverschreven,
   studentsWithDataFor: scores.studentsWithDataFor,
   studentsWithDataAnyYear: scores.studentsWithDataAnyYear,
   getStudentHistory: scores.getStudentHistory,

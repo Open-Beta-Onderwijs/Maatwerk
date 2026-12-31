@@ -25,10 +25,26 @@
   - button "Lager": −
   - textbox "Aantal vragen": /\d+/
   - button "Hoger": +
-  - text: N-term
-  - button "Lager": −
-  - textbox "N-term": /\d+,\d+/
-  - button "Hoger": +
+  - text: Taxonomie
+  - group "Taxonomie":
+    - button "RTTI" [disabled] [pressed]
+    - button "OBIT" [disabled]
+    - button "Bloom" [disabled]
+    - button "Geen" [disabled]
+  - text: Cijferbepaling
+  - group "Cijferbepaling":
+    - button "N-term" [pressed]
+    - button "Cesuur" [disabled]
+    - button "Goed per punt" [disabled]
+    - button "Fout per punt" [disabled]
+  - text: Cijfers
+  - group "Cijfers":
+    - button "Eén cijfer" [pressed]
+    - button "Havo en vwo apart" [disabled]
+  - group "Norm":
+    - button "Lager": −
+    - textbox "N-term": /\d+,\d+/
+    - button "Hoger": +
   - text: Observaties worden overgenomen van het origineel. Eenheden vergeten Rekenfout Formule niet genoteerd Je wijzigt ze via het origineel; ze gelden dan voor alle pogingen.
   - contentinfo:
     - button "Annuleren"

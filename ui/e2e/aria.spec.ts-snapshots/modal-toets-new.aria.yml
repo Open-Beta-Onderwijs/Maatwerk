@@ -53,18 +53,12 @@
   - group "Cijferbepaling":
     - button "N-term" [pressed]
     - button "Cesuur" [disabled]
-  - text: N-term
-  - button "Lager": −
-  - textbox "N-term": /\d+,\d+/
-  - button "Hoger": +
-  - text: Cesuur
-  - group "Cesuur":
-    - button "Lager" [disabled]: −
-    - textbox "Cesuur, eerste veld" [disabled]: –
-    - button "Hoger" [disabled]: +
-    - button "Lager" [disabled]: −
-    - textbox "Cesuur, tweede veld" [disabled]: –
-    - button "Hoger" [disabled]: +
+    - button "Goed per punt" [disabled]
+    - button "Fout per punt" [disabled]
+  - group "Norm":
+    - button "Lager": −
+    - textbox "N-term": /\d+,\d+/
+    - button "Hoger": +
   - text: Nummering van de vragen
   - group "Nummering van de vragen":
     - button "I1 I2 II3" [pressed]

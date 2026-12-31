@@ -246,6 +246,22 @@ export async function highestEnteredScores(
 }
 
 /**
+ * For how many students a mark of a toets with two marks is overwritten; with one mark these do not
+ * count (M6 decision 79). One folder read, as `highestEnteredScores`.
+ */
+export async function apartOverschreven(
+  examId: string,
+  year: string,
+  subject = getActiveSubject()!,
+): Promise<number> {
+  const files = await window.maatwerk.readJsonDir(`${year}/scores/${subject}`);
+  return files.filter((f) => {
+    const o = (f.data as ScoreRecord | null)?.overrides?.[examId];
+    return !!o?.apart && Object.keys(o.apart).length > 0 && (o.cijfer ?? null) === null;
+  }).length;
+}
+
+/**
  * The students with data for one of the exams (the locked groups of an exam form); one folder read,
  * as `highestEnteredScores`.
  */
