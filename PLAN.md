@@ -106,7 +106,7 @@ next number, date, "user" or "Claude (tell the user)".
 | 87  | (2026-12-31) **When a 1.5 app becomes read-only** (question 17): at the first save of a toets with something new. Choosing "Staat voorop" or writing texts does not do it                                                                                                                                                                                                                                                                                                                                                               | user                                                                                 |
 | 88  | (2026-12-31) **Two fields that the plan did not name** (question 18): `niveau` in a tag about a vraag in a bericht, and `voor` in a "Cijfer onder" rule. Read and checked from M6.2 on, written from M6.3 and M6.5                                                                                                                                                                                                                                                                                                                      | user                                                                                 |
 | 89  | (2026-12-31) **The choices of M6.1 by Claude are approved:** the perf build with its own identifier and settings folder; the measuring script and its options stay; M3.3 m4 stays parked; the slow first visits stay on the intake; a page of Instellingen takes no edits while it saves; leaving waits at most 8 seconds after Opslaan; the tooltip hides while a grade is typed; a vraag without a maximum shows no points                                                                                                            | user                                                                                 |
-| 90  | (2026-12-31) **A student in two groepen of one toets** is fixed in M6.3, not earlier. The user's words: "This is something that should not happen in the first place, so the fix could be just that maybe." So the direction is prevention; how is the opening question of M6.3. Decision 82 stays valid for classes that do not share a toets                                                                                                                                                                                          | user                                                                                 |
+| 90  | (2026-12-31, corrected by the user the same day) **A student in two groepen of one toets** is fixed in M6.3, not earlier. The app does not refuse it: that would be hard to build, and in practice it should not happen. The rows of that student in Scores invoeren always show and use the same scores and overwritten grades, so input in one row reaches the other at once. Also fine: one of the rows greyed out, with a message. M6.3 takes the simplest reliable one and tells the user which. Decision 82 stays as it is        | user                                                                                 |
 
 ## 2. Working rules
 
@@ -275,13 +275,6 @@ new ones next to the examples of stop 1. The user's explicit OK.
 
 **Decisions:** 33, 35, 47-54, 56, 58-61, 66, 68, 69, 71-75, 77, 79, 88, 90. Mocks: `M6NieuwScherm`, `M6VragenScherm`, `M6ScoresScherm`.
 
-**Opening question (before sub-task g): a student in two groepen of one toets** (decision 90, the ROADMAP intake). The direction is that the app does not let
-it happen. To settle with the user:
-
-- **Where it is refused:** linking groepen to a toets, adding a student to a groep, the import, the new school year. In each of these, or in some?
-- **Folders where it is already so:** the rows in Scores invoeren still have to be right there.
-- **How it fits decision 82:** a student in two classes of one vak gets both marks. That stays valid for classes that do not share a toets.
-
 **Sub-tasks:**
 
 - **a. Split `showExamEditor`** (`ui/src/modals/toets-edit.ts`, about 400 lines in one function for three windows; intake M5.7 m4). No change on the
@@ -298,7 +291,10 @@ it happen. To settle with the user:
 - **Halfway:** `/pause` and a fresh session when b to e took long.
 - **f. Scores invoeren** (board 159 A): the columns, the bar under the header, overwriting per mark, the tooltip of an overwritten grade, saving a
   norm as `nterm.ts` does now (the exam takes the value only once the save succeeded), the CSV export with a column per mark.
-- **g. A student in two groepen of one toets** (decision 90): what the opening question decides. A failing test first.
+- **g. A student in two groepen of one toets** (decision 90, the ROADMAP intake): the rows of that student always hold the same scores and overwritten
+  grades. First try identical rows (Claude's reading): changes of a colleague already reach every row through `session.rowUpdaters`. If that is not
+  simple and reliable, grey out one of the rows with a message. Tell the user which one it became; no opening question. A failing test first: after
+  input in one row, the stale value typed in the other is saved, and `berekend` of an overwritten grade is the current one.
 - **h.** e2e for each kind of toets with the choices opened, keyboard and 1024 px; ARIA snapshots; `docs/design/README.md` (4.10, 4.11).
   `/step-finish`.
 

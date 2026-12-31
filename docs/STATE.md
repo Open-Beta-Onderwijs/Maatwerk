@@ -24,6 +24,11 @@ Plan: `PLAN.md`, "M6.2 Rules and data". `origin/main` with M6.1 is merged into t
 - Stop 1, the note [M6.2-rules.md](notes/M6.2-rules.md): the open rules with examples and the exact data format. The approved table of `PLAN.md` came out the
   same. **Approved by the user, 2026-12-31:** answer a on all 18 questions (M6 decisions 71 to 88).
 
+- **A student in two groepen of one toets, for M6.3** (user, 2026-12-31, corrected): the app does not refuse it. The rows always show and use the same
+  scores and overwritten grades, or one is greyed out with a message (M6 decision 90; `PLAN.md`, M6.3 g).
+- **After "Halfway"** (user, 2026-12-31): the second half (d to g, step-finish, opening the PR) follows straight away, without an OK. Stop 2 stays: the
+  user's explicit OK on `docs/notes/M6.2-numbers.md` before the merge.
+
 **Next action:** sub-task a (version 1.6.0 first, decision 67), then b and c, up to "Halfway".
 
 ## Open questions
