@@ -121,6 +121,18 @@
 .sc-norm[hidden] {
   display: none;
 }
+/* The bar goes to the edge of the window: the scrollbar's room is that of the grids under it. */
+.dlg.modal-scores .dlg-body:has(> .sc-norm) {
+  scrollbar-gutter: auto;
+}
+.sc-norm__lijn > b {
+  min-width: 34px;
+}
+/* A norm that cannot be changed here. */
+.sc-norm .spinner-disabled,
+.sc-nterm[title] .spinner-disabled {
+  opacity: 0.55;
+}
 .sc-norm__lijn {
   display: flex;
   flex-wrap: wrap;

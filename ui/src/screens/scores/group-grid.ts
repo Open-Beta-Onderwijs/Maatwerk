@@ -262,8 +262,8 @@ export function createGroupGrid(
 
   // Recompute a student's row and the summary rows after a change, and redraw them (only
   // them: a modal can hold 10,000 cells).
-  // During one paste, cut or Delete (session.groupGrids `begin`, `end`) the summary rows and the status line are recomputed once,
-  // at the end (review 25 m4); `batch` collects the changed rows meanwhile.
+  // During one paste, cut or Delete (`begin` and `end` of session.groupGrids) the summary rows and the
+  // status line are recomputed once, at the end (review 25 m4); `batch` collects the changed rows.
   let batch: Set<number> | null = null;
   function refreshRow(row: number): void {
     rowStatus[row] = computeRowStatus(gridData[row], exam);

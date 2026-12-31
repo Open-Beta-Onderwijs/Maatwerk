@@ -746,8 +746,8 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
 - Fixed-height modal, 1320 px standard width that grows with wide tests and the Berichten panel
   (3.3), content **centred** horizontally (tests with few questions look natural).
 - Header row: title "Scores invoeren" + test badge + name; then **?** (help: shortcuts and
-  explanation, on click or hover), undo, redo, ". → N" toggle, "Toets bewerken", N-term stepper,
-  close. In a narrow dialog (up to 1130 px) the actions stand on a second row (M5.1c).
+  explanation, on click or hover), undo, redo, ". → N" toggle, N-term stepper, "Toets bewerken",
+  "Berichten", close. In a narrow dialog (up to 1130 px) the actions stand on a second row (M5.1c).
 - Grid as today, restyled: question headings show RTTI tag and max points; cells tinted by score
   (full `#DFF1E5`, partial `#FCF1CF`, zero `#FBE1DE`, N `#EEF0F3`); focused cell 2 px accent ring;
   observatie columns with emoji headings and checkboxes; Totaal "18 / 23"; Cijfer per 2.3 (grade
@@ -755,6 +755,15 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
 - Sticky: group heading ("<n> leerlingen · alle scores ingevuld"), column headings, and the # and
   Naam columns. Per group a GEMIDDELDE and STANDAARDDEVIATIE footer.
 - Footer bar: colour legend and the save status ("● Alles opgeslagen"). No shortcut hints there.
+- **The other cijferbepalingen, two marks and taxonomieën** (M6.3, board 159 A, M6 decisions 50, 61 and 83):
+  - The norm stands where the N-term does. One field (N-term, Goed or Fout per punt) is a stepper with its name. Cesuur and two marks have a
+    button, "Cesuur: havo 50% · vwo 60% ▾", that opens a bar under the header: per mark its fields and "20 van 40 punten · voldoende vanaf 20
+    punten". The bar starts closed and takes no part in the scrolling. A value saves at once; every cijfer follows after the save.
+  - Two marks: a column per mark, "Cijfer" small above "Havo" or "Vwo", for the marks that the students of that groep have. A student without
+    that mark has an empty grey cell with a tooltip. The groep heading counts per mark: "havo: 0 onvoldoendes (0%) · vwo: 1 onvoldoende (17%)".
+  - The level columns are those of the taxonomie: four for RTTI and OBIT, six for Bloom, none for Geen.
+  - Until the choices open (M6 decision 66) such a norm is shown faded and cannot be changed; scores and overwritten grades can.
+- **A student in two groepen of the toets** (M6 decision 90) has a row in both; the two always show the same.
 
 ### 4.11 Toets modals
 
@@ -765,14 +774,19 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
   Verder in the footer; from step 2 there is Opslaan, step 3 can be skipped, and "1 · Gegevens" goes back with everything kept.
   - Step 1: gegevens left, groepen right (under each other in a narrow window). Rows: Naam, **Soort** (Toets, PTA, Diagnostisch,
     one choice); Schoolsoort, Jaarlaag, Vak and Periode with the label left; a line; Weging, Weging SE, Taxonomie;
-    Cijferbepaling, N-term, Cesuur; Nummering van de vragen, with Puntentotaal next to it at "Alleen totaal". Weging SE only with
+    the norm block (below); Nummering van de vragen, with Puntentotaal next to it at "Alleen totaal". Weging SE only with
     PTA; Diagnostisch sets Weging to 0 (off) and shows a grey note with the diagnostic badge.
-  - OBIT, Bloom, Geen and Cesuur are greyed, with the tooltip "Komt in een volgende versie". They store nothing.
+  - OBIT, Bloom, Geen, the other cijferbepalingen and two marks are greyed, with the tooltip "Komt in een volgende versie", until M6.4
+    (M6 decision 66). They store nothing.
   - Step 2 starts with one opgave and one vraag. There is no Aantal vragen.
   - Something missing: a message, and the focus on the field.
 - **Toets bewerken:** title with badge, "Toets bewerken · Jaarlaag 5 · Gymnasium · 2026-2027". Tabs Gegevens en groepen, Vragen,
   Observaties (n), in the order of Nieuwe toets; it opens on the first (M5 decision 137). Gegevens has the rows of Nieuwe toets; schoolsoort, jaarlaag and nummering are text with the reason they cannot
   change. In a family the shared fields are locked, with a line that names the Verzamelkaart.
+- **Norm block** (M6.3, board 155 B, M6 decisions 60, 68 and 95; `modals/norm-blok.ts`), in Nieuwe toets, Toets bewerken and Nieuwe poging:
+  Cijferbepaling (N-term, Cesuur, Goed per punt, Fout per punt) and, when the levels allow it, Cijfers ("Eén cijfer", "Havo en vwo apart").
+  Under it a block with a line per mark: "Havo" or "Vwo" with two marks, the fields, each with its name before it ("N-term", "Goed per punt",
+  "Fout per punt"; Cesuur reads "60% geeft 5,5"), and what it comes to. In Toets bewerken the footer has a line per mark too.
 - **Question table** (both windows): grouped per opgave, with the number of questions and points in the heading, "+ Vraag" and
   "Samenvoegen met vorige". Columns, 24 px apart: checkbox, Vraag, Punten (spinner, 0-10), Type (Open vraag, MC 2-6 opties), RTTI,
   Bonus / diag (N, B, D), Onderwerpen, "Nieuwe opgave vanaf deze vraag", delete. The heading is sticky. Opgaven always count up, at most 20.
@@ -790,7 +804,7 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
   (Inhaal, Herkansing, Anders). Inhaal/Herkansing fill Beschrijving with INHAAL/HERKANSING and
   disable it; Anders makes it editable. Jaarlaag, periode, weging read-only from the original.
   Then the checkbox **Vragen van het origineel overnemen** (off; not for "Alleen totaal"), Nummering van de vragen, Aantal vragen,
-  N-term. With the checkbox the nummering is the original's and locked, and Aantal vragen goes. A lock block lists the observaties
+  Taxonomie (of the original, locked) and the norm block. With the checkbox the nummering is the original's and locked, and Aantal vragen goes. A lock block lists the observaties
   copied from the original (F-12). Step 2 has the tabs of Toets bewerken and opens on Vragen.
 - **Verzamelkaart bewerken:** Naam, Soort (for a PO: PO, PTA, Diagnostisch), Periode, Vak, Weging, Weging SE and Groepen, for all
   attempts at once.

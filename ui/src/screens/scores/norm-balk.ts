@@ -52,7 +52,7 @@ function velden(k: NormKeuze, niveau: Niveau | null, dicht: boolean, kop = false
       const label = niveau ? `${NIVEAU_NAAM[niveau]} ${naam}` : naam;
       const tekst = nTerm || (fine ?? step) >= 1 ? formatNumber(value) : formatNTerm(value);
       const uit = dicht ? ' disabled' : '';
-      return `${voor && !kop ? `<span class="sc-norm__voor">${voor}</span>` : ''}<span class="num-spinner spinner-wrap-sm" id="${nTerm ? NTERM_ID : `sc-norm-${niveau ?? 'een'}-${waarde}`}"
+      return `${voor && !kop ? `<span class="sc-norm__voor">${voor}</span>` : ''}<span class="num-spinner spinner-wrap-sm${dicht ? ' spinner-disabled' : ''}" id="${nTerm ? NTERM_ID : `sc-norm-${niveau ?? 'een'}-${waarde}`}"
           data-waarde="${waarde}" data-niveau="${niveau ?? ''}"
           data-val="${esc(String(value))}" data-step="${step}" data-min="${min}" data-max="${max}"${fine ? ` data-fine="${fine}"` : ''}${suffix ? ` data-suffix="${suffix}"` : ''}>
           <button type="button" class="spin-btn spin-minus" aria-label="${label} lager"${uit}>&minus;</button>

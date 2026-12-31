@@ -4,7 +4,7 @@
 // 159 A), and of a student in two groepen of one toets (M6.3 g, M6 decision 90).
 
 import { expect, test, type Page } from '@playwright/test';
-import type { Exam, Group, ScoreRecord } from '../src/domain/types';
+import type { Exam, Group, Observatie, ScoreRecord } from '../src/domain/types';
 import {
   EXAMS,
   cell,
@@ -307,6 +307,7 @@ test.describe('two marks', () => {
     await page.keyboard.press('Enter');
     await expect(knop).toHaveAttribute('aria-expanded', 'true');
     await expect(balk).toContainText('24 van 40 punten · voldoende vanaf 24 punten');
+    await expect(balk).toMatchAriaSnapshot({ name: 'norm-twee-cijfers.aria.yml' });
     await balk.getByRole('button', { name: 'Vwo Percentage lager' }).click();
     await balk.getByRole('button', { name: 'Vwo Percentage lager' }).click();
     await expect(cell(page, r, C.vwo)).toHaveText('5,5');
@@ -504,6 +505,25 @@ test.describe('a student in two groepen of one toets', () => {
     expect(await overschreven(page, a!)).toEqual({ cijfer: 8, berekend: 9.1 });
     await expect(cell(page, een, C.een)).toHaveText('8,0');
     await expect(cell(page, een, C.een)).toHaveClass(/grade-override/);
+  });
+
+  test('an observatie is ticked in both rows', async ({ page }) => {
+    await page.goto('/');
+    const [obs] = await withMock(
+      page,
+      async (m) => (await m.readAllJson('observaties')) as unknown as Observatie[],
+    );
+    const [a] = await start(page, { obs_ids: [obs!.id] }, TWEE, begin);
+    const [een, twee] = [await rij(page, a!, 0), await rij(page, a!, 1)];
+    const col = C.q2 + 2;
+    await select(page, een, C.q1);
+    await page.keyboard.press('F1');
+    await expect(cell(page, twee, col, 1).locator('input')).toBeChecked();
+    await expect(cell(page, 2, col, 1)).toHaveText('1');
+    await cell(page, twee, col, 1).locator('input').click();
+    await expect(cell(page, een, col).locator('input')).not.toBeChecked();
+    await saved(page);
+    expect((await record(page, a!)).observations?.[ID] ?? []).toEqual([]);
   });
 
   test('undo and redo, from either row', async ({ page }) => {
