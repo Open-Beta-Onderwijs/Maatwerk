@@ -2,30 +2,43 @@
 
 # State
 
-Last updated: 2026-12-30 (planning of M9)
-Branch: `docs/M9-plan`
+Last updated: 2026-12-31 (M6.1 started)
+Branch: `step/M6.1-maintenance`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
-Current step: none. M5 is released (1.5.0, 2026-12-28) and closed out (PR 46, merged). The tag `closeout-M5` goes on its merge commit `97e96f49`; the
-next `/next-step` sets it.
-
-**Next action:** M6.1 Maintenance, with `/next-step`. M6 is planned (2026-12-29): `PLAN.md`, M6.1 to M6.5. M6.2 starts with stop 1, the rules and
-the data format.
+Current step: M6.1 (below). M5 is released (1.5.0, 2026-12-28) and closed out (tag `closeout-M5`). M6.2 starts with stop 1, the rules and the data format.
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.
+
+## M6.1 Maintenance
+
+Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
+
+**Decided by the user** (2026-12-31)
+
+- M6.1 may start. Sub-task g may change the free text `description` in the three goldens `tests/golden/logic/onderwerpen*.json`, no value.
+- The second half (i to l, the reviewer, step-finish and opening the PR) follows straight away once the orchestrator has posted the images of the first
+  half in the chat, without waiting for an OK. That is no approval of the images, the snapshots or the provisional choices.
+
+**Done**
+
+- The start. Baseline on 0c7a2a1f green: fmt, clippy, the Rust tests per package, lint, typecheck, `npm test`.
+
+**Not yet approved,** for the user's check at the PR: nothing yet.
+
+**Next action:** sub-task a.
 
 ## Open questions
 
 - **Re-check on every update of `tauri-plugin-opener`:** the exception for zbus (RUSTSEC-2026-0724) in `deny.toml` goes once the plugin asks for zbus 6.9.0 or
   later (M6 decision 39).
-- **Not reported:** whether the user ran M-SYNC-8, M-SYNC-9, M-TOE-16 and M-OPD-13 (`docs/manual-test.md`). M-DEMO-1 and 2 are still to do. The list
-  is in the `ROADMAP.md` intake, "Manual tests not run".
+- **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
+  list is in the `ROADMAP.md` intake, "Manual tests not run".
 
 ## Still to tell the user
 
-- **The planning of M6:** `PLAN.md`, decisions 59 and 67 to 69.
 - **The planning of M7:** `FUTURE_PLAN.md`, decisions F7, F18 and the parts of F3, F11 and F15 marked "tell the user".
 - **The planning of M8:** `FUTURE_PLAN.md`, decisions G4, G7, G16, G19, G21 and the parts of G9, G14, G20 and G22 marked "tell the user".
 - **The planning of M9:** `FUTURE_PLAN.md`, decisions H3, H4, H6, H8, H9, H16, H19 to H25, the parts of H15 and H18 marked "tell the user".

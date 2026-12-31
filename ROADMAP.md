@@ -17,7 +17,7 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | M3        | 1.3     | Vakken (with the layout of M4)                              | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`) |
 | M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)            |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | done: 1.5.0 on 2026-12-28 (archive `docs/archive/M5/`) |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 to M6.5 planned                          |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 started                                  |
 | M7        | 1.7     | Observaties and Onderwerpen together                        | planned: `FUTURE_PLAN.md`, until M6 is closed out      |
 | M8        | 1.8     | Opmerkingen on questions and exams                          | planned: `FUTURE_PLAN.md`, until M7 is closed out      |
 | M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | planned: `FUTURE_PLAN.md`, until M8 is closed out      |
@@ -180,8 +180,8 @@ for later, without a milestone.
 - **X-11 rest: installer and updater**, and signing itself once the user has the certificates
   (CI is signing-ready since 55a).
 - **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
-  Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs); for 1.5, M-DEMO-1 and 2 (after the release).
-  **Not reported** for 1.5: M-SYNC-8 and 9 (two PCs), M-TOE-16 and M-OPD-13 (1.3 next to 1.5). The user's "Tests are OK" covers the other
+  Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs); for 1.5, M-DEMO-1 and 2 (after the release),
+  M-SYNC-8 and 9 (two PCs), M-TOE-16 and M-OPD-13 (1.3 next to 1.5) (user, 2026-12-31). The user's "Tests are OK" covers the other
   tests of M5 (M5 decision 203).
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real
   programs (ADR-0009 _verify_ rows); they carry the "bèta" tag.
