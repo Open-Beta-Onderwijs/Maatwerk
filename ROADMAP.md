@@ -187,15 +187,17 @@ for later, without a milestone.
 
 ### Robustness and performance
 
+- **A student in two groepen of one toets has two rows in Scores invoeren, and they do not follow each other (found 2026-12-31, M6.1; older than M6):**
+  own input refreshes only the row it was typed in (`ui/src/screens/scores/group-grid.ts`; the changes of a colleague do reach every row, through
+  `session.rowUpdaters`). Seen in the mock build: a score changed from 4 to 1 in the first groep; the second keeps 4 and the old grade. Typing 4 there
+  is **not saved** ("unchanged"), and overwriting the grade there stores the old computed grade beside it (`berekend`). Proposed for M6.3, which
+  changes this screen, or earlier; the user decides.
 - **The first visit of Opdrachten and Instellingen (measured 2026-12-31, M6.1 j):** on a large folder 118 to 153 ms for Opdrachten (133 opdrachten with
   onderwerpen) and about 0,5 s for Instellingen as the admin; the budget is 100 ms. Later visits of Opdrachten are within it. Neither is profiled (`docs/perf.md`,
   "Onderwerpen and combinations").
 
 ### Code health
 
-- _M6.1._ **Older review minors (phase 1 and steps 13-52):** the backlog sections not struck through in
-  `docs/archive/phase-2/backlog.md`. Step 53 worked through that list (archived STATE, step 53)
-  without striking every item, so most are done. One re-check; what is still true and worth it comes here, the rest is dropped.
 - _M6.3._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
   save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
   cannot be put right by choosing that; an exam with more than 20 runs of questions gets the last label more than once at a change.
@@ -218,7 +220,8 @@ flaky watcher test on macOS; M5.11 did the "—" in the Scoretabel, the rapporte
 onderwerpen with one name (review M5.10 m2, except the case of review M5.11 m1).
 Closed by M6: M6.1 did the dashed lines of the RTTI-verloop and "1 punt" (M5 decision 200), the tooltip of an overwritten grade in the
 Toetsoverzicht and by keyboard (review M5.12 n3 and m1), the error toast over Opslaan, M3.2 n5, M3.3 n1, 53b n4 and n6 (checked in the app), M1.1 n4
-and the comments that name the notes of M5.
+and the comments that name the notes of M5; `maatwerk-cli encrypt` and the measuring tools; the time of the tab Onderwerpen; the older review minors
+of phases 1 and 2 (the list: `docs/notes/M6.1-old-minors.md`).
 Dropped at the M3 close-out (user, 2026-12-24): the logo on the rapport and the watermark on
 opdrachten; they stay where they are (M3 decision 120).
 
@@ -245,6 +248,10 @@ with the code it touches; take a note out once it is done.
 - _M6.5._ `ui/src/demo/renders.ts`, `ui/e2e/demo-renders.spec.ts`: **M1.1 m1 rest:** the PO rapport of the demo has no pre-render and shows the
   mock's placeholder PDF.
 - Any Rust or TS file: **review 1.0 n62:** lines over 100 columns (144 in Rust and about 320 in TS at 1.0).
+- `crates/maatwerk-core/assets/fonts/`: **5a emoji font:** Noto Color Emoji is still the first version we bundled. A newer one adds emoji and can change how
+  the icons of observaties look, in the app and in the rapport.
+- `ui/src/components/dialog.ts` (`growWithContent`), `ui/src/styles/berichten-placement.css`: **53b n8:** Scores invoeren stays wider after its
+  Berichten panel closes.
 - `ui/src/styles/`: **`u-*` utilities:** move the `!important` one-declaration utilities into component classes.
 - Any file over about 500 lines: **53 m7:** split it when it is worked on; the review of step 53 names the first ones.
 - The search of the tabs (`ui/src/screens/cards/search.ts`, `ui/src/shell/filter-bar.ts`): **53 m8 rest:** the match rules are not all

@@ -38,6 +38,8 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
   `measure.mjs` finds the login tiles; new: `tools/perf/folder.mjs`, `--profielen` and `--letter`; the perf build has its own identifier.
 - **j:** measured on a folder of 6328 files (`docs/perf.md`, "Onderwerpen and combinations"). The tab Onderwerpen went from 148 to 36 ms: one collator
   in place of `localeCompare`. In the intake: the first visit of Opdrachten and of Instellingen; M3.3 m4 is a parked note now, with its numbers.
+- **k:** the older review minors in 129 lines (some hold several points): 20 kept (2 new parked notes, 18 were on a list already), 82 dropped as
+  done and 27 as accepted (`docs/notes/M6.1-old-minors.md`).
 - 4b67cd57 repairs `npm run typecheck`, which failed from be260907 on (a new test reached a build constant).
 
 **Approved by the user** (2026-12-31, relayed by the orchestrator; only what is listed here, a later change needs a new OK)
@@ -52,16 +54,25 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
   5. d: all toasts move up above the buttons, not only errors.
   6. f: leaving waits for the save at most 8 seconds, then it asks as before; a failed save asks too.
 
+**Choices of the second half, by Claude, not yet approved**
+
+1. i: the perf build has its own identifier (`nl.openbetaonderwijs.maatwerk.perf`), so its own settings folder.
+2. i: `tools/perf/folder.mjs` and the options `--profielen` and `--letter` of `measure.mjs`, to measure this again later.
+3. j: M3.3 m4 (a change of vakken reads the years three times) is a parked note, not a fix: 0,2 s and 0,4 s, a few times a year.
+4. j: the first visit of Opdrachten and of Instellingen is an intake item, not a fix.
+
 **Gotchas**
 
 - `target/release/maatwerk.exe` is still that of 1.5.0.
 - In a folder of `maatwerk-cli encrypt` every file counts as changed outside Maatwerk (a red toast after the login).
 - The perf exe has its own settings folder now (`nl.openbetaonderwijs.maatwerk.perf`), so a measurement no longer touches this PC's own Maatwerk.
 
-**Next action:** sub-task k, then l.
+**Next action:** sub-task l, then `/step-finish`.
 
 ## Open questions
 
+- **A student in two groepen of one toets** (found in M6.1, an older bug): the two rows in Scores invoeren do not follow each other, and an input over a
+  stale value is not saved. `ROADMAP.md` intake, "Robustness and performance". It touches grade numbers (`berekend`), so: fix it in M6.3, or earlier?
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 
