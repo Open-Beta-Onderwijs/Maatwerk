@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Every case is a question of docs/notes/M5.9-results-per-onderwerp.md (M5 decision 144).
+// Every case is a question of M5.9-results-per-onderwerp.md (M5 decision 144).
 
 import { describe, expect, it } from 'vitest';
 import type { EindtermenLijst } from './eindtermen';

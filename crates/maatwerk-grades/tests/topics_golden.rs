@@ -116,7 +116,7 @@ struct Attempt {
     links: Links,
 }
 
-/// Several toetsen of one student: docs/notes/M5.10-results-per-onderwerp.md.
+/// Several toetsen of one student: M5.10-results-per-onderwerp.md.
 #[test]
 fn every_example_of_the_profiel() {
     let golden = golden("onderwerpen-profiel");

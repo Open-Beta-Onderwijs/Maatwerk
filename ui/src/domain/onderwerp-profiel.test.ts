@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The examples of docs/notes/M5.10-results-per-onderwerp.md with their lists: which links of several
+// The examples of M5.10-results-per-onderwerp.md with their lists: which links of several
 // toetsen come on one line (M5 decision 158). The arithmetic itself: onderwerpen-golden.test.ts.
 
 import { describe, expect, it } from 'vitest';

@@ -39,7 +39,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const OUT = resolve(HERE, '../../crates/maatwerk-core/assets/eindtermen/programmas.json');
 const CORRECTIES = join(HERE, 'correcties.json');
 
-/** `controle.omvang`: what was compared with the law (docs/notes/M5.2-catalogue.md, "Method"). */
+/** `controle.omvang`: what was compared with the law (M5.2-catalogue.md, "Method"). */
 export const BRON = {
   dataset: "Examenprogramma's",
   maker: 'SLO (Stichting Leerplan Ontwikkeling)',

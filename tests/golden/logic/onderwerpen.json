@@ -1,7 +1,7 @@
 {
   "format": 1,
   "suite": "onderwerpen",
-  "description": "Results per onderwerp: every example of docs/notes/M5.9-results-per-onderwerp.md. Per item and per total [scored, max, whole percent], for Verdeelde and Volle punten; `vragen`: the normal questions. Shared by maatwerk_grades::topics and ui/src/domain/statistics.ts.",
+  "description": "Results per onderwerp: every example of M5.9-results-per-onderwerp.md. Per item and per total [scored, max, whole percent], for Verdeelde and Volle punten; `vragen`: the normal questions. Shared by maatwerk_grades::topics and ui/src/domain/statistics.ts.",
   "decisions": "M5 decisions 51, 52, 54, 143, 144",
   "cases": [
     {
