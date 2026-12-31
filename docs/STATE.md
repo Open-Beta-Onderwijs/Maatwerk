@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.1 halfway: a to h done)
+Last updated: 2026-12-31 (M6.1: a to l done)
 Branch: `step/M6.1-maintenance`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -40,6 +40,7 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
   in place of `localeCompare`. In the intake: the first visit of Opdrachten and of Instellingen; M3.3 m4 is a parked note now, with its numbers.
 - **k:** the older review minors in 129 lines (some hold several points): 20 kept (2 new parked notes, 18 were on a list already), 82 dropped as
   done and 27 as accepted (`docs/notes/M6.1-old-minors.md`).
+- **l:** `docs/manual-test.md`: M-TOE-29 to 32 and M-BEH-5.
 - 4b67cd57 repairs `npm run typecheck`, which failed from be260907 on (a new test reached a build constant).
 
 **Approved by the user** (2026-12-31, relayed by the orchestrator; only what is listed here, a later change needs a new OK)
@@ -67,7 +68,7 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
 - In a folder of `maatwerk-cli encrypt` every file counts as changed outside Maatwerk (a red toast after the login).
 - The perf exe has its own settings folder now (`nl.openbetaonderwijs.maatwerk.perf`), so a measurement no longer touches this PC's own Maatwerk.
 
-**Next action:** sub-task l, then `/step-finish`.
+**Next action:** `/step-finish`: the gate, the reviewer, the PR.
 
 ## Open questions
 
