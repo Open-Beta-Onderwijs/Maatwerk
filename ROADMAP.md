@@ -135,15 +135,6 @@ for later, without a milestone.
 
 ### Features and requests
 
-- _M6.1._ **RTTI-verloop: the dashed lines run through the percentages (user, 2026-12-28; M5 decision 200):** in the RTTI-analyse of a
-  toets. After the fix make the README image `rtti-analyse` again (`npm run readme:shots`).
-- _M6.1._ **Vraaganalyse says "1 punten" (user, 2026-12-28; M5 decision 200):** it should be "1 punt". After the fix make the README image
-  `vraaganalyse` again.
-- _M6.1._ **The Toetsoverzicht still has the browser's tooltip on an overwritten grade (review M5.12 n3):** Scores invoeren has that
-  of the app since M5.12 (M5 decision 197). `gradeCell` in `ui/src/modals/exam-overview/resultaten.ts`, with its own copy of the text.
-- _M6.1._ **The tooltip of an overwritten grade for the keyboard (review M5.12 m1; M5 decision 205):** Scores invoeren shows it only under the
-  pointer, not for the cell selected with the arrow keys. A screen reader does get the text.
-- _M6.1._ **An error toast can lie over the Opslaan button of a window (seen in M5.6, older):** it stays until it is closed.
 - _M7._ **An onderwerp or own domein back from the archive (M5.5):** no screen shows the archive. Now only loading the suggestion or
   copying again brings one back.
 - _M11._ **New wiskunde vmbo in the catalogue (user, 2026-12-25; M5 decision 81):** vakcode 1156, Staatscourant
@@ -172,10 +163,13 @@ for later, without a milestone.
 
 ### Platform, release and dependencies
 
-- _M6.1._ **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
-  optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
-  it; the two quick-xml advisories ignored in `deny.toml` (decision 214); the zbus advisory
-  ignored there until tauri-plugin-opener asks for zbus 6.9.0 (M5 decision 157). Look, and update only what is easy.
+- **Dependencies (55a.2),** looked at on 2026-12-31 (M6.1 h); look again at the next maintenance step:
+  - tauri-specta stays at rc.26 (newest rc.30, specta rc.29, still no stable release): every `Option` field becomes optional in the
+    bindings, so null handling changes all over the UI. Wait for 2.0.0.
+  - TypeScript stays at 6.0 (newest 7.1.2): typescript-eslint 8.79 supports it only below 6.1.
+  - The two quick-xml advisories stay ignored in `deny.toml` (decision 214): typst 0.15.1, hayagriva 0.10.1 and citationberg 0.7.0 are the newest and
+    still ask for quick-xml 0.38. Look at every typst update.
+  - Done: zbus 5.19.2 has the fix of RUSTSEC-2026-0724, and of two new advisories, so the exception is gone (M6 decision 39).
 - **X-03 Tauri 3** once 3.0 and its plugins are stable.
 - **X-11 rest: installer and updater**, and signing itself once the user has the certificates
   (CI is signing-ready since 55a).
@@ -191,11 +185,6 @@ for later, without a milestone.
 
 ### Robustness and performance
 
-- _M6.1._ **M3.2 n5:** a gast's list of opdrachten reads `school.json` once per opdracht
-  (`rights/access.rs` `may_read`); read it once per list.
-- _M6.1._ **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
-  they name different school years.
-- _M6.1._ **53b n4, n6:** Instellingen stays usable while Opslaan runs; quitting drops unsaved Instellingen (looks done: `quit-guard.ts` asks).
 - _M6.1._ **The speed of the tab Onderwerpen on a large folder (review M5.10 m4):** first `maatwerk-cli encrypt` has to write the version of the data
   folder into `config.json` (it writes 4) and `tools/perf/measure.mjs` has to look for `.login-group[data-group]`. The tab Opdrachten with onderwerpen (M5.8) was not measured on such a folder either.
 - _M6.1._ **M3.3 m4:** a change of vakken or combinations reads every year's files three times (the list, saving
@@ -203,8 +192,6 @@ for later, without a milestone.
 
 ### Code health
 
-- _M6.1._ **Comments that name `docs/notes/M5.*` (M5 close-out):** in 8 files (tests, goldens, `tools/eindtermen`); the notes are in
-  `docs/archive/M5/notes/` now.
 - _M6.1._ **Older review minors (phase 1 and steps 13-52):** the backlog sections not struck through in
   `docs/archive/phase-2/backlog.md`. Step 53 worked through that list (archived STATE, step 53)
   without striking every item, so most are done. One re-check; what is still true and worth it comes here, the rest is dropped.
@@ -228,6 +215,9 @@ Closed by M3: 55b.1 (raw error text in the UI), fewer CI runs per release (first
 Closed by M5: M5.1 did the cross-spawn update, M3.7 n1 (the draft release waits for the policy job), the badge in Scores invoeren and the
 flaky watcher test on macOS; M5.11 did the "—" in the Scoretabel, the rapporten of a whole jaarlaag (review M5.10 m1) and the archived
 onderwerpen with one name (review M5.10 m2, except the case of review M5.11 m1).
+Closed by M6: M6.1 did the dashed lines of the RTTI-verloop and "1 punt" (M5 decision 200), the tooltip of an overwritten grade in the
+Toetsoverzicht and by keyboard (review M5.12 n3 and m1), the error toast over Opslaan, M3.2 n5, M3.3 n1, 53b n4 and n6 (checked in the app), M1.1 n4
+and the comments that name the notes of M5.
 Dropped at the M3 close-out (user, 2026-12-24): the logo on the rapport and the watermark on
 opdrachten; they stay where they are (M3 decision 120).
 
@@ -246,8 +236,6 @@ with the code it touches; take a note out once it is done.
 - `crates/maatwerk-cli/`: `typst compile` has no time limit, and `render-serve` drops warnings in batch answers (developer tools only).
 - _M6.2._ `crates/maatwerk-core/src/validate.rs`: **54a n6:** Gegevenscontrole does not name a `berichten-gelezen/<id>.json` whose gebruiker was
   removed (an orphan read-state file).
-- _M6.1._ `ui/src/screens/instellingen.ts`, `ui/src/components/settings-menu.ts`: **M1.1 n4:** the demo hides items by their Dutch group label (`'Gegevens'`); a flag on
-  the item would survive a rename.
 - `ui/e2e/readme-shots.spec.ts` and its images: **M1.1 n6:** the README PNGs are not optimised (there is no PNG tool in the project).
 - _M6.5._ `tools/fixtures/generate.test.mjs`, `demo.test.mjs`: **M1.1 n7:** `npm test` generates the `demo` fixture twice; a shared temp tree
   halves it.

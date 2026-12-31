@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.1 started)
+Last updated: 2026-12-31 (M6.1 halfway: a to h done)
 Branch: `step/M6.1-maintenance`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -25,15 +25,41 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
 **Done**
 
 - The start. Baseline on 0c7a2a1f green: fmt, clippy, the Rust tests per package, lint, typecheck, `npm test`.
+- **a** (08567ce9, 6522f36c): the dashed lines of the RTTI-verloop stop at every percentage in their way.
+- **b** (be260907, a04d106f, 04d1e6f7): "1 punt", and the same for other counts of one; the README images `rtti-analyse` and `vraaganalyse`.
+- **c** (9067fa7f): the tooltip of an overwritten grade in the Toetsoverzicht, and in Scores invoeren for the cell of the arrow keys.
+- **d** (4ab5ccca): toasts stand above the buttons of a window and above the save bar of Instellingen.
+- **e** (cebf3b97): the school year turns over at midnight on the PC.
+- **f** (23e082dc, b8e38cb5): the menu and the tabs of Instellingen wait for Opslaan; the flag `needsFolder` for the demo. "Quitting drops unsaved
+  Instellingen" is struck: checked in the real app (the perf build of this branch, a synthetic folder, the real close of the window).
+- **g** (4ec8d098, 387bf8c3): `school.json` once per list; the notes of M5 by file name. In the three goldens only `description` changed.
+- **h** (5ffa904a): zbus 5.19.2 and zvariant 5.15.2; the rest stays, the reasons are in the `ROADMAP.md` intake, "Dependencies".
+- 4b67cd57 repairs `npm run typecheck`, which failed from be260907 on (a new test reached a build constant).
 
-**Not yet approved,** for the user's check at the PR: nothing yet.
+**Not yet approved,** for the user's check at the PR
 
-**Next action:** sub-task a.
+- The images before and after of a to d, and the two README images (not yet seen by the user when this was written).
+- The ARIA snapshot `modal-overzicht-vraaganalyse`: "II7 1 punten" became "II7 1 punt", nothing else.
+- Provisional choices, all easy to change:
+  1. a: the line is cut around a percentage (no halo, no moved labels). With less than about 40 px per toets a flat piece of line disappears.
+  2. b: the singular also in lists, filters and messages ("1 opdracht van 8").
+  3. c: the tooltip in the Toetsoverzicht leaves out how to change the grade, and Tab stops at overwritten grades.
+  4. c: the tooltip by keyboard in Scores invoeren stays until the pointer moves or another cell is selected.
+  5. d: all toasts move up above the buttons, not only errors.
+  6. f: leaving waits for the save at most 8 seconds, then it asks as before; a failed save asks too.
+
+**Gotchas**
+
+- `target/perf/release/maatwerk.exe` is a perf build of this branch (up to 4b67cd57), ready for j. `target/release/maatwerk.exe` is still that of 1.5.0.
+- A folder of `maatwerk-cli encrypt` opens only after `schema_version` in its `config.json` is set to 5 by hand (sub-task i), and every file counts as
+  changed outside Maatwerk.
+- `tools/perf/measure.mjs` writes the last login into the `session.json` of this PC's own Maatwerk: copy it first and put it back.
+- With 18 toetsen the badges under the RTTI-verloop overlap; older, not in the intake yet (a question to the user at the PR).
+
+**Next action:** sub-task i (the measuring tools), then j, k and l. Read `docs/perf.md` for j.
 
 ## Open questions
 
-- **Re-check on every update of `tauri-plugin-opener`:** the exception for zbus (RUSTSEC-2026-0724) in `deny.toml` goes once the plugin asks for zbus 6.9.0 or
-  later (M6 decision 39).
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 
