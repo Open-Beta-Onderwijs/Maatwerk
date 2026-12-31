@@ -30,6 +30,9 @@ import { REMOTE_FLASH_COLOR, REMOTE_FLASH_MS } from './session';
 /** The N-term with one mark: the box in the header as it always was. */
 const NTERM_ID = 'sc-nterm';
 
+/** Of two marks the good one still counts (M6 decision 75). */
+const KAPOT_UITLEG = 'Een cijfer kan daardoor ontbreken.';
+
 const heeftBalk = (k: NormKeuze) => !!k.methode && (!!k.apart || VELDEN[k.methode].length > 1);
 /** Shown and not to be changed: a gast, or a norm that the users cannot choose yet (decision 66). */
 const opSlot = (exam: Exam) => Store.isGast() || (!!exam.norm && !keuzesOpen());
@@ -68,8 +71,7 @@ const slotTitel = (exam: Exam) => (exam.norm && !keuzesOpen() ? ` title="${LATER
 /** In the header, where the N-term always was. */
 export function normKopHtml(exam: Exam): string {
   const k = normKeuze(exam);
-  if (!k.methode)
-    return `<span class="sc-nterm" title="Er is geen cijfer. Kies de cijferbepaling opnieuw in Toets bewerken.">${normKort(k)}</span>`;
+  if (!k.methode) return `<span class="sc-nterm" title="${KAPOT_UITLEG}">${normKort(k)}</span>`;
   if (!heeftBalk(k))
     return `<span class="sc-nterm"${slotTitel(exam)}>${METHODEN[k.methode]}
         ${velden(k, null, opSlot(exam), true)}
@@ -131,16 +133,25 @@ export function wireNorm(root: HTMLElement, exam: Exam, o: NormOpties): (after: 
   };
   teksten(exam);
 
+  /** Values of which the save still runs: `active` does not have them yet (review M6.3 M1). */
+  const gevraagd = new Map<HTMLElement, number>();
   const bewaar = async (sp: HTMLElement) => {
     const active = o.active();
     if (!active || opSlot(active)) return;
+    const val = spinnerValue(sp);
+    if (val === (gevraagd.get(sp) ?? waardeVan(normKeuze(active), plekVan(sp)))) return;
+    gevraagd.set(sp, val);
+    try {
+      await schrijf(sp, active, val);
+    } finally {
+      if (gevraagd.get(sp) === val) gevraagd.delete(sp);
+    }
+  };
+  const schrijf = async (sp: HTMLElement, active: Exam, val: number) => {
     if (sp.id === NTERM_ID) {
       if (!(await saveNTerm(sp, active, (v) => Store.setExamNTerm(active.id, v, o.year)))) return;
     } else {
       const plek = plekVan(sp);
-      const before = waardeVan(normKeuze(active), plek);
-      const val = spinnerValue(sp);
-      if (val === before) return;
       const save = (v: number) => Store.setExamNormWaarde(active.id, plek, v, o.year);
       const terug = () => toon(sp, waardeVan(normKeuze(active), plek));
       if (!(await saveWaarde(sp, save, terug, reportSave))) return;

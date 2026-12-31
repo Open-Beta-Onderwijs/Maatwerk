@@ -343,6 +343,23 @@ test.describe('two marks', () => {
     expect((await exam(page)).norm).toEqual(CESUUR);
   });
 
+  test('there and back while the first save still runs: the field, the exam and the grades agree', async ({
+    page,
+  }) => {
+    const [a] = await start(page, { norm: CESUUR }, undefined, ([x]) => ({
+      [x!]: { scores: { [ID]: { q1: 20, q2: 0 } } },
+    }));
+    await page.locator('#sc-norm-knop').click();
+    await withMock(page, (m) => m.slowWrites(400));
+    await page.getByRole('button', { name: 'Vwo Percentage hoger' }).click();
+    await page.getByRole('button', { name: 'Vwo Percentage lager' }).click();
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('textbox', { name: 'Vwo Percentage' })).toHaveValue('60%');
+    expect((await exam(page)).norm).toEqual(CESUUR);
+    await expect(page.locator('#sc-norm-knop')).toContainText('vwo 60%');
+    await expect(cell(page, await rij(page, a!, 0), C.vwo)).toHaveText('4,8');
+  });
+
   test('a colleague changes a value: in place; another cijferbepaling: again', async ({ page }) => {
     const [a] = await start(page, { norm: CESUUR }, undefined, ([x]) => ({
       [x!]: { scores: { [ID]: { q1: 20, q2: 0 } } },
@@ -579,6 +596,22 @@ test.describe('a student in two groepen of one toets', () => {
     await saved(page);
     expect((await record(page, a!)).scores?.[ID]).toEqual({ q1: 11, q2: 16 });
   });
+
+  for (const toets of ['Escape', 'Enter'])
+    test(`a colleague changes the cell that is open; ${toets} without a change`, async ({
+      page,
+    }) => {
+      const [a] = await start(page, {}, TWEE, begin);
+      const [een, twee] = [await rij(page, a!, 0), await rij(page, a!, 1)];
+      await select(page, een, C.q1);
+      await page.keyboard.press('F2');
+      await collega(page, scoreFile(a!), { scores: { [ID]: { q1: 11, q2: 16 } } });
+      await expect(cell(page, twee, C.q1, 1)).toHaveText('11');
+      await page.keyboard.press(toets);
+      await expect(cell(page, een, C.q1)).toHaveText('11');
+      await expect(cell(page, een, C.totaal)).toHaveText('27 / 40');
+      expect((await record(page, a!)).scores?.[ID]).toEqual({ q1: 11, q2: 16 });
+    });
 
   test('a save that failed is marked in both rows, and retried from the other', async ({
     page,

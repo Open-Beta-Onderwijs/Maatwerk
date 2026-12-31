@@ -118,6 +118,18 @@ export function createGroupGrid(
   // Cells recently changed by someone else ("row:col" -> time the flash ends).
   const flashUntil = new Map<string, number>();
 
+  // A colleague changed the cell with the open editor: the row takes it when the editor closes, so
+  // that it says what the file and the student's row in another group say (review M6.3 m1).
+  let missed = false;
+  function onEditEnd(row: number): void {
+    const student = students[row];
+    if (!missed || !student) return;
+    missed = false;
+    void Store.getStudentScores(student.id, year, subject).then((rec) =>
+      applyRemoteRecord(String(student.id), rec),
+    );
+  }
+
   // Apply a score file saved by another teacher to this student's row.
   function applyRemoteRecord(studentId: string, rec: ScoreRecord | null): void {
     const row = students.findIndex((st) => String(st.id) === String(studentId));
@@ -125,7 +137,11 @@ export function createGroupGrid(
     const examScores = rec?.scores?.[exam.id] ?? {};
     const obsIds = rec?.observations?.[exam.id] ?? [];
     const editing = grid.getEditingCell();
-    const isEditing = (col: number) => !!editing && editing[0] === row && editing[1] === col;
+    const isEditing = (col: number) => {
+      const open = !!editing && editing[0] === row && editing[1] === col;
+      missed ||= open;
+      return open;
+    };
     let changed = false;
     // An unsaved cell (its save failed) is replaced only by a value the colleague's file has
     // for it (3b n4); a file without one keeps the teacher's input and its mark, so the footer
@@ -520,6 +536,7 @@ export function createGroupGrid(
       columns[col]?.render(td, row, col, value);
     },
     onChange: onGridChange,
+    onEditEnd,
     onSelect(row, col) {
       const student = row < summaryIdx ? students[row] : undefined;
       if (student) {

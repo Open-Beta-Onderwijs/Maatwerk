@@ -24,8 +24,8 @@ import { esc } from '../utils/html';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import { stepper } from './exam-fields';
 
-const KAPOT =
-  'De cijferbepaling van deze toets is beschadigd: er is geen cijfer. Kies hierboven opnieuw.';
+// Of two marks the good one still counts (M6 decision 75).
+const KAPOT = 'De cijferbepaling van deze toets is beschadigd. Een cijfer kan daardoor ontbreken.';
 
 /** A choice as buttons; `reden` per value: it cannot be chosen, and why. */
 export function keuzeKnoppen(
@@ -122,7 +122,7 @@ export function wireNormBlok(root: ParentNode, o: NormBlokOpties): NormBlokContr
     const kan = keuze.apart ?? o.niveaus();
     const dicht = (nu: boolean) => ((o.open && !vast) || nu ? null : LATER);
     const lijnen = !keuze.methode
-      ? `<p class="norm-blok__uit">${KAPOT}</p>`
+      ? `<p class="norm-blok__uit">${KAPOT}${vast ? '' : ' Kies hierboven opnieuw.'}</p>`
       : marks(keuze)
           .map(
             ({ niveau }) => `<div class="norm-blok__lijn" data-niveau="${niveau ?? ''}">

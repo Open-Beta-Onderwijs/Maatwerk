@@ -43,8 +43,6 @@ export interface TaxonomieOpties {
 export interface TaxonomieControls {
   read(): TaxonomieKeuze | null;
   refresh(): void;
-  /** Whether it was chosen by hand. */
-  gekozen(): boolean;
 }
 
 export function wireTaxonomie(root: ParentNode, o: TaxonomieOpties): TaxonomieControls {
@@ -83,5 +81,5 @@ export function wireTaxonomie(root: ParentNode, o: TaxonomieOpties): TaxonomieCo
     veld.querySelector<HTMLElement>(`[data-v="${keuze}"]`)?.focus();
   });
   refresh();
-  return { read: () => nu, refresh, gekozen: () => zelf };
+  return { read: () => nu, refresh };
 }

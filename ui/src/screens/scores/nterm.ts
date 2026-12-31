@@ -30,7 +30,7 @@ export async function saveWaarde(
 
 /**
  * Saves the N-term shown in `sp` for `active`. True when it was saved and `active.n_term` holds
- * it (the caller recomputes the rows); false when nothing changed or the save was refused.
+ * it (the caller recomputes the rows); false when the save was refused.
  */
 export async function saveNTerm(
   sp: HTMLElement,
@@ -39,8 +39,9 @@ export async function saveNTerm(
   report: (error: unknown) => void = reportSave,
 ): Promise<boolean> {
   const val = spinnerValue(sp);
-  const before = active.n_term ?? 1;
-  if (!(await saveWaarde(sp, save, () => setSpinnerValue(sp, before), report))) return false;
+  // Of now: an earlier save can have succeeded meanwhile.
+  const terug = () => setSpinnerValue(sp, active.n_term ?? 1);
+  if (!(await saveWaarde(sp, save, terug, report))) return false;
   active.n_term = val;
   return true;
 }
