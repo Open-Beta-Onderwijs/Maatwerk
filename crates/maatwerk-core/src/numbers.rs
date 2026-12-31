@@ -6,6 +6,7 @@
 pub mod compute;
 pub mod format;
 pub mod load;
+pub mod niveaus;
 
 pub use compute::VakNumbers;
 pub(crate) use compute::compute;

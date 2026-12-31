@@ -5,6 +5,7 @@
 // formats these values (decimal comma, fixed decimals), it computes no grade number itself.
 
 import type { AverageFormat, Histogram, Stats, Trend } from './statistics';
+import type { Niveau } from './types';
 
 /** A student average as shown (decisions 91-93). */
 export interface Shown {
@@ -24,6 +25,7 @@ export interface NumbersBar {
   diagnostic: boolean;
 }
 
+/** Of two marks the ordinary fields hold the lower one that counts; `perNiveau` holds both. */
 export interface StudentNumbers {
   /** Years 4-6, on the vmbo 3-6. */
   upper: boolean;
@@ -34,6 +36,19 @@ export interface StudentNumbers {
   trend: Trend | null;
   /** Only for upper-school students and members of an upper-school group. */
   se: Shown | null;
+  /** For a student with two averages (M6 decision 76): one per level, the lower first. */
+  perNiveau?: StudentNiveau[];
+}
+
+interface StudentNiveau extends VakNiveau {
+  results: Record<string, number>;
+  bars: NumbersBar[];
+}
+
+interface VakNiveau {
+  niveau: Niveau;
+  average: Shown | null;
+  trend: Trend | null;
 }
 
 /** One exam card: an attempt, or a Verzamelkaart. */
@@ -45,6 +60,12 @@ export interface ExamNumbers {
   histogram: Histogram;
   /** Observatie id -> number of students. */
   obs: Record<string, number>;
+  /** For a toets with two marks: per mark, over the students who get it (M6 decision 83). */
+  perNiveau?: ExamNiveau[];
+}
+
+export interface ExamNiveau extends Pick<ExamNumbers, 'grades' | 'stats' | 'histogram'> {
+  niveau: Niveau;
 }
 
 export interface GroupNumbers {
@@ -55,6 +76,8 @@ export interface GroupNumbers {
   yearHistogram: Histogram | null;
   /** The same of the SE averages. */
   seHistogram: Histogram | null;
+  /** For a class of two levels in a year with a toets with two marks. */
+  perNiveau?: ({ niveau: Niveau } & Pick<GroupNumbers, 'year' | 'yearHistogram'>)[];
 }
 
 /**
@@ -65,6 +88,7 @@ export interface PerVakNumbers {
   average: Shown | null;
   trend: Trend | null;
   se: Shown | null;
+  perNiveau?: VakNiveau[];
 }
 
 export interface Formats {

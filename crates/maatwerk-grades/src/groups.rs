@@ -52,6 +52,12 @@ fn two_highest(niveaus: impl IntoIterator<Item = Niveau>) -> Vec<Niveau> {
     out
 }
 
+/// The levels of a class or a student with these schoolsoorten, the lower first.
+pub fn schoolsoort_niveaus(schoolsoorten: &[String]) -> Vec<Niveau> {
+    let known = schoolsoorten.iter();
+    two_highest(known.filter_map(|s| Niveau::of_schoolsoort(s)))
+}
+
 /// The levels of a student for one vak and school year, the lower first: those of all the student's
 /// classes in `groups`; without a class, or when no class has a known level, those of the student's
 /// own `schoolsoort`. Empty when that says nothing either: then every mark counts.
@@ -62,16 +68,14 @@ pub fn student_niveaus<'a>(
     schoolsoort: &[String],
     groups: impl IntoIterator<Item = &'a Group>,
 ) -> Vec<Niveau> {
-    let niveaus =
-        |soorten: &[String]| two_highest(soorten.iter().filter_map(|s| Niveau::of_schoolsoort(s)));
     let own: Vec<String> = groups
         .into_iter()
         .filter(|g| g.student_ids.iter().any(|id| id == student_id))
         .flat_map(|g| g.schoolsoort.iter().cloned())
         .collect();
-    let of_classes = niveaus(&own);
+    let of_classes = schoolsoort_niveaus(&own);
     if of_classes.is_empty() {
-        niveaus(schoolsoort)
+        schoolsoort_niveaus(schoolsoort)
     } else {
         of_classes
     }

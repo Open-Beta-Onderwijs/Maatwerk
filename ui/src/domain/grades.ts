@@ -8,6 +8,7 @@ import { forGrading } from './po';
 import type {
   EenNorm,
   Exam,
+  Niveau,
   Override,
   PoGrading,
   PoLine,
@@ -43,6 +44,16 @@ export interface NiveauStand extends Points {
   pct: RttiPct;
 }
 
+/** One mark of a toets with two of them (M6 decision 50). */
+interface Cijfer {
+  niveau: Niveau;
+  grade: number | null;
+  calculatedGrade: number | null;
+  overridden: boolean;
+  overrideStale: boolean;
+}
+
+/** Of two marks, `grade` up to `overrideStale` are those of the lower level. */
 export interface Results {
   scored: number;
   normalMax: number;
@@ -55,6 +66,8 @@ export interface Results {
   overridden: boolean;
   /** The calculated grade changed since the override was set. */
   overrideStale: boolean;
+  /** Both marks, the lower level first; absent with one. */
+  cijfers?: [Cijfer, Cijfer];
   /** The levels of OBIT or Bloom; empty for Geen and a PO, absent with RTTI: {@link niveausOf}. */
   niveaus?: NiveauStand[];
   /** The four of RTTI: 'NVT' for a toets with another taxonomie. */

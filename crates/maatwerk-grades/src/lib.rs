@@ -34,7 +34,10 @@ pub use grade::{
     Cijfer, Mark, NormInfo, Results, RttiPct, calc_grade, calc_results, calc_results_with,
     exam_results, norm_graph, norm_info,
 };
-pub use groups::{average_niveaus, exam_niveaus, niveau_seen_as, student_group, student_niveaus};
+pub use groups::{
+    average_niveaus, exam_niveaus, niveau_seen_as, schoolsoort_niveaus, student_group,
+    student_niveaus,
+};
 pub use model::{
     Exam, Group, Override, PoGrading, PoLine, Question, QuestionKind, ScoreRecord, ScoreValue,
     score_points,

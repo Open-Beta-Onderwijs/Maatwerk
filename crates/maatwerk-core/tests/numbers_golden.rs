@@ -17,8 +17,10 @@ use maatwerk_core::storage::Storage;
 use maatwerk_core::vault::Kek;
 use serde_json::{Value, json};
 
-fn golden() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/numbers")
+fn golden(dir: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(dir)
 }
 
 fn copy_dir(from: &Path, to: &Path) {
@@ -71,15 +73,25 @@ fn diff(path: &str, expected: &Value, actual: &Value, out: &mut Vec<String>) {
 
 #[test]
 fn numbers_match_the_golden_at_every_format() {
+    check(&golden("numbers"));
+}
+
+/// Two marks and the other cijferbepalingen (M6).
+#[test]
+fn numbers_with_two_marks_match_their_golden() {
+    check(&golden("numbers-beoordeling"));
+}
+
+fn check(golden: &Path) {
     let mut checked = 0;
-    for case in fs::read_dir(golden().join("expected")).unwrap() {
+    for case in fs::read_dir(golden.join("expected")).unwrap() {
         let case = case.unwrap().path();
         let name = case.file_name().unwrap().to_string_lossy().into_owned();
         let (r, se) = name.split_once('-').unwrap();
 
         let tmp = tempfile::tempdir().unwrap();
         let data = tmp.path().join("data");
-        copy_dir(&golden().join("data"), &data);
+        copy_dir(&golden.join("data"), &data);
         let settings = data.join("instellingen.json");
         let mut inst: Value =
             serde_json::from_str(&fs::read_to_string(&settings).unwrap()).unwrap();

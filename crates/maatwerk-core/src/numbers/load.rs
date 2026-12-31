@@ -37,6 +37,8 @@ pub struct Student {
     pub id: String,
     /// [`is_upper`] of [`student_jaarlaag`] and the student's schoolsoorten.
     pub upper: bool,
+    /// The levels of a student without a class (M6 decision 82).
+    pub schoolsoorten: Vec<String>,
 }
 
 /// `Number(x)` of the UI for a jaarlaag: a number, or a trimmed numeric string; empty is 0.
@@ -172,8 +174,13 @@ pub(crate) fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student
         .iter()
         .filter_map(|s| {
             let id = text_of(s, "id")?.to_owned();
-            let upper = is_upper(Some(&student_jaarlaag(s)), &text_list(s.get("schoolsoort")));
-            Some(Student { id, upper })
+            let schoolsoorten = text_list(s.get("schoolsoort"));
+            let upper = is_upper(Some(&student_jaarlaag(s)), &schoolsoorten);
+            Some(Student {
+                id,
+                upper,
+                schoolsoorten,
+            })
         })
         .collect())
 }

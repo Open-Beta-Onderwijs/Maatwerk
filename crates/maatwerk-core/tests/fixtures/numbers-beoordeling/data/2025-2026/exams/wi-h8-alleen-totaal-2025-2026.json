@@ -1,0 +1,58 @@
+{
+  "id": "wi-h8-alleen-totaal-2025-2026",
+  "title": "H8 Alleen totaal",
+  "subject": "wi",
+  "vakken": [
+    "x-wisob"
+  ],
+  "jaarlaag": "2",
+  "schoolsoort": [
+    "Havo",
+    "Vwo"
+  ],
+  "kind": "toets",
+  "diagnostic": false,
+  "n_term": 1,
+  "norm": {
+    "methode": "goed",
+    "punten": 4
+  },
+  "weging": 1,
+  "periode": "4",
+  "type": "regular",
+  "structureMode": "total",
+  "questions": [
+    {
+      "id": "P",
+      "max_points": 40,
+      "rtti": "",
+      "kind": "normal"
+    },
+    {
+      "id": "B",
+      "max_points": 2,
+      "rtti": "",
+      "kind": "bonus"
+    },
+    {
+      "id": "D",
+      "max_points": 0,
+      "rtti": "",
+      "kind": "diag"
+    }
+  ],
+  "obs_ids": [],
+  "_meta": {
+    "rev": 1,
+    "createdBy": "gebr-1756713700001",
+    "createdAt": "2025-10-13T08:00:00.000Z",
+    "updatedBy": "gebr-1756713700001",
+    "updatedAt": "2025-10-14T08:00:00.000Z"
+  },
+  "groepen": [
+    "2hv-wis-2025-2026",
+    "2h-wis-2025-2026",
+    "2v-wis-2025-2026"
+  ],
+  "volgnummer": 208
+}

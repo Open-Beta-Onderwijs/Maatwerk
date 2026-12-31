@@ -1,0 +1,178 @@
+{
+  "students": [
+    {
+      "id": "916001",
+      "voornaam": "Fleur",
+      "tussenvoegsel": "",
+      "achternaam": "Eshuis",
+      "stamklas": "2hv",
+      "geslacht": "V",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo",
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916002",
+      "voornaam": "Dora",
+      "tussenvoegsel": "",
+      "achternaam": "Feenstra",
+      "stamklas": "2hv",
+      "geslacht": "V",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo",
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916003",
+      "voornaam": "Bente",
+      "tussenvoegsel": "van",
+      "achternaam": "Cools",
+      "stamklas": "2hv",
+      "geslacht": "M",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo",
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916004",
+      "voornaam": "Casper",
+      "tussenvoegsel": "",
+      "achternaam": "Dijkgraaf",
+      "stamklas": "2hv",
+      "geslacht": "X",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo",
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916005",
+      "voornaam": "Dora",
+      "tussenvoegsel": "",
+      "achternaam": "Feenstra",
+      "stamklas": "2hv",
+      "geslacht": "M",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo",
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916006",
+      "voornaam": "Guus",
+      "tussenvoegsel": "",
+      "achternaam": "Dijkgraaf",
+      "stamklas": "2hv",
+      "geslacht": "X",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo",
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916007",
+      "voornaam": "Ezra",
+      "tussenvoegsel": "",
+      "achternaam": "Eshuis",
+      "stamklas": "2h",
+      "geslacht": "X",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo"
+      ]
+    },
+    {
+      "id": "916008",
+      "voornaam": "Bente",
+      "tussenvoegsel": "",
+      "achternaam": "Feenstra",
+      "stamklas": "2h",
+      "geslacht": "M",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo"
+      ]
+    },
+    {
+      "id": "916009",
+      "voornaam": "Ivo",
+      "tussenvoegsel": "",
+      "achternaam": "Eshuis",
+      "stamklas": "2h",
+      "geslacht": "V",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo"
+      ]
+    },
+    {
+      "id": "916010",
+      "voornaam": "Ezra",
+      "tussenvoegsel": "",
+      "achternaam": "Eshuis",
+      "stamklas": "2h",
+      "geslacht": "V",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Havo"
+      ]
+    },
+    {
+      "id": "916011",
+      "voornaam": "Ivo",
+      "tussenvoegsel": "van",
+      "achternaam": "Eshuis",
+      "stamklas": "2v",
+      "geslacht": "V",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916012",
+      "voornaam": "Bente",
+      "tussenvoegsel": "",
+      "achternaam": "Eshuis",
+      "stamklas": "2v",
+      "geslacht": "X",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916013",
+      "voornaam": "Abel",
+      "tussenvoegsel": "",
+      "achternaam": "Bergsma",
+      "stamklas": "2v",
+      "geslacht": "M",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Vwo"
+      ]
+    },
+    {
+      "id": "916014",
+      "voornaam": "Guus",
+      "tussenvoegsel": "",
+      "achternaam": "Dijkgraaf",
+      "stamklas": "2v",
+      "geslacht": "M",
+      "jaarlaag": "2",
+      "schoolsoort": [
+        "Vwo"
+      ]
+    }
+  ]
+}

@@ -15,7 +15,7 @@ import {
   type TaxonomieMetNiveaus,
 } from './grades';
 import { forGrading } from './po';
-import type { Exam, Group, Question, QuestionScores, ScoreRecord } from './types';
+import type { Exam, Group, Niveau, Question, QuestionScores, ScoreRecord } from './types';
 
 export interface Stats {
   n: number;
@@ -68,9 +68,15 @@ export const scorePoints = (value: unknown, max: number): number | null =>
 export const statsOfAverages = (averages: number[], fmt?: AverageFormat): Stats | null =>
   coreCall('statsOfAverages', averages, fmt ?? null);
 
-/** The weighted year average over one year's tests, unrounded (decision 9). */
-export const yearAverage = (exams: Exam[], rec: ScoreRecord | null | undefined): number | null =>
-  coreCall('yearAverage', exams.map(forGrading), recordFor(rec, exams));
+/**
+ * The weighted year average over one year's tests, unrounded (decision 9). `niveau`: the level whose
+ * marks count (M6 decision 76), here and below; absent: of two marks the lower level.
+ */
+export const yearAverage = (
+  exams: Exam[],
+  rec: ScoreRecord | null | undefined,
+  niveau?: Niveau,
+): number | null => coreCall('yearAverage', exams.map(forGrading), recordFor(rec, exams), niveau);
 
 /** The SE average over a student's history of all years, unrounded (decision 10). */
 export const seAverage = (history: HistoryEntry[], exams: Exam[]): number | null =>
@@ -87,11 +93,13 @@ export const seAverage = (history: HistoryEntry[], exams: Exam[]): number | null
 export const yearAverageMany = (
   exams: Exam[],
   recs: readonly (ScoreRecord | null | undefined)[],
+  niveaus?: readonly (Niveau | undefined)[],
 ): (number | null)[] =>
   coreCall(
     'yearAverageMany',
     exams.map(forGrading),
     recs.map((rec) => recordFor(rec, exams)),
+    niveaus,
   );
 
 /**
@@ -373,17 +381,21 @@ export const trend = (
   exams: Exam[],
   rec: ScoreRecord | null | undefined,
   fmt?: AverageFormat,
-): Trend | null => coreCall('trend', exams.map(forGrading), recordFor(rec, exams), fmt ?? null);
+  niveau?: Niveau,
+): Trend | null =>
+  coreCall('trend', exams.map(forGrading), recordFor(rec, exams), fmt ?? null, niveau);
 
 /** `trend` for many students at once (decision 40 of M1.1). */
 export const trendMany = (
   exams: Exam[],
   recs: readonly (ScoreRecord | null | undefined)[],
   fmt?: AverageFormat,
+  niveaus?: readonly (Niveau | undefined)[],
 ): (Trend | null)[] =>
   coreCall(
     'trendMany',
     exams.map(forGrading),
     recs.map((rec) => recordFor(rec, exams)),
     fmt ?? null,
+    niveaus,
   );

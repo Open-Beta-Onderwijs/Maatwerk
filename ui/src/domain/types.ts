@@ -13,7 +13,7 @@ export type QuestionKind = 'normal' | 'bonus' | 'diag';
 export type OpgeslagenTaxonomie = 'obit' | 'bloom' | 'geen';
 
 /** A level with its own mark (1.6); `vmbo` is the vmbo level of the toets, `vwo` also gymnasium. */
-type Niveau = 'vmbo' | 'havo' | 'vwo';
+export type Niveau = 'vmbo' | 'havo' | 'vwo';
 
 /** The values of a cijferbepaling, per `methode` (1.6). */
 interface NormWaarden {

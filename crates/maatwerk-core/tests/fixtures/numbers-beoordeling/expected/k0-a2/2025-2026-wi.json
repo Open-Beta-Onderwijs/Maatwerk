@@ -1,0 +1,2762 @@
+{
+  "year": "2025-2026",
+  "vak": "wi",
+  "formats": {
+    "r": {
+      "methode": "afkappen",
+      "decimalen": 0
+    },
+    "se": {
+      "methode": "afronden",
+      "decimalen": 2
+    }
+  },
+  "students": {
+    "916001": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 6.0,
+        "wi-h2-obit-2025-2026": 7.9,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 5.0,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 5.8,
+        "wi-h5-fout-per-punt-2025-2026": 8.1,
+        "wi-h6-twee-cijfers-2025-2026": 7.0,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 8.2,
+        "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.1,
+        "wi-h8-alleen-totaal-2025-2026": 4.9
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 6.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 7.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 5.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 5.8,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 8.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 7.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 8.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 4.9,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 6.655555555555555,
+        "shown": 6.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 4.9,
+        "average": 6.0,
+        "d": -1.1,
+        "level": "strongDown"
+      },
+      "se": null,
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 6.0,
+            "wi-h2-obit-2025-2026": 7.9,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 5.0,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 5.8,
+            "wi-h5-fout-per-punt-2025-2026": 8.1,
+            "wi-h6-twee-cijfers-2025-2026": 7.0,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 8.2,
+            "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.1,
+            "wi-h8-alleen-totaal-2025-2026": 4.9
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 6.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 7.9,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 5.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 5.8,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 8.1,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 7.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 8.2,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 4.9,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 6.655555555555555,
+            "shown": 6.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 4.9,
+            "average": 6.0,
+            "d": -1.1,
+            "level": "strongDown"
+          }
+        },
+        {
+          "niveau": "vwo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 6.0,
+            "wi-h2-obit-2025-2026": 7.9,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 5.0,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 5.8,
+            "wi-h5-fout-per-punt-2025-2026": 8.1,
+            "wi-h6-twee-cijfers-2025-2026": 7.6,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.8,
+            "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.1,
+            "wi-h8-alleen-totaal-2025-2026": 4.9
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 6.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 7.9,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 5.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 5.8,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 8.1,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 7.8,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 4.9,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 6.744444444444444,
+            "shown": 6.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 4.9,
+            "average": 6.0,
+            "d": -1.1,
+            "level": "strongDown"
+          }
+        }
+      ]
+    },
+    "916002": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 7.5,
+        "wi-h2-obit-2025-2026": 6.2,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 8.3,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 6.5,
+        "wi-h5-fout-per-punt-2025-2026": 6.3,
+        "wi-h6-twee-cijfers-2025-2026": 6.5,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 6.0,
+        "wi-h8-alleen-totaal-2025-2026": 6.9
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 7.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 6.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 8.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 6.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 6.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 6.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 6.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 6.9,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 6.744444444444444,
+        "shown": 6.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 6.9,
+        "average": 6.0,
+        "d": 0.9,
+        "level": "slightUp"
+      },
+      "se": null,
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 7.5,
+            "wi-h2-obit-2025-2026": 6.2,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 8.3,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 6.5,
+            "wi-h5-fout-per-punt-2025-2026": 6.3,
+            "wi-h6-twee-cijfers-2025-2026": 6.5,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 6.0,
+            "wi-h8-alleen-totaal-2025-2026": 6.9
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 7.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 6.2,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 8.3,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 6.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 6.3,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 6.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 6.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 6.9,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 6.744444444444444,
+            "shown": 6.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 6.9,
+            "average": 6.0,
+            "d": 0.9,
+            "level": "slightUp"
+          }
+        },
+        {
+          "niveau": "vwo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 7.5,
+            "wi-h2-obit-2025-2026": 6.2,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 8.3,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 6.5,
+            "wi-h5-fout-per-punt-2025-2026": 6.3,
+            "wi-h6-twee-cijfers-2025-2026": 5.5,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 6.0,
+            "wi-h8-alleen-totaal-2025-2026": 6.9
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 7.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 6.2,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 8.3,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 6.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 6.3,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 5.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 6.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 6.9,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 6.522222222222222,
+            "shown": 6.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 6.9,
+            "average": 6.0,
+            "d": 0.9,
+            "level": "slightUp"
+          }
+        }
+      ]
+    },
+    "916003": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 7.6,
+        "wi-h2-obit-2025-2026": 8.4,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 4.9,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 7.1,
+        "wi-h5-fout-per-punt-2025-2026": 6.5,
+        "wi-h6-twee-cijfers-2025-2026": 8.4,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 6.2,
+        "wi-h8-alleen-totaal-2025-2026": 5.4
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 7.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 8.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 4.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 7.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 6.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 8.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 6.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 5.4,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 6.988888888888889,
+        "shown": 6.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 5.4,
+        "average": 6.0,
+        "d": -0.6,
+        "level": "slightDown"
+      },
+      "se": null,
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 7.6,
+            "wi-h2-obit-2025-2026": 8.4,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 4.9,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 7.1,
+            "wi-h5-fout-per-punt-2025-2026": 6.5,
+            "wi-h6-twee-cijfers-2025-2026": 8.4,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 6.2,
+            "wi-h8-alleen-totaal-2025-2026": 5.4
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 8.4,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 4.9,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 7.1,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 6.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 8.4,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 6.2,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 5.4,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 6.988888888888889,
+            "shown": 6.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 5.4,
+            "average": 6.0,
+            "d": -0.6,
+            "level": "slightDown"
+          }
+        },
+        {
+          "niveau": "vwo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 7.6,
+            "wi-h2-obit-2025-2026": 8.4,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 4.9,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 7.1,
+            "wi-h5-fout-per-punt-2025-2026": 6.5,
+            "wi-h6-twee-cijfers-2025-2026": 8.0,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 5.8,
+            "wi-h8-alleen-totaal-2025-2026": 5.4
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 8.4,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 4.9,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 7.1,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 6.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 8.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 5.8,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 5.4,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 6.855555555555555,
+            "shown": 6.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 5.4,
+            "average": 6.0,
+            "d": -0.6,
+            "level": "slightDown"
+          }
+        }
+      ]
+    },
+    "916004": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 8.1,
+        "wi-h2-obit-2025-2026": 7.0,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 5.0,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 5.6,
+        "wi-h5-fout-per-punt-2025-2026": 7.9,
+        "wi-h6-twee-cijfers-2025-2026": 6.5,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.7,
+        "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 5.8,
+        "wi-h8-alleen-totaal-2025-2026": 7.8
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 8.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 7.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 5.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 5.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 7.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 6.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 7.7,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 7.8,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 6.9,
+        "shown": 6.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 7.8,
+        "average": 6.0,
+        "d": 1.8,
+        "level": "strongUp"
+      },
+      "se": null,
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 8.1,
+            "wi-h2-obit-2025-2026": 7.0,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 5.0,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 5.6,
+            "wi-h5-fout-per-punt-2025-2026": 7.9,
+            "wi-h6-twee-cijfers-2025-2026": 6.5,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.7,
+            "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 5.8,
+            "wi-h8-alleen-totaal-2025-2026": 7.8
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 8.1,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 7.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 5.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 5.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 7.9,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 6.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 7.7,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 7.8,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 6.9,
+            "shown": 6.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 7.8,
+            "average": 6.0,
+            "d": 1.8,
+            "level": "strongUp"
+          }
+        },
+        {
+          "niveau": "vwo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 8.1,
+            "wi-h2-obit-2025-2026": 7.0,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 5.0,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 5.6,
+            "wi-h5-fout-per-punt-2025-2026": 7.9,
+            "wi-h6-twee-cijfers-2025-2026": 5.6,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.3,
+            "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 5.8,
+            "wi-h8-alleen-totaal-2025-2026": 7.8
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 8.1,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 7.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 5.0,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 5.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 7.9,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 5.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 7.3,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 7.8,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 6.655555555555555,
+            "shown": 6.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 7.8,
+            "average": 6.0,
+            "d": 1.8,
+            "level": "strongUp"
+          }
+        }
+      ]
+    },
+    "916005": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 8.1,
+        "wi-h2-obit-2025-2026": 7.6,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 5.2,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 6.5,
+        "wi-h5-fout-per-punt-2025-2026": 6.3,
+        "wi-h6-twee-cijfers-2025-2026": 6.3,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.6,
+        "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.6,
+        "wi-h8-alleen-totaal-2025-2026": 9.1
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 8.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 7.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 5.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 6.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 6.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 6.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 7.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 9.1,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 7.0,
+        "shown": 7.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 9.1,
+        "average": 7.0,
+        "d": 2.1,
+        "level": "strongUp"
+      },
+      "se": null,
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 8.1,
+            "wi-h2-obit-2025-2026": 7.6,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 5.2,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 6.5,
+            "wi-h5-fout-per-punt-2025-2026": 6.3,
+            "wi-h6-twee-cijfers-2025-2026": 6.3,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.6,
+            "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.6,
+            "wi-h8-alleen-totaal-2025-2026": 9.1
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 8.1,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 5.2,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 6.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 6.3,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 6.3,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 9.1,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 7.0,
+            "shown": 7.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 9.1,
+            "average": 7.0,
+            "d": 2.1,
+            "level": "strongUp"
+          }
+        },
+        {
+          "niveau": "vwo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 8.1,
+            "wi-h2-obit-2025-2026": 7.6,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 5.2,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 6.5,
+            "wi-h5-fout-per-punt-2025-2026": 6.3,
+            "wi-h6-twee-cijfers-2025-2026": 5.4,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.2,
+            "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.6,
+            "wi-h8-alleen-totaal-2025-2026": 9.1
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 8.1,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 5.2,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 6.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 6.3,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 5.4,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 7.2,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 9.1,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 6.755555555555556,
+            "shown": 6.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 9.1,
+            "average": 6.0,
+            "d": 3.1,
+            "level": "strongUp"
+          }
+        }
+      ]
+    },
+    "916006": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 7.9,
+        "wi-h2-obit-2025-2026": 7.6,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 5.6,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 7.6,
+        "wi-h5-fout-per-punt-2025-2026": 6.4,
+        "wi-h6-twee-cijfers-2025-2026": 8.5,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.2,
+        "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.6,
+        "wi-h8-alleen-totaal-2025-2026": 8.0
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 7.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 7.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 5.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 7.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 6.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 8.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 7.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 8.0,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 7.477777777777779,
+        "shown": 7.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 8.0,
+        "average": 7.0,
+        "d": 1.0,
+        "level": "slightUp"
+      },
+      "se": null,
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 7.9,
+            "wi-h2-obit-2025-2026": 7.6,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 5.6,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 7.6,
+            "wi-h5-fout-per-punt-2025-2026": 6.4,
+            "wi-h6-twee-cijfers-2025-2026": 8.5,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.2,
+            "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.6,
+            "wi-h8-alleen-totaal-2025-2026": 8.0
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 7.9,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 5.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 6.4,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 8.5,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 7.2,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 8.0,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 7.477777777777779,
+            "shown": 7.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 8.0,
+            "average": 7.0,
+            "d": 1.0,
+            "level": "slightUp"
+          }
+        },
+        {
+          "niveau": "vwo",
+          "results": {
+            "wi-h1-gewoon-2025-2026": 7.9,
+            "wi-h2-obit-2025-2026": 7.6,
+            "wi-h3-bloom-met-een-cesuur-2025-2026": 5.6,
+            "wi-h4-geen-met-goed-per-punt-2025-2026": 7.6,
+            "wi-h5-fout-per-punt-2025-2026": 6.4,
+            "wi-h6-twee-cijfers-2025-2026": 8.2,
+            "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 6.8,
+            "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.6,
+            "wi-h8-alleen-totaal-2025-2026": 8.0
+          },
+          "bars": [
+            {
+              "examId": "wi-h1-gewoon-2025-2026",
+              "grade": 7.9,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h2-obit-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+              "grade": 5.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+              "grade": 7.6,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h5-fout-per-punt-2025-2026",
+              "grade": 6.4,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h6-twee-cijfers-2025-2026",
+              "grade": 8.2,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+              "grade": 6.8,
+              "diagnostic": false
+            },
+            {
+              "examId": "wi-h8-alleen-totaal-2025-2026",
+              "grade": 8.0,
+              "diagnostic": false
+            }
+          ],
+          "average": {
+            "raw": 7.366666666666666,
+            "shown": 7.0,
+            "fails": false
+          },
+          "trend": {
+            "last": 8.0,
+            "average": 7.0,
+            "d": 1.0,
+            "level": "slightUp"
+          }
+        }
+      ]
+    },
+    "916007": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 7.4,
+        "wi-h2-obit-2025-2026": 6.4,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 6.1,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 6.3,
+        "wi-h5-fout-per-punt-2025-2026": 7.8,
+        "wi-h6-twee-cijfers-2025-2026": 6.1,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 8.2,
+        "wi-h8-alleen-totaal-2025-2026": 9.4
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 7.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 6.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 6.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 6.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 7.8,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 6.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 8.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 9.4,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 7.0888888888888895,
+        "shown": 7.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 9.4,
+        "average": 7.0,
+        "d": 2.4,
+        "level": "strongUp"
+      },
+      "se": null
+    },
+    "916008": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 6.9,
+        "wi-h2-obit-2025-2026": 7.0,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 5.6,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 8.1,
+        "wi-h5-fout-per-punt-2025-2026": 8.4,
+        "wi-h6-twee-cijfers-2025-2026": 8.7,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 8.1,
+        "wi-h8-alleen-totaal-2025-2026": 5.9
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 6.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 7.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 5.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 8.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 8.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 8.7,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 8.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 5.9,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 7.48888888888889,
+        "shown": 7.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 5.9,
+        "average": 7.0,
+        "d": -1.1,
+        "level": "strongDown"
+      },
+      "se": null
+    },
+    "916009": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 6.7,
+        "wi-h2-obit-2025-2026": 7.5,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 5.2,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 5.3,
+        "wi-h5-fout-per-punt-2025-2026": 7.4,
+        "wi-h6-twee-cijfers-2025-2026": 8.3,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 6.8,
+        "wi-h8-alleen-totaal-2025-2026": 7.6
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 6.7,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 7.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 5.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 5.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 7.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 8.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 6.8,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 7.6,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 7.011111111111111,
+        "shown": 7.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 7.6,
+        "average": 7.0,
+        "d": 0.6,
+        "level": "slightUp"
+      },
+      "se": null
+    },
+    "916010": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 6.0,
+        "wi-h2-obit-2025-2026": 6.2,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 6.6,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 7.4,
+        "wi-h5-fout-per-punt-2025-2026": 8.0,
+        "wi-h6-twee-cijfers-2025-2026": 6.9,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 8.7,
+        "wi-h8-alleen-totaal-2025-2026": 7.1
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 6.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 6.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 6.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 7.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 8.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 6.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 8.7,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 7.1,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 7.0888888888888895,
+        "shown": 7.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 7.1,
+        "average": 7.0,
+        "d": 0.1,
+        "level": "level"
+      },
+      "se": null
+    },
+    "916011": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 4.3,
+        "wi-h2-obit-2025-2026": 6.9,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 6.1,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 6.9,
+        "wi-h5-fout-per-punt-2025-2026": 6.6,
+        "wi-h6-twee-cijfers-2025-2026": 8.2,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.8,
+        "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.9,
+        "wi-h8-alleen-totaal-2025-2026": 8.8
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 4.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 6.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 6.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 6.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 6.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 8.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 7.8,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 8.8,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 7.088888888888889,
+        "shown": 7.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 8.8,
+        "average": 7.0,
+        "d": 1.8,
+        "level": "strongUp"
+      },
+      "se": null
+    },
+    "916012": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 5.8,
+        "wi-h2-obit-2025-2026": 6.5,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 7.6,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 6.5,
+        "wi-h5-fout-per-punt-2025-2026": 4.6,
+        "wi-h6-twee-cijfers-2025-2026": 5.8,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.3,
+        "wi-h8-alleen-totaal-2025-2026": 10.0
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 5.8,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 6.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 7.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 6.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 4.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 5.8,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 7.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 10.0,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 6.655555555555555,
+        "shown": 6.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 10.0,
+        "average": 6.0,
+        "d": 4.0,
+        "level": "strongUp"
+      },
+      "se": null
+    },
+    "916013": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 6.1,
+        "wi-h2-obit-2025-2026": 7.3,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 4.5,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 8.3,
+        "wi-h5-fout-per-punt-2025-2026": 6.8,
+        "wi-h6-twee-cijfers-2025-2026": 6.6,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 7.2,
+        "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 7.6,
+        "wi-h8-alleen-totaal-2025-2026": 1.0
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 6.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 7.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 4.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 8.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 6.8,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 6.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 7.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 1.0,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 6.0888888888888895,
+        "shown": 6.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 1.0,
+        "average": 6.0,
+        "d": -5.0,
+        "level": "strongDown"
+      },
+      "se": null
+    },
+    "916014": {
+      "upper": false,
+      "results": {
+        "wi-h1-gewoon-2025-2026": 8.1,
+        "wi-h2-obit-2025-2026": 7.2,
+        "wi-h3-bloom-met-een-cesuur-2025-2026": 5.6,
+        "wi-h4-geen-met-goed-per-punt-2025-2026": 5.5,
+        "wi-h5-fout-per-punt-2025-2026": 6.4,
+        "wi-h6-twee-cijfers-2025-2026": 4.5,
+        "wi-h7-twee-cijfers-met-de-n-term-2025-2026": 6.1,
+        "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": 6.2,
+        "wi-h8-alleen-totaal-2025-2026": 9.8
+      },
+      "bars": [
+        {
+          "examId": "wi-h1-gewoon-2025-2026",
+          "grade": 8.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h2-obit-2025-2026",
+          "grade": 7.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h3-bloom-met-een-cesuur-2025-2026",
+          "grade": 5.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h4-geen-met-goed-per-punt-2025-2026",
+          "grade": 5.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h5-fout-per-punt-2025-2026",
+          "grade": 6.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h6-twee-cijfers-2025-2026",
+          "grade": 4.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h7-twee-cijfers-met-de-n-term-2025-2026",
+          "grade": 6.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "wi-h8-alleen-totaal-2025-2026",
+          "grade": 9.8,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 6.422222222222222,
+        "shown": 6.0,
+        "fails": false
+      },
+      "trend": {
+        "last": 9.8,
+        "average": 6.0,
+        "d": 3.8,
+        "level": "strongUp"
+      },
+      "se": null
+    }
+  },
+  "exams": {
+    "wi-h1-gewoon-2025-2026": {
+      "grades": [
+        6.0,
+        7.5,
+        7.6,
+        8.1,
+        8.1,
+        7.9,
+        7.4,
+        6.9,
+        6.7,
+        6.0,
+        4.3,
+        5.8,
+        6.1,
+        8.1
+      ],
+      "stats": {
+        "n": 14,
+        "mean": 6.8928571428571415,
+        "sd": 1.0918295822767827,
+        "fails": 7.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          4,
+          3,
+          6,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    },
+    "wi-h2-obit-2025-2026": {
+      "grades": [
+        7.9,
+        6.2,
+        8.4,
+        7.0,
+        7.6,
+        7.6,
+        6.4,
+        7.0,
+        7.5,
+        6.2,
+        6.9,
+        6.5,
+        7.3,
+        7.2
+      ],
+      "stats": {
+        "n": 14,
+        "mean": 7.121428571428572,
+        "sd": 0.6303950818206574,
+        "fails": 0.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          6,
+          5,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    },
+    "wi-h3-bloom-met-een-cesuur-2025-2026": {
+      "grades": [
+        5.0,
+        8.3,
+        4.9,
+        5.0,
+        5.2,
+        5.6,
+        6.1,
+        5.6,
+        5.2,
+        6.6,
+        6.1,
+        7.6,
+        4.5,
+        5.6
+      ],
+      "stats": {
+        "n": 14,
+        "mean": 5.807142857142857,
+        "sd": 1.0326555819925674,
+        "fails": 43.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          6,
+          5,
+          1,
+          2,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    },
+    "wi-h4-geen-met-goed-per-punt-2025-2026": {
+      "grades": [
+        5.8,
+        6.5,
+        7.1,
+        5.6,
+        6.5,
+        7.6,
+        6.3,
+        8.1,
+        5.3,
+        7.4,
+        6.9,
+        6.5,
+        8.3,
+        5.5
+      ],
+      "stats": {
+        "n": 14,
+        "mean": 6.671428571428572,
+        "sd": 0.9145089013302414,
+        "fails": 7.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          4,
+          6,
+          3,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    },
+    "wi-h5-fout-per-punt-2025-2026": {
+      "grades": [
+        8.1,
+        6.3,
+        6.5,
+        7.9,
+        6.3,
+        6.4,
+        7.8,
+        8.4,
+        7.4,
+        8.0,
+        6.6,
+        4.6,
+        6.8,
+        6.4
+      ],
+      "stats": {
+        "n": 14,
+        "mean": 6.9642857142857135,
+        "sd": 0.9882214491970216,
+        "fails": 7.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          4,
+          4,
+          5,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    },
+    "wi-h6-twee-cijfers-2025-2026": {
+      "grades": [
+        7.0,
+        6.5,
+        8.4,
+        6.5,
+        6.3,
+        8.5,
+        6.1,
+        8.7,
+        8.3,
+        6.9
+      ],
+      "stats": {
+        "n": 10,
+        "mean": 7.32,
+        "sd": 0.9785703858180054,
+        "fails": 0.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          4,
+          2,
+          2,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {},
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "grades": [
+            7.0,
+            6.5,
+            8.4,
+            6.5,
+            6.3,
+            8.5,
+            6.1,
+            8.7,
+            8.3,
+            6.9
+          ],
+          "stats": {
+            "n": 10,
+            "mean": 7.32,
+            "sd": 0.9785703858180054,
+            "fails": 0.0
+          },
+          "histogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              4,
+              2,
+              2,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        },
+        {
+          "niveau": "vwo",
+          "grades": [
+            7.6,
+            5.5,
+            8.0,
+            5.6,
+            5.4,
+            8.2,
+            8.2,
+            5.8,
+            6.6,
+            4.5
+          ],
+          "stats": {
+            "n": 10,
+            "mean": 6.540000000000001,
+            "sd": 1.2939860895697446,
+            "fails": 20.0
+          },
+          "histogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              2,
+              3,
+              1,
+              4,
+              0,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        }
+      ]
+    },
+    "wi-h7-twee-cijfers-met-de-n-term-2025-2026": {
+      "grades": [
+        8.2,
+        6.0,
+        6.2,
+        7.7,
+        7.6,
+        7.2,
+        8.2,
+        8.1,
+        6.8,
+        8.7
+      ],
+      "stats": {
+        "n": 10,
+        "mean": 7.470000000000001,
+        "sd": 0.8567963585356788,
+        "fails": 0.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          5,
+          1,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {},
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "grades": [
+            8.2,
+            6.0,
+            6.2,
+            7.7,
+            7.6,
+            7.2,
+            8.2,
+            8.1,
+            6.8,
+            8.7
+          ],
+          "stats": {
+            "n": 10,
+            "mean": 7.470000000000001,
+            "sd": 0.8567963585356788,
+            "fails": 0.0
+          },
+          "histogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              5,
+              1,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        },
+        {
+          "niveau": "vwo",
+          "grades": [
+            7.8,
+            6.0,
+            5.8,
+            7.3,
+            7.2,
+            6.8,
+            7.8,
+            7.3,
+            7.2,
+            6.1
+          ],
+          "stats": {
+            "n": 10,
+            "mean": 6.93,
+            "sd": 0.6914477565225012,
+            "fails": 0.0
+          },
+          "histogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              5,
+              2,
+              0,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        }
+      ]
+    },
+    "wi-h7-twee-cijfers-met-de-n-term-herkansing-2025-2026": {
+      "grades": [
+        6.1,
+        5.8,
+        6.6,
+        6.6,
+        6.9,
+        7.6,
+        6.2
+      ],
+      "stats": {
+        "n": 7,
+        "mean": 6.542857142857144,
+        "sd": 0.5499536158548617,
+        "fails": 0.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          3,
+          1,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    },
+    "wi-h8-alleen-totaal-2025-2026": {
+      "grades": [
+        4.9,
+        6.9,
+        5.4,
+        7.8,
+        9.1,
+        8.0,
+        9.4,
+        5.9,
+        7.6,
+        7.1,
+        8.8,
+        10.0,
+        1.0,
+        9.8
+      ],
+      "stats": {
+        "n": 14,
+        "mean": 7.264285714285713,
+        "sd": 2.3218241421216153,
+        "fails": 21.0
+      },
+      "histogram": {
+        "bins": [
+          1,
+          0,
+          0,
+          0,
+          2,
+          1,
+          2,
+          3,
+          3,
+          2
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    }
+  },
+  "summaries": {
+    "wi-h7-twee-cijfers-met-de-n-term-2025-2026": {
+      "grades": [
+        8.2,
+        6.0,
+        6.2,
+        7.7,
+        7.6,
+        7.2,
+        8.2,
+        8.1,
+        6.8,
+        8.7
+      ],
+      "stats": {
+        "n": 10,
+        "mean": 7.470000000000001,
+        "sd": 0.8567963585356788,
+        "fails": 0.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          5,
+          1,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {},
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "grades": [
+            8.2,
+            6.0,
+            6.2,
+            7.7,
+            7.6,
+            7.2,
+            8.2,
+            8.1,
+            6.8,
+            8.7
+          ],
+          "stats": {
+            "n": 10,
+            "mean": 7.470000000000001,
+            "sd": 0.8567963585356788,
+            "fails": 0.0
+          },
+          "histogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              5,
+              1,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        },
+        {
+          "niveau": "vwo",
+          "grades": [
+            7.8,
+            6.0,
+            5.8,
+            7.3,
+            7.2,
+            6.8,
+            7.8,
+            7.3,
+            7.6,
+            6.2
+          ],
+          "stats": {
+            "n": 10,
+            "mean": 6.9799999999999995,
+            "sd": 0.7054076835419358,
+            "fails": 0.0
+          },
+          "histogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              4,
+              3,
+              0,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        }
+      ]
+    }
+  },
+  "groups": {
+    "2h-wis-2025-2026": {
+      "upper": false,
+      "year": {
+        "n": 4,
+        "mean": 7.0,
+        "sd": 0.0,
+        "fails": 0.0
+      },
+      "se": null,
+      "yearHistogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "seHistogram": null
+    },
+    "2hv-wis-2025-2026": {
+      "upper": false,
+      "year": {
+        "n": 6,
+        "mean": 6.333333333333333,
+        "sd": 0.4714045207910317,
+        "fails": 0.0
+      },
+      "se": null,
+      "yearHistogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          2,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "seHistogram": null,
+      "perNiveau": [
+        {
+          "niveau": "havo",
+          "year": {
+            "n": 6,
+            "mean": 6.333333333333333,
+            "sd": 0.4714045207910317,
+            "fails": 0.0
+          },
+          "yearHistogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              2,
+              0,
+              0,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        },
+        {
+          "niveau": "vwo",
+          "year": {
+            "n": 6,
+            "mean": 6.166666666666667,
+            "sd": 0.37267799624996495,
+            "fails": 0.0
+          },
+          "yearHistogram": {
+            "bins": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              1,
+              0,
+              0,
+              0
+            ],
+            "upper": [
+              1.5,
+              2.5,
+              3.5,
+              4.5,
+              5.5,
+              6.5,
+              7.5,
+              8.5,
+              9.5,
+              10.0
+            ],
+            "passBin": 5
+          }
+        }
+      ]
+    },
+    "2v-wis-2025-2026": {
+      "upper": false,
+      "year": {
+        "n": 4,
+        "mean": 6.25,
+        "sd": 0.4330127018922193,
+        "fails": 0.0
+      },
+      "se": null,
+      "yearHistogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          1,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "seHistogram": null
+    }
+  }
+}
