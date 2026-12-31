@@ -6,7 +6,7 @@
 // its attempts (F-12).
 
 import { categorieBadge } from './categories';
-import { formatNTerm, formatNumber } from './format';
+import { countText, formatNTerm, formatNumber } from './format';
 import { calcResults, type RttiCategory } from './grades';
 import { rapportTotals } from './statistics';
 import { groupCountText, isPo } from './po';
@@ -47,7 +47,7 @@ export function pointTotals(questions: readonly Question[]): PointTotals {
 export function questionSummary(questions: readonly Question[], total = false): string {
   const t = pointTotals(questions);
   const n = questions.length;
-  const points = `${formatNumber(t.normal)} punten${t.bonus > 0 ? ` (+${formatNumber(t.bonus)} bonus)` : ''}`;
+  const points = `${countText(t.normal, 'punt', 'punten')}${t.bonus > 0 ? ` (+${formatNumber(t.bonus)} bonus)` : ''}`;
   if (total) {
     const diag = questions
       .filter((q) => q.kind === 'diag' && q.max_points > 0)

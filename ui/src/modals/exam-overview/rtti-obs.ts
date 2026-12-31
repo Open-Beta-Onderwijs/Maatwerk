@@ -20,7 +20,7 @@ import {
 import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
 import { inGraphsOfClasses } from '../../domain/class-exams';
 import { groupFitsExam } from '../../domain/vakken';
-import { emptyHtml, NOTE_ICON } from '../../overview/common';
+import { emptyHtml, NOTE_ICON, studentCount } from '../../overview/common';
 import { obsBarsHtml, obsGroupBarsHtml } from '../../overview/obs-bars';
 import { rttiCardHtml } from '../../overview/rtti-card';
 import {
@@ -235,7 +235,7 @@ export function observatiesHtml(data: ExamOverviewData): string {
     .join('');
   return (
     `<div class="ov-stack">` +
-    `<div class="ov-card"><div class="ov-card__head"><h3 class="ov-card__h3">Observaties, alle leerlingen</h3><span class="ov-card__spacer"></span><span class="ov-meanline">percentage van de ${nScored} leerlingen met een score</span></div>${all}</div>` +
+    `<div class="ov-card"><div class="ov-card__head"><h3 class="ov-card__h3">Observaties, alle leerlingen</h3><span class="ov-card__spacer"></span><span class="ov-meanline">percentage van de ${studentCount(nScored)} met een score</span></div>${all}</div>` +
     perGroup +
     `<div class="ov-card__head xo-gg__head"><h3 class="ov-card__h3">Observaties per cijfergroep</h3><span class="ov-card__spacer"></span><div class="ov-legend ov-legend--inline">${legend}</div><span class="ov-meanline">· aantal leerlingen; tussen haakjes de groepsgrootte</span></div>` +
     `<div class="ov-grid ov-grid--3 ov-grid--flush">${cards}</div></div>`

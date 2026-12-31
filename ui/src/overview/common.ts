@@ -8,12 +8,13 @@
 import { attemptCode } from '../domain/exam-info';
 import { signedPoints } from '../domain/po-grading';
 import {
+  countText,
+  examFailCountText,
+  type FailCountText,
   formatFixed,
   formatGrade,
   formatHint,
   formatShown,
-  examFailCountText,
-  type FailCountText,
 } from '../domain/format';
 import {
   GRADE_BAR,
@@ -93,7 +94,7 @@ export function examFailsText(grades: readonly number[]): string {
 
 /** "1 leerling" / "12 leerlingen". */
 export function studentCount(n: number): string {
-  return `${n} ${n === 1 ? 'leerling' : 'leerlingen'}`;
+  return countText(n, 'leerling', 'leerlingen');
 }
 
 /** A whole percentage of `n` out of `of` (0 when `of` is 0). */

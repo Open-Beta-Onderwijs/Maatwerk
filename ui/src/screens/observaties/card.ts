@@ -4,13 +4,14 @@
 // toetstype pills, description, and a bottom row with schoolsoort, jaarlagen and where it is used.
 // Pure: the screen (observaties.ts) gathers the use counts.
 
+import { countText } from '../../domain/format';
 import { cardMenuButton } from '../../components/card-menu';
 import { esc } from '../../components/dialog';
 import { obsToetstypes } from '../../domain/rubric';
 import type { Exam, Observatie, Opdracht } from '../../domain/types';
 import { vakkenFit } from '../../domain/vakken';
 import { versionName } from '../../domain/versies';
-import { countText, jaarlagenBoxes, metaLine } from '../cards/item-card';
+import { jaarlagenBoxes, metaLine } from '../cards/item-card';
 
 /** Fields of an observatie the card and the filters read. */
 export interface ObsFields extends Observatie {

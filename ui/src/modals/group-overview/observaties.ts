@@ -5,7 +5,7 @@
 // empty where the observatie does not fit the test (its toetstypes), "—" for none; Totaal =
 // times given this year.
 
-import { emptyHtml, examBadgeHtml, heatTint, pctOf } from '../../overview/common';
+import { emptyHtml, examBadgeHtml, heatTint, pctOf, studentCount } from '../../overview/common';
 import type { Observatie } from '../../domain/types';
 import { esc } from '../../utils/html';
 import { obsRows, type GroupModel } from './model';
@@ -34,10 +34,10 @@ export function observatiesHtml(m: GroupModel, observaties: Observatie[]): strin
           if (n === null)
             return `<td><span class="ov-heat__cell" title="Past niet bij deze toets"></span></td>`;
           if (n === 0)
-            return `<td><span class="ov-heat__cell ov-heat__cell--none" title="0 van ${size} leerlingen">—</span></td>`;
+            return `<td><span class="ov-heat__cell ov-heat__cell--none" title="0 van ${studentCount(size)}">—</span></td>`;
           const pct = heatPct(n, size);
           const strong = n / (size * 0.5) > 0.55 ? ' ov-heat__cell--strong' : '';
-          return `<td><span class="ov-heat__cell${strong}" title="${n} van ${size} leerlingen" data-bg="color-mix(in srgb, var(--accent) ${pct}%, transparent)">${n}<span class="ov-heat__pct"> (${pctOf(n, size)}%)</span></span></td>`;
+          return `<td><span class="ov-heat__cell${strong}" title="${n} van ${studentCount(size)}" data-bg="color-mix(in srgb, var(--accent) ${pct}%, transparent)">${n}<span class="ov-heat__pct"> (${pctOf(n, size)}%)</span></span></td>`;
         })
         .join('');
       return (

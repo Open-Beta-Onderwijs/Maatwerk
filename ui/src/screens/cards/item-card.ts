@@ -3,6 +3,7 @@
 // Pieces shared by the Observaties and Opdrachten cards (design spec 4.16, 4.17; boards 57, 58):
 // the jaarlagen as six boxes and the count beside the filter chips.
 
+import { countText } from '../../domain/format';
 import { esc } from '../../components/dialog';
 import { subjectDisplayName } from '../../domain/rapport';
 import { hasClearableFilters } from '../../shell/filter-bar';
@@ -29,14 +30,12 @@ export function jaarlagenBoxes(jaarlagen: readonly (string | number)[] | undefin
   return `<span class="icard-jls" role="img" title="Jaarlagen" aria-label="${esc(label)}">${boxes}</span>`;
 }
 
-/** "1 observatie", "12 observaties". */
-export function countText(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
-/** "10 opdrachten van 24" while filters hide some, else "24 opdrachten" (step 50 spec 2.4). */
+/**
+ * "10 opdrachten van 24", "1 opdracht van 24" while filters hide some, else "24 opdrachten" (step 50
+ * spec 2.4).
+ */
 export function countOfText(n: number, total: number, one: string, many: string): string {
-  return n < total ? `${n} ${total === 1 ? one : many} van ${total}` : countText(total, one, many);
+  return n < total ? `${countText(n, one, many)} van ${total}` : countText(total, one, many);
 }
 
 /**

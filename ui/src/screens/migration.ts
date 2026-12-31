@@ -3,6 +3,7 @@
 // The screen of the migration to 1.3 (board 117, M3 decisions 65, 66): shown at start while the
 // backend rewrites the data folder, before anyone can log in. Only a folder of 1.2 gets here.
 
+import { countText } from '../domain/format';
 import type { DataCheck, MaatwerkApi, MigrationStatus } from '../bridge/api';
 import { userMessage } from '../bridge/errors';
 import { hideSplash } from '../shell/splash';
@@ -147,7 +148,7 @@ function reportParts(report: MigrationReport): HTMLElement[] {
 /** The result of "Gegevenscontrole" as lines of text. */
 export function checkText(check: DataCheck): string {
   const n = check.issues.length;
-  const head = `${check.filesChecked} bestanden gecontroleerd, ${n} ${n === 1 ? 'melding' : 'meldingen'}.`;
+  const head = `${countText(check.filesChecked, 'bestand', 'bestanden')} gecontroleerd, ${countText(n, 'melding', 'meldingen')}.`;
   return [head, ...check.issues.map((i) => `${i.path}: ${i.message}`)].join('\n');
 }
 

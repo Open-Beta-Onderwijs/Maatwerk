@@ -7,7 +7,7 @@
 // (accent shades light to dark, grey for a diagnostic category). Observaties: a card per
 // category, then the general ones; percentages of the placed students.
 
-import { formatFixed } from '../../domain/format';
+import { countText, formatFixed } from '../../domain/format';
 import { gradeBarColor, gradeTextColor } from '../../domain/grade-colors';
 import { calcGrade } from '../../domain/grades';
 import { classQuestions, stats } from '../../domain/statistics';
@@ -163,7 +163,7 @@ export function observatiesHtml(m: PoModel, allObs: readonly Observatie[]): stri
             `<div class="po-ov-obs__row"><span class="ov-obs__icon" aria-hidden="true">${esc(r.obs.icon ?? '')}</span>` +
             `<span class="ov-obs__name">${esc(r.obs.naam ?? '')}</span>` +
             `<div class="ov-obs__track po-ov-obs__track"${r.groups.length ? ` title="${esc(r.groups.join(', '))}"` : ''}><div class="ov-obs__bar" data-w="${p}%"></div></div>` +
-            `<span class="ov-obs__n">${r.n} (${p}%)</span><span class="po-ov-obs__groups">${r.groups.length} van ${nGroups} groepen</span></div>`
+            `<span class="ov-obs__n">${r.n} (${p}%)</span><span class="po-ov-obs__groups">${r.groups.length} van ${countText(nGroups, 'groep', 'groepen')}</span></div>`
           );
         })
         .join('');

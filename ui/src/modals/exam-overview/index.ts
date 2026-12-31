@@ -22,7 +22,13 @@ import { stats } from '../../domain/statistics';
 import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
 import { examTakers, takesExam } from '../../domain/vakken';
 import { applyStyleData } from '../../utils/style-data';
-import { emptyHtml, examBadgeHtml, LOAD_FAILED, peersInView } from '../../overview/common';
+import {
+  emptyHtml,
+  examBadgeHtml,
+  LOAD_FAILED,
+  peersInView,
+  studentCount,
+} from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { Store } from '../../store';
@@ -104,7 +110,7 @@ function summaryHtml(data: ExamOverviewData): string {
   const s = data.grades.length ? stats(data.grades) : null;
   if (!s) return '<p class="hint xo-summary">Nog geen scores ingevoerd.</p>';
   return (
-    `<p class="xo-summary">${data.grades.length} leerlingen · <span class="xo-summary__dot" data-bg="${gradeBarColor(s.mean)}"></span>` +
+    `<p class="xo-summary">${studentCount(data.grades.length)} · <span class="xo-summary__dot" data-bg="${gradeBarColor(s.mean)}"></span>` +
     ` <b>${formatFixed(s.mean)}</b> ± ${formatFixed(s.sd)} · ${examFailCountText(data.grades.filter((g) => isFail(g)).length, s.fails)}</p>`
   );
 }

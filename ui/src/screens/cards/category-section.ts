@@ -5,13 +5,13 @@
 // the filter row. What is folded is kept per user and tab (shell/filter-tabs.ts). A search shows
 // what it finds: every section is open then, and folding one is not remembered.
 
+import { countText } from '../../domain/format';
 import { esc } from '../../utils/html';
 import { h } from '../../utils/dom';
 import type { CategorySection } from '../../domain/category-sections';
 import type { ListTab } from '../../shell/filter-model';
 import { foldInTab, isFolded } from '../../shell/filter-tabs';
 import { persistFilters } from '../../shell/filter-state';
-import { countText } from './item-card';
 
 const CHEVRON =
   '<svg class="cat-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';

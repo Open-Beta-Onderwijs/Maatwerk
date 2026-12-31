@@ -3,6 +3,7 @@
 // The Toetsen screen (design spec 4.7, F-27): filtering, the cards and stacks (toetsen/cards.ts,
 // toetsen/stack.ts), their numbers and warnings, and the ⋮ menu (exam-menu.ts).
 
+import { countText } from '../domain/format';
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
 import {
@@ -36,7 +37,7 @@ import {
 } from './toetsen/card-model';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
-import { countOfText, countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import {
   sectionHtml,
   shownOfText,

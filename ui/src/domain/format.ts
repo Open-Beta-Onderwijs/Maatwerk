@@ -80,6 +80,11 @@ export function formatNumber(x: number | string): string {
   return comma(typeof x === 'number' ? plain(x) : x);
 }
 
+/** "1 observatie", "12 observaties", "1,5 punten". */
+export function countText(n: number, one: string, many: string): string {
+  return `${formatNumber(n)} ${n === 1 ? one : many}`;
+}
+
 /** "412 kB", "31,4 MB", "2,1 GB" (decimal comma). */
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

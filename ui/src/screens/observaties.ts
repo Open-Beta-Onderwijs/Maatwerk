@@ -4,6 +4,7 @@
 // row, alphabetical; a click on a card opens Observatie bewerken; ⋮ has Bewerken and Verwijderen
 // (disabled with the reason when a test, a rubric or an opdracht links the observatie).
 
+import { countText } from '../domain/format';
 import { confirmDialog } from '../components/dialog';
 import {
   getEigenOnly,
@@ -19,7 +20,7 @@ import { openObsModal as openObsModalTs } from '../modals/observatie-edit';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
-import { countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import { emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { obsUsedInRubric } from './observatie-toetstype';
 import { openObsDelen } from '../modals/kopieer-naar';
 import {
