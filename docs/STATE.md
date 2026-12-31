@@ -36,11 +36,11 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
 - **h** (5ffa904a): zbus 5.19.2 and zvariant 5.15.2; the rest stays, the reasons are in the `ROADMAP.md` intake, "Dependencies".
 - 4b67cd57 repairs `npm run typecheck`, which failed from be260907 on (a new test reached a build constant).
 
-**Not yet approved,** for the user's check at the PR
+**Approved by the user** (2026-12-31, relayed by the orchestrator; only what is listed here, a later change needs a new OK)
 
-- The images before and after of a to d, and the two README images (not yet seen by the user when this was written).
+- The images before and after of a to d, and the two README images `rtti-analyse` and `vraaganalyse`, as posted.
 - The ARIA snapshot `modal-overzicht-vraaganalyse`: "II7 1 punten" became "II7 1 punt", nothing else.
-- Provisional choices, all easy to change:
+- Choices 1 to 6:
   1. a: the line is cut around a percentage (no halo, no moved labels). With less than about 40 px per toets a flat piece of line disappears.
   2. b: the singular also in lists, filters and messages ("1 opdracht van 8").
   3. c: the tooltip in the Toetsoverzicht leaves out how to change the grade, and Tab stops at overwritten grades.
@@ -54,7 +54,6 @@ Plan: `PLAN.md`, M6.1; decisions 41, 43, 46. Branch from `main` at 0c7a2a1f.
 - A folder of `maatwerk-cli encrypt` opens only after `schema_version` in its `config.json` is set to 5 by hand (sub-task i), and every file counts as
   changed outside Maatwerk.
 - `tools/perf/measure.mjs` writes the last login into the `session.json` of this PC's own Maatwerk: copy it first and put it back.
-- With 18 toetsen the badges under the RTTI-verloop overlap; older, not in the intake yet (a question to the user at the PR).
 
 **Next action:** sub-task i (the measuring tools), then j, k and l. Read `docs/perf.md` for j.
 

@@ -156,6 +156,8 @@ for later, without a milestone.
 - **The place of three archived onderwerpen with one name (review M5.11 m1; M5 decision 190):** when the first two have the same place, the one line stands there and
   not at the place of the last one (M5 decision 186), so its points count in another subdomein. The first loop of `voegGelijke`
   (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/archive/M5/notes/M5.11-numbers.md`.
+- **Overlapping badges under the RTTI-verloop (user, 2026-12-31):** with many toetsen (seen with 18) the badges under the graph overlap
+  (`ui/src/overview/rtti-line.ts`, Toetsoverzicht and groepsoverzicht). The user's solution: stack them vertically when it is so crowded that they overlap.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
