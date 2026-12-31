@@ -42,7 +42,8 @@ const getoond = (sp: HTMLElement, value: number) =>
   (Number(sp.dataset.fine ?? sp.dataset.step) < 1 ? formatNTerm(value) : formatNumber(value)) +
   (sp.dataset.suffix ?? '');
 
-function velden(k: NormKeuze, niveau: Niveau | null, dicht: boolean): string {
+/** `kop`: in the header, that names the cijferbepaling itself. */
+function velden(k: NormKeuze, niveau: Niveau | null, dicht: boolean, kop = false): string {
   const methode = k.methode!;
   return VELDEN[methode]
     .map(({ waarde, voor, naam = METHODEN[methode], step, min, max, fine, suffix = '' }) => {
@@ -51,7 +52,7 @@ function velden(k: NormKeuze, niveau: Niveau | null, dicht: boolean): string {
       const label = niveau ? `${NIVEAU_NAAM[niveau]} ${naam}` : naam;
       const tekst = nTerm || (fine ?? step) >= 1 ? formatNumber(value) : formatNTerm(value);
       const uit = dicht ? ' disabled' : '';
-      return `${voor ? `<span class="sc-norm__voor">${voor}</span>` : ''}<span class="num-spinner spinner-wrap-sm" id="${nTerm ? NTERM_ID : `sc-norm-${niveau ?? 'een'}-${waarde}`}"
+      return `${voor && !kop ? `<span class="sc-norm__voor">${voor}</span>` : ''}<span class="num-spinner spinner-wrap-sm" id="${nTerm ? NTERM_ID : `sc-norm-${niveau ?? 'een'}-${waarde}`}"
           data-waarde="${waarde}" data-niveau="${niveau ?? ''}"
           data-val="${esc(String(value))}" data-step="${step}" data-min="${min}" data-max="${max}"${fine ? ` data-fine="${fine}"` : ''}${suffix ? ` data-suffix="${suffix}"` : ''}>
           <button type="button" class="spin-btn spin-minus" aria-label="${label} lager"${uit}>&minus;</button>
@@ -71,7 +72,7 @@ export function normKopHtml(exam: Exam): string {
     return `<span class="sc-nterm" title="Er is geen cijfer. Kies de cijferbepaling opnieuw in Toets bewerken.">${normKort(k)}</span>`;
   if (!heeftBalk(k))
     return `<span class="sc-nterm"${slotTitel(exam)}>${METHODEN[k.methode]}
-        ${velden(k, null, opSlot(exam))}
+        ${velden(k, null, opSlot(exam), true)}
       </span>`;
   return `<button type="button" class="btn btn--secondary btn--sm sc-norm-knop" id="sc-norm-knop"
         aria-expanded="false" aria-controls="sc-norm-balk"><span id="sc-norm-kort">${esc(normKort(k))}</span>

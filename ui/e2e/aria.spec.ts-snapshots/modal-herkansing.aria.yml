@@ -42,6 +42,7 @@
     - button "Eén cijfer" [pressed]
     - button "Havo en vwo apart" [disabled]
   - group "Norm":
+    - text: N-term
     - button "Lager": −
     - textbox "N-term": /\d+,\d+/
     - button "Hoger": +

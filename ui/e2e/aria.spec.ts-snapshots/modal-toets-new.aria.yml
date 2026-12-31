@@ -56,6 +56,7 @@
     - button "Goed per punt" [disabled]
     - button "Fout per punt" [disabled]
   - group "Norm":
+    - text: N-term
     - button "Lager": −
     - textbox "N-term": /\d+,\d+/
     - button "Hoger": +

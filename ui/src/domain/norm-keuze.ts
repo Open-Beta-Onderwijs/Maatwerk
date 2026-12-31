@@ -40,7 +40,7 @@ export type Waarden = Record<Waarde, number>;
 
 interface VeldTekst {
   waarde: Waarde;
-  /** Before the field. */
+  /** Shown before the field: a bare number does not say what it is (user, 2026-12-31). */
   voor?: string;
   /** For the name of the field; else the methode. */
   naam?: string;
@@ -53,7 +53,7 @@ interface VeldTekst {
 }
 
 export const VELDEN: Readonly<Record<Methode, readonly VeldTekst[]>> = {
-  nterm: [{ waarde: 'n_term', step: 0.1, min: 0, max: 3 }],
+  nterm: [{ waarde: 'n_term', voor: METHODEN.nterm, step: 0.1, min: 0, max: 3 }],
   cesuur: [
     {
       waarde: 'percentage',
@@ -66,8 +66,8 @@ export const VELDEN: Readonly<Record<Methode, readonly VeldTekst[]>> = {
     },
     { waarde: 'cijfer', naam: 'Cijfer', voor: 'geeft', step: 0.1, min: 1, max: 10 },
   ],
-  goed: [{ waarde: 'goed', step: 0.1, min: 0.1, max: 99 }],
-  fout: [{ waarde: 'fout', step: 0.1, min: 0.1, max: 99 }],
+  goed: [{ waarde: 'goed', voor: METHODEN.goed, step: 0.1, min: 0.1, max: 99 }],
+  fout: [{ waarde: 'fout', voor: METHODEN.fout, step: 0.1, min: 0.1, max: 99 }],
 };
 
 export interface NormKeuze {

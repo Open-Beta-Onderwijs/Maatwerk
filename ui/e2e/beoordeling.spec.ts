@@ -263,6 +263,22 @@ test.describe('open, as in a development build', () => {
     expect(errors).toEqual([]);
   });
 
+  test('every field of the norm says what it is (user, 2026-12-31)', async ({ page }) => {
+    await start(page, { questions: RTTI_VRAGEN });
+    await bewerk(page);
+    const lijn = (n: number) => norm(page).locator('.norm-blok__lijn').nth(n);
+    for (const naam of ['N-term', 'Goed per punt', 'Fout per punt']) {
+      await kies(page, 'Cijferbepaling', naam);
+      await expect(lijn(0).getByText(naam, { exact: true })).toBeVisible();
+    }
+    await kies(page, 'Cijferbepaling', 'N-term');
+    await kies(page, 'Cijfers', 'Havo en vwo apart');
+    for (const [n, niveau] of ['Havo', 'Vwo'].entries()) {
+      await expect(lijn(n).getByText(niveau, { exact: true })).toBeVisible();
+      await expect(lijn(n).getByText('N-term', { exact: true })).toBeVisible();
+    }
+  });
+
   test('two marks only where the mix is allowed', async ({ page }) => {
     await start(page, { jaarlaag: '4' });
     await bewerk(page);
