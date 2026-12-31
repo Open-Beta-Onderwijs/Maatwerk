@@ -475,3 +475,35 @@ Findings:
   three school years. The time is in Rust, off the UI thread. It is a rare action with a dialog in between, so nothing was changed.
 - **Found on the way:** the admin's first visit of Instellingen takes 0,5 s at 1x. Not profiled; in the intake.
 - Not measured: a folder in OneDrive that is not on this PC yet, a school laptop, WebKit, a real copy (M-PERF-1).
+
+## One or two marks in the numbers of the lists (step M6.2, 2026-12-31)
+
+Question: are the lists slower now that the numbers know the cijferbepalingen, the taxonomieën and two marks per toets?
+
+Setup: the same large folder as in M6.1 (6328 files, three school years), before (`main`, c31ab228) and after (M6.2). For the app each version had its own
+copy, sealed with its own key; the measurements took turns, on mains power, at 1x. No toets in this folder has two marks.
+
+`maatwerk-cli numbers`, natuurkunde, median of 16 calls (process start and reading the files included):
+
+| Year      | Before | After  |
+| --------- | ------ | ------ |
+| 2025-2026 | 171 ms | 169 ms |
+| 2026-2027 | 168 ms | 166 ms |
+
+The app, `measure.mjs --exams 2 --runs 4 --tabs leerlingen,groepen,toetsen`, two runs each, `first / median` in ms. The budget is < 100 ms for switching a tab:
+
+| Span                | Before             | After              |
+| ------------------- | ------------------ | ------------------ |
+| tab:leerlingen      | 38 / 18, 47 / 19   | 41 / 20, 45 / 19   |
+| tab:groepen         | 31 / 16, 42 / 17   | 46 / 17, 59 / 16   |
+| tab:toetsen         | 104 / 30, 116 / 26 | 122 / 26, 107 / 29 |
+| leerlingen:grades   | 266, 311           | 317, 324           |
+| toetsen:stats       | 124, 115           | 216, 118           |
+| modal:scores        | 39 / 36, 49 / 35   | 39 / 35, 39 / 36   |
+| long tasks, longest | 75, 71             | 96, 76             |
+
+- **No clear difference.** Earlier runs of the same "after" build gave 264 to 293 ms for `leerlingen:grades` and 106 to 115 ms for `toetsen:stats`, so the
+  higher values above are within the spread between runs.
+- **The first visit of Toetsen** is somewhat over the budget, before and after; later visits are within it.
+- **Every toets of the vak with two marks** (after only, before cannot do it): 200 ms with `maatwerk-cli numbers`, and an answer three times as large. The
+  screens do not use it yet; measure them again in M6.4.

@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.2, halfway)
+Last updated: 2026-12-31 (M6.2, stop 2 open)
 Branch: `step/M6.2-rules-and-data`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -42,6 +42,24 @@ Plan: `PLAN.md`, "M6.2 Rules and data". `origin/main` with M6.1 is merged into t
 - **e. Two marks:** `Results.cijfers`, `grade_at`, and `_at` forms of the best poging, the average and the trend; the levels of a student in
   `groups.rs`. Every example of the note is a test in `crates/maatwerk-grades/tests/twee_cijfers.rs`, with the same numbers.
 
+- **f. The numbers of the lists** (03c64c8e): `numbers/niveaus.rs` gives the averages and statistics per level (`perNiveau`), only in a year with a toets with
+  two marks; WebAssembly, the UI types (`ui/src/domain/cijfer-niveaus.ts`) and the mock follow. New golden `numbers-beoordeling`; the existing ones did
+  not change. Speed: `docs/perf.md`, no clear difference.
+- **g. The rules on paper:** `grade-rules.md` rules 39 to 46, and M-TOE-33 in `docs/manual-test.md` (8a25b9d3).
+- **Small vakken** (user, 2026-12-31, M6 decision 92): Groep bewerken refuses a new mixed havo/vwo class in klas 4 and higher, small vakken too; an existing
+  class stays and keeps its warning (M6.3 e).
+- **Stop 2, the note** [M6.2-numbers.md](notes/M6.2-numbers.md): written. **Waits for the user's OK, before the merge.**
+
+**Provisional choices by Claude in d to g** (to confirm by the user; Claude recommends to keep them all)
+
+1. **The ordinary fields hold the mark of the lower level** (of a student: their first level); `perNiveau` holds both.
+2. **The SE average stays one number.** A SE-toets with two marks counts there with the mark of the student's lowest level of now, for earlier years too.
+3. **A class whose schoolsoort has no known level** (an own schoolsoort): the student's own schoolsoort decides.
+4. **A student without any level** gets averages for the levels of the toetsen with two marks, at most the two highest.
+5. **The observaties of the Verzamelkaart** come from the highest level that has a cijfer.
+6. **The graph of the tooltip:** a point per half punt, at most 400 steps, not rounded; the lowest and highest cijfer are without bonus.
+7. **A student's overwritten grade that has both `apart` and `cijfer`** in the file: `apart` counts.
+
 **Choices by Claude in a to c, approved by the user (2026-12-31, M6 decision 91)**
 
 - **The changelog has a section 1.6.0** dated 31 december 2026, because a test asks for one; text and date are settled in M6.5.
@@ -61,9 +79,8 @@ Plan: `PLAN.md`, "M6.2 Rules and data". `origin/main` with M6.1 is merged into t
   `niveausOf` (`ui/src/domain/grades.ts`).
 - `Niveau` (vmbo, havo, vwo) is the level of a mark; `niveaus.rs` and `Question.niveau` are the levels of a taxonomie.
 - `tools/check-spdx.sh` takes more than two minutes: run it in the background.
-- `grade-rules.md` does not have the levels yet: with the rest in g.
 
-**Next action:** sub-task d (cijferbepaling: `calc_grade` takes a norm; split `grade.rs`), in a fresh session, then e to g, `/step-finish` and the PR.
+**Next action:** the user's OK on `docs/notes/M6.2-numbers.md` (stop 2), then the user merges the PR; then `/next-step` for M6.3.
 
 ## Open questions
 
