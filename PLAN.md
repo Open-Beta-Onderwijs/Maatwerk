@@ -108,7 +108,7 @@ next number, date, "user" or "Claude (tell the user)".
 
 | Step | Title                                                 | Size | Status  |
 | ---- | ----------------------------------------------------- | ---- | ------- |
-| M6.1 | Maintenance                                           | L    | current |
+| M6.1 | Maintenance                                           | L    | done    |
 | M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | planned |
 | M6.3 | Toets windows and Scores invoeren                     | L    | planned |
 | M6.4 | Overviews, leerlingprofiel and cards                  | L    | planned |
