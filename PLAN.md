@@ -86,6 +86,7 @@ next number, date, "user" or "Claude (tell the user)".
 | 67  | (2026-12-29) **The app version becomes 1.6.0 in M6.2,** before the first write that raises `minAppVersion` to 1.6.0; a 1.5.0 build would lock itself out (as M5 decision 76). The release itself stays in M6.5                                                                                                                                                                                                                                                                                                                          | Claude; confirmed by the user, 2026-12-31                                            |
 | 68  | (2026-12-29) **When a toets can have two marks:** its schoolsoorten are exactly the two levels of an allowed mix, in a klas where that mix is allowed. With a mixed class among its groepen "apart" is chosen at first, otherwise "Eén cijfer". Existing toetsen keep one mark                                                                                                                                                                                                                                                          | Claude; confirmed by the user, 2026-12-31                                            |
 | 69  | (2026-12-29) **Changing the taxonomie** of a toets whose questions have levels clears those levels, after a warning that says so. It changes for all pogingen at once                                                                                                                                                                                                                                                                                                                                                                   | Claude; confirmed by the user, 2026-12-31                                            |
+| 70  | (2026-12-31) **A 1.5 app next to 1.6 is read-only,** once `minAppVersion` is 1.6.0, and still shows the grade by the N-term for a toets with a new cijferbepaling or two marks. Accepted. The warning before the first save that raises the version says so (M6.4 h), and so do the release notes of 1.6.0. Refusing the folder is rejected                                                                                                                                                                                             | user                                                                                 |
 
 ## 2. Working rules
 
@@ -174,7 +175,7 @@ A result of j or k that would change a grade number or the data format is a ques
 **Goal:** every number and every stored field of M6 exists and is tested, without a change on a screen. With RTTI, the N-term and one mark
 every number stays what it is.
 
-**Decisions:** 33, 35, 47-53, 56, 57, 59, 65-69.
+**Decisions:** 33, 35, 47-53, 56, 57, 59, 65-69, 70.
 
 **The formulas** (decisions 47 to 49). `S` points scored with bonus, `L` the maximum of the normal questions; between 1 and 10, rounded once to
 one decimal.
@@ -216,9 +217,8 @@ _Data format._ Proposal, all additive; a field that is absent means what 1.5 doe
 | `school.json`, per vak of the sectie | the taxonomie of decision 54                      | absent: RTTI                                                                                                       |
 | `templates/obit/`, `templates/bloom` | as `templates/rtti/<vakcode>_<jaar>.json`         | uitleg, leeradvies and grenswaarden; the same rights (`rights/access.rs`), also for an own vak (`locks/school.rs`) |
 
-`minAppVersion` goes to 1.6.0 at the first save of a taxonomie other than RTTI, a cijferbepaling other than the N-term, or two marks. **A question
-for this stop:** a 1.5 app is then read-only, but it still shows grades, and for such a toets it shows the grade by the N-term. Recommendation:
-accept that and say it in the release notes and in the warning before the first save, as for 1.5; the other way is to refuse the folder.
+`minAppVersion` goes to 1.6.0 at the first save of a taxonomie other than RTTI, a cijferbepaling other than the N-term, or two marks.
+What a 1.5 app does then: decision 70.
 
 **Sub-tasks:**
 

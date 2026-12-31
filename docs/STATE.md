@@ -14,6 +14,7 @@ the M8 close-out M9. The design round of M9 is done.
 
 **Next action** (user, 2026-12-31): M6.2, the next step of `PLAN.md`, starts straight away from `step/M6.1-maintenance` (PR 51), without waiting for the merge.
 After the merge of M6.1: tag the merge commit `step-M6.1` and merge `origin/main` into the branch of M6.2, no rebase.
+Of stop 1 of M6.2 one question is answered (M6 decision 70, a 1.5 app); the rules and the table of the data format still need the user's OK.
 
 ## Open questions
 
