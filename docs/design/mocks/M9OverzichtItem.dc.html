@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>194 · Overzicht van de adviezen per klas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1256px; height: 850px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 24px"><div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 30px; font-weight: 700">194 · Overzicht van de adviezen per klas</h1><p style="margin: 0; color: #5D6675; line-height: 1.5">Alle vakken naast elkaar, op alfabet. Een streepjesrand laat zien wat nog mist. Namen en adviezen zijn verzonnen.</p></div><div style="width: 1160px; box-sizing: border-box; background: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="height: 62px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 22px; border-bottom: 1px solid #E1E4EA"><h2 style="margin: 0; font-size: 20px; flex: 1"><span style="color: #5D6675; font-weight: 600">Profielkeuzeadviezen</span> V3A</h2><button style="height: 34px; border: 1px solid #C9CED8; border-radius: 8px; background: #FFFFFF; color: #1B2230; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Exporteren…</button><button style="height: 34px; border: 1px solid #C9CED8; border-radius: 8px; background: #FFFFFF; color: #1B2230; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; background: #2F6FD6; border-color: #2F6FD6; color: #FFFFFF">Rapporten maken…</button></div><div style="padding: 10px 16px 0"><table style="width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px 0; font-size: 12px"><thead><tr style="height: 58px"><th style="width: 118px; text-align: left; vertical-align: bottom; padding-bottom: 8px; font-size: 13px">Naam</th><sc-for list="{{kop}}" as="k" hint-placeholder-count="10"><th style="vertical-align: bottom; padding-bottom: 8px; line-height: 1.3">{{k.n}}<span style="display: block; font-size: 11px; font-weight: 600; color: {{k.c}}">{{k.s}}</span></th></sc-for></tr></thead><tbody><sc-for list="{{rijen}}" as="s" hint-placeholder-count="12"><tr style="height: 40px"><td style="font-weight: 600; font-size: 13px; white-space: nowrap; border-top: 1px solid #EEF0F3">{{s.l}}</td><sc-for list="{{s.c}}" as="c" hint-placeholder-count="10"><td style="border-top: 1px solid #EEF0F3"><span style="display: block; text-align: center; border: {{c.r}}; border-radius: 6px; padding: 5px 0; font-weight: 600; background: {{c.bg}}; color: {{c.c}}">{{c.l}}</span></td></sc-for></tr></sc-for></tbody></table></div><div style="margin-top: 10px; height: 46px; box-sizing: border-box; border-top: 1px solid #E1E4EA; background: #F7F8FA; display: flex; align-items: center; gap: 22px; padding: 0 22px; font-size: 12px; color: #5D6675"><span>? nog niet te bepalen</span><span>ontbreekt: de sectie heeft niets ingevuld</span><span style="flex: 1"></span><span>Op het rapport staan alleen vastgestelde adviezen</span></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1256, "height": 850}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      'Amira Haddou': [[7.4, 7.1, 6.8, 7.9], 4, true, 78, 1], 'Bas Vos': [[4.8, 4.3, 5.6, 5.2], 2, false, 38, 4], 'Daan Visser': [[6.1, 5.4, 6.6, 5.9], 3, true, 55, 2],
+      'Emma Kok': [[6.9, 6.2, 7.3, 7.0], 4, true, 64, 1], 'Eva Mulder': [[8.6, 8.9, 8.2, 9.1], 5, true, 94, 0], 'Fleur de Boer': [[7.8, 7.6, 8.4, 8.0], 4, true, 81, 1],
+      'Julia Hendriks': [[7.2, 7.7, 6.9, 7.8], 3, true, 73, 0], 'Lars Bakker': [[5.8, 4.9, 6.2, 6.3], 3, false, 47, 3], 'Mehmet Yilmaz': [[6.4, 6.8, 7.1, 7.3], 5, true, 69, 1],
+      'Noor Jansen': [[7.5, null, 7.2, 7.6], 4, true, 76, 1], 'Sanne de Vries': [[6.6, 7.0, 6.3, 6.9], 2, false, 68, 2], 'Sem Dijkstra': [[6.0, 6.7, 4.7, 6.8], 3, true, 61, 2],
+    };
+    const NIV = ['Positief', 'Twijfel', 'Negatief'], VAK = ['A', 'B', 'C', 'D'];
+    const NM = { gem: 'Gemiddelde', toets: 'Kwadratische verbanden', onder: 'Cijfers onder 5,0', inzet: 'Inzetbereidheid', huis: 'Huiswerk op orde', owp: 'Kwadratische vergelijkingen', obs: 'Rekenfout' };
+    const START = {
+      A: [['gem', '6,0', '5,5'], ['onder', '1', '2'], ['huis', 'ja', '']],
+      B: [['gem', '7,0', '6,0'], ['toets', '6,5', '5,5'], ['onder', '0', '1'], ['owp', '65%', '50%'], ['obs', '1', '3'], ['inzet', '3', '']],
+      C: [['gem', '5,5', '5,0'], ['inzet', '2', '']],
+      D: [['gem', '8,0', '7,5'], ['toets', '7,5', '7,0'], ['inzet', '4', '3']],
+    };
+    const nl = (x) => x.toFixed(1).replace('.', ','), num = (s) => { const n = parseFloat(String(s).replace(',', '.')); return Number.isFinite(n) ? n : null; };
+    const waarde = (l, k) => { const [c, inz, hw, op, rk] = D[l], g = c.filter((x) => x !== null); return k === 'gem' ? Math.round(g.reduce((a, x) => a + x, 0) / g.length * 10 + 1e-9) / 10 : k === 'toets' ? c[1] : k === 'onder' ? g.filter((x) => x < 5).length : k === 'inzet' ? inz : k === 'owp' ? op : k === 'obs' ? rk : hw; };
+    const houdt = (l, k, grens) => { if (grens === '' || (k !== 'huis' && num(grens) === null)) return true; const w = waarde(l, k); return w === null ? null : k === 'huis' ? w === (grens === 'ja') : k === 'onder' || k === 'obs' ? w <= num(grens) : w >= num(grens); };
+    const advies = (l, regels) => { for (let i = 0; i < 2; i++) { const r = regels.map((c) => houdt(l, c[0], c[i + 1])); if (r.includes(false)) continue; return r.includes(null) ? 3 : i; } return 2; };
+    const LK = [['#DFF1E5', '#165C2D'], ['#FCF1CF', '#6E4E00'], ['#FBE1DE', '#8F1D13'], ['#FFFFFF', '#5D6675']], TX = [...NIV, '?'];
+    const EIGEN = { 'Mehmet Yilmaz B': 0, 'Daan Visser B': 1 };
+    const R = { Natuurkunde: '021100120011', Scheikunde: '022100120022', Biologie: '011000010000', Economie: '010100010100', Geschiedenis: '001010100100', Frans: '12-1-011-011' };
+    const kol = [...VAK.map((x) => 'Wiskunde ' + x), ...Object.keys(R)].sort((a, b) => a.localeCompare(b)), vast = { Natuurkunde: 1, Biologie: 1, Economie: 1, Geschiedenis: 1 };
+    return { kop: kol.map((n) => ({ n, s: vast[n] ? '✓ vastgesteld' : 'voorlopig', c: vast[n] ? '#165C2D' : '#5D6675' })), rijen: Object.keys(D).map((l, i) => ({ l, c: kol.map((n) => { const x = n.startsWith('Wiskunde') ? n.slice(-1) : null, k = x ? EIGEN[l + ' ' + x] ?? advies(l, START[x]) : R[n][i] === '-' ? 4 : Number(R[n][i]);
+      return k === 4 ? { l: 'ontbreekt', bg: '#FFFFFF', c: '#5D6675', r: '1px dashed #8A93A3' } : { l: TX[k], bg: LK[k][0], c: LK[k][1], r: k === 3 ? '1px dashed #8A93A3' : '1px solid transparent' }; }) })) };
+  }
+}
+</script>
+</body>
+</html>

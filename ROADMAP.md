@@ -20,7 +20,7 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 to M6.5 planned                          |
 | M7        | 1.7     | Observaties and Onderwerpen together                        | planned: `FUTURE_PLAN.md`, until M6 is closed out      |
 | M8        | 1.8     | Opmerkingen on questions and exams                          | planned: `FUTURE_PLAN.md`, until M7 is closed out      |
-| M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | to plan                                                |
+| M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | planned: `FUTURE_PLAN.md`, until M8 is closed out      |
 | M10       | 1.10    | Periode- and jaarrapporten                                  | to plan                                                |
 | M11       | 1.11    | Jaarovergang, new school and help                           | to plan; ships before 2027-08-01                       |
 | M12       | 1.12    | Opdrachten editor                                           | to plan                                                |
@@ -90,7 +90,8 @@ starting points.
   whether the student sees it, on the rapport. Berichten stay what they are, communication between teachers about exams
   and PO's (user, 2026-12-28, M5 decision 180). A PO gets one per leerling, and every teacher of the vak can read a note that
   is not shown to the student. Changes the data format and the rapport. Planned 2026-12-30 (`FUTURE_PLAN.md`, steps M8.1-M8.3).
-- **M9 Across vakken (1.9):**
+- **M9 Across vakken (1.9):** planned 2026-12-30 (`FUTURE_PLAN.md`, steps M9.1-M9.5; the design round is open). Where the plan differs from the points
+  below, the plan wins: the profielkeuzerapport is built on an advice per vak, by criteria of the sectie.
   - **Leerlijn between secties:** a preferred order between onderwerpen of different vakken: Differentiëren (wiskunde B)
     after Snelheid bepalen met raaklijn (natuurkunde), Krachten (natuurkunde) after Goniometrische functies (wiskunde B).
     How is open; a sectie reads only its own lists now.
@@ -105,7 +106,7 @@ starting points.
 - **M10 Periode- and jaarrapporten (1.10):** the sectievoorzitter or secretaris makes a report over a periode or a year,
   with chosen graphs and own text. After M6 and M7, so it shows their results.
 - **M11 Jaarovergang, new school and help (1.11):** wizards Jaarovergang and Opzetten nieuwe school for the admins, a
-  Rondleiding for new users, and FAQ / Help in the user menu. With the new wiskunde vmbo from the intake. **Ships before
+  Rondleiding for new users, and FAQ / Help in the user menu. With the new wiskunde vmbo and the window "Nieuw examenprogramma" from the intake. **Ships before
   2027-08-01,** the start of the next school year; if it gets late, it moves forward in the order.
 - **M12 Opdrachten editor (1.12):** right before the composer, which uses the same editor.
   - `lib.typ`: a few more standard Typst modules, three more styles for the existing blocks (a sectie chooses), Goed-,
@@ -149,6 +150,12 @@ for later, without a milestone.
   2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
   **must ship before August 2027**, so its work starts early, before the rest of M11. SLO keeps the new programmes in
   `slonl/curriculum-fo`, in another format than the current ones, so the generator needs a second reader.
+- _M11._ **A window "Nieuw examenprogramma" (user, 2026-12-30):** a new programme starts without onderwerpen and with an
+  empty leerlijn, and "Kopieer onderwerpen van…" refuses the own list (`eindtermen/wijzig.rs`). The window shows which subdomeinen are added, changed and removed, and
+  carries the onderwerpen and the leerlijn over, while the old cohorts keep theirs. First needed for wiskunde vmbo (1156). With it M5.8 m3 (below).
+- **A change inside a shipped programme is silent (found 2026-12-30):** a subdomein that is added or changed under the same programme id gives no badge and holds for every
+  cohort at once; one that is removed (confirmed in `VERDWENEN`) turns links to it into "Onbekend onderwerp", also in old years. So a real change needs a new programme with `vanaf` and `tm`;
+  `docs/process/yearly-update.md` should say so.
 - _M12._ **D11 (P3):** image changes in an opdracht folder are not watched (`deleteImages` sends no
   change event).
 - _M12._ **8b "jumps after an error":** preview clicks and cursor sync do nothing while the last compile

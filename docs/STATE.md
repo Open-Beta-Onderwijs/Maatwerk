@@ -2,8 +2,8 @@
 
 # State
 
-Last updated: 2026-12-30 (planning of M8)
-Branch: `docs/M8-plan`
+Last updated: 2026-12-30 (planning of M9)
+Branch: `docs/M9-plan`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
@@ -13,7 +13,8 @@ next `/next-step` sets it.
 **Next action:** M6.1 Maintenance, with `/next-step`. M6 is planned (2026-12-29): `PLAN.md`, M6.1 to M6.5. M6.2 starts with stop 1, the rules and
 the data format.
 
-M7 and M8 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8.
+M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
+the M8 close-out M9. The design round of M9 is done.
 
 ## Open questions
 
@@ -27,6 +28,7 @@ M7 and M8 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not star
 - **The planning of M6:** `PLAN.md`, decisions 59 and 67 to 69.
 - **The planning of M7:** `FUTURE_PLAN.md`, decisions F7, F18 and the parts of F3, F11 and F15 marked "tell the user".
 - **The planning of M8:** `FUTURE_PLAN.md`, decisions G4, G7, G16, G19, G21 and the parts of G9, G14, G20 and G22 marked "tell the user".
+- **The planning of M9:** `FUTURE_PLAN.md`, decisions H3, H4, H6, H8, H9, H16, H19 to H25, the parts of H15 and H18 marked "tell the user".
 
 Choices by Claude in M5 that the user saw only in part. All are built and released; a "no" becomes an intake item.
 
