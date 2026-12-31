@@ -2,12 +2,15 @@
 
 //! The grade and RTTI of one attempt (decisions 1-6, 18).
 
+use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 
 use crate::model::{
     Exam, Override, PoGrading, QuestionKind, QuestionScores, ScoreRecord, ScoreValue,
 };
+use crate::niveaus::NiveauPoints;
 use crate::round::{clean, pct, round1};
+use crate::taxonomie::Taxonomie;
 
 /// The grade from points with the n-term and the CvTE bounds, unrounded (decision 1).
 ///
@@ -66,36 +69,6 @@ impl Points {
     }
 }
 
-/// Points per RTTI category.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
-#[serde(rename_all = "UPPERCASE")]
-pub struct RttiPoints {
-    pub r: Points,
-    pub t1: Points,
-    pub t2: Points,
-    pub i: Points,
-}
-
-impl RttiPoints {
-    /// The category of a tag; `None` for an unknown tag, which counts in no category (decision 18).
-    pub(crate) fn category(&mut self, tag: &str) -> Option<&mut Points> {
-        match tag {
-            "R" => Some(&mut self.r),
-            "T1" => Some(&mut self.t1),
-            "T2" => Some(&mut self.t2),
-            "I" => Some(&mut self.i),
-            _ => None,
-        }
-    }
-
-    pub(crate) fn merge(&mut self, other: &Self) {
-        self.r.add(other.r.scored, other.r.max);
-        self.t1.add(other.t1.scored, other.t1.max);
-        self.t2.add(other.t2.scored, other.t2.max);
-        self.i.add(other.i.scored, other.i.max);
-    }
-}
-
 /// What one attempt comes to. `grade` is rounded to one decimal (decision 2).
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -111,19 +84,30 @@ pub struct Results {
     pub overridden: bool,
     /// The calculated grade moved since the override was set.
     pub override_stale: bool,
-    #[serde(rename = "R")]
-    pub r: RttiPct,
-    #[serde(rename = "T1")]
-    pub t1: RttiPct,
-    #[serde(rename = "T2")]
-    pub t2: RttiPct,
-    #[serde(rename = "I")]
-    pub i: RttiPct,
-    pub rtti_points: RttiPoints,
+    /// The points per level of the taxonomie. The JSON has the RTTI ones (see [`rtti_fields`]).
+    #[serde(flatten, serialize_with = "rtti_fields")]
+    pub niveaus: NiveauPoints,
     /// A PO's grade from its rubric alone, before the bonus/malus lines (decision 28); absent for
     /// a test.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rubric_grade: Option<f64>,
+}
+
+impl Results {
+    /// The percentage of a level; `NVT` when it has nothing to measure.
+    pub fn pct(&self, letter: &str) -> RttiPct {
+        self.niveaus.get(letter).unwrap_or_default().pct()
+    }
+}
+
+/// The levels in the JSON of [`Results`]: a percentage per RTTI category, and `rttiPoints`.
+fn rtti_fields<S: Serializer>(niveaus: &NiveauPoints, s: S) -> Result<S::Ok, S::Error> {
+    let mut map = s.serialize_map(None)?;
+    for (letter, points) in niveaus.iter() {
+        map.serialize_entry(letter, &points.pct())?;
+    }
+    map.serialize_entry("rttiPoints", niveaus)?;
+    map.end()
 }
 
 /// Grade, points and RTTI of one attempt.
@@ -154,7 +138,7 @@ pub fn calc_results_with(
     let mut bonus_max = 0.0;
     let mut scored = 0.0;
     let mut gradeable = false;
-    let mut cats = RttiPoints::default();
+    let mut cats = NiveauPoints::new(Taxonomie::Rtti);
 
     for q in &exam.questions {
         let kind = q.kind();
@@ -177,7 +161,7 @@ pub fn calc_results_with(
         let earned = points.unwrap_or(0.0);
         scored = clean(scored + earned);
         if kind == QuestionKind::Normal
-            && let Some(cat) = cats.category(&q.rtti)
+            && let Some(cat) = cats.get_mut(&q.rtti)
         {
             cat.add(earned, q.max_points);
         }
@@ -200,7 +184,7 @@ fn finish(
     bonus_max: f64,
     calculated: Option<f64>,
     over: Option<&Override>,
-    cats: RttiPoints,
+    cats: NiveauPoints,
 ) -> Results {
     let cijfer = over.and_then(|o| o.cijfer);
     let berekend = over.and_then(|o| o.berekend);
@@ -215,11 +199,7 @@ fn finish(
         calculated_grade: calculated,
         overridden: cijfer.is_some(),
         override_stale: cijfer.is_some() && berekend.map(round1) != calculated,
-        r: cats.r.pct(),
-        t1: cats.t1.pct(),
-        t2: cats.t2.pct(),
-        i: cats.i.pct(),
-        rtti_points: cats,
+        niveaus: cats,
         rubric_grade: None,
     }
 }
@@ -278,7 +258,7 @@ fn calc_po_results(
         bonus_max,
         calculated,
         over,
-        RttiPoints::default(),
+        NiveauPoints::new(Taxonomie::Rtti),
     );
     results.rubric_grade = rubric_grade;
     results
@@ -369,7 +349,10 @@ pub(crate) mod tests {
         assert_eq!(r.grade, Some(8.2));
         assert!(r.has_bonus);
         // No RTTI for a PO.
-        assert_eq!([r.r, r.t1, r.t2, r.i], [RttiPct::Nvt; 4]);
+        assert_eq!(
+            [r.pct("R"), r.pct("T1"), r.pct("T2"), r.pct("I")],
+            [RttiPct::Nvt; 4]
+        );
     }
 
     #[test]
@@ -658,7 +641,11 @@ pub(crate) mod tests {
             assert_eq!(res.scored, points, "{input}");
             assert_eq!(res.normal_max, 40.0, "{input}");
             assert_eq!(res.grade, grade, "{input}");
-            assert_eq!((res.r, res.t1, res.t2, res.i), (r, t1, t2, i), "{input}");
+            assert_eq!(
+                (res.pct("R"), res.pct("T1"), res.pct("T2"), res.pct("I")),
+                (r, t1, t2, i),
+                "{input}"
+            );
         }
     }
 
@@ -682,9 +669,9 @@ pub(crate) mod tests {
     #[test]
     fn bonus_and_diag_stay_out_of_rtti() {
         let res = calc_results(&mixed(), &scores_of(json!({"q1": 7, "b": 5, "d": 5})), None);
-        assert_eq!(res.r, pct(70.0));
-        assert_eq!(res.t1, RttiPct::Nvt);
-        assert_eq!(res.i, RttiPct::Nvt);
+        assert_eq!(res.pct("R"), pct(70.0));
+        assert_eq!(res.pct("T1"), RttiPct::Nvt);
+        assert_eq!(res.pct("I"), RttiPct::Nvt);
     }
 
     #[test]
@@ -704,7 +691,7 @@ pub(crate) mod tests {
         assert_eq!(res.calculated_grade, Some(4.6));
         assert_eq!(res.scored, 16.0);
         assert_eq!(
-            (res.r, res.t1, res.t2, res.i),
+            (res.pct("R"), res.pct("T1"), res.pct("T2"), res.pct("I")),
             (pct(80.0), pct(60.0), pct(20.0), pct(0.0))
         );
         assert!(res.overridden && !res.override_stale);
@@ -726,7 +713,7 @@ pub(crate) mod tests {
         let res = calc_results(&exam, &QuestionScores::new(), Some(&only));
         assert_eq!(res.grade, Some(7.5));
         assert_eq!(res.calculated_grade, None);
-        assert_eq!(res.r, RttiPct::Nvt);
+        assert_eq!(res.pct("R"), RttiPct::Nvt);
         assert!(!res.override_stale);
     }
 
@@ -755,9 +742,9 @@ pub(crate) mod tests {
             (res.scored, res.normal_max, res.grade),
             (14.0, 20.0, Some(7.3))
         );
-        assert_eq!(res.r, pct(80.0));
+        assert_eq!(res.pct("R"), pct(80.0));
         assert_eq!(
-            (res.t1, res.t2, res.i),
+            (res.pct("T1"), res.pct("T2"), res.pct("I")),
             (RttiPct::Nvt, RttiPct::Nvt, RttiPct::Nvt)
         );
     }
@@ -774,7 +761,7 @@ pub(crate) mod tests {
             (res.scored, res.normal_max, res.grade),
             (14.0, 20.0, Some(7.3))
         );
-        assert_eq!(res.t1, pct(60.0));
+        assert_eq!(res.pct("T1"), pct(60.0));
     }
 
     #[test]
@@ -784,7 +771,7 @@ pub(crate) mod tests {
             {"id": "q1", "max_points": 10, "rtti": "R"}
         ]}));
         assert_eq!(
-            calc_results(&exam, &scores_of(json!({"q1": 8})), None).r,
+            calc_results(&exam, &scores_of(json!({"q1": 8})), None).pct("R"),
             RttiPct::Nvt
         );
     }

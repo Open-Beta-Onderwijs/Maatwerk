@@ -8,9 +8,11 @@
 use serde::Serialize;
 
 use crate::attempts::HistoryEntry;
-use crate::grade::{Points, RttiPoints, calc_results};
+use crate::grade::{Points, calc_results};
 use crate::model::{Exam, QuestionScores, ScoreValue};
+use crate::niveaus::NiveauPoints;
 use crate::stats::grade_group;
+use crate::taxonomie::Taxonomie;
 
 /// One attempt of one student in a statistic.
 #[derive(Debug, Clone, Copy)]
@@ -22,20 +24,20 @@ pub struct Attempt<'a> {
 }
 
 /// Pooled RTTI points over `entries` (best attempts, decision 7).
-pub fn pooled_rtti<'a>(entries: impl IntoIterator<Item = &'a HistoryEntry>) -> RttiPoints {
-    let mut total = RttiPoints::default();
+pub fn pooled_rtti<'a>(entries: impl IntoIterator<Item = &'a HistoryEntry>) -> NiveauPoints {
+    let mut total = NiveauPoints::new(Taxonomie::Rtti);
     for e in entries {
-        total.merge(&calc_results(&e.exam, &e.question_scores, e.r#override.as_ref()).rtti_points);
+        total.merge(&calc_results(&e.exam, &e.question_scores, e.r#override.as_ref()).niveaus);
     }
     total
 }
 
 /// Pooled RTTI points per grade group (`<4` .. `≥8`); attempts without a grade are left out.
-pub fn rtti_by_grade_group(attempts: &[Attempt<'_>]) -> [RttiPoints; 6] {
-    let mut groups = [RttiPoints::default(); 6];
+pub fn rtti_by_grade_group(attempts: &[Attempt<'_>]) -> [NiveauPoints; 6] {
+    let mut groups = [NiveauPoints::new(Taxonomie::Rtti); 6];
     for a in attempts {
         if let Some(grade) = a.grade {
-            let points = calc_results(a.exam, a.scores, None).rtti_points;
+            let points = calc_results(a.exam, a.scores, None).niveaus;
             groups[grade_group(grade)].merge(&points);
         }
     }
@@ -113,14 +115,14 @@ mod tests {
         ];
         let pooled = pooled_rtti(&history);
         assert_eq!(
-            pooled.r,
+            pooled.get("R").unwrap(),
             Points {
                 scored: 18.0,
                 max: 50.0
             }
         );
-        assert_eq!(pooled.r.pct(), RttiPct::Pct(36.0));
-        assert_eq!(pooled.t1.pct(), RttiPct::Nvt);
+        assert_eq!(pooled.get("R").unwrap().pct(), RttiPct::Pct(36.0));
+        assert_eq!(pooled.get("T1").unwrap().pct(), RttiPct::Nvt);
     }
 
     #[test]
@@ -139,7 +141,7 @@ mod tests {
             grade: Some(9.0),
         }]);
         assert_eq!(
-            groups[5].r,
+            groups[5].get("R").unwrap(),
             Points {
                 scored: 10.0,
                 max: 20.0
@@ -162,7 +164,7 @@ mod tests {
             grade: Some(3.0),
         }]);
         assert_eq!(
-            groups[0].r,
+            groups[0].get("R").unwrap(),
             Points {
                 scored: 8.0,
                 max: 20.0
@@ -179,7 +181,11 @@ mod tests {
             scores: &scores,
             grade: None,
         }]);
-        assert!(groups.iter().all(|g| *g == RttiPoints::default()));
+        assert!(
+            groups
+                .iter()
+                .all(|g| *g == NiveauPoints::new(Taxonomie::Rtti))
+        );
     }
 
     #[test]
@@ -241,14 +247,14 @@ mod tests {
         ];
         let group = rtti_by_grade_group(&attempts)[2];
         assert_eq!(
-            group.r,
+            group.get("R").unwrap(),
             Points {
                 scored: 5.0,
                 max: 10.0
             }
         );
         assert_eq!(
-            group.t1,
+            group.get("T1").unwrap(),
             Points {
                 scored: 15.0,
                 max: 20.0

@@ -146,10 +146,10 @@ fn results_match_except_for_the_decisions() {
             "{id}: stale"
         );
 
-        assert_eq!(got.r, pct_of(&want["R"]), "{id}: R");
-        assert_eq!(got.t1, pct_of(&want["T1"]), "{id}: T1");
-        assert_eq!(got.t2, pct_of(&want["T2"]), "{id}: T2");
-        assert_eq!(got.i, pct_of(&want["I"]), "{id}: I");
+        assert_eq!(got.pct("R"), pct_of(&want["R"]), "{id}: R");
+        assert_eq!(got.pct("T1"), pct_of(&want["T1"]), "{id}: T1");
+        assert_eq!(got.pct("T2"), pct_of(&want["T2"]), "{id}: T2");
+        assert_eq!(got.pct("I"), pct_of(&want["I"]), "{id}: I");
         checked += 1;
     }
     assert!(checked > 35, "only {checked} cases");

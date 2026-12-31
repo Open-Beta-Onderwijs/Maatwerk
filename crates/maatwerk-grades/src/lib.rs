@@ -12,6 +12,7 @@ pub mod averages;
 pub mod grade;
 pub mod groups;
 pub mod model;
+pub mod niveaus;
 pub mod norm;
 pub mod rapport;
 pub mod round;
