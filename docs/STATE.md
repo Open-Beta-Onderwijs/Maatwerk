@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.3 built, at step-finish)
+Last updated: 2026-12-31 (M6.3 done, PR 53 open)
 Branch: `step/M6.3-toets-windows`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -12,11 +12,12 @@ M5 is released (1.5.0, 2026-12-28).
 
 ## M6.3, waits for the user
 
-Built and reviewed: [its STATE](archive/M6/state/M6.3.md), [review](reviews/M6.3.md). **Pull request:** not open yet.
+Built and reviewed: [its STATE](archive/M6/state/M6.3.md), [review](reviews/M6.3.md). **Pull request:** [53](https://github.com/Open-Beta-Onderwijs/Maatwerk/pull/53), base `main`;
+its text lists what is not approved. Check the CI there.
 
 **Work stops here for tonight (user, 2026-12-31).** M6.4 does not start by itself.
 
-**Next action:** the user merges the PR. Then tag the merge commit `step-M6.3` (`/next-step` does it), and start M6.4 only when the user says so.
+**Next action:** the user merges PR 53. Then tag the merge commit `step-M6.3` (`/next-step` does it), and start M6.4 only when the user says so.
 
 **Not yet approved by the user.** The lists are in the [STATE of M6.3](archive/M6/state/M6.3.md):
 
