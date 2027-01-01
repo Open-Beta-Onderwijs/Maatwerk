@@ -125,13 +125,13 @@ describe('the graph of the levels', () => {
     expect(through).toEqual([]);
   });
 
-  it('keeps the bare percentages of RTTI', () => {
+  it('has the letter before the percentages of RTTI too (M6 decision 97)', () => {
     const m = rttiLineModel(
       points(1, () => [80, 70, 60, 50]),
       1000,
       250,
     );
-    expect(m.dots.map((d) => d.text)).toEqual(['80%', '70%', '60%', '50%']);
+    expect(m.dots.map((d) => d.text)).toEqual(['R 80%', 'T1 70%', 'T2 60%', 'I 50%']);
     expect(m.dots[1]!.tip).toBe('T1 301: 70%');
   });
 

@@ -394,7 +394,8 @@ HTML/CSS; the app may use Chart.js where it gives the same result.
   right of the dot. Per test the four labels are sorted and pushed apart to at least 14 px (the
   stack moves up if it would cross the axis). Legend with the names of 2.6. The current test
   gets an accent-tint band where the chart sits in that test's overview. One graph has the levels of one
-  taxonomie, all of them (M6 decisions 53 and 62); with OBIT and Bloom the letter stands before the percentage.
+  taxonomie, all of them (M6 decisions 53 and 62); its letter stands before every percentage ("T1 75%",
+  M6 decision 97).
 - **RTTI card:** badge and title, four bars (2.6) with the percentage above, R/T1/T2/I below. With OBIT or Bloom its own
   letters; the six bars of Bloom are narrower.
 - **Switches** (M6.4): "Havo | Vwo" where one of two marks is shown, and "Bloom (5) | RTTI (2)" where a view has

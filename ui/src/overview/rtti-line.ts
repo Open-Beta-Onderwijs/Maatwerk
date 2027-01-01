@@ -3,8 +3,8 @@
 // The graph of the levels (design spec 3.10, PLAN-2 decision 32): one point per test in test order (PO's
 // are left out by the caller, with a note), the test badges on the x-axis, a y-axis 0-100 %, dashed
 // lines, a dot per value with its percentage always shown right of it. One graph has the levels of one
-// taxonomie, all of them (M6 decisions 53 and 62); with OBIT and Bloom the letter stands before the
-// percentage. Per test the labels are sorted and pushed apart to at least 14 px; the stack moves up if it would cross the axis.
+// taxonomie, all of them (M6 decisions 53 and 62), with its letter before every percentage (M6
+// decision 97). Per test the labels are sorted and pushed apart to at least 14 px; the stack moves up if it would cross the axis.
 // A line stops at every percentage in its way and goes on behind it (M5 decision 200).
 // The current test gets an accent-tint band (the exam overview).
 
@@ -55,8 +55,8 @@ export interface LabelBox {
 /** From a dot to its label: a stub of line between the two would look like a stray mark. */
 const LABEL_DX = 9;
 
-/** The letter of a level before its percentage, with the space: the widest is that of Bloom's O. */
-const LETTER_W = 13;
+/** The room of a letter with its space, before the percentage: measured in Segoe UI, rounded up. */
+const letterW = (letter: string): number => (letter === 'I' ? 7 : letter.length > 1 ? 16 : 12);
 
 /**
  * The box of the label of `value` at (`lx`, `ly`), from its dot on; the digits are tabular (about
@@ -119,7 +119,7 @@ interface RttiLineDot {
   lx: number;
   ly: number;
   value: number;
-  /** "75%", or "O 75%". */
+  /** "T1 75%". */
   text: string;
   tip: string;
 }
@@ -149,7 +149,6 @@ export function rttiLineModel(
   taxonomie: TaxonomieMetNiveaus = 'rtti',
 ): RttiLineModel {
   const niveaus = niveauStijlen(taxonomie);
-  const before = taxonomie === 'rtti' ? 0 : LETTER_W;
   const x0 = 52;
   const x1 = W - 28;
   const yt = 24;
@@ -157,7 +156,7 @@ export function rttiLineModel(
   // Room inside the axes (user 2026-11-15): the first and last test are not on the border; the
   // right side also holds the value labels.
   const p0 = x0 + 32;
-  const p1 = x1 - 44 - before;
+  const p1 = x1 - 44;
   const xr = (j: number) =>
     points.length === 1 ? (p0 + p1) / 2 : p0 + (j * (p1 - p0)) / (points.length - 1);
   const yr = (v: number) => yb - (v / 100) * (yb - yt);
@@ -181,12 +180,12 @@ export function rttiLineModel(
         lx: Math.round(xr(j) + LABEL_DX),
         ly: Math.round(tops[k]!),
         value: x.v,
-        text: before ? `${x.niveau.letter} ${x.v}%` : `${x.v}%`,
+        text: `${x.niveau.letter} ${x.v}%`,
         tip: `${x.niveau.letter} ${code}: ${x.v}%`,
       });
     });
   });
-  const boxes = dots.map((d) => labelBox(d.lx, d.ly, d.value, before));
+  const boxes = dots.map((d) => labelBox(d.lx, d.ly, d.value, letterW(d.niveau.letter)));
   const lines = niveaus.map((niveau) => {
     const own = dots.filter((d) => d.niveau === niveau);
     const pieces = own.slice(1).flatMap((d, i) => {
