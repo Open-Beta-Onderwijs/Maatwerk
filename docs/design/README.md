@@ -398,6 +398,9 @@ HTML/CSS; the app may use Chart.js where it gives the same result.
   M6 decision 97).
 - **RTTI card:** badge and title, four bars (2.6) with the percentage above, R/T1/T2/I below. With OBIT or Bloom its own
   letters; the six bars of Bloom are narrower.
+- **The line with the onvoldoendes** (M6 decisions 97 and 98), in the overviews and on the cards: "onvoldoende(s)" in full
+  when the line fits on one row, else "onv.", else also "h" and "v" for havo and vwo. It goes by the real width of the line, and lines that
+  belong together (two marks in one card) take the same step. The full word stays for a screen reader and as tooltip. Code: `ui/src/utils/krap.ts`.
 - **Switches** (M6.4): "Havo | Vwo" where one of two marks is shown, and "Bloom (5) | RTTI (2)" where a view has
   toetsen of more taxonomieën, with the number of toetsen and what the sectie has "voorop" first. The segmented
   control; absent with one thing to choose.

@@ -197,3 +197,45 @@ test('the groepsoverzicht: the switch changes the cijfers, both averages stay', 
   await expect(vwo).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });
+
+test('the line with the onvoldoendes is as long as its card allows (M6 decisions 97 and 98)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  const { d } = await openOverzicht(page, { norm: CESUUR });
+  await d.locator('[data-tab="cijferverdeling"]').click();
+  const koppen = d.locator('.xo-hist-all .ov-duo__deel > .ov-card__head');
+  const stand = () =>
+    koppen.evaluateAll((els) =>
+      els.map((e) => ({ stap: (e as HTMLElement).dataset.krap, hoog: e.clientHeight })),
+    );
+  const [een] = await stand();
+  expect(een!.stap).toBe('0');
+  await expect(koppen.first().locator('[title="onvoldoendes"]')).toHaveCount(0);
+
+  // Narrower and narrower: each step once, and no second row before the last one.
+  const gezien: string[] = [];
+  for (let width = 1020; width >= 660; width -= 15) {
+    await page.setViewportSize({ width, height: 900 });
+    // The line is fitted in the frame after the change.
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
+    const [havo, vwo] = await stand();
+    // The two of one card have the same form.
+    expect(havo!.stap).toBe(vwo!.stap);
+    if (havo!.stap !== '2') expect(Math.max(havo!.hoog, vwo!.hoog)).toBe(een!.hoog);
+    if (gezien.at(-1) !== havo!.stap) gezien.push(havo!.stap!);
+  }
+  expect(gezien).toEqual(['0', '1', '2']);
+
+  // The full words stay, as the text and as the tooltip.
+  await expect(koppen.first()).toContainText('onvoldoendes');
+  await expect(koppen.first().locator('[title="onvoldoendes"]')).toHaveCount(1);
+  await expect(koppen.first().locator('[title="Havo"]')).toHaveAttribute('data-kort', 'H');
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect.poll(async () => (await stand()).map((s) => s.stap)).toEqual(['0', '0']);
+  expect(errors).toEqual([]);
+});

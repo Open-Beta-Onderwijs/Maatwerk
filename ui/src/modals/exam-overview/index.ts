@@ -23,6 +23,7 @@ import { stats } from '../../domain/statistics';
 import { metNiveaus, TAXONOMIEEN, taxonomieVan } from '../../domain/taxonomie';
 import type { Exam, Group, Niveau, ScoreRecord, Student } from '../../domain/types';
 import { examTakers, takesExam } from '../../domain/vakken';
+import { houdPassend, inkortbaar } from '../../utils/krap';
 import { applyStyleData } from '../../utils/style-data';
 import {
   emptyHtml,
@@ -135,14 +136,21 @@ interface Voor {
 function summaryHtml(data: ExamOverviewData): string {
   const sets = markSets(data);
   if (!sets.length) return '<p class="hint xo-summary">Nog geen scores ingevoerd.</p>';
-  const cijfers = sets.map(({ niveau, grades }) => {
+  // One item per text between the dots: the line is a flex row.
+  const voor = (niveau: Niveau | null) => ` ·${niveau ? ` ${inkortbaar(niveau)}` : ''}`;
+  const cijfers = sets.map(({ grades }, i) => {
     const s = stats(grades)!;
+    const volgende = sets[i + 1];
+    const fails = examFailCountText(grades.filter((g) => isFail(g)).length, s.fails);
     return (
-      ` · ${niveau ? `${niveau} ` : ''}<span class="xo-summary__dot" data-bg="${gradeBarColor(s.mean)}"></span>` +
-      ` <b>${formatFixed(s.mean)}</b> ± ${formatFixed(s.sd)} · ${examFailCountText(grades.filter((g) => isFail(g)).length, s.fails)}`
+      `<span class="xo-summary__dot" data-bg="${gradeBarColor(s.mean)}"></span> <b>${formatFixed(s.mean)}</b> ` +
+      `<span>± ${formatFixed(s.sd)} · ${inkortbaar(fails)}${volgende ? voor(volgende.niveau) : ''}</span>`
     );
   });
-  return `<p class="xo-summary">${studentCount(gradedCount(data))}${cijfers.join('')}</p>`;
+  return (
+    `<p class="xo-summary" data-krap="0"><span>${studentCount(gradedCount(data))}${voor(sets[0]!.niveau)}</span> ` +
+    `${cijfers.join(' ')}</p>`
+  );
 }
 
 /**
@@ -272,6 +280,7 @@ export async function openExamOverviewModal(
       }
     }
     applyStyleData(pane);
+    houdPassend(pane);
   }
 
   /** The cijfergroepen by the other mark: only that part is drawn again. */
@@ -334,6 +343,7 @@ export async function openExamOverviewModal(
           if (host) {
             host.innerHTML = allHistHtml(data, keuzes.step);
             applyStyleData(host);
+            houdPassend(host);
           }
         }
       });
@@ -393,6 +403,7 @@ export async function openExamOverviewModal(
   if (summary) {
     summary.innerHTML = summaryHtml(data);
     applyStyleData(summary);
+    houdPassend(summary);
   }
   render(dialog.activeTab as TabId);
 }

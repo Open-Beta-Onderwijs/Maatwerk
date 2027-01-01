@@ -46,6 +46,7 @@ describe('verdelingHtml (decision 195)', () => {
       columns: [{ original: { id: 'e1', title: 'T1' } }],
       rows: [5.4, 7, 3].map((g) => ({ cells: [{ grade: g }] })),
     } as unknown as GroupModel;
-    expect(verdelingHtml(m)).toContain('· 2 onvoldoende (67%)</span>');
+    // Without the tags: the word has one of its own, to be shortened (utils/krap.ts).
+    expect(verdelingHtml(m).replace(/<[^>]*>/g, '')).toContain('· 2 onvoldoende (67%)');
   });
 });

@@ -21,6 +21,7 @@ import { classVak } from '../../domain/category-sections';
 import type { TaxonomieMetNiveaus } from '../../domain/grades';
 import { taxonomieVoorop } from '../../domain/taxonomie';
 import type { Exam, Group, Niveau, Observatie, ScoreRecord, Student } from '../../domain/types';
+import { houdPassend, inkortbaar } from '../../utils/krap';
 import { applyStyleData } from '../../utils/style-data';
 import { installGradeTips } from '../../overview/tooltip';
 import { emptyHtml, LOAD_FAILED, studentCount } from '../../overview/common';
@@ -221,7 +222,9 @@ async function openOverview(
   };
   const showSubtitle = () => {
     const sub = dialog.el.querySelector('.dlg-subtitle');
-    if (sub) sub.textContent = subtitle();
+    if (!sub) return;
+    sub.innerHTML = `<div data-krap="0">${inkortbaar(subtitle())}</div>`;
+    houdPassend(sub);
   };
   // The class of each row, for the jaarlaag overview (set when the model is built).
   let sections: ClassSection[] | undefined;
@@ -281,6 +284,7 @@ async function openOverview(
       pane.innerHTML = rttiHtml(graphs, width, voorop(), keuzes.taxonomie);
     }
     applyStyleData(pane);
+    houdPassend(pane);
   }
 
   /** The "Alle toetsen / per exam" switch of Observaties per groep. */

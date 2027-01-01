@@ -34,9 +34,13 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
 
 - **Decision 97, choice 1:** in the graph of the levels the letter stands before the percentage for RTTI too (`ui/src/overview/rtti-line.ts`).
 
+- **Choice 10, decisions 97 and 98:** `ui/src/utils/krap.ts` (`inkortbaar` marks the words, `houdPassend` fits the lines with `data-krap` after
+  every drawing) and `.kort` in `controls.css`. Used in the Toetsoverzicht, Verzameloverzicht, Groepsoverzicht and the jaarlaag overview; the cards follow
+  in e. The test of the steps is in `ui/e2e/overviews-niveaus.spec.ts`.
+
 **In progress:** nothing.
 
-**Next action:** choice 10 by the decisions 97 and 98 ("onvoldoendes" in full, then "onv.", then "h" and "v"), then sub-task d, the leerlingprofiel (board 163 A), in `ui/src/modals/profile/`.
+**Next action:** sub-task d, the leerlingprofiel (board 163 A), in `ui/src/modals/profile/`.
 
 **Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
 
@@ -52,6 +56,8 @@ another question to the user.
 17. A mixed class without a toets with two marks has one average and no switch.
 18. The line under the name has the onvoldoendes of both averages: "havo: … · vwo: …".
 19. The note under the verloop names the toetsen of other taxonomieën and those with Geen. In Cijferverdeling and Boxplot "· havo" stands after the title.
+20. The steps of decision 97 hold for ordinary toetsen too: in a narrow line "onv." there as well. A heading has "H" and "V"; "vmbo" is never
+    shortened (its letter is that of vwo). The two marks in one card always have the same form.
 
 **Snapshots, not yet approved by the user:**
 

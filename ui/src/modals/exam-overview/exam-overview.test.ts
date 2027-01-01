@@ -307,12 +307,10 @@ describe('Resultaten footer and Observaties denominators (spec 4.6)', () => {
     expect(b).toEqual(['GEMIDDELDE', '', '4,0', '0', 'NVT', 'NVT', 'NVT', 'NVT']);
     // Decision 195: the fails of the graded rows after the count (5,5 passes; the 4,0 override
     // fails, the ungraded row is left out of both numbers).
-    expect(html).toContain(
-      'A <span class="ov-section__extra">· 3 leerlingen · 0 onvoldoendes (0%)</span>',
-    );
-    expect(html).toContain(
-      'B <span class="ov-section__extra">· 2 leerlingen · 1 onvoldoende (100%)</span>',
-    );
+    // Without the tags: "onvoldoende" has one of its own, to be shortened (utils/krap.ts).
+    const tekst = html.replace(/<[^>]*>/g, '');
+    expect(tekst).toContain('A · 3 leerlingen · 0 onvoldoendes (0%)');
+    expect(tekst).toContain('B · 2 leerlingen · 1 onvoldoende (100%)');
   });
 
   it('counts observaties against the students with a score, per group against its own', () => {

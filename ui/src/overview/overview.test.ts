@@ -157,18 +157,21 @@ describe('axis and percentages', () => {
   });
 });
 
+/** The text without the tags: the words that can be shortened have their own (utils/krap.ts). */
+const tekst = (html: string) => html.replace(/<[^>]*>/g, '');
+
 // Decision 195: Groepen says "onvoldoende" (N leerlingen onvoldoende), exams "onvoldoendes".
 describe('meanLineHtml', () => {
   const grades = [5.4, 7, 3];
   it("words the crate's fail count as asked", () => {
-    expect(meanLineHtml(grades, failCountText)).toContain('· 2 onvoldoende (67%)</span>');
-    expect(meanLineHtml(grades, examFailCountText)).toContain('· 2 onvoldoendes (67%)</span>');
-    expect(meanLineHtml([5.4, 7], examFailCountText)).toContain('· 1 onvoldoende (50%)</span>');
+    expect(tekst(meanLineHtml(grades, failCountText))).toMatch(/· 2 onvoldoende \(67%\)$/);
+    expect(tekst(meanLineHtml(grades, examFailCountText))).toMatch(/· 2 onvoldoendes \(67%\)$/);
+    expect(tekst(meanLineHtml([5.4, 7], examFailCountText))).toMatch(/· 1 onvoldoende \(50%\)$/);
   });
   it('without grades', () => {
     expect(meanLineHtml([], examFailCountText)).toContain('Nog geen cijfers');
   });
   it('the exam histogram cards are plural', () => {
-    expect(histCardHtml('3A', grades, 1, 110)).toContain('2 onvoldoendes (67%)');
+    expect(tekst(histCardHtml('3A', grades, 1, 110))).toContain('2 onvoldoendes (67%)');
   });
 });

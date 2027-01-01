@@ -13,6 +13,7 @@ import { boxAxisHtml, boxLegendHtml, boxRowHtml } from '../../overview/boxplot';
 import { obsGroupBarsHtml } from '../../overview/obs-bars';
 import { averagesStats, columnStats } from '../../overview/sections';
 import { esc } from '../../utils/html';
+import { inkortbaar } from '../../utils/krap';
 import { groupColor } from '../exam-overview/charts';
 import {
   columnNiveau,
@@ -67,8 +68,8 @@ export function classRowHtml(m: GroupModel, sec: ClassSection, sep: (j: number) 
   // "· 22 leerlingen · 2 onvoldoende (9%)" (user, 2026-12-11).
   const fails = failsSummary(m, sec.rows);
   return (
-    `<tr class="gl-class"><th class="gl-class__head${m.niveaus?.length ? ' gl-class__head--twee' : ''}" scope="row">${esc(sec.name)} ` +
-    `<span class="ov-section__extra">${esc(sec.docent)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${fails ? ` · ${esc(fails)}` : ''}</span></th>` +
+    `<tr class="gl-class"><th class="gl-class__head${m.niveaus?.length ? ' gl-class__head--twee' : ''}" scope="row"><div data-krap="0">${esc(sec.name)} ` +
+    `<span class="ov-section__extra">${esc(sec.docent)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${fails ? ` · ${inkortbaar(fails)}` : ''}</span></div></th>` +
     `${means}${jaar}</tr>`
   );
 }

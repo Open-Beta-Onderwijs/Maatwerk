@@ -34,7 +34,7 @@ export function verdelingHtml(m: GroupModel): string {
       const title = c.original.title ?? '';
       return (
         `<div class="ov-card ov-card--small"><div class="ov-card__head">${examBadgeHtml(c.original)}<span class="ov-card__title" title="${esc(title)}">${esc(title)}</span>${markHtml(m, c)}</div>` +
-        `<div class="ov-card__sub">${meanLineHtml(grades, failCountText)}</div>` +
+        `<div class="ov-card__sub" data-krap="0">${meanLineHtml(grades, failCountText)}</div>` +
         histogramHtml(histogramModel(grades, 1, 100), {
           height: 100,
           label: `Cijferverdeling ${title}${columnNiveau(m, c) ? `, ${columnNiveau(m, c)}` : ''}`,

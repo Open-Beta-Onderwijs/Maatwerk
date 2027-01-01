@@ -22,6 +22,7 @@ import { sdText } from '../../overview/sections';
 import type { TipContent } from '../../overview/tooltip';
 import { isTotalExam } from '../../domain/total-exam';
 import { esc } from '../../utils/html';
+import { inkortbaar } from '../../utils/krap';
 import type { ExamOverviewData, StudentData } from './data';
 
 export interface Section {
@@ -165,7 +166,7 @@ function failsExtra(data: ExamOverviewData, list: readonly StudentData[]): strin
   return gradeColumns(data)
     .map((niveau) => {
       const text = examFailsText(gradesOf(list, niveau));
-      return text ? ` · ${niveau ? `${niveau}: ` : ''}${esc(text)}` : '';
+      return text ? ` · ${inkortbaar(`${niveau ? `${niveau}: ` : ''}${text}`)}` : '';
     })
     .join('');
 }
@@ -236,7 +237,7 @@ export function resultatenHtml(
       const n = sec.students.length;
       return (
         `<tbody class="xo-section"><tr class="ov-section"><th class="ov-section__head" colspan="${nCols}" scope="colgroup">` +
-        `${esc(sec.name)} <span class="ov-section__extra">· ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${failsExtra(data, list)}</span></th></tr>` +
+        `<div data-krap="0">${esc(sec.name)} <span class="ov-section__extra">· ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${failsExtra(data, list)}</span></div></th></tr>` +
         `${rows}${footHtml(data, list, isSummary)}</tbody>`
       );
     })

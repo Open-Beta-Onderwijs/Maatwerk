@@ -10,6 +10,7 @@ import { gradeBarColor } from '../domain/grade-colors';
 import { histogram } from '../domain/statistics';
 import { meanLineHtml, studentCount } from './common';
 import { esc } from '../utils/html';
+import { inkortbaar } from '../utils/krap';
 
 export type HistStep = 0.5 | 1;
 
@@ -97,7 +98,7 @@ export function histCardHtml(
   lead = '',
 ): string {
   return (
-    `<div class="ov-card"><div class="ov-card__head">${lead}<span class="ov-card__title">${esc(title)}</span>` +
+    `<div class="ov-card"><div class="ov-card__head" data-krap="0">${lead}<span class="ov-card__title">${esc(title)}</span>` +
     `<span class="ov-card__count">· ${studentCount(grades.length)}</span><span class="ov-card__spacer"></span>${meanLineHtml(grades, examFailCountText)}</div>` +
     histogramHtml(histogramModel(grades, step, height), {
       height,
@@ -136,17 +137,17 @@ export function markHistCardHtml(
   const [een] = marks;
   if (een && marks.length === 1)
     return (
-      `<div class="ov-card"><div class="ov-card__head">${head}<span class="ov-card__count">· ${esc(een.naam.toLowerCase())}</span>${count}${mean(een.grades)}</div>` +
+      `<div class="ov-card"><div class="ov-card__head" data-krap="0">${head}<span class="ov-card__count">· ${inkortbaar(een.naam.toLowerCase())}</span>${count}${mean(een.grades)}</div>` +
       plot(een)
     );
   const delen = marks.map(
     (m) =>
-      `<div class="ov-duo__deel"><div class="ov-card__head"><span class="ov-duo__naam">${esc(m.naam)}</span>` +
+      `<div class="ov-duo__deel"><div class="ov-card__head" data-krap="0"><span class="ov-duo__naam">${inkortbaar(m.naam)}</span>` +
       `<span class="ov-card__count">· ${studentCount(m.grades.length)}</span>${mean(m.grades)}</div>${plot(m)}</div>`,
   );
   return (
     `<div class="ov-card ov-card--breed"><div class="ov-card__head">${head}${count}</div>` +
-    `<div class="ov-duo${step === 0.5 ? ' ov-duo--krap' : ''}">${delen.join('')}</div>`
+    `<div class="ov-duo${step === 0.5 ? ' ov-duo--krap' : ''}" data-krap-samen>${delen.join('')}</div>`
   );
 }
 
