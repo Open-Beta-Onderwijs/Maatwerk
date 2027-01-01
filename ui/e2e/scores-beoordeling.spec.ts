@@ -432,6 +432,7 @@ test.describe('a student in two groepen of one toets', () => {
 
   test('an observatie is ticked in both rows', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('.subject-card').first()).toBeVisible();
     const [obs] = await withMock(
       page,
       async (m) => (await m.readAllJson('observaties')) as unknown as Observatie[],

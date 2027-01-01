@@ -318,6 +318,7 @@ test.describe('the choices', () => {
   }) => {
     const errors = watchErrors(page);
     await page.goto('/');
+    await expect(page.locator('.subject-card').first()).toBeVisible();
     await start(page, {}, undefined, {
       'school.json': await school(page, '1.6.0', { taxonomie: { 1023: 'obit' } }),
     });
@@ -424,6 +425,8 @@ test.describe('the question before the first save that 1.5 cannot read (M6 decis
   /** A folder that Maatwerk 1.5 still writes. */
   async function start15(page: Page, change: Record<string, unknown> = {}) {
     await page.goto('/');
+    // `start` loads the page again: that would cut off an import that still runs (an error in WebKit).
+    await expect(page.locator('.subject-card').first()).toBeVisible();
     return start(page, { questions: RTTI_VRAGEN, ...change }, undefined, {
       'school.json': await school(page, '1.5.0'),
     });
@@ -522,6 +525,7 @@ test.describe('the question before the first save that 1.5 cannot read (M6 decis
   }) => {
     // 1.3 may still write here: both questions would apply.
     await page.goto('/');
+    await expect(page.locator('.subject-card').first()).toBeVisible();
     await start(page, {}, undefined, { 'school.json': await school(page, '1.3.0') });
     await openNieuw(page);
     await page.locator('#f-e-next').click();
