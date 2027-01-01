@@ -34,13 +34,13 @@
   - text: Cijferbepaling
   - group "Cijferbepaling":
     - button "N-term" [pressed]
-    - button "Cesuur" [disabled]
-    - button "Goed per punt" [disabled]
-    - button "Fout per punt" [disabled]
+    - button "Cesuur"
+    - button "Goed per punt"
+    - button "Fout per punt"
   - text: Cijfers
   - group "Cijfers":
     - button "Eén cijfer" [pressed]
-    - button "Havo en vwo apart" [disabled]
+    - button "Havo en vwo apart"
   - group "Norm":
     - text: N-term
     - button "Lager": −

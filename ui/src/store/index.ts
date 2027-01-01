@@ -167,7 +167,7 @@ export const Store = {
   updateEindtermen: eindtermen.updateEindtermen,
   updateLeerlijn: eindtermen.updateLeerlijn,
   wijzigEindtermen: eindtermen.wijzigEindtermen,
-  eersteEindtermen: eindtermen.eersteEindtermen,
+  eersteVoorVersie: eindtermen.eersteVoorVersie,
   catalogusIds: eindtermen.catalogusIds,
   lijstVersie: eindtermen.lijstVersie,
 };

@@ -1,0 +1,41 @@
+- 'dialog "Overzicht: Lege toets"':
+  - banner:
+    - text: HV303
+    - 'heading "Overzicht: Lege toets" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse"
+      - tab "Bloom-analyse" [selected]
+      - tab "Onderwerpen"
+      - tab "Observaties"
+  - paragraph: /5 leerlingen · \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\)/
+  - tabpanel:
+    - text: O onthouden B begrijpen T toepassen A analyseren E evalueren C creëren Alle leerlingen
+    - 'img /Bloom Alle leerlingen: O \d+%, B NVT, T NVT, A NVT, E NVT, C \d+%/': /\d+% NVT NVT NVT NVT \d+%/
+    - text: O B T A E C Klas 1
+    - 'img /Bloom Klas 1: O \d+%, B NVT, T NVT, A NVT, E NVT, C \d+%/': /\d+% NVT NVT NVT NVT \d+%/
+    - text: O B T A E C Klas 2
+    - 'img /Bloom Klas 2: O \d+%, B NVT, T NVT, A NVT, E NVT, C \d+%/': /\d+% NVT NVT NVT NVT \d+%/
+    - text: O B T A E C
+    - heading "Bloom-verloop dit schooljaar, jaarlaag 3" [level=3]
+    - text: deze toets gemarkeerd O onthouden B begrijpen T toepassen A analyseren E evalueren C creëren
+    - img "Bloom-verloop over het schooljaar": /0% \d+% \d+% \d+% \d+% O \d+% C \d+%/
+    - text: HV303 Praktische opdrachten hebben geen Bloom-verdeling en staan niet in het verloop.
+    - heading "Bloom per cijfergroep" [level=3]
+    - text: <4 (0) 4–5 (0) 5–6 (1) 6–7 (1) 7–8 (1) ≥8 (2) · percentage van de punten; tussen haakjes de groepsgrootte O onthouden
+    - img "O onthouden per cijfergroep": /— — \d+% \d+% \d+% \d+%/
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 B begrijpen
+    - img "B begrijpen per cijfergroep": — — — — — —
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 T toepassen
+    - img "T toepassen per cijfergroep": — — — — — —
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 A analyseren
+    - img "A analyseren per cijfergroep": — — — — — —
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 E evalueren
+    - img "E evalueren per cijfergroep": — — — — — —
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 C creëren
+    - img "C creëren per cijfergroep": /— — 0% \d+% \d+% \d+%/
+    - text: <4 4–5 5–6 6–7 7–8 ≥8

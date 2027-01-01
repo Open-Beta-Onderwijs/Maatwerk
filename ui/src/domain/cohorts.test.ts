@@ -191,4 +191,26 @@ describe('cohortCardNumbers', () => {
     expect(c.studentIds).toEqual(['a', 'b', 'c']);
     expect(cohortCardNumbers(c, both).year).toEqual(statsOfAverages([7, 6, 5], fmt));
   });
+
+  it('both averages of a mixed jaarlaag, over every student (M6 decision 84)', () => {
+    const at = (niveau: string, raw: number) => ({ niveau, average: shown(raw), trend: null });
+    const twee = {
+      ...numbers,
+      students: {
+        a: { average: shown(6), se: null, perNiveau: [at('havo', 6), at('vwo', 5)] },
+        b: { average: shown(7), se: null },
+      },
+      groups: {
+        '1a': { perNiveau: [{ niveau: 'havo' }, { niveau: 'vwo' }] },
+        '1b': {},
+      },
+    } as unknown as VakNumbers;
+    const all = [g('1a', 1, { student_ids: ['a'] }), g('1b', 1, { student_ids: ['b'] })];
+    const out = cohortCardNumbers([...cohortsOf(all).values()][0]!, twee);
+    expect(out.perNiveau?.map((p) => [p.niveau, p.year])).toEqual([
+      ['havo', statsOfAverages([6, 7], fmt)],
+      ['vwo', statsOfAverages([5, 7], fmt)],
+    ]);
+    expect(out.year).toEqual(out.perNiveau![0]!.year);
+  });
 });

@@ -1,0 +1,5 @@
+- article:
+  - text: HV303
+  - button "Lege toets"
+  - button "Meer acties"
+  - text: /Toets \d+ punten · weging rapport 1 R 20pT1 0pT2 0pI \d+[hmsp]+ 5 leerlingen havo \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\) vwo \d+,\d+ ± \d+,\d+ · 1 onvoldoende \(\d+%\)/

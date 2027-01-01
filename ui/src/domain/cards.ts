@@ -7,10 +7,17 @@
 // only turns them into what the card draws.
 
 import { bouwVan } from './bouw';
+import { atNiveau } from './cijfer-niveaus';
 import { formatGrade } from './format';
-import { numbersInVak, type StudentNumbers, type VakNumbers } from './numbers';
+import {
+  numbersInVak,
+  type NumbersBar,
+  type PerVakNumbers,
+  type Shown,
+  type VakNumbers,
+} from './numbers';
 import type { AverageFormat, Histogram, Stats, Trend } from './statistics';
-import type { Exam } from './types';
+import type { Exam, Niveau } from './types';
 import { examNumber } from './exam-info';
 import { groupFitsExam } from './vakken';
 
@@ -30,15 +37,32 @@ export interface ShownAverage {
   fmt: AverageFormat;
 }
 
-/** A student card from the Rust numbers (step 38): what `studentGradesHtml` draws. */
-export interface StudentCard {
+/** What a student card shows of one average: all of it belongs to that average (board 165). */
+interface CardGrades {
   bars: CardBar[];
   average: ShownAverage | null;
   /** The grade of the most recent counted test (the trend's "last"). */
   last: number | null;
   trend: Trend | null;
+}
+
+/** A student card from the Rust numbers (step 38): what `studentGradesHtml` draws. */
+export interface StudentCard extends CardGrades {
   /** Years 4-6 only, on the vmbo 3-6. */
   se: ShownAverage | null;
+  /** With two averages that differ on the card: each with its level, the lower first. */
+  perNiveau?: readonly [CardNiveau<CardGrades>, CardNiveau<CardGrades>];
+}
+
+export type CardNiveau<T> = T & { niveau: Niveau };
+
+/** The two levels of a card that fades between them; undefined when a card shows the same for both. */
+export function tweeKanten<T extends object>(
+  perNiveau: readonly CardNiveau<T>[] | undefined,
+): readonly [CardNiveau<T>, CardNiveau<T>] | undefined {
+  const [a, b] = perNiveau ?? [];
+  const zonder = (x: CardNiveau<T>) => JSON.stringify({ ...x, niveau: null });
+  return a && b && zonder(a) !== zonder(b) ? [a, b] : undefined;
 }
 
 /**
@@ -57,25 +81,39 @@ export function studentCard(
   const byId = new Map(exams.map((e) => [e.id, e]));
   const own = numbersInVak(numbers, studentId, vak);
   const fits = (id: string) => groupFitsExam({ vak }, byId.get(id));
-  const bars = n.bars
-    .filter((b) => fits(b.examId))
-    .map((b) => {
-      const exam = byId.get(b.examId);
-      const nr = exam?.volgnummer != null ? `${examNumber(exam)} · ` : '';
-      return {
-        grade: b.grade,
-        title: `${nr}${exam?.title ?? ''}: ${formatGrade(b.grade)}`,
-        diagnostic: b.diagnostic,
-      };
-    });
-  const shown = (s: StudentNumbers['average'], fmt: AverageFormat): ShownAverage | null =>
+  const barsOf = (bars: readonly NumbersBar[]) =>
+    bars
+      .filter((b) => fits(b.examId))
+      .map((b) => {
+        const exam = byId.get(b.examId);
+        const nr = exam?.volgnummer != null ? `${examNumber(exam)} · ` : '';
+        return {
+          grade: b.grade,
+          title: `${nr}${exam?.title ?? ''}: ${formatGrade(b.grade)}`,
+          diagnostic: b.diagnostic,
+        };
+      });
+  const shown = (s: Shown | null, fmt: AverageFormat): ShownAverage | null =>
     s ? { value: s.shown, fails: s.fails, fmt } : null;
+  const grades = (
+    bars: readonly NumbersBar[],
+    of: Pick<PerVakNumbers, 'average' | 'trend'> | undefined,
+  ): CardGrades => ({
+    bars: barsOf(bars),
+    average: shown(of?.average ?? null, formats.r),
+    last: of?.trend?.last ?? null,
+    trend: of?.trend ?? null,
+  });
+  const perNiveau = tweeKanten(
+    own?.perNiveau?.map((of) => ({
+      niveau: of.niveau,
+      ...grades((atNiveau(n.perNiveau, of.niveau) ?? n).bars, of),
+    })),
+  );
   return {
-    bars,
-    average: shown(own?.average ?? null, formats.r),
-    last: own?.trend?.last ?? null,
-    trend: own?.trend ?? null,
+    ...grades(n.bars, own),
     se: n.upper ? shown(own?.se ?? null, formats.se) : null,
+    ...(perNiveau && { perNiveau }),
   };
 }
 
@@ -97,6 +135,8 @@ export interface GroupCardNumbers {
   yearHistogram: Histogram | null;
   /** The same of the SE averages. */
   seHistogram: Histogram | null;
+  /** For a class of two levels with two averages: the year numbers of each, the lower first. */
+  perNiveau?: readonly CardNiveau<Pick<GroupCardNumbers, 'year' | 'yearHistogram'>>[];
 }
 
 /** % onvoldoende is shown in the danger colour from 20% (spec 4.4). */

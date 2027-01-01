@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// RTTI-verloop (design spec 3.10, PLAN-2 decision 32): one point per test in test order (PO's are
-// left out by the caller, with a note), the test badges on the x-axis, a y-axis 0-100 %, dashed
-// lines, a dot per value with its percentage always shown right of it. Per test the four labels
-// are sorted and pushed apart to at least 14 px; the stack moves up if it would cross the axis.
+// The graph of the levels (design spec 3.10, PLAN-2 decision 32): one point per test in test order (PO's
+// are left out by the caller, with a note), the test badges on the x-axis, a y-axis 0-100 %, dashed
+// lines, a dot per value with its percentage always shown right of it. One graph has the levels of one
+// taxonomie, all of them (M6 decisions 53 and 62), with its letter before every percentage (M6
+// decision 97). Per test the labels are sorted and pushed apart to at least 14 px; the stack moves up if it would cross the axis.
 // A line stops at every percentage in its way and goes on behind it (M5 decision 200).
 // The current test gets an accent-tint band (the exam overview).
 
-import type { RttiCategory } from '../domain/grades';
-import { RTTI_CATS, RTTI_HEX, RTTI_NAMES } from '../domain/rtti-names';
+import type { TaxonomieMetNiveaus } from '../domain/grades';
+import { NIVEAU_HEX, niveauStijlen, type NiveauStijl } from '../domain/niveau-stijl';
 import type { Exam } from '../domain/types';
 import { esc } from '../utils/html';
 import { examBadgeHtml } from './common';
@@ -16,7 +17,7 @@ import { examNumber } from '../domain/exam-info';
 
 export interface RttiLinePoint {
   exam: Exam;
-  /** R, T1, T2, I in percent; null where the test has no such points. */
+  /** Per level from low to high in percent; null where the test has no such points. */
   pcts: (number | null)[];
 }
 
@@ -54,13 +55,16 @@ export interface LabelBox {
 /** From a dot to its label: a stub of line between the two would look like a stray mark. */
 const LABEL_DX = 9;
 
+/** The room of a letter with its space, before the percentage: measured in Segoe UI, rounded up. */
+const letterW = (letter: string): number => (letter === 'I' ? 7 : letter.length > 1 ? 16 : 12);
+
 /**
  * The box of the label of `value` at (`lx`, `ly`), from its dot on; the digits are tabular (about
- * 7 px, "%" 10).
+ * 7 px, "%" 10). `before`: the room that the letter takes.
  */
-const labelBox = (lx: number, ly: number, value: number): LabelBox => ({
+const labelBox = (lx: number, ly: number, value: number, before: number): LabelBox => ({
   x0: lx - LABEL_DX,
-  x1: lx + String(value).length * 7 + 12,
+  x1: lx + before + String(value).length * 7 + 12,
   y0: ly + 1,
   y1: ly + 13,
 });
@@ -107,7 +111,7 @@ export function cutLine(a: Point, b: Point, boxes: readonly LabelBox[]): Piece[]
 }
 
 interface RttiLineDot {
-  cat: RttiCategory;
+  niveau: NiveauStijl;
   cx: number;
   cy: number;
   r: number;
@@ -115,6 +119,8 @@ interface RttiLineDot {
   lx: number;
   ly: number;
   value: number;
+  /** "T1 75%". */
+  text: string;
   tip: string;
 }
 
@@ -126,8 +132,8 @@ export interface RttiLineModel {
   yt: number;
   yb: number;
   grid: { y: number; label: string }[];
-  /** Per category the pieces of its line, clear of the labels. */
-  lines: { cat: RttiCategory; pieces: Piece[] }[];
+  /** Per level the pieces of its line, clear of the labels. */
+  lines: { niveau: NiveauStijl; pieces: Piece[] }[];
   dots: RttiLineDot[];
   /** Badge centre per test, in percent of the width. */
   codes: { leftPct: number; exam: Exam }[];
@@ -140,7 +146,9 @@ export function rttiLineModel(
   W: number,
   H: number,
   currentId: string | null = null,
+  taxonomie: TaxonomieMetNiveaus = 'rtti',
 ): RttiLineModel {
+  const niveaus = niveauStijlen(taxonomie);
   const x0 = 52;
   const x1 = W - 28;
   const yt = 24;
@@ -154,9 +162,9 @@ export function rttiLineModel(
   const yr = (v: number) => yb - (v / 100) * (yb - yt);
   const dots: RttiLineDot[] = [];
   points.forEach((p, j) => {
-    const vals = RTTI_CATS.map((cat, ci) => ({ cat, v: p.pcts[ci] })).filter(
-      (x): x is { cat: RttiCategory; v: number } => x.v != null,
-    );
+    const vals = niveaus
+      .map((niveau, i) => ({ niveau, v: p.pcts[i] }))
+      .filter((x): x is { niveau: NiveauStijl; v: number } => x.v != null);
     const tops = spreadLabels(
       vals.map((x) => yr(x.v)),
       yb + 4,
@@ -165,25 +173,26 @@ export function rttiLineModel(
     const current = p.exam.id === currentId;
     vals.forEach((x, k) => {
       dots.push({
-        cat: x.cat,
+        niveau: x.niveau,
         cx: xr(j),
         cy: yr(x.v),
         r: current ? 6 : 4.5,
         lx: Math.round(xr(j) + LABEL_DX),
         ly: Math.round(tops[k]!),
         value: x.v,
-        tip: `${x.cat} ${code}: ${x.v}%`,
+        text: `${x.niveau.letter} ${x.v}%`,
+        tip: `${x.niveau.letter} ${code}: ${x.v}%`,
       });
     });
   });
-  const boxes = dots.map((d) => labelBox(d.lx, d.ly, d.value));
-  const lines = RTTI_CATS.map((cat) => {
-    const own = dots.filter((d) => d.cat === cat);
+  const boxes = dots.map((d) => labelBox(d.lx, d.ly, d.value, letterW(d.niveau.letter)));
+  const lines = niveaus.map((niveau) => {
+    const own = dots.filter((d) => d.niveau === niveau);
     const pieces = own.slice(1).flatMap((d, i) => {
       const prev = own[i]!;
       return cutLine([prev.cx, prev.cy], [d.cx, d.cy], boxes);
     });
-    return { cat, pieces };
+    return { niveau, pieces };
   });
   const cur = points.findIndex((p) => p.exam.id === currentId);
   return {
@@ -201,12 +210,13 @@ export function rttiLineModel(
   };
 }
 
-/** The legend with the names of spec 2.6. */
-export function rttiLegendHtml(): string {
-  return `<div class="ov-rtti-legend">${RTTI_CATS.map(
-    (c) =>
-      `<span><span class="ov-rtti-key ov-rtti--${c.toLowerCase()}"></span>${c} <span class="ov-rtti-legend__name">${RTTI_NAMES[c]}</span></span>`,
-  ).join('')}</div>`;
+/** The legend: the letter and the name of every level (spec 2.6). */
+export function rttiLegendHtml(taxonomie: TaxonomieMetNiveaus = 'rtti'): string {
+  const keys = niveauStijlen(taxonomie).map(
+    ({ letter, naam, kleur }) =>
+      `<span><span class="ov-rtti-key ov-rtti--${kleur}"></span>${letter} <span class="ov-rtti-legend__name">${naam}</span></span>`,
+  );
+  return `<div class="ov-rtti-legend">${keys.join('')}</div>`;
 }
 
 const f1 = (x: number) => x.toFixed(1);
@@ -228,14 +238,14 @@ export function rttiLineHtml(m: RttiLineModel, label: string): string {
     .filter((l) => l.pieces.length)
     .map(
       (l) =>
-        `<path d="${l.pieces.map(([a, b]) => `M${f1(a[0])},${f1(a[1])}L${f1(b[0])},${f1(b[1])}`).join('')}" fill="none" stroke="${RTTI_HEX[l.cat]}" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" opacity="0.75"></path>`,
+        `<path d="${l.pieces.map(([a, b]) => `M${f1(a[0])},${f1(a[1])}L${f1(b[0])},${f1(b[1])}`).join('')}" fill="none" stroke="${NIVEAU_HEX[l.niveau.kleur]}" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" opacity="0.75"></path>`,
     )
     .join('');
   const dots = m.dots
     .map(
       (d) =>
-        `<circle class="ov-rline__dot" cx="${f1(d.cx)}" cy="${f1(d.cy)}" r="${d.r}" fill="${RTTI_HEX[d.cat]}"><title>${esc(d.tip)}</title></circle>` +
-        `<text class="ov-rline__value ov-rline__value--${d.cat.toLowerCase()}" x="${d.lx}" y="${d.ly + 11}">${d.value}%</text>`,
+        `<circle class="ov-rline__dot" cx="${f1(d.cx)}" cy="${f1(d.cy)}" r="${d.r}" fill="${NIVEAU_HEX[d.niveau.kleur]}"><title>${esc(d.tip)}</title></circle>` +
+        `<text class="ov-rline__value ov-rline__value--${d.niveau.kleur}" x="${d.lx}" y="${d.ly + 11}">${d.text}</text>`,
     )
     .join('');
   const codes = m.codes

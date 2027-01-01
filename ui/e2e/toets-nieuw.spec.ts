@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Nieuwe toets (step M5.7, board 152 B, M5 decisions 60, 61 and 67): the three steps, what holds its
-// place until a later version, and the file it writes, which is that of the window before M5.7.
+// Nieuwe toets (step M5.7, board 152 B, M5 decisions 60, 61 and 67): the three steps, and the file it writes, which is that of the window before M5.7.
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Exam } from '../src/domain/types';
 import {
+  eenCijfer,
   login,
   readMockJson,
   schoolWithVakken,
@@ -43,6 +43,7 @@ async function nieuw(page: Page): Promise<void> {
   await page.locator('#f-etitle').fill(NAAM);
   await page.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
   await page.locator('.jl-btn[data-jl="3"]').click();
+  await eenCijfer(page);
 }
 
 /** The new test in the file, without what differs at every save. */
@@ -243,24 +244,21 @@ test.describe('the file is that of the window before M5.7', () => {
   });
 });
 
-test('the other taxonomieën and cijferbepalingen hold their place: off, with the reason', async ({
+test('every taxonomie and cijferbepaling can be chosen; RTTI and N-term are at first', async ({
   page,
 }) => {
   await login(page);
   await openNieuw(page);
   const dialog = page.getByRole('dialog');
-  const later = 'Komt in een volgende versie';
   const taxonomie = dialog.getByRole('group', { name: 'Taxonomie' });
   await expect(taxonomie.getByRole('button', { pressed: true })).toHaveText('RTTI');
   const cijfer = dialog.getByRole('group', { name: 'Cijferbepaling' });
   await expect(cijfer.getByRole('button', { pressed: true })).toHaveText('N-term');
-  for (const uit of [
-    ...(await taxonomie.getByRole('button').all()).slice(1),
-    ...(await cijfer.getByRole('button').all()).slice(1),
-  ]) {
-    await expect(uit).toBeDisabled();
-    await expect(uit).toHaveAttribute('title', later);
-  }
+  for (const keuze of [
+    ...(await taxonomie.getByRole('button').all()),
+    ...(await cijfer.getByRole('button').all()),
+  ])
+    await expect(keuze).toBeEnabled();
   await expect(taxonomie.getByRole('button')).toHaveText(['RTTI', 'OBIT', 'Bloom', 'Geen']);
   await expect(cijfer.getByRole('button')).toHaveText([
     'N-term',

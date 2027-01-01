@@ -15,6 +15,7 @@ import {
   typeInto,
 } from './grid-driver';
 import {
+  eenCijfer,
   examMenuItem,
   examMenuPick,
   login,
@@ -140,6 +141,7 @@ test.describe('Alleen puntentotaal (F-37)', () => {
     await page.locator('#f-etitle').fill('Puntentoets H4');
     await page.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
     await page.locator('.jl-btn[data-jl="3"]').click();
+    await eenCijfer(page);
     await page.locator('#f-e-next').click();
 
     // Step 2: three steppers instead of the question table; the summary stays.

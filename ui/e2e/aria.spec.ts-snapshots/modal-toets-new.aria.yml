@@ -46,15 +46,15 @@
   - text: Taxonomie
   - group "Taxonomie":
     - button "RTTI" [pressed]
-    - button "OBIT" [disabled]
-    - button "Bloom" [disabled]
-    - button "Geen" [disabled]
+    - button "OBIT"
+    - button "Bloom"
+    - button "Geen"
   - text: Cijferbepaling
   - group "Cijferbepaling":
     - button "N-term" [pressed]
-    - button "Cesuur" [disabled]
-    - button "Goed per punt" [disabled]
-    - button "Fout per punt" [disabled]
+    - button "Cesuur"
+    - button "Goed per punt"
+    - button "Fout per punt"
   - group "Norm":
     - text: N-term
     - button "Lager": −

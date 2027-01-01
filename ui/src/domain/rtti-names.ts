@@ -17,17 +17,6 @@ export const RTTI_NAMES: Readonly<Record<RttiCategory, string>> = {
   I: 'inzicht',
 };
 
-/**
- * The UI fills as hex, for SVG attributes (same values as the `--rtti-*` tokens, both themes).
- * Text in a category's colour uses the `--rtti-*-text` tokens.
- */
-export const RTTI_HEX: Readonly<Record<RttiCategory, string>> = {
-  R: '#3A9A4A',
-  T1: '#2A9FC4',
-  T2: '#E0922F',
-  I: '#D24A45',
-};
-
 /** "T1 (training)": a category with its name, for tooltips and help text. */
 export function rttiLabel(cat: RttiCategory): string {
   return `${cat} (${RTTI_NAMES[cat]})`;

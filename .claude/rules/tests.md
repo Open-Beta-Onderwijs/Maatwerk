@@ -29,5 +29,8 @@ How the suites fit together: `docs/testing.md`.
   cannot fail. See a rewritten test fail against broken code before you trust it.
 - Visual review is the user's: `/design-round` and the catalogue before/after go to the
   scratchpad, nothing is committed.
-- e2e runs on the mock build (`npm run test:e2e`), Chromium and WebKit; WebKit on Windows has
-  known `dragTo` failures (`ROADMAP.md` intake, "WebKit on Windows").
+- e2e runs on the mock build (`npm run test:e2e`), Chromium and WebKit; three drag-and-drop tests
+  of the PO projectgroepen (`dragTo`) always fail in WebKit on Windows and pass in CI on macOS and Linux (user,
+  2027-01-01). They are known, no finding: do not investigate or ask. Any other WebKit failure is one. In `po.spec.ts`:
+  "Willekeurig indelen, …" and "grades from the category scores; …"; in `po-grading.spec.ts`: "a student who changes
+  projectgroep …". See `ROADMAP.md` intake, "WebKit on Windows".

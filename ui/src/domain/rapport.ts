@@ -49,7 +49,7 @@ import {
 
 /**
  * The RTTI colours in the printed rapport (user 2026-11-30). The same shades as the app's fills
- * (`RTTI_HEX`), but a list of its own: a change of look in the app never changes a rapport.
+ * (`NIVEAU_HEX`), but a list of its own: a change of look in the app never changes a rapport.
  * Until step 43 the rapport kept the reference's #5cb85c/#5bc0de/#f0ad4e/#d9534f.
  */
 const RAPPORT_RTTI: Readonly<Record<string, string>> = {

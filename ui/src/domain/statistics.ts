@@ -15,6 +15,7 @@ import {
   type TaxonomieMetNiveaus,
 } from './grades';
 import { forGrading } from './po';
+import { niveausVan } from './taxonomie';
 import type { Exam, Group, Niveau, Question, QuestionScores, ScoreRecord } from './types';
 
 export interface Stats {
@@ -174,10 +175,6 @@ export interface QuestionStat {
 export const questionStats = (attempts: StatAttempt[]): QuestionStat[] =>
   coreCall('questionStats', attempts);
 
-/** RTTI points per grade group, pooled over normal questions; other taxonomieen are not in it. */
-export const rttiByGradeGroup = (attempts: StatAttempt[]): RttiPoints[] =>
-  coreCall('rttiByGradeGroup', attempts);
-
 /** RTTI points pooled over a student's attempts (decision 7). */
 export const pooledRtti = (history: HistoryEntry[]): RttiPoints => coreCall('pooledRtti', history);
 
@@ -193,13 +190,34 @@ export interface PooledNiveaus {
 export const pooledNiveaus = (history: HistoryEntry[]): PooledNiveaus[] =>
   coreCall('pooledNiveaus', history);
 
+/**
+ * One whole percent per level of `taxonomie`, from low to high; null when the level has nothing to
+ * measure, as for a level that no question has.
+ */
+export function niveauPercents(
+  pooled: readonly PooledNiveaus[],
+  taxonomie: TaxonomieMetNiveaus,
+): (number | null)[] {
+  return percentsOf(pooled.find((p) => p.taxonomie === taxonomie)?.niveaus ?? [], taxonomie);
+}
+
+/** The same of one list of levels. */
+export const percentsOf = (
+  stand: readonly NiveauStand[],
+  taxonomie: TaxonomieMetNiveaus,
+): (number | null)[] =>
+  niveausVan(taxonomie).map(({ letter }) => {
+    const p = stand.find((s) => s.niveau === letter)?.pct;
+    return typeof p === 'number' ? p : null;
+  });
+
 export interface NiveausPerGradeGroup {
   taxonomie: TaxonomieMetNiveaus;
   /** One list of levels per grade group. */
   groepen: NiveauStand[][];
 }
 
-/** {@link rttiByGradeGroup}, apart for every taxonomie as in {@link pooledNiveaus}. */
+/** Points per grade group, pooled over normal questions and apart for every taxonomie as in {@link pooledNiveaus}. */
 export const niveausByGradeGroup = (attempts: StatAttempt[]): NiveausPerGradeGroup[] =>
   coreCall('niveausByGradeGroup', attempts);
 

@@ -92,6 +92,9 @@ tags, force pushes, publishing a release); re-blessing goldens; a STOP gate in t
 - Run `npm test` and `cargo test` one after the other: together, Vitest fails under load
   without a failing test. A `vite preview` left running (the demo on :1430) blocks
   `npm run test:e2e` from starting (`vite:command-lock`): stop it first.
+- WebKit on Windows: three drag-and-drop tests of the PO projectgroepen (two in `po.spec.ts`, one in
+  `po-grading.spec.ts`) always fail here and pass in CI on macOS and Linux. Known, no finding: do not
+  investigate or ask. Any other WebKit failure is one.
 - Low memory: the full Rust tests in the background were stopped once on this PC. Run them per
   package, `cargo test -p <package> -j 3`.
 - The macOS CI job may get no runner (cancelled, without steps): re-run only the failed jobs, at most

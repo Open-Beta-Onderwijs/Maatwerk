@@ -10,6 +10,7 @@ import { gradeBarColor } from '../domain/grade-colors';
 import { histogram } from '../domain/statistics';
 import { meanLineHtml, studentCount } from './common';
 import { esc } from '../utils/html';
+import { inkortbaar } from '../utils/krap';
 
 export type HistStep = 0.5 | 1;
 
@@ -97,7 +98,7 @@ export function histCardHtml(
   lead = '',
 ): string {
   return (
-    `<div class="ov-card"><div class="ov-card__head">${lead}<span class="ov-card__title">${esc(title)}</span>` +
+    `<div class="ov-card"><div class="ov-card__head" data-krap="0">${lead}<span class="ov-card__title">${esc(title)}</span>` +
     `<span class="ov-card__count">· ${studentCount(grades.length)}</span><span class="ov-card__spacer"></span>${meanLineHtml(grades, examFailCountText)}</div>` +
     histogramHtml(histogramModel(grades, step, height), {
       height,
@@ -106,9 +107,61 @@ export function histCardHtml(
   );
 }
 
+/** The students who get one of two marks, with the name of the mark: "Havo". */
+export interface HistMark {
+  naam: string;
+  grades: number[];
+}
+
+/**
+ * A card with a histogram per mark, side by side (M6 decision 62, board 162 A); `n`: the students with a
+ * mark, each once. Left open as {@link histCardHtml}.
+ */
+export function markHistCardHtml(
+  title: string,
+  n: number,
+  marks: readonly HistMark[],
+  step: HistStep,
+  height: number,
+  lead = '',
+): string {
+  const plot = ({ naam, grades }: HistMark) =>
+    histogramHtml(histogramModel(grades, step, height), {
+      height,
+      label: `Cijferverdeling ${title}, ${naam.toLowerCase()}`,
+    });
+  const mean = (grades: number[]) =>
+    `<span class="ov-card__spacer"></span>${meanLineHtml(grades, examFailCountText)}`;
+  const count = `<span class="ov-card__count">· ${studentCount(n)}</span>`;
+  const head = `${lead}<span class="ov-card__title">${esc(title)}</span>`;
+  const [een] = marks;
+  if (een && marks.length === 1)
+    return (
+      `<div class="ov-card"><div class="ov-card__head" data-krap="0">${head}<span class="ov-card__count">· ${inkortbaar(een.naam.toLowerCase())}</span>${count}${mean(een.grades)}</div>` +
+      plot(een)
+    );
+  const delen = marks.map(
+    (m) =>
+      `<div class="ov-duo__deel"><div class="ov-card__head" data-krap="0"><span class="ov-duo__naam">${inkortbaar(m.naam)}</span>` +
+      `<span class="ov-card__count">· ${studentCount(m.grades.length)}</span>${mean(m.grades)}</div>${plot(m)}</div>`,
+  );
+  return (
+    `<div class="ov-card ov-card--breed"><div class="ov-card__head">${head}${count}</div>` +
+    `<div class="ov-duo${step === 0.5 ? ' ov-duo--krap' : ''}" data-krap-samen>${delen.join('')}</div>`
+  );
+}
+
 /** The "Alle leerlingen" card with its Stapgrootte toggle; re-rendered when the step changes. */
-export function allStudentsHistHtml(grades: number[], step: HistStep, lead: string): string {
-  return histCardHtml('Alle leerlingen', grades, step, 170, lead) + `${stepToggleHtml(step)}</div>`;
+export function allStudentsHistHtml(
+  grades: number[],
+  step: HistStep,
+  lead: string,
+  marks?: { n: number; sets: readonly HistMark[] },
+): string {
+  const card = marks
+    ? markHistCardHtml('Alle leerlingen', marks.n, marks.sets, step, 170, lead)
+    : histCardHtml('Alle leerlingen', grades, step, 170, lead);
+  return `${card}${stepToggleHtml(step)}</div>`;
 }
 
 /** The step of a click on a Stapgrootte button, or null when the click was elsewhere. */

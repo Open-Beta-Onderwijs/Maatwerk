@@ -11,6 +11,8 @@ import { examVakken, takesExam } from '../../domain/vakken';
 import { Store } from '../../store';
 import { compareStudents, compareNames, fullName } from '../../domain/ids';
 
+const NIVEAUS = ['vmbo', 'havo', 'vwo'] as const;
+
 /** Groups (in display order) that take this exam (M3 decisions 47, 78). */
 export function examGroups(exam: Exam, year: string): Group[] {
   return (Store.getGroupsSync(year) as Group[])
@@ -40,10 +42,26 @@ export function studentMarks(
   return marks.some((m) => m.length) ? marks : null;
 }
 
+/**
+ * The same over an original and its herkansingen, which may have one mark where the other has two (M6
+ * decision 77): every mark that a student gets of one of them, the lower first.
+ */
+export function attemptMarks(
+  attempts: readonly Exam[],
+  students: readonly Student[],
+  year: string,
+): Niveau[][] | null {
+  const perAttempt = attempts
+    .map((e) => studentMarks(e, students, year))
+    .filter((marks) => marks !== null);
+  if (!perAttempt.length) return null;
+  return students.map((_, i) => NIVEAUS.filter((n) => perAttempt.some((m) => m[i]!.includes(n))));
+}
+
 /** The Cijfer columns: every mark that one of these students has. */
 export function gridMarks(perRow: Niveau[][] | null): GridMarks | undefined {
   if (!perRow) return undefined;
-  const niveaus = (['vmbo', 'havo', 'vwo'] as const).filter((n) => perRow.flat().includes(n));
+  const niveaus = NIVEAUS.filter((n) => perRow.flat().includes(n));
   return { niveaus, perRow };
 }
 

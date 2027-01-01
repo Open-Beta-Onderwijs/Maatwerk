@@ -185,14 +185,23 @@ button.tcard-title:hover {
 .tcard-rtti .rtti-r {
   color: var(--rtti-r-text);
 }
+.tcard-rtti .rtti-bloom2 {
+  color: var(--bloom-2-text);
+}
 .tcard-rtti .rtti-t1 {
   color: var(--rtti-t1-text);
+}
+.tcard-rtti .rtti-bloom4 {
+  color: var(--bloom-4-text);
 }
 .tcard-rtti .rtti-t2 {
   color: var(--rtti-t2-text);
 }
 .tcard-rtti .rtti-i {
   color: var(--rtti-i-text);
+}
+.tcard-dist {
+  flex: none;
 }
 /* Mini histogram, 104 × 46: bins of spec 3.10 with step 1, the dashed 5,5 line */
 .tcard-hist {
@@ -225,8 +234,9 @@ button.tcard-title:hover {
   gap: 10px;
   margin-top: 6px;
 }
+/* The numbers give way first, by shortening their line (krap.ts); then the count. */
 .tcard-count {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -256,12 +266,16 @@ button.tcard-title:hover {
   font-variant-numeric: tabular-nums;
 }
 .tcard-avg {
-  flex: none;
+  flex: 0 1000 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 1px;
   text-align: right;
+}
+.tcard-avg:has([data-krap='2']) {
+  flex-shrink: 0;
 }
 .tcard-mean {
   font-size: 13px;

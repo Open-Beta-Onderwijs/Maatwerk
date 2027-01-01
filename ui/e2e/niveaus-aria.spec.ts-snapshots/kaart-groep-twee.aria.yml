@@ -1,0 +1,4 @@
+- button "Klas 1"
+- text: Havo, Vwo
+- paragraph: D'Angelo, Marie-Claire, Olivia
+- text: /Docent van Natuur · 3 leerlingen havo \d+,\d+ ± \d+,\d+ · 0 onvoldoende \(0%\) vwo \d+,\d+ ± \d+,\d+ · 1 onvoldoende \(\d+%\)/

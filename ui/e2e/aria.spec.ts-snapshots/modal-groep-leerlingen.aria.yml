@@ -8,7 +8,7 @@
       - tab "Resultaten" [selected]
       - tab "Cijferverdeling"
       - tab "Boxplot"
-      - tab "RTTI-analyse"
+      - tab "Niveau-analyse"
       - tab "Observaties"
   - tabpanel:
     - table:

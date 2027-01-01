@@ -1,0 +1,201 @@
+- dialog "Havo & vwo 3":
+  - banner:
+    - heading "Havo & vwo 3" [level=2]
+    - paragraph: "/Klassen 3 nat cluster, 3a nat, Klas 1, Klas 2 · 7 leerlingen · R havo: 2 onvoldoende \\(\\d+%\\) · R vwo: 3 onvoldoende \\(\\d+%\\) · SE: 2 onvoldoende \\(\\d+%\\)/"
+    - text: Cijfers
+    - group "Welk cijfer":
+      - button "Havo" [pressed]
+      - button "Vwo"
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten" [selected]
+      - tab "Cijferverdeling"
+      - tab "Boxplot"
+      - tab "Niveau-analyse"
+      - tab "Observaties"
+  - tabpanel:
+    - table:
+      - rowgroup:
+        - row "PERIODE 1 PERIODE 2 PERIODE 3 JAAR":
+          - columnheader
+          - columnheader "PERIODE 1"
+          - columnheader "PERIODE 2"
+          - columnheader "PERIODE 3"
+          - columnheader "JAAR"
+        - row "Naam HV301 HV302 HV303 Havo HV304 HV305 HV306 gem. Havo gem. Vwo SE":
+          - columnheader "Naam"
+          - columnheader "HV301"
+          - columnheader "HV302"
+          - columnheader "HV303 Havo"
+          - columnheader "HV304"
+          - columnheader "HV305"
+          - columnheader "HV306"
+          - columnheader "gem. Havo"
+          - columnheader "gem. Vwo"
+          - columnheader "SE"
+      - rowgroup:
+        - 'row /3 nat cluster Geen docent · 1 leerling · R havo : 1 onvoldoende \(\d+%\) · R vwo : 1 onvoldoende \(\d+%\) · SE: 1 onvoldoende \(\d+%\) \d+,\d+ \d+,\d+ — — \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+/':
+          - 'rowheader /3 nat cluster Geen docent · 1 leerling · R havo : 1 onvoldoende \(\d+%\) · R vwo : 1 onvoldoende \(\d+%\) · SE: 1 onvoldoende \(\d+%\)/'
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+        - 'row /Lars ''t Vos · \d+ Trend havo: licht omhoog \d+,\d+ \d+,\d+ — — \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+/':
+          - 'cell /Lars ''t Vos · \d+ Trend havo: licht omhoog/':
+            - button "Lars 't Vos"
+            - text: ""
+            - 'img "Trend havo: licht omhoog"'
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+        - 'row /3a nat Docent van Natuur · 1 leerling · R havo : 1 onvoldoende \(\d+%\) · R vwo : 1 onvoldoende \(\d+%\) · SE: 1 onvoldoende \(\d+%\) \d+,\d+ \d+,\d+ — — \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+/':
+          - 'rowheader /3a nat Docent van Natuur · 1 leerling · R havo : 1 onvoldoende \(\d+%\) · R vwo : 1 onvoldoende \(\d+%\) · SE: 1 onvoldoende \(\d+%\)/'
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+        - 'row /Bram van Willems · \d+ Trend havo: sterk omlaag \d+,\d+ \d+,\d+ — — \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+/':
+          - 'cell /Bram van Willems · \d+ Trend havo: sterk omlaag/':
+            - button "Bram van Willems"
+            - text: ""
+            - 'img "Trend havo: sterk omlaag"'
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+        - 'row /Klas 1 Docent van Natuur · 3 leerlingen · R havo : 0 onvoldoende \(0%\) · R vwo : 1 onvoldoende \(\d+%\) — — \d+,\d+ — — — \d+,\d+ \d+,\d+ —/':
+          - 'rowheader /Klas 1 Docent van Natuur · 3 leerlingen · R havo : 0 onvoldoende \(0%\) · R vwo : 1 onvoldoende \(\d+%\)/'
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+        - 'row /Marie-Claire ''t Hart · \d+ Trend havo: gelijk — — \d+,\d+ — — — \d+,\d+ \d+,\d+ —/':
+          - 'cell /Marie-Claire ''t Hart · \d+ Trend havo: gelijk/':
+            - button "Marie-Claire 't Hart"
+            - text: ""
+            - 'img "Trend havo: gelijk"'
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+        - 'row /D''Angelo O''Neill · \d+ Trend havo: gelijk — — \d+,\d+ — — — \d+,\d+ \d+,\d+ —/':
+          - 'cell /D''Angelo O''Neill · \d+ Trend havo: gelijk/':
+            - button "D'Angelo O'Neill"
+            - text: ""
+            - 'img "Trend havo: gelijk"'
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+        - 'row /Olivia ter Østergaard · \d+ Trend havo: gelijk — — \d+,\d+ — — — \d+,\d+ \d+,\d+ —/':
+          - 'cell /Olivia ter Østergaard · \d+ Trend havo: gelijk/':
+            - button "Olivia ter Østergaard"
+            - text: ""
+            - 'img "Trend havo: gelijk"'
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+        - 'row /Klas 2 Docent van Natuur · 2 leerlingen · R havo : 0 onvoldoende \(0%\) · R vwo : 0 onvoldoende \(0%\) — — \d+,\d+ — — — \d+,\d+ \d+,\d+ —/':
+          - 'rowheader "Klas 2 Docent van Natuur · 2 leerlingen · R havo : 0 onvoldoende (0%) · R vwo : 0 onvoldoende (0%)"'
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+        - 'row /Sem van den Dekker · \d+ Trend havo: gelijk — — \d+,\d+ — — — \d+,\d+ \d+,\d+ —/':
+          - 'cell /Sem van den Dekker · \d+ Trend havo: gelijk/':
+            - button "Sem van den Dekker"
+            - text: ""
+            - 'img "Trend havo: gelijk"'
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+        - 'row /Mila de Meijer · \d+ Trend havo: gelijk — — \d+,\d+ — — — \d+,\d+ \d+,\d+ —/':
+          - 'cell /Mila de Meijer · \d+ Trend havo: gelijk/':
+            - button "Mila de Meijer"
+            - text: ""
+            - 'img "Trend havo: gelijk"'
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell "—"
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+      - rowgroup:
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+ \d+,\d+ — \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+/:
+          - cell "GEMIDDELDE"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "—"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+ ± \d+,\d+ — ± \d+,\d+ ± \d+,\d+ ± \d+,\d+ ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell "—"
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/

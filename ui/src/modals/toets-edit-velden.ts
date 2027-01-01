@@ -4,7 +4,6 @@
 // and periode. A new test has these fields in its step 1 (toets-nieuw.ts), so not here.
 
 import type { ExamForm } from '../domain/exam-edit';
-import { keuzesOpen } from '../utils/beoordeling';
 import { nTermVeld, type NormKeuze, normKeuze, normVeld } from '../domain/norm-keuze';
 import { renumberFor } from '../domain/renumber';
 import { opgeslagen, type TaxonomieKeuze, taxonomieVan } from '../domain/taxonomie';
@@ -101,7 +100,6 @@ export function wireVelden(el: HTMLElement, withVak: Exam, o: VeldenOpties): Vel
 
   const taxonomie = wireTaxonomie(el, {
     begin: taxonomieVan(withVak),
-    open: keuzesOpen(),
     slot: () => (withVak.parent_id ? VIA_ORIGINEEL : isTotalExam(withVak) ? ZONDER_VRAGEN : null),
     mag: o.magTaxonomie,
     onChange: o.onTaxonomie,
@@ -109,7 +107,6 @@ export function wireVelden(el: HTMLElement, withVak: Exam, o: VeldenOpties): Vel
   const norm = wireNormBlok(el, {
     begin: normKeuze(withVak, o.punten()),
     nTermId: 'f-enterm2',
-    open: keuzesOpen(),
     niveaus: () => tweeCijfers(withVak.schoolsoort ?? [], withVak.jaarlaag),
     punten: o.punten,
     onChange: o.onNorm,

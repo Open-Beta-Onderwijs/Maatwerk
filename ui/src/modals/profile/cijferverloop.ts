@@ -6,6 +6,8 @@
 // grade colour, badges under the axis, gridlines 2-10 and a dashed 5,5 line; no toetsgemiddelde.
 // "Ten opzichte van het toetsgemiddelde" (a school year, or the SE of all years): per test a 1-10 track with the test
 // average (◇) and its ±1 SD band, the student's dot and a green or red line between them.
+// A toets with two marks has two bars, a light one for the lower level and a full one (M6 decision 62, board
+// 163 A), and a row per mark. When only one of the two has a grade: one full bar, with its level.
 // "Gemiddeld cijfer per jaar": the same per school year (and the examendossier) against the
 // jaarlaag.
 
@@ -21,6 +23,7 @@ import { testKind } from '../../domain/test-type';
 import { axisPct, examBadgeHtml, kindClass, signed } from '../../overview/common';
 import type { TipContent } from '../../overview/tooltip';
 import { esc } from '../../utils/html';
+import { inkortbaar } from '../../utils/krap';
 import type { ProfileTest, YearComparison } from './data';
 
 /** Bar area height (px) and the room above a 10 for its label. */
@@ -44,7 +47,7 @@ export function toggleHtml(
 
 /** The tooltip of a bar: badge and title, the grade, a PO's build-up and category scores. */
 export function barTip(t: ProfileTest): TipContent {
-  const g = formatGrade(t.res.grade);
+  const g = t.cijfers ? cijfersTip(t) : formatGrade(t.res.grade);
   const head = `${examBadgeText(t)}${t.exam.title ?? ''}`;
   if (t.exam.diagnostic)
     return { head, sub: `Cijfer ${g} · diagnostisch, telt niet mee`, obs: null };
@@ -72,10 +75,36 @@ export function barTip(t: ProfileTest): TipContent {
   return { head, sub: `Cijfer ${g}${se}`, obs: null };
 }
 
+const twee = (t: ProfileTest): boolean => (t.cijfers?.length ?? 0) > 1;
+
+/** "havo 6,9 · vwo 5,5"; the attempt of a mark when it is another one than that of the bar. */
+const cijfersTip = (t: ProfileTest): string =>
+  t
+    .cijfers!.map(({ niveau, grade, exam }) => {
+      const andere = exam.id === t.exam.id ? '' : ` (${attemptCode(exam)})`;
+      return `${niveau} ${formatGrade(grade)}${andere}`;
+    })
+    .join(' · ');
+
 const examBadgeText = (t: ProfileTest) => {
   const code = attemptCode(t.exam);
   return code ? `${code} ` : '';
 };
+
+/** What the light and the full bars are, when a toets has two marks. */
+function cijfersLegend(tests: readonly ProfileTest[]): string {
+  const paren = tests.flatMap((t) => (twee(t) ? [t.cijfers!.map((c) => c.niveau)] : []));
+  if (!paren.length) return '';
+  const naam = (i: number, anders: string) => {
+    const namen = new Set(paren.map((p) => p[i]!));
+    return namen.size === 1 ? [...namen][0]! : anders;
+  };
+  return (
+    `<div class="ov-legend pf-legend"><span><span class="pf-key pf-key--laag ov-kind--toets"></span>${naam(0, 'lagere niveau')}</span>` +
+    `<span><span class="pf-key ov-kind--toets"></span>${naam(1, 'hogere niveau')}</span>` +
+    `<span>één staaf = één cijfer</span></div>`
+  );
+}
 
 /** The bar chart of the tests that count in one bouw; `key` per bar for its tooltip. */
 export function barsHtml(tests: ProfileTest[], yearLabel: (yr: string) => string): string {
@@ -103,24 +132,36 @@ export function barsHtml(tests: ProfileTest[], yearLabel: (yr: string) => string
     .join('');
   const slots = tests
     .map((t, i) => {
-      const g = t.res.grade!;
       const diag = !!t.exam.diagnostic;
-      return (
-        `<div class="pf-bars__slot" data-tip="b${i}"${i >= n - 2 ? ' data-tip-align="right"' : ''} tabindex="0">` +
+      const staaf = (g: number, laag = false) =>
         `<span class="pf-bars__v"${diag ? '' : ` data-color="${gradeTextColor(g)}"`}>${formatGrade(g)}</span>` +
-        `<div class="pf-bar ${kindClass(testKind(t.exam))}" data-h="${barH(g)}px"></div></div>`
-      );
+        `<div class="pf-bar ${kindClass(testKind(t.exam))}${laag ? ' pf-bar--laag' : ''}" data-h="${barH(g)}px"></div>`;
+      const inhoud = twee(t)
+        ? t
+            .cijfers!.map((c, k) => `<div class="pf-bars__een">${staaf(c.grade, k === 0)}</div>`)
+            .join('')
+        : staaf(t.res.grade!);
+      return `<div class="pf-bars__slot${twee(t) ? ' pf-bars__slot--twee' : ''}" data-tip="b${i}"${i >= n - 2 ? ' data-tip-align="right"' : ''} tabindex="0">${inhoud}</div>`;
     })
     .join('');
   const badges = tests
     .map((t) => `<div class="pf-bars__badge">${examBadgeHtml(t.exam, t.exam.title)}</div>`)
     .join('');
+  // Under each bar of a toets with two marks its level; short where the toetsen stand close together.
+  const namen = tests.some((t) => t.cijfers)
+    ? `<div class="pf-bars__namen">${tests
+        .map(
+          (t) =>
+            `<div class="pf-bars__naam">${(t.cijfers ?? []).map((c) => `<span>${inkortbaar(c.niveau)}</span>`).join('')}</div>`,
+        )
+        .join('')}</div>`
+    : '';
   return (
-    `<div class="pf-bars"><div class="pf-bars__y" data-h="${CH}px">${yLabels}</div><div class="pf-bars__main">` +
+    `${cijfersLegend(tests)}<div class="pf-bars"><div class="pf-bars__y" data-h="${CH}px">${yLabels}</div><div class="pf-bars__main">` +
     `<div class="pf-bars__plot" data-h="${CH}px">${grid}` +
     `<div class="pf-bars__pass" title="Grens voldoende: 5,5" data-top="${CH - barH(PASS)}px"></div>` +
     `${years}<div class="pf-bars__slots">${slots}</div></div>` +
-    `<div class="pf-bars__badges">${badges}</div></div></div>`
+    `${namen}<div class="pf-bars__badges">${badges}</div></div></div>`
   );
 }
 
@@ -187,7 +228,7 @@ export function axisRowHtml(): string {
   return `<div class="pf-dumb__row pf-dumb__axis-row"><div class="pf-dumb__label"></div><div class="pf-dumb__axis">${axis}</div><div class="pf-dumb__text"></div></div>`;
 }
 
-/** "Gemiddeld cijfer per jaar": a row per school year and the examendossier. */
+/** "Gemiddeld cijfer per jaar": a row per school year, with two averages one for each, and the examendossier. */
 export function yearRowsHtml(
   rows: YearComparison[],
   yearLabel: (yr: string) => string,
@@ -198,7 +239,7 @@ export function yearRowsHtml(
     rows
       .map((r) =>
         dumbRowHtml(
-          `<span class="pf-dumb__title">${esc(r.key === 'se' ? 'Examendossier (SE)' : yearLabel(r.key))}</span>`,
+          `<span class="pf-dumb__title">${esc(r.key === 'se' ? 'Examendossier (SE)' : yearLabel(r.key))}${r.niveau ? ` · ${r.niveau}` : ''}</span>`,
           r.student?.shown ?? null,
           r.peers,
           'Jaarlaaggemiddelde',

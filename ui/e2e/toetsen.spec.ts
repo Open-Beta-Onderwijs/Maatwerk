@@ -4,6 +4,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import {
+  eenCijfer,
   filterGroup,
   examMenuItem,
   examMenuPick,
@@ -558,6 +559,7 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await page.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
     await page.locator('.jl-btn[data-jl="3"]').click();
     await page.getByRole('button', { name: 'Diagnostisch', exact: true }).click();
+    await eenCijfer(page);
     await page.locator('#f-e-next').click();
     await expect(page.locator('.dlg-tab--active')).toHaveText('2 · Vragen');
     await page.locator('#f-esave').click();

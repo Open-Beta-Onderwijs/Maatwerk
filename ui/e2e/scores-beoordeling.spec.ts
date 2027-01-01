@@ -4,9 +4,8 @@
 // 159 A), and of a student in two groepen of one toets (M6.3 g, M6 decision 90).
 
 import { expect, test, type Page } from '@playwright/test';
-import type { Exam, Group, Observatie, ScoreRecord } from '../src/domain/types';
+import type { Exam, Observatie, ScoreRecord } from '../src/domain/types';
 import {
-  EXAMS,
   cell,
   gridTable,
   headerTexts,
@@ -17,104 +16,29 @@ import {
   studentIdOf,
   typeInto,
 } from './grid-driver';
+import { examMenuItem, readMockJson, watchErrors, withMock } from './helpers';
 import {
-  TEACHER,
-  examMenuItem,
-  login,
-  readMockJson,
-  seedFiles,
-  watchErrors,
-  withMock,
-  YEAR,
-} from './helpers';
-import { screen } from './views';
+  CESUUR,
+  EXAM,
+  HV,
+  ID,
+  scoreFile,
+  startToetsen,
+  VRAGEN,
+  type Klas,
+} from './beoordeling-seed';
 
-const ID = EXAMS.empty;
-const EXAM = `${YEAR}/exams/${ID}.json`;
-const scoreFile = (id: string) => `${YEAR}/scores/nat/${id}.json`;
-
-// Toets K of M6.2-rules.md: 40 punten; 20 punten are a 5,5 for havo and a 4,8 for vwo.
-const VRAGEN = [
-  { id: 'q1', section: 'I', number: 1, max_points: 20, rtti: 'R' },
-  { id: 'q2', section: 'I', number: 2, max_points: 20, rtti: 'I' },
-];
-const CESUUR = {
-  methode: 'cesuur',
-  apart: { havo: { percentage: 50, cijfer: 5.5 }, vwo: { percentage: 60, cijfer: 5.5 } },
-};
 // #, Naam, two questions, a gap, Totaal, then the cijfers.
 const C = { q1: 2, q2: 3, totaal: 5, een: 6, havo: 6, vwo: 7 };
-
-const HV = ['Havo', 'Vwo'];
-interface Klas {
-  soort: string[];
-  /** Indexes in the list of students. */
-  wie: number[];
-}
 
 /** Opens Scores invoeren of the toets as `change` makes it, taken by these classes. */
 async function start(
   page: Page,
   change: Record<string, unknown>,
   klassen: Klas[] = [{ soort: HV, wie: [0, 1, 2] }],
-  scores: (ids: string[]) => Record<string, Partial<ScoreRecord>> = () => ({}),
+  scores?: (ids: string[]) => Record<string, Partial<ScoreRecord>>,
 ): Promise<string[]> {
-  await page.goto('/');
-  await expect(page.locator('.subject-card').first()).toBeVisible();
-  const groups = await withMock(
-    page,
-    async (m, y) => (await m.readAllJson(`${y}/groups`)) as unknown as Group[],
-    YEAR,
-  );
-  const ids = [...new Set(groups.flatMap((g) => g.student_ids))].map(String).sort().slice(0, 6);
-  const nat = groups.find((g) => g.subject === 'nat')!;
-  const exam = await readMockJson<Exam>(page, EXAM);
-  const school = await readMockJson<{ secties: Record<string, object> }>(page, 'school.json');
-  // One toets for a mixed class and a vwo class: the sectie combines the two (M3 decision 62).
-  const combinaties = { schoolsoorten: [HV], vakken: [] };
-  const klas = ({ soort, wie }: Klas, i: number) => ({
-    ...nat,
-    id: `k${i + 1}`,
-    name: `Klas ${i + 1}`,
-    jaarlaag: '3',
-    schoolsoort: soort,
-    docenten: [TEACHER],
-    student_ids: wie.map((n) => ids[n]),
-  });
-  await seedFiles(page, {
-    'school.json': {
-      ...school,
-      secties: { ...school.secties, nat: { ...school.secties['nat'], combinaties } },
-    },
-    // The students are in no other class: the class decides the marks (M6 decision 82).
-    ...Object.fromEntries(
-      groups.map((g) => [
-        `${YEAR}/groups/${g.id}.json`,
-        { ...g, student_ids: g.student_ids.filter((s) => !ids.includes(String(s))) },
-      ]),
-    ),
-    ...Object.fromEntries(klassen.map((k, i) => [`${YEAR}/groups/k${i + 1}.json`, klas(k, i)])),
-    // After its groepen: the mock refuses one that is not there.
-    [EXAM]: {
-      ...exam,
-      jaarlaag: '3',
-      schoolsoort: HV,
-      type: 'regular',
-      n_term: 1,
-      questions: VRAGEN,
-      groepen: klassen.map((_, i) => `k${i + 1}`),
-      ...change,
-    },
-    ...Object.fromEntries(ids.map((id) => [scoreFile(id), { student_id: id, scores: {} }])),
-    ...Object.fromEntries(
-      Object.entries(scores(ids)).map(([id, rec]) => [
-        scoreFile(id),
-        { student_id: id, scores: {}, ...rec },
-      ]),
-    ),
-  });
-  await login(page);
-  await screen(page, 'toetsen');
+  const ids = await startToetsen(page, change, klassen, scores);
   await open(page);
   await expect(gridTable(page, klassen.length - 1)).toBeVisible();
   return ids;
@@ -125,10 +49,6 @@ const record = (page: Page, id: string) => readMockJson<ScoreRecord>(page, score
 const exam = (page: Page) => readMockJson<Exam>(page, EXAM);
 const overschreven = async (page: Page, id: string) => (await record(page, id)).overrides?.[ID];
 const saved = (page: Page) => expect(page.locator('#sc-saved')).toHaveText('● Alles opgeslagen');
-const openKeuzes = (page: Page) =>
-  page.addInitScript(() => {
-    (window as unknown as { __beoordelingOpen: boolean }).__beoordelingOpen = true;
-  });
 /** A colleague saves `change` of this file. */
 const collega = (page: Page, rel: string, change: Record<string, unknown>) =>
   withMock(
@@ -188,8 +108,6 @@ test.describe('an ordinary toets is as before', () => {
 });
 
 test.describe('two marks', () => {
-  test.beforeEach(({ page }) => openKeuzes(page));
-
   test('a column per mark; a class of one level has its own mark only', async ({ page }) => {
     const errors = watchErrors(page);
     const [a, , , d] = await start(page, { norm: CESUUR }, [
@@ -400,8 +318,6 @@ test.describe('two marks', () => {
 });
 
 test.describe('the other cijferbepalingen and taxonomieën', () => {
-  test.beforeEach(({ page }) => openKeuzes(page));
-
   for (const [methode, naam, cijfer, na] of [
     ['goed', 'Goed per punt', '5,0', '4,9'],
     ['fout', 'Fout per punt', '5,0', '5,1'],
@@ -479,16 +395,6 @@ test.describe('the other cijferbepalingen and taxonomieën', () => {
   });
 });
 
-test('greyed, as the users have it: such a toets shows its norm and does not change it', async ({
-  page,
-}) => {
-  await start(page, { norm: CESUUR });
-  await page.locator('#sc-norm-knop').click();
-  const balk = page.getByRole('region', { name: 'Norm' });
-  for (const veld of await balk.locator('button, input').all()) await expect(veld).toBeDisabled();
-  expect((await exam(page)).norm).toEqual(CESUUR);
-});
-
 // M6 decision 90. Student 0 is in both classes, students 1 and 2 are each in one.
 test.describe('a student in two groepen of one toets', () => {
   const TWEE: Klas[] = [
@@ -526,6 +432,7 @@ test.describe('a student in two groepen of one toets', () => {
 
   test('an observatie is ticked in both rows', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('.subject-card').first()).toBeVisible();
     const [obs] = await withMock(
       page,
       async (m) => (await m.readAllJson('observaties')) as unknown as Observatie[],
@@ -630,7 +537,6 @@ test.describe('a student in two groepen of one toets', () => {
   test('with two marks: each mark in both rows, in classes with other columns', async ({
     page,
   }) => {
-    await openKeuzes(page);
     // Student 0 is in a mixed class and in a vwo class: both marks (M6 decision 82).
     const [a, , c] = await start(
       page,

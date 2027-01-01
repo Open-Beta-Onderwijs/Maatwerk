@@ -1,0 +1,16 @@
+- 'dialog "Overzicht: Lege toets"':
+  - banner:
+    - text: HV303
+    - 'heading "Overzicht: Lege toets" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers" [selected]
+      - tab "Vraaganalyse"
+      - tab "RTTI-analyse"
+      - tab "Onderwerpen"
+      - tab "Observaties"
+  - paragraph: /5 leerlingen · havo \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\) · vwo \d+,\d+ ± \d+,\d+ · 1 onvoldoende \(\d+%\)/
+  - tabpanel: /Havo Vwo kwartielen en mediaan leerling \d+,\d+ Alle leerlingen Havo · 5 leerlingen mediaan \d+,\d+ Alle leerlingen Vwo · 5 leerlingen mediaan \d+,\d+ Klas 1 Havo · 3 leerlingen mediaan \d+,\d+ Klas 1 Vwo · 3 leerlingen mediaan \d+,\d+ Klas 2 Havo · 2 leerlingen mediaan \d+,\d+ Klas 2 Vwo · 2 leerlingen mediaan \d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/

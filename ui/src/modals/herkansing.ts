@@ -7,20 +7,19 @@ import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import { runSave } from '../components/button';
-import { keuzesOpen } from '../utils/beoordeling';
 import { attemptCode, pointTotals } from '../domain/exam-info';
-import { newIn15 } from '../domain/exam-version';
 import { formatNumber } from '../domain/format';
 import { tweeCijfers } from '../domain/mix';
 import { nTermVeld, normKeuze, normVeld } from '../domain/norm-keuze';
 import { TAXONOMIEEN, taxonomieVan } from '../domain/taxonomie';
 import { blankQuestions, numbered } from '../domain/question-structure';
 import { testBadgeHtml } from '../components/test-badge';
-import type { Exam } from '../domain/types';
+import type { Exam, Student } from '../domain/types';
+import { attemptMarks } from '../screens/scores/roster';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
-import { vraagVoor15 } from './eindtermen/pagina';
+import { magVersieOpslaan } from './toets-edit-opslaan';
 import {
   chosenPeriode,
   chosenSoort,
@@ -184,7 +183,6 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
       };
       wireTaxonomie(el, {
         begin: tax,
-        open: keuzesOpen(),
         slot: () => VIA_ORIGINEEL,
       });
       installKeuzeTips(el);
@@ -192,7 +190,6 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
       const norm = wireNormBlok(el, {
         begin: normKeuze(parent, pointTotals(parent.questions).normal),
         nTermId: 'f-resit-nterm',
-        open: keuzesOpen(),
         niveaus: () => tweeCijfers(parent.schoolsoort ?? [], parent.jaarlaag),
         punten: () =>
           chosenNummering(el) === 'total'
@@ -269,7 +266,12 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
 }
 
 export async function openBestGradesOverviewModal(parentId: string, year: string): Promise<void> {
-  const bestMap = await Store.computeBestGradeMap(parentId, year);
+  const parent = ((await Store.getExams(year)) as Exam[]).find((e) => e.id === parentId);
+  const students = Store.getStudentsSync(year) as Student[];
+  const marks =
+    parent && attemptMarks([parent, ...Store.getResitsSync(parentId, year)], students, year);
+  const niveaus = marks && new Map(students.map((s, i) => [String(s.id), marks[i]!]));
+  const bestMap = await Store.computeBestGradeMap(parentId, year, undefined, niveaus);
   // scoreOverride maps studentId → { questionScores, exam, grade }
   // The full entry is passed so openExamOverviewModal can use the pre-computed grade
   // (which was calculated against the correct attempt's exam structure) rather than
@@ -403,8 +405,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
               }
             }
 
-            const nieuw = newIn15(parent, ...resits);
-            if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return;
+            if (!(await magVersieOpslaan(parent, ...resits))) return;
             // The whole family at once (decision 5): the core checks the members agree. Each
             // resit: its title from the new name and its own description.
             // A refusal is reported by runSave; the dialog stays open.

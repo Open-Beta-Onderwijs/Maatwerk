@@ -565,3 +565,24 @@ html[data-gast] [data-write] {
 .switch--sm[aria-checked='true'] .switch__knob {
   transform: translateX(14px);
 }
+
+/* ── Words that get shorter in a narrow line (utils/krap.ts) ───────────────── */
+.kort {
+  position: relative;
+}
+[data-krap='1'] .kort[data-stap='1'] > .kort__vol,
+[data-krap='2'] .kort > .kort__vol {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The empty text after the slash: a screen reader has the full word already. */
+[data-krap='1'] .kort[data-stap='1']::after,
+[data-krap='2'] .kort::after {
+  /* Safari before 17.4 does not know the slash and takes this one. */
+  content: attr(data-kort);
+  content: attr(data-kort) / '';
+}

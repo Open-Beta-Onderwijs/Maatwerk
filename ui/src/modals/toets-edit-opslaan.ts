@@ -4,13 +4,13 @@
 // what follows from the observaties.
 
 import { confirmDialog } from '../components/dialog';
-import { newIn15 } from '../domain/exam-version';
+import { newIn15, newIn16 } from '../domain/exam-version';
 import { resitObsIds } from '../domain/exam-info';
 import { countText } from '../domain/format';
 import { metNiveau, taxonomieVan } from '../domain/taxonomie';
 import type { Exam } from '../domain/types';
 import { Store } from '../store';
-import { vraagVoor15 } from './eindtermen/pagina';
+import { vraagVoor15, vraagVoor16 } from './eindtermen/pagina';
 import { removeObsIndications } from './obs-removal';
 import { askMissingVakken } from './obs-vakken';
 
@@ -52,6 +52,18 @@ async function magEenCijfer(examId: string, year: string): Promise<boolean> {
   );
 }
 
+/**
+ * The first save that an older Maatwerk cannot read makes that one read-only for the school: 1.5 by
+ * the new choices of 1.6 (M6 decisions 70 and 87), 1.3 by those of 1.5 (M5 decision 107). One question
+ * at most: the one about 1.6 says it for every older version. False: the user stops.
+ */
+export async function magVersieOpslaan(...exams: Exam[]): Promise<boolean> {
+  const in16 = newIn16(...exams);
+  if (in16) return vraagVoor16(`Deze toets heeft ${in16.reden}.`, in16.gevolg);
+  const in15 = newIn15(...exams);
+  return !in15 || vraagVoor15(`Deze toets heeft ${in15}.`);
+}
+
 /** Saves `original`, the exam with what the user changed. False: the user stopped at a question. */
 export async function slaToetsOp(original: Exam, o: OpslaanOpties): Promise<boolean> {
   const { exam, year } = o;
@@ -73,9 +85,7 @@ export async function slaToetsOp(original: Exam, o: OpslaanOpties): Promise<bool
     !o.isEdit ||
     !same(original, exam) ||
     resits.some((r) => !same(resitObsIds(r.obs_ids ?? [], obs_ids), r.obs_ids ?? []));
-  // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
-  const nieuw = write ? newIn15(original, ...resits) : null;
-  if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return false;
+  if (write && !(await magVersieOpslaan(original, ...resits))) return false;
   if (write && resits.length) {
     // With attempts the family is saved at once (decision 5): the core checks every
     // attempt keeps the original's observaties, then saves the attempts and the original

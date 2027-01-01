@@ -1,0 +1,25 @@
+- dialog "D'Angelo O'Neill":
+  - banner:
+    - heading "D'Angelo O'Neill" [level=2]
+    - text: 3a
+    - paragraph: /\d+ · jaarlaag 3 · Havo \/ Vwo · Natuurkunde · gemiddeld havo \d+,\d+ · vwo \d+,\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Cijferverloop"
+      - tab "Analyse" [selected]
+      - tab "Onderwerpen"
+  - tabpanel:
+    - heading "RTTI-scores per toets" [level=3]
+    - group:
+      - button /\d+-\d+/ [pressed]
+      - button "Examendossier"
+    - text: R reproductie T1 training T2 transfer I inzicht HV303 Lege toets
+    - 'img /RTTI Lege toets: R \d+%, T1 NVT, T2 NVT, I 0%/': /\d+% NVT NVT 0%/
+    - text: /R T1 T2 I Gemiddeld \d+-\d+ · jaarlaag 3/
+    - 'img /RTTI Gemiddeld \d+-\d+ · jaarlaag 3: R \d+%, T1 NVT, T2 NVT, I 0%/': /\d+% NVT NVT 0%/
+    - text: R T1 T2 I
+    - heading "Observaties per schooljaar" [level=3]
+    - paragraph: Nog geen observaties.
+  - contentinfo:
+    - button "← Vorige (Bram van Willems)"
+    - button "Volgende (Marie-Claire 't Hart) →"

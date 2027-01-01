@@ -127,9 +127,12 @@ describe('obsCounts (step 37, backlog 29c)', () => {
 describe('Analyse RTTI cards (decision 99)', () => {
   it('leaves "alleen puntentotaal" tests out, with a note', () => {
     const rtti = { R: 50, T1: 100, T2: 'NVT', I: 'NVT' };
+    const rttiPoints = { R: {}, T1: {}, T2: {}, I: {} };
     const d = {
       attempts: [
-        test({ id: 'a', volgnummer: 301, title: 'Krachten' }, 6, { res: { grade: 6, ...rtti } }),
+        test({ id: 'a', volgnummer: 301, title: 'Krachten' }, 6, {
+          res: { grade: 6, ...rtti, rttiPoints },
+        }),
         test({ id: 't', volgnummer: 302, title: 'Puntentoets', structureMode: 'total' }, 7),
         test({ id: 'u', volgnummer: 303, title: 'Tweede', structureMode: 'total' }, 8),
       ],

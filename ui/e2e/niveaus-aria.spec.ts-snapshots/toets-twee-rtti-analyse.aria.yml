@@ -1,0 +1,41 @@
+- 'dialog "Overzicht: Lege toets"':
+  - banner:
+    - text: HV303
+    - 'heading "Overzicht: Lege toets" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse"
+      - tab "RTTI-analyse" [selected]
+      - tab "Onderwerpen"
+      - tab "Observaties"
+  - paragraph: /5 leerlingen · havo \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\) · vwo \d+,\d+ ± \d+,\d+ · 1 onvoldoende \(\d+%\)/
+  - tabpanel:
+    - text: R reproductie T1 training T2 transfer I inzicht Alle leerlingen
+    - 'img /RTTI Alle leerlingen: R \d+%, T1 NVT, T2 NVT, I \d+%/': /\d+% NVT NVT \d+%/
+    - text: R T1 T2 I Klas 1
+    - 'img /RTTI Klas 1: R \d+%, T1 NVT, T2 NVT, I \d+%/': /\d+% NVT NVT \d+%/
+    - text: R T1 T2 I Klas 2
+    - 'img /RTTI Klas 2: R \d+%, T1 NVT, T2 NVT, I \d+%/': /\d+% NVT NVT \d+%/
+    - text: R T1 T2 I
+    - heading "RTTI-verloop dit schooljaar, jaarlaag 3" [level=3]
+    - text: deze toets gemarkeerd R reproductie T1 training T2 transfer I inzicht
+    - img "RTTI-verloop over het schooljaar": /0% \d+% \d+% \d+% \d+% R \d+% I \d+%/
+    - text: HV303 Praktische opdrachten hebben geen RTTI-verdeling en staan niet in het verloop.
+    - heading "RTTI per cijfergroep" [level=3]
+    - text: Ingedeeld op het cijfer
+    - group "Cijfer voor de indeling":
+      - button "Havo" [pressed]
+      - button "Vwo"
+    - text: <4 (0) 4–5 (0) 5–6 (1) 6–7 (1) 7–8 (1) ≥8 (2) percentage van de punten; tussen haakjes de groepsgrootte R reproductie
+    - img "R reproductie per cijfergroep": /— — \d+% \d+% \d+% \d+%/
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 T1 training
+    - img "T1 training per cijfergroep": — — — — — —
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 T2 transfer
+    - img "T2 transfer per cijfergroep": — — — — — —
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 I inzicht
+    - img "I inzicht per cijfergroep": /— — 0% \d+% \d+% \d+%/
+    - text: <4 4–5 5–6 6–7 7–8 ≥8

@@ -5,11 +5,13 @@
 // volgnummer), holding the attempt that counts; the JAAR columns are the weighted year average
 // (decision 12, as the card and the rapport) and the SE average (decisions 10, 28).
 
-import { bestAttempt, type HistoryEntry } from '../../domain/attempts';
+import { bestAttempt, type BestEntry, type HistoryEntry } from '../../domain/attempts';
 import { isUpperSchool } from '../../domain/cards';
+import { atNiveau, niveauSeenAs, schoolsoortNiveaus } from '../../domain/cijfer-niveaus';
+import type { TaxonomieMetNiveaus } from '../../domain/grades';
 import { groupName, isPo, rubricOf } from '../../domain/po';
 import { poObsIds, poStudentObs } from '../../domain/po-grading';
-import { RTTI_CATS } from '../../domain/rtti-names';
+import { taxonomieVan, type TaxonomieKeuze } from '../../domain/taxonomie';
 import { isTotalExam } from '../../domain/total-exam';
 import {
   DEFAULT_FORMAT,
@@ -25,8 +27,8 @@ import { groupFitsExam } from '../../domain/vakken';
 import { familyOfClasses, inGraphsOfClasses } from '../../domain/class-exams';
 import {
   isFailShown,
-  pooledRtti,
-  rttiPercents,
+  niveauPercents,
+  pooledNiveaus,
   shownAverage,
   statsOfAverages,
   trend,
@@ -36,7 +38,7 @@ import {
 } from '../../domain/statistics';
 import { testKind, type TestKind } from '../../domain/test-type';
 import { failCountText } from '../../domain/format';
-import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';
+import type { Exam, Group, Niveau, Observatie, ScoreRecord, Student } from '../../domain/types';
 import { resitInfo, type ResitInfo } from '../../overview/resit-dot';
 import { byObsName } from '../../overview/obs-bars';
 
@@ -48,6 +50,10 @@ export interface Column {
   po: boolean;
   /** An "alleen puntentotaal" original (decision 99): no RTTI. */
   total: boolean;
+  /** Of its levels; null: one that this app does not know. */
+  taxonomie: TaxonomieKeuze | null;
+  /** An attempt has two marks. */
+  apart: boolean;
   diagnostic: boolean;
   /** In the graphs too; else a student brought it along and it does not fit: only the tables have it. */
   inGraphs: boolean;
@@ -56,6 +62,7 @@ export interface Column {
   periode: string;
 }
 
+/** With two marks the grade, attempt and resit are those of the level of the model. */
 export interface Cell {
   grade: number | null;
   /** The attempt that counts (null without a grade). */
@@ -63,13 +70,26 @@ export interface Cell {
   resit: ResitInfo | null;
   /** The original's own grade, when a resit counts. */
   originalGrade: number | null;
-  /** The observatie ids of the attempt that counts; without a grade those of every attempt. */
+  /** The student does not get the mark of this level (M6 decision 50). */
+  geenCijfer: boolean;
+  /**
+   * The observatie ids of the attempt that counts; without a grade those of every attempt. Of two
+   * marks the attempt of the highest one, as for `entry` (M6 decision 78).
+   */
   obs: string[];
   /** A PO: the student's projectgroep name, or null when not placed (decision 28: "—"). */
   projectgroep: string | null;
   unplaced: boolean;
   /** RTTI points of the attempt that counts, for the RTTI-verloop. */
   entry: HistoryEntry | null;
+}
+
+/** A year average in a class of two levels. */
+interface YearNiveau {
+  niveau: Niveau;
+  year: Shown | null;
+  /** False: the one average of a student of another level, which counts here too (M6 decision 84). */
+  eigen: boolean;
 }
 
 export interface Row {
@@ -80,6 +100,8 @@ export interface Row {
   seAvg: number | null;
   /** As shown under the school's format (decisions 91-93). */
   year: Shown | null;
+  /** Both averages, for the levels of the model; `year` is the one of its level. */
+  years?: YearNiveau[];
   se: Shown | null;
   trend: TrendLevel | null;
 }
@@ -94,6 +116,10 @@ export interface GroupModel {
   showSe: boolean;
   /** The school's Cijfergemiddelden. */
   formats: Formats;
+  /** The two levels to choose from, the lower first; empty when there is one of everything. */
+  niveaus: readonly Niveau[];
+  /** The one that the grades, the trend and `year` are of. */
+  niveau: Niveau | null;
 }
 
 export interface ModelInput {
@@ -113,6 +139,10 @@ export interface ModelInput {
    * absent: the group itself. A student counts in the first class that has them.
    */
   classes?: readonly Group[];
+  /** Per student the marks of a toets with these attempts; null with one mark (`attemptMarks`). */
+  marksOf?: (attempts: Exam[]) => Niveau[][] | null;
+  /** The level to show; absent: the lower one. */
+  niveau?: Niveau | null;
 }
 
 function shownOf(raw: number | null, fmt: AverageFormat): Shown | null {
@@ -155,6 +185,9 @@ export function columnsOf(
       kind: testKind(original),
       po,
       total: !po && isTotalExam(original),
+      // A total original says nothing about the levels of its resits.
+      taxonomie: taxonomieVan(attempts.find((e) => !isTotalExam(e)) ?? original),
+      apart: attempts.some((e) => e.norm?.apart),
       diagnostic: !!original.diagnostic,
       inGraphs: inGraphsOfClasses(attempts, classes, recs),
       obsIds,
@@ -175,32 +208,51 @@ function projectgroepOf(e: Exam, studentId: string): string | null {
   return i < 0 ? null : groupName(list[i]!, i);
 }
 
-function cellOf(col: Column, student: Student, rec: ScoreRecord | null | undefined): Cell {
+/** The levels that the toets itself tells apart. */
+const heeftNiveau = (col: Column, niveau: Niveau): boolean =>
+  col.attempts.some((e) => e.norm?.apart?.[niveau]);
+
+/** `marks`: those of the student for a toets with two; `niveau`: the one to show. */
+function cellOf(
+  col: Column,
+  student: Student,
+  rec: ScoreRecord | null | undefined,
+  marks: readonly Niveau[] = [],
+  niveau: Niveau | null = null,
+): Cell {
   const sid = String(student.id);
-  const best = bestAttempt(rec, col.attempts);
+  const geenCijfer =
+    marks.length > 0 && !!niveau && heeftNiveau(col, niveau) && !marks.includes(niveau);
+  const own = (niveau && niveauSeenAs(marks, niveau)) ?? undefined;
+  const best = geenCijfer ? null : bestAttempt(rec, col.attempts, own);
+  // The levels and the observaties: of the highest mark with a grade.
+  const hoogste = marks.length
+    ? marks.reduce<BestEntry | null>((h, n) => bestAttempt(rec, col.attempts, n) ?? h, null)
+    : best;
   const attempt = best?.exam ?? null;
   const placedIn = col.po ? projectgroepOf(attempt ?? col.original, sid) : null;
   const unplaced = col.po && placedIn === null && !col.attempts.some((e) => projectgroepOf(e, sid));
   const resit = resitInfo(attempt);
-  const originalGrade = resit ? (bestAttempt(rec, [col.original])?.grade ?? null) : null;
-  const obs = attempt
-    ? obsOf(rec, attempt)
+  const originalGrade = resit ? (bestAttempt(rec, [col.original], own)?.grade ?? null) : null;
+  const obs = hoogste
+    ? obsOf(rec, hoogste.exam)
     : [...new Set(col.attempts.flatMap((e) => obsOf(rec, e)))];
   return {
     grade: unplaced ? null : (best?.grade ?? null),
     attempt: unplaced ? null : attempt,
     resit: unplaced ? null : resit,
     originalGrade,
+    geenCijfer,
     obs: unplaced ? [] : obs,
     projectgroep: placedIn,
     unplaced,
     entry:
-      best && !unplaced
+      hoogste && !unplaced
         ? {
-            exam: best.exam,
-            questionScores: best.questionScores,
-            override: best.override,
-            po: best.po,
+            exam: hoogste.exam,
+            questionScores: hoogste.questionScores,
+            override: hoogste.override,
+            po: hoogste.po,
           }
         : null,
   };
@@ -217,6 +269,25 @@ function periodesOf(columns: readonly Column[]): GroupModel['periodes'] {
   return periodes;
 }
 
+const soortenVan = (g: Group): string[] =>
+  ((g.schoolsoort as unknown[] | undefined) ?? []).filter(
+    (s): s is string => typeof s === 'string',
+  );
+
+/**
+ * The levels of the classes, at most the two highest; when the classes do not say, those of the
+ * marks of the students (M6 decision 82).
+ */
+function niveausVanKlassen(
+  soorten: string[],
+  marks: readonly (readonly Niveau[][] | null)[],
+): Niveau[] {
+  const own = schoolsoortNiveaus(soorten);
+  if (own.length) return own;
+  const of = marks.flatMap((m) => m?.flat() ?? []);
+  return (['vmbo', 'havo', 'vwo'] as const).filter((n) => of.includes(n)).slice(-2);
+}
+
 export function buildGroupModel({
   group,
   students,
@@ -224,36 +295,76 @@ export function buildGroupModel({
   records,
   numbers,
   classes,
+  marksOf,
+  niveau: gekozen,
 }: ModelInput): GroupModel {
   const formats = numbers?.formats ?? { r: DEFAULT_FORMAT, se: DEFAULT_FORMAT };
   const columns = columnsOf(group, yearExams, classes, records);
   const classOf = classOfStudents(classes ?? [group]);
-  const rows = students.map((student) => {
+  const soorten = (classes ?? [group]).flatMap(soortenVan);
+  const marks = columns.map((c) => (c.apart ? (marksOf?.(c.attempts) ?? null) : null));
+  // Without a toets with two marks both averages would be the same one.
+  const levels = columns.some((c) => c.apart) ? niveausVanKlassen(soorten, marks) : [];
+  const niveaus = levels.length > 1 ? levels : [];
+  const niveau = levels.find((n) => n === gekozen) ?? levels[0] ?? null;
+  const rows = students.map((student, i) => {
     const rec = records.get(String(student.id)) ?? null;
     // The averages are over the tests of the vak of the student's class only (user, 2026-12-10);
     // a test of the other vak of a combination stays empty, also with a score from before.
     const own = classOf.get(String(student.id)) ?? group;
     const ownExams = yearExams.filter((e) => groupFitsExam(own, e));
     const n = numbers ? numbersInVak(numbers, String(student.id), classVak(own)) : undefined;
-    const year = numbers ? (n?.average ?? null) : shownOf(yearAverage(ownExams, rec), formats.r);
+    const ownLevels = schoolsoortNiveaus(soortenVan(own));
+    const ownAt = (at: Niveau | null) =>
+      (at && ownLevels.length ? niveauSeenAs(ownLevels, at) : at) ?? undefined;
+    const nAt = (at: Niveau | null) => atNiveau(n?.perNiveau, at) ?? n;
+    const yearAt = (at: Niveau | null) =>
+      numbers
+        ? (nAt(at)?.average ?? null)
+        : shownOf(yearAverage(ownExams, rec, ownAt(at)), formats.r);
+    const year = yearAt(niveau);
+    const years = niveaus.map((at) => ({
+      niveau: at,
+      year: yearAt(at),
+      eigen: !!n?.perNiveau?.length || !ownLevels.length || ownLevels.includes(at),
+    }));
     const se = n?.se ?? null;
     return {
       student,
-      cells: columns.map((c) => cellOf(c, student, groupFitsExam(own, c.original) ? rec : null)),
+      cells: columns.map((c, j) =>
+        cellOf(c, student, groupFitsExam(own, c.original) ? rec : null, marks[j]?.[i], niveau),
+      ),
       yearAvg: year?.raw ?? null,
       seAvg: se?.raw ?? null,
       year,
+      ...(years.length ? { years } : {}),
       se,
-      trend: (numbers ? n?.trend : trend(ownExams, rec))?.level ?? null,
+      trend:
+        (numbers ? nAt(niveau)?.trend : trend(ownExams, rec, undefined, ownAt(niveau)))?.level ??
+        null,
     };
   });
-  const soorten = (classes ?? [group])
-    .flatMap((g) => (g.schoolsoort as unknown[] | undefined) ?? [])
-    .filter((s): s is string => typeof s === 'string');
   const showSe =
     isUpperSchool(group.jaarlaag, soorten) || columns.some((c) => c.original.type === 'pta');
-  return { group, columns, rows, periodes: periodesOf(columns), showSe, formats };
+  const periodes = periodesOf(columns);
+  return { group, columns, rows, periodes, showSe, formats, niveaus, niveau };
 }
+
+/** The gem. columns: one, or one per level. */
+export const yearColumns = (m: GroupModel): readonly (Niveau | null)[] =>
+  m.niveaus?.length ? m.niveaus : [null];
+
+/** The year average of one of them. */
+export const yearAt = (r: Row, niveau: Niveau | null): Shown | null =>
+  niveau ? (r.years?.find((y) => y.niveau === niveau)?.year ?? null) : r.year;
+
+/** Whether the student has an average of this level; else the one of another counts here too. */
+export const isEigen = (r: Row, niveau: Niveau | null): boolean =>
+  r.years?.find((y) => y.niveau === niveau)?.eigen ?? true;
+
+/** The level of the grades of a column; null when the toets has one mark, or the class one level. */
+export const columnNiveau = (m: GroupModel, c: Column): Niveau | null =>
+  c.apart && m.niveaus?.length ? m.niveau : null;
 
 /**
  * The model for the graphs (Cijferverdeling, Boxplot, RTTI-analyse): the tests that the classes take,
@@ -272,7 +383,7 @@ export function graphModel(m: GroupModel): GroupModel {
 
 /**
  * "2 onvoldoende (9%)" over the rows' shown year averages (user, 2026-12-11); with an SE column
- * "R: … · SE: …". The count is the rows the crate marks as failing, the percentage the crate's
+ * "R: … · SE: …", with two averages "havo: … · vwo: …". The count is the rows the crate marks as failing, the percentage the crate's
  * `statsOfAverages` (as the GEMIDDELDE row). Empty without any average. `rows`: indexes into
  * `m.rows` (a jaarlaag class), else all.
  */
@@ -288,10 +399,15 @@ export function failsSummary(m: GroupModel, rows?: number[]): string {
       : null;
     return s ? failCountText(shown.filter((x) => x.fails).length, s.fails) : null;
   };
-  const r = part((row) => row.year, m.formats.r);
-  if (!m.showSe) return r ?? '';
-  const se = part((row) => row.se, m.formats.se);
-  return [r && `R: ${r}`, se && `SE: ${se}`].filter(Boolean).join(' · ');
+  const se = m.showSe ? part((row) => row.se, m.formats.se) : null;
+  // Of a class of one level in a jaarlaag of two: only its own.
+  const eigen = yearColumns(m).filter((niveau) => list.some((row) => isEigen(row, niveau)));
+  const r = eigen.map((niveau) => {
+    const text = part((row) => yearAt(row, niveau), m.formats.r);
+    const voor = [m.showSe && 'R', eigen.length > 1 && niveau].filter(Boolean).join(' ');
+    return text && voor ? `${voor}: ${text}` : text;
+  });
+  return [...r, se && `SE: ${se}`].filter(Boolean).join(' · ');
 }
 
 /** The grades of one column (diagnostic ones too: their mean is shown grey). */
@@ -300,16 +416,18 @@ export function columnGrades(m: GroupModel, j: number): number[] {
 }
 
 /**
- * RTTI per test column (PO's left out, decision 32): pooled over the attempts that count. An
+ * The levels of `taxonomie` per test column that has it (PO's left out, decision 32; M6 decision
+ * 53): pooled over the attempts that count. An
  * "alleen puntentotaal" attempt has no RTTI (decision 99) and is left out per student, also in a
  * family that mixes both modes; `skipped` counts those students (review 47 m2, user 2026-12-04).
  */
 export function rttiColumns(
   m: GroupModel,
+  taxonomie: TaxonomieMetNiveaus = 'rtti',
 ): { col: Column; pcts: (number | null)[]; skipped: number }[] {
   return m.columns
     .map((col, j) => ({ col, j }))
-    .filter(({ col }) => !col.po)
+    .filter(({ col }) => !col.po && col.taxonomie === taxonomie)
     .map(({ col, j }) => {
       const counted = m.rows
         .map((r) => r.cells[j]!.entry)
@@ -317,7 +435,7 @@ export function rttiColumns(
       const entries = counted.filter((e) => !isTotalExam(e.exam));
       return {
         col,
-        pcts: rttiPercents(pooledRtti(entries), [...RTTI_CATS]),
+        pcts: niveauPercents(pooledNiveaus(entries), taxonomie),
         skipped: counted.length - entries.length,
       };
     })
