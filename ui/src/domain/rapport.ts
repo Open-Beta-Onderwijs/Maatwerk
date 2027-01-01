@@ -34,6 +34,7 @@ import {
   type TopicLinks,
 } from './statistics';
 import { compareStudents, fullName, studentJaarlaag } from './ids';
+import { STANDAARD_GRENZEN, tekstenPad, type AdviesData, type Grenzen } from './niveau-teksten';
 import type { Onderwerpen } from './onderwerp-keuze';
 import { onderwerpIndeling, type Leerling, type OnderwerpIndeling } from './onderwerp-resultaten';
 import { examQuestionLabels, examStructureMode } from './question-structure';
@@ -250,11 +251,6 @@ export function subjectDisplayName<S extends string | undefined>(subject: S): st
   return sectieKeys().includes(subject) ? sectieNaam(subject) : vakNaam(subject);
 }
 
-export interface Grenzen {
-  laag_midden: number;
-  midden_hoog: number;
-}
-
 export function getScoreBracket(
   scored: number,
   max: number,
@@ -297,13 +293,6 @@ export function sanitizeTypstMarkup(text: string): string {
   return text;
 }
 
-/** One RTTI explanation and advice file (`templates/rtti/`, C11). */
-export interface AdviesData {
-  uitleg: Record<string, string>;
-  leeradvies: Record<string, Record<'laag' | 'midden' | 'hoog', string>>;
-  grenswaarden: Record<string, Grenzen>;
-}
-
 export interface RapportObservatie {
   icon: string;
   naam: string;
@@ -338,7 +327,7 @@ export function buildLeeradviesRows(
     if (adviesData) {
       // T10: a file without `grenswaarden` (or without this category) uses the defaults;
       // the reference failed on it.
-      const grenzen = adviesData.grenswaarden?.[cat] ?? { laag_midden: 40, midden_hoog: 70 };
+      const grenzen = adviesData.grenswaarden?.[cat] ?? STANDAARD_GRENZEN;
       const bracket = getScoreBracket(scored, max, grenzen);
       const text = (adviesData.leeradvies[cat]?.[bracket] ?? '').trim();
       advies = text ? sanitizeTypstMarkup(text) : '—';
@@ -359,14 +348,6 @@ export function buildLeeradviesRows(
   return rows;
 }
 
-/** The v1 folder `templates/RTTI explanations and advices/` became this (ADR-0003 C11). */
-const RTTI_EXPL_DIR = 'templates/rtti';
-
-/** Path of an explanation/advice file: per vak key and jaarlaag (M3 decision 69). */
-export function rttiExplFilePath(vak: string | undefined, jaar: string | number | undefined) {
-  return `${RTTI_EXPL_DIR}/${vak}_${jaar}.json`;
-}
-
 /**
  * The advice file of an exam (M3 decision 69): of `vak` (a student's own) when given, else of its
  * only vak. Null for an exam of several vakken (decision 188): never the advice of another vak
@@ -381,7 +362,7 @@ export function rttiExplFile(
     ? vakken
     : vakkenInJaarlaag(exam.subject, exam.jaarlaag).map(([k]) => k);
   const key = vak ?? (own.length === 1 ? own[0] : null);
-  return key ? rttiExplFilePath(key, exam.jaarlaag) : null;
+  return key ? tekstenPad('rtti', key, exam.jaarlaag) : null;
 }
 
 /**
@@ -403,24 +384,6 @@ export function studentAdviesVak(
   const fit = (g: Group) => (g.vak && vakken.includes(g.vak) ? g.vak : null);
   const chosen = own.find((g) => g.id === groupId);
   return (chosen && fit(chosen)) ?? own.map(fit).find((s) => s) ?? null;
-}
-
-export function defaultTabData(): AdviesData {
-  return {
-    uitleg: { R: '', T1: '', T2: '', I: '' },
-    leeradvies: {
-      R: { laag: '', midden: '', hoog: '' },
-      T1: { laag: '', midden: '', hoog: '' },
-      T2: { laag: '', midden: '', hoog: '' },
-      I: { laag: '', midden: '', hoog: '' },
-    },
-    grenswaarden: {
-      R: { laag_midden: 40, midden_hoog: 70 },
-      T1: { laag_midden: 40, midden_hoog: 70 },
-      T2: { laag_midden: 40, midden_hoog: 70 },
-      I: { laag_midden: 40, midden_hoog: 70 },
-    },
-  };
 }
 
 /** The RTTI uitleg of an advice file, as the template reads it. */

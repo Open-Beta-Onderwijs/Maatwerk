@@ -201,7 +201,7 @@ export const VIEWS: View[] = [
     'eindtermen',
     'leerlijn',
     'gemiddelden',
-    'rtti',
+    'taxonomieen',
     'snapshots',
     'onderhoud',
     'programma',

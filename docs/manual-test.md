@@ -144,7 +144,7 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       and history as in the old app.
 - [ ] **M-TOE-5** "Rapport genereren" on a real class: the PDF viewer shows every page; zoom,
       zoom list, Ctrl+scroll, previous/next page. Compare a few pages with the old app's rapport
-      (watermark, emoji medals, leeradvies text). Edit the RTTI uitleg/leeradvies texts
+      (watermark, emoji medals, leeradvies text). Edit the uitleg and leeradvies (Instellingen › Taxonomieën)
       ("Kopiëren naar…", "Opslaan"); unsaved changes ask "Blijven bewerken"/"Toch sluiten".
 - [ ] **M-TOE-6** "Afdrukken" in the rapport viewer: a copy appears in
       `rapporten\<schooljaar>\` **next to** `data\` (C18) named `<YYYY-MM-DD HHmm> Rapport <vak> <groep> <toets>.pdf`

@@ -63,10 +63,10 @@ test('U6: the RTTI uitleg keeps teacher text as typed', async ({ page }) => {
   const template = await readMockJson<{ uitleg: Record<string, string> }>(page, file);
   await seedFiles(page, { [file]: { ...template, uitleg: { ...template.uitleg, R: NASTY } } });
   await login(page, 'nat', 'admin');
-  await openSettings(page, 'rtti');
-  await page.locator('#rtti-uitleg-vak .csel-trigger').click();
-  await page.locator('#rtti-uitleg-vak .csel-option[data-value="1023"]').click();
-  await page.locator('.rtti-pane__tabs [role="tab"]', { hasText: /^3$/ }).click();
+  await openSettings(page, 'taxonomieen');
+  await page.locator('#taxonomie-vak .csel-trigger').click();
+  await page.locator('#taxonomie-vak .csel-option[data-value="1023"]').click();
+  await page.getByRole('group', { name: 'Jaarlaag' }).getByRole('button', { name: '3' }).click();
   await expect(page.locator('textarea[data-uitleg="R"]')).toHaveValue(NASTY);
 });
 
@@ -74,14 +74,14 @@ test('4a m4: an unreadable RTTI template is replaced only after asking', async (
   const file = 'templates/rtti/1023_3.json';
   await login(page, 'nat', 'admin');
   await withMock(page, (m, f) => m.externalWriteText(f, '{ "uitleg": '), file);
-  await openSettings(page, 'rtti');
-  await page.locator('#rtti-uitleg-vak .csel-trigger').click();
-  await page.locator('#rtti-uitleg-vak .csel-option[data-value="1023"]').click();
-  await page.locator('.rtti-pane__tabs [role="tab"]', { hasText: /^3$/ }).click();
+  await openSettings(page, 'taxonomieen');
+  await page.locator('#taxonomie-vak .csel-trigger').click();
+  await page.locator('#taxonomie-vak .csel-option[data-value="1023"]').click();
+  await page.getByRole('group', { name: 'Jaarlaag' }).getByRole('button', { name: '3' }).click();
   await page.locator('textarea[data-uitleg="R"]').fill('Nieuwe uitleg');
   await page.locator('#settings-save').click();
   const ask = page.getByRole('alertdialog', { name: 'Onleesbaar bestand' });
-  await expect(ask).toContainText('tabblad 3');
+  await expect(ask).toContainText('RTTI klas 3');
   await ask.getByRole('button', { name: 'Overschrijven' }).click();
   await expect(page.locator('.toast').last()).toContainText('opgeslagen');
   const saved = await readMockJson<{ uitleg: Record<string, string> }>(page, file);

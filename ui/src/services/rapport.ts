@@ -7,13 +7,8 @@
 import type { MaatwerkApi } from '../bridge/api';
 import { orFallback } from '../bridge/errors';
 import { buildPoRapportData, type PoRapportInput } from '../domain/po-rapport';
-import {
-  buildRapportData,
-  defaultTabData,
-  rttiExplFile,
-  type AdviesData,
-  type OnderwerpInput,
-} from '../domain/rapport';
+import { buildRapportData, rttiExplFile, type OnderwerpInput } from '../domain/rapport';
+import { legeTeksten, type AdviesData } from '../domain/niveau-teksten';
 import type { Exam, Group, Observatie, ScoreRecord, Student, StudentId } from '../domain/types';
 import { examVakken } from '../domain/vakken';
 
@@ -47,7 +42,7 @@ async function readAdviesData(
   api: Pick<MaatwerkApi, 'readJson'>,
 ): Promise<AdviesData> {
   const data = path ? await orFallback(api.readJson(path), null, 'rapport') : null;
-  return (data as AdviesData | null) ?? defaultTabData();
+  return (data as AdviesData | null) ?? legeTeksten('rtti');
 }
 
 /**

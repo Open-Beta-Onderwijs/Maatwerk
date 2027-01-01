@@ -166,7 +166,7 @@ loose.
 
 - A vak that a group, exam, observatie or opdracht of any year names is not removed and does not
   leave its sectie (M3 decision 70). A vak without a sectie can always get one.
-- An own vak (`x-…`) with an RTTI-uitleg or leeradvies text for any jaarlaag (`templates/rtti/`,
+- An own vak (`x-…`) with an uitleg or leeradvies for any jaarlaag and taxonomie (`templates/rtti/`,
   from 1.6 also `obit/` and `bloom/`) is
   not removed and keeps its code (M3 decision 96); its sectie, name and other fields stay free. A
   file without a text does not count, so emptying the fields in Instellingen releases it. For a

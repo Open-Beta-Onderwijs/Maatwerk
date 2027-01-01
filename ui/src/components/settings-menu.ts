@@ -24,7 +24,7 @@ export interface SettingsContext {
   /** A change the menu cannot see (a button that fills fields): shows the save bar. */
   markDirty(): void;
   isDirty(): boolean;
-  /** The page saved or dropped its changes itself (RTTI-uitleg switching vak). */
+  /** The page saved or dropped its changes itself (Taxonomieën switching vak). */
   markClean(): void;
 }
 

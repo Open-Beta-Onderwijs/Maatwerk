@@ -118,7 +118,7 @@ test('Vakken: an own vak; a vak in use stays', async ({ page }) => {
   await expect(dlg.locator('#vak-sectie')).toBeDisabled();
 });
 
-test('Vakken: an own vak with an RTTI-uitleg keeps its code until the texts are emptied (M3 decision 96)', async ({
+test('Vakken: an own vak with an uitleg keeps its code until the texts are emptied (M3 decision 96)', async ({
   page,
 }) => {
   await adminPage(page, 'vakken');
@@ -133,8 +133,8 @@ test('Vakken: an own vak with an RTTI-uitleg keeps its code until the texts are 
   await expect(dlg).toHaveCount(0);
 
   const uitleg = async (text: string) => {
-    await settingsItem(page, 'rtti');
-    await page.locator('#rtti-uitleg-vak .csel-trigger').click();
+    await settingsItem(page, 'taxonomieen');
+    await page.locator('#taxonomie-vak .csel-trigger').click();
     await page.locator('.csel-option[data-value="x-science"]').click();
     await page.locator('textarea[data-uitleg="R"]').fill(text);
     await page.locator('#settings-save').click();
@@ -144,11 +144,11 @@ test('Vakken: an own vak with an RTTI-uitleg keeps its code until the texts are 
   await uitleg('Leren');
   const remove = await vakMenu(page, 'x-science', 'Verwijderen');
   await expect(remove).toHaveAttribute('aria-disabled', 'true');
-  await expect(remove).toHaveAttribute('title', /RTTI-uitleg \(klas 1\)/);
+  await expect(remove).toHaveAttribute('title', /uitleg of leeradvies \(klas 1\)/);
   await page.keyboard.press('Escape');
   await (await vakMenu(page, 'x-science', 'Bewerken')).click();
   await expect(dlg.locator('#vak-code')).toBeDisabled();
-  await expect(dlg).toContainText('Maak eerst die teksten leeg bij Instellingen › RTTI-uitleg.');
+  await expect(dlg).toContainText('Maak eerst die teksten leeg bij Instellingen › Taxonomieën.');
   // The other fields stay free.
   await expect(dlg.locator('#vak-sectie')).toBeEnabled();
   await dlg.locator('#vak-naam').fill('Science en techniek');

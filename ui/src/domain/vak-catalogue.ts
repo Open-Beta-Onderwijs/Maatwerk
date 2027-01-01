@@ -42,7 +42,7 @@ export interface VakGebruik {
   toetsen: number;
   observaties: number;
   opdrachten: number;
-  /** The jaarlagen an own vak has RTTI-uitleg for (M3 decision 96). */
+  /** The jaarlagen an own vak has uitleg or leeradvies for (M3 decision 96). */
   uitleg: string[];
   /** Its onderwerpen with own domeinen, and hoofdstukken of its leerlijnen (M5 decision 113). */
   onderwerpen: number;
@@ -210,7 +210,7 @@ export const inGebruik = (u: VakGebruik | undefined): boolean =>
 export const MAX_EIGEN_CODE = 40;
 
 /**
- * Why a vak that is not in use keeps its code and stays, or null: an RTTI-uitleg (M3 decision 96),
+ * Why a vak that is not in use keeps its code and stays, or null: an uitleg or leeradvies (M3 decision 96),
  * or onderwerpen and hoofdstukken (M5 decision 113).
  */
 export const codeSlot = (u: VakGebruik | undefined, vak: Vak | undefined): string | null =>
@@ -221,14 +221,14 @@ export const codeSlot = (u: VakGebruik | undefined, vak: Vak | undefined): strin
 
 const uitlegSlot = (u: VakGebruik | undefined, vak: Vak | undefined): string | null =>
   u?.uitleg.length
-    ? `Het vak heeft nog RTTI-uitleg (klas ${u.uitleg.join(', ')}). ${uitlegLeeg(u.uitleg, vak)}`
+    ? `Het vak heeft nog uitleg of leeradvies (klas ${u.uitleg.join(', ')}). ${uitlegLeeg(u.uitleg, vak)}`
     : null;
 
 /** How to empty the texts: Instellingen shows only the jaarlagen the vak has. */
 export function uitlegLeeg(uitleg: readonly string[], vak: Vak | undefined): string {
   const lost = uitleg.filter((j) => !(vak?.jaarlagen ?? []).map(String).includes(j));
   return (
-    'Maak eerst die teksten leeg bij Instellingen › RTTI-uitleg.' +
+    'Maak eerst die teksten leeg bij Instellingen › Taxonomieën.' +
     (lost.length
       ? ` Voor klas ${lost.join(', ')} moet het vak eerst weer die jaarlaag krijgen.`
       : '')
@@ -289,16 +289,16 @@ export function placeVak<T extends VakSchool>(school: T, vak: string, sectie: st
 type VakSectie = NonNullable<NonNullable<VakSchool['secties']>[string]>;
 
 /** The sectie with this choice for `vak`; without one the vak has RTTI. */
-function withTaxonomie(
-  s: VakSectie,
+export function withTaxonomie<S extends VakSectie>(
+  s: S,
   vak: string,
   chosen: OpgeslagenTaxonomie | undefined,
-): VakSectie {
+): S {
   const { taxonomie, ...rest } = s;
   const next = { ...taxonomie };
   delete next[vak];
   if (chosen !== undefined) next[vak] = chosen;
-  return Object.keys(next).length ? { ...rest, taxonomie: next } : rest;
+  return (Object.keys(next).length ? { ...rest, taxonomie: next } : rest) as S;
 }
 
 /** The school without the vak `key` (its sectie and combinations too). */

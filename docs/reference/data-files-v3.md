@@ -812,7 +812,7 @@ other level), with one mark the other way round.
 - **`secties.<sectie>.taxonomie`**: vak key to `"obit"`, `"bloom"` or `"geen"`. The bestuur of the sectie and the admin write it, as
   `onderwerpTelling`. When a vak moves to another sectie, its value moves along; it follows a new code and goes with a removed vak.
 - **`templates/obit/<vak>_<jaarlaag>.json`** and **`templates/bloom/…`**: the three parts of `templates/rtti/` with the letters above as keys.
-  `leeradvies` and `grenswaarden` have every level but the highest (decision 55). The rights of RTTI-uitleg; an own vak with such a text is not
+  `leeradvies` and `grenswaarden` have every level but the highest (decision 55). The rights of `templates/rtti/`; an own vak with such a text is not
   removed. Geen has no folder.
 
 ### What a 1.5 app does

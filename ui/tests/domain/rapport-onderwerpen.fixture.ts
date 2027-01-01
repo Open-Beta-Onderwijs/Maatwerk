@@ -4,7 +4,8 @@
 // the data of the Typst golden `rapport-onderwerpen`.
 
 import { keuzeVakken, Onderwerpen, type KeuzeBron } from '../../src/domain/onderwerp-keuze';
-import { buildRapportData, defaultTabData, type RapportInput } from '../../src/domain/rapport';
+import { legeTeksten } from '../../src/domain/niveau-teksten';
+import { buildRapportData, type RapportInput } from '../../src/domain/rapport';
 import type { Telling } from '../../src/domain/statistics';
 import type { Exam, ScoreRecord, Student } from '../../src/domain/types';
 
@@ -95,7 +96,7 @@ export function rapport(
   more: Partial<RapportInput> = {},
   bronnen: KeuzeBron[] = [HAVO, VWO],
 ) {
-  const adviesData = defaultTabData();
+  const adviesData = legeTeksten('rtti');
   for (const cat of ['R', 'T1', 'T2', 'I']) adviesData.uitleg[cat] = `Uitleg ${cat}`;
   const groep = { id: 'g', name: '4 wis B', jaarlaag: '4', subject: 'wi', vak: '1025' };
   return buildRapportData({

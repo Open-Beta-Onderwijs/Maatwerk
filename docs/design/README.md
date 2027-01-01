@@ -1222,6 +1222,13 @@ at a time, the newest first. Every change saves at once.
   itself is saved, so that later onderwerpen join (M5 decision 132). Only what the user changed is saved over what a
   colleague did meanwhile; a name, a place or an onderwerp that both changed is refused, and the window stays open.
 
+**Instellingen › Taxonomieën** (M6.5, board 166; was "RTTI-uitleg"). A card with the vak (a segmented control for the sectie; a select for the
+admin, who has all vakken) and "Staat voorop" (M6 decisions 54 and 86), then "Teksten voor" RTTI, OBIT or Bloom and the jaarlaag. Three cards with a row
+per level, the letter above its name: the uitleg; the leeradvies for a low, middling and high score; the limits, two columns, two thumbs on a bar
+of red, yellow and green. The highest level has only an uitleg (M6 decision 55). The page opens on the taxonomie that staat voorop. OBIT and Bloom show
+the default texts as long as nothing is saved; RTTI shows them grey, as an example, because a rapport without RTTI texts stays as it was. Everything,
+also "Staat voorop", is saved with the save bar, and only what was changed.
+
 **Periodes** (M5 decisions 49 and 134). Instellingen › School has a card with 1 to 5. A number that cannot be chosen is
 disabled with the reason as its tooltip, and the line under it says which periode is the lowest and why. Before a save to fewer it says
 how many hoofdstukken and exams of earlier years stay above it. When the use cannot be read, every number can be

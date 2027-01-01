@@ -8,13 +8,8 @@ import { examNumber } from './exam-info';
 import { groupVakAfterEdit, nextVolgnummer } from './ids';
 import { obsLockedValues } from './obs-locks';
 import { opdrachtMatchesExam } from './opdrachten';
-import {
-  buildRapportData,
-  defaultTabData,
-  rttiExplFile,
-  studentAdviesVak,
-  type AdviesData,
-} from './rapport';
+import { legeTeksten, type AdviesData } from './niveau-teksten';
+import { buildRapportData, rttiExplFile, studentAdviesVak } from './rapport';
 import { renumberFor } from './renumber';
 import type { Exam, Group, Opdracht } from './types';
 import {
@@ -247,7 +242,7 @@ describe('leeradvies per student in the rapport (review 53d M2)', () => {
     questions: [{ id: 'q1', max_points: 10, rtti: 'R' }],
   };
   const advies = (text: string): AdviesData => {
-    const d = defaultTabData();
+    const d = legeTeksten('rtti');
     d.leeradvies.R = { laag: text, midden: text, hoog: text };
     return d;
   };
@@ -262,7 +257,7 @@ describe('leeradvies per student in the rapport (review 53d M2)', () => {
     expect(by[A]!.leeradvies.R!.laag).toBe('advies A');
     expect(by[C]!.leeradvies.R!.laag).toBe('advies C');
     const none = await loadAdviesByVak(exam, { readJson: async () => null } as never);
-    expect(none[C]).toEqual(defaultTabData());
+    expect(none[C]).toEqual(legeTeksten('rtti'));
   });
 
   it("gives each student their own vak's rows", async () => {
@@ -278,7 +273,7 @@ describe('leeradvies per student in the rapport (review 53d M2)', () => {
       ] as unknown as Group[],
       recordOf: () => ({ scores: { t: { q1: 2 } } }) as never,
       observaties: [],
-      adviesData: defaultTabData(),
+      adviesData: legeTeksten('rtti'),
       adviesByVak: by,
     });
     const text = (id: string) =>

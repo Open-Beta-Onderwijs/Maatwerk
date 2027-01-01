@@ -21,7 +21,31 @@ Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027
 
 - The baseline: the full gate passed on 67e1fbde at the finish of M6.4; here lint, typecheck, `npm test` and links again, all green.
 
-**Next action:** sub-task a, Instellingen › Taxonomieën (`ui/src/screens/instellingen/rtti-uitleg.ts`).
+- **a. Instellingen › Taxonomieën** (the commit "Instellingen › Taxonomieën"): `ui/src/screens/instellingen/taxonomieen.ts` (the page) and
+  `niveau-teksten.ts` (its cards), the texts of board 166 in `ui/src/domain/niveau-teksten.ts`, in place of `rtti-uitleg.ts`. Tests:
+  `niveau-teksten.test.ts`, `ui/e2e/taxonomieen.spec.ts`. Design README 4.21.
+
+**Next action:** sub-task b, the rapport (`crates/maatwerk-core/assets/templates/rapport.typ`, `ui/src/domain/rapport.ts`).
+
+**Choices by Claude, provisional** (the user has not seen them; the advice is to keep them all):
+
+36. "Staat voorop" is saved with the save bar, like the texts, not at once; Annuleren takes it back.
+37. Without saved texts OBIT and Bloom show the default texts as real text, and the rapport uses them (`M6.2-rules.md`, 4.6). RTTI shows them as a grey
+    example: a rapport of a school without RTTI texts keeps its "—".
+38. "Standaardtekst invullen" gives for the uitleg of RTTI the shorter sentences of board 166. Saved texts stay.
+39. The page opens on the texts of the taxonomie that staat voorop (with Geen: RTTI).
+40. The admin has a select for the vak, as before, because there are too many for buttons; a sectie has the buttons of the board.
+41. Only what was changed is written. Before, the first save wrote a file for every jaarlaag, also empty ones.
+
+**Dutch texts, not yet approved** (those of the boards are):
+
+- "Iemand anders heeft intussen een andere taxonomie voorop gezet. Kies Annuleren om de nieuwste keuze te zien.", after "Staat voorop is niet
+  opgeslagen."; "Dit vak hoort nog bij geen sectie."; "Uitleg gekopieerd naar 2 jaarlagen."
+- "… heeft nog uitleg of leeradvies (klas 1). Maak eerst die teksten leeg bij Instellingen › Taxonomieën." (was "RTTI-uitleg"), and the same name in
+  "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de uitleg en het leeradvies (Instellingen › Taxonomieën)."
+
+**Snapshots changed, not yet approved:** `admin-instellingen-taxonomieen` (was `admin-instellingen-rtti`), the whole page; in the 13 others of Instellingen only the
+name in the menu, "RTTI-uitleg" is now "Taxonomieën".
 
 **Not to forget:**
 

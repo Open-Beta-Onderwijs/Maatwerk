@@ -7,7 +7,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { buildRapportData, defaultTabData, normaliseForTypst } from '../../src/domain/rapport';
+import { legeTeksten } from '../../src/domain/niveau-teksten';
+import { buildRapportData, normaliseForTypst } from '../../src/domain/rapport';
 import { totalQuestions } from '../../src/domain/total-exam';
 import type { Exam, Observatie, ScoreRecord, Student } from '../../src/domain/types';
 
@@ -53,7 +54,7 @@ const records: Record<string, ScoreRecord> = {
 };
 
 function build(e: Exam = exam) {
-  const advies = defaultTabData();
+  const advies = legeTeksten('rtti');
   advies.uitleg.R = 'Uitleg R';
   advies.leeradvies.R!.laag = 'R laag.';
   return buildRapportData({

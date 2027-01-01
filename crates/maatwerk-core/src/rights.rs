@@ -356,8 +356,8 @@ fn check_rtti_write(storage: &Storage, session: Option<&Session>, vak: &str) -> 
         Some(Role::Beheer) => Ok(()),
         Some(Role::Bestuur(v)) if SchoolVakken::of(storage).owns(&v, &[vak.to_owned()]) => Ok(()),
         _ => Err(forbidden(
-            "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI \
-             uitleg en het leeradvies (Instellingen › RTTI uitleg).",
+            "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de \
+             uitleg en het leeradvies (Instellingen › Taxonomieën).",
         )),
     }
 }

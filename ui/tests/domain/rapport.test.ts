@@ -2,9 +2,9 @@
 
 import { beforeAll, describe, expect, it } from 'vitest';
 import { MockApi } from '../../src/bridge/mock/mock-api';
+import { legeTeksten } from '../../src/domain/niveau-teksten';
 import {
   buildLeeradviesRows,
-  defaultTabData,
   getScoreBracket,
   normaliseForTypst,
   sanitizeTypstMarkup,
@@ -164,7 +164,7 @@ describe('T26: a non-numeric score does not break the rapport', () => {
 describe('T10: an advice file without grenswaarden does not break the rapport', () => {
   const none = { scored: 0, max: 0 };
   it('uses the default 40/70 limits for a missing category or a file without the field', () => {
-    const advies = defaultTabData();
+    const advies = legeTeksten('rtti');
     advies.leeradvies.R!.laag = 'Laag.';
     advies.leeradvies.T1!.hoog = 'Hoog.';
     const totals = { R: { scored: 1, max: 5 }, T1: { scored: 4, max: 5 }, T2: none, I: none };
@@ -182,7 +182,7 @@ describe('B9: bovenbouw wiskunde reads the advice file the editor writes', () =>
   // C11: `templates/rtti/<key>_<jaar>.json` (was `.../rtti_expl_adv_<key>_<jaar>.json`).
   const file = (key: string) => `templates/rtti/${key}.json`;
   const advies = (tag: string) => ({
-    ...defaultTabData(),
+    ...legeTeksten('rtti'),
     uitleg: { R: tag, T1: '', T2: '', I: '' },
   });
   const exam = (extra: Partial<Exam>) => ({ id: 'e', questions: [], ...extra }) as Exam;
@@ -193,7 +193,7 @@ describe('B9: bovenbouw wiskunde reads the advice file the editor writes', () =>
     const load = (vakken: string[], jaarlaag: string) =>
       loadAdviesData(exam({ subject: 'wi', vakken, jaarlaag }), api);
     expect((await load(['1025'], '4')).uitleg.R).toBe('wisb');
-    expect(await load(['1026'], '5')).toEqual(defaultTabData());
+    expect(await load(['1026'], '5')).toEqual(legeTeksten('rtti'));
   });
 });
 
@@ -272,7 +272,7 @@ describe('the rapport follows the grade decisions', () => {
     stamklas: '3a',
   });
 
-  async function data(records: Record<string, ScoreRecord>, adviesData = defaultTabData()) {
+  async function data(records: Record<string, ScoreRecord>, adviesData = legeTeksten('rtti')) {
     const { buildRapportData } = await import('../../src/domain/rapport');
     const students = Object.keys(records).map((id) => student(id, `L${id}`));
     return buildRapportData({
@@ -322,7 +322,7 @@ describe('the rapport follows the grade decisions', () => {
   });
 
   it('decision 15: an I row with its advice when the test has I questions (B11)', async () => {
-    const advies = defaultTabData();
+    const advies = legeTeksten('rtti');
     advies.leeradvies.I!.midden = 'I midden.';
     const [one] = await data({ '1': { scores: { e: { q1: 8, q2: 12 } } } }, advies);
     expect(one!.leeradvies_rows.map((r) => r.cat)).toEqual(['R', 'I']);
@@ -375,7 +375,7 @@ describe('C8: rapport group lookup compares ids as strings', () => {
       groups: [{ id: 'g', name: '3a nat', jaarlaag: '3', student_ids: ['7'] }],
       recordOf: () => ({ scores: { e: { q1: 1 } } }),
       observaties: [],
-      adviesData: defaultTabData(),
+      adviesData: legeTeksten('rtti'),
     });
     expect(studentData[0]!.group).toBe('3a nat'); // the reference showed '—'
   });
@@ -399,7 +399,7 @@ describe('review 1.0 m46 (decision 230): student.jaarlaag first', () => {
       groups: [],
       recordOf: () => ({ scores: { e: { q1: 1 } } }),
       observaties: [],
-      adviesData: defaultTabData(),
+      adviesData: legeTeksten('rtti'),
     });
     // The jaarlaag field wins over the stamklas digit ("4B" with jaarlaag 3 is in jaarlaag 3).
     expect(studentData.map((d) => d.name).sort()).toEqual(['A Een']);
@@ -422,7 +422,7 @@ describe('review 1.0 m49: the rapport orders students as every other list', () =
       groups: [],
       recordOf: () => ({ scores: { e: { q1: 1 } } }),
       observaties: [],
-      adviesData: defaultTabData(),
+      adviesData: legeTeksten('rtti'),
     });
     expect(studentData.map((d) => d.name)).toEqual(['Anna Meijer', 'Mila Meijer']);
   });

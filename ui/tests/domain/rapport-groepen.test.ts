@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { vakNumbers } from '../../src/bridge/mock/mock-numbers';
 import { readFormats } from '../../src/domain/numbers';
-import { buildRapportData, defaultTabData } from '../../src/domain/rapport';
+import { legeTeksten } from '../../src/domain/niveau-teksten';
+import { buildRapportData } from '../../src/domain/rapport';
 import { ranking, rapportBins } from '../../src/domain/statistics';
 import type { Exam, Group, ScoreRecord } from '../../src/domain/types';
 
@@ -61,7 +62,7 @@ function rapport(e: Exam, groups: Group[], points = POINTS) {
     groups,
     recordOf: (s) => records[s.id],
     observaties: [],
-    adviesData: defaultTabData(),
+    adviesData: legeTeksten('rtti'),
   });
   return { of: new Map(studentData.map((s) => [s.student_nr, s])), info: examInfo };
 }
@@ -178,7 +179,7 @@ describe('M3 decision 102: the class results in the rapport follow the groups of
       groups: [group('a', A), group('b', B)],
       recordOf: (s) => records[s.id],
       observaties: [],
-      adviesData: defaultTabData(),
+      adviesData: legeTeksten('rtti'),
     });
     expect(examInfo.grade_bins).toEqual(rapportBins(A.map(() => 6)));
     expect(studentData.find((s) => s.student_nr === 'b1')!.vragen[0]!.class_avg).toBeNull();
@@ -214,7 +215,7 @@ describe('M3 decision 102: the class results in the rapport follow the groups of
     const wiGroup = (id: string, vak: string | undefined, ids: string[]) =>
       ({ ...group(id, ids), subject: 'wi', jaarlaag: '5', vak }) as unknown as Group;
     const advies = (text: string) => {
-      const d = defaultTabData();
+      const d = legeTeksten('rtti');
       d.leeradvies.R = { laag: text, midden: text, hoog: text };
       return d;
     };

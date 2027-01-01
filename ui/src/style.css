@@ -24,6 +24,7 @@
 @import './styles/cards.css';
 @import './styles/beheer.css';
 @import './styles/instellingen.css';
+@import './styles/taxonomieen.css';
 @import './styles/eindtermen.css';
 @import './styles/leerlijn.css';
 @import './styles/overview.css';
@@ -1180,128 +1181,6 @@ code {
   padding: 4px;
 }
 
-/* ── RTTI uitleg / leeradvies modal ──────────────────────────────────────── */
-.rtti-copy-wrap {
-  position: relative;
-}
-.rtti-copy-popover {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  z-index: 100;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-btn);
-  box-shadow: var(--shadow-card);
-  padding: 10px;
-  min-width: 200px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.rtti-copy-tab-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.rtti-uitleg-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-.rtti-uitleg-table th {
-  text-align: left;
-  padding: 6px 8px;
-  font-weight: 600;
-  border-bottom: 2px solid var(--border);
-}
-.rtti-uitleg-table td {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-.rtti-uitleg-table td:first-child {
-  font-weight: 700;
-  width: 40px;
-  white-space: nowrap;
-}
-.rtti-uitleg-table textarea {
-  width: 100%;
-  resize: vertical;
-  min-height: 56px;
-  font-size: 12px;
-  padding: 4px 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-input);
-  background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  box-sizing: border-box;
-}
-.rtti-uitleg-table textarea:focus {
-  outline: 3px solid var(--accent-ring);
-  border-color: var(--accent);
-}
-.rtti-uitleg-table textarea::placeholder {
-  color: var(--disabled);
-  font-style: italic;
-}
-.slider-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.slider-row-cat {
-  font-weight: 700;
-  width: 28px;
-  flex-shrink: 0;
-}
-.dual-slider-wrap {
-  position: relative;
-  flex: 1;
-  height: 22px;
-}
-.dual-slider-wrap input[type='range'] {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  pointer-events: none;
-  height: 22px;
-  margin: 0;
-}
-.dual-slider-wrap input[type='range']::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  pointer-events: all;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2px solid var(--surface);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  cursor: pointer;
-}
-.dual-slider-track {
-  position: absolute;
-  top: 9px;
-  left: 0;
-  right: 0;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border);
-  pointer-events: none;
-}
-.slider-labels {
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-  min-width: 72px;
-  text-align: right;
-}
 /* ── Disabled toggle button (greyed out, not interactive) ────────────────── */
 .tog-btn-disabled {
   opacity: 0.35;
