@@ -1007,6 +1007,15 @@ periode last, as in the tab Toetsen (M5 decision 160), and a herkansing or inhaa
 2. **Analyse:** "RTTI-scores per toets" (school-year toggle and Examendossier): an RTTI card per
    test (PO's left out, with a note) and a "Gemiddeld <jaar>" card with an accent border;
    "Observaties per schooljaar": table observatie × schooljaar with heat cells "n×" and Totaal.
+   **Two marks and other taxonomieën** (M6.4, board 163 A, M6 decisions 53, 62, 78, 80, 83, 84), only for a student who has them:
+   - Cijferverloop: two bars for a toets with two marks, the lower level light (33% of the type colour, a border in it), the higher one full; the
+     grade above each, "havo" and "vwo" below ("h" and "v" when the toetsen stand close together), a line in the legend. A herkansing can count for one
+     of the two: the tooltip says which poging. The class of each school year decides the marks, so a student who left a mixed class
+     has two bars in that year and one in the next.
+   - Toetsgemiddelde: a row per mark ("· havo"), next to the average of that mark. Per jaar: a row per average; in the jaarlaag someone
+     with two averages counts with the one of the row. The line under the name ends with "gemiddeld havo 6,8 · vwo 5,9".
+   - Analyse: the heading has the name of the taxonomie; with more than one the switch of 3.10, with "Het gemiddelde telt alleen de toetsen met deze
+     taxonomie.".
 3. **Onderwerpen** (M5.10, board 145 A): one card with a toggle, the school year of the profile (first),
    Onderbouw, Bovenbouw (split as in the Cijferverloop) or SE (all years; M5 decision 166), and a line "Verdeelde punten · 4 toetsen uit 2 schooljaren ·
    beste poging, zonder diagnostische toetsen" (or "Volle punten", as the sectie chose). A copied onderwerp has the name of the

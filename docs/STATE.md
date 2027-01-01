@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2027-01-01 (M6.4: a, b and c done)
+Last updated: 2027-01-01 (M6.4: a to d done)
 Branch: `step/M6.4-overviews`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -38,9 +38,13 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
   every drawing) and `.kort` in `controls.css`. Used in the Toetsoverzicht, Verzameloverzicht, Groepsoverzicht and the jaarlaag overview; the cards follow
   in e. The test of the steps is in `ui/e2e/overviews-niveaus.spec.ts`.
 
+- **d. Leerlingprofiel** (the commit "the leerlingprofiel shows both marks"): `ui/src/modals/profile/`. `loadProfile` gives each toets its `cijfers`, by
+  the classes of its school year. Tests: `niveaus.test.ts` in the folder, with a student who was in a mixed class and is in a vwo class now. The
+  profile of an ordinary student is the same picture as in d693481b (fixture `tiny`, light and dark). Design README 4.15.
+
 **In progress:** nothing.
 
-**Next action:** sub-task d, the leerlingprofiel (board 163 A), in `ui/src/modals/profile/`.
+**Next action:** sub-task e, the cards (board 165), in `ui/src/screens/cards/`, with decision 98.
 
 **Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
 
@@ -58,6 +62,9 @@ another question to the user.
 19. The note under the verloop names the toetsen of other taxonomieën and those with Geen. In Cijferverdeling and Boxplot "· havo" stands after the title.
 20. The steps of decision 97 hold for ordinary toetsen too: in a narrow line "onv." there as well. A heading has "H" and "V"; "vmbo" is never
     shortened (its letter is that of vwo). The two marks in one card always have the same form.
+21. Leerlingprofiel, "Ten opzichte van het toetsgemiddelde": a row per mark, each next to the average of that mark. The board does not draw this card.
+22. The card "Gemiddeld <jaar>" in Analyse stays the last one, as in 1.5; the board has it first. Moving it would change every ordinary profile.
+23. A herkansing with one mark, of a toets with two, has one row, without a level.
 
 **Snapshots, not yet approved by the user:**
 

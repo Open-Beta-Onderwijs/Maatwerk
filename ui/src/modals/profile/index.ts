@@ -16,14 +16,19 @@ import {
 import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion } from '../../components/skeleton';
 import { bouwVan, type Bouw } from '../../domain/bouw';
-import type { Student } from '../../domain/types';
+import type { Group, Student } from '../../domain/types';
 import { applyStyleData } from '../../utils/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED } from '../../overview/common';
 import { installGradeTips } from '../../overview/tooltip';
+import { focusWissel, gekozenWissel } from '../../overview/wissel';
+import { classVak } from '../../domain/category-sections';
+import { formatShown } from '../../domain/format';
+import type { TaxonomieMetNiveaus } from '../../domain/grades';
+import { TAXONOMIEEN, taxonomieVoorop } from '../../domain/taxonomie';
 import { leerlingenState } from '../../screens/leerlingen';
 import { Store } from '../../store';
 import { esc } from '../../utils/html';
-import { obsTableHtml, rttiCardsHtml } from './analyse';
+import { gekozenTaxonomie, obsTableHtml, rttiCardsHtml } from './analyse';
 import {
   BAR_LEGEND,
   barsHtml,
@@ -34,7 +39,15 @@ import {
   toggleHtml,
   yearRowsHtml,
 } from './cijferverloop';
-import { examStats, loadProfile, seAttempts, yearComparisons, type ProfileData } from './data';
+import {
+  eigenNiveau,
+  examStats,
+  loadProfile,
+  seAttempts,
+  yearComparisons,
+  type ProfileData,
+  type YearComparison,
+} from './data';
 import {
   laadProfielOnderwerpen,
   profielOnderwerpenHtml,
@@ -110,6 +123,14 @@ function watchProfile(dialog: Dialog & { activeTab?: string }, o: WatchOptions) 
   });
 }
 
+/** "gemiddeld havo 6,8 · vwo 5,9" for a student with two averages in this school year, else empty. */
+export function gemiddeldenText(rows: readonly YearComparison[], year: string): string {
+  const twee = rows.filter((r) => r.key === year && r.niveau && r.student);
+  return twee.length
+    ? `gemiddeld ${twee.map((r) => `${r.niveau} ${formatShown(r.student!.shown, r.fmt)}`).join(' · ')}`
+    : '';
+}
+
 function subtitle(d: ProfileData): string {
   const s = d.student;
   const sectie = Store.getActiveSubject();
@@ -183,10 +204,21 @@ export async function openProfielModal(
     'onderbouw';
   let jaar = lastYear;
   let rttiKey = lastYear;
+  let taxonomie: TaxonomieMetNiveaus | null = null;
+  /** The taxonomie that the sectie has voorop for the vak of the student's classes (M6 decision 54). */
+  const voorop = () =>
+    taxonomieVoorop(Store.getSchoolSync().secties?.[Store.getActiveSubject() ?? '']?.taxonomie, [
+      ...new Set(
+        (Store.getGroupsSync(lastYear) as Group[])
+          .filter((g) => g.student_ids.includes(d.student.id))
+          .map((g) => classVak(g) ?? ''),
+      ),
+    ]);
   let owKeuze = voor?.keuze ?? 'jaar';
   let onderwerpen = voor?.stand ?? null;
   const yearOptions = d.years.map((yr): [string, string] => [yr, yr]);
   const rendered = new Set<TabId>();
+  let vergelijkingen: Promise<YearComparison[]> | null = null;
   let root: HTMLElement | null = null;
   let barTests = d.counted.filter((t) => t.bouw === bouw);
 
@@ -225,22 +257,40 @@ export async function openProfielModal(
     const rows: string[] = [];
     for (const t of tests) {
       const yr = t.exam.academic_year ?? '';
-      const s = await examStats(yr, t.exam);
-      const title = `<span class="pf-dumb__title">${esc(t.exam.title ?? '')}</span>`;
-      rows.push(
-        dumbRowHtml(
-          examBadgeHtml(t.exam) +
-            (se
-              ? `<span class="pf-dumb__two">${title}<span class="pf-dumb__year">${esc(yearLabel(yr))}</span></span>`
-              : title),
-          t.res.grade,
-          s,
-          'Toetsgemiddelde',
-          first,
-        ),
-      );
+      // With two marks a row for each, next to the average of that mark.
+      const cijfers = t.cijfers ?? [{ niveau: eigenNiveau(d!, t.exam), grade: t.res.grade }];
+      for (const { niveau, grade } of cijfers) {
+        const s = await examStats(yr, t.exam, niveau);
+        const naam = `<span class="pf-dumb__title">${esc(t.exam.title ?? '')}</span>`;
+        const title = t.cijfers
+          ? `<span class="pf-dumb__kop">${naam}<span class="pf-dumb__cijfer">· ${niveau}</span></span>`
+          : naam;
+        rows.push(
+          dumbRowHtml(
+            examBadgeHtml(t.exam) +
+              (se
+                ? `<span class="pf-dumb__two">${title}<span class="pf-dumb__year">${esc(yearLabel(yr))}</span></span>`
+                : title),
+            grade,
+            s,
+            'Toetsgemiddelde',
+            first,
+          ),
+        );
+      }
     }
     if (key === jaar && host.isConnected) fill(host, rows.join('') + axisRowHtml());
+  }
+
+  /** The cards of the levels, and the name of their taxonomie above them. */
+  function toonNiveaus() {
+    const keus = gekozenTaxonomie(d!, rttiKey, voorop(), taxonomie);
+    const kop = root?.querySelector('.pf-rtti-kop');
+    if (kop) kop.textContent = `${TAXONOMIEEN[keus].naam}-scores per toets`;
+    fill(
+      root?.querySelector<HTMLElement>('.pf-rtti-host'),
+      rttiCardsHtml(d!, rttiKey, yearLabel, voorop(), keus),
+    );
   }
 
   /** By the choice of the sectie (M5 decision 51). */
@@ -307,7 +357,7 @@ export async function openProfielModal(
         fill(root?.querySelector<HTMLElement>('.pf-tests-host'), emptyHtml(LOAD_FAILED)),
       );
       const years = pane.querySelector<HTMLElement>('.pf-years-host');
-      void yearComparisons(d!)
+      void vergelijkingen!
         .then((rows) => fill(years, yearRowsHtml(rows, yearLabel, first)))
         .catch(() => fill(years, emptyHtml(LOAD_FAILED)));
     } else if (tab === 'onderwerpen') {
@@ -331,13 +381,13 @@ export async function openProfielModal(
     } else {
       pane.innerHTML =
         `<div class="ov-stack">` +
-        `<div class="ov-card__head pf-head"><h3 class="ov-card__h3">RTTI-scores per toets</h3><span class="ov-card__spacer"></span>` +
+        `<div class="ov-card__head pf-head"><h3 class="ov-card__h3 pf-rtti-kop"></h3><span class="ov-card__spacer"></span>` +
         toggleHtml('rtti', [...yearOptions, ['se', 'Examendossier']], rttiKey) +
         `</div><div class="pf-rtti-host"></div>` +
         card('Observaties per schooljaar', '', obsTableHtml(d!, yearLabel)) +
         `</div>`;
       applyStyleData(pane);
-      fill(pane.querySelector<HTMLElement>('.pf-rtti-host'), rttiCardsHtml(d!, rttiKey, yearLabel));
+      toonNiveaus();
     }
   }
 
@@ -398,6 +448,12 @@ export async function openProfielModal(
         }),
       );
       el.addEventListener('click', (e) => {
+        const wissel = gekozenWissel(e.target as Element);
+        if (wissel?.soort === 'taxonomie') {
+          taxonomie = wissel.waarde as TaxonomieMetNiveaus;
+          toonNiveaus();
+          return focusWissel(el, 'taxonomie');
+        }
         const btn = (e.target as HTMLElement).closest<HTMLElement>('.pf-tog');
         if (!btn) return;
         select(btn);
@@ -414,13 +470,14 @@ export async function openProfielModal(
           toonOnderwerpen();
         } else if (btn.dataset.rtti) {
           rttiKey = btn.dataset.rtti;
-          fill(
-            el.querySelector<HTMLElement>('.pf-rtti-host'),
-            rttiCardsHtml(d, rttiKey, yearLabel),
-          );
+          toonNiveaus();
         }
       });
     },
   });
+  vergelijkingen = yearComparisons(d);
   render(activeTab);
+  const gemiddelden = gemiddeldenText(await vergelijkingen.catch(() => []), year);
+  const sub = gemiddelden && root ? (root as HTMLElement).querySelector('.dlg-subtitle') : null;
+  if (sub) sub.textContent = `${subtitle(d)} · ${gemiddelden}`;
 }
