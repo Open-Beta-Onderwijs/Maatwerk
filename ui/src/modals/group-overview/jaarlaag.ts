@@ -66,10 +66,14 @@ export function classRowHtml(m: GroupModel, sec: ClassSection, sep: (j: number) 
       ? `<td class="ov-col-jaar gl-class__mean">${ovPillHtml(avg((r) => r.seAvg, m.formats.se))}</td>`
       : '');
   // "· 22 leerlingen · 2 onvoldoende (9%)" (user, 2026-12-11).
-  const fails = failsSummary(m, sec.rows);
+  const fails = failsSummary(m, sec.rows)
+    .split(' · ')
+    .filter(Boolean)
+    .map((deel) => ` · <span class="gl-class__deel">${inkortbaar(deel)}</span>`)
+    .join('');
   return (
     `<tr class="gl-class"><th class="gl-class__head${m.niveaus?.length ? ' gl-class__head--twee' : ''}" scope="row"><div data-krap="0">${esc(sec.name)} ` +
-    `<span class="ov-section__extra">${esc(sec.docent)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${fails ? ` · ${inkortbaar(fails)}` : ''}</span></div></th>` +
+    `<span class="ov-section__extra">${esc(sec.docent)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${fails}</span></div></th>` +
     `${means}${jaar}</tr>`
   );
 }

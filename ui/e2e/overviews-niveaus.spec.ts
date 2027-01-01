@@ -240,6 +240,32 @@ test('the line with the onvoldoendes is as long as its card allows (M6 decisions
   expect(errors).toEqual([]);
 });
 
+test('the jaarlaag overview: the line of a class never breaks within havo or vwo', async ({
+  page,
+}) => {
+  await startToetsen(page, { norm: CESUUR }, KLASSEN, scores);
+  await screen(page, 'groepen');
+  await page.locator('[data-action="open-cohort"]').first().click();
+  const kop = page.locator('.modal-group-overview .gl-class__head', { hasText: 'Klas 1' });
+  await expect(kop).toContainText('vwo: 1 onvoldoende (33%)');
+  let gebroken = 0;
+  for (let width = 1280; width >= 620; width -= 20) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
+    // The row of each "havo" or "vwo" and of the "onvoldoende" that belongs to it.
+    const rijen = await kop.evaluate((el) =>
+      [...el.querySelectorAll('.kort')].map((k) => Math.round(k.getBoundingClientRect().bottom)),
+    );
+    expect(rijen).toHaveLength(4);
+    expect([width, rijen[0], rijen[2]]).toEqual([width, rijen[1], rijen[3]]);
+    if (rijen[0] !== rijen[2]) gebroken++;
+  }
+  // The line did need a second row somewhere.
+  expect(gebroken).toBeGreaterThan(0);
+});
+
 test('the leerlingprofiel: the bars stand above the badge of their toets', async ({ page }) => {
   const LATER = `${ID}-later`;
   await startToetsen(

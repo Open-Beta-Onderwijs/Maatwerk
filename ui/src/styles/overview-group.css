@@ -69,6 +69,10 @@
 .gl-table th.gl-class__head--twee {
   white-space: normal;
 }
+/* When even the short line does not fit, it breaks between havo and vwo, not within one. */
+.gl-class__deel {
+  white-space: nowrap;
+}
 .gl-table tr.gl-class td.ov-col-jaar {
   background: var(--foot);
 }
