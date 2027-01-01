@@ -79,7 +79,7 @@ describe('RTTI-verloop labels (decision 32)', () => {
       'b',
     );
     expect(m.dots).toHaveLength(7);
-    expect(m.lines.find((l) => l.cat === 'I')!.pieces).toHaveLength(0); // one toets: no line
+    expect(m.lines.find((l) => l.niveau.letter === 'I')!.pieces).toHaveLength(0); // one toets: no line
     // Inside the axes (x 52-972) with room: the first at 84 px, the last at 928 px.
     expect(m.codes.map((c) => Math.round(c.leftPct))).toEqual([8, 93]);
     expect(m.highlight).not.toBeNull();

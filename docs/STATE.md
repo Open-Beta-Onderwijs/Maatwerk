@@ -14,9 +14,13 @@ M6.1, M6.2 and M6.3 are done, merged and tagged (`step-M6.1`, `step-M6.2`, `step
 
 Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01-01 from `main` at d693481b (merge of PR 53).
 
-**Done:** nothing yet.
+**Done:**
 
-**Next action:** the baseline, then sub-task a, the shared parts in `ui/src/overview/`.
+- The baseline on d693481b: all checks of the gate for Rust, lint, typecheck and `npm test` green.
+- **a. The shared parts:** `ui/src/domain/niveau-stijl.ts` (letter, name and colour of every level), `ui/src/overview/wissel.ts` (the switches),
+  and the card, the graph and the legend for every taxonomie. The switch between taxonomieën is first used in c.
+
+**Next action:** sub-task b, the Toetsoverzicht and the Verzameloverzicht.
 
 ## From M6.3, still open
 

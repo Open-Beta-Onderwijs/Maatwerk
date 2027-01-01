@@ -8,8 +8,9 @@
 import { countText } from '../../domain/format';
 import { qKind } from '../../domain/grades';
 import { examQuestionLabels } from '../../domain/question-structure';
-import { RTTI_HEX } from '../../domain/rtti-names';
+import { NIVEAU_HEX, niveauStijlen } from '../../domain/niveau-stijl';
 import { pct, questionStats, type StatAttempt } from '../../domain/statistics';
+import { niveauVan, taxonomieVan } from '../../domain/taxonomie';
 import { testKind } from '../../domain/test-type';
 import type { Exam, Student } from '../../domain/types';
 import { emptyHtml, examBadgeHtml, studentCount } from '../../overview/common';
@@ -81,12 +82,17 @@ export function vraagHtml(data: ExamOverviewData): string {
   if (!hasPoints(data.attempts)) return emptyHtml('Geen vraagdata beschikbaar.');
   const { exam } = data;
   const all = questionRows(exam, data.attempts);
+  const taxonomie = taxonomieVan(exam);
+  const kleuren = new Map(
+    niveauStijlen(taxonomie).map((n) => [n.letter, NIVEAU_HEX[n.kleur]] as const),
+  );
   const bar = (pct: number | null, color: string, cls: string) =>
     `<div class="xo-q__track ${cls}"><div class="xo-q__bar" data-w="${pct ?? 0}%" data-bg="${color}"></div></div>`;
   const allRows = all
     .map((r) => {
-      const color = qKind(r.q) === 'normal' && r.q.rtti ? RTTI_HEX[r.q.rtti] : 'var(--muted)';
-      const title = `${r.label}${r.q.rtti ? ` (${r.q.rtti})` : ''}: ${r.pct ?? '—'}%`;
+      const niveau = niveauVan(r.q, taxonomie);
+      const color = (qKind(r.q) === 'normal' && kleuren.get(niveau)) || 'var(--muted)';
+      const title = `${r.label}${niveau ? ` (${niveau})` : ''}: ${r.pct ?? '—'}%`;
       return (
         `<div class="xo-q" title="${esc(title)}"><span class="xo-q__label">${esc(r.label)}</span>` +
         `<span class="xo-q__max">${r.q.max_points == null ? '' : esc(countText(Number(r.q.max_points), 'punt', 'punten'))}</span>${bar(r.pct, color, '')}` +

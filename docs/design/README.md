@@ -204,6 +204,10 @@ Text (letters, percentages) uses `--rtti-*-text` (decision 234): light `#307E3D 
 except T1 and T2 in the light theme (the user prefers the fill colour). On the band of the
 RTTI-verloop (3.10) they stay under it: the user keeps the visible band.
 
+**Other taxonomieën (M6.4, M6 decision 53):** OBIT has the same four colours, from low to high. Bloom has six: O
+as R, B `#1F9E93` (`--bloom-2`), T as T1, A `#7A62C9` (`--bloom-4`), E as T2, C as I. Text: light `#197D74` and
+`#6F56C2`, dark `#1F9E93` and `#9580D8`, all at least 4.5:1. One list for the code: `ui/src/domain/niveau-stijl.ts`.
+
 **Names (user, 2026-11-14, F-26):** R = reproductie, T1 = training, T2 = transfer, I = inzicht,
 everywhere in the UI (legends, tooltips, headings, help text), as the rapport already does
 (`rapport.typ`). Never "toepassen bekend" / "toepassen nieuw".
@@ -389,8 +393,13 @@ HTML/CSS; the app may use Chart.js where it gives the same result.
   (5 5, 75% opacity) that stop at every percentage in their way (M6.1), a dot per value and **its percentage always shown** in the text shade (2.6),
   right of the dot. Per test the four labels are sorted and pushed apart to at least 14 px (the
   stack moves up if it would cross the axis). Legend with the names of 2.6. The current test
-  gets an accent-tint band where the chart sits in that test's overview.
-- **RTTI card:** badge and title, four bars (2.6) with the percentage above, R/T1/T2/I below.
+  gets an accent-tint band where the chart sits in that test's overview. One graph has the levels of one
+  taxonomie, all of them (M6 decisions 53 and 62); with OBIT and Bloom the letter stands before the percentage.
+- **RTTI card:** badge and title, four bars (2.6) with the percentage above, R/T1/T2/I below. With OBIT or Bloom its own
+  letters; the six bars of Bloom are narrower.
+- **Switches** (M6.4): "Havo | Vwo" where one of two marks is shown, and "Bloom (5) | RTTI (2)" where a view has
+  toetsen of more taxonomieën, with the number of toetsen and what the sectie has "voorop" first. The segmented
+  control; absent with one thing to choose.
 - **Observatie bars:** a row per observatie: icon, name, bar, "n (p%)"; alphabetical unless
   grouped by category.
 - **Grade tooltip:** hovering a grade or score cell shows a tooltip under the cell (aligned left

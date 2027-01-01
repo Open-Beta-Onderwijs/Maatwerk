@@ -15,6 +15,7 @@ import {
   type TaxonomieMetNiveaus,
 } from './grades';
 import { forGrading } from './po';
+import { niveausVan } from './taxonomie';
 import type { Exam, Group, Niveau, Question, QuestionScores, ScoreRecord } from './types';
 
 export interface Stats {
@@ -192,6 +193,27 @@ export interface PooledNiveaus {
  */
 export const pooledNiveaus = (history: HistoryEntry[]): PooledNiveaus[] =>
   coreCall('pooledNiveaus', history);
+
+/**
+ * One whole percent per level of `taxonomie`, from low to high; null when the level has nothing to
+ * measure, as for a level that no question has.
+ */
+export function niveauPercents(
+  pooled: readonly PooledNiveaus[],
+  taxonomie: TaxonomieMetNiveaus,
+): (number | null)[] {
+  return percentsOf(pooled.find((p) => p.taxonomie === taxonomie)?.niveaus ?? [], taxonomie);
+}
+
+/** The same of one list of levels. */
+const percentsOf = (
+  stand: readonly NiveauStand[],
+  taxonomie: TaxonomieMetNiveaus,
+): (number | null)[] =>
+  niveausVan(taxonomie).map(({ letter }) => {
+    const p = stand.find((s) => s.niveau === letter)?.pct;
+    return typeof p === 'number' ? p : null;
+  });
 
 export interface NiveausPerGradeGroup {
   taxonomie: TaxonomieMetNiveaus;
