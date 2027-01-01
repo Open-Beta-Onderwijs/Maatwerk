@@ -103,6 +103,50 @@
   color: var(--text);
 }
 
+/* Cesuur and two marks: a button in the header, and the bar that it opens under it (board 159 A). */
+.sc-norm-knop {
+  white-space: nowrap;
+}
+.sc-norm {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 36px;
+  padding: 10px var(--sc-gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--foot);
+  font-size: var(--fs-secondary);
+}
+.sc-norm[hidden] {
+  display: none;
+}
+/* The bar goes to the edge of the window: the scrollbar's room is that of the grids under it. */
+.dlg.modal-scores .dlg-body:has(> .sc-norm) {
+  scrollbar-gutter: auto;
+}
+.sc-norm__lijn > b {
+  min-width: 34px;
+}
+/* A norm that cannot be changed here. */
+.sc-norm .spinner-disabled,
+.sc-nterm[title] .spinner-disabled {
+  opacity: 0.55;
+}
+.sc-norm__lijn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.sc-norm .num-spinner {
+  height: 32px;
+}
+.sc-norm__voor,
+.sc-norm__uit {
+  color: var(--muted);
+}
+
 /* The ? button's shortcuts and explanation: on hover, keyboard focus or a click. */
 .sc-help-wrap {
   position: relative;

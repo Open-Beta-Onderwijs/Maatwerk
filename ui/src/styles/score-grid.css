@@ -128,6 +128,23 @@
 .sc-pct-key--i {
   background: var(--rtti-i);
 }
+.sc-pct-key--bloom2 {
+  background: var(--bloom-2);
+}
+.sc-pct-key--bloom4 {
+  background: var(--bloom-4);
+}
+/* Two marks: "Cijfer" small above the level. */
+.hdr-cijfer {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+/* A mark that the student does not get. */
+.score-grid-table td.sc-grade--geen {
+  background: var(--surface-2);
+}
 
 /* Spacer columns: white gaps without lines. */
 .score-grid-table th.sc-spacer,

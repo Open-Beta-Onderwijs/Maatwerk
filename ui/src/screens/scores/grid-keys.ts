@@ -22,7 +22,7 @@ export interface GridKeys {
     | 'lastQCol'
     | 'obsStart'
     | 'lastObsCol'
-    | 'gradeCol'
+    | 'gradeCols'
     | 'summaryIdx'
     | 'lastDataRow'
   >;
@@ -44,7 +44,7 @@ export interface GridKeys {
 
 /** The grid's onKeyDown: true when the key was handled here. */
 export function gridKeyHandler(k: GridKeys): (event: KeyboardEvent, ctx: KeyContext) => boolean {
-  const { O, firstQCol, lastQCol, obsStart, lastObsCol, gradeCol, summaryIdx, lastDataRow } =
+  const { O, firstQCol, lastQCol, obsStart, lastObsCol, gradeCols, summaryIdx, lastDataRow } =
     k.layout;
   const { gridData, editableCols, qCol, obsCol, firstEmptyQ, goTo, setObs, onGridChange } = k;
   const firstDataRow = 0;
@@ -67,7 +67,7 @@ export function gridKeyHandler(k: GridKeys): (event: KeyboardEvent, ctx: KeyCont
     // Enter / Numpad Enter / multiply → confirm the edit + the next editable cell.
     if (event.code === 'Enter' || event.code === 'NumpadEnter' || event.code === 'NumpadMultiply') {
       if (editing) k.grid().finishEditing();
-      if (col === gradeCol) {
+      if (gradeCols.includes(col)) {
         // Cijfer: confirm and go to the next student's grade.
         if (row < lastDataRow) goTo(row + 1, col);
         return handled();

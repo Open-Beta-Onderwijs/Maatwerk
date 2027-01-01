@@ -19,6 +19,8 @@ const exam = (more: object = {}) =>
 const form = (more: Partial<ExamForm> = {}): ExamForm => ({
   title: 'Toets',
   n_term: 1,
+  norm: undefined,
+  taxonomie: undefined,
   soort: { diagnostic: false, type: 'pta', weging: 2 },
   weging_se: 2,
   periode: null,

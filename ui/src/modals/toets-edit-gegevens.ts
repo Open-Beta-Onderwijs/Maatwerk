@@ -5,7 +5,6 @@
 // beside it.
 
 import { type StructureMode, STRUCTURE_OPTIONS } from '../domain/question-structure';
-import { formatNTerm } from '../domain/format';
 import type { Exam } from '../domain/types';
 import { esc } from '../utils/html';
 import { ICONS } from '../utils/icons';
@@ -14,13 +13,12 @@ import {
   LOCKED_TITLE,
   periodeField,
   soortKeuzeField,
-  stepper,
   stepperField,
 } from './exam-fields';
 import { GROEPEN_FIELD } from './exam-groepen';
+import { NORM_BLOK } from './norm-blok';
+import { TAXONOMIE_VELD } from './taxonomie-keuze';
 import { vakFieldHtml } from './vak-field';
-
-const LATER = 'Komt in een volgende versie';
 
 interface RijOpties {
   /** After the ids of the fields: `2` in Toets bewerken. */
@@ -40,40 +38,16 @@ export function naamRij(exam: Exam, { id = '', family = false }: RijOpties = {})
     </div>`;
 }
 
-/**
- * A choice of which only the first exists yet (M5 decision 61): the others hold their place until
- * M6 and store nothing.
- */
-const eersteKeuze = (label: string, [nu, ...later]: readonly string[]) =>
-  `<div class="u-flex-none u-mb-0 form-group">
-        <label>${label}</label>
-        <div class="btn-toggle-group exam-seg">
-          <button type="button" class="tog-btn tog-btn--control selected">${nu}</button>
-          ${later.map((l) => `<button type="button" class="tog-btn tog-btn--control tog-btn-disabled" title="${LATER}" disabled>${l}</button>`).join('')}
-        </div>
-      </div>`;
-
-const cesuurVeld = (id: string, label: string) =>
-  stepper(id, { label, value: 0, shown: '–', step: 1, min: 0, max: 0, disabled: true });
-
-/** Weging, Weging SE and Taxonomie; Cijferbepaling, N-term and Cesuur (M5 decision 60). */
+/** Weging, Weging SE and Taxonomie; under it the cijferbepaling (M6 decision 60). */
 export function cijferRijen(exam: Exam, { id = '', family = false }: RijOpties = {}): string {
   const step = { step: 0.5, min: 0, max: 100 };
   const weging = exam.weging ?? 1;
-  const nterm = exam.n_term ?? 1;
   return `<div class="form-row exam-gegevens__rij">
       ${stepperField('Weging', `f-eweging${id}`, { value: weging, ...step }, family)}
       ${stepperField('Weging SE', `f-eweging-se${id}`, { value: exam.weging_se ?? weging, ...step }, family)}
-      ${eersteKeuze('Taxonomie', ['RTTI', 'OBIT', 'Bloom', 'Geen'])}
+      ${TAXONOMIE_VELD}
     </div>
-    <div class="form-row exam-gegevens__rij">
-      ${eersteKeuze('Cijferbepaling', ['N-term', 'Cesuur'])}
-      ${stepperField('N-term', `f-enterm${id}`, { value: nterm, shown: formatNTerm(nterm), step: 0.1, min: 0, max: 3 })}
-      <div class="u-flex-none u-mb-0 form-group" title="${LATER}">
-        <label>Cesuur</label>
-        <div class="btn-toggle-group exam-cesuur">${cesuurVeld('f-ecesuur-1', 'Cesuur, eerste veld')}${cesuurVeld('f-ecesuur-2', 'Cesuur, tweede veld')}</div>
-      </div>
-    </div>`;
+    ${NORM_BLOK}`;
 }
 
 /** The numbering of a new test or attempt as one choice; "Alleen totaal" has no questions. */

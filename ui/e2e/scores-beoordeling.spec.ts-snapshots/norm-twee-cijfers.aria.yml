@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+- region "Norm":
+    - text: Havo
+    - button "Havo Percentage lager": −
+    - textbox "Havo Percentage": /\d+%/
+    - button "Havo Percentage hoger": +
+    - text: geeft
+    - button "Havo Cijfer lager": −
+    - textbox "Havo Cijfer": /\d+,\d+/
+    - button "Havo Cijfer hoger": +
+    - text: /\d+ van \d+ punten · voldoende vanaf \d+ punten Vwo/
+    - button "Vwo Percentage lager": −
+    - textbox "Vwo Percentage": /\d+%/
+    - button "Vwo Percentage hoger": +
+    - text: geeft
+    - button "Vwo Cijfer lager": −
+    - textbox "Vwo Cijfer": /\d+,\d+/
+    - button "Vwo Cijfer hoger": +
+    - text: /\d+ van \d+ punten · voldoende vanaf \d+ punten/

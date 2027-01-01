@@ -24,6 +24,10 @@ export interface StepperOptions {
   step: number;
   min: number;
   max: number;
+  /** What can be typed goes by this; the buttons by `step`. */
+  fine?: number;
+  /** A unit after the value. */
+  suffix?: string;
   /** What the field shows; defaults to the value. */
   shown?: string;
   /** Not changeable here (top fields of an attempt); `disabled` keeps its look. */
@@ -34,9 +38,9 @@ export interface StepperOptions {
 /** A .num-spinner with an id. */
 export function stepper(id: string, o: StepperOptions): string {
   const dis = o.disabled ? ' disabled' : '';
-  return `<div class="num-spinner${o.disabled ? ' spinner-disabled' : ''}" id="${esc(id)}" data-val="${esc(o.value)}" data-step="${o.step}" data-min="${o.min}" data-max="${o.max}">
+  return `<div class="num-spinner${o.disabled ? ' spinner-disabled' : ''}" id="${esc(id)}" data-val="${esc(o.value)}" data-step="${o.step}" data-min="${o.min}" data-max="${o.max}"${o.fine ? ` data-fine="${o.fine}"` : ''}${o.suffix ? ` data-suffix="${esc(o.suffix)}"` : ''}>
     <button type="button" class="spin-btn spin-minus" aria-label="Lager"${dis}>−</button>
-    <input class="spin-val" value="${esc(o.shown ?? formatNumber(o.value))}"${o.label ? ` aria-label="${esc(o.label)}"` : ''}${dis} />
+    <input class="spin-val" value="${esc((o.shown ?? formatNumber(o.value)) + (o.suffix ?? ''))}"${o.label ? ` aria-label="${esc(o.label)}"` : ''}${dis} />
     <button type="button" class="spin-btn spin-plus" aria-label="Hoger"${dis}>+</button>
   </div>`;
 }

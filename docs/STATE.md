@@ -2,22 +2,44 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.2, stop 2 open)
-Branch: `step/M6.2-rules-and-data`
+Last updated: 2026-12-31 (M6.3 done, PR 53 open)
+Branch: `step/M6.3-toets-windows`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
-Current step: M6.2 is built and reviewed ([its STATE](archive/M6/state/M6.2.md), [review](reviews/M6.2.md)); its PR waits for stop 2. M6.1 is done ([its STATE](archive/M6/state/M6.1.md), [review](reviews/M6.1.md)), PR 51 is merged (c31ab228, tag `step-M6.1`). M5 is released (1.5.0, 2026-12-28) and closed out (tag `closeout-M5`).
+M6.1 and M6.2 are done, merged and tagged (`step-M6.1`, `step-M6.2`; [STATE of M6.1](archive/M6/state/M6.1.md), [of M6.2](archive/M6/state/M6.2.md)).
+M5 is released (1.5.0, 2026-12-28).
 
-**Next action:** the user reads [M6.2-numbers.md](notes/M6.2-numbers.md) (stop 2), parts 1 and 2; the seven choices of part 3 are approved (M6 decision 93). **No merge before their explicit OK.**
-After the OK the user merges, then `/next-step` for M6.3.
+## M6.3, waits for the user
+
+Built and reviewed: [its STATE](archive/M6/state/M6.3.md), [review](reviews/M6.3.md). **Pull request:** [53](https://github.com/Open-Beta-Onderwijs/Maatwerk/pull/53), base `main`;
+its text lists what is not approved. Check the CI there.
+
+**CI on Linux failed once** (`dialog.spec.ts`, "labels in a row share one top"): in a wide desktop font "Cijfers" went to a line under "Cijferbepaling" in Toets bewerken.
+Fixed in `toetsen.css`: the space inside those buttons gives way instead. Nothing changes with the Windows font. The exe files are from before this fix.
+
+**Work stops here for tonight (user, 2026-12-31).** M6.4 does not start by itself.
+
+**Next action:** the user merges PR 53. Then tag the merge commit `step-M6.3` (`/next-step` does it), and start M6.4 only when the user says so.
+
+**Not yet approved by the user.** The lists are in the [STATE of M6.3](archive/M6/state/M6.3.md):
+
+- the choices 1 to 9 (toets windows) and 10 to 18 (Scores invoeren, the label);
+- the Dutch texts under "Dutch texts not yet approved";
+- the images of Scores invoeren (sheets 8 to 13) and the new sheets 1, 3 and 5 with the label "N-term";
+- the new ARIA snapshot `norm-twee-cijfers` (the bar of the norm).
+
+**Manual tests to do:** M-TOE-34 to M-TOE-36 and M-GRP-7 with the normal build; M-TOE-37 with the open one.
+
+**The exe files** (`target/release/`, not in git): `maatwerk.exe` is the normal build, with the new choices greyed; `maatwerk-M6.3-open.exe` has them
+**open**; `maatwerk-M6.2.exe` is the build of before this step. The open build raises the minimum version of a data folder at the first save of a new kind
+of toets: only for a copy or a synthetic folder.
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.
 
 ## Open questions
 
-- **Stop 2 of M6.2:** the OK on parts 1 and 2 of the numbers note.
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 

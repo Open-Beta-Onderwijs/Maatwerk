@@ -25,16 +25,17 @@ import {
   removeQuestion,
   splitFrom,
 } from '../domain/question-structure';
-import type { QuestionKind, Rtti } from '../domain/types';
+import { metNiveau, niveauVan, TAXONOMIEEN, type TaxonomieKeuze } from '../domain/taxonomie';
+import type { QuestionKind } from '../domain/types';
 import { toast } from '../shell/toast';
 import { ICONS } from '../utils/icons';
 import { type OnderwerpBron, wireOnderwerpen } from './toets-edit-onderwerpen';
 import {
   HOOGSTENS,
+  niveauKeuzes,
   opgaveRow,
   type PuntenGrens,
   questionRow,
-  RTTI_KEUZES,
   SOORT_KEUZES,
   syncRow,
   TYPE_KEUZES,
@@ -52,7 +53,7 @@ export const VRAGEN_HTML = `<div class="questions-scroll">
           <th>Vraag</th>
           <th>Punten</th>
           <th>Type</th>
-          <th>RTTI</th>
+          <th id="q-niveau-kop"></th>
           <th title="Normaal, Bonus of Diagnostisch">Bonus / diag</th>
           <th>Onderwerpen</th>
           <th class="q-acties" aria-label="Acties"></th>
@@ -68,7 +69,7 @@ export const VRAGEN_HTML = `<div class="questions-scroll">
       <span class="q-balk__tekst" id="q-balk-tekst" aria-live="polite"></span>
       <button type="button" class="q-balk__knop" data-bulk="punten" aria-haspopup="menu">Punten…</button>
       <button type="button" class="q-balk__knop" data-bulk="type" aria-haspopup="menu">Type…</button>
-      <button type="button" class="q-balk__knop" data-bulk="rtti" aria-haspopup="menu">RTTI…</button>
+      <button type="button" class="q-balk__knop" data-bulk="niveau" aria-haspopup="menu"></button>
       <button type="button" class="q-balk__knop" data-bulk="soort" aria-haspopup="menu">Bonus / diag…</button>
       <button type="button" class="q-balk__knop" data-bulk="onderwerp" aria-haspopup="dialog" aria-expanded="false">Onderwerp…</button>
       <button type="button" class="q-balk__knop" data-bulk="wis" aria-label="Keuze wissen" title="Keuze wissen">✕</button>
@@ -76,6 +77,8 @@ export const VRAGEN_HTML = `<div class="questions-scroll">
 
 export interface VragenOpties {
   mode: string;
+  /** null: one that this app does not know; its levels stay as they are. */
+  taxonomie: TaxonomieKeuze | null;
   hasScores: boolean;
   /** The highest score entered per question id: no maximum goes below it (decision 11). */
   highest: Readonly<Record<string, number>>;
@@ -89,6 +92,8 @@ export interface VragenOpties {
 export interface VragenControls {
   /** The questions as they are now; a later change does not reach the list. */
   read(): NumberedQuestion[];
+  /** Another taxonomie: the questions have no level any more (M6 decision 69). */
+  zetTaxonomie(nu: TaxonomieKeuze): void;
 }
 
 /**
@@ -103,6 +108,7 @@ export function wireVragen(
   const { mode, hasScores, highest } = o;
   const seq = mode === 'seq';
   let questions = [...given];
+  let { taxonomie } = o;
   // Ids that the exam had when the window opened: a colleague may enter scores for them meanwhile,
   // so a deleted id is never handed out again (review 10 m4).
   const opened = new Map(given.map((q) => [q.id, q]));
@@ -139,18 +145,30 @@ export function wireVragen(
       : '';
   }
 
+  /** The column and the button of the bar have the name of the taxonomie; Geen has none (decision 60). */
+  function showTaxonomie(): void {
+    const naam = taxonomie && niveauKeuzes(taxonomie).length ? TAXONOMIEEN[taxonomie].naam : '';
+    const kop = $('#q-niveau-kop');
+    const knop = $('[data-bulk="niveau"]');
+    kop.hidden = knop.hidden = !naam;
+    kop.textContent = naam;
+    knop.textContent = `${naam}…`;
+  }
+
   /** Draws the table again; the focus goes to `focus`. */
   function draw(focus?: string): void {
     const opgaven = opgavenOf(questions, mode);
     const full = opgaven.length >= MAX_OPGAVEN;
     const names = labels();
+    showTaxonomie();
+    const kolommen = niveauKeuzes(taxonomie).length ? 8 : 7;
     for (const id of chosen) if (!questions.some((q) => q.id === id)) chosen.delete(id);
     table.querySelectorAll('tbody').forEach((b) => b.remove());
     opgaven.forEach((opgave, n) => {
       const body = document.createElement('tbody');
       const own = questions.slice(opgave.start, opgave.end);
       body.innerHTML =
-        (seq ? '' : opgaveRow(opgave, own, opgaven[n - 1])) +
+        (seq ? '' : opgaveRow(opgave, own, opgaven[n - 1], kolommen)) +
         own
           .map((q, k) =>
             questionRow(q, opgave.start + k, {
@@ -163,6 +181,7 @@ export function wireVragen(
               first: k === 0,
               full,
               only: questions.length === 1,
+              taxonomie,
             }),
           )
           .join('');
@@ -186,7 +205,7 @@ export function wireVragen(
   function sync(i: number): void {
     const q = questions[i]!;
     const tr = rowOf(i);
-    if (tr) syncRow(tr, q, grens(q));
+    if (tr) syncRow(tr, q, grens(q), taxonomie);
     const som = tr?.parentElement?.querySelector('.q-kop__som');
     const own = opgavenOf(questions, mode).find((x) => i >= x.start && i < x.end);
     if (som && own) som.textContent = opgaveSummary(questions.slice(own.start, own.end));
@@ -224,7 +243,9 @@ export function wireVragen(
     put(i, { ...questions[i]!, max_points: n });
   }
 
-  const setRtti = (i: number, rtti: string) => put(i, { ...questions[i]!, rtti: rtti as Rtti });
+  const setNiveau = (i: number, letter: string) => {
+    if (taxonomie) put(i, metNiveau(questions[i]!, taxonomie, letter));
+  };
 
   function setType(i: number, value: string): void {
     const q: NumberedQuestion = { ...questions[i]! };
@@ -255,6 +276,7 @@ export function wireVragen(
     freshQuestion(
       nextQuestionId([...questions, ...[...opened.keys()].map((id) => ({ id }))]),
       questions[after],
+      taxonomie ?? 'geen',
     );
   const show = (i: number) => rowOf(i)?.scrollIntoView({ block: 'nearest' });
 
@@ -273,7 +295,7 @@ export function wireVragen(
     if (!q) return;
     if (btn.matches('.spin-minus')) void setPunten(i, q.max_points - 1);
     else if (btn.matches('.spin-plus')) void setPunten(i, q.max_points + 1);
-    else if (btn.matches('.q-rtti')) setRtti(i, btn.dataset.v!);
+    else if (btn.matches('.q-niveau')) setNiveau(i, btn.dataset.v!);
     else if (btn.matches('.q-soort')) void setSoort(i, btn.dataset.v!);
     else if (btn.matches('.q-ow__plus'))
       onderwerpen.kies(btn, [i], `Onderwerp kiezen voor vraag ${labels()[i]!}`);
@@ -410,12 +432,19 @@ export function wireVragen(
           )
         : what === 'type'
           ? items(TYPE_KEUZES, typeOf, each(setType))
-          : what === 'rtti'
-            ? items(RTTI_KEUZES, (q) => q.rtti, each(setRtti))
+          : what === 'niveau'
+            ? items(niveauKeuzes(taxonomie), (q) => niveauVan(q, taxonomie), each(setNiveau))
             : items(SOORT_KEUZES, (q) => q.kind ?? 'normal', soort),
     );
   });
 
   draw();
-  return { read: () => [...questions] };
+  return {
+    read: () => [...questions],
+    zetTaxonomie: (nu) => {
+      taxonomie = nu;
+      questions = questions.map((q) => metNiveau(q, nu, ''));
+      draw();
+    },
+  };
 }

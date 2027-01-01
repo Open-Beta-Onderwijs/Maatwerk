@@ -12,23 +12,20 @@ import {
   showReloadNotice,
 } from '../../shell/modals';
 import { esc } from '../../utils/html';
-import { formatNumber } from '../../domain/format';
 import { testBadgeHtml } from '../../components/test-badge';
 import type { Exam } from '../../domain/types';
 import * as Presence from '../../presence';
 import { presenceUser } from '../../domain/login';
 import { Store } from '../../store';
 import { afterPaint, perfSpan } from '../../utils/perf';
-import { wireSpinners } from '../../utils/spinners';
 import { installGradeTips } from '../../overview/tooltip';
-import { saveNTerm } from './nterm';
+import { normBalkHtml, normKopHtml, wireNorm } from './norm-balk';
 import { BERICHTEN_BUTTON_HTML, wireScoreBerichten } from './berichten';
 import { loadScoreGrid, modalState, takePrebuilt } from './build';
 import { overriddenTip } from './cells';
-import { onlyNTermDiffers, rosterSignature } from './roster';
+import { onlyNormDiffers, rosterSignature } from './roster';
 import {
   REMOTE_FLASH_COLOR,
-  REMOTE_FLASH_MS,
   destroyGridInstances,
   pendingSaves,
   recomputeAllRows,
@@ -117,18 +114,11 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         <input type="checkbox" id="sc-dot-n" ${session.numpadDotIsN ? 'checked' : ''} /> . → N
       </label>
       <span class="sc-head-sep" aria-hidden="true"></span>
-      <span class="sc-nterm">N-term
-        <span class="num-spinner spinner-wrap-sm" id="sc-nterm"
-          data-val="${esc(String(exam.n_term ?? 1))}" data-step="0.1" data-min="0" data-max="3">
-          <button type="button" class="spin-btn spin-minus" aria-label="N-term lager">&minus;</button>
-          <input class="spin-val" aria-label="N-term" value="${formatNumber(exam.n_term ?? 1)}" />
-          <button type="button" class="spin-btn spin-plus" aria-label="N-term hoger">+</button>
-        </span>
-      </span>
+      ${normKopHtml(exam)}
       <button type="button" class="btn btn--secondary btn--sm" id="sc-edit-exam" data-write>Toets bewerken</button>
       <span class="sc-head-sep" aria-hidden="true"></span>
       ${BERICHTEN_BUTTON_HTML}`,
-    body: '<div id="sc-grid-container"></div>',
+    body: `${normBalkHtml(exam)}<div id="sc-grid-container"></div>`,
     footerHtml: `
       <span class="sc-legend"><i class="sc-full"></i>volle punten</span>
       <span class="sc-legend"><i class="sc-part"></i>deels</span>
@@ -136,27 +126,12 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       <span class="sc-legend"><i class="sc-n"></i>N = niet gemaakt</span>
       <span class="sc-saved" id="sc-saved" role="status">● Alles opgeslagen</span>`,
     onShow: async (el: HTMLElement) => {
-      wireSpinners(el);
-      const ntermSp = el.querySelector<HTMLElement>('#sc-nterm')!;
-      const ntermInput = ntermSp.querySelector<HTMLInputElement>('.spin-val')!;
-      if (Store.isGast()) {
-        // A gast reads the scores only (step 36).
-        ntermInput.disabled = true;
-        ntermSp
-          .querySelectorAll<HTMLButtonElement>('.spin-btn')
-          .forEach((b) => (b.disabled = true));
-      }
-      // A refused save keeps the saved N-term, in the box and in the rows (review 1.0 M9).
-      const handleNtermChange = async () => {
-        const active = session.activeExam;
-        if (!active || Store.isGast()) return;
-        if (await saveNTerm(ntermSp, active, (v) => Store.setExamNTerm(active.id, v, year)))
-          recomputeAllRows();
-      };
-      ntermSp
-        .querySelectorAll('.spin-btn')
-        .forEach((b) => b.addEventListener('click', () => setTimeout(handleNtermChange, 0)));
-      ntermInput.addEventListener('change', () => void handleNtermChange());
+      // A refused save keeps the saved norm, in its box and in the rows (review 1.0 M9).
+      const normVanCollega = wireNorm(el, exam, {
+        year,
+        active: () => session.activeExam,
+        onChange: recomputeAllRows,
+      });
 
       el.querySelector<HTMLInputElement>('#sc-dot-n')!.addEventListener('change', (e) => {
         session.numpadDotIsN = (e.target as HTMLInputElement).checked;
@@ -204,7 +179,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         session.rowUpdaters.forEach((apply) => apply(ev.id, ev.after as never));
       });
 
-      // An N-term change by someone else is applied in place. Any other edit of this exam
+      // A change of the norm's values by someone else is applied in place. Any other edit of this exam
       // reloads the modal; a deleted exam closes it.
       onModalSync('exam', async (ev) => {
         const active = session.activeExam;
@@ -217,7 +192,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
           );
           return;
         }
-        if (!onlyNTermDiffers(active, after)) {
+        if (!onlyNormDiffers(active, after)) {
           const who = await changedByName(ev);
           showReloadNotice(
             `Toets ${after.title} is gewijzigd door ${who}. Het scorescherm wordt opnieuw geladen.`,
@@ -225,19 +200,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
           );
           return;
         }
-        if (document.activeElement === ntermInput) return; // the user's own input wins
-        const val = after.n_term ?? 1;
-        if (val === active.n_term) return;
-        active.n_term = val;
-        ntermSp.dataset.val = String(val);
-        ntermInput.value = formatNumber(val);
-        recomputeAllRows();
-        ntermInput.style.transition = 'none';
-        ntermInput.style.background = REMOTE_FLASH_COLOR;
-        setTimeout(() => {
-          ntermInput.style.transition = 'background 0.6s';
-          ntermInput.style.background = '';
-        }, REMOTE_FLASH_MS);
+        normVanCollega(after);
       });
 
       // Groups, students or observaties shown in this modal changed: reload it.

@@ -48,18 +48,18 @@
     - group "Cijferbepaling":
       - button "N-term" [pressed]
       - button "Cesuur" [disabled]
-    - text: N-term
-    - button "Lager": −
-    - textbox "N-term": /\d+,\d+/
-    - button "Hoger": +
-    - text: Cesuur
-    - group "Cesuur":
-      - button "Lager" [disabled]: −
-      - textbox "Cesuur, eerste veld" [disabled]: –
-      - button "Hoger" [disabled]: +
-      - button "Lager" [disabled]: −
-      - textbox "Cesuur, tweede veld" [disabled]: –
-      - button "Hoger" [disabled]: +
+      - button "Goed per punt" [disabled]
+      - button "Fout per punt" [disabled]
+    - text: Cijfers
+    - group "Cijfers":
+      - button "Eén cijfer" [pressed]
+      - button "Havo en vwo apart" [disabled]
+    - group "Norm":
+      - text: N-term
+      - button "Lager": −
+      - textbox "N-term": /\d+,\d+/
+      - button "Hoger": +
+      - text: /Voldoende vanaf \d+,\d+ van \d+ punten/
     - region "Groepen":
       - heading "Groepen" [level=3]
       - text: 2 van 2 groepen · 8 leerlingen
@@ -71,6 +71,6 @@
       - text: 3a nat Havo, Vwo Docent van Natuur · 8 leerlingen · Natuurkunde · heeft scores
       - img "Vast"
   - contentinfo:
-    - text: "/\\d+ vragen · \\d+ punten · R: 9 \\(\\d+%\\) · T1: 9 \\(\\d+%\\) · T2: 5 \\(\\d+%\\) · I: 7 \\(\\d+%\\)/"
+    - text: "/\\d+ vragen · \\d+ punten · R: 9 \\(\\d+%\\) · T1: 9 \\(\\d+%\\) · T2: 5 \\(\\d+%\\) · I: 7 \\(\\d+%\\) N-term \\d+,\\d+ · voldoende vanaf \\d+,\\d+ van \\d+ punten/"
     - button "Annuleren"
     - button "Opslaan"

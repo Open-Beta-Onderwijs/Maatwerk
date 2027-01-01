@@ -3,6 +3,7 @@
 // The opgaven of an exam and the numbering of its questions: questions after each other with the
 // same section are one opgave, and the mode decides how section and number read.
 
+import { eersteNiveau, metNiveau, type TaxonomieKeuze } from './taxonomie';
 import type { Question } from './types';
 
 /** M5 decision 73. */
@@ -68,7 +69,10 @@ export function opgavenOf(questions: readonly NumberedQuestion[], mode: string):
   return out;
 }
 
-/** The questions with the numbers that belong to their blocks `opgave` (0, 0, 1, …). */
+/**
+ * The questions with the numbers that belong to their blocks `opgave` (0, 0, 1, …). A file can have
+ * more blocks than there are opgaven: the last opgave takes the rest, so no label comes twice.
+ */
 function renumber(
   questions: readonly NumberedQuestion[],
   opgave: readonly number[],
@@ -77,16 +81,15 @@ function renumber(
   let block = 0;
   let inBlock = 0;
   return questions.map((q, i) => {
-    if (i > 0 && opgave[i] !== opgave[i - 1]) {
+    if (i > 0 && opgave[i] !== opgave[i - 1] && block < MAX_OPGAVEN - 1) {
       block++;
       inBlock = 0;
     }
     inBlock++;
-    const at = Math.min(block, MAX_OPGAVEN - 1);
     if (mode === 'seq') return { ...q, section: '', number: i + 1 };
-    if (mode === 'roman') return { ...q, section: SEC_ROMAN[at]!, number: i + 1 };
-    if (mode === 'alpha2') return { ...q, section: SEC_ALPHA2[at]!, number: i + 1 };
-    return { ...q, section: String(at + 1), number: String.fromCharCode(96 + inBlock) };
+    if (mode === 'roman') return { ...q, section: SEC_ROMAN[block]!, number: i + 1 };
+    if (mode === 'alpha2') return { ...q, section: SEC_ALPHA2[block]!, number: i + 1 };
+    return { ...q, section: String(block + 1), number: String.fromCharCode(96 + inBlock) };
   });
 }
 
@@ -196,9 +199,16 @@ export function withOpgaven(
 /** The most points of a question; more than that only when it is stored so. */
 export const MAX_PUNTEN = 10;
 
-/** A new question: the points and type of the one before it, T1 (M5 decision 67). */
-export function freshQuestion(id: string, before: NumberedQuestion | undefined): NumberedQuestion {
-  return {
+/**
+ * A new question: the points and type of the one before it, T1 (M5 decision 67) or the second level
+ * of another taxonomie.
+ */
+export function freshQuestion(
+  id: string,
+  before: NumberedQuestion | undefined,
+  taxonomie: TaxonomieKeuze = 'rtti',
+): NumberedQuestion {
+  const q: NumberedQuestion = {
     id,
     section: '',
     number: 0,
@@ -206,6 +216,7 @@ export function freshQuestion(id: string, before: NumberedQuestion | undefined):
     rtti: 'T1',
     ...(before?.type ? { type: before.type, opties: before.opties } : {}),
   };
+  return metNiveau(q, taxonomie, eersteNiveau(taxonomie));
 }
 
 /** The label of a question: `II3`, `1a`, or `3` when numbered straight through. */
@@ -247,13 +258,14 @@ export function examQuestionLabels(exam: {
   return new Map(qs.map((q, i) => [q.id, labels[i]!]));
 }
 
-/** The questions of a new exam or attempt: `count` times 2 points, T1. */
-export function blankQuestions(count: number): NumberedQuestion[] {
-  return Array.from({ length: count }, (_, i): NumberedQuestion => ({
-    id: `q${i + 1}`,
+/** The questions of a new exam or attempt: `count` times 2 points, T1 or as `freshQuestion`. */
+export function blankQuestions(
+  count: number,
+  taxonomie: TaxonomieKeuze = 'rtti',
+): NumberedQuestion[] {
+  return Array.from({ length: count }, (_, i) => ({
+    ...freshQuestion(`q${i + 1}`, undefined, taxonomie),
     section: 'I',
     number: i + 1,
-    max_points: 2,
-    rtti: 'T1',
   }));
 }

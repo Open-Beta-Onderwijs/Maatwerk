@@ -9,7 +9,17 @@ import type { CellValue, Column } from '../../components/score-grid/score-grid';
 import { formatNumber, parseDecimalLoose } from '../../domain/format';
 import { gradeCellColor } from '../../domain/grade-colors';
 import { qKind } from '../../domain/grades';
-import { parseScoreNum, type GridData } from '../../domain/scoregrid';
+import {
+  computedColumns,
+  gradeInfoOf,
+  hasMark,
+  markColumns,
+  parseScoreNum,
+  type GradeInfo,
+  type GridData,
+} from '../../domain/scoregrid';
+import { NIVEAU_NAAM } from '../../domain/norm-keuze';
+import { niveausVan, niveauVan, taxonomieVan } from '../../domain/taxonomie';
 import { examStructureMode, loneQuestionIds } from '../../domain/question-structure';
 import { isTotalExam } from '../../domain/total-exam';
 import type { Exam, Observatie, Question } from '../../domain/types';
@@ -28,7 +38,9 @@ export interface GridLayout {
   /** First observatie column (only meaningful when O > 0). */
   obsStart: number;
   lastObsCol: number;
+  /** The first Cijfer column; with two marks there can be a second (M6 decision 61). */
   gradeCol: number;
+  gradeCols: number[];
   /** The GEMIDDELDE and STANDAARDDEVIATIE rows. */
   summaryIdx: number;
   stdIdx: number;
@@ -38,7 +50,7 @@ export interface GridLayout {
 export function gridLayout(exam: Exam, O: number, data: GridData): GridLayout {
   const N = exam.questions.length;
   const summaryIdx = data.findIndex((r) => r[0] === '__avg__');
-  const TOFF = O > 0 ? O + 1 : 0;
+  const gradeCols = computedColumns(exam, data, O).grades;
   return {
     N,
     O,
@@ -46,7 +58,8 @@ export function gridLayout(exam: Exam, O: number, data: GridData): GridLayout {
     lastQCol: N + 1,
     obsStart: N + 3,
     lastObsCol: O > 0 ? N + 3 + O - 1 : -1,
-    gradeCol: N + 4 + TOFF,
+    gradeCol: gradeCols[0]!,
+    gradeCols,
     summaryIdx,
     stdIdx: data.findIndex((r) => r[0] === '__std__'),
     lastDataRow: summaryIdx - 1,
@@ -56,6 +69,9 @@ export function gridLayout(exam: Exam, O: number, data: GridData): GridLayout {
 export const isQCol = (l: GridLayout, col: number) => col >= l.firstQCol && col <= l.lastQCol;
 export const isObsCol = (l: GridLayout, col: number) =>
   l.O > 0 && col >= l.obsStart && col <= l.lastObsCol;
+
+export const isGradeCol = (l: Pick<GridLayout, 'gradeCols'>, col: number) =>
+  l.gradeCols.includes(col);
 
 /** What the renderers read of the group grid. */
 export interface CellContext {
@@ -75,6 +91,12 @@ export interface GridColumn extends Column {
 /** Column widths (board 13); # and Naam stick to the left. */
 const COL_WIDTH = { nr: 72, name: 190, question: 38, spacer: 10, obs: 32 } as const;
 
+/** The colours of OBIT (four) and Bloom (six) by level; the classes are in score-grid.css. */
+const LEVEL_COLOURS: Record<number, readonly string[]> = {
+  4: ['r', 't1', 't2', 'i'],
+  6: ['r', 'bloom2', 't1', 'bloom4', 't2', 'i'],
+};
+
 // A grid cell's text as a number; null when empty or not a number.
 const cellNumber = (v: unknown): number | null => {
   const n = v === '' || v == null ? NaN : parseDecimalLoose(v);
@@ -91,7 +113,7 @@ export function scoreTint(value: CellValue, q: Pick<Question, 'max_points'>): st
   return num === q.max_points ? 'sc-full' : 'sc-part';
 }
 
-/** Tint of an R/T1/T2/I percentage: ≥ 80 green, ≥ 55 yellow, else red; NVT muted. */
+/** Tint of the percentage of a level: ≥ 80 green, ≥ 55 yellow, else red; NVT muted. */
 export function pctTint(value: CellValue): string {
   if (value === 'NVT') return 'sc-pct--nvt';
   const pct = cellNumber(value);
@@ -111,8 +133,6 @@ const overriddenTips = new WeakMap<HTMLElement, TipContent>();
 /** The tooltip of a Cijfer cell; null when its grade is not overwritten. */
 export const overriddenTip = (cell: HTMLElement): TipContent | null =>
   overriddenTips.get(cell) ?? null;
-
-type GradeInfo = NonNullable<GridData['gradeInfo']>[number];
 
 /** Gives a Cijfer cell its tooltip, and the same text to a screen reader; or takes both away. */
 function setOverriddenTip(td: HTMLTableCellElement, info: GradeInfo | undefined): void {
@@ -158,7 +178,10 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
           : '';
     return (
       `<span class="sc-qh"${title}>` +
-      (total ? '' : `<span class="hdr-rtti">${esc(q.rtti)}</span>`) +
+      // Geen has no levels: no line for one.
+      (total || !niveaus.length
+        ? ''
+        : `<span class="hdr-rtti">${esc(niveauVan(q, taxonomie)) || (taxonomie === 'rtti' ? '' : '&nbsp;')}</span>`) +
       `<span class="hdr-pts">${esc(formatNumber(q.max_points))}p</span>` +
       (total
         ? `<span class="hdr-vraag">${esc(q.id)}</span></span>`
@@ -170,8 +193,17 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
     qKind(q) === 'bonus' ? 'sg-hdr-bonus' : qKind(q) === 'diag' ? 'sg-hdr-diag' : undefined;
   const obsHeader = (o: Observatie, oi: number) =>
     `<span class="hdr-obs" role="img" aria-label="${esc(o.naam ?? '')}" title="${esc(o.naam ?? '')}${oi < 12 ? ` (F${oi + 1})` : ''}">${esc(o.icon ?? '')}</span>`;
-  const pctHeader = (k: string) =>
-    `<span class="sc-pct-key sc-pct-key--${k.toLowerCase()}" aria-hidden="true"></span>${k}%`;
+  const taxonomie = taxonomieVan(exam);
+  const niveaus = niveausVan(taxonomie);
+  const pctHeader = ({ letter, naam }: { letter: string; naam: string }, k: number) => {
+    const kleur = taxonomie === 'rtti' ? letter.toLowerCase() : LEVEL_COLOURS[niveaus.length]![k]!;
+    const html = `<span class="sc-pct-key sc-pct-key--${kleur}" aria-hidden="true"></span>${letter}%`;
+    return taxonomie === 'rtti' ? html : `<span title="${esc(naam)}">${html}</span>`;
+  };
+  // Two marks: "Cijfer" small above the level (board 159 A).
+  const marks = markColumns(data);
+  const gradeHeader = (niveau: (typeof marks)[number]) =>
+    niveau ? `<span class="hdr-cijfer">Cijfer</span> ${NIVEAU_NAAM[niveau]}` : 'Cijfer';
 
   function nrRenderer(td: HTMLTableCellElement, row: number, col: number): void {
     td.classList.add('sc-stick0');
@@ -180,7 +212,12 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
       td.textContent = '';
     } else {
       const status = rowStatus[row] ?? 'ok';
-      const mark = status !== 'ok' ? status : data.gradeInfo?.[row]?.overridden ? 'override' : null;
+      const mark =
+        status !== 'ok'
+          ? status
+          : marks.some((_, m) => gradeInfoOf(data, row, m)?.overridden)
+            ? 'override'
+            : null;
       if (mark) {
         td.classList.add(`sc-row--${mark}`);
         td.title = ROW_STATUS_TITLE[mark] ?? '';
@@ -256,7 +293,13 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
         td.classList.add('sc-grade--filled');
       }
     }
-    const info = row < summaryIdx ? data.gradeInfo?.[row] : undefined;
+    const m = layout.gradeCols.indexOf(col);
+    const niveau = marks[m] ?? null;
+    if (niveau && !isSummary(row) && !hasMark(data, row, niveau)) {
+      td.classList.add('sc-grade--geen');
+      td.title = `Deze leerling krijgt geen cijfer voor ${niveau}.`;
+    }
+    const info = row < summaryIdx ? gradeInfoOf(data, row, m) : undefined;
     const overridden = !!info?.overridden;
     td.classList.toggle('grade-override', overridden);
     td.classList.toggle('grade-override-stale', overridden && !!info?.stale);
@@ -313,15 +356,15 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
         ]
       : []),
     { width: 76, header: 'Totaal', render: totalRenderer },
-    { width: 60, header: 'Cijfer', render: gradeRenderer },
-    // A total exam has no RTTI: the row's R%…I% cells stay in the data, not shown.
-    ...(total
+    ...marks.map((niveau) => ({ width: 60, header: gradeHeader(niveau), render: gradeRenderer })),
+    // A total exam has no RTTI: the row's R%…I% cells stay in the data, not shown. Geen has none.
+    ...(total || !niveaus.length
       ? []
       : [
           spacer,
-          ...['R', 'T1', 'T2', 'I'].map((k) => ({
+          ...niveaus.map((n, k) => ({
             width: 52,
-            header: pctHeader(k),
+            header: pctHeader(n, k),
             render: pctRenderer,
           })),
         ]),

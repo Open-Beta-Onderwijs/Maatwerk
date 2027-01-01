@@ -7,6 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeRowStatus,
+  computedColumns,
+  gradeInfoOf,
   groupStatus,
   normalizeScore,
   parseGradeInput,
@@ -426,5 +428,68 @@ describe('a total exam in the grid (step 47)', () => {
     recomputeRow(data, exam, 0);
     expect(data[0]!.slice(5, 9)).toEqual(['', '23 / 28', expect.any(String), '']);
     expect(data[0]!.slice(9, 13)).toEqual(['NVT', 'NVT', 'NVT', 'NVT']);
+  });
+});
+
+describe('two marks and another taxonomie (M6.3 f)', () => {
+  const norm = {
+    methode: 'cesuur',
+    apart: { havo: { percentage: 50, cijfer: 5.5 }, vwo: { percentage: 60, cijfer: 5.5 } },
+  };
+  const exam = {
+    id: 't',
+    n_term: 1,
+    norm,
+    taxonomie: 'obit',
+    questions: [
+      { id: 'a', max_points: 20, rtti: '', niveau: 'O' },
+      { id: 'b', max_points: 20, rtti: '', niveau: 'T' },
+    ],
+  } as unknown as Exam;
+  const grid = (): GridData => {
+    const data: GridData = [
+      ['1', 'Alleen havo', '20', '0'],
+      ['2', 'Allebei', '20', '4'],
+      ['3', 'Alleen vwo', '20', '0'],
+      ['__avg__', 'Gemiddelde'],
+      ['__std__', 'Standaarddeviatie'],
+    ];
+    data.marks = { niveaus: ['havo', 'vwo'], perRow: [['havo'], ['havo', 'vwo'], ['vwo']] };
+    data.overrides = { 1: { apart: { vwo: { cijfer: 7, berekend: 5.4 } } } };
+    data.gradeInfo = {};
+    return data;
+  };
+
+  it('a column per mark, empty for a student without it; the levels of OBIT', () => {
+    const data = grid();
+    const at = computedColumns(exam, data, 0);
+    expect(at).toEqual({ totaal: 5, grades: [6, 7], spacer: 8, levels: [9, 10, 11, 12] });
+    for (const row of [0, 1, 2]) recomputeRow(data, exam, row);
+    recomputeSummaryRow(data, 3, 4, exam);
+    expect(data.map((r) => r.slice(5))).toEqual([
+      ['20 / 40', '5,5', '', '', '100%', 'NVT', 'NVT', '0%'],
+      ['24 / 40', '6,4', '7,0', '', '100%', 'NVT', 'NVT', '20%'],
+      ['20 / 40', '', '4,8', '', '100%', 'NVT', 'NVT', '0%'],
+      ['21,3 / 40', '6,0', '5,9', '', '100%', 'NVT', 'NVT', '7%'],
+      ['1,9', '0,5', '1,1', '', '', '', '', ''],
+    ]);
+    // Only the overwritten mark says so; its calculated grade is 5,5 by now.
+    expect(gradeInfoOf(data, 1, 0)).toMatchObject({ overridden: false, berekend: null });
+    expect(gradeInfoOf(data, 1, 1)).toEqual({
+      calculatedGrade: 5.5,
+      overridden: true,
+      stale: true,
+      berekend: 5.4,
+    });
+    expect(gradeInfoOf(data, 0, 1)).toBeUndefined();
+  });
+
+  it('Geen has no level columns', () => {
+    expect(computedColumns({ ...exam, taxonomie: 'geen' }, {}, 2)).toEqual({
+      totaal: 8,
+      grades: [9],
+      spacer: 10,
+      levels: [],
+    });
   });
 });

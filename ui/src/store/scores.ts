@@ -7,7 +7,7 @@ import { examResults } from '../domain/grades';
 import { hasData } from '../domain/has-data';
 import { rubricOf } from '../domain/po';
 import { highestEntered } from '../domain/question-locks';
-import type { Exam, ScoreRecord } from '../domain/types';
+import type { Exam, Override, ScoreRecord } from '../domain/types';
 import { decode, studentId as asStudentId } from '../domain/v2';
 import { timed } from '../utils/perf';
 import { cache, cachedFile, changedSince, load, readTick } from './cache';
@@ -81,6 +81,24 @@ export async function setScore(
   });
 }
 
+/** Changes what is overwritten for this exam, on the latest version of the file; undefined: nothing. */
+export async function updateOverride(
+  studentId: string,
+  examId: string,
+  edit: (now: Override | undefined) => Override | undefined,
+  year: string,
+  subject = getActiveSubject()!,
+): Promise<void> {
+  await updateStudentScores(studentId, year, subject, (rec) => {
+    const next = edit(rec.overrides?.[examId]);
+    if (next) (rec.overrides ??= {})[examId] = next;
+    else {
+      if (rec.overrides) delete rec.overrides[examId];
+      if (rec.overrides && !Object.keys(rec.overrides).length) delete rec.overrides;
+    }
+  });
+}
+
 /**
  * Grade overwritten by the teacher: `overrides[examId] = { cijfer, berekend }`. `berekend` is
  * the calculated grade (rounded to one decimal, or null) when the override was set, so a later
@@ -94,15 +112,8 @@ export async function setGradeOverride(
   year: string,
   subject = getActiveSubject()!,
 ): Promise<void> {
-  await updateStudentScores(studentId, year, subject, (rec) => {
-    if (cijfer === null) {
-      if (rec.overrides) delete rec.overrides[examId];
-      if (rec.overrides && !Object.keys(rec.overrides).length) delete rec.overrides;
-    } else {
-      rec.overrides ??= {};
-      rec.overrides[examId] = { cijfer, berekend: berekend ?? null };
-    }
-  });
+  const next = cijfer === null ? undefined : { cijfer, berekend: berekend ?? null };
+  await updateOverride(studentId, examId, () => next, year, subject);
 }
 
 export async function setObservation(
@@ -243,6 +254,22 @@ export async function highestEnteredScores(
     files.map((f) => f.data as Parameters<typeof highestEntered>[0][number]),
     { id: String(exam.id), questions: exam.questions },
   );
+}
+
+/**
+ * For how many students a mark of a toets with two marks is overwritten; with one mark these do not
+ * count (M6 decision 79). One folder read, as `highestEnteredScores`.
+ */
+export async function apartOverschreven(
+  examId: string,
+  year: string,
+  subject = getActiveSubject()!,
+): Promise<number> {
+  const files = await window.maatwerk.readJsonDir(`${year}/scores/${subject}`);
+  return files.filter((f) => {
+    const o = (f.data as ScoreRecord | null)?.overrides?.[examId];
+    return !!o?.apart && Object.keys(o.apart).length > 0 && (o.cijfer ?? null) === null;
+  }).length;
 }
 
 /**

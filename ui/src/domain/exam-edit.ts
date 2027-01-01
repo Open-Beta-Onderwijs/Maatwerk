@@ -9,6 +9,10 @@ import type { Exam } from './types';
 export interface ExamForm {
   title?: string;
   n_term: number;
+  /** 1.6: undefined for the N-term with one mark. */
+  norm: Exam['norm'];
+  /** 1.6: undefined for RTTI. */
+  taxonomie: Exam['taxonomie'];
   /** Soort and Weging go together: Diagnostisch has weging 0. */
   soort: Pick<Exam, 'diagnostic' | 'type' | 'weging'>;
   weging_se: number;
@@ -57,6 +61,8 @@ export function editedExam(
     ...exam,
     ...(differs('title') ? { title: now.title } : {}),
     ...(differs('n_term') ? { n_term: now.n_term } : {}),
+    ...(differs('norm') ? { norm: now.norm } : {}),
+    ...(differs('taxonomie') ? { taxonomie: now.taxonomie } : {}),
     ...(differs('questions') ? { questions: now.questions } : {}),
     ...(differs('obs') ? { obs_ids } : {}),
     ...(o.family

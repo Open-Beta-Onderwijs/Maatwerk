@@ -4,78 +4,38 @@
 // with the groepen, the question table, and the observaties in tabs (M5 decisions 58 and 137), with the totals
 // in the footer. A new test has its fields in step 1 (toets-nieuw.ts).
 
-import { changedByName } from '../sync';
-import {
-  closeModal,
-  formSnapshot,
-  guardModalClose,
-  onModalCleanup,
-  onModalSync,
-  openModal,
-  showReloadNotice,
-} from '../shell/modals';
+import { formSnapshot, guardModalClose, onModalCleanup, openModal } from '../shell/modals';
 import { runSave } from '../components/button';
 import { confirmDialog, type Dialog } from '../components/dialog';
-import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
 import { toast } from '../shell/toast';
 import { editedExam, type ExamForm } from '../domain/exam-edit';
-import { newIn15 } from '../domain/exam-version';
-import { attemptCode, questionSummary, resitObsIds } from '../domain/exam-info';
-import { compareNames, nextVolgnummer } from '../domain/ids';
+import { pointTotals, questionSummary } from '../domain/exam-info';
+import { normKeuze, normRegel } from '../domain/norm-keuze';
 import { isPo } from '../domain/po';
 import { CHANGE_AFTER_SCORES } from '../domain/question-locks';
-import { obsHasToetstype } from '../domain/rubric';
 import { numbered, type NumberedQuestion } from '../domain/question-structure';
-import { testBadgeHtml } from '../components/test-badge';
+import { niveauVan, opgeslagen, type TaxonomieKeuze, taxonomieVan } from '../domain/taxonomie';
 import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
-import { laadOnderwerpen, type OnderwerpStand } from '../store/onderwerpen';
-import { spinnerValue, wireSpinners } from '../utils/spinners';
-import {
-  chosenSoort,
-  kindFields,
-  LOCKED_TITLE,
-  lockedObsBlock,
-  showLockedWegingSe,
-  wireSoortKeuze,
-  chosenPeriode,
-  wirePeriode,
-} from './exam-fields';
+import { wireSpinners } from '../utils/spinners';
+import { chosenPeriode } from './exam-fields';
 import { sluitOnderwerpKiezer } from './onderwerp-kiezer';
 import { openNewExamModal } from './toets-nieuw';
-import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
-import { VRAGEN_HTML, type VragenControls, wireVragen } from './toets-edit-vragen';
 import { gegevensHtml } from './toets-edit-gegevens';
+import { meldWijziging, toetsKop } from './toets-edit-kop';
+import { observatiesPaneel, wireObservaties } from './toets-edit-observaties';
+import { onderwerpBron } from './toets-edit-onderwerpen';
+import { slaToetsOp } from './toets-edit-opslaan';
+import { wisNiveaus } from './taxonomie-keuze';
+import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
+import { wireVelden } from './toets-edit-velden';
+import { VRAGEN_HTML, type VragenControls, wireVragen } from './toets-edit-vragen';
 import { isTotalExam } from '../domain/total-exam';
-import { examVakken, fitsExamVakken } from '../domain/vakken';
-import {
-  GROEPEN_MISSING,
-  scoredStudents,
-  scoredVakken,
-  wireGroepen,
-  type GroepenControls,
-} from './exam-groepen';
-import { renumberFor } from '../domain/renumber';
-import { removeObsIndications } from './obs-removal';
-import { vraagVoor15 } from './eindtermen/pagina';
-import { askMissingVakken } from './obs-vakken';
-import { hasVakField, VAK_MISSING, type VakControls, wireVakField } from './vak-field';
-
-interface Observatie {
-  id: string;
-  naam?: string;
-  icon?: string;
-  jaarlagen?: unknown[];
-  schoolsoort?: string[];
-  toetstypes?: unknown;
-  subjects?: string[];
-  subject?: string;
-}
-
-const obsSubjects = (o: Observatie): string[] =>
-  o.subjects?.length ? o.subjects : o.subject ? [o.subject] : [];
+import { examVakken } from '../domain/vakken';
+import { scoredStudents } from './exam-groepen';
+import { hasVakField } from './vak-field';
 
 export async function openExamModal(
   existingId: string | null,
@@ -140,10 +100,6 @@ export interface ExamEditorOptions {
   terug?: (exam: Exam) => void;
 }
 
-function badgeHtml(e: Exam): string {
-  return testBadgeHtml(e, attemptCode(e));
-}
-
 export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
   const {
     year: toetsYear,
@@ -175,61 +131,8 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
 
   // An attempt's observaties are its original's (F-12): shown, not chosen.
   const obsLocked = !!exam.parent_id;
-  const obsBefore = [...(exam.obs_ids ?? [])];
-  const allObs: Observatie[] = Store.getObservatiesSync();
-  const availableObs = obsLocked
-    ? []
-    : allObs
-        .filter((o) => {
-          // Tests offer only observaties of toetstype Toets (F-23, decision 23).
-          if (!obsHasToetstype(o, 'toets')) return false;
-          if (!(o.jaarlagen ?? []).map(String).includes(String(exam.jaarlaag))) return false;
-          // One of the test's vakken (decision 188); a linked one stays listed, but not the choice
-          // of a new test that went back to step 1 for another vak.
-          if ((terug || !obsBefore.includes(o.id)) && !fitsExamVakken(obsSubjects(o), withVak))
-            return false;
-          const obsSS = o.schoolsoort ?? [];
-          if (obsSS.length === 0) return true;
-          return (exam.schoolsoort ?? []).some((ss) => obsSS.includes(ss));
-        })
-        .sort((a, b) => compareNames(a.naam, b.naam));
+  const obsPaneel = observatiesPaneel(exam, withVak, !!terug);
 
-  const context = `Jaarlaag ${exam.jaarlaag} · ${(exam.schoolsoort ?? []).join(' / ') || '—'} · ${toetsYear}`;
-
-  const heading = isEdit
-    ? {
-        title: exam.title,
-        leadHtml: exam.volgnummer ? badgeHtml(exam) : '',
-        subtitle: `Toets bewerken · ${context}`,
-      }
-    : newAttemptOf
-      ? {
-          title: 'Nieuwe poging',
-          subtitleHtml: `van ${badgeHtml(newAttemptOf)} ${esc(newAttemptOf.title)}`,
-        }
-      : {
-          title: exam.title,
-          // The number that it gets at the save.
-          leadHtml: badgeHtml({ ...withVak, volgnummer: nextVolgnummer(outsideFamily, withVak) }),
-          subtitle: `Nieuwe toets · ${context}`,
-        };
-
-  const obsSection = obsLocked
-    ? lockedObsBlock(exam.obs_ids)
-    : availableObs.length > 0
-      ? `
-      <div class="exam-edit-obs">
-        <p class="muted">Aangevinkte observaties kun je bij het invoeren van de scores per leerling geven.${terug ? ' Deze stap kun je overslaan: observaties toevoegen kan later ook.' : ''}</p>
-        <div id="f-obs-group" class="exam-obs-chips">
-          ${availableObs
-            .map(
-              (o) =>
-                `<button type="button" class="tog-btn exam-obs-chip obs-sel-btn${obsBefore.includes(o.id) ? ' selected' : ''}" data-obs-id="${esc(o.id)}" aria-pressed="${obsBefore.includes(o.id)}"><span aria-hidden="true">${esc(o.icon)}</span>${esc(o.naam)}</button>`,
-            )
-            .join('')}
-        </div>
-      </div>`
-      : '<p class="exam-edit-obs muted">Er zijn geen observaties voor deze schoolsoort, deze jaarlaag en dit vak.</p>';
   const stap = (n: number, naam: string) => (terug ? `${n} · ${naam}` : naam);
   const obsTab = (n: number) => stap(3, n ? `Observaties (${n})` : 'Observaties');
   const vragenTab = { id: 'vragen', label: stap(2, total ? 'Punten' : 'Vragen') };
@@ -246,13 +149,13 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           }),
         }),
     vragen: total ? totalPointsHtml(exam, highest) : VRAGEN_HTML,
-    observaties: obsSection,
+    observaties: obsPaneel.html,
   };
   /** Set once the window is there; the first tab is chosen before that. */
   let naarStap1 = () => {};
 
   openModal({
-    ...heading,
+    ...toetsKop(exam, withVak, opts, outsideFamily),
     tabs: [
       { id: 'gegevens', label: terug ? '1 · Gegevens' : 'Gegevens en groepen' },
       vragenTab,
@@ -271,7 +174,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     key: 'exam-edit',
     bodyClass: 'exam-edit-body',
     footerHtml: `
-      <span class="exam-edit-summary" id="f-exam-summary"></span>
+      <span class="exam-edit-summary exam-edit-summary--regels"><span id="f-exam-summary"></span><span id="f-norm-regel"></span></span>
       <button class="btn btn--primary" id="f-esave">Opslaan</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
@@ -282,85 +185,52 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       )
       .join(''),
     onShow: (el: HTMLElement, d) => {
-      // Someone else changed or removed this exam while it is being edited
-      // (saving would be refused anyway, so reload with their version).
-      if (isEdit) {
-        onModalSync('exam', async (ev) => {
-          if (ev.id !== exam.id || ev.year !== toetsYear) return;
-          const who = await changedByName(ev);
-          if (!ev.after) {
-            showReloadNotice(`Deze toets is verwijderd door een collega.`, () => {
-              closeModal();
-              void renderToetsen();
-            });
-          } else {
-            showReloadNotice(
-              `Deze toets is gewijzigd door ${who}. Het venster wordt opnieuw geladen.`,
-              () => openExamModal(exam.id, afterSave),
-            );
-          }
-        });
-      }
+      if (isEdit) meldWijziging(exam, toetsYear, () => openExamModal(exam.id, afterSave));
 
       const summary = el.querySelector<HTMLElement>('#f-exam-summary')!;
       let vragen: VragenControls | null = null;
+      const normRegelEl = el.querySelector<HTMLElement>('#f-norm-regel')!;
+      const readQuestions = () =>
+        total ? readTotalQuestions(el, questions) : (vragen?.read() ?? questions);
+      const puntenNu = () => pointTotals(readQuestions()).normal;
+      let taxonomie = taxonomieVan(exam);
+      /** The questions and the norm in the footer (board 157). */
       const refreshSummary = () => {
-        summary.textContent = total
-          ? questionSummary(readTotalQuestions(el, questions), true)
-          : questionSummary(vragen?.read() ?? questions);
+        const opslag = taxonomie ? opgeslagen(taxonomie) : exam.taxonomie;
+        summary.textContent = questionSummary(readQuestions(), total, opslag);
+        normRegelEl.textContent = normRegel(velden?.norm() ?? normKeuze(exam), puntenNu());
+      };
+      const vragenGewijzigd = () => {
+        velden?.puntenGewijzigd();
+        refreshSummary();
+      };
+      /** Another taxonomie clears the levels, also of the attempts (M6 decision 69). */
+      const magTaxonomie = async (nu: TaxonomieKeuze) => {
+        const pogingen = isEdit ? Store.getResitsSync(exam.id, toetsYear) : [];
+        const alle = [readQuestions(), ...pogingen.map((r) => r.questions)].flat();
+        if (nu === taxonomie || !alle.some((q) => niveauVan(q, taxonomie))) return true;
+        return wisNiveaus(taxonomie, pogingen.length > 0);
       };
 
       wireSpinners(el);
-      const vakControls: VakControls | null =
-        vakField && !lockTopFields && !terug
-          ? wireVakField(el, withVak, {
-              others: outsideFamily,
-              groups: Store.getGroupsSync(toetsYear),
-              groepen: () => groepen?.read(),
-              fixed: scoredVakken(withVak, toetsYear, scored),
-              onChange: () => groepen?.refresh(),
-            })
-          : null;
-      const vakkenNow = () => vakControls?.read() ?? examVakken(withVak);
-      const groepen: GroepenControls | null = terug
+      // A new test has its fields in step 1.
+      const velden = terug
         ? null
-        : wireGroepen(el, withVak, {
+        : wireVelden(el, withVak, {
             year: toetsYear,
             others: outsideFamily,
-            scope: () => {
-              const vakken = vakkenNow();
-              return vakControls && !vakken.length ? null : { vakken };
-            },
+            vakField,
+            family: lockTopFields,
             scored,
-            locked: lockTopFields ? LOCKED_TITLE : null,
-            onChange: () => vakControls?.update(),
+            punten: puntenNu,
+            magTaxonomie,
+            onTaxonomie: (nu) => {
+              taxonomie = nu;
+              vragen?.zetTaxonomie(nu);
+              refreshSummary();
+            },
+            onNorm: refreshSummary,
           });
-      /** The chosen groups, and the number they give an exam without a Vak field. */
-      const groepenChange = (ids: string[] | undefined): Partial<Exam> => {
-        if (!ids || vakControls) return {};
-        const change = { vakken: examVakken(withVak), groepen: ids };
-        const { volgnummer } = renumberFor(
-          withVak,
-          change,
-          outsideFamily,
-          Store.getGroupsSync(toetsYear),
-        );
-        return { groepen: ids, volgnummer };
-      };
-      const wegingEl = el.querySelector<HTMLElement>('#f-eweging2');
-      const wegingSeEl = el.querySelector<HTMLElement>('#f-eweging-se2');
-      if (wegingEl && wegingSeEl) {
-        const diagNote = (diag: boolean) => {
-          el.querySelector<HTMLElement>('#f-diag-note')!.hidden = !diag;
-        };
-        if (lockTopFields) {
-          showLockedWegingSe(wegingSeEl, exam.type === 'pta');
-          diagNote(!!exam.diagnostic);
-        } else {
-          wireSoortKeuze(el, { weging: wegingEl, wegingSe: wegingSeEl, onChange: diagNote });
-          wirePeriode(el);
-        }
-      }
 
       // Decision 11: a max or soort change of a question that may have scores asks once.
       const openedIds = new Set(stored.map((q) => q.id));
@@ -371,122 +241,52 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         return changeOk;
       };
 
-      /** The lists for the onderwerpen, of the vakken that are chosen. */
-      let lijsten: { key: string; stand: Promise<OnderwerpStand> } | null = null;
       onModalCleanup(sluitOnderwerpKiezer, d);
       // After `wireSpinners`: the steppers in the table are the table's own.
       if (!total)
         vragen = wireVragen(el, questions, {
           mode,
+          taxonomie,
           hasScores,
           highest,
           mayChange,
-          onderwerpen: {
-            in: d.el,
-            jaarlagen: [String(exam.jaarlaag ?? '')],
-            periode: () => {
-              const nu = el.querySelector('.per-btn') ? chosenPeriode(el) : exam.periode;
-              return nu ? Number(nu) : null;
-            },
-            laad: (ids) => {
-              const vakken = vakkenNow();
-              const key = JSON.stringify(vakken);
-              if (lijsten?.key !== key) {
-                const stand = laadOnderwerpen(
-                  {
-                    sectie: withVak.subject ?? '',
-                    vakken,
-                    schoolsoorten: exam.schoolsoort ?? [],
-                    jaarlagen: [String(exam.jaarlaag ?? '')],
-                    schooljaar: toetsYear,
-                  },
-                  ids,
-                );
-                lijsten = { key, stand };
-                stand.catch(() => (lijsten = null));
-              }
-              return lijsten!.stand;
-            },
-            bijWijziging: (fn) =>
-              onModalSync('other', (ev) => {
-                if (!/^(eindtermen|leerlijn)\//.test(ev.relPath)) return;
-                lijsten = null;
-                fn();
-              }),
-          },
-          onChange: refreshSummary,
+          onderwerpen: onderwerpBron(d.el, withVak, toetsYear, {
+            vakken: () => velden?.vakken() ?? examVakken(withVak),
+            periode: () => (el.querySelector('.per-btn') ? chosenPeriode(el) : exam.periode),
+          }),
+          onChange: vragenGewijzigd,
         });
       refreshSummary();
       // A total exam: the steppers update the summary; no table to wire.
       const totalRow = el.querySelector<HTMLElement>('#f-total-points');
       for (const type of ['click', 'change', 'keyup'])
-        totalRow?.addEventListener(type, refreshSummary);
+        totalRow?.addEventListener(type, vragenGewijzigd);
 
-      const chosenObs = () =>
-        [...el.querySelectorAll<HTMLElement>('.obs-sel-btn.selected')].map(
-          (b) => b.dataset.obsId ?? '',
-        );
-      const countObs = () => {
-        const tab = d.el.querySelector('[data-tab="observaties"]');
-        if (tab) tab.textContent = obsTab(obsLocked ? obsBefore.length : chosenObs().length);
-      };
-      countObs();
-      const deselectedObs = new Set<string>();
       const hasAttempts = isEdit && !exam.parent_id && Store.examHasResits(exam.id, toetsYear);
-      el.querySelectorAll<HTMLElement>('.obs-sel-btn').forEach((btn) =>
-        btn.addEventListener('click', async () => {
-          const obsId = btn.dataset.obsId ?? '';
-          if (attemptsHaveScores) {
-            if (btn.classList.contains('selected')) {
-              const where = hasAttempts ? 'deze toets en al zijn pogingen' : 'deze toets';
-              const ok = await confirmDialog(
-                `Weet je zeker dat je deze observatie wilt verwijderen uit de toets? Alle geregistreerde indicaties van deze observatie voor ${where} worden verwijderd.`,
-                { okLabel: 'Verwijderen', danger: true },
-              );
-              if (!ok) return;
-              deselectedObs.add(obsId);
-            } else {
-              const ok = await confirmDialog(
-                'Er zijn al scores ingevoerd voor deze toets. Een toegevoegde observatie kan achteraf niet meer worden verwijderd. Wil je doorgaan?',
-                { okLabel: 'Doorgaan' },
-              );
-              if (!ok) return;
-              deselectedObs.delete(obsId);
-            }
-          }
-          const on = btn.classList.toggle('selected');
-          btn.setAttribute('aria-pressed', String(on));
-          countObs();
-        }),
-      );
+      const observaties = wireObservaties(el, obsPaneel, {
+        scores: attemptsHaveScores,
+        hasAttempts,
+        onCount: (n) => {
+          const tab = d.el.querySelector('[data-tab="observaties"]');
+          if (tab) tab.textContent = obsTab(n);
+        },
+      });
 
-      /** The form as it is now. */
-      const readForm = (): ExamForm => {
-        const { pta, diag } = chosenSoort(el);
-        return {
-          title: el.querySelector<HTMLInputElement>('#f-etitle2')?.value.trim() ?? exam.title,
-          n_term: spinnerValue(el.querySelector<HTMLElement>('#f-enterm2')),
-          soort: kindFields(diag, pta, spinnerValue(wegingEl)),
-          weging_se: spinnerValue(wegingSeEl),
-          periode: chosenPeriode(el),
-          obs: chosenObs(),
-          vakken: vakControls?.read(),
-          groepen: groepen?.read(),
-          questions: vragen?.read() ?? readTotalQuestions(el, questions),
-        };
-      };
-      const opened = readForm();
+      const opened = velden?.read();
+      const openedRest = { questions: readQuestions(), obs: observaties.read() };
       /** The exam as a save writes it. A new test: step 1 made the rest. */
-      const changed = (now: ExamForm): Exam =>
-        terug
-          ? { ...exam, questions: now.questions, obs_ids: now.obs }
-          : editedExam(exam, opened, now, {
-              nieuw: !isEdit,
-              family: lockTopFields,
-              offered: obsLocked ? null : availableObs.map((o) => o.id),
-              scope: () => ({ ...vakControls?.change(), ...groepenChange(now.groepen) }),
-            });
-      if (terug) naarStap1 = () => terug(changed(readForm()));
+      const changed = (): Exam => {
+        const rest = { questions: readQuestions(), obs: observaties.read() };
+        if (!velden || !opened) return { ...exam, questions: rest.questions, obs_ids: rest.obs };
+        const now: ExamForm = { ...velden.read(), ...rest };
+        return editedExam(exam, { ...opened, ...openedRest }, now, {
+          nieuw: !isEdit,
+          family: lockTopFields,
+          offered: obsPaneel.offered,
+          scope: () => velden.scope(now.groepen),
+        });
+      };
+      if (terug) naarStap1 = () => terug(changed());
       /** Says what is missing and shows where. */
       const missing = (text: string, tab: string, field: string) => {
         d.selectTab(tab);
@@ -500,69 +300,33 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         'click',
         () =>
           void runSave(saveBtn, async () => {
-            const now = readForm();
-            const incomplete = 'Vul alle velden in en zorg voor minstens één vraag.';
-            if (!now.questions.length) return missing(incomplete, 'vragen', '#f-addq');
-            if (!now.title || isNaN(now.n_term))
-              return missing(incomplete, 'gegevens', now.title ? '#f-enterm2 input' : '#f-etitle2');
-            if (vakControls && !now.vakken?.length)
-              return missing(VAK_MISSING, 'gegevens', '.vak-btn:enabled');
-            if (groepen && !lockTopFields && !groepen.ok())
-              return missing(GROEPEN_MISSING, 'gegevens', '.groepen-list input:enabled');
+            const vragenNu = readQuestions();
+            if (!vragenNu.length)
+              return missing(
+                'Vul alle velden in en zorg voor minstens één vraag.',
+                'vragen',
+                '#f-addq',
+              );
+            const mist = velden?.missing(velden.read());
+            if (mist) return missing(mist.text, 'gegevens', mist.field);
             // Decision 11: a changed maximum after scores asks first.
             if (
               total &&
               hasScores &&
-              totalMaximaChanged(questions, now.questions) &&
+              totalMaximaChanged(questions, vragenNu) &&
               !(await mayChange(questions[0]!))
             )
               return;
-            const original = changed(now);
-            const obs_ids = original.obs_ids ?? [];
-            // Decision 188: linked observaties get the test's missing vakken, after asking;
-            // written once the exam is saved (review 1.0 m10).
-            const widenObs = obsLocked
-              ? null
-              : await askMissingVakken({ ...withVak, ...original }, obs_ids);
-            if (!obsLocked && !widenObs) return;
-            const resits: Exam[] = hasAttempts ? Store.getResitsSync(exam.id, toetsYear) : [];
-            const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-            // Without a change the file stays as it is; an attempt that a failed save left behind
-            // still gets the observaties of its original.
-            const write =
-              !isEdit ||
-              !same(original, exam) ||
-              resits.some((r) => !same(resitObsIds(r.obs_ids ?? [], obs_ids), r.obs_ids ?? []));
-            // The first save that 1.3 cannot read makes it read-only for the school (M5 decision 107).
-            const nieuw = write ? newIn15(original, ...resits) : null;
-            if (nieuw && !(await vraagVoor15(`Deze toets heeft ${nieuw}.`))) return;
-            if (write && resits.length) {
-              // With attempts the family is saved at once (decision 5): the core checks every
-              // attempt keeps the original's observaties, then saves the attempts and the original
-              // last (resitObsIds can be repeated after a failure halfway).
-              await Store.saveExamFamily(
-                [
-                  ...resits.map((r) => ({
-                    ...r,
-                    obs_ids: resitObsIds(r.obs_ids ?? [], obs_ids),
-                    obs_from_parent: true,
-                  })),
-                  original,
-                ],
-                toetsYear,
-              );
-            } else if (write) {
-              await Store.upsertExam(original, toetsYear);
-            }
-            await widenObs?.();
-            // Last: it cannot be undone, and a refused save above must not have cost any indication
-            // (review 20 M2). Only what the exam had: ticked on and off again changes nothing (m1).
-            // The exam is saved: from here on a failure is reported and the dialog closes.
-            await removeObsIndications(
-              [...deselectedObs].filter((id) => obsBefore.includes(id)),
-              [exam, ...resits].map((e) => e.id),
-              toetsYear,
-            );
+            const saved = await slaToetsOp(changed(), {
+              year: toetsYear,
+              exam,
+              withVak,
+              isEdit,
+              hasAttempts,
+              obsLocked,
+              removedObs: observaties.removed,
+            });
+            if (!saved) return;
             d.close();
             toast('Toets opgeslagen.', 'success');
             if (afterSave) afterSave();

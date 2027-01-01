@@ -14,7 +14,7 @@ function setup(over: Partial<GridKeys> = {}) {
       lastQCol: 4,
       obsStart: 5,
       lastObsCol: 6,
-      gradeCol: 7,
+      gradeCols: [7],
       summaryIdx: 3,
       lastDataRow: 2,
     },

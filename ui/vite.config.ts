@@ -9,7 +9,7 @@ import { mockCsp } from './vite/csp.ts';
 import { mockEmojiFont } from './vite/emoji-font.ts';
 import { demoGuard } from './vite/demo-guard.ts';
 import { gradesWasm } from './vite/grades-wasm.ts';
-import { isMockMode } from './vite/modes.ts';
+import { beoordelingOpen, isMockMode } from './vite/modes.ts';
 import { mockFixtures } from './vite/mock-fixtures.ts';
 
 // "Over Maatwerk" shows the workspace version and the git build it came from,
@@ -51,9 +51,12 @@ export default defineConfig(({ mode }) => ({
   ],
   define: {
     __MAATWERK_VERSION__: JSON.stringify(version),
-    __MAATWERK_BUILD__: JSON.stringify(build),
+    __MAATWERK_BUILD__: JSON.stringify(
+      build + (beoordelingOpen(mode, process.env) ? '-beoordeling-open' : ''),
+    ),
     __MAATWERK_MOCK__: JSON.stringify(isMockMode(mode)),
     __MAATWERK_DEMO__: JSON.stringify(mode === 'demo'),
+    __MAATWERK_BEOORDELING__: JSON.stringify(beoordelingOpen(mode, process.env)),
   },
   server: {
     port: 1420,

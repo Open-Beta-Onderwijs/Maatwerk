@@ -258,6 +258,16 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-33** (1.6, M6.2) No number changed: write down from Maatwerk 1.5 the average, SE and trend of three leerlingen, the average, SD and onvoldoendes of two
       toetsen and one groep, and the RTTI percentages of one leerlingprofiel. Open a copy of the same folder in 1.6: all the same, and nothing asks
       "Heeft iedereen Maatwerk 1.6?". Toets bewerken has no new fields yet.
+- [ ] **M-TOE-34** (1.6, M6.3) An ordinary toets: open Toets bewerken, look at the greyed choices (Cesuur, OBIT, "Havo en vwo apart": they cannot be chosen,
+      also not with Tab and Enter) and choose Opslaan. The grades are the same. "N-term" stands before its field, also in Nieuwe toets and Nieuwe poging.
+- [ ] **M-TOE-35** (1.6, M6.3) Scores invoeren of an ordinary toets: enter scores, overwrite a grade, change the N-term with the buttons and with the arrow keys. All
+      as in 1.5; the number of onvoldoendes above the groep follows the N-term. "Scores exporteren naar CSV" gives the same columns as 1.5.
+- [ ] **M-TOE-36** (1.6, M6.3) Put a leerling in two groepen of one toets. In Scores invoeren a score typed in one row is in the other at once; undo changes both.
+      Overwrite the grade in the second row: it stands in both.
+- [ ] **M-GRP-7** (1.6, M6.3) Groep toevoegen, klas 4, Havo and Vwo: refused, with the mixes that are allowed. A groep that has this mix already can still be saved.
+- [ ] **M-TOE-37** (1.6, M6.3; **only the development build with the choices open, on a copy or a synthetic folder:** the first save of such a toets
+      raises the minimum version of the folder) A toets of a havo/vwo klas with Cesuur, "Havo en vwo apart" and OBIT: enter scores, open the bar with the
+      norm, change a percentage, overwrite only the vwo grade, close and open again.
 
 ## Observaties (M-OBS)
 

@@ -45,6 +45,8 @@ export interface ScoreGridOptions {
   onChange(changes: CellChange[], source: ChangeSource): void;
   onSelect?(row: number, col: number): void;
   onRender?(): void;
+  /** The editor closed, after its change was reported or without one. */
+  onEditEnd?(row: number, col: number): void;
   /** Runs before the grid's own key handling; return true when the key was handled. */
   onKeyDown?(event: KeyboardEvent, ctx: KeyContext): boolean;
 }
@@ -319,10 +321,12 @@ export function createScoreGrid(container: HTMLElement, options: ScoreGridOption
     if (!closed) return;
     const { row, col } = closed.pos;
     options.onChange([{ row, col, oldValue: valueAt(row, col), newValue: closed.text }], 'edit');
+    options.onEditEnd?.(row, col);
   }
 
   function cancelEditing(): void {
-    closeEditor();
+    const closed = closeEditor();
+    if (closed) options.onEditEnd?.(closed.pos.row, closed.pos.col);
   }
 
   // ── Changes ────────────────────────────────────────────────────────────────

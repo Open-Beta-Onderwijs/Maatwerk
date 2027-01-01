@@ -8,9 +8,9 @@
 import { categorieBadge } from './categories';
 import { countText, formatNTerm, formatNumber } from './format';
 import { calcResults, type RttiCategory } from './grades';
-import { rapportTotals } from './statistics';
+import { rapportNiveaus, rapportTotals } from './statistics';
 import { groupCountText, isPo } from './po';
-import type { Exam, Question } from './types';
+import type { Exam, OpgeslagenTaxonomie, Question } from './types';
 import { examCategorie, examVakken, groupsWithIds, vakSchool } from './vakken';
 
 const RTTI: readonly RttiCategory[] = ['R', 'T1', 'T2', 'I'];
@@ -42,9 +42,14 @@ export function pointTotals(questions: readonly Question[]): PointTotals {
 /**
  * "12 vragen · 41 punten · R: 3 (7%) · …": the footer of the question editor. The percentages are
  * of the normal points, whole, and need not add up to 100. A total exam (step 47) has no vragen or
- * RTTI: "28 punten (+4 bonus)", and its diagnostic points when it has any.
+ * RTTI: "28 punten (+4 bonus)", and its diagnostic points when it has any. With another taxonomie
+ * its levels, and none for Geen; the questions without a level are counted.
  */
-export function questionSummary(questions: readonly Question[], total = false): string {
+export function questionSummary(
+  questions: readonly Question[],
+  total = false,
+  taxonomie?: OpgeslagenTaxonomie,
+): string {
   const t = pointTotals(questions);
   const n = questions.length;
   const points = `${countText(t.normal, 'punt', 'punten')}${t.bonus > 0 ? ` (+${formatNumber(t.bonus)} bonus)` : ''}`;
@@ -54,8 +59,17 @@ export function questionSummary(questions: readonly Question[], total = false): 
       .map((q) => `${formatNumber(q.max_points)} diagnostisch`);
     return [points, ...diag].join(' · ');
   }
-  const cats = RTTI.map((c) => `${c}: ${formatNumber(t.byRtti[c])} (${t.share[c]}%)`);
-  return [`${n} ${n === 1 ? 'vraag' : 'vragen'}`, points, ...cats].join(' · ');
+  const cats = rapportNiveaus({ id: '', questions: [...questions], taxonomie }, {}).map(
+    (c) => `${c.niveau}: ${formatNumber(c.max)} (${c.share ?? 0}%)`,
+  );
+  const zonder =
+    taxonomie === 'geen' ? 0 : questions.filter((q) => !(taxonomie ? q.niveau : q.rtti)).length;
+  return [
+    `${n} ${n === 1 ? 'vraag' : 'vragen'}`,
+    points,
+    ...cats,
+    ...(zonder ? [`${countText(zonder, 'vraag', 'vragen')} zonder niveau`] : []),
+  ].join(' · ');
 }
 
 /** "3 vragen · 9 punten (+2 bonus)": the heading of an opgave; diagnostic points do not count. */

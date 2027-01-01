@@ -109,3 +109,23 @@ describe('score-writes golden (Store)', () => {
     expect(out).toEqual(goldenCase(golden, 'sequence').output);
   });
 });
+
+it('one of two marks is written on what a colleague saved meanwhile (M6.3 f)', async () => {
+  const { Store, api } = await openStore({ files: scenario(), subject: 'nat', bestuur: true });
+  const rel = `${YEAR}/scores/nat/2.json`;
+  const read = () => JSON.parse(api.peek(rel)!);
+  const havo = { cijfer: 7, berekend: 5.5 };
+  const vwo = { cijfer: 6, berekend: 4.8 };
+  const before = read();
+  api.externalWrite(rel, { ...before, overrides: { [E1]: { apart: { vwo } } } });
+  await Store.updateOverride!(
+    2,
+    E1,
+    (now: { apart: object }) => ({ apart: { ...now.apart, havo } }),
+    YEAR,
+  );
+  expect(read().overrides).toEqual({ [E1]: { apart: { havo, vwo } } });
+  expect(read().scores).toEqual(before.scores);
+  await Store.updateOverride!(2, E1, () => undefined, YEAR);
+  expect(read()).not.toHaveProperty('overrides');
+});

@@ -188,12 +188,11 @@ for later, without a milestone.
 
 ### Robustness and performance
 
-- _M6.3._ **A student in two groepen of one toets has two rows in Scores invoeren, and they do not follow each other (found 2026-12-31, M6.1; older than M6):**
-  own input refreshes only the row it was typed in (`ui/src/screens/scores/group-grid.ts`; the changes of a colleague do reach every row, through
-  `session.rowUpdaters`). Seen in the mock build: a score changed from 4 to 1 in the first groep; the second keeps 4 and the old grade. Typing 4 there
-  is **not saved** ("unchanged"), and overwriting the grade there stores the old computed grade beside it (`berekend`). In M6.3 (user,
-  2026-12-31, M6 decision 90): the app does not refuse it; both rows always show and use the same scores and overwritten grades, or one row is
-  greyed out with a message, whichever is simplest and reliable.
+- **`createGroupGrid` is one function of more than 500 lines (M6.3 n3):** `ui/src/screens/scores/group-grid.ts` holds saving, the changes of colleagues, cursors,
+  overwriting and the menu. Split it when it changes again.
+- **One damaged mark of two (M6.3 m2):** the windows show the whole norm as damaged, and choosing again starts both levels anew. The grade rules do keep the good
+  one. Only for a file that was damaged outside the app.
+- **The CSV of a toets with a student in two groepen (M6.3):** the rows "Alle groepen" count that student twice, as before.
 - **The first visit of Opdrachten and Instellingen (measured 2026-12-31, M6.1 j):** on a large folder 118 to 153 ms for Opdrachten (133 opdrachten with
   onderwerpen) and about 0,5 s for Instellingen as the admin; the budget is 100 ms. Later visits of Opdrachten are within it. Neither is profiled (`docs/perf.md`,
   "Onderwerpen and combinations").

@@ -7,9 +7,13 @@ import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import { runSave } from '../components/button';
-import { attemptCode } from '../domain/exam-info';
+import { keuzesOpen } from '../utils/beoordeling';
+import { attemptCode, pointTotals } from '../domain/exam-info';
 import { newIn15 } from '../domain/exam-version';
-import { formatNTerm, formatNumber } from '../domain/format';
+import { formatNumber } from '../domain/format';
+import { tweeCijfers } from '../domain/mix';
+import { nTermVeld, normKeuze, normVeld } from '../domain/norm-keuze';
+import { TAXONOMIEEN, taxonomieVan } from '../domain/taxonomie';
 import { blankQuestions, numbered } from '../domain/question-structure';
 import { testBadgeHtml } from '../components/test-badge';
 import type { Exam } from '../domain/types';
@@ -35,6 +39,9 @@ import {
   setNummering,
   wireNummering,
 } from './toets-edit-gegevens';
+import { NORM_BLOK, wireNormBlok } from './norm-blok';
+import { installKeuzeTips } from './keuze-tips';
+import { TAXONOMIE_VELD, VIA_ORIGINEEL, wireTaxonomie } from './taxonomie-keuze';
 import { showExamEditor } from './toets-edit';
 import { isTotalExam, totalMaxima, totalQuestions } from '../domain/total-exam';
 import { openExamOverviewModal } from './exam-overview';
@@ -74,6 +81,9 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
   const parentTotal = isTotalExam(parent);
   const parentMax = parentTotal ? totalMaxima(parent) : [0, 0, 0];
   const parentMode = parent.structureMode ?? 'roman';
+
+  const tax = taxonomieVan(parent);
+  const niveauNaam = tax && tax !== 'geen' ? `${TAXONOMIEEN[tax].naam}, ` : '';
 
   const fromOriginal = [
     `Jaarlaag <b>${esc(String(parent.jaarlaag))}</b>`,
@@ -119,15 +129,16 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
         ? ''
         : `<label class="attempt-overnemen">
       <input type="checkbox" id="f-resit-overnemen" aria-labelledby="f-resit-over-naam" aria-describedby="f-resit-over-uitleg" />
-      <span><span id="f-resit-over-naam">Vragen van het origineel overnemen</span><span class="muted" id="f-resit-over-uitleg">Met de punten, het type, RTTI, de onderwerpen en bonus / diagnostisch van elke vraag. Daarna kun je ze nog aanpassen.</span></span>
+      <span><span id="f-resit-over-naam">Vragen van het origineel overnemen</span><span class="muted" id="f-resit-over-uitleg">Met de punten, het type, ${niveauNaam}de onderwerpen en bonus / diagnostisch van elke vraag. Daarna kun je ze nog aanpassen.</span></span>
     </label>`
     }
     <div class="form-row exam-gegevens__rij">
       ${nummeringField(parentMode)}
       ${stepperField('Aantal vragen', 'f-resit-num', { value: parentTotal ? 10 : parent.questions.length, step: 1, min: 1, max: 40 })}
       ${stepperField('Puntentotaal', 'f-resit-total', { value: parentMax[0] || 30, step: 1, min: 1, max: 999 })}
-      ${stepperField('N-term', 'f-resit-nterm', { value: parent.n_term ?? 1, shown: formatNTerm(parent.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
     </div>
+    ${TAXONOMIE_VELD}
+    ${NORM_BLOK}
     ${lockedObsBlock(parent.obs_ids)}
     `,
     onShow: (el: HTMLElement) => {
@@ -169,7 +180,29 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
         };
         show('#f-resit-num', !total && !overnemen());
         show('#f-resit-total', total);
+        norm.refresh();
       };
+      wireTaxonomie(el, {
+        begin: tax,
+        open: keuzesOpen(),
+        slot: () => VIA_ORIGINEEL,
+      });
+      installKeuzeTips(el);
+      // The choice of the original to start with; this attempt may have another (M6 decision 77).
+      const norm = wireNormBlok(el, {
+        begin: normKeuze(parent, pointTotals(parent.questions).normal),
+        nTermId: 'f-resit-nterm',
+        open: keuzesOpen(),
+        niveaus: () => tweeCijfers(parent.schoolsoort ?? [], parent.jaarlaag),
+        punten: () =>
+          chosenNummering(el) === 'total'
+            ? spinnerValue(el.querySelector<HTMLElement>('#f-resit-total'))
+            : overnemen()
+              ? pointTotals(parent.questions).normal
+              : null,
+      });
+      for (const type of ['click', 'change', 'keyup'])
+        el.querySelector('#f-resit-total')!.addEventListener(type, norm.refresh);
       // A resit follows its original's numbering; the teacher may pick another (decision 99).
       wireNummering(el, showCount);
       let ownMode = chosenNummering(el);
@@ -196,11 +229,10 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
           toast('Vul een beschrijving in.', 'error');
           return;
         }
-        const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-resit-nterm'));
         const count = Math.round(spinnerValue(el.querySelector<HTMLElement>('#f-resit-num')));
         const points = spinnerValue(el.querySelector<HTMLElement>('#f-resit-total'));
         const mode = chosenNummering(el);
-        if (isNaN(nterm) || count < 1 || !(points >= 1)) {
+        if (count < 1 || !(points >= 1)) {
           toast('Vul alle velden in.', 'error');
           return;
         }
@@ -211,7 +243,8 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
           description,
           attempt: nextAttempt,
           parent_id: parent.id,
-          n_term: nterm,
+          n_term: nTermVeld(norm.read(), parent.n_term),
+          norm: normVeld(norm.read(), parent.norm),
           structureMode: mode,
           // F-12: the original's observaties, locked; changed through the original.
           obs_ids: [...(parent.obs_ids ?? [])],
@@ -222,7 +255,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
             ? structuredClone(parent.questions)
             : mode === 'total'
               ? totalQuestions(points, parentMax[1], parentMax[2])
-              : numbered(blankQuestions(count), mode),
+              : numbered(blankQuestions(count, tax ?? 'geen'), mode),
         };
         showExamEditor(resitExam, {
           year,
