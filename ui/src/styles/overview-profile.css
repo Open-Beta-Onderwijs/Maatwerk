@@ -117,7 +117,7 @@
 .pf-rtti-host > .ov-wissel {
   margin-bottom: 12px;
 }
-/* Two marks (M6.4, board 163 A): a light bar for the lower level, a full one for the higher. */
+/* Two marks (M6.4, board 163 A; no padding in %: that is of the whole graph, and moves the bars): a light bar for the lower level, a full one for the higher. */
 .pf-bar--laag,
 .pf-key--laag {
   border: 1.5px solid var(--k);
@@ -128,11 +128,10 @@
   flex-direction: row;
   align-items: flex-end;
   justify-content: center;
-  padding-inline: 5%;
 }
 .pf-bars__een {
   display: flex;
-  flex: 1;
+  flex: 0 1 45%;
   flex-direction: column;
   align-items: center;
   gap: 4px;
@@ -153,11 +152,12 @@
   justify-content: center;
   gap: 4px;
   min-width: 0;
-  padding: 3px 5% 0;
+  padding-top: 3px;
   container-type: inline-size;
 }
 .pf-bars__naam > span {
-  flex: 1;
+  flex: 0 1 45%;
+  min-width: 0;
   max-width: 34px;
   text-align: center;
 }

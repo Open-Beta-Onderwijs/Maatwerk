@@ -17,6 +17,7 @@ docs/archive/phase-1/PLAN.md
 tests/golden/
 # ARIA snapshots: written by Playwright (--update-snapshots), kept as it writes them.
 ui/e2e/aria.spec.ts-snapshots/
+ui/e2e/niveaus-aria.spec.ts-snapshots/
 ui/src/bridge/bindings.ts
 # Vendored third-party files, kept byte-for-byte.
 crates/maatwerk-core/assets/fonts/

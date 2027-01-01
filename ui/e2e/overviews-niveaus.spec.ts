@@ -239,3 +239,52 @@ test('the line with the onvoldoendes is as long as its card allows (M6 decisions
   await expect.poll(async () => (await stand()).map((s) => s.stap)).toEqual(['0', '0']);
   expect(errors).toEqual([]);
 });
+
+test('the leerlingprofiel: the bars stand above the badge of their toets', async ({ page }) => {
+  const LATER = `${ID}-later`;
+  await startToetsen(
+    page,
+    { norm: CESUUR },
+    KLASSEN,
+    (ids) => {
+      const recs = scores(ids);
+      recs[ids[0]!]!.scores![LATER] = { q1: 19, q2: 8 };
+      return recs;
+    },
+    // An ordinary toets beside the one with two marks.
+    {
+      id: LATER,
+      parent_id: undefined,
+      attempt: 1,
+      volgnummer: 309,
+      norm: undefined,
+    } as Partial<Exam> & {
+      id: string;
+    },
+  );
+  await screen(page, 'leerlingen');
+  await page
+    .locator('.s-card', { has: page.locator('.s-swap') })
+    .first()
+    .click();
+  const d = page.locator('.modal-profile');
+  await expect(d.locator('.pf-bars__slot')).toHaveCount(2);
+  await expect(d.locator('.pf-bars__een')).toHaveCount(2);
+  const midden = (sel: string) =>
+    d.locator(sel).evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return r.left + r.width / 2;
+      }),
+    );
+  for (const width of [1280, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [boven, onder] of [
+      ['.pf-bars__slot', '.pf-bars__badge'],
+      ['.pf-bars__een', '.pf-bars__naam > span'],
+    ] as const) {
+      const [a, b] = [await midden(boven), await midden(onder)];
+      a.forEach((x, i) => expect(Math.abs(x - b[i]!)).toBeLessThan(1));
+    }
+  }
+});
