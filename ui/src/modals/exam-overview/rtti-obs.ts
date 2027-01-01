@@ -67,10 +67,10 @@ export function rttiHtml(
 const groepNiveaus = (data: ExamOverviewData): Niveau[] =>
   markSets(data).flatMap((m) => m.niveau ?? []);
 
-/** The one that is shown: what was chosen, else the highest. */
+/** The one that is shown: what was chosen, else the lowest, so havo as everywhere (M6 decision 99). */
 const gekozenSet = (data: ExamOverviewData, niveau: Niveau | null): MarkSet | undefined => {
   const sets = markSets(data);
-  return sets.find((m) => m.niveau === niveau) ?? sets.at(-1);
+  return sets.find((m) => m.niveau === niveau) ?? sets[0];
 };
 
 const INGEDEELD = { label: 'Cijfer voor de indeling', tekst: 'Ingedeeld op het cijfer' };

@@ -66,17 +66,17 @@ test('the cijfergroepen go by the mark of the switch, also after a colleague sav
     wissel.getByRole('button', { name: 'Havo' }),
     wissel.getByRole('button', { name: 'Vwo' }),
   ];
-  await expect(vwo).toHaveAttribute('aria-pressed', 'true');
+  await expect(havo).toHaveAttribute('aria-pressed', 'true');
   const sizes = d.locator('.xo-gg__head .ov-legend');
+  await expect(sizes).toContainText('4–5 (0)');
+  await vwo.focus();
+  await page.keyboard.press('Enter');
+  await expect(vwo).toHaveAttribute('aria-pressed', 'true');
+  await expect(vwo).toBeFocused();
   // Vwo: 4,8 for 20 punten; the two of the havo class do not count.
   await expect(sizes).toContainText('4–5 (1)');
-  await havo.focus();
-  await page.keyboard.press('Enter');
-  await expect(havo).toHaveAttribute('aria-pressed', 'true');
-  await expect(havo).toBeFocused();
-  await expect(sizes).toContainText('4–5 (0)');
 
-  const rel = scoreFile(ids[3]!);
+  const rel = scoreFile(ids[1]!);
   const now = await readMockJson<ScoreRecord & { _meta?: { rev?: number } }>(page, rel);
   await withMock(page, (m, a) => m.externalWrite(a.rel, a.json), {
     rel,
@@ -87,7 +87,7 @@ test('the cijfergroepen go by the mark of the switch, also after a colleague sav
     },
   });
   await expect(sizes).toContainText('<4 (1)');
-  await expect(havo).toHaveAttribute('aria-pressed', 'true');
+  await expect(vwo).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Bloom has its own tab and six levels, Geen has none', async ({ page }) => {

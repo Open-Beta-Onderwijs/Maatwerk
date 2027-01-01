@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2027-01-01 (M6.4: a to g done, stopped before h)
+Last updated: 2027-01-01 (M6.4: a to g done and approved, h in progress)
 Branch: `step/M6.4-overviews`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -59,18 +59,19 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
 
 - **The SPDX check** (`tools/check-spdx.sh`) passes over the folder of the new ARIA snapshots too, as it did for the existing one: Playwright writes them.
 
-**In progress:** nothing.
+- **The stop before h** (M6 decision 99, 2027-01-01): the numbers note, the images, choices 14 to 30 and the snapshots below are approved; the choices may open.
+  With it every havo/vwo switch starts on havo (changes choice 8).
 
-**Next action: STOP.** Wait for the user's explicit OK on the numbers note, the images, choices 14 to 30 and the snapshots below. Then sub-task h in
-`PLAN.md`: open the choices, the warning before the first save, the entries of M6.4 in `docs/manual-test.md` (still to write), `/step-finish`.
+**In progress:** two points that the main session saw in the images, then h.
+
+**Next action:** sub-task h in `PLAN.md`: open the choices, the warning before the first save, the entries of M6.4 in `docs/manual-test.md`,
+`/step-finish` up to an open PR.
 
 The before/after images were temporary and are not in the repository; the main session has them.
 
-**Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
-
 **Choices by Claude in a and b** (1 to 12): answered by the user on 2027-01-01, M6 decision 97. Choices 1 and 10 change, the rest stays as built.
 
-**Choices by Claude from c on, provisional** (the user has not seen them; the advice is to keep them all). Number 13 is not used: it was the number of
+**Choices by Claude from c on**, approved by the user (M6 decision 99). Number 13 is not used: it was the number of
 another question to the user.
 
 14. Groepsoverzicht: the tab is always "Niveau-analyse", as on the board, also in a school with only RTTI.
@@ -96,13 +97,17 @@ another question to the user.
 30. "Rapport genereren" is greyed for a toets with a new choice, with the reason as tooltip ("Het rapport voor een toets met twee cijfers komt in een
     volgende versie."), as the other greyed items of that menu. A PO and an ordinary toets keep their rapport.
 
-**Snapshots, not yet approved by the user:**
+**Snapshots, approved by the user** (M6 decision 99):
 
 - `modal-groep-leerlingen.aria.yml`: the name of the tab, "RTTI-analyse" is now "Niveau-analyse" (choice 14).
 - `modal-overzicht-rtti-analyse.aria.yml`: the letter before every percentage in the verloop (decision 97).
 - New, 18 files in `ui/e2e/niveaus-aria.spec.ts-snapshots/`: with two marks the Toetsoverzicht (Resultaten, Cijferverdeling, Boxplot, RTTI-analyse), the
   Groepsoverzicht (Resultaten, Cijferverdeling, Boxplot), the jaarlaag overview, the leerlingprofiel (both tabs) and a card of a toets, groep,
   jaarlaag and leerling; with Bloom the Toetsoverzicht (Resultaten, Bloom-analyse), the Niveau-analyse of a groep and a card of a toets.
+
+**Snapshots changed after that approval, not yet seen by the user:**
+
+- `toets-twee-rtti-analyse.aria.yml`: "RTTI per cijfergroep" has Havo pressed in place of Vwo, with the group sizes of havo (M6 decision 99).
 
 **Open questions:** none that block the work.
 

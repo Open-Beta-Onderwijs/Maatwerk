@@ -227,7 +227,7 @@ describe('the charts with two marks', () => {
     );
   });
 
-  it('puts a student in the cijfergroep of the mark that is chosen, vwo first', async () => {
+  it('puts a student in the cijfergroep of the mark that is chosen, havo first', async () => {
     const d = await load();
     const groepen = (niveau: Niveau | null) => {
       const el = draw(rttiGradeGroupsHtml(d, 'rtti', niveau));
@@ -242,18 +242,20 @@ describe('the charts with two marks', () => {
       ['Havo false', 'Vwo true'],
       ['—', '50%', '—', '—', '—', '100%'],
     ];
-    expect(groepen(null)).toEqual(vwo);
-    expect(groepen('vwo')).toEqual(vwo);
-    expect(groepen('havo')).toEqual([
+    const havo = [
       ['Havo true', 'Vwo false'],
       ['—', '—', '50%', '—', '—', '100%'],
-    ]);
-    const obs = (niveau: Niveau) =>
+    ];
+    expect(groepen(null)).toEqual(havo);
+    expect(groepen('vwo')).toEqual(vwo);
+    expect(groepen('havo')).toEqual(havo);
+    const obs = (niveau: Niveau | null) =>
       [...draw(obsGradeGroupsHtml(d, niveau)).querySelectorAll('.ov-hist__n')].map(
         (n) => n.textContent,
       );
     expect(obs('vwo')).toEqual(['0', '1', '0', '0', '0', '0']);
     expect(obs('havo')).toEqual(['0', '0', '1', '0', '0', '0']);
+    expect(obs(null)).toEqual(obs('havo'));
   });
 });
 
@@ -290,6 +292,8 @@ describe('the Verzameloverzicht with two marks', () => {
     expect(rij.children[2]!.querySelector('.ov-dot')!.getAttribute('title')).toBe(
       'Herkansing (poging 2)',
     );
+    const ingedeeld = draw(obsGradeGroupsHtml(d, null)).querySelector('[aria-pressed="true"]')!;
+    expect(ingedeeld.textContent).toBe('Havo');
     expect(rij.children[4]!.querySelector('.ov-dot')).toBeNull();
     expect(el.querySelectorAll('thead .xo-col-dot')).toHaveLength(2);
     const breedte = (tr: Element) =>

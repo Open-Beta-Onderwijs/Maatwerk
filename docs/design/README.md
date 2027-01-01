@@ -585,7 +585,7 @@ counts only the students who get that mark.
 - Vraaganalyse: the colour is the level in the taxonomie of the toets; with Geen every bar in `--accent`, without a legend.
 - The tab is named after the taxonomie ("Bloom-analyse") and absent with Geen. The verloop has only the toetsen of that
   taxonomie and says how many others there are. Six levels: three cards per row.
-- "… per cijfergroep", here and in Observaties, has its own switch "Ingedeeld op het cijfer: Havo | Vwo", at first on the highest. A
+- "… per cijfergroep", here and in Observaties, has its own switch "Ingedeeld op het cijfer: Havo | Vwo", at first on havo (M6 decision 99). A
   background refresh keeps it, and the Stapgrootte.
 - Verzameloverzicht: per mark the attempt that counts for it, each with its own resit dot; Totaal, the levels and the observaties are
   of the attempt of the highest mark (decision 78).
