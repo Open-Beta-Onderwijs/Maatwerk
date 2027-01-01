@@ -46,9 +46,12 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
   the numbers in `ui/src/domain/cards.ts` and `cohorts.ts`. `data-krap-ruimte` on a card lets its width decide over the line; `data-krap-samen`
   gives both marks the same form. Tests beside the files and in `ui/e2e/cards-niveaus.spec.ts`. Design README 4.3, 4.4 and 4.7.
 
+- **f. The Rapport button** (the commit "Rapport genereren says"): `rapportLater` in `ui/src/utils/beoordeling.ts`, used in the ⋮ menu of a toets
+  (`ui/src/screens/exam-menu.ts`), the only place that opens a rapport. **M6.5 takes it out again**, with its tests.
+
 **In progress:** nothing.
 
-**Next action:** sub-task f, the Rapport button.
+**Next action:** sub-task g, e2e and ARIA snapshots.
 
 **Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
 
@@ -77,6 +80,8 @@ another question to the user.
 28. Toetsen: the line with the points per level has the letters of the taxonomie of the toets, with Geen it is not there; the tooltip names the
     cijferbepaling of the toets instead of an N-term that does not count.
 29. Toetsen: in a narrow card the line with the onvoldoendes is shortened before the number of leerlingen is cut off, on ordinary cards too.
+30. "Rapport genereren" is greyed for a toets with a new choice, with the reason as tooltip ("Het rapport voor een toets met twee cijfers komt in een
+    volgende versie."), as the other greyed items of that menu. A PO and an ordinary toets keep their rapport.
 
 **Snapshots, not yet approved by the user:**
 

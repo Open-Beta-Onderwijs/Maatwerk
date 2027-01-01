@@ -124,3 +124,22 @@ test('the line on a card is as long as the card allows, the same for both marks 
   // And back: a short line is no wider than its text, so the card decides.
   expect(await reeks(smal.reverse())).toEqual(['2', '1', '0']);
 });
+
+test('Rapport genereren says that the rapport comes later; an ordinary toets has it', async ({
+  page,
+}) => {
+  await start(page);
+  await toetsCard(page).getByRole('button', { name: 'Meer acties' }).click();
+  const item = page.getByRole('menuitem', { name: 'Rapport genereren' });
+  await expect(item).toHaveAttribute('aria-disabled', 'true');
+  await expect(item).toHaveAttribute(
+    'title',
+    'Het rapport voor een toets met twee cijfers komt in een volgende versie.',
+  );
+  await item.click({ force: true });
+  await expect(page.locator('.modal-pdf')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  const gewoon = page.locator(`.tcard[data-kind="solo"]:not([data-exam-card="${ID}"])`).first();
+  await gewoon.getByRole('button', { name: 'Meer acties' }).click();
+  await expect(item).not.toHaveAttribute('aria-disabled', 'true');
+});

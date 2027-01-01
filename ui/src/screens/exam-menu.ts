@@ -16,6 +16,7 @@ import {
 } from '../modals/herkansing';
 import { openOpdrachtenGenererenModal } from '../modals/opdrachten-genereren';
 import { openRapportModal } from '../modals/rapport';
+import { rapportLater } from '../utils/beoordeling';
 import { examObsIds } from '../domain/opdrachten';
 import { isPo } from '../domain/po';
 import type { Exam } from '../domain/types';
@@ -177,6 +178,7 @@ async function buildMenuItems(examId: string, kind: CardKind, year: string): Pro
       : {
           icon: ICONS.rapport,
           label: 'Rapport genereren',
+          disabled: rapportLater(exam),
           run: () => openRapportModal(examId, year),
         },
     {

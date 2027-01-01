@@ -5,7 +5,21 @@
 // greyed. A development build opens them with `MAATWERK_BEOORDELING=open` (vite/modes.ts); the e2e
 // tests open them in the mock build, which is never bundled into the app or the demo.
 
+import { isPo } from '../domain/po';
+import type { Exam } from '../domain/types';
+
 export const LATER = 'Komt in een volgende versie';
+
+/**
+ * Why there is no rapport yet for a toets with one of the new choices; null for any other. The
+ * rapport of 1.5 would show its niveaus and cijfers wrong; M6.5 makes it and takes this out.
+ */
+export const rapportLater = (
+  exam: Pick<Exam, 'kind' | 'norm' | 'taxonomie'> | undefined,
+): string | null =>
+  exam && !isPo(exam) && (exam.norm || exam.taxonomie)
+    ? `Het rapport voor een toets met ${exam.norm?.apart ? 'twee cijfers' : exam.norm ? 'deze cijferbepaling' : 'deze taxonomie'} komt in een volgende versie.`
+    : null;
 
 export const keuzesOpen = (): boolean =>
   __MAATWERK_BEOORDELING__ ||
