@@ -108,8 +108,8 @@ another question to the user.
 31. The question has the title, the first lines and the buttons of the one about 1.5: "Heeft iedereen Maatwerk 1.6?", Annuleren (has the focus), "Toch opslaan".
 32. It names what is new in the toets ("twee cijfers", "een andere cijferbepaling dan de N-term", "een andere taxonomie dan RTTI", "geen taxonomie")
     and what an older app shows of it: another cijfer, or no analysis per level.
-33. A last line says how to wait: "Wil je nog wachten? Annuleer en kies RTTI, N-term en Eén cijfer." Because a new toets for a havo/vwo class starts
-    with two marks by itself (M6 decision 68), a teacher can come to this question without having chosen anything new.
+33. A last line says how to wait: "Wil je nog wachten? Annuleer en kies RTTI, N-term en Eén cijfer." A new toets for a havo/vwo class starts with
+    two marks by itself, and that stays (M6 decision 100), so a teacher can come to this question without having chosen anything new.
 34. One question at most: when both the one about 1.5 and the one about 1.6 apply, only the one about 1.6.
 35. Never in the demo, as the one about 1.5: it has no colleagues and no other version.
 
