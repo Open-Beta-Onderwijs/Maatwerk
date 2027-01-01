@@ -28,7 +28,7 @@ const exam = (id: string, over: Partial<Exam> = {}): Exam =>
   }) as unknown as Exam;
 
 let exams: Record<string, Exam[]> = {};
-let made: [year: string, id: string, points: number][] = [];
+let made: [year: string, id: string, points: number | null, override?: object][] = [];
 const groups: Record<string, object[]> = {
   [VORIG]: [{ id: 'hv', schoolsoort: HV, student_ids: ['s1', 'p1'] }],
   [NU]: [{ id: 'v', schoolsoort: ['Vwo'], student_ids: ['s1', 'p1'] }],
@@ -45,9 +45,10 @@ vi.mock('../../store', () => ({
         : ['s1', 'p1'].map((id) => ({ id, stamklas: '4v' })),
     getGroupsSync: (yr: string) => groups[yr] ?? [],
     getStudentHistory: async () =>
-      made.map(([year, id, n]) => ({
+      made.map(([year, id, n, override]) => ({
         exam: { ...exams[year]!.find((e) => e.id === id)!, academic_year: year },
-        questionScores: { q: n },
+        questionScores: n === null ? {} : { q: n },
+        override,
       })),
     listYearsSync: () => [VORIG, NU],
     getExamsSync: (yr: string) => exams[yr] ?? [],
@@ -130,6 +131,48 @@ describe('the marks over the years', () => {
       ['een', 1],
       ['k', 1],
     ]);
+  });
+
+  it('a toets of which only the lower mark has a cijfer stays, with that one (review M6.4 M1)', async () => {
+    made = [
+      [VORIG, 'k', null, { apart: { havo: { cijfer: 6.5 } } }],
+      [NU, 'k', 20],
+    ];
+    const overschreven = await load();
+    // The vwo norm is damaged: only that mark is gone (M6 decision 75).
+    const stuk = { ...apart, apart: { ...apart.apart, vwo: { percentage: 'x', cijfer: 5.5 } } };
+    exams[VORIG] = [exam('k', { norm: stuk } as unknown as Partial<Exam>)];
+    made[0] = [VORIG, 'k', 20];
+    const beschadigd = await load();
+    for (const [d, cijfer] of [
+      [overschreven, 6.5],
+      [beschadigd, 5.5],
+    ] as const) {
+      for (const [t] of [d.counted, d.attempts]) {
+        expect([t!.exam.academic_year, t!.res.grade]).toEqual([VORIG, cijfer]);
+        expect(t!.cijfers).toMatchObject([{ niveau: 'havo', grade: cijfer }]);
+      }
+      const el = draw(barsHtml(d.counted, (y) => y));
+      expect(el.querySelectorAll('.pf-bar')).toHaveLength(2);
+      expect(el.querySelectorAll('.pf-bar--laag, .pf-bars__slot--twee, .pf-legend')).toHaveLength(
+        0,
+      );
+      expect(texts(el, '.pf-bars__naam')).toEqual(['havo', '']);
+    }
+    expect(barTip(beschadigd.counted[0]!).sub).toBe('Cijfer havo 5,5');
+  });
+
+  it('without a vwo cijfer the best poging for havo gives the levels', async () => {
+    exams[VORIG]!.push(
+      exam('h', { parent_id: 'k', attempt: 2, norm: apart } as unknown as Partial<Exam>),
+    );
+    made = [
+      [VORIG, 'k', null, { apart: { havo: { cijfer: 5 } } }],
+      [VORIG, 'h', null, { apart: { havo: { cijfer: 7 } } }],
+    ];
+    const d = await load();
+    expect(d.history.map((h) => h.exam.id)).toEqual(['h']);
+    expect(d.counted.map((t) => [t.exam.id, t.res.grade])).toEqual([['h', 7]]);
   });
 
   it('without a toets with two marks nothing differs', async () => {

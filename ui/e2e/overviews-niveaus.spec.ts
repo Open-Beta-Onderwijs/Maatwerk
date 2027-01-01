@@ -266,6 +266,23 @@ test('the jaarlaag overview: the line of a class never breaks within havo or vwo
   expect(gebroken).toBeGreaterThan(0);
 });
 
+test('the line under a name shortens the onvoldoendes, not the name of a class', async ({
+  page,
+}) => {
+  const klassen = KLASSEN.map((k, i) => ({ ...k, naam: `3 havo ${'ab'[i]}` }));
+  await startToetsen(page, { norm: CESUUR }, klassen, scores);
+  await screen(page, 'groepen');
+  await page.locator('[data-action="open-cohort"]').first().click();
+  const regel = page.locator('.modal-group-overview .dlg-subtitle');
+  await expect(regel).toHaveText(
+    /^Klassen .*3 havo a.* leerlingen · R havo: .+ · R vwo: .+ · SE: /,
+  );
+  await expect(regel).toContainText('3 havo b');
+  // The words of the three averages, and none of a name.
+  const woorden = ['havo', 'onvoldoende', 'vwo', 'onvoldoende', 'onvoldoende'];
+  await expect(regel.locator('.kort')).toHaveText(woorden);
+});
+
 test('the leerlingprofiel: the bars stand above the badge of their toets', async ({ page }) => {
   const LATER = `${ID}-later`;
   await startToetsen(

@@ -21,6 +21,7 @@ import { classVak } from '../../domain/category-sections';
 import type { TaxonomieMetNiveaus } from '../../domain/grades';
 import { taxonomieVoorop } from '../../domain/taxonomie';
 import type { Exam, Group, Niveau, Observatie, ScoreRecord, Student } from '../../domain/types';
+import { esc } from '../../utils/html';
 import { houdPassend, inkortbaar } from '../../utils/krap';
 import { applyStyleData } from '../../utils/style-data';
 import { installGradeTips } from '../../overview/tooltip';
@@ -213,17 +214,14 @@ async function openOverview(
   const nameOf = (s: Student) => fullName(s) as string;
   // "… · 22 leerlingen · 2 onvoldoende (9%)" once the numbers are in (user, 2026-12-11).
   let docent = '…';
-  const subtitle = () => {
-    const fails = model ? failsSummary(model) : '';
-    return (
-      `${cohort ? `Klassen ${scope.classes.map((g) => g.name).join(', ')}` : docent} · ` +
-      `${studentCount(students.length)}${fails ? ` · ${fails}` : ''}`
-    );
-  };
+  const subtitle = () =>
+    `${cohort ? `Klassen ${scope.classes.map((g) => g.name).join(', ')}` : docent} · ${studentCount(students.length)}`;
   const showSubtitle = () => {
     const sub = dialog.el.querySelector('.dlg-subtitle');
     if (!sub) return;
-    sub.innerHTML = `<div data-krap="0">${inkortbaar(subtitle())}</div>`;
+    const fails = model ? failsSummary(model) : '';
+    // Only the onvoldoendes get shorter: a "havo" in the name of a class or a docent stays.
+    sub.innerHTML = `<div data-krap="0">${esc(subtitle())}${fails ? ` · ${inkortbaar(fails)}` : ''}</div>`;
     houdPassend(sub);
   };
   // The class of each row, for the jaarlaag overview (set when the model is built).

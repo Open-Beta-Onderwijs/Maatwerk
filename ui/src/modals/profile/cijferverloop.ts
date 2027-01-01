@@ -7,7 +7,7 @@
 // "Ten opzichte van het toetsgemiddelde" (a school year, or the SE of all years): per test a 1-10 track with the test
 // average (◇) and its ±1 SD band, the student's dot and a green or red line between them.
 // A toets with two marks has two bars, a light one for the lower level and a full one (M6 decision 62, board
-// 163 A), and a row per mark.
+// 163 A), and a row per mark. When only one of the two has a grade: one full bar, with its level.
 // "Gemiddeld cijfer per jaar": the same per school year (and the examendossier) against the
 // jaarlaag.
 
@@ -75,6 +75,8 @@ export function barTip(t: ProfileTest): TipContent {
   return { head, sub: `Cijfer ${g}${se}`, obs: null };
 }
 
+const twee = (t: ProfileTest): boolean => (t.cijfers?.length ?? 0) > 1;
+
 /** "havo 6,9 · vwo 5,5"; the attempt of a mark when it is another one than that of the bar. */
 const cijfersTip = (t: ProfileTest): string =>
   t
@@ -91,7 +93,7 @@ const examBadgeText = (t: ProfileTest) => {
 
 /** What the light and the full bars are, when a toets has two marks. */
 function cijfersLegend(tests: readonly ProfileTest[]): string {
-  const paren = tests.flatMap((t) => (t.cijfers ? [t.cijfers.map((c) => c.niveau)] : []));
+  const paren = tests.flatMap((t) => (twee(t) ? [t.cijfers!.map((c) => c.niveau)] : []));
   if (!paren.length) return '';
   const naam = (i: number, anders: string) => {
     const namen = new Set(paren.map((p) => p[i]!));
@@ -134,18 +136,18 @@ export function barsHtml(tests: ProfileTest[], yearLabel: (yr: string) => string
       const staaf = (g: number, laag = false) =>
         `<span class="pf-bars__v"${diag ? '' : ` data-color="${gradeTextColor(g)}"`}>${formatGrade(g)}</span>` +
         `<div class="pf-bar ${kindClass(testKind(t.exam))}${laag ? ' pf-bar--laag' : ''}" data-h="${barH(g)}px"></div>`;
-      const inhoud = t.cijfers
-        ? t.cijfers
-            .map((c, k) => `<div class="pf-bars__een">${staaf(c.grade, k === 0)}</div>`)
+      const inhoud = twee(t)
+        ? t
+            .cijfers!.map((c, k) => `<div class="pf-bars__een">${staaf(c.grade, k === 0)}</div>`)
             .join('')
         : staaf(t.res.grade!);
-      return `<div class="pf-bars__slot${t.cijfers ? ' pf-bars__slot--twee' : ''}" data-tip="b${i}"${i >= n - 2 ? ' data-tip-align="right"' : ''} tabindex="0">${inhoud}</div>`;
+      return `<div class="pf-bars__slot${twee(t) ? ' pf-bars__slot--twee' : ''}" data-tip="b${i}"${i >= n - 2 ? ' data-tip-align="right"' : ''} tabindex="0">${inhoud}</div>`;
     })
     .join('');
   const badges = tests
     .map((t) => `<div class="pf-bars__badge">${examBadgeHtml(t.exam, t.exam.title)}</div>`)
     .join('');
-  // Under each of two bars its level; short where the toetsen stand close together.
+  // Under each bar of a toets with two marks its level; short where the toetsen stand close together.
   const namen = tests.some((t) => t.cijfers)
     ? `<div class="pf-bars__namen">${tests
         .map(

@@ -1184,9 +1184,10 @@ onderwerpen laden…" (only with suggestions). Every change saves at once.
   one that is there in part says what still comes in, one with a name that is taken is not ticked at first.
 - "Onderwerp wijzigen": Naam, Staat onder and, for an own domein, "Bereidt voor op" (optional).
 - "Heeft iedereen Maatwerk 1.5?": before the save that makes older apps read-only for the whole school (M5 decision 107).
-- "Heeft iedereen Maatwerk 1.6?": the same before the first save of a toets with another taxonomie or cijferbepaling, or with two marks (M6
-  decisions 70 and 87). It also says what an older app shows of this toets, and how to wait. Never both questions at one save; never in the demo.
   Annuleren has the focus and writes nothing.
+- "Heeft iedereen Maatwerk 1.6?": the same before the first save of a toets with another taxonomie or cijferbepaling, or with two marks (M6
+  decisions 70 and 87). It also says what an older app shows of this toets, and how to wait. Annuleren has the focus and writes nothing. Never both
+  questions at one save; never in the demo.
 - Verwijderen says what happens: in use, to the archive; else deleted.
 
 With two programmes side by side the choices of a place name the programme and its klassen.

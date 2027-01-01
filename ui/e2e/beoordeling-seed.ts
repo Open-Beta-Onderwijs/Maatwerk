@@ -27,6 +27,8 @@ export interface Klas {
   soort: string[];
   /** Indexes in the list of students. */
   wie: number[];
+  /** "Klas 1", "Klas 2" without it. */
+  naam?: string;
 }
 
 /** Logs in on Toetsen, with the toets as `change` makes it, taken by these classes; the students' ids. */
@@ -51,10 +53,10 @@ export async function startToetsen(
   const school = await readMockJson<{ secties: Record<string, object> }>(page, 'school.json');
   // One toets for a mixed class and a vwo class: the sectie combines the two (M3 decision 62).
   const combinaties = { schoolsoorten: [HV], vakken: [] };
-  const klas = ({ soort, wie }: Klas, i: number) => ({
+  const klas = ({ soort, wie, naam }: Klas, i: number) => ({
     ...nat,
     id: `k${i + 1}`,
-    name: `Klas ${i + 1}`,
+    name: naam ?? `Klas ${i + 1}`,
     jaarlaag: '3',
     schoolsoort: soort,
     docenten: [TEACHER],

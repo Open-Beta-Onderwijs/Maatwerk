@@ -61,10 +61,10 @@ interface Cijfer {
 
 export interface ProfileTest extends HistoryEntry {
   exam: YearExam;
-  /** The grade is the student's own mark; of two the highest one. */
+  /** The grade is the student's own mark; of two the highest one that has a grade. */
   res: Results;
   bouw: Bouw | null;
-  /** Both marks, the lower first, of a student who gets two. */
+  /** The marks with a grade, the lower first, of a student who gets two: both, or the only one there is. */
   cijfers?: Cijfer[];
 }
 
@@ -149,34 +149,48 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
   // make still leads to its original (decision 223, ultrareview 1.0 U7).
   const allExams = examsOf(Store.listYearsSync() as string[]);
   const marks = marksPerEntry(raw, student, allExams);
-  // Which attempt counts is per mark: one may count for havo and another for vwo.
-  const bestFor = (of: (toets: Niveau[]) => Niveau | undefined): HistoryEntry[] => {
-    const list = raw.map((h, i) => ({ ...h, niveau: of(marks[i]!.toets) }));
-    const plek = new Map(list.map((h, i) => [h, raw[i]!]));
-    return resolveBestAttempts(list, allExams).map((h) => plek.get(h)!);
-  };
-  const history = bestFor((toets) => toets.at(-1));
-  const marksOf = new Map(raw.map((h, i) => [h, marks[i]!]));
   const resAt = (h: HistoryEntry, niveau: Niveau | undefined): Results => {
     const res = calcResults(h.exam, h.questionScores, h.override, h.po) as Results;
     return niveau ? { ...res, ...cijferAt(res, niveau) } : res;
   };
+  const origineel = originals(allExams);
+  // Of two marks one may have no grade at all: only the other overwritten, or a damaged norm (M6 decision 75).
+  const metCijfer = new Map<YearExam, Set<Niveau>>();
+  raw.forEach((h, i) => {
+    const { toets } = marks[i]!;
+    if (toets.length < 2) return;
+    const head = origineel(h.exam);
+    const met = metCijfer.get(head) ?? new Set();
+    for (const n of toets) if (resAt(h, n).grade !== null) met.add(n);
+    metCijfer.set(head, met);
+  });
+  const hoogste = (h: HistoryEntry, toets: Niveau[]): Niveau | undefined =>
+    toets.filter((n) => metCijfer.get(origineel(h.exam))?.has(n)).at(-1) ?? toets.at(-1);
+  // Which attempt counts is per mark: one may count for havo and another for vwo.
+  const bestFor = (
+    of: (toets: Niveau[], h: HistoryEntry) => Niveau | undefined,
+  ): HistoryEntry[] => {
+    const list = raw.map((h, i) => ({ ...h, niveau: of(marks[i]!.toets, h) }));
+    const plek = new Map(list.map((h, i) => [h, raw[i]!]));
+    return resolveBestAttempts(list, allExams).map((h) => plek.get(h)!);
+  };
+  const history = bestFor((toets, h) => hoogste(h, toets));
+  const marksOf = new Map(raw.map((h, i) => [h, marks[i]!]));
   const cijferVan = (h: HistoryEntry, niveau: Niveau): Cijfer[] => {
     const { grade } = resAt(h, niveau);
     return grade === null ? [] : [{ niveau, grade, exam: h.exam }];
   };
   const entry = (h: HistoryEntry, niveaus: Niveau[], cijfers: Cijfer[]): ProfileTest => ({
     ...h,
-    res: resAt(h, niveaus.at(-1)),
+    res: resAt(h, cijfers.at(-1)?.niveau ?? niveaus.at(-1)),
     bouw: toetsBouw(studentId, h.exam),
-    ...(cijfers.length > 1 ? { cijfers } : {}),
+    ...(cijfers.length ? { cijfers } : {}),
   });
   // Only what is shown gets the order of the groepsoverzicht: `history` keeps its own, as the numbers
   // and the jaarlaag of a year are made from it.
   const shown = (tests: ProfileTest[]) => inOrder(tests.filter(graded), allExams);
   const laag = marks.some((m) => m.toets.length > 1) ? bestFor((toets) => toets[0]) : history;
   // Both lists have one entry per toets, but a tie in the order may stand the other way round.
-  const origineel = originals(allExams);
   const laagVan = new Map(laag.map((h) => [origineel(h.exam), h]));
   const counted = shown(
     history.map((h) => {
@@ -242,7 +256,10 @@ export async function examStats(year: string, exam: Exam, niveau?: Niveau): Prom
   return (atNiveau(n?.perNiveau, niveau) ?? n)?.stats ?? null;
 }
 
-/** The level of a student with one average in a school year, as the core takes it (M6 decision 82). */
+/**
+ * The level of a student with one average in a school year, as the core takes it (M6 decision 82). Which classes
+ * count is the rule of `Levels::new` and `Levels::of_year` (maatwerk-core, `numbers/niveaus.rs`): change both.
+ */
 function jaarNiveau(student: Student, year: string): Niveau | undefined {
   const exams = Store.getExamsSync(year) as Exam[];
   const perExam = exams.map(examVakken);

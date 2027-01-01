@@ -171,6 +171,8 @@
     clip-path: inset(50%);
   }
   .pf-bars__naam .kort::after {
+    /* Safari before 17.4 does not know the slash and takes this one. */
+    content: attr(data-kort);
     content: attr(data-kort) / '';
   }
 }
