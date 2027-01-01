@@ -117,6 +117,7 @@ next number, date, "user" or "Claude (tell the user)".
 | 98  | (2027-01-01) **One rule for "onvoldoende(s)", also on the fading cards** of Leerlingen, Groepen and Toetsen with havo or vwo in front: in full when it fits, else "onv.", else also "h" and "v", by the width of the card. This replaces the part of decision 63 that always had "onv." there; the fade and the still cards of reduced motion stand                                                                                                                                                                                                                                                                                                                                                                                                                                         | user                                                                                 |
 | 99  | (2027-01-01) **M6.4 is approved, and the new choices may open** (the stop before h): the numbers of `docs/notes/M6.4-numbers.md`, the images, the choices 14 to 30 in the STATE of M6.4, the 18 new ARIA snapshots and the 2 changed ones (`modal-groep-leerlingen`, `modal-overzicht-rtti-analyse`). Decision 66 is carried out; the branch may be pushed and the PR opened. **One change: a havo/vwo switch starts on havo everywhere.** That changes choice 8 of decision 97: the cijfergroepen of the Toetsoverzicht and the Observaties, there and in the Verzameloverzicht, started on vwo; the Groepsoverzicht did start on havo (choice 16). "0 onvoldoende" on groepen and "0 onvoldoendes" on toetsen stay as they are. Both differences from the boards stay (choices 22 and 26) | user                                                                                 |
 | 100 | (2027-01-01) **Two marks by default stays** for a new toets of a mixed havo/vwo class (decision 68), also though "Heeft iedereen Maatwerk 1.6?" can then come without a new choice by the teacher                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | user                                                                                 |
+| 101 | (2027-01-01) **The rest of M6.4 is approved:** the choices 31 to 35 (the question "Heeft iedereen Maatwerk 1.6?") with its Dutch text, and the four snapshots that changed after decision 99: `toets-twee-rtti-analyse`, `modal-toets-new`, `modal-toets-edit` and `modal-herkansing`. M6.5 may start before the pull request of M6.4 is merged and before its CI is done. Recorded on the branch of M6.5, so that the CI of M6.4 does not start again                                                                                                                                                                                                                                                                                                                                      | user                                                                                 |
 
 ## 2. Working rules
 
@@ -137,13 +138,13 @@ next number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step | Title                                                 | Size | Status  |
-| ---- | ----------------------------------------------------- | ---- | ------- |
-| M6.1 | Maintenance                                           | L    | done    |
-| M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | done    |
-| M6.3 | Toets windows and Scores invoeren                     | L    | done    |
-| M6.4 | Overviews, leerlingprofiel and cards                  | L    | done    |
-| M6.5 | Taxonomieën, rapport and release 1.6.0                | L    | planned |
+| Step | Title                                                 | Size | Status        |
+| ---- | ----------------------------------------------------- | ---- | ------------- |
+| M6.1 | Maintenance                                           | L    | done          |
+| M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | done          |
+| M6.3 | Toets windows and Scores invoeren                     | L    | done          |
+| M6.4 | Overviews, leerlingprofiel and cards                  | L    | done, PR open |
+| M6.5 | Taxonomieën, rapport and release 1.6.0                | L    | in progress   |
 
 ## 4. Steps
 
