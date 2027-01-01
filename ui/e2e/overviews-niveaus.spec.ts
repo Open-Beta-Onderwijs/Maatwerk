@@ -6,6 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { Exam, ScoreRecord } from '../src/domain/types';
 import { CESUUR, EXAM, HV, ID, scoreFile, startToetsen, VRAGEN } from './beoordeling-seed';
 import { readMockJson, watchErrors, withMock } from './helpers';
+import { screen } from './views';
 
 const KLASSEN = [
   { soort: HV, wie: [0, 1, 2] },
@@ -150,4 +151,49 @@ test('the Verzameloverzicht has the attempt that counts per mark', async ({ page
   );
   await expect(rij.locator('td').nth(4)).toHaveText('4,8');
   await expect(d.locator('.xo-table .ov-dot')).toHaveCount(1);
+});
+
+test('the groepsoverzicht: the switch changes the cijfers, both averages stay', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const ids = await startToetsen(page, { norm: CESUUR }, KLASSEN, scores);
+  await screen(page, 'groepen');
+  await page.getByRole('button', { name: 'Klas 1', exact: true }).click();
+  const d = page.locator('.modal-group-overview');
+  const rij = d.locator('.ov-row', { has: page.locator(`[data-id="${ids[0]}"]`) });
+  // 20 punten: 5,5 and 4,8, with this one toets also the averages.
+  await expect(rij.locator('.gl-cell')).toHaveText('5,5');
+  await expect(rij.locator('.ov-col-jaar').first()).toHaveText('5,5');
+  await expect(rij.locator('.ov-col-jaar').nth(1)).toHaveText('4,8');
+  const vwo = d.getByRole('group', { name: 'Welk cijfer' }).getByRole('button', { name: 'Vwo' });
+  await vwo.focus();
+  await page.keyboard.press('Enter');
+  await expect(vwo).toBeFocused();
+  await expect(rij.locator('.gl-cell')).toHaveText('4,8');
+  await expect(rij.locator('.ov-col-jaar').first()).toHaveText('5,5');
+  const past = () => d.locator('.dlg-body').evaluate((e) => e.scrollWidth <= e.clientWidth);
+  expect(await past()).toBe(true);
+  // The choice holds on the next tab, and where it does nothing it is not there.
+  await d.locator('[data-tab="cijferverdeling"]').click();
+  await expect(d.locator('#gl-tab-cijferverdeling')).toContainText('· vwo');
+  await d.locator('[data-tab="rtti"]').click();
+  await expect(vwo).toHaveCount(0);
+  await d.locator('[data-tab="resultaten"]').click();
+
+  // After a save of a colleague it is still vwo.
+  const rel = scoreFile(ids[0]!);
+  const now = await readMockJson<ScoreRecord & { _meta?: { rev?: number } }>(page, rel);
+  await withMock(page, (m, a) => m.externalWrite(a.rel, a.json), {
+    rel,
+    json: {
+      ...now,
+      scores: { [ID]: { q1: 20, q2: 20 } },
+      _meta: { ...now._meta, rev: (now._meta?.rev ?? 0) + 1 },
+    },
+  });
+  await expect(rij.locator('.gl-cell')).toHaveText('10,0');
+  await expect(vwo).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
 });

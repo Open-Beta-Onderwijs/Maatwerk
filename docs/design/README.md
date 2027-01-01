@@ -502,12 +502,23 @@ lazy-loaded with placeholders (3.4):
 2. **Cijferverdeling:** a card per test, three per row: badge and title, "gem. ... onvoldoende" on
    its own line, histogram with 1 point (3.10).
 3. **Boxplot:** a row per test in its type colour, students as dots (3.10).
-4. **RTTI-analyse:** RTTI-verloop over the year (3.10), then an RTTI card per test (PO's
+4. **Niveau-analyse** (until 1.5 RTTI-analyse): RTTI-verloop over the year (3.10), then an RTTI card per test (PO's
    skipped), two per row.
 5. **Observaties:** table: observatie (alphabetical; icon and name) × test and PO badges; cell
    "n (p%)" (students, percentage of the group) with an accent tint by intensity; empty when the
    observatie's toetstype does not fit the test; "—" for none. Last column Totaal: times given
    this year. PO observaties count every member of the projectgroep.
+
+**Two levels and other taxonomieën** (M6.4, board 161 C, M6 decisions 50 to 54, 62, 78 and 81 to 84), also in the jaarlaag
+overview. Only for classes of two levels with a toets with two marks; else nothing differs.
+
+- "Cijfers Havo | Vwo" in the header, at first on havo, on the tabs Resultaten, Cijferverdeling and Boxplot. The cijfers, the trend
+  arrow and the graphs are of that level; the name of it stands under the badge, or after the title. A refresh keeps it.
+- JAAR always has both averages, "gem." above "Havo" and "Vwo"; the line under the name has the onvoldoendes of both.
+- A mark that a student does not get is an empty cell in `--surface-2` with the reason as tooltip. The one average of a havo student
+  in a jaarlaag of havo and vwo counts in both columns (decision 84); in the one of vwo it is muted, with a tooltip.
+- The levels and the observaties are of the attempt of the highest mark (decision 78).
+- Niveau-analyse: with toetsen of more taxonomieën the switch of 3.10; the note says where the others are, and which toetsen have none.
 
 ### 4.6 Exam overview modal (F-11, board 46)
 

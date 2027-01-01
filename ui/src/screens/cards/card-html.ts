@@ -26,6 +26,7 @@ import {
   shownTextColor,
 } from '../../domain/grade-colors';
 import { failCount, type Histogram, type Stats } from '../../domain/statistics';
+import type { Niveau } from '../../domain/types';
 import { miniBars, miniHistHtml } from './mini-hist';
 import { esc } from '../../utils/html';
 
@@ -38,12 +39,15 @@ const ARROW = `<svg class="trend-arrow" width="16" height="16" viewBox="0 0 24 2
   stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
   role="img" aria-label="LABEL"><path d="M4 12h15M13 6l6 6-6 6"/></svg>`;
 
-/** The trend arrow (spec 2.4): rotated and coloured by level, labelled. */
-export function trendArrowHtml(level: keyof typeof TREND_WORDS): string {
-  return ARROW.replace('LABEL', `Trend: ${TREND_WORDS[level]}`).replace(
-    'class="trend-arrow"',
-    `class="trend-arrow trend-arrow--${level}"`,
-  );
+/** The trend arrow (spec 2.4): rotated and coloured by level, labelled; `niveau`: of which of two marks. */
+export function trendArrowHtml(
+  level: keyof typeof TREND_WORDS,
+  niveau: Niveau | null = null,
+): string {
+  return ARROW.replace(
+    'LABEL',
+    `Trend${niveau ? ` ${niveau}` : ''}: ${TREND_WORDS[level]}`,
+  ).replace('class="trend-arrow"', `class="trend-arrow trend-arrow--${level}"`);
 }
 
 function gradeB(g: number): string {

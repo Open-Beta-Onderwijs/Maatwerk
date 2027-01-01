@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The group overview modal (F-10; design spec 4.5, board 45; PLAN-2 decisions 27-34): five tabs
-// over the whole school year (Resultaten, Cijferverdeling, Boxplot, RTTI-analyse, Observaties),
+// over the whole school year (Resultaten, Cijferverdeling, Boxplot, Niveau-analyse, Observaties),
 // each rendered when first opened; placeholders while the scores load. R-05: was
 // modals/groep-leerlingen.js. The jaarlaag overview (step 53b, decision 162) is the same modal
 // over every class of a cohort, the classes told apart in Resultaten, Boxplot and Observaties.
@@ -17,17 +17,28 @@ import {
 } from '../../shell/modals';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import type { VakNumbers } from '../../domain/numbers';
-import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';
+import { classVak } from '../../domain/category-sections';
+import type { TaxonomieMetNiveaus } from '../../domain/grades';
+import { taxonomieVoorop } from '../../domain/taxonomie';
+import type { Exam, Group, Niveau, Observatie, ScoreRecord, Student } from '../../domain/types';
 import { applyStyleData } from '../../utils/style-data';
 import { installGradeTips } from '../../overview/tooltip';
 import { emptyHtml, LOAD_FAILED, studentCount } from '../../overview/common';
+import { focusWissel, gekozenWissel, niveauWisselHtml } from '../../overview/wissel';
+import { attemptMarks } from '../../screens/scores/roster';
 import { vakNumbers } from '../../services/vak-numbers';
 import { Store } from '../../store';
 import { openProfielModal } from '../profile';
 import { boxHtml, rttiHtml, verdelingHtml } from './charts';
-import { buildGroupModel, failsSummary, graphModel, type GroupModel } from './model';
+import { buildGroupModel, columnNiveau, failsSummary, graphModel, type GroupModel } from './model';
 import { fitHeat, observatiesHtml } from './observaties';
-import { boxBlocksHtml, obsPerClassHtml, wireBoxBlocks, type ClassSection } from './jaarlaag';
+import {
+  boxBlocksHtml,
+  obsPerClassHtml,
+  openBoxBlocks,
+  wireBoxBlocks,
+  type ClassSection,
+} from './jaarlaag';
 import { cohortsOf, type Cohort } from '../../domain/cohorts';
 import { cellTip, resultatenHtml } from './resultaten';
 import { compareStudents, fullName } from '../../domain/ids';
@@ -39,7 +50,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'resultaten', label: 'Resultaten' },
   { id: 'cijferverdeling', label: 'Cijferverdeling' },
   { id: 'boxplot', label: 'Boxplot' },
-  { id: 'rtti', label: 'RTTI-analyse' },
+  { id: 'rtti', label: 'Niveau-analyse' },
   { id: 'observaties', label: 'Observaties' },
 ];
 
@@ -72,6 +83,15 @@ async function loadUsers(): Promise<Person[]> {
 
 type SchoolGroup = Group & { schoolsoort?: string[]; docenten?: string[] };
 
+/** What the teacher chose in the window; a refresh keeps it. */
+interface Keuzes {
+  niveau: Niveau | null;
+  taxonomie: TaxonomieMetNiveaus | null;
+}
+
+/** The tabs with grades: only there the switch between two marks does something. */
+const CIJFER_TABS = new Set<TabId>(['resultaten', 'cijferverdeling', 'boxplot']);
+
 /** What the modal shows: one group, or the classes of a cohort (the jaarlaag overview). */
 interface Scope {
   /** The model's group: the group itself, or the cohort's first class over all its students. */
@@ -80,7 +100,7 @@ interface Scope {
   classes: SchoolGroup[];
   cohort: Cohort<SchoolGroup> | null;
   students: Student[];
-  reopen: (tab: TabId, data?: GroupData) => Promise<void>;
+  reopen: (tab: TabId, keuzes: Keuzes, data?: GroupData) => Promise<void>;
 }
 
 function placeholder(tab: TabId, n: number): string {
@@ -119,6 +139,7 @@ export async function openGroupStudentsModal(
   year: string,
   initialTab: TabId = 'resultaten',
   prefetched?: GroupData,
+  keuzes?: Keuzes,
 ): Promise<void> {
   const group = (Store.getGroupsSync(year) as SchoolGroup[]).find((g) => g.id === groupId);
   if (!group) return;
@@ -131,11 +152,12 @@ export async function openGroupStudentsModal(
       classes: [group],
       cohort: null,
       students,
-      reopen: (tab, data) => openGroupStudentsModal(groupId, year, tab, data),
+      reopen: (tab, nu, data) => openGroupStudentsModal(groupId, year, tab, data, nu),
     },
     year,
     initialTab,
     prefetched,
+    keuzes,
   );
 }
 
@@ -148,6 +170,7 @@ export async function openJaarlaagOverview(
   year: string,
   initialTab: TabId = 'resultaten',
   prefetched?: GroupData,
+  keuzes?: Keuzes,
 ): Promise<void> {
   // The classes as they are now (a reopen after a change finds the cohort again by its key).
   const found = cohortsOf(Store.getGroupsSync(year) as SchoolGroup[]).get(cohort.key);
@@ -167,11 +190,12 @@ export async function openJaarlaagOverview(
       classes: now.groups,
       cohort: now,
       students,
-      reopen: (tab, data) => openJaarlaagOverview(now, year, tab, data),
+      reopen: (tab, nu, data) => openJaarlaagOverview(now, year, tab, data, nu),
     },
     year,
     initialTab,
     prefetched,
+    keuzes,
   );
 }
 
@@ -180,6 +204,7 @@ async function openOverview(
   year: string,
   initialTab: TabId,
   prefetched?: GroupData,
+  keuzes: Keuzes = { niveau: null, taxonomie: null },
 ): Promise<void> {
   const { group, students, cohort } = scope;
   const memberIds = new Set(students.map((s) => String(s.id)));
@@ -208,6 +233,16 @@ async function openOverview(
   ).join('');
 
   let model: GroupModel | null = null;
+  let data: GroupData | null = null;
+  const maakModel = (d: GroupData) =>
+    buildGroupModel({
+      group,
+      students,
+      classes: scope.classes,
+      marksOf: (attempts) => attemptMarks(attempts, students, year),
+      niveau: keuzes.niveau,
+      ...d,
+    });
   const rendered = new Set<TabId>();
   let active: TabId = initialTab;
   let root: HTMLElement | null = null;
@@ -225,14 +260,14 @@ async function openOverview(
     else if (tab === 'cijferverdeling') pane.innerHTML = verdelingHtml(graphs);
     else if (tab === 'boxplot') {
       if (sections) {
+        const open = openBoxBlocks(pane);
         pane.innerHTML = boxBlocksHtml(graphs, sections, nameOf);
-        wireBoxBlocks(pane);
+        open();
       } else pane.innerHTML = boxHtml(graphs, nameOf);
     } else if (tab === 'observaties') {
       pane.innerHTML =
         observatiesHtml(model, observaties()) +
         (sections ? obsPerClassHtml(model, sections, observaties(), obsColumn) : '');
-      if (sections) wireObsClasses(pane);
       fitHeat(pane);
       const wrap = pane.querySelector('.ov-heat-wrap');
       heatObserver?.disconnect();
@@ -241,7 +276,10 @@ async function openOverview(
         heatObserver = new ResizeObserver(() => fitHeat(pane));
         heatObserver.observe(wrap);
       }
-    } else pane.innerHTML = rttiHtml(graphs, Math.max(400, pane.clientWidth - 38));
+    } else {
+      const width = Math.max(400, pane.clientWidth - 38);
+      pane.innerHTML = rttiHtml(graphs, width, voorop(), keuzes.taxonomie);
+    }
     applyStyleData(pane);
   }
 
@@ -261,12 +299,47 @@ async function openOverview(
     });
   }
 
+  /** The taxonomie that the sectie has voorop for the vak of these classes (M6 decision 54). */
+  const voorop = () =>
+    taxonomieVoorop(
+      Store.getSchoolSync().secties?.[group.subject ?? Store.getActiveSubject() ?? '']?.taxonomie,
+      [...new Set(scope.classes.map((g) => classVak(g) ?? ''))],
+    );
+
+  /** "Cijfers Havo | Vwo" in the header, on the tabs that it changes. */
+  function toonWissel() {
+    const host = root?.querySelector<HTMLElement>('.gl-wissel');
+    if (!host || !model) return;
+    host.innerHTML = CIJFER_TABS.has(active)
+      ? niveauWisselHtml('cijfer', model.niveaus, model.niveau)
+      : '';
+  }
+
+  /** The tabs with grades by the other mark; the open blocks of the boxplot stay open. */
+  function toonNiveau(niveau: Niveau) {
+    if (!data || !root) return;
+    keuzes.niveau = niveau;
+    model = maakModel(data);
+    CIJFER_TABS.forEach((tab) => rendered.delete(tab));
+    render(active);
+    toonWissel();
+    focusWissel(root, 'cijfer');
+  }
+
+  function toonTaxonomie(taxonomie: TaxonomieMetNiveaus) {
+    keuzes.taxonomie = taxonomie;
+    rendered.delete('rtti');
+    render('rtti');
+    if (root) focusWissel(root, 'taxonomie');
+  }
+
   function show(tab: TabId) {
     active = tab;
     root
       ?.querySelectorAll<HTMLElement>('.gl-pane')
       .forEach((p) => p.classList.toggle('hidden', p.id !== `gl-tab-${tab}`));
     render(tab);
+    toonWissel();
   }
 
   const dialog = openModal({
@@ -281,16 +354,17 @@ async function openOverview(
     className: cohort ? 'modal-group-overview modal-jaarlaag-overview' : 'modal-group-overview',
     tabs: TABS,
     activeTab: initialTab,
+    headerActionsHtml: '<div class="gl-wissel"></div>',
     body: panes,
     onTab: (id: string) => show(id as TabId),
     onShow: (el: HTMLElement) => {
       root = el;
-      const reopen = () => scope.reopen(active);
+      const reopen = () => scope.reopen(active, keuzes);
       // A refresh loads first, then swaps the window (review 29 m4); on a failed load the
       // current window stays.
       const refresh = modalRefresher(async () => {
         const data = await loadGroupData(group, students, year).catch(() => null);
-        return data ? () => scope.reopen(active, data) : null;
+        return data ? () => scope.reopen(active, keuzes, data) : null;
       });
       onModalSync('scores', (ev) => {
         if (ev.year !== year || ev.subject !== Store.getActiveSubject()) return;
@@ -319,7 +393,15 @@ async function openOverview(
           reopen,
         );
       });
+      const box = el.querySelector<HTMLElement>('#gl-tab-boxplot');
+      if (cohort && box) wireBoxBlocks(box);
+      const obs = el.querySelector<HTMLElement>('#gl-tab-observaties');
+      if (cohort && obs) wireObsClasses(obs);
       el.addEventListener('click', (e) => {
+        const wissel = gekozenWissel(e.target as Element);
+        if (wissel?.soort === 'cijfer') return toonNiveau(wissel.waarde as Niveau);
+        if (wissel?.soort === 'taxonomie')
+          return toonTaxonomie(wissel.waarde as TaxonomieMetNiveaus);
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>(
           '[data-action="open-student-from-group"]',
         );
@@ -332,7 +414,7 @@ async function openOverview(
         const col = model?.columns[j!];
         if (!row || !col) return null;
         const byId = new Map(observaties().map((o) => [o.id, o]));
-        return cellTip(col, row.cells[j!]!, byId);
+        return cellTip(col, row.cells[j!]!, byId, columnNiveau(model!, col));
       });
       onModalCleanup(tips);
       onModalCleanup(() => heatObserver?.disconnect());
@@ -346,7 +428,6 @@ async function openOverview(
       showSubtitle();
     });
 
-  let data: GroupData;
   try {
     data = prefetched ?? (await loadGroupData(group, students, year));
     if (cohort) {
@@ -371,7 +452,8 @@ async function openOverview(
     return;
   }
   if (!dialog.isOpen) return;
-  model = buildGroupModel({ group, students, classes: scope.classes, ...data });
+  model = maakModel(data);
   showSubtitle();
   render(active);
+  toonWissel();
 }

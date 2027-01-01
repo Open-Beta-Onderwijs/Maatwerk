@@ -23,6 +23,8 @@ export interface BoxRow {
   points: BoxPoint[];
   /** Which of two marks the row is of: its own colour in place of that of the type. */
   cijfer?: 'laag' | 'hoog';
+  /** Without points, in place of "Nog geen cijfers". */
+  leeg?: string;
   /** The next row is the other mark of the same set: no line between the two. */
   samen?: boolean;
 }
@@ -35,7 +37,7 @@ export function boxRowHtml(r: BoxRow, extra = ''): string {
   const box = boxStats(r.points.map((p) => p.grade));
   const label = `<div class="ov-box__label">${r.labelHtml}</div>`;
   if (!box) {
-    return `<div class="ov-box__row${cls}">${label}<div class="ov-box__plot"><div class="ov-pass-line" data-left="${pct(PASS)}%"></div></div><span class="ov-box__med">Nog geen cijfers</span></div>`;
+    return `<div class="ov-box__row${cls}">${label}<div class="ov-box__plot"><div class="ov-pass-line" data-left="${pct(PASS)}%"></div></div><span class="ov-box__med">${esc(r.leeg ?? 'Nog geen cijfers')}</span></div>`;
   }
   const range = Math.max(0.4, axisPct(box.max) - axisPct(box.min));
   const iqr = Math.max(0.8, axisPct(box.q3) - axisPct(box.q1));

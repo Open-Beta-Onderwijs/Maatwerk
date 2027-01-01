@@ -21,6 +21,29 @@
 .gl-table td.gl-cell {
   position: relative;
 }
+/* Two marks (M6.4, board 161 C): "Havo" under the badge, and under "gem.". */
+.gl-niveau {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+/* Of which mark a graph is: not cut off after a long title. */
+.ov-box__label > .gl-mark {
+  flex: none;
+}
+/* A mark that the student does not get. */
+.gl-table td.gl-cell--geen {
+  background: var(--surface-2);
+}
+/* The one average of a student of another level. */
+.gl-pill--ander {
+  color: var(--muted);
+  font-weight: 400;
+}
+.gl-wissel:empty {
+  display: none;
+}
 .ov-grid--flush {
   padding-top: 0;
 }
@@ -41,6 +64,10 @@
   font-weight: 650;
   text-align: left;
   white-space: nowrap;
+}
+/* With both averages the line is long: it does not widen the table. */
+.gl-table th.gl-class__head--twee {
+  white-space: normal;
 }
 .gl-table tr.gl-class td.ov-col-jaar {
   background: var(--foot);

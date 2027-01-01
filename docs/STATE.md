@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2027-01-01 (M6.4, halfway: a and b done)
+Last updated: 2027-01-01 (M6.4: a, b and c done)
 Branch: `step/M6.4-overviews`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -26,36 +26,40 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
   bars, colours): no
   difference in `tiny` (66 tabs) and `school` (1787). In `beoordeling` the toetsen with a new taxonomie or two marks differ, as meant; its ordinary
   RTTI toetsen differ only in the new line under the verloop (choice 2). The scripts were temporary; `/numbers-diff` still has to run before h.
-- **No ARIA snapshot changed.** Snapshots of the new states come in sub-task g.
+- **No ARIA snapshot changed in a and b.** Snapshots of the new states come in sub-task g.
 
-**In progress:** nothing. This is the planned halfway point (decision 65).
+- **c. Groepsoverzicht and jaarlaag overview** (the commit "the Groepsoverzicht shows both averages"): `ui/src/modals/group-overview/`. The two
+  averages come from `perNiveau` of the core; `atNiveau` in `ui/src/domain/cijfer-niveaus.ts` takes the nearest level (decision 81). Tests:
+  `niveaus.test.ts` in the folder, and a test in `ui/e2e/overviews-niveaus.spec.ts`. Design README 4.5.
 
-**Next action:** sub-task c, the Groepsoverzicht (board 161 C) and the jaarlaag overview. Start with the data in `ui/src/modals/group-overview/`:
-give its data the taxonomie and the marks per toets (`metNiveaus`, `studentMarks`, `attemptMarks`), then put in the switches of `ui/src/overview/wissel.ts`.
+**In progress:** nothing.
+
+**Next action:** decision 97 (choices 1 and 10), then sub-task d, the leerlingprofiel (board 163 A), in `ui/src/modals/profile/`.
 
 **Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
 
-**Choices by Claude in a and b, provisional** (the user has not seen them; the advice is to keep them all):
+**Choices by Claude in a and b** (1 to 12): answered by the user on 2027-01-01, M6 decision 97. Choices 1 and 10 change, the rest stays as built.
 
-1. In the graph the letter stands before the percentage only for OBIT and Bloom. The board has it for RTTI too; that would change the ordinary graph.
-2. The verloop stays in the analysis tab, though board 162 A does not draw it. It has the toetsen of the same taxonomie, and a line says how many others there are.
-3. Every taxonomie has the layout of RTTI; no extra frame "Bloom per groep".
-4. OBIT has the four RTTI colours. Bloom levels 2 and 4 have a darker shade for text, for the contrast.
-5. The names of the levels are in lower case.
-6. Boxplot: havo and vwo have the two colours of the board, and each set has a row per mark.
-7. Cijferverdeling: a groep with one mark has a card of half the width and gaps are filled, so 2v can stand before 2hv. At step 0,5 every other axis label is hidden.
-8. The havo/vwo switch of the cijfergroepen starts on vwo. The cijfergroepen of Observaties have a switch of their own.
-9. The switches and the Stapgrootte stay as they are when a colleague's save refreshes the overview. For the Stapgrootte this also holds for ordinary toetsen.
-10. "onvoldoendes" is written in full, where the board has "onv.".
-11. Geen: the bars of the Vraaganalyse have the accent colour, without a legend.
-12. Verzameloverzicht: a column with the attempt that counts per mark. Totaal and the levels come from the attempt of the highest mark (decision 78).
+**Choices by Claude from c on, provisional** (the user has not seen them; the advice is to keep them all). Number 13 is not used: it was the number of
+another question to the user.
 
-**Open questions:** none that block c.
+14. Groepsoverzicht: the tab is always "Niveau-analyse", as on the board, also in a school with only RTTI.
+15. Jaarlaag overview: for a mark that a student does not get, the cell is empty and grey, with the reason as tooltip. The one average of that student
+    counts in both columns "gem." (decision 84), and is muted in the column of the other level.
+16. The switch Havo/Vwo is in the header, starts on havo, and is only there on the three tabs with cijfers. It stays as it is after a refresh.
+17. A mixed class without a toets with two marks has one average and no switch.
+18. The line under the name has the onvoldoendes of both averages: "havo: … · vwo: …".
+19. The note under the verloop names the toetsen of other taxonomieën and those with Geen. In Cijferverdeling and Boxplot "· havo" stands after the title.
+
+**Snapshots, not yet approved by the user:** `modal-groep-leerlingen.aria.yml`: the name of the tab, "RTTI-analyse" is now "Niveau-analyse" (choice 14).
+
+**Open questions:** none that block the work.
 
 **Gotchas:**
 
 - "Nog geen scores ingevoerd" also shows when the norm of a toets is damaged; it did so before M6.4.
-- With many toetsen the labels under the verloop overlap. It is so for ordinary toetsen too; not part of M6.4, a candidate for the intake.
+- With many toetsen the labels under the verloop overlap. It is so for ordinary toetsen too; not part of M6.4. It is in the `ROADMAP.md` intake:
+  "Overlapping badges under the RTTI-verloop".
 - `tools/fixtures` has a fixture `beoordeling` with all new kinds of toetsen; the e2e seed is `ui/e2e/beoordeling-seed.ts` (`startToetsen`).
 - knip fails on an export that only its own file uses: run it after each sub-task.
 
