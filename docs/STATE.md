@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2027-01-01 (M6.4: a to d done)
+Last updated: 2027-01-01 (M6.4: a to g done, stopped before h)
 Branch: `step/M6.4-overviews`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -52,9 +52,19 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
 - **g. e2e and ARIA snapshots:** the new states of a to e in `ui/e2e/niveaus-aria.spec.ts`; the specs of c to f are `overviews-niveaus.spec.ts` and
   `cards-niveaus.spec.ts`. The design README was updated with each sub-task.
 
+- **The bars of the Cijferverloop** (the commit "the bars of the Cijferverloop stand above their toets"): a bug of d, found in the images, with a test that
+  failed first.
+
+- **The numbers comparison:** [M6.4-numbers.md](notes/M6.4-numbers.md). An ordinary school: 7904 views, no number differs.
+
+- **The SPDX check** (`tools/check-spdx.sh`) passes over the folder of the new ARIA snapshots too, as it did for the existing one: Playwright writes them.
+
 **In progress:** nothing.
 
-**Next action:** the numbers comparison (`/numbers-diff`) and the before/after images, then the stop.
+**Next action: STOP.** Wait for the user's explicit OK on the numbers note, the images, choices 14 to 30 and the snapshots below. Then sub-task h in
+`PLAN.md`: open the choices, the warning before the first save, the entries of M6.4 in `docs/manual-test.md` (still to write), `/step-finish`.
+
+The before/after images were temporary and are not in the repository; the main session has them.
 
 **Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
 
@@ -102,6 +112,8 @@ another question to the user.
 - With many toetsen the labels under the verloop overlap. It is so for ordinary toetsen too; not part of M6.4. It is in the `ROADMAP.md` intake:
   "Overlapping badges under the RTTI-verloop".
 - `tools/fixtures` has a fixture `beoordeling` with all new kinds of toetsen; the e2e seed is `ui/e2e/beoordeling-seed.ts` (`startToetsen`).
+- **WebKit on Windows:** three drag-and-drop tests of the PO projectgroepen always fail here and pass in CI; known, no finding (names in
+  `.claude/rules/tests.md`).
 - knip fails on an export that only its own file uses: run it after each sub-task.
 
 **Commands**, from the root: `npm run lint`, `npm run typecheck`, `npm test`, `npm run knip`, `npm run test:e2e`;
