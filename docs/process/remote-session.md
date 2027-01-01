@@ -18,6 +18,9 @@ checks and relays their reports, and keeps track of what the user decided. Start
 - **Always wait for the user:** grade numbers beyond what was agreed, a new grade function, the data
   format, goldens and unplanned ARIA snapshots, anything hard to undo, and the rest of "Stop and ask" in
   `CLAUDE.md`. The work that does not depend on the answer goes on.
+- **Progress** (user, 2027-01-01): the user gets a short list of the tasks the subagent will work on, at the level of the plan's
+  sub-tasks (a, b, c, …). Each time one is done, a short update: that it is done, the time it took, and an estimate for
+  the remaining tasks of that assignment.
 - **Always the user's:** merging, the `v*` tag, publishing, and the check on a copy of real data.
 
 ## The orchestrator
@@ -40,6 +43,8 @@ checks and relays their reports, and keeps track of what the user decided. Start
 8. **Watch CI yourself** (user, 2026-12-31). A subagent that waits for CI blocks the next work. It pushes, opens the PR where that
    is its task, and reports at once. Watch the run in the background; when it fails, brief a subagent with the failing job
    and its log.
+9. **Relay progress at once.** Pass on the task list at the start and each update as it comes, in a few lines, without waiting for
+   the final report.
 
 ### After a step's PR is opened
 
@@ -57,6 +62,9 @@ checks and relays their reports, and keeps track of what the user decided. Start
 - **What the user decided**, with the date, and what is _not_ approved. Ask to have it recorded.
 - **The work** in order, with a commit per sub-task, and the exact point to stop.
 - **What waits for the user**, and that the rest goes on meanwhile.
+- **Progress:** first the list of tasks, then an update after each one, to "main" with SendMessage; then carry on without
+  waiting for an answer. Times come from the clock (`date`, commit times), estimates are a range based on the finished
+  tasks; without a basis, say so. A few plain lines, no file lists.
 - **No waiting for CI:** report right after the push or the PR, with the commit that CI runs on.
 - **Limits:** which branch and tag may be pushed; no merge, release, force push or history rewriting;
   synthetic data only; never weaken a test; which exe and `target` folders to leave alone; stop only its own
