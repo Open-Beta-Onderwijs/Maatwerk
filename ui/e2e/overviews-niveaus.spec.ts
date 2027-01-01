@@ -249,8 +249,7 @@ test('the jaarlaag overview: the line of a class never breaks within havo or vwo
   const kop = page.locator('.modal-group-overview .gl-class__head', { hasText: 'Klas 1' });
   await expect(kop).toContainText('vwo: 1 onvoldoende (33%)');
   let gebroken = 0;
-  for (let width = 1280; width >= 620; width -= 20) {
-    await page.setViewportSize({ width, height: 800 });
+  const controleer = async (waar: string) => {
     await page.evaluate(
       () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
     );
@@ -259,8 +258,23 @@ test('the jaarlaag overview: the line of a class never breaks within havo or vwo
       [...el.querySelectorAll('.kort')].map((k) => Math.round(k.getBoundingClientRect().bottom)),
     );
     expect(rijen).toHaveLength(4);
-    expect([width, rijen[0], rijen[2]]).toEqual([width, rijen[1], rijen[3]]);
+    expect([waar, rijen[0], rijen[2]]).toEqual([waar, rijen[1], rijen[3]]);
     if (rijen[0] !== rijen[2]) gebroken++;
+  };
+  for (let width = 1280; width >= 620; width -= 20) {
+    await page.setViewportSize({ width, height: 800 });
+    await controleer(`window ${width}`);
+  }
+  // Whether the two parts ever stand on two rows there depends on the font: they can also fit
+  // together, or go to the next row together. So the first part also gets a growing margin, until
+  // the second no longer fits beside it in any font.
+  gebroken = 0;
+  const deel = kop.locator('.gl-class__deel').first();
+  const ruimte = await kop.evaluate((el) => el.clientWidth);
+  const breedte = await deel.evaluate((el) => el.getBoundingClientRect().width);
+  for (let marge = 0; marge + breedte < ruimte; marge += 20) {
+    await deel.evaluate((el, px) => (el.style.marginLeft = `${px}px`), marge);
+    await controleer(`margin ${marge}`);
   }
   // The line did need a second row somewhere.
   expect(gebroken).toBeGreaterThan(0);
