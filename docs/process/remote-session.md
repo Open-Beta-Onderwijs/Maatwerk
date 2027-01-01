@@ -20,7 +20,7 @@ checks and relays their reports, and keeps track of what the user decided. Start
   `CLAUDE.md`. The work that does not depend on the answer goes on.
 - **Progress** (user, 2027-01-01): the user gets a short list of the tasks the subagent will work on, at the level of the plan's
   sub-tasks (a, b, c, …). Each time one is done, a short update: that it is done, the time it took, and an estimate for
-  the remaining tasks of that assignment.
+  the remaining tasks of that assignment. Every update starts with the current time: "Jan 1, 19h58: **e is done.**"
 - **Always the user's:** merging, the `v*` tag, publishing, and the check on a copy of real data.
 
 ## The orchestrator
@@ -44,7 +44,8 @@ checks and relays their reports, and keeps track of what the user decided. Start
    is its task, and reports at once. Watch the run in the background; when it fails, brief a subagent with the failing job
    and its log.
 9. **Relay progress at once.** Pass on the task list at the start and each update as it comes, in a few lines, without waiting for
-   the final report.
+   the final report. Start with the time at which you send it, in the form above. Check a reported duration against the
+   commit times first (on 2027-01-01 one was reported as 35 minutes and was 15).
 
 ### After a step's PR is opened
 
@@ -63,7 +64,7 @@ checks and relays their reports, and keeps track of what the user decided. Start
 - **The work** in order, with a commit per sub-task, and the exact point to stop.
 - **What waits for the user**, and that the rest goes on meanwhile.
 - **Progress:** first the list of tasks, then an update after each one, to "main" with SendMessage; then carry on without
-  waiting for an answer. Times come from the clock (`date`, commit times), estimates are a range based on the finished
+  waiting for an answer. Each update starts with the time at which it is sent ("Jan 1, 19h58: **e is done.**"). Times come from the clock (`date`, commit times), estimates are a range based on the finished
   tasks; without a basis, say so. A few plain lines, no file lists.
 - **No waiting for CI:** report right after the push or the PR, with the commit that CI runs on.
 - **Limits:** which branch and tag may be pushed; no merge, release, force push or history rewriting;
