@@ -5751,8 +5751,8 @@ SOFTWARE.
 MIT License (MIT)
 
 Used by:
-  zbus 5.19.2
-  zbus_macros 5.19.2
+  zbus 5.19.3
+  zbus_macros 5.19.3
   zbus_names 4.3.5
   zvariant 5.15.2
   zvariant_derive 5.15.1
@@ -7750,13 +7750,16 @@ Used by:
   windows-strings 0.101.0
   windows-strings 0.5.1
   windows-sys 0.101.0
+  windows-sys 0.45.0
   windows-sys 0.61.2
+  windows-targets 0.42.2
   windows-threading 0.101.0
   windows-threading 0.2.1
   windows-time 0.101.0
   windows-version 0.1.7
   windows 0.101.0
   windows 0.62.2
+  windows_x86_64_msvc 0.42.2
 --------------------------------------------------------------------------------
 
 MIT License
