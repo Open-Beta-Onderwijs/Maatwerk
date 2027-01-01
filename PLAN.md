@@ -112,6 +112,7 @@ next number, date, "user" or "Claude (tell the user)".
 | 93  | (2026-12-31) **The seven choices of `M6.2-numbers.md`, part 3, are approved** as described there: one SE average, by the class of each school year; a class without a known level; a student without a level; the observaties of the Verzamelkaart; an overwritten cijfer for the toets and one per level; the graph of the tooltip; one level in the average over two vakken together (its rest is in the `ROADMAP.md` intake)                                                                                                         | user                                                                                 |
 | 94  | (2026-12-31) **The numbers of M6.2 are approved (stop 2):** the whole note `docs/notes/M6.2-numbers.md`, parts 1 and 2 after part 3 (decision 93). They are fixed from here: M6.3 changes none                                                                                                                                                                                                                                                                                                                                          | user                                                                                 |
 | 95  | (2026-12-31) **The toets windows of M6.3 (a to e).** To build: the field of the N-term gets its label "N-term" back, visible, in Nieuwe toets, Toets bewerken and Nieuwe poging, also per level. Approved: the taxonomie warning at the click and the one about overwritten cijfers at Opslaan; "apart" starts both levels with the values of the one mark; the Dutch texts that the images show; the ARIA snapshots `modal-toets-new`, `modal-toets-edit` and `modal-herkansing` (with the label); the images shown                    | user                                                                                 |
+| 96  | (2026-12-31) **M6.3 is approved as a whole:** the choices 1 to 18 and the Dutch texts listed in the STATE of M6.3 (`docs/archive/M6/state/M6.3.md`), the images, and the new ARIA snapshot `norm-twee-cijfers`. The user also saw the fix for a wide font (7334c3e1). M6.4 started on 2027-01-01, on the word of the user                                                                                                                                                                                                               | user                                                                                 |
 
 ## 2. Working rules
 
@@ -132,13 +133,13 @@ next number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step | Title                                                 | Size | Status        |
-| ---- | ----------------------------------------------------- | ---- | ------------- |
-| M6.1 | Maintenance                                           | L    | done          |
-| M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | done          |
-| M6.3 | Toets windows and Scores invoeren                     | L    | done, PR open |
-| M6.4 | Overviews, leerlingprofiel and cards                  | L    | planned       |
-| M6.5 | Taxonomieën, rapport and release 1.6.0                | L    | planned       |
+| Step | Title                                                 | Size | Status      |
+| ---- | ----------------------------------------------------- | ---- | ----------- |
+| M6.1 | Maintenance                                           | L    | done        |
+| M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | done        |
+| M6.3 | Toets windows and Scores invoeren                     | L    | done        |
+| M6.4 | Overviews, leerlingprofiel and cards                  | L    | in progress |
+| M6.5 | Taxonomieën, rapport and release 1.6.0                | L    | planned     |
 
 ## 4. Steps
 
