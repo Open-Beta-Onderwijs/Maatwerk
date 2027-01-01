@@ -211,21 +211,31 @@ fn items(v: &Value) -> &[Value] {
     v.as_array().map_or(&[], Vec::as_slice)
 }
 
-/// The toets rapport's markup texts: the RTTI explanations (not for an "alleen puntentotaal"
-/// exam, whose rapport does not show them), then each student's own explanations (decision 188)
+/// The toets rapport's markup texts: the explanations of the levels (`niveaus` of OBIT and Bloom, else
+/// RTTI; not for an "alleen puntentotaal" exam, whose rapport does not show them), then each student's own explanations (decision 188)
 /// and leeradvies rows.
 fn rapport_eval_fields(data: &RapportData) -> Vec<EvalField> {
     let total = data.exam_info["total"].as_bool() == Some(true);
-    let cats: &[&str] = if total { &[] } else { &["R", "T1", "T2", "I"] };
+    let niveaus = data.exam_info["niveaus"].as_array();
+    let cats: Vec<&str> = match niveaus {
+        _ if total => vec![],
+        Some(niveaus) => niveaus.iter().map(|n| str_of(n, "letter")).collect(),
+        None => vec!["R", "T1", "T2", "I"],
+    };
+    let key = if niveaus.is_some() {
+        "uitleg"
+    } else {
+        "uitleg_rtti"
+    };
     let mut out: Vec<EvalField> = cats
         .iter()
         .map(|cat| EvalField {
             place: format!("de uitleg bij {cat}"),
-            text: str_of(&data.exam_info["uitleg_rtti"], cat).to_owned(),
+            text: str_of(&data.exam_info[key], cat).to_owned(),
         })
         .collect();
     for s in items(&data.students) {
-        if let Some(own) = s.get("uitleg_rtti").filter(|v| v.is_object()) {
+        if let Some(own) = s.get(key).filter(|v| v.is_object()) {
             out.extend(cats.iter().map(|cat| EvalField {
                 place: format!("de uitleg bij {cat} voor {}", str_of(s, "name")),
                 text: str_of(own, cat).to_owned(),

@@ -1,0 +1,601 @@
+{
+  "format": 1,
+  "id": "rapport-two-marks",
+  "path": "A",
+  "rule": "Step M6.5: RTTI with a Cesuur for havo and one for vwo: both marks, only an overwritten havo cijfer, a student of a vwo class (ui/tests/domain/rapport-niveaus.test.ts)",
+  "reference": {
+    "typst": "0.14.2",
+    "ppi": 50
+  },
+  "call": {
+    "channel": "renderRapportPdf",
+    "args": [
+      "niv",
+      [
+        {
+          "name": "Abel Bergsma",
+          "student_nr": "900401",
+          "group": "2hv wis",
+          "score": 36,
+          "max_score": 40,
+          "grade": "9,1",
+          "grade_num": 9.1,
+          "grade_overridden": false,
+          "grade_only": false,
+          "ranking": "top10",
+          "rtti_points": {
+            "R": {
+              "scored": 10,
+              "max": 10,
+              "pct": 100,
+              "share": 25
+            },
+            "T1": {
+              "scored": 9,
+              "max": 10,
+              "pct": 90,
+              "share": 25
+            },
+            "T2": {
+              "scored": 8,
+              "max": 10,
+              "pct": 80,
+              "share": 25
+            },
+            "I": {
+              "scored": 7,
+              "max": 10,
+              "pct": 70,
+              "share": 25
+            }
+          },
+          "score_pct": 90,
+          "grade_bin": 10,
+          "vragen": [
+            {
+              "label": "1",
+              "rtti": "R",
+              "kind": "normal",
+              "rtti_color": "#3a9a4a",
+              "score": 5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 49,
+              "dot_color": "#66bb6a"
+            },
+            {
+              "label": "2",
+              "rtti": "T1",
+              "kind": "normal",
+              "rtti_color": "#2a9fc4",
+              "score": 4.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 50,
+              "dot_color": "#85c065"
+            },
+            {
+              "label": "3",
+              "rtti": "T2",
+              "kind": "normal",
+              "rtti_color": "#e0922f",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.1,
+              "class_pct": 43,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "4",
+              "rtti": "I",
+              "kind": "normal",
+              "rtti_color": "#d24a45",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.4,
+              "class_pct": 48,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "5",
+              "rtti": "R",
+              "kind": "normal",
+              "rtti_color": "#3a9a4a",
+              "score": 5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 49,
+              "dot_color": "#66bb6a"
+            },
+            {
+              "label": "6",
+              "rtti": "T1",
+              "kind": "normal",
+              "rtti_color": "#2a9fc4",
+              "score": 4.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 50,
+              "dot_color": "#85c065"
+            },
+            {
+              "label": "7",
+              "rtti": "T2",
+              "kind": "normal",
+              "rtti_color": "#e0922f",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.4,
+              "class_pct": 47,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "8",
+              "rtti": "I",
+              "kind": "normal",
+              "rtti_color": "#d24a45",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.4,
+              "class_pct": 48,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "9",
+              "rtti": "R",
+              "kind": "bonus",
+              "rtti_color": "#3a9a4a",
+              "score": 2,
+              "max": 2,
+              "class_avg": 1.1,
+              "class_pct": 55,
+              "dot_color": "#66bb6a"
+            }
+          ],
+          "observaties": [
+            {
+              "icon": "±",
+              "naam": "Rekenfouten",
+              "uitleg": "Controleer je berekening.",
+              "leeradvies": "Schat eerst de uitkomst."
+            }
+          ],
+          "leeradvies_rows": [
+            {
+              "cat": "R",
+              "score_str": "10 / 10 (100%)",
+              "advies": "—"
+            },
+            {
+              "cat": "T1",
+              "score_str": "9 / 10 (90%)",
+              "advies": "—"
+            },
+            {
+              "cat": "T2",
+              "score_str": "8 / 10 (80%)",
+              "advies": "—"
+            },
+            {
+              "cat": "I",
+              "score_str": "7 / 10 (70%)",
+              "advies": "—"
+            },
+            {
+              "cat": "±",
+              "score_str": "",
+              "advies": "Schat eerst de uitkomst."
+            }
+          ],
+          "cijfers": [
+            {
+              "niveau": "havo",
+              "grade": "9,1",
+              "grade_num": 9.1,
+              "grade_overridden": false,
+              "grade_bin": 10,
+              "ranking": "top10"
+            },
+            {
+              "niveau": "vwo",
+              "grade": "8,9",
+              "grade_num": 8.9,
+              "grade_overridden": false,
+              "grade_bin": 9,
+              "ranking": "top10"
+            }
+          ]
+        },
+        {
+          "name": "Casper Dijkgraaf",
+          "student_nr": "900403",
+          "group": "2hv wis",
+          "score": 0,
+          "max_score": 40,
+          "grade": "7,0",
+          "grade_num": 7,
+          "grade_overridden": true,
+          "grade_only": true,
+          "ranking": null,
+          "rtti_points": {
+            "R": {
+              "scored": 0,
+              "max": 10,
+              "pct": 0,
+              "share": 25
+            },
+            "T1": {
+              "scored": 0,
+              "max": 10,
+              "pct": 0,
+              "share": 25
+            },
+            "T2": {
+              "scored": 0,
+              "max": 10,
+              "pct": 0,
+              "share": 25
+            },
+            "I": {
+              "scored": 0,
+              "max": 10,
+              "pct": 0,
+              "share": 25
+            }
+          },
+          "score_pct": 0,
+          "grade_bin": 6,
+          "vragen": [],
+          "observaties": [],
+          "leeradvies_rows": [],
+          "cijfers": [
+            {
+              "niveau": "havo",
+              "grade": "7,0",
+              "grade_num": 7,
+              "grade_overridden": true,
+              "grade_bin": 6,
+              "ranking": null
+            },
+            {
+              "niveau": "vwo",
+              "grade": "—",
+              "grade_num": null,
+              "grade_overridden": false,
+              "grade_bin": null,
+              "ranking": null
+            }
+          ]
+        },
+        {
+          "name": "Kas Faber",
+          "student_nr": "900411",
+          "group": "2v wis",
+          "score": 10.5,
+          "max_score": 40,
+          "grade": "3,0",
+          "grade_num": 3,
+          "grade_overridden": false,
+          "grade_only": false,
+          "ranking": null,
+          "rtti_points": {
+            "R": {
+              "scored": 2,
+              "max": 10,
+              "pct": 20,
+              "share": 25
+            },
+            "T1": {
+              "scored": 1,
+              "max": 10,
+              "pct": 10,
+              "share": 25
+            },
+            "T2": {
+              "scored": 4,
+              "max": 10,
+              "pct": 40,
+              "share": 25
+            },
+            "I": {
+              "scored": 3,
+              "max": 10,
+              "pct": 30,
+              "share": 25
+            }
+          },
+          "score_pct": 26,
+          "grade_bin": 0,
+          "vragen": [
+            {
+              "label": "1",
+              "rtti": "R",
+              "kind": "normal",
+              "rtti_color": "#3a9a4a",
+              "score": 1,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 49,
+              "dot_color": "#ef9a65"
+            },
+            {
+              "label": "2",
+              "rtti": "T1",
+              "kind": "normal",
+              "rtti_color": "#2a9fc4",
+              "score": 0.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 50,
+              "dot_color": "#ea876c"
+            },
+            {
+              "label": "3",
+              "rtti": "T2",
+              "kind": "normal",
+              "rtti_color": "#e0922f",
+              "score": 2,
+              "max": 5,
+              "class_avg": 2.1,
+              "class_pct": 43,
+              "dot_color": "#fac156"
+            },
+            {
+              "label": "4",
+              "rtti": "I",
+              "kind": "normal",
+              "rtti_color": "#d24a45",
+              "score": 1.5,
+              "max": 5,
+              "class_avg": 2.4,
+              "class_pct": 48,
+              "dot_color": "#f5ae5d"
+            },
+            {
+              "label": "5",
+              "rtti": "R",
+              "kind": "normal",
+              "rtti_color": "#3a9a4a",
+              "score": 1,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 49,
+              "dot_color": "#ef9a65"
+            },
+            {
+              "label": "6",
+              "rtti": "T1",
+              "kind": "normal",
+              "rtti_color": "#2a9fc4",
+              "score": 0.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 50,
+              "dot_color": "#ea876c"
+            },
+            {
+              "label": "7",
+              "rtti": "T2",
+              "kind": "normal",
+              "rtti_color": "#e0922f",
+              "score": 2,
+              "max": 5,
+              "class_avg": 2.4,
+              "class_pct": 47,
+              "dot_color": "#fac156"
+            },
+            {
+              "label": "8",
+              "rtti": "I",
+              "kind": "normal",
+              "rtti_color": "#d24a45",
+              "score": 1.5,
+              "max": 5,
+              "class_avg": 2.4,
+              "class_pct": 48,
+              "dot_color": "#f5ae5d"
+            },
+            {
+              "label": "9",
+              "rtti": "R",
+              "kind": "bonus",
+              "rtti_color": "#3a9a4a",
+              "score": 0.5,
+              "max": 2,
+              "class_avg": 1.1,
+              "class_pct": 55,
+              "dot_color": "#f2a461"
+            }
+          ],
+          "observaties": [],
+          "leeradvies_rows": [
+            {
+              "cat": "R",
+              "score_str": "2 / 10 (20%)",
+              "advies": "—"
+            },
+            {
+              "cat": "T1",
+              "score_str": "1 / 10 (10%)",
+              "advies": "—"
+            },
+            {
+              "cat": "T2",
+              "score_str": "4 / 10 (40%)",
+              "advies": "—"
+            },
+            {
+              "cat": "I",
+              "score_str": "3 / 10 (30%)",
+              "advies": "—"
+            }
+          ],
+          "cijfers": [
+            {
+              "niveau": "vwo",
+              "grade": "3,0",
+              "grade_num": 3,
+              "grade_overridden": false,
+              "grade_bin": 0,
+              "ranking": null
+            }
+          ]
+        }
+      ],
+      {
+        "name": "H6 Kwadraten",
+        "total": false,
+        "subject_display": "Wiskunde",
+        "global_max_points": 5,
+        "n_term": 1,
+        "grade_bins": [
+          4,
+          0,
+          3,
+          0,
+          0,
+          1,
+          2,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "uitleg_rtti": {
+          "R": "",
+          "T1": "",
+          "T2": "",
+          "I": ""
+        },
+        "norms": {
+          "havo": {
+            "methode": "cesuur",
+            "percentage": 50,
+            "cijfer": 5.5
+          },
+          "vwo": {
+            "methode": "cesuur",
+            "percentage": 60,
+            "cijfer": 5.5
+          }
+        },
+        "grade_bins_per": {
+          "havo": [
+            3,
+            0,
+            2,
+            0,
+            0,
+            1,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "vwo": [
+            4,
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "result": {
+    "success": true
+  },
+  "port": {
+    "blessed": "step M6.5: OBIT, Bloom, Geen and two marks (board 167); on the general go-ahead of the user, 2027-01-02, not seen yet"
+  },
+  "pdf": {
+    "pageCount": 6,
+    "pages": [
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Wiskunde H6 Kwadraten\n2hv wis — Abel Bergsma (900401)\nJe hebt 36 / 40 punten behaald en had dus 90% goed. Op havoniveau is je cijfer een \n9,1\n, op vwoniveau \neen \n8,9\n. Voor een 5,5 had je op havoniveau 50% van de punten nodig en op vwoniveau 60%.\nScoretabel\nVraag\nRTTI\nB / D\nJij (\n●\n)\n0\n1\n2\n3\n4\n5\nGemiddeld (\n◇\n)\n1\nR\n5 / 5\n5\n2,5 / 5 (49%)\n2\nT1\n4,5 / 5\n4,5\n2,5 / 5 (50%)\n3\nT2\n4 / 5\n4\n2,1 / 5 (43%)\n4\nI\n3,5 / 5\n3,5\n2,4 / 5 (48%)\n5\nR\n5 / 5\n5\n2,5 / 5 (49%)\n6\nT1\n4,5 / 5\n4,5\n2,5 / 5 (50%)\n7\nT2\n4 / 5\n4\n2,4 / 5 (47%)\n8\nI\n3,5 / 5\n3,5\n2,4 / 5 (48%)\n9\nR\nBonus\n2 / 2\n2\n1,1 / 2 (55%)\nObservaties\nAfk.\nObservatie\nKorte uitleg\n±\nRekenfouten\nControleer je berekening.\nLeeradvies\nCat.\nScore\nLeeradvies\nR\n10 / 10 (100%)\n—\nT1\n9 / 10 (90%)\n—\nT2\n8 / 10 (80%)\n—\nI\n7 / 10 (70%)\n—\n±\nSchat eerst de uitkomst.\n1 / 2\nWiskunde H6 Kwadraten — Abel Bergsma"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Uitleg RTTI-categorieën\nAfk.\nCategorie\nBeschrijving\nR\nReproductie\n—\nT1\nTraining\n—\nT2\nTransfer\n—\nI\nInzicht\n—\nVerdeling RTTI deze toets\nR (25%)\nT1 (25%)\nT2 (25%)\nI (25%)\nJouw RTTI-scores\n25%\n50%\n75%\n100%\n100%\nR\n90%\nT1\n80%\nT2\n70%\nI\nVerdeling toetscijfers\nOp havoniveau\n1\n2\n3\n3\n<4,5\n<5,0\n2\n<5,5\n<6,0\n<6,5\n1\n<7,0\n2\n<7,5\n<8,0\n1\n<8,5\n<9,0\n1\n<9,5\n≤10\nOp vwoniveau\n1\n2\n3\n4\n4\n<4,5\n2\n<5,0\n1\n<5,5\n1\n<6,0\n<6,5\n1\n<7,0\n<7,5\n1\n<8,0\n<8,5\n1\n<9,0\n<9,5\n≤10\nGefeliciteerd! Je resultaat hoort bij de beste 10% van de toetsresultaten! \n👑\n2 / 2\nWiskunde H6 Kwadraten — Abel Bergsma"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Wiskunde H6 Kwadraten\n2hv wis — Casper Dijkgraaf (900403)\nOp havoniveau is je cijfer een \n7,0\n. Het cijfer op havoniveau is met de hand overschreven door de \ndocent.\nObservaties\nDe docent heeft bij jou geen observaties genoteerd voor deze toets.\nLeeradvies\nCat.\nScore\nLeeradvies\nVerdeling toetscijfers\nOp havoniveau\n1\n2\n3\n3\n<4,5\n<5,0\n2\n<5,5\n<6,0\n<6,5\n1\n<7,0\n2\n<7,5\n<8,0\n1\n<8,5\n<9,0\n1\n<9,5\n≤10\nOp vwoniveau\n1\n2\n3\n4\n4\n<4,5\n2\n<5,0\n1\n<5,5\n1\n<6,0\n<6,5\n1\n<7,0\n<7,5\n1\n<8,0\n<8,5\n1\n<9,0\n<9,5\n≤10\n1 / 2\nWiskunde H6 Kwadraten — Casper Dijkgraaf"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "2 / 2\nWiskunde H6 Kwadraten — Casper Dijkgraaf"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Wiskunde H6 Kwadraten\n2v wis — Kas Faber (900411)\nJe hebt 10,5 / 40 punten behaald en had dus 26% goed. Voor een 5,5 had je 60% van de punten nodig. Je \ncijfer is een \n3,0\n.\nScoretabel\nVraag\nRTTI\nB / D\nJij (\n●\n)\n0\n1\n2\n3\n4\n5\nGemiddeld (\n◇\n)\n1\nR\n1 / 5\n1\n2,5 / 5 (49%)\n2\nT1\n0,5 / 5\n0,5\n2,5 / 5 (50%)\n3\nT2\n2 / 5\n2\n2,1 / 5 (43%)\n4\nI\n1,5 / 5\n1,5\n2,4 / 5 (48%)\n5\nR\n1 / 5\n1\n2,5 / 5 (49%)\n6\nT1\n0,5 / 5\n0,5\n2,5 / 5 (50%)\n7\nT2\n2 / 5\n2\n2,4 / 5 (47%)\n8\nI\n1,5 / 5\n1,5\n2,4 / 5 (48%)\n9\nR\nBonus\n0,5 / 2\n0,5\n1,1 / 2 (55%)\nObservaties\nDe docent heeft bij jou geen observaties genoteerd voor deze toets.\nLeeradvies\nCat.\nScore\nLeeradvies\nR\n2 / 10 (20%)\n—\nT1\n1 / 10 (10%)\n—\nT2\n4 / 10 (40%)\n—\nI\n3 / 10 (30%)\n—\n1 / 2\nWiskunde H6 Kwadraten — Kas Faber"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Uitleg RTTI-categorieën\nAfk.\nCategorie\nBeschrijving\nR\nReproductie\n—\nT1\nTraining\n—\nT2\nTransfer\n—\nI\nInzicht\n—\nVerdeling RTTI deze toets\nR (25%)\nT1 (25%)\nT2 (25%)\nI (25%)\nJouw RTTI-scores\n25%\n50%\n75%\n100%\n20%\nR\n10%\nT1\n40%\nT2\n30%\nI\nVerdeling toetscijfers\n1\n2\n3\n4\n4\n<4,5\n2\n<5,0\n1\n<5,5\n1\n<6,0\n<6,5\n1\n<7,0\n<7,5\n1\n<8,0\n<8,5\n1\n<9,0\n<9,5\n≤10\n2 / 2\nWiskunde H6 Kwadraten — Kas Faber"
+      }
+    ]
+  },
+  "png": [
+    {
+      "file": "p1.png",
+      "sha256": "5cb1110abc6a49f45abc09d763d615f258423ee4b7536437518a6f73d9c561db",
+      "bytes": 35466
+    },
+    {
+      "file": "p2.png",
+      "sha256": "713fa69747df682943d9f2daf86b4632ccfbed893403e0c0ebed80bd1a73159f",
+      "bytes": 26681
+    },
+    {
+      "file": "p3.png",
+      "sha256": "88880cd643a2bfea6630b7bb12cbd721c20b0960bb022b36091d9fd22f7183b8",
+      "bytes": 23072
+    },
+    {
+      "file": "p4.png",
+      "sha256": "c3a9c98d60c97c2eb28ce984cc18bc424926402b8b2442995b232099f5c6f92a",
+      "bytes": 4481
+    },
+    {
+      "file": "p5.png",
+      "sha256": "a329662a5f9563b7f0bb921fa903dad57e6d2e52aed8f94ad4319b74f38a5cda",
+      "bytes": 32405
+    },
+    {
+      "file": "p6.png",
+      "sha256": "97ec810b2fc05ca73f967b5a948b9b450a5fb5e03106ce419097e7ce917a231b",
+      "bytes": 21211
+    }
+  ]
+}

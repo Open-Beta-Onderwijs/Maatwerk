@@ -608,8 +608,7 @@ Cards since step 33 (user, 2026-11-17); the list design of step 20 is replaced.
   to its left.
 - **Card** (fixed height, 214 px in the mock; radius 12):
   - top: badge (2.5), title (15/650, accent text; diagnostic grey italic), ⋮. A click on the card
-    opens the overview; "Overzicht openen" moves into the ⋮ menu. Until M6.5 "Rapport genereren" is disabled for a toets with
-    two marks, another cijferbepaling or another taxonomie, with the reason as tooltip.
+    opens the overview; "Overzicht openen" moves into the ⋮ menu.
   - middle left: kind pill ("Toets", "Praktische opdracht", "SE-toets", "SE praktische opdracht",
     "Diagnostisch"; an attempt adds its label pill and the lock pill); line 1 "48 punten · weging
     rapport 2 · SE 10" (no SE part without SE weging; diagnostic: "30 punten · telt niet mee");

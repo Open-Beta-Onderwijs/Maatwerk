@@ -9,7 +9,7 @@ import { groupVakAfterEdit, nextVolgnummer } from './ids';
 import { obsLockedValues } from './obs-locks';
 import { opdrachtMatchesExam } from './opdrachten';
 import { legeTeksten, type AdviesData } from './niveau-teksten';
-import { buildRapportData, rttiExplFile, studentAdviesVak } from './rapport';
+import { buildRapportData, niveauTekstenFile, studentAdviesVak } from './rapport';
 import { renumberFor } from './renumber';
 import type { Exam, Group, Opdracht } from './types';
 import {
@@ -229,10 +229,10 @@ describe('leeradvies per student', () => {
   });
 
   it("reads the file of the exam's one vak, or of the student's (M3 decision 69)", () => {
-    expect(rttiExplFile(ac)).toBeNull();
-    expect(rttiExplFile(ac, C)).toBe('templates/rtti/1026_5.json');
-    expect(rttiExplFile(wi('a', 501, [A]))).toBe('templates/rtti/1024_5.json');
-    expect(rttiExplFile({ subject: 'nat', jaarlaag: '3' })).toBe('templates/rtti/1023_3.json');
+    expect(niveauTekstenFile(ac)).toBeNull();
+    expect(niveauTekstenFile(ac, C)).toBe('templates/rtti/1026_5.json');
+    expect(niveauTekstenFile(wi('a', 501, [A]))).toBe('templates/rtti/1024_5.json');
+    expect(niveauTekstenFile({ subject: 'nat', jaarlaag: '3' })).toBe('templates/rtti/1023_3.json');
   });
 });
 

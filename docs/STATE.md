@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2027-01-01 (M6.5 started)
+Last updated: 2027-01-02 (M6.5 b)
 Branch: `step/M6.5-taxonomieen-rapport`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -25,33 +25,29 @@ Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027
   `niveau-teksten.ts` (its cards), the texts of board 166 in `ui/src/domain/niveau-teksten.ts`, in place of `rtti-uitleg.ts`. Tests:
   `niveau-teksten.test.ts`, `ui/e2e/taxonomieen.spec.ts`. Design README 4.21.
 
-**Paused** on 2027-01-01 until 00:30 (user). Of b only the reading is done: no code of it is written, and the tree is that of sub-task a.
+- **b. The rapport** (the commit "the rapport of every taxonomie and cijferbepaling"): `rapport.typ`, `ui/src/domain/rapport.ts` and `services/rapport.ts`,
+  `typst-contract.md` 2.1 and 2.3. A toets with RTTI, the N-term and one mark has no new field: the existing goldens are byte-identical. Tests:
+  `ui/tests/domain/rapport-niveaus.test.ts`, `crates/maatwerk-core/tests/typst_rapport.rs`. **New goldens** `rapport-obit`, `-bloom`, `-geen` and `-two-marks`:
+  committed on the general go-ahead of the user (M6 decision 102), **not yet seen by the user**. `rapportLater` is out.
 
-**Next action:** sub-task b, the rapport. First render the "before" PDF from the unchanged template. Then build, by this design:
+**Next action:** sub-task c, "Cijfer onder …" (`ui/src/modals/opdrachten-genereren/`, `ui/src/domain/opdrachten.ts`).
 
-- A toets with RTTI, the N-term and one mark gets no new key in its data: the goldens of `tests/golden/typst/rapport-*` and `tests/golden/logic` stay byte-identical.
-- `ui/src/domain/rapport.ts` adds, only for a new choice: `exam_info.taxonomie` (the name) and `niveaus` (letter and name; empty for Geen), `uitleg` per letter (also per
-  student with several vakken), `exam_info.norm`; per student `niveau_points` (`rapportNiveaus`) and, with two marks, `cijfers` (level, cijfer, bin, ranking,
-  overwritten). The `rtti` of a vraag holds the letter of its level. The marks per student: `studentMarks` of `screens/scores/roster.ts`, its rule moved to the domain.
-  An overwritten cijfer may stand in `override.apart`.
-- Decision 83: bins and ranking per mark, over the students of the classes of the toets who get that mark. A student with one of the two marks reads the sentence of one
-  mark, and one wide histogram.
-- `ui/src/services/rapport.ts` reads the texts of the taxonomie (`tekstenPad`, without a file `zonderBestand`), none for Geen.
-- `rapport.typ`: the sentence per cijferbepaling, six hatches, two histograms side by side; Geen as the toets with "Alleen totaal" (one page).
-  `typst_svc/rapport.rs`, `rapport_eval_fields`: check the texts of these levels too. `typst-contract.md` 2.1 and 2.3.
-- Take out `rapportLater` with its test. The new goldens (OBIT, Bloom, Geen, two marks) are candidates outside the repo until the user approves them (Stop 1).
+**Choices by Claude** on the go-ahead of 2027-01-02 (M6 decision 102). The user has not seen them and can still change each; behind it the alternative:
 
-Then c, "Cijfer onder …".
-
-**Choices by Claude, provisional** (the user has not seen them; the advice is to keep them all):
-
-36. "Staat voorop" is saved with the save bar, like the texts, not at once; Annuleren takes it back.
+36. "Staat voorop" is saved with the save bar, like the texts, not at once; Annuleren takes it back. _(Or: save at once.)_
 37. Without saved texts OBIT and Bloom show the default texts as real text, and the rapport uses them (`M6.2-rules.md`, 4.6). RTTI shows them as a grey
-    example: a rapport of a school without RTTI texts keeps its "—".
-38. "Standaardtekst invullen" gives for the uitleg of RTTI the shorter sentences of board 166. Saved texts stay.
-39. The page opens on the texts of the taxonomie that staat voorop (with Geen: RTTI).
-40. The admin has a select for the vak, as before, because there are too many for buttons; a sectie has the buttons of the board.
-41. Only what was changed is written. Before, the first save wrote a file for every jaarlaag, also empty ones.
+    example: a rapport of a school without RTTI texts keeps its "—". _(Or: no texts on the rapport until the sectie saves them.)_
+38. "Standaardtekst invullen" gives for the uitleg of RTTI the shorter sentences of board 166. Saved texts stay. _(Or: the longer sentences of 1.5.)_
+39. The page opens on the texts of the taxonomie that staat voorop (with Geen: RTTI). _(Or: always RTTI.)_
+40. The admin has a select for the vak, as before, because there are too many for buttons; a sectie has the buttons of the board. _(Or: buttons for everyone.)_
+41. Only what was changed is written. Before, the first save wrote a file for every jaarlaag, also empty ones. _(Or: as before.)_
+
+42. A leerling who gets one of the two marks (a vwo class) reads the sentence of one mark, without the level, and sees one wide histogram. _(Or: "Op
+    vwoniveau is je cijfer een …".)_
+43. The "beste 10%" line stands there once when both marks say the same, as on the board. When they differ, a line per level. _(Or: only the best of the two.)_
+44. The N-term of two marks has a decimal ("N=1,0", as on the board); with one mark it stays "N=1", because that rapport may not change.
+45. Geen has the layout of "Alleen totaal": one page with text, the second one empty for printing on two sides.
+46. An overwritten havo cijfer without scores: only that cijfer is named. _(Or: also "op vwoniveau een —".)_
 
 **Dutch texts, not yet approved** (those of the boards are):
 
@@ -59,6 +55,12 @@ Then c, "Cijfer onder …".
   opgeslagen."; "Dit vak hoort nog bij geen sectie."; "Uitleg gekopieerd naar 2 jaarlagen."
 - "… heeft nog uitleg of leeradvies (klas 1). Maak eerst die teksten leeg bij Instellingen › Taxonomieën." (was "RTTI-uitleg"), and the same name in
   "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de uitleg en het leeradvies (Instellingen › Taxonomieën)."
+- On the rapport (those of board 167 are approved; these are not on it):
+  - Goed per punt, two marks: "Op havoniveau zijn elke 4 punten één cijferpunt waard, op vwoniveau elke 4,5 punten."; Fout per punt: "Op havoniveau kosten
+    elke 4 punten die je miste één cijferpunt, op vwoniveau elke 4,5 punten."; of 1 punt: "Elk punt is één cijferpunt waard.", "Elk punt dat je miste, kost één cijferpunt."
+  - Two Cesuren with their own cijfer: "Voor een 5,5 had je op havoniveau 50% van de punten nodig en voor een 6,0 op vwoniveau 60%."
+  - "Deze cijfers zijn met de hand overschreven door de docent." and "Het cijfer op havoniveau is met de hand overschreven door de docent."
+  - "Gefeliciteerd! Je resultaat op vwoniveau hoort bij de beste 10% van de toetsresultaten!", only when the two marks differ.
 
 **Snapshots changed, not yet approved:** `admin-instellingen-taxonomieen` (was `admin-instellingen-rtti`), the whole page; in the 13 others of Instellingen only the
 name in the menu, "RTTI-uitleg" is now "Taxonomieën".
@@ -67,7 +69,6 @@ name in the menu, "RTTI-uitleg" is now "Taxonomieën".
 
 - **"Cijfer onder …" takes the havo cijfer for everyone** in a toets with two marks, also for a vwo leerling (`ui/src/domain/opdrachten.ts`; review M6.4 m2).
   Sub-task c; 1.6.0 cannot go out without it.
-- "Rapport genereren" is greyed for a toets with a new choice (`rapportLater` in `ui/src/utils/beoordeling.ts`). Sub-task b takes it out.
 
 **Manual tests to do:** of M6.3 M-TOE-34 (with `maatwerk-M6.3.exe`), M-TOE-35 to M-TOE-37 and M-GRP-7; of M6.4 M-TOE-38 to M-TOE-42, M-GRP-8, M-LLN-12 and M-CARD-6.
 Those that save a new kind of toets only on a copy or a synthetic folder: that makes the folder read-only for 1.5.

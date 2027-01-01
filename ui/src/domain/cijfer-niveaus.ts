@@ -7,6 +7,7 @@ import { coreCall } from './core';
 import type { Results } from './grades';
 import { forGrading } from './po';
 import type { Exam, Group, Niveau, StudentId } from './types';
+import { examVakken } from './vakken';
 
 /** The levels that a student has numbers for, the lower first. */
 interface StudentNiveaus {
@@ -22,6 +23,24 @@ export const niveausMany = (
   groups: readonly Pick<Group, 'schoolsoort' | 'student_ids'>[],
   exams: Exam[],
 ): StudentNiveaus[] => coreCall('niveausMany', students, groups, exams.map(forGrading));
+
+/**
+ * The marks that each student gets of a toets with two (M6 decisions 50 and 80 to 82), by the classes
+ * of its vakken among `groups` (those of the year); null for a toets with one mark.
+ */
+export function toetsNiveaus(
+  exam: Exam,
+  students: readonly { id: StudentId; schoolsoort?: string[] }[],
+  groups: readonly Group[],
+): Niveau[][] | null {
+  if (!exam.norm?.apart) return null;
+  const vakken = examVakken(exam);
+  const classes = groups
+    .filter((g) => !vakken.length || !g.vak || vakken.includes(g.vak))
+    .map(({ schoolsoort = [], student_ids }) => ({ schoolsoort, student_ids }));
+  const marks = niveausMany(students, classes, [exam]).map((n) => n.cijfers[0] ?? []);
+  return marks.some((m) => m.length) ? marks : null;
+}
 
 /** The levels of a class, the lower first. */
 export const schoolsoortNiveaus = (schoolsoorten: string[]): Niveau[] =>

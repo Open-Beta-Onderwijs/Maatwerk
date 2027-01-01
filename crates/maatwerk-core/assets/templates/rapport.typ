@@ -59,6 +59,8 @@
   let r = calc.round(float(x), digits: 2)
   if r == calc.trunc(r) { str(int(r)) } else { str(r).replace(".", ",") }
 }
+// A value of a cijferbepaling: as `_num`, and one decimal at least ("N=1,0").
+#let _num1(x) = { let s = _num(x); if "," in s { s } else { s + ",0" } }
 #let _has_fraction(x) = type(x) == float and x != calc.trunc(x)
 
 // Per-student footer state (updated at the start of each student in render): the footer text
@@ -280,13 +282,15 @@
   })
 }
 
-// `rtti: false` (an "alleen puntentotaal" exam) leaves the RTTI column out.
-#let lollipop_chart(vragen, global_max, dots, rtti: true) = {
+// `niveau`: the heading of the column with the levels; none (an "alleen puntentotaal" exam, or the
+// taxonomie Geen) leaves the column out.
+#let lollipop_chart(vragen, global_max, dots, niveau: "RTTI") = {
+  let rtti = niveau != none
   section_label[Scoretabel]
 
   set text(size: 9pt)
 
-  // Without the RTTI column its 1,4 cm goes to the first column ("Vraag").
+  // Without that column its 1,4 cm goes to the first column ("Vraag").
   let cols = if rtti { (1.4cm, 1.4cm, 1.4cm, 1.4cm, TRACK_W * 1cm + 1cm, 2.4cm) } else { (2.8cm, 1.4cm, 1.4cm, TRACK_W * 1cm + 1cm, 2.4cm) }
   let keep(cells) = if rtti { cells } else { cells.slice(0, 1) + cells.slice(2) }
   table(
@@ -297,7 +301,7 @@
     inset:   (x: 4pt, y: 0pt),
 
     // ── Header ──
-    ..keep(([*Vraag*], [*RTTI*], [*B / D*], [*Jij (●)*], scale_track(global_max, dots), [*Gemiddeld (◇)*])),
+    ..keep(([*Vraag*], [*#niveau*], [*B / D*], [*Jij (●)*], scale_track(global_max, dots), [*Gemiddeld (◇)*])),
 
     // ── Data rows ──
     ..vragen.map(q => {
@@ -435,7 +439,8 @@
     [*Cat.*], [*Score*], [*Leeradvies*],
 
     ..rows.map(r => (
-      if r.cat == "R" or r.cat == "T1" or r.cat == "T2" or r.cat == "I" {
+      // A level has a score; an observatie has none, and an icon.
+      if r.cat in ("R", "T1", "T2", "I") or r.score_str != "" {
         text(9pt)[#r.cat]
       } else {
         text(12pt)[#r.cat]
@@ -446,13 +451,15 @@
   )
 }
 
-// ── RTTI category fill styles ──────────────────────────────────────────────────
+// ── Fill styles of the levels ──────────────────────────────────────────────────
 // Each fill uses the RTTI color as background with a distinct hatch overlay
 // so the charts remain distinguishable when printed in greyscale.
 //   R  — solid green       (solid tone is already greyscale-distinct)
 //   T1 — cyan  + horizontal white stripes  (—)
 //   T2 — orange + diagonal white stripes   (╱)
 //   I  — red   + crosshatch white stripes  (╳)
+// OBIT has the same four, from low to high. Bloom has six: after the first, dots (teal) and, after
+// the third, vertical stripes (violet) (M6 decision 64, board 167).
 
 #let FILL_R = rgb("#3a9a4a")
 
@@ -472,36 +479,52 @@
   #place(line(start: (0pt, 0pt), end: (7pt, 7pt), stroke: (paint: white, thickness: 1.5pt)))
 ]
 
+#let FILL_STIPPEN = tiling(size: (7pt, 7pt))[
+  #place(rect(fill: rgb("#1f9e93"), width: 7pt, height: 7pt))
+  #place(dx: 2.2pt, dy: 2.2pt, circle(radius: 1.3pt, fill: white))
+]
+
+#let FILL_VERTICAAL = tiling(size: (7pt, 7pt))[
+  #place(rect(fill: rgb("#7a62c9"), width: 7pt, height: 7pt))
+  #place(dx: 3.5pt, line(angle: 90deg, length: 7pt, stroke: (paint: white, thickness: 1.5pt)))
+]
+
 #let FILL_HIST_HIGHLIGHT = tiling(size: (7pt, 7pt))[
   #place(rect(fill: rgb("#2980b9"), width: 7pt, height: 7pt))
   #place(line(start: (0pt, 7pt), end: (7pt, 0pt), stroke: (paint: white, thickness: 1.5pt)))
   #place(line(start: (0pt, 0pt), end: (7pt, 7pt), stroke: (paint: white, thickness: 1.5pt)))
 ]
 
-// ── RTTI summary helpers ───────────────────────────────────────────────────────
+// ── Levels ─────────────────────────────────────────────────────────────────────
 
-// Aggregate scored and max points per RTTI category from the vragen array.
-// Returns an array of 4 tuples: (cat_label, color, fill, scored_pts, max_pts)
-#let rtti_summary(points) = {
-  let row(cat, color, fill) = {
-    let p = points.at(cat)
-    (cat, rgb(color), fill, float(p.scored), float(p.max))
+// The levels of the toets from low to high, `(letter, naam, fill)`: RTTI without `niveaus` in the
+// data; none for the taxonomie Geen.
+#let _niveaus(exam_info) = {
+  let vier = (FILL_R, FILL_T1, FILL_T2, FILL_I)
+  let lijst = exam_info.at("niveaus", default: none)
+  if lijst == none {
+    lijst = (("R", "Reproductie"), ("T1", "Training"), ("T2", "Transfer"), ("I", "Inzicht"))
+      .map(((letter, naam)) => (letter: letter, naam: naam))
   }
-  (
-    row("R", "#3a9a4a", FILL_R),
-    row("T1", "#2a9fc4", FILL_T1),
-    row("T2", "#e0922f", FILL_T2),
-    row("I", "#d24a45", FILL_I),
-  )
+  let fills = if lijst.len() > 4 {
+    (FILL_R, FILL_STIPPEN, FILL_T1, FILL_VERTICAAL, FILL_T2, FILL_I)
+  } else { vier }
+  lijst.enumerate().map(((i, n)) => (letter: n.letter, naam: n.naam, fill: fills.at(i)))
 }
 
-// ── Pie chart: RTTI category distribution by max points ───────────────────────
-#let rtti_pie(totals, points) = {
-  let total_max = totals.fold(0.0, (acc, t) => acc + t.at(4))
+// Scored and max points per level: an array of tuples (letter, fill, scored_pts, max_pts).
+#let niveau_summary(niveaus, points) = niveaus.map(n => {
+  let p = points.at(n.letter)
+  (n.letter, n.fill, float(p.scored), float(p.max))
+})
+
+// ── Pie chart: distribution of the max points over the levels ─────────────────
+#let niveau_pie(totals, points, taxonomie) = {
+  let total_max = totals.fold(0.0, (acc, t) => acc + t.at(3))
   if total_max == 0.0 { return [] }
 
   align(center)[
-    #section_label[Verdeling RTTI deze toets]
+    #section_label[Verdeling #taxonomie deze toets]
     #v(4pt)
     #canvas(length: 1cm, {
       import draw: arc, circle, rect, content
@@ -515,7 +538,7 @@
       let angle = 90deg
 
       for t in totals {
-        let (cat, color, fill, scored, maxpts) = t
+        let (cat, fill, scored, maxpts) = t
         if maxpts <= 0.0 { continue }
         let sweep = (maxpts / total_max) * 360deg
         // cetz arc takes the starting point on the circumference, not the center.
@@ -538,9 +561,9 @@
       circle((cx, cy), radius: r, fill: none, stroke: (paint: gray.lighten(30%), thickness: 0.4pt))
 
       // Legend: colored swatch + "Cat (XX%)"
-      let ly = 3.8
+      let ly = if totals.len() > 4 { 4.525 } else { 3.8 }
       for t in totals {
-        let (cat, color, fill, scored, maxpts) = t
+        let (cat, fill, scored, maxpts) = t
         if maxpts <= 0.0 { continue }
         let pct_int = int(points.at(cat).share)
         rect((5.6, ly - 0.22), (6.1, ly + 0.22), fill: fill, stroke: (paint: gray, thickness: 0.3pt))
@@ -551,10 +574,10 @@
   ]
 }
 
-// ── Bar chart: student RTTI scores as percentage correct ──────────────────────
-#let rtti_bar(totals, points) = {
+// ── Bar chart: the student's score per level as percentage correct ────────────
+#let niveau_bar(totals, points, titel) = {
   align(center)[
-    #section_label[Jouw RTTI-scores]
+    #section_label(titel)
     #v(4pt)
     #canvas(length: 1cm, {
       import draw: rect, content, line
@@ -578,11 +601,12 @@
       line((0.5, 0), (7.6, 0), stroke: (paint: gray.lighten(10%), thickness: 0.6pt))
 
       // Bars — evenly spaced within the canvas
-      let bar_w = 1.2
-      let x_starts = (0.8, 2.4, 4.0, 5.6)
+      let zes = totals.len() > 4
+      let bar_w = if zes { 0.85 } else { 1.2 }
+      let x_starts = if zes { (0.65, 1.8, 2.95, 4.1, 5.25, 6.4) } else { (0.8, 2.4, 4.0, 5.6) }
 
       for (idx, t) in totals.enumerate() {
-        let (cat, color, fill, scored, maxpts) = t
+        let (cat, fill, scored, maxpts) = t
         let x0 = x_starts.at(idx)
         let x1 = x0 + bar_w
         let cx = (x0 + x1) / 2.0
@@ -610,16 +634,11 @@
   ]
 }
 
-// ── RTTI uitleg section ────────────────────────────────────────────────────────
-#let rtti_uitleg_section(uitleg) = {
-  let cats = (
-    ("R",  "Reproductie",  uitleg.R),
-    ("T1", "Training",     uitleg.T1),
-    ("T2", "Transfer",     uitleg.T2),
-    ("I",  "Inzicht",      uitleg.I),
-  )
+// ── Uitleg of the levels ───────────────────────────────────────────────────────
+#let niveau_uitleg_section(niveaus, uitleg, titel) = {
+  let cats = niveaus.map(n => (n.letter, n.naam, uitleg.at(n.letter)))
 
-  section_label[Uitleg RTTI-categorieën]
+  section_label(titel)
 
   set text(size: 9pt)
   table(
@@ -644,32 +663,28 @@
 }
 
 // ── Grade histogram ────────────────────────────────────────────────────────────
-// Shows a 12-bin histogram of all student grades for the exam, below the RTTI
-// charts on page 2. Skipped entirely when fewer than 10 grades are available.
+// Shows a 12-bin histogram of all student grades for the exam, below the
+// charts per level on page 2. Skipped entirely when fewer than 10 grades are available.
 // The bin containing the current student's grade is highlighted in blue
 // crosshatch (only when grade ≥ 5,5). A congratulatory ranking message is
 // appended for the students the core ranks (decision 16). `visible: false` (the Rapport
 // modal's "Cijferhistogram weergeven" off, decisions 166, 178) leaves out the histogram but
 // keeps the ranking line.
 
-#let ranking_line(ranking) = {
+#let ranking_line(ranking, niveau: none) = {
   // Who gets which line is decided in the core (decision 16).
+  let op = if niveau == none { "" } else { " op " + niveau + "niveau" }
   if ranking == "top10" {
     v(4pt)
-    text(9pt)[Gefeliciteerd! Je resultaat hoort bij de beste 10% van de toetsresultaten! \u{1F451}]
+    text(9pt)[Gefeliciteerd! Je resultaat#op hoort bij de beste 10% van de toetsresultaten! \u{1F451}]
   } else if ranking == "top20" {
     v(4pt)
-    text(9pt)[Gefeliciteerd! Je resultaat hoort bij de beste 20% van de toetsresultaten! \u{1F948}]
+    text(9pt)[Gefeliciteerd! Je resultaat#op hoort bij de beste 20% van de toetsresultaten! \u{1F948}]
   }
 }
 
-#let grade_histogram(bins, student_bin, current_grade_num, ranking, visible: true) = {
-  if bins == none { return }
-  if not visible {
-    ranking_line(ranking)
-    return
-  }
-
+#let _bins_canvas(bins, student_bin, current_grade_num, breedte: 17.0) = {
+  let smal = breedte < 17.0
   let bin_labels = ("<4,5", "<5,0", "<5,5", "<6,0", "<6,5", "<7,0",
                     "<7,5", "<8,0", "<8,5", "<9,0", "<9,5", "≤10")
 
@@ -682,20 +697,17 @@
     else { 10 }
 
   // ── Canvas layout constants ─────────────────────────────────────────────────
-  let cv_w = 17.0
+  let cv_w = breedte
   let cv_h = 6.0
-  let lm   = 1.0   // left margin (y-axis labels)
+  let lm   = if smal { 0.7 } else { 1.0 }   // left margin (y-axis labels)
   let bm   = 1.0   // bottom margin (space for 9pt rotated x-labels)
   let tm   = 0.4   // top margin
   let rm   = 0.2   // right margin
   let plot_w = cv_w - lm - rm
   let plot_h = cv_h - bm - tm
   let slot_w = plot_w / 12.0
-  let bar_w  = 1.0
+  let bar_w  = if smal { 0.48 } else { 1.0 }
   let bar_offset = (slot_w - bar_w) / 2.0
-
-  section_label[Verdeling toetscijfers]
-  v(4pt)
 
   canvas(length: 1cm, {
     import draw: rect, line, content
@@ -754,15 +766,98 @@
       // below the baseline ensures the text body clears the plot area.
       content(
         (cx + 0.2, bm - 0.75),
-        text(9pt)[#bin_labels.at(i)],
+        text(if smal { 8pt } else { 9pt })[#bin_labels.at(i)],
         angle: -45deg,
         anchor: "east",
       )
     }
   })
+}
 
-  // ── Ranking message ─────────────────────────────────────────────────────────
-  ranking_line(ranking)
+// The name of a level of a toets with two marks: "havoniveau".
+#let _op(niveau) = "Op " + niveau + "niveau"
+
+// `cijfers`: the student's marks, `bins` per mark (M6 decision 83): two histograms side by side, one
+// wide one for a single mark. The order of the students is nearly always the same for both marks, so
+// the ranking line stands there once; where they differ, a line per level.
+#let grade_histogram(cijfers, visible: true) = {
+  let met = cijfers.filter(c => c.bins != none)
+  if met.len() == 0 { return }
+  if visible {
+    section_label[Verdeling toetscijfers]
+    v(4pt)
+    if cijfers.len() == 1 {
+      _bins_canvas(met.first().bins, met.first().grade_bin, met.first().grade_num)
+    } else {
+      grid(
+        columns: (1fr, 1fr),
+        column-gutter: 0.5cm,
+        ..met.map(c => align(center)[
+          #text(9pt, weight: "bold", _op(c.niveau))
+          #v(0pt)
+          #_bins_canvas(c.bins, c.grade_bin, c.grade_num, breedte: 8.2)
+        ]),
+      )
+    }
+  }
+  if met.map(c => c.ranking).dedup().len() == 1 { ranking_line(met.first().ranking) } else {
+    for c in met { ranking_line(c.ranking, niveau: c.niveau) }
+  }
+}
+
+// ── The sentence about the cijfer ──────────────────────────────────────────────
+
+// "elke 4 punten", "elk punt".
+#let _elke(punten) = if punten == 1 { "elk punt" } else { "elke " + _num(punten) + " punten" }
+#let _hoofdletter(s) = upper(s.first()) + s.slice(1)
+
+// One mark (board 167). `norm`: the cijferbepaling, none for the N-term with one mark.
+#let _een_cijfer(c, norm, n_term) = {
+  let cijfer = [Je cijfer is een *#c.grade*.]
+  if norm == none { return [De N-term is N=#_num(n_term). #cijfer] }
+  let punten = norm.at("punten", default: none)
+  if norm.methode == "nterm" { [De N-term is N=#_num1(norm.n_term). #cijfer] }
+  else if norm.methode == "cesuur" {
+    [Voor een #_num1(norm.cijfer) had je #_num(norm.percentage)% van de punten nodig. #cijfer]
+  } else if norm.methode == "goed" {
+    [#_hoofdletter(_elke(punten)) #if punten == 1 [is] else [zijn] één cijferpunt waard. #cijfer]
+  } else if norm.methode == "fout" {
+    if punten == 1 [Elk punt dat je miste, kost één cijferpunt. #cijfer]
+    else [#_hoofdletter(_elke(punten)) die je miste, kosten één cijferpunt. #cijfer]
+  } else { cijfer }
+}
+
+// Two marks: what each came to, then the cijferbepaling of both, the lower level first.
+#let _twee_cijfers(cijfers, norms) = {
+  let (laag, hoog) = cijfers
+  let (a, b) = (norms.at(laag.niveau), norms.at(hoog.niveau))
+  let n(norm) = if norm.methode == "nterm" [ (N=#_num1(norm.n_term))]
+  [#_op(laag.niveau) is je cijfer een *#laag.grade*#n(a), op #(hoog.niveau)niveau een *#hoog.grade*#n(b).]
+  if a.methode == "cesuur" {
+    [ Voor een #_num1(a.cijfer) had je op #(laag.niveau)niveau #_num(a.percentage)% van de punten nodig en ]
+    if a.cijfer != b.cijfer [voor een #_num1(b.cijfer) ]
+    [op #(hoog.niveau)niveau #_num(b.percentage)%.]
+  } else if a.methode == "goed" {
+    [ #_op(laag.niveau) #if a.punten == 1 [is] else [zijn] #_elke(a.punten) één cijferpunt waard, op #(hoog.niveau)niveau #_elke(b.punten).]
+  } else if a.methode == "fout" {
+    [ #_op(laag.niveau) #if a.punten == 1 [kost] else [kosten] #_elke(a.punten) #if a.punten == 1 [dat] else [die] je miste één cijferpunt, op #(hoog.niveau)niveau #_elke(b.punten).]
+  }
+}
+
+// The cijfers of a student without scores (an overwritten cijfer, decision 6).
+#let _alleen_cijfers(cijfers) = {
+  let met = cijfers.filter(c => c.grade_num != none)
+  if cijfers.len() == 1 or met.len() == 0 [Je cijfer is een *#cijfers.first().grade*.]
+  else if met.len() == 1 [#_op(met.first().niveau) is je cijfer een *#met.first().grade*.]
+  else [#_op(met.at(0).niveau) is je cijfer een *#met.at(0).grade*, op #(met.at(1).niveau)niveau een *#met.at(1).grade*.]
+}
+
+#let _overschreven(cijfers) = {
+  let met = cijfers.filter(c => c.grade_overridden)
+  if met.len() == 0 { }
+  else if cijfers.len() == 1 [Dit cijfer is met de hand overschreven door de docent.]
+  else if met.len() == 2 [Deze cijfers zijn met de hand overschreven door de docent.]
+  else [Het cijfer op #(met.first().niveau)niveau is met de hand overschreven door de docent.]
 }
 
 // ── Render ─────────────────────────────────────────────────────────────────────
@@ -773,25 +868,47 @@
   let half = _has_fraction(exam_info.global_max_points) or student_data.any(s =>
     s.vragen.any(q => _has_fraction(q.score) or _has_fraction(q.max)))
   let dots = _dots(half)
-  let total = exam_info.at("total", default: false)
+  let niveaus = _niveaus(exam_info)
+  // Without levels: no column, uitleg and charts of them.
+  let total = exam_info.at("total", default: false) or niveaus.len() == 0
+  let taxonomie = exam_info.at("taxonomie", default: none)
+  let rtti = taxonomie == none
+  let norms = exam_info.at("norms", default: (:))
   let onderwerpen = student_data.map(s => s.at("onderwerpen", default: none))
   let ow_dots = _dots(onderwerpen.any(o => o != none and o.rijen.any(r =>
     _has_fraction(r.score) or _has_fraction(r.max))))
   for (i, student) in student_data.enumerate() {
     let vragen = student.vragen.map(_guard_vraag)
+    // One mark, or of a toets with two marks those that the student gets.
+    let cijfers = if "cijfers" in student {
+      let bins = exam_info.at("grade_bins_per", default: (:))
+      student.cijfers.map(c => c + (bins: bins.at(c.niveau, default: none)))
+    } else {
+      ((
+        grade: student.grade,
+        grade_num: student.grade_num,
+        grade_overridden: student.at("grade_overridden", default: false),
+        grade_bin: student.at("grade_bin", default: none),
+        ranking: student.at("ranking", default: none),
+        bins: exam_info.at("grade_bins", default: none),
+      ),)
+    }
     student_start(i, exam_info.subject_display + " " + exam_info.name + " \u{2014} " + student.name)
     [= Toetsanalyse #exam_info.subject_display #exam_info.name
     == #student.group — #student.name (#student.student_nr)
 
     #v(8pt)
 
-    #if student.at("grade_only", default: false) [Je cijfer is een *#student.grade*.] else [Je hebt #_num(student.score) / #_num(student.max_score) punten behaald#if student.max_score > 0 [ en had dus #int(student.score_pct)% goed]. De N-term is N=#_num(exam_info.n_term). Je cijfer is een *#student.grade*.]
-    #if student.at("grade_overridden", default: false) [Dit cijfer is met de hand overschreven door de docent.]
+    #if student.at("grade_only", default: false) { _alleen_cijfers(cijfers) } else [Je hebt #_num(student.score) / #_num(student.max_score) punten behaald#if student.max_score > 0 [ en had dus #int(student.score_pct)% goed]. #if cijfers.len() == 2 { _twee_cijfers(cijfers, norms) } else {
+      let norm = if "niveau" in cijfers.first() { norms.at(cijfers.first().niveau) } else { exam_info.at("norm", default: none) }
+      _een_cijfer(cijfers.first(), norm, exam_info.n_term)
+    }]
+    #_overschreven(cijfers)
 
     #v(4pt)
     ]
     if not student.at("grade_only", default: false) {
-      lollipop_chart(vragen, exam_info.global_max_points, dots, rtti: not total)
+      lollipop_chart(vragen, exam_info.global_max_points, dots, niveau: if total { none } else if rtti { "RTTI" } else { taxonomie })
       v(10pt)
       if onderwerpen.at(i) != none {
         onderwerpen_section(onderwerpen.at(i), ow_dots)
@@ -806,24 +923,21 @@
     }
     if not total and not student.at("grade_only", default: false) {
       pagebreak()
-      rtti_uitleg_section(student.at("uitleg_rtti", default: exam_info.uitleg_rtti))
+      let key = if rtti { "uitleg_rtti" } else { "uitleg" }
+      niveau_uitleg_section(niveaus, student.at(key, default: exam_info.at(key)),
+        if rtti [Uitleg RTTI-categorieën] else [Uitleg van de niveaus (#taxonomie)])
       v(18pt)
-      let totals = rtti_summary(student.rtti_points)
+      let points = if rtti { student.rtti_points } else { student.niveau_points }
+      let totals = niveau_summary(niveaus, points)
       grid(
         columns: (1fr, 1fr),
         column-gutter: 0.5cm,
-        rtti_pie(totals, student.rtti_points),
-        rtti_bar(totals, student.rtti_points),
+        niveau_pie(totals, points, if rtti { "RTTI" } else { taxonomie }),
+        niveau_bar(totals, points, if rtti [Jouw RTTI-scores] else [Jouw scores per niveau]),
       )
     }
     v(10pt)
-    grade_histogram(
-      exam_info.at("grade_bins", default: none),
-      student.at("grade_bin", default: none),
-      student.grade_num,
-      student.at("ranking", default: none),
-      visible: exam_info.at("show_histogram", default: true),
-    )
+    grade_histogram(cijfers, visible: exam_info.at("show_histogram", default: true))
     student_end(i, n)
   }
 }

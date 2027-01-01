@@ -1,0 +1,578 @@
+{
+  "format": 1,
+  "id": "rapport-bloom",
+  "path": "A",
+  "rule": "Step M6.5: Bloom with a Cesuur, six levels (ui/tests/domain/rapport-niveaus.test.ts)",
+  "reference": {
+    "typst": "0.14.2",
+    "ppi": 50
+  },
+  "call": {
+    "channel": "renderRapportPdf",
+    "args": [
+      "niv",
+      [
+        {
+          "name": "Abel Bergsma",
+          "student_nr": "900401",
+          "group": "2hv wis",
+          "score": 36,
+          "max_score": 40,
+          "grade": "8,9",
+          "grade_num": 8.9,
+          "grade_overridden": false,
+          "grade_only": false,
+          "ranking": "top10",
+          "rtti_points": {
+            "R": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T1": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T2": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "I": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            }
+          },
+          "score_pct": 90,
+          "grade_bin": 9,
+          "vragen": [
+            {
+              "label": "1",
+              "rtti": "O",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#66bb6a"
+            },
+            {
+              "label": "2",
+              "rtti": "B",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#85c065"
+            },
+            {
+              "label": "3",
+              "rtti": "T",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.3,
+              "class_pct": 47,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "4",
+              "rtti": "A",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "5",
+              "rtti": "E",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#66bb6a"
+            },
+            {
+              "label": "6",
+              "rtti": "C",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#85c065"
+            },
+            {
+              "label": "7",
+              "rtti": "O",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "8",
+              "rtti": "B",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "9",
+              "rtti": "T",
+              "kind": "bonus",
+              "rtti_color": "#888888",
+              "score": 2,
+              "max": 2,
+              "class_avg": 1.1,
+              "class_pct": 56,
+              "dot_color": "#66bb6a"
+            }
+          ],
+          "observaties": [
+            {
+              "icon": "±",
+              "naam": "Rekenfouten",
+              "uitleg": "Controleer je berekening.",
+              "leeradvies": "Schat eerst de uitkomst."
+            }
+          ],
+          "leeradvies_rows": [
+            {
+              "cat": "O",
+              "score_str": "9 / 10 (90%)",
+              "advies": "Je hebt goed gescoord op Onthouden! Houd de begrippen en formules bij. Lekker bezig!"
+            },
+            {
+              "cat": "B",
+              "score_str": "8 / 10 (80%)",
+              "advies": "Je hebt goed gescoord op Begrijpen! Je kunt de stof goed uitleggen. Ga zo door!"
+            },
+            {
+              "cat": "T",
+              "score_str": "4 / 5 (80%)",
+              "advies": "Je hebt goed gescoord op Toepassen! Je beheerst de methodes. Lekker blijven oefenen!"
+            },
+            {
+              "cat": "A",
+              "score_str": "3,5 / 5 (70%)",
+              "advies": "Je hebt goed gescoord op Analyseren! Je ziet goed hoe dingen samenhangen. Knap gedaan!"
+            },
+            {
+              "cat": "E",
+              "score_str": "5 / 5 (100%)",
+              "advies": "Je hebt goed gescoord op Evalueren! Je onderbouwt je oordeel goed. Petje af!"
+            },
+            {
+              "cat": "±",
+              "score_str": "",
+              "advies": "Schat eerst de uitkomst."
+            }
+          ],
+          "niveau_points": {
+            "O": {
+              "niveau": "O",
+              "scored": 9,
+              "max": 10,
+              "pct": 90,
+              "share": 25
+            },
+            "B": {
+              "niveau": "B",
+              "scored": 8,
+              "max": 10,
+              "pct": 80,
+              "share": 25
+            },
+            "T": {
+              "niveau": "T",
+              "scored": 4,
+              "max": 5,
+              "pct": 80,
+              "share": 13
+            },
+            "A": {
+              "niveau": "A",
+              "scored": 3.5,
+              "max": 5,
+              "pct": 70,
+              "share": 13
+            },
+            "E": {
+              "niveau": "E",
+              "scored": 5,
+              "max": 5,
+              "pct": 100,
+              "share": 13
+            },
+            "C": {
+              "niveau": "C",
+              "scored": 4.5,
+              "max": 5,
+              "pct": 90,
+              "share": 13
+            }
+          }
+        },
+        {
+          "name": "Ezra Feenstra",
+          "student_nr": "900405",
+          "group": "2hv wis",
+          "score": 27.5,
+          "max_score": 40,
+          "grade": "6,5",
+          "grade_num": 6.5,
+          "grade_overridden": false,
+          "grade_only": false,
+          "ranking": null,
+          "rtti_points": {
+            "R": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T1": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T2": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "I": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            }
+          },
+          "score_pct": 69,
+          "grade_bin": 5,
+          "vragen": [
+            {
+              "label": "1",
+              "rtti": "O",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "2",
+              "rtti": "B",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "3",
+              "rtti": "T",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3,
+              "max": 5,
+              "class_avg": 2.3,
+              "class_pct": 47,
+              "dot_color": "#e0d054"
+            },
+            {
+              "label": "4",
+              "rtti": "A",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 2.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#ffd54f"
+            },
+            {
+              "label": "5",
+              "rtti": "E",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "6",
+              "rtti": "C",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "7",
+              "rtti": "O",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#e0d054"
+            },
+            {
+              "label": "8",
+              "rtti": "B",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 2.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#ffd54f"
+            },
+            {
+              "label": "9",
+              "rtti": "T",
+              "kind": "bonus",
+              "rtti_color": "#888888",
+              "score": 1.5,
+              "max": 2,
+              "class_avg": 1.1,
+              "class_pct": 56,
+              "dot_color": "#b3c85d"
+            }
+          ],
+          "observaties": [],
+          "leeradvies_rows": [
+            {
+              "cat": "O",
+              "score_str": "7 / 10 (70%)",
+              "advies": "Je hebt goed gescoord op Onthouden! Houd de begrippen en formules bij. Lekker bezig!"
+            },
+            {
+              "cat": "B",
+              "score_str": "6 / 10 (60%)",
+              "advies": "Je laat nog wat punten liggen op Begrijpen. Leg de stof hardop uit en kijk waar je vastloopt. Kom op, je kunt het!"
+            },
+            {
+              "cat": "T",
+              "score_str": "3 / 5 (60%)",
+              "advies": "Je laat nog wat punten liggen op Toepassen. Controleer je antwoorden en zoek uit waar het misging. Tandje erbij!"
+            },
+            {
+              "cat": "A",
+              "score_str": "2,5 / 5 (50%)",
+              "advies": "Je laat nog wat punten liggen op Analyseren. Oefen met opgaven die uit meer stappen bestaan. Je bent op de goede weg!"
+            },
+            {
+              "cat": "E",
+              "score_str": "4 / 5 (80%)",
+              "advies": "Je hebt goed gescoord op Evalueren! Je onderbouwt je oordeel goed. Petje af!"
+            }
+          ],
+          "niveau_points": {
+            "O": {
+              "niveau": "O",
+              "scored": 7,
+              "max": 10,
+              "pct": 70,
+              "share": 25
+            },
+            "B": {
+              "niveau": "B",
+              "scored": 6,
+              "max": 10,
+              "pct": 60,
+              "share": 25
+            },
+            "T": {
+              "niveau": "T",
+              "scored": 3,
+              "max": 5,
+              "pct": 60,
+              "share": 13
+            },
+            "A": {
+              "niveau": "A",
+              "scored": 2.5,
+              "max": 5,
+              "pct": 50,
+              "share": 13
+            },
+            "E": {
+              "niveau": "E",
+              "scored": 4,
+              "max": 5,
+              "pct": 80,
+              "share": 13
+            },
+            "C": {
+              "niveau": "C",
+              "scored": 3.5,
+              "max": 5,
+              "pct": 70,
+              "share": 13
+            }
+          }
+        }
+      ],
+      {
+        "name": "H6 Kwadraten",
+        "total": false,
+        "subject_display": "Wiskunde",
+        "global_max_points": 5,
+        "n_term": 1,
+        "grade_bins": [
+          4,
+          2,
+          1,
+          1,
+          0,
+          1,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0
+        ],
+        "uitleg": {
+          "O": "Vragen naar iets dat je hebt geleerd, zoals een begrip, een feit of een formule.",
+          "B": "Vragen waarbij je iets uitlegt, samenvat of vergelijkt.",
+          "T": "Vragen waarbij je een geleerde methode uitvoert, zoals een berekening.",
+          "A": "Vragen waarbij je een situatie uit elkaar haalt en verbanden zoekt.",
+          "E": "Vragen waarbij je met argumenten iets beoordeelt.",
+          "C": "Vragen waarbij je zelf iets ontwerpt of bedenkt."
+        },
+        "taxonomie": "Bloom",
+        "niveaus": [
+          {
+            "letter": "O",
+            "naam": "Onthouden"
+          },
+          {
+            "letter": "B",
+            "naam": "Begrijpen"
+          },
+          {
+            "letter": "T",
+            "naam": "Toepassen"
+          },
+          {
+            "letter": "A",
+            "naam": "Analyseren"
+          },
+          {
+            "letter": "E",
+            "naam": "Evalueren"
+          },
+          {
+            "letter": "C",
+            "naam": "Creëren"
+          }
+        ],
+        "norm": {
+          "methode": "cesuur",
+          "percentage": 60,
+          "cijfer": 5.5
+        }
+      }
+    ]
+  },
+  "result": {
+    "success": true
+  },
+  "port": {
+    "blessed": "step M6.5: OBIT, Bloom, Geen and two marks (board 167); on the general go-ahead of the user, 2027-01-02, not seen yet"
+  },
+  "pdf": {
+    "pageCount": 4,
+    "pages": [
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Wiskunde H6 Kwadraten\n2hv wis — Abel Bergsma (900401)\nJe hebt 36 / 40 punten behaald en had dus 90% goed. Voor een 5,5 had je 60% van de punten nodig. Je \ncijfer is een \n8,9\n.\nScoretabel\nVraag\nBloom\nB / D\nJij (\n●\n)\n0\n1\n2\n3\n4\n5\nGemiddeld (\n◇\n)\n1\nO\n5 / 5\n5\n2,5 / 5 (51%)\n2\nB\n4,5 / 5\n4,5\n2,5 / 5 (51%)\n3\nT\n4 / 5\n4\n2,3 / 5 (47%)\n4\nA\n3,5 / 5\n3,5\n2,5 / 5 (51%)\n5\nE\n5 / 5\n5\n2,5 / 5 (51%)\n6\nC\n4,5 / 5\n4,5\n2,5 / 5 (51%)\n7\nO\n4 / 5\n4\n2,5 / 5 (51%)\n8\nB\n3,5 / 5\n3,5\n2,5 / 5 (51%)\n9\nT\nBonus\n2 / 2\n2\n1,1 / 2 (56%)\nObservaties\nAfk.\nObservatie\nKorte uitleg\n±\nRekenfouten\nControleer je berekening.\nLeeradvies\nCat.\nScore\nLeeradvies\nO\n9 / 10 (90%)\nJe hebt goed gescoord op Onthouden! Houd de begrippen en formules bij. Lekker bezig!\nB\n8 / 10 (80%)\nJe hebt goed gescoord op Begrijpen! Je kunt de stof goed uitleggen. Ga zo door!\nT\n4 / 5 (80%)\nJe hebt goed gescoord op Toepassen! Je beheerst de methodes. Lekker blijven oefenen!\nA\n3,5 / 5 (70%)\nJe hebt goed gescoord op Analyseren! Je ziet goed hoe dingen samenhangen. Knap gedaan!\nE\n5 / 5 (100%)\nJe hebt goed gescoord op Evalueren! Je onderbouwt je oordeel goed. Petje af!\n±\nSchat eerst de uitkomst.\n1 / 2\nWiskunde H6 Kwadraten — Abel Bergsma"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Uitleg van de niveaus (Bloom)\nAfk.\nCategorie\nBeschrijving\nO\nOnthouden\nVragen naar iets dat je hebt geleerd, zoals een begrip, een feit of een formule.\nB\nBegrijpen\nVragen waarbij je iets uitlegt, samenvat of vergelijkt.\nT\nToepassen\nVragen waarbij je een geleerde methode uitvoert, zoals een berekening.\nA\nAnalyseren\nVragen waarbij je een situatie uit elkaar haalt en verbanden zoekt.\nE\nEvalueren\nVragen waarbij je met argumenten iets beoordeelt.\nC\nCreëren\nVragen waarbij je zelf iets ontwerpt of bedenkt.\nVerdeling Bloom deze toets\nO (25%)\nB (25%)\nT (13%)\nA (13%)\nE (13%)\nC (13%)\nJouw scores per niveau\n25%\n50%\n75%\n100%\n90%\nO\n80%\nB\n80%\nT\n70%\nA\n100%\nE\n90%\nC\nVerdeling toetscijfers\n1\n2\n3\n4\n4\n<4,5\n2\n<5,0\n1\n<5,5\n1\n<6,0\n<6,5\n1\n<7,0\n<7,5\n2\n<8,0\n<8,5\n1\n<9,0\n<9,5\n≤10\nGefeliciteerd! Je resultaat hoort bij de beste 10% van de toetsresultaten! \n👑\n2 / 2\nWiskunde H6 Kwadraten — Abel Bergsma"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Wiskunde H6 Kwadraten\n2hv wis — Ezra Feenstra (900405)\nJe hebt 27,5 / 40 punten behaald en had dus 69% goed. Voor een 5,5 had je 60% van de punten nodig. Je \ncijfer is een \n6,5\n.\nScoretabel\nVraag\nBloom\nB / D\nJij (\n●\n)\n0\n1\n2\n3\n4\n5\nGemiddeld (\n◇\n)\n1\nO\n4 / 5\n4\n2,5 / 5 (51%)\n2\nB\n3,5 / 5\n3,5\n2,5 / 5 (51%)\n3\nT\n3 / 5\n3\n2,3 / 5 (47%)\n4\nA\n2,5 / 5\n2,5\n2,5 / 5 (51%)\n5\nE\n4 / 5\n4\n2,5 / 5 (51%)\n6\nC\n3,5 / 5\n3,5\n2,5 / 5 (51%)\n7\nO\n3 / 5\n3\n2,5 / 5 (51%)\n8\nB\n2,5 / 5\n2,5\n2,5 / 5 (51%)\n9\nT\nBonus\n1,5 / 2\n1,5\n1,1 / 2 (56%)\nObservaties\nDe docent heeft bij jou geen observaties genoteerd voor deze toets.\nLeeradvies\nCat.\nScore\nLeeradvies\nO\n7 / 10 (70%)\nJe hebt goed gescoord op Onthouden! Houd de begrippen en formules bij. Lekker bezig!\nB\n6 / 10 (60%)\nJe laat nog wat punten liggen op Begrijpen. Leg de stof hardop uit en kijk waar je vastloopt. \nKom op, je kunt het!\nT\n3 / 5 (60%)\nJe laat nog wat punten liggen op Toepassen. Controleer je antwoorden en zoek uit waar het \nmisging. Tandje erbij!\nA\n2,5 / 5 (50%)\nJe laat nog wat punten liggen op Analyseren. Oefen met opgaven die uit meer stappen \nbestaan. Je bent op de goede weg!\nE\n4 / 5 (80%)\nJe hebt goed gescoord op Evalueren! Je onderbouwt je oordeel goed. Petje af!\n1 / 2\nWiskunde H6 Kwadraten — Ezra Feenstra"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Uitleg van de niveaus (Bloom)\nAfk.\nCategorie\nBeschrijving\nO\nOnthouden\nVragen naar iets dat je hebt geleerd, zoals een begrip, een feit of een formule.\nB\nBegrijpen\nVragen waarbij je iets uitlegt, samenvat of vergelijkt.\nT\nToepassen\nVragen waarbij je een geleerde methode uitvoert, zoals een berekening.\nA\nAnalyseren\nVragen waarbij je een situatie uit elkaar haalt en verbanden zoekt.\nE\nEvalueren\nVragen waarbij je met argumenten iets beoordeelt.\nC\nCreëren\nVragen waarbij je zelf iets ontwerpt of bedenkt.\nVerdeling Bloom deze toets\nO (25%)\nB (25%)\nT (13%)\nA (13%)\nE (13%)\nC (13%)\nJouw scores per niveau\n25%\n50%\n75%\n100%\n70%\nO\n60%\nB\n60%\nT\n50%\nA\n80%\nE\n70%\nC\nVerdeling toetscijfers\n1\n2\n3\n4\n4\n<4,5\n2\n<5,0\n1\n<5,5\n1\n<6,0\n<6,5\n1\n<7,0\n<7,5\n2\n<8,0\n<8,5\n1\n<9,0\n<9,5\n≤10\n2 / 2\nWiskunde H6 Kwadraten — Ezra Feenstra"
+      }
+    ]
+  },
+  "png": [
+    {
+      "file": "p1.png",
+      "sha256": "b3a5bc6d26a08fff9a4eb44965309748ea416e3ef75c3b6ff5f6e33713e4a8d3",
+      "bytes": 44826
+    },
+    {
+      "file": "p2.png",
+      "sha256": "664bb8c48f5117b0a43ff89053cb8af965043f972298bebbec501759d2d6c620",
+      "bytes": 35814
+    },
+    {
+      "file": "p3.png",
+      "sha256": "a7a59d2cb4bf50335313cda3f9f40e29e92485562eb4db4f678816af2c6a6c2d",
+      "bytes": 47740
+    },
+    {
+      "file": "p4.png",
+      "sha256": "6a5909c1f210e713bd5e84b502c92523033257b9238cd23b6e403b69c2e93c74",
+      "bytes": 33794
+    }
+  ]
+}

@@ -3,11 +3,11 @@
 // Who and what a score modal shows: the groups taking an exam, their students, and a
 // signature of both (with the observaties) so a colleague's change can tell when to reload.
 
-import { niveausMany } from '../../domain/cijfer-niveaus';
+import { toetsNiveaus } from '../../domain/cijfer-niveaus';
 import { normKeuze } from '../../domain/norm-keuze';
 import type { GridMarks } from '../../domain/scoregrid';
 import type { Exam, Group, Niveau, Observatie, Student } from '../../domain/types';
-import { examVakken, takesExam } from '../../domain/vakken';
+import { takesExam } from '../../domain/vakken';
 import { Store } from '../../store';
 import { compareStudents, compareNames, fullName } from '../../domain/ids';
 
@@ -24,22 +24,13 @@ export function groupStudentsOf(group: Group, allStudents: Student[]): Student[]
   return allStudents.filter((s) => group.student_ids.includes(s.id)).sort(compareStudents);
 }
 
-/**
- * The marks that each student gets of a toets with two (M6 decisions 50 and 80 to 82), by the classes
- * of its vakken in this year; null for a toets with one mark.
- */
+/** {@link toetsNiveaus} with the classes of this year. */
 export function studentMarks(
   exam: Exam,
   students: readonly Student[],
   year: string,
 ): Niveau[][] | null {
-  if (!exam.norm?.apart) return null;
-  const vakken = examVakken(exam);
-  const classes = (Store.getGroupsSync(year) as Group[])
-    .filter((g) => !vakken.length || !g.vak || vakken.includes(g.vak))
-    .map(({ schoolsoort = [], student_ids }) => ({ schoolsoort, student_ids }));
-  const marks = niveausMany(students, classes, [exam]).map((n) => n.cijfers[0] ?? []);
-  return marks.some((m) => m.length) ? marks : null;
+  return toetsNiveaus(exam, students, Store.getGroupsSync(year) as Group[]);
 }
 
 /**

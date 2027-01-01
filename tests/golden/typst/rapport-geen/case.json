@@ -1,0 +1,408 @@
+{
+  "format": 1,
+  "id": "rapport-geen",
+  "path": "A",
+  "rule": "Step M6.5: the taxonomie Geen with Fout per punt (ui/tests/domain/rapport-niveaus.test.ts)",
+  "reference": {
+    "typst": "0.14.2",
+    "ppi": 50
+  },
+  "call": {
+    "channel": "renderRapportPdf",
+    "args": [
+      "niv",
+      [
+        {
+          "name": "Abel Bergsma",
+          "student_nr": "900401",
+          "group": "2hv wis",
+          "score": 36,
+          "max_score": 40,
+          "grade": "9,0",
+          "grade_num": 9,
+          "grade_overridden": false,
+          "grade_only": false,
+          "ranking": "top10",
+          "rtti_points": {
+            "R": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T1": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T2": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "I": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            }
+          },
+          "score_pct": 90,
+          "grade_bin": 10,
+          "vragen": [
+            {
+              "label": "1",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#66bb6a"
+            },
+            {
+              "label": "2",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#85c065"
+            },
+            {
+              "label": "3",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.3,
+              "class_pct": 47,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "4",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "5",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#66bb6a"
+            },
+            {
+              "label": "6",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#85c065"
+            },
+            {
+              "label": "7",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "8",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "9",
+              "rtti": "",
+              "kind": "bonus",
+              "rtti_color": "#888888",
+              "score": 2,
+              "max": 2,
+              "class_avg": 1.1,
+              "class_pct": 56,
+              "dot_color": "#66bb6a"
+            }
+          ],
+          "observaties": [
+            {
+              "icon": "±",
+              "naam": "Rekenfouten",
+              "uitleg": "Controleer je berekening.",
+              "leeradvies": "Schat eerst de uitkomst."
+            }
+          ],
+          "leeradvies_rows": [
+            {
+              "cat": "±",
+              "score_str": "",
+              "advies": "Schat eerst de uitkomst."
+            }
+          ],
+          "niveau_points": {}
+        },
+        {
+          "name": "Ezra Feenstra",
+          "student_nr": "900405",
+          "group": "2hv wis",
+          "score": 27.5,
+          "max_score": 40,
+          "grade": "6,9",
+          "grade_num": 6.9,
+          "grade_overridden": false,
+          "grade_only": false,
+          "ranking": null,
+          "rtti_points": {
+            "R": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T1": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T2": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "I": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            }
+          },
+          "score_pct": 69,
+          "grade_bin": 5,
+          "vragen": [
+            {
+              "label": "1",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "2",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "3",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3,
+              "max": 5,
+              "class_avg": 2.3,
+              "class_pct": 47,
+              "dot_color": "#e0d054"
+            },
+            {
+              "label": "4",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 2.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#ffd54f"
+            },
+            {
+              "label": "5",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 4,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#a3c55f"
+            },
+            {
+              "label": "6",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#c2cb5a"
+            },
+            {
+              "label": "7",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 3,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#e0d054"
+            },
+            {
+              "label": "8",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 2.5,
+              "max": 5,
+              "class_avg": 2.5,
+              "class_pct": 51,
+              "dot_color": "#ffd54f"
+            },
+            {
+              "label": "9",
+              "rtti": "",
+              "kind": "bonus",
+              "rtti_color": "#888888",
+              "score": 1.5,
+              "max": 2,
+              "class_avg": 1.1,
+              "class_pct": 56,
+              "dot_color": "#b3c85d"
+            }
+          ],
+          "observaties": [],
+          "leeradvies_rows": [],
+          "niveau_points": {}
+        }
+      ],
+      {
+        "name": "H6 Kwadraten",
+        "total": false,
+        "subject_display": "Wiskunde",
+        "global_max_points": 5,
+        "n_term": 1,
+        "grade_bins": [
+          4,
+          2,
+          0,
+          1,
+          1,
+          1,
+          0,
+          2,
+          0,
+          0,
+          1,
+          0
+        ],
+        "uitleg": {},
+        "taxonomie": "Geen",
+        "niveaus": [],
+        "norm": {
+          "methode": "fout",
+          "punten": 4
+        }
+      }
+    ]
+  },
+  "result": {
+    "success": true
+  },
+  "port": {
+    "blessed": "step M6.5: OBIT, Bloom, Geen and two marks (board 167); on the general go-ahead of the user, 2027-01-02, not seen yet"
+  },
+  "pdf": {
+    "pageCount": 4,
+    "pages": [
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Wiskunde H6 Kwadraten\n2hv wis — Abel Bergsma (900401)\nJe hebt 36 / 40 punten behaald en had dus 90% goed. Elke 4 punten die je miste, kosten één cijferpunt. \nJe cijfer is een \n9,0\n.\nScoretabel\nVraag\nB / D\nJij (\n●\n)\n0\n1\n2\n3\n4\n5\nGemiddeld (\n◇\n)\n1\n5 / 5\n5\n2,5 / 5 (51%)\n2\n4,5 / 5\n4,5\n2,5 / 5 (51%)\n3\n4 / 5\n4\n2,3 / 5 (47%)\n4\n3,5 / 5\n3,5\n2,5 / 5 (51%)\n5\n5 / 5\n5\n2,5 / 5 (51%)\n6\n4,5 / 5\n4,5\n2,5 / 5 (51%)\n7\n4 / 5\n4\n2,5 / 5 (51%)\n8\n3,5 / 5\n3,5\n2,5 / 5 (51%)\n9\nBonus\n2 / 2\n2\n1,1 / 2 (56%)\nObservaties\nAfk.\nObservatie\nKorte uitleg\n±\nRekenfouten\nControleer je berekening.\nLeeradvies\nCat.\nScore\nLeeradvies\n±\nSchat eerst de uitkomst.\nVerdeling toetscijfers\n1\n2\n3\n4\n4\n<4,5\n2\n<5,0\n<5,5\n1\n<6,0\n1\n<6,5\n1\n<7,0\n<7,5\n2\n<8,0\n<8,5\n<9,0\n1\n<9,5\n≤10\nGefeliciteerd! Je resultaat hoort bij de beste 10% van de toetsresultaten! \n👑\n1 / 2\nWiskunde H6 Kwadraten — Abel Bergsma"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "2 / 2\nWiskunde H6 Kwadraten — Abel Bergsma"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Wiskunde H6 Kwadraten\n2hv wis — Ezra Feenstra (900405)\nJe hebt 27,5 / 40 punten behaald en had dus 69% goed. Elke 4 punten die je miste, kosten één \ncijferpunt. Je cijfer is een \n6,9\n.\nScoretabel\nVraag\nB / D\nJij (\n●\n)\n0\n1\n2\n3\n4\n5\nGemiddeld (\n◇\n)\n1\n4 / 5\n4\n2,5 / 5 (51%)\n2\n3,5 / 5\n3,5\n2,5 / 5 (51%)\n3\n3 / 5\n3\n2,3 / 5 (47%)\n4\n2,5 / 5\n2,5\n2,5 / 5 (51%)\n5\n4 / 5\n4\n2,5 / 5 (51%)\n6\n3,5 / 5\n3,5\n2,5 / 5 (51%)\n7\n3 / 5\n3\n2,5 / 5 (51%)\n8\n2,5 / 5\n2,5\n2,5 / 5 (51%)\n9\nBonus\n1,5 / 2\n1,5\n1,1 / 2 (56%)\nObservaties\nDe docent heeft bij jou geen observaties genoteerd voor deze toets.\nVerdeling toetscijfers\n1\n2\n3\n4\n4\n<4,5\n2\n<5,0\n<5,5\n1\n<6,0\n1\n<6,5\n1\n<7,0\n<7,5\n2\n<8,0\n<8,5\n<9,0\n1\n<9,5\n≤10\n1 / 2\nWiskunde H6 Kwadraten — Ezra Feenstra"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "2 / 2\nWiskunde H6 Kwadraten — Ezra Feenstra"
+      }
+    ]
+  },
+  "png": [
+    {
+      "file": "p1.png",
+      "sha256": "659d609bc485ba516d363fa3ce53566c7099bd699ee355dd8127773f11135d35",
+      "bytes": 37179
+    },
+    {
+      "file": "p2.png",
+      "sha256": "068b026705b2ed65e8110ada6e76fa141f22203e959224f534fb6946bb822dc7",
+      "bytes": 4342
+    },
+    {
+      "file": "p3.png",
+      "sha256": "7425512e3faad43c8a97837d50186b9185122ac1f42b3af40366e8dba95cd94f",
+      "bytes": 33464
+    },
+    {
+      "file": "p4.png",
+      "sha256": "ceafac4443d9c3e9c7eb21c5d6d421ce286acc86fabbff20cce58ab3819299e4",
+      "bytes": 4325
+    }
+  ]
+}
