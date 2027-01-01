@@ -15,9 +15,9 @@ import {
 } from '../shell/filter-bar';
 import { resitsOf } from '../domain/attempts';
 import { attemptLabel, examNumber } from '../domain/exam-info';
-import { gradeTextColor } from '../domain/grade-colors';
 import type { Exam, Group, Observatie } from '../domain/types';
 import { examCategorie } from '../domain/vakken';
+import { houdPassend } from '../utils/krap';
 import { applyStyleData } from '../utils/style-data';
 import { openExamOverviewModal } from '../modals/exam-overview';
 import { openPoOverviewModal } from '../modals/po-overview';
@@ -28,13 +28,7 @@ import * as Presence from '../presence';
 import { presenceUser } from '../domain/login';
 import { Store } from '../store';
 import { afterPaint, perfSpan } from '../utils/perf';
-import {
-  cardSummary,
-  miniHistogram,
-  problemIssueText,
-  topObservaties,
-  type CardNumbers,
-} from './toetsen/card-model';
+import { problemIssueText, topObservaties, type CardNumbers } from './toetsen/card-model';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
 import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
@@ -52,8 +46,10 @@ import {
   groupPlace,
   placeKey,
 } from '../domain/category-sections';
+import { startSwapClock } from './cards/swap-clock';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
-import { COLUMNS, gridHtml, miniHistHtml, type CardKind } from './toetsen/cards';
+import { cardFill } from './toetsen/card-fill';
+import { COLUMNS, gridHtml, type CardKind } from './toetsen/cards';
 import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
 import { fullName } from '../domain/ids';
@@ -192,8 +188,10 @@ let generation = 0;
 
 /** Fills the bottom of a card and its mini histogram. */
 function fillCard(card: HTMLElement, numbers: CardNumbers, best: boolean, diagnostic: boolean) {
-  const sum = cardSummary(numbers, best);
-  card.querySelector('[data-count]')!.textContent = sum.countText;
+  const html = cardFill(numbers, best, diagnostic);
+  card.querySelector('[data-count]')!.innerHTML = html.count;
+  card.querySelector('[data-avg]')!.innerHTML = html.avg;
+  card.querySelector('[data-hist]')!.innerHTML = html.hist;
   const obs = topObservaties(numbers.obs, Store.getObservatiesSync() as Observatie[]);
   card.querySelector('[data-obs]')!.innerHTML = obs
     .map(
@@ -201,23 +199,7 @@ function fillCard(card: HTMLElement, numbers: CardNumbers, best: boolean, diagno
         `<span class="tcard-obs-item" title="${esc(o.title)}"><span aria-hidden="true">${esc(o.icon)}</span><b>${o.count}</b></span>`,
     )
     .join('');
-  const avg = card.querySelector<HTMLElement>('[data-avg]')!;
-  const mean = document.createElement('span');
-  mean.className = 'tcard-mean';
-  const b = document.createElement('b');
-  b.textContent = sum.meanText;
-  // A diagnostic test counts for nothing: its mean stays grey (spec 4.7).
-  if (sum.mean !== null && !diagnostic) b.style.color = gradeTextColor(sum.mean);
-  mean.append(b);
-  if (sum.mean !== null) mean.append(` ± ${sum.sdText}`);
-  const fail = document.createElement('span');
-  fail.className = 'tcard-fail';
-  fail.textContent = sum.failText;
-  avg.replaceChildren(mean, fail);
-  const hist = card.querySelector<HTMLElement>('[data-hist]')!;
-  const model = miniHistogram(numbers.grades, numbers.histogram);
-  hist.innerHTML = miniHistHtml(model.bars, model.passPct);
-  applyStyleData(hist);
+  applyStyleData(card);
 }
 
 /** Opens what a card's title button names. */
@@ -418,6 +400,7 @@ async function fillNumbers(
   const cardNumbers = (n: ExamNumbers | undefined): CardNumbers => ({
     grades: n?.grades ?? [],
     ...(n ? { stats: n.stats, histogram: n.histogram } : {}),
+    ...(n?.perNiveau && { perNiveau: n.perNiveau }),
     obs: new Map(Object.entries(n?.obs ?? {})),
   });
   const originals = exams.filter((x) => !x.parent_id);
@@ -436,6 +419,9 @@ async function fillNumbers(
         if (card) fillCard(card, cardNumbers(all.exams[a.id]), false, !!a.diagnostic);
       }
     }
+    // The fade between two marks (M6 decision 63): the shared card clock.
+    startSwapClock();
+    houdPassend(container);
   }
   for (const e of originals) {
     if (!current()) return;

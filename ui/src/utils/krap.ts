@@ -16,6 +16,11 @@ type Stap = 0 | 1 | 2;
 const REGEL = '[data-krap]';
 /** Lines in one of these take the same step: that of the line that needs the shortest. */
 const SAMEN = '[data-krap-samen]';
+/**
+ * Whose width decides over the lines in it, when a line is only as wide as its text: a shortened one
+ * does not grow with its card. Without it, the line itself.
+ */
+const RUIMTE = '[data-krap-ruimte]';
 
 const kort = (stap: 1 | 2, kort: string, vol: string) =>
   `<span class="kort" data-kort="${kort}" data-stap="${stap}"><span class="kort__vol">${vol}</span></span>`;
@@ -34,13 +39,18 @@ export function eersteStap(past: (stap: Stap) => boolean): Stap {
 
 const breedte = (el: HTMLElement) => el.getBoundingClientRect().width;
 
-/** Whether the line stands on one row in the room it has. A hidden one has no room to measure. */
+/**
+ * Whether the line stands on one row in the room it has. A hidden one has no room to measure, nor one
+ * of 1 px: only a screen reader reads that.
+ */
 function past(regel: HTMLElement): boolean {
   const ruimte = breedte(regel);
-  if (!ruimte) return true;
+  if (ruimte <= 1) return true;
   regel.style.width = 'max-content';
+  regel.style.maxWidth = 'none';
   const nodig = breedte(regel);
   regel.style.width = '';
+  regel.style.maxWidth = '';
   return nodig <= ruimte + 0.1;
 }
 
@@ -51,15 +61,19 @@ function zet(regel: HTMLElement, stap: Stap): void {
     else el.removeAttribute('title');
 }
 
-/** The width of each line when it was fitted: a change in height alone asks for nothing. */
+const ruimteVan = (regel: HTMLElement) => regel.closest<HTMLElement>(RUIMTE) ?? regel;
+const regelsIn = (el: HTMLElement) =>
+  el.matches(REGEL) ? [el] : [...el.querySelectorAll<HTMLElement>(REGEL)];
+
+/** The width when the lines were fitted: a change in height alone asks for nothing. */
 const gemeten = new WeakMap<Element, number>();
 
 function pasAan(regels: Iterable<HTMLElement>): void {
   const sets = new Map<Element, HTMLElement[]>();
   for (const regel of regels) {
     if (!regel.isConnected) continue;
-    const samen = regel.closest(SAMEN);
-    sets.set(samen ?? regel, samen ? [...samen.querySelectorAll<HTMLElement>(REGEL)] : [regel]);
+    const samen = regel.closest<HTMLElement>(SAMEN);
+    sets.set(samen ?? regel, samen ? regelsIn(samen) : [regel]);
   }
   for (const set of sets.values()) {
     const stap = eersteStap((s) => {
@@ -68,7 +82,7 @@ function pasAan(regels: Iterable<HTMLElement>): void {
     });
     set.forEach((regel) => zet(regel, stap));
   }
-  for (const set of sets.values()) set.forEach((regel) => gemeten.set(regel, breedte(regel)));
+  for (const el of new Set([...sets.values()].flat().map(ruimteVan))) gemeten.set(el, breedte(el));
 }
 
 let waarnemer: ResizeObserver | null = null;
@@ -78,12 +92,14 @@ export function houdPassend(root: ParentNode): void {
   const regels = [...root.querySelectorAll<HTMLElement>(REGEL)];
   if (!regels.length) return;
   pasAan(regels);
+  // jsdom has none.
+  if (typeof ResizeObserver === 'undefined') return;
   // In the next frame: a change of size within the callback is an error ("ResizeObserver loop").
   waarnemer ??= new ResizeObserver((entries) => {
     const anders = entries
       .map((e) => e.target as HTMLElement)
-      .filter((regel) => gemeten.get(regel) !== breedte(regel));
-    if (anders.length) requestAnimationFrame(() => pasAan(anders));
+      .filter((el) => gemeten.get(el) !== breedte(el));
+    if (anders.length) requestAnimationFrame(() => pasAan(anders.flatMap(regelsIn)));
   });
-  for (const regel of regels) waarnemer.observe(regel);
+  for (const el of new Set(regels.map(ruimteVan))) waarnemer.observe(el);
 }

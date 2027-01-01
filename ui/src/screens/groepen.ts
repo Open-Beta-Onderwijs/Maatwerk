@@ -24,6 +24,7 @@ import {
   setTabSoorten,
   getAdminSubjectFilter,
 } from '../shell/filter-bar';
+import { houdPassend } from '../utils/krap';
 import { applyStyleData } from '../utils/style-data';
 import { vakNumbers } from '../services/vak-numbers';
 import { Store } from '../store';
@@ -147,7 +148,7 @@ function groupCardHtml(g: Group, students: People, users: People): string {
   // A group with students waits for its numbers (skeleton); an empty one has none.
   const stats = n > 0 ? skelLine(70) : '';
   return `
-      <div class="card g-card" data-group-card="${id}">
+      <div class="card g-card" data-group-card="${id}" data-krap-ruimte>
         <div class="g-card__head">
           <button type="button" class="g-card__open" data-action="open-group" data-id="${id}"${isAdmin ? ' disabled' : ''}>${esc(g.name)}</button>
           ${pill}
@@ -170,7 +171,7 @@ function cohortCardHtml(c: Cohort<Group>): string {
   const n = c.studentIds.length;
   const names = `Klassen ${c.groups.map((g) => g.name).join(', ')}`;
   return `
-      <div class="card g-card g-card--cohort" data-cohort-card="${key}">
+      <div class="card g-card g-card--cohort" data-cohort-card="${key}" data-krap-ruimte>
         <div class="g-card__head">
           <span class="g-card__stack" aria-hidden="true">${ICONS.stack}</span>
           <button type="button" class="g-card__open" data-action="open-cohort" data-id="${key}"${isAdmin ? ' disabled' : ''}>${esc(c.title)}</button>
@@ -391,6 +392,7 @@ async function fillGroupGradeStats(
       se: numbers.upper ? numbers.se : null,
       yearHistogram: numbers.yearHistogram,
       seHistogram: numbers.upper ? numbers.seHistogram : null,
+      ...(numbers.perNiveau && { perNiveau: numbers.perNiveau }),
     };
     card.querySelector<HTMLElement>('[data-grade-dist]')!.innerHTML = groupDistHtml(shown);
     card.querySelector<HTMLElement>('[data-grade-stats]')!.innerHTML = groupStatsHtml(shown);
@@ -409,5 +411,6 @@ async function fillGroupGradeStats(
     card.querySelector<HTMLElement>('[data-grade-stats]')!.innerHTML = groupStatsHtml(shown);
     applyStyleData(card);
   }
+  houdPassend(container);
   end();
 }

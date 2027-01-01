@@ -8,6 +8,7 @@
 import { categorieBadge } from './categories';
 import { countText, formatNTerm, formatNumber } from './format';
 import { calcResults, type RttiCategory } from './grades';
+import { normKeuze, normKort } from './norm-keuze';
 import { rapportNiveaus, rapportTotals } from './statistics';
 import { groupCountText, isPo } from './po';
 import type { Exam, OpgeslagenTaxonomie, Question } from './types';
@@ -92,7 +93,7 @@ export function metaLine(e: Exam): string {
   if (e.diagnostic) {
     parts.push('telt niet mee voor rapport of SE');
   } else {
-    if (!po) parts.push(`N-term ${formatNTerm(e.n_term ?? 1)}`);
+    if (!po) parts.push(e.norm ? normKort(normKeuze(e)) : `N-term ${formatNTerm(e.n_term ?? 1)}`);
     parts.push(`Weging ${formatNumber(e.weging ?? 1)}`);
     if (e.type === 'pta') parts.push(`Weging SE ${formatNumber(e.weging_se ?? e.weging ?? 1)}`);
   }

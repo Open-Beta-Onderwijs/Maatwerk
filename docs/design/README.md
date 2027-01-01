@@ -472,6 +472,9 @@ group on the second row (80 below 1100 px), no line between Gast and Beheer.
 - **Years 4–6** (on the vmbo from klas 3, by the schoolsoort of the student; with havo in it as havo; M5 decision 176): the small line alternates between "laatste X,X" and "SE X,X": each visible
   ~3.8 s, 0.7 s cross-fade, cycle 9 s, all cards in sync. Hover shows both (`title`). Under
   reduced motion show "laatste X,X · SE X,X" on one line.
+- **Two averages** (M6.4, board 165, M6 decision 63): bars, average, arrow and small line fade together between havo and vwo,
+  on the same clock; the small line is "havo · laatste 4,9" (the level in accent text, 12/600), with "· SE 6,1" in years 4–6. Under
+  reduced motion a line per level: "havo ↘ 6,7 laatste 4,9". A card that shows the same for both stands still.
 - No grades yet: "Nog geen cijfers" (italic, muted).
 - **Admin** keeps the plain list (no grades), restyled with the new tokens.
 
@@ -484,6 +487,11 @@ group on the second row (80 below 1100 px), no line between Gast and Beheer.
     colour from 20%);
   - upper school, as on the student cards, by the schoolsoorten of the class (**variant B**): "SE 6,2 ± 1,3 · R 6,6 ± 1,5" on one line, then the
     onvoldoende line.
+  - two averages (M6.4, board 165): the distribution, the average and the line "havo · 2 onvoldoende (14%)" fade between
+    havo and vwo, on the clock of the SE; an SE average stands beside both. Under reduced motion a line per level, without the
+    distribution. The verzamelkaart does the same.
+  - the onvoldoende line is as long as the card allows (M6 decision 98): in full, "onv.", then also "h" and "v"; both levels in
+    the same form.
 - No trend per group.
 
 ### 4.5 Group overview modal (F-10, board 45)
@@ -607,14 +615,16 @@ Cards since step 33 (user, 2026-11-17); the list design of step 20 is replaced.
     line 2 the points per RTTI category "R 12p · T1 14p · T2 13p · I 9p" (a category without
     points shows "0p" too, so the four always line up; step 53, review 33 n7), the letters in the RTTI
     colours (2.6), the names in the tooltip. A PO has no line 2 (rubrics can have many
-    categories).
+    categories). Another taxonomie has its own letters and colours, and Geen has no line 2 (M6.4).
   - middle right: a mini histogram (104 × 46) against the right edge, centred vertically between
     the top row and the bottom block: the bins of 3.10 with step 1, grade colours, the dashed 5,5
     line, the count per bin in the tooltip.
   - bottom left: "<n> leerlingen" (a Verzamelkaart: "beste poging · <n> leerlingen") and under it
     the three most given observaties (icon and count; tooltip with the name).
   - bottom right: the average ± SD (average 20 px in its grade colour) and under it
-    "<p>% onvoldoende".
+    "<n> onvoldoendes (<p>%)", shortened as on the Groepen cards (4.4).
+  - two marks (M6.4, board 165): the histogram, the average block and, when it differs, the count fade between havo and vwo, as
+    on the Groepen cards. A mark that nobody has is left out.
 - **Attempts (stack):** a test with resits is a stack with the Verzamelkaart on top (its numbers
   over the best attempt per student).
   - Closed (default; open or closed remembered per session): the attempt cards, the same size as

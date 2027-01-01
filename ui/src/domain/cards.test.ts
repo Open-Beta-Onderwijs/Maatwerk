@@ -102,3 +102,39 @@ describe('student card from the Rust numbers (F-07, F-08, step 38)', () => {
       expect(upper(other)).toBe('4,5,6');
   });
 });
+
+describe('two averages (M6 decision 63, board 165)', () => {
+  const niveau = (n: 'havo' | 'vwo', raw: number) => ({
+    niveau: n,
+    results: { a: raw, d: 9.1 },
+    bars: [
+      { examId: 'a', grade: raw, diagnostic: false },
+      { examId: 'd', grade: 9.1, diagnostic: true },
+    ],
+    average: shown(raw, Math.floor(raw)),
+    trend: { last: raw, average: raw, d: 0, level: 'level' as const },
+  });
+  const met = (h: number, v: number) =>
+    card({ ...NUMBERS, perNiveau: [niveau('havo', h), niveau('vwo', v)] });
+
+  it('bars, average, last grade and arrow belong to the level', () => {
+    const [h, v] = met(6.4, 4.9).perNiveau!;
+    expect([h.niveau, h.bars[0]!.grade, h.average?.value, h.last]).toEqual(['havo', 6.4, 6, 6.4]);
+    expect([v.niveau, v.bars[0]!.title, v.average?.fails, v.last]).toEqual([
+      ...['vwo', '1 · Krachten: 4,9', true, 4.9],
+    ]);
+  });
+
+  it('a card that shows the same for both does not fade', () => {
+    expect(met(6.4, 6.4).perNiveau).toBeUndefined();
+  });
+
+  it('a vak without a toets with two marks has one average', () => {
+    const own = { average: shown(9.1, 9), trend: null, se: null };
+    const numbers = all(
+      { ...NUMBERS, perNiveau: [niveau('havo', 6), niveau('vwo', 5)] },
+      { byVak: { '1025': { s1: own } } },
+    );
+    expect(studentCard(numbers, 's1', '1025', []).perNiveau).toBeUndefined();
+  });
+});

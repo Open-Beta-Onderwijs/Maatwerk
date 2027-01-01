@@ -42,9 +42,13 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
   the classes of its school year. Tests: `niveaus.test.ts` in the folder, with a student who was in a mixed class and is in a vwo class now. The
   profile of an ordinary student is the same picture as in d693481b (fixture `tiny`, light and dark). Design README 4.15.
 
+- **e. The cards** (the commit "the cards fade between havo and vwo"): `ui/src/screens/cards/card-html.ts`, `ui/src/screens/toetsen/card-fill.ts`,
+  the numbers in `ui/src/domain/cards.ts` and `cohorts.ts`. `data-krap-ruimte` on a card lets its width decide over the line; `data-krap-samen`
+  gives both marks the same form. Tests beside the files and in `ui/e2e/cards-niveaus.spec.ts`. Design README 4.3, 4.4 and 4.7.
+
 **In progress:** nothing.
 
-**Next action:** sub-task e, the cards (board 165), in `ui/src/screens/cards/`, with decision 98.
+**Next action:** sub-task f, the Rapport button.
 
 **Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
 
@@ -65,6 +69,14 @@ another question to the user.
 21. Leerlingprofiel, "Ten opzichte van het toetsgemiddelde": a row per mark, each next to the average of that mark. The board does not draw this card.
 22. The card "Gemiddeld <jaar>" in Analyse stays the last one, as in 1.5; the board has it first. Moving it would change every ordinary profile.
 23. A herkansing with one mark, of a toets with two, has one row, without a level.
+24. Cards: a card fades only when havo and vwo show something different; otherwise it stands still, without a level.
+25. Cards: an SE average (one number for both levels) stands beside each of the two, it does not take a turn of its own.
+26. Cards with reduced motion: the line per level stands where the numbers stand, not under the name as on the board, so the card keeps its height.
+    As on the board without bars or distribution.
+27. Toetsen: the number of leerlingen fades along when it differs per mark. A mark that nobody has is left out.
+28. Toetsen: the line with the points per level has the letters of the taxonomie of the toets, with Geen it is not there; the tooltip names the
+    cijferbepaling of the toets instead of an N-term that does not count.
+29. Toetsen: in a narrow card the line with the onvoldoendes is shortened before the number of leerlingen is cut off, on ordinary cards too.
 
 **Snapshots, not yet approved by the user:**
 
