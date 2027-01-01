@@ -32,9 +32,11 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
   averages come from `perNiveau` of the core; `atNiveau` in `ui/src/domain/cijfer-niveaus.ts` takes the nearest level (decision 81). Tests:
   `niveaus.test.ts` in the folder, and a test in `ui/e2e/overviews-niveaus.spec.ts`. Design README 4.5.
 
+- **Decision 97, choice 1:** in the graph of the levels the letter stands before the percentage for RTTI too (`ui/src/overview/rtti-line.ts`).
+
 **In progress:** nothing.
 
-**Next action:** decision 97 (choices 1 and 10), then sub-task d, the leerlingprofiel (board 163 A), in `ui/src/modals/profile/`.
+**Next action:** choice 10 by the decisions 97 and 98 ("onvoldoendes" in full, then "onv.", then "h" and "v"), then sub-task d, the leerlingprofiel (board 163 A), in `ui/src/modals/profile/`.
 
 **Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
 
@@ -51,7 +53,10 @@ another question to the user.
 18. The line under the name has the onvoldoendes of both averages: "havo: … · vwo: …".
 19. The note under the verloop names the toetsen of other taxonomieën and those with Geen. In Cijferverdeling and Boxplot "· havo" stands after the title.
 
-**Snapshots, not yet approved by the user:** `modal-groep-leerlingen.aria.yml`: the name of the tab, "RTTI-analyse" is now "Niveau-analyse" (choice 14).
+**Snapshots, not yet approved by the user:**
+
+- `modal-groep-leerlingen.aria.yml`: the name of the tab, "RTTI-analyse" is now "Niveau-analyse" (choice 14).
+- `modal-overzicht-rtti-analyse.aria.yml`: the letter before every percentage in the verloop (decision 97).
 
 **Open questions:** none that block the work.
 
