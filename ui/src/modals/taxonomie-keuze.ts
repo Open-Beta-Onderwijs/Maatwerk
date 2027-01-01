@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The choice Taxonomie in Nieuwe toets, Toets bewerken and Nieuwe poging (M6 decisions 53, 54, 66
+// The choice Taxonomie in Nieuwe toets, Toets bewerken and Nieuwe poging (M6 decisions 53, 54
 // and 69).
 
-import { LATER } from '../utils/beoordeling';
 import { TAXONOMIE_KEUZES, TAXONOMIEEN, type TaxonomieKeuze } from '../domain/taxonomie';
 import { confirmDialog } from '../components/dialog';
 import { keuzeKnoppen } from './norm-blok';
@@ -29,8 +28,6 @@ export const wisNiveaus = (van: TaxonomieKeuze | null, pogingen: boolean): Promi
 export interface TaxonomieOpties {
   /** null: a taxonomie in the file that this app does not know. */
   begin: TaxonomieKeuze | null;
-  /** The new choices can be used (M6 decision 66). */
-  open: boolean;
   /** Why nothing can be chosen now. */
   slot?: () => string | null;
   /** The default as long as nobody chose (decision 54). */
@@ -49,8 +46,6 @@ export function wireTaxonomie(root: ParentNode, o: TaxonomieOpties): TaxonomieCo
   const veld = root.querySelector<HTMLElement>('#f-taxonomie > div')!;
   let nu = o.begin;
   let zelf = !o.volgt;
-  // One of the new ones in the file while the choices are closed: shown, and it stays as it is.
-  const vast = !o.open && nu !== 'rtti';
 
   function teken(): void {
     const slot = o.slot?.() ?? null;
@@ -59,11 +54,11 @@ export function wireTaxonomie(root: ParentNode, o: TaxonomieOpties): TaxonomieCo
       'Taxonomie',
       TAXONOMIE_KEUZES.map((t) => [t, TAXONOMIEEN[t].naam] as const),
       nu,
-      (t) => slot ?? ((o.open && !vast) || t === nu ? null : LATER),
+      () => slot,
     );
   }
   const refresh = () => {
-    if (o.open && !zelf && o.volgt) nu = o.volgt();
+    if (!zelf && o.volgt) nu = o.volgt();
     teken();
   };
 

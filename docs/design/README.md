@@ -815,7 +815,6 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
   - Two marks: a column per mark, "Cijfer" small above "Havo" or "Vwo", for the marks that the students of that groep have. A student without
     that mark has an empty grey cell with a tooltip. The groep heading counts per mark: "havo: 0 onvoldoendes (0%) · vwo: 1 onvoldoende (17%)".
   - The level columns are those of the taxonomie: four for RTTI and OBIT, six for Bloom, none for Geen.
-  - Until the choices open (M6 decision 66) such a norm is shown faded and cannot be changed; scores and overwritten grades can.
 - **A student in two groepen of the toets** (M6 decision 90) has a row in both; the two always show the same.
 
 ### 4.11 Toets modals
@@ -829,8 +828,6 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
     one choice); Schoolsoort, Jaarlaag, Vak and Periode with the label left; a line; Weging, Weging SE, Taxonomie;
     the norm block (below); Nummering van de vragen, with Puntentotaal next to it at "Alleen totaal". Weging SE only with
     PTA; Diagnostisch sets Weging to 0 (off) and shows a grey note with the diagnostic badge.
-  - OBIT, Bloom, Geen, the other cijferbepalingen and two marks are greyed, with the tooltip "Komt in een volgende versie", until M6.4
-    (M6 decision 66). They store nothing.
   - Step 2 starts with one opgave and one vraag. There is no Aantal vragen.
   - Something missing: a message, and the focus on the field.
 - **Toets bewerken:** title with badge, "Toets bewerken · Jaarlaag 5 · Gymnasium · 2026-2027". Tabs Gegevens en groepen, Vragen,
@@ -1187,6 +1184,8 @@ onderwerpen laden…" (only with suggestions). Every change saves at once.
   one that is there in part says what still comes in, one with a name that is taken is not ticked at first.
 - "Onderwerp wijzigen": Naam, Staat onder and, for an own domein, "Bereidt voor op" (optional).
 - "Heeft iedereen Maatwerk 1.5?": before the save that makes older apps read-only for the whole school (M5 decision 107).
+- "Heeft iedereen Maatwerk 1.6?": the same before the first save of a toets with another taxonomie or cijferbepaling, or with two marks (M6
+  decisions 70 and 87). It also says what an older app shows of this toets, and how to wait. Never both questions at one save; never in the demo.
   Annuleren has the focus and writes nothing.
 - Verwijderen says what happens: in use, to the archive; else deleted.
 

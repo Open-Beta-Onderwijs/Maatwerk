@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2027-01-01 (M6.4: a to g done and approved, h in progress)
+Last updated: 2027-01-01 (M6.4: a to h done, `/step-finish` running)
 Branch: `step/M6.4-overviews`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -62,10 +62,16 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
 - **The stop before h** (M6 decision 99, 2027-01-01): the numbers note, the images, choices 14 to 30 and the snapshots below are approved; the choices may open.
   With it every havo/vwo switch starts on havo (changes choice 8).
 
-**In progress:** two points that the main session saw in the images, then h.
+- **Two points from the images:** the line of a class in the jaarlaag overview breaks between havo and vwo, not within one (70ecbb28). The grey "+ PO" in one
+  image was the moment of the screenshot, right after a change of theme (the buttons fade in 0,12 s); at rest nothing differs, also with reduced motion.
+- **h. The choices are open** (the commit "the new choices are open"), in the app and the demo. `keuzesOpen()`, `LATER` and the build switch
+  `MAATWERK_BEOORDELING` are gone; an open build is no longer needed. **The question before the first save** that 1.5 cannot read: `newIn16` in
+  `ui/src/domain/exam-version.ts`, `magVersieOpslaan` in `ui/src/modals/toets-edit-opslaan.ts`, its text in `ui/src/modals/eindtermen/pagina.ts`.
+  Tests: `ui/e2e/beoordeling.spec.ts`, `mock-exam-version.test.ts` (agrees with the rule that raises `minAppVersion`).
 
-**Next action:** sub-task h in `PLAN.md`: open the choices, the warning before the first save, the entries of M6.4 in `docs/manual-test.md`,
-`/step-finish` up to an open PR.
+**In progress:** `/step-finish`, up to an open PR.
+
+**Next action:** the gate, the reviewer, triage, push and PR. The user merges.
 
 The before/after images were temporary and are not in the repository; the main session has them.
 
@@ -97,6 +103,16 @@ another question to the user.
 30. "Rapport genereren" is greyed for a toets with a new choice, with the reason as tooltip ("Het rapport voor een toets met twee cijfers komt in een
     volgende versie."), as the other greyed items of that menu. A PO and an ordinary toets keep their rapport.
 
+**Choices by Claude in h, provisional** (the user has not seen them; the advice is to keep them all):
+
+31. The question has the title, the first lines and the buttons of the one about 1.5: "Heeft iedereen Maatwerk 1.6?", Annuleren (has the focus), "Toch opslaan".
+32. It names what is new in the toets ("twee cijfers", "een andere cijferbepaling dan de N-term", "een andere taxonomie dan RTTI", "geen taxonomie")
+    and what an older app shows of it: another cijfer, or no analysis per level.
+33. A last line says how to wait: "Wil je nog wachten? Annuleer en kies RTTI, N-term en Eén cijfer." Because a new toets for a havo/vwo class starts
+    with two marks by itself (M6 decision 68), a teacher can come to this question without having chosen anything new.
+34. One question at most: when both the one about 1.5 and the one about 1.6 apply, only the one about 1.6.
+35. Never in the demo, as the one about 1.5: it has no colleagues and no other version.
+
 **Snapshots, approved by the user** (M6 decision 99):
 
 - `modal-groep-leerlingen.aria.yml`: the name of the tab, "RTTI-analyse" is now "Niveau-analyse" (choice 14).
@@ -108,6 +124,7 @@ another question to the user.
 **Snapshots changed after that approval, not yet seen by the user:**
 
 - `toets-twee-rtti-analyse.aria.yml`: "RTTI per cijfergroep" has Havo pressed in place of Vwo, with the group sizes of havo (M6 decision 99).
+- `modal-toets-new`, `modal-toets-edit` and `modal-herkansing`: the new choices are no longer `[disabled]`; nothing else.
 
 **Open questions:** none that block the work.
 

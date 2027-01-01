@@ -67,6 +67,23 @@ test('the admin switches the Gastaccount of a sectie on', async ({ page }) => {
   expect(rolesOf(school)).toEqual({ nat: { gast: true } });
 });
 
+test('a gast sees the norm of a toets with two marks and cannot change it', async ({ page }) => {
+  const rel = `${YEAR}/exams/${EXAMS.h2}.json`;
+  const cesuur = { percentage: 50, cijfer: 5.5 };
+  const norm = { methode: 'cesuur', apart: { havo: cesuur, vwo: { ...cesuur, percentage: 60 } } };
+  await seed(page, true, {}, async (files) => {
+    const exam = await readMockJson<Record<string, unknown>>(page, rel);
+    files[rel] = { ...exam, schoolsoort: ['Havo', 'Vwo'], norm };
+  });
+  await loginGast(page);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await examMenuItem(page, EXAMS.h2, 'Scores invoeren');
+  await page.locator('#sc-norm-knop').click();
+  const velden = page.getByRole('region', { name: 'Norm' }).locator('button, input');
+  await expect(velden).toHaveCount(12);
+  for (const veld of await velden.all()) await expect(veld).toBeDisabled();
+});
+
 test('a gast logs in without a PIN and nothing is writable on any tab', async ({ page }) => {
   const errors = watchErrors(page);
   await seed(page);

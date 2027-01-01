@@ -257,17 +257,32 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
       buttons, also in a window of 1024 px wide, and it stays until you close it.
 - [ ] **M-TOE-33** (1.6, M6.2) No number changed: write down from Maatwerk 1.5 the average, SE and trend of three leerlingen, the average, SD and onvoldoendes of two
       toetsen and one groep, and the RTTI percentages of one leerlingprofiel. Open a copy of the same folder in 1.6: all the same, and nothing asks
-      "Heeft iedereen Maatwerk 1.6?". Toets bewerken has no new fields yet.
-- [ ] **M-TOE-34** (1.6, M6.3) An ordinary toets: open Toets bewerken, look at the greyed choices (Cesuur, OBIT, "Havo en vwo apart": they cannot be chosen,
+      "Heeft iedereen Maatwerk 1.6?".
+- [ ] **M-TOE-34** (1.6, **the build of M6.3**; from M6.4 the choices are open, M-TOE-38) An ordinary toets: open Toets bewerken, look at the greyed choices (Cesuur, OBIT, "Havo en vwo apart": they cannot be chosen,
       also not with Tab and Enter) and choose Opslaan. The grades are the same. "N-term" stands before its field, also in Nieuwe toets and Nieuwe poging.
 - [ ] **M-TOE-35** (1.6, M6.3) Scores invoeren of an ordinary toets: enter scores, overwrite a grade, change the N-term with the buttons and with the arrow keys. All
       as in 1.5; the number of onvoldoendes above the groep follows the N-term. "Scores exporteren naar CSV" gives the same columns as 1.5.
 - [ ] **M-TOE-36** (1.6, M6.3) Put a leerling in two groepen of one toets. In Scores invoeren a score typed in one row is in the other at once; undo changes both.
       Overwrite the grade in the second row: it stands in both.
 - [ ] **M-GRP-7** (1.6, M6.3) Groep toevoegen, klas 4, Havo and Vwo: refused, with the mixes that are allowed. A groep that has this mix already can still be saved.
-- [ ] **M-TOE-37** (1.6, M6.3; **only the development build with the choices open, on a copy or a synthetic folder:** the first save of such a toets
+- [ ] **M-TOE-37** (1.6, M6.3; **on a copy or a synthetic folder:** the first save of such a toets
       raises the minimum version of the folder) A toets of a havo/vwo klas with Cesuur, "Havo en vwo apart" and OBIT: enter scores, open the bar with the
       norm, change a percentage, overwrite only the vwo grade, close and open again.
+- [ ] **M-TOE-38** (1.6, M6.4) An ordinary toets in Toets bewerken: RTTI, N-term and "Eén cijfer" are chosen. Choose Cesuur and N-term again, change the
+      name, Opslaan: nothing is asked and the grades are the same.
+- [ ] **M-TOE-39** (1.6, M6.4, **on a copy:** it cannot be undone) The same toets with Cesuur, Opslaan: "Heeft iedereen Maatwerk 1.6?". Annuleren: nothing is
+      saved and the window stays open. Opslaan, "Toch opslaan": saved. After that no toets asks it again. A 1.5 app on the same copy has the bar
+      "Alleen lezen" (after a restart or the next sync).
+- [ ] **M-TOE-40** (1.6, M6.4) Nieuwe toets for groepen with a havo/vwo klas: "Havo en vwo apart" is chosen by itself. With "Eén cijfer" it is an ordinary toets.
+- [ ] **M-TOE-41** (1.6, M6.4) Toetsoverzicht of a toets with two marks: a column per mark, two histograms, a boxplot row per mark. "RTTI per cijfergroep" starts on Havo;
+      with Vwo the groups and their sizes change. A toets with Bloom has the tab "Bloom-analyse", one with Geen has no such tab.
+- [ ] **M-TOE-42** (1.6, M6.4) "Rapport genereren" in the ⋮ menu of a toets with a new choice is greyed and says that it comes later; of an ordinary toets it works.
+- [ ] **M-GRP-8** (1.6, M6.4) Groepsoverzicht of a havo/vwo klas with such a toets: both averages in the last columns, the switch Havo/Vwo starts on Havo and changes
+      the cijfers and the arrows. In the jaarlaag overview a klas with two averages names the onvoldoendes of each. Make the window narrow: "onv.", then "h" and "v".
+- [ ] **M-LLN-12** (1.6, M6.4) Leerlingprofiel of a leerling of that klas: a light bar for havo and a full one for vwo above one toets. A leerling without such
+      toetsen has the profile of before.
+- [ ] **M-CARD-6** (1.6, M6.4) The cards of that leerling, klas and toets fade between havo and vwo, all at the same moment; ordinary cards stand still. With
+      "Animatie-effecten" off in Windows (Toegankelijkheid) each card shows both.
 
 ## Observaties (M-OBS)
 

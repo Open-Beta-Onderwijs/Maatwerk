@@ -184,6 +184,13 @@ export async function login(page: Page, subject = 'nat', userId = TEACHER): Prom
   await expect(page.locator('#topbar')).toBeVisible();
 }
 
+/**
+ * One mark for a Nieuwe toets in step 1: with a havo/vwo class among its groepen, as in klas 3 of the
+ * fixture, it starts with two (M6 decision 68), and the first save of those asks about Maatwerk 1.6.
+ */
+export const eenCijfer = (page: Page): Promise<void> =>
+  page.getByRole('dialog').getByRole('button', { name: 'Eén cijfer', exact: true }).click();
+
 /** "Uitloggen" in the user menu behind the top-bar avatar (opened unless it is open). */
 export async function logout(page: Page): Promise<void> {
   if (!(await page.locator('#user-menu').isVisible()))

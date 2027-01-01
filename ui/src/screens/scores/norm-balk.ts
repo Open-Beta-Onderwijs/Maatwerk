@@ -21,7 +21,6 @@ import {
 } from '../../domain/norm-keuze';
 import type { Exam, Niveau } from '../../domain/types';
 import { Store } from '../../store';
-import { keuzesOpen, LATER } from '../../utils/beoordeling';
 import { esc } from '../../utils/html';
 import { spinnerValue, wireSpinners } from '../../utils/spinners';
 import { saveNTerm, saveWaarde } from './nterm';
@@ -34,8 +33,6 @@ const NTERM_ID = 'sc-nterm';
 const KAPOT_UITLEG = 'Een cijfer kan daardoor ontbreken.';
 
 const heeftBalk = (k: NormKeuze) => !!k.methode && (!!k.apart || VELDEN[k.methode].length > 1);
-/** Shown and not to be changed: a gast, or a norm that the users cannot choose yet (decision 66). */
-const opSlot = (exam: Exam) => Store.isGast() || (!!exam.norm && !keuzesOpen());
 
 const waardeVan = (k: NormKeuze, { niveau, waarde }: Omit<NormPlek, 'methode'>) =>
   (niveau ? k.per[niveau]! : k.een)[waarde];
@@ -66,15 +63,13 @@ function velden(k: NormKeuze, niveau: Niveau | null, dicht: boolean, kop = false
     .join('');
 }
 
-const slotTitel = (exam: Exam) => (exam.norm && !keuzesOpen() ? ` title="${LATER}"` : '');
-
 /** In the header, where the N-term always was. */
 export function normKopHtml(exam: Exam): string {
   const k = normKeuze(exam);
   if (!k.methode) return `<span class="sc-nterm" title="${KAPOT_UITLEG}">${normKort(k)}</span>`;
   if (!heeftBalk(k))
-    return `<span class="sc-nterm"${slotTitel(exam)}>${METHODEN[k.methode]}
-        ${velden(k, null, opSlot(exam), true)}
+    return `<span class="sc-nterm">${METHODEN[k.methode]}
+        ${velden(k, null, Store.isGast(), true)}
       </span>`;
   return `<button type="button" class="btn btn--secondary btn--sm sc-norm-knop" id="sc-norm-knop"
         aria-expanded="false" aria-controls="sc-norm-balk"><span id="sc-norm-kort">${esc(normKort(k))}</span>
@@ -88,11 +83,11 @@ export function normBalkHtml(exam: Exam): string {
   const lijnen = marks(k).map(
     ({ niveau }) => `<div class="sc-norm__lijn">
         ${niveau ? `<b>${NIVEAU_NAAM[niveau]}</b>` : ''}
-        ${velden(k, niveau, opSlot(exam))}
+        ${velden(k, niveau, Store.isGast())}
         <span class="sc-norm__uit" aria-live="polite"></span>
       </div>`,
   );
-  return `<div id="sc-norm-balk" class="sc-norm" role="region" aria-label="Norm"${slotTitel(exam)} hidden>${lijnen.join('')}</div>`;
+  return `<div id="sc-norm-balk" class="sc-norm" role="region" aria-label="Norm" hidden>${lijnen.join('')}</div>`;
 }
 
 export interface NormOpties {
@@ -137,7 +132,7 @@ export function wireNorm(root: HTMLElement, exam: Exam, o: NormOpties): (after: 
   const gevraagd = new Map<HTMLElement, number>();
   const bewaar = async (sp: HTMLElement) => {
     const active = o.active();
-    if (!active || opSlot(active)) return;
+    if (!active || Store.isGast()) return;
     const val = spinnerValue(sp);
     if (val === (gevraagd.get(sp) ?? waardeVan(normKeuze(active), plekVan(sp)))) return;
     gevraagd.set(sp, val);
@@ -171,7 +166,7 @@ export function wireNorm(root: HTMLElement, exam: Exam, o: NormOpties): (after: 
   wireSpinners(root);
   for (const sp of spinners) {
     const inp = sp.querySelector<HTMLInputElement>('.spin-val')!;
-    if (opSlot(exam)) {
+    if (Store.isGast()) {
       sp.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach(
         (b) => (b.disabled = true),
       );

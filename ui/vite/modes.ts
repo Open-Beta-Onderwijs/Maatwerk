@@ -4,10 +4,3 @@
 // top of the mock, decisions 25-27). Every other mode is the Tauri app.
 
 export const isMockMode = (mode: string): boolean => mode === 'mock' || mode === 'demo';
-
-/**
- * Whether this build opens the new choices of 1.6 (M6 decision 66): only when it is asked for, and
- * never the demo. The build number of "Over Maatwerk" says so then.
- */
-export const beoordelingOpen = (mode: string, env: NodeJS.ProcessEnv): boolean =>
-  mode !== 'demo' && env.MAATWERK_BEOORDELING === 'open';

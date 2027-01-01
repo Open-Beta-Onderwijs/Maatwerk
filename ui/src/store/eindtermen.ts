@@ -88,15 +88,13 @@ export async function catalogusIds(
   return new Set(domeinen.flatMap((d) => [d.id, ...d.subdomeinen.map((s) => s.id)]));
 }
 
-/** `EINDTERMEN_MIN_APP_VERSION` of the core. */
-const EINDTERMEN_VERSIE = '1.5.0';
-
 /**
- * Whether a save of a list now raises `minAppVersion`, which makes Maatwerk 1.3 read-only for the
- * whole school (M5 decision 107). Read from disk: a colleague's save can have done it already.
+ * Whether a save that needs Maatwerk `versie` now raises `minAppVersion`, which makes every older one
+ * read-only for the whole school (M5 decision 107, M6 decision 87). Read from disk: a colleague's save
+ * can have done it already.
  */
-export async function eersteEindtermen(): Promise<boolean> {
+export async function eersteVoorVersie(versie: string): Promise<boolean> {
   const school = await window.maatwerk.readJson('school.json');
   const min = (school as { minAppVersion?: unknown } | null)?.minAppVersion;
-  return typeof min !== 'string' || compareVersions(min, EINDTERMEN_VERSIE) < 0;
+  return typeof min !== 'string' || compareVersions(min, versie) < 0;
 }

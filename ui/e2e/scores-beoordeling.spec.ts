@@ -49,10 +49,6 @@ const record = (page: Page, id: string) => readMockJson<ScoreRecord>(page, score
 const exam = (page: Page) => readMockJson<Exam>(page, EXAM);
 const overschreven = async (page: Page, id: string) => (await record(page, id)).overrides?.[ID];
 const saved = (page: Page) => expect(page.locator('#sc-saved')).toHaveText('● Alles opgeslagen');
-const openKeuzes = (page: Page) =>
-  page.addInitScript(() => {
-    (window as unknown as { __beoordelingOpen: boolean }).__beoordelingOpen = true;
-  });
 /** A colleague saves `change` of this file. */
 const collega = (page: Page, rel: string, change: Record<string, unknown>) =>
   withMock(
@@ -112,8 +108,6 @@ test.describe('an ordinary toets is as before', () => {
 });
 
 test.describe('two marks', () => {
-  test.beforeEach(({ page }) => openKeuzes(page));
-
   test('a column per mark; a class of one level has its own mark only', async ({ page }) => {
     const errors = watchErrors(page);
     const [a, , , d] = await start(page, { norm: CESUUR }, [
@@ -324,8 +318,6 @@ test.describe('two marks', () => {
 });
 
 test.describe('the other cijferbepalingen and taxonomieën', () => {
-  test.beforeEach(({ page }) => openKeuzes(page));
-
   for (const [methode, naam, cijfer, na] of [
     ['goed', 'Goed per punt', '5,0', '4,9'],
     ['fout', 'Fout per punt', '5,0', '5,1'],
@@ -401,16 +393,6 @@ test.describe('the other cijferbepalingen and taxonomieën', () => {
     }
     await expect(cell(page, 0, C.vwo)).toBeInViewport();
   });
-});
-
-test('greyed, as the users have it: such a toets shows its norm and does not change it', async ({
-  page,
-}) => {
-  await start(page, { norm: CESUUR });
-  await page.locator('#sc-norm-knop').click();
-  const balk = page.getByRole('region', { name: 'Norm' });
-  for (const veld of await balk.locator('button, input').all()) await expect(veld).toBeDisabled();
-  expect((await exam(page)).norm).toEqual(CESUUR);
 });
 
 // M6 decision 90. Student 0 is in both classes, students 1 and 2 are each in one.
@@ -554,7 +536,6 @@ test.describe('a student in two groepen of one toets', () => {
   test('with two marks: each mark in both rows, in classes with other columns', async ({
     page,
   }) => {
-    await openKeuzes(page);
     // Student 0 is in a mixed class and in a vwo class: both marks (M6 decision 82).
     const [a, , c] = await start(
       page,

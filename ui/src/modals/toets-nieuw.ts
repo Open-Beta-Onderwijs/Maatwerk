@@ -6,7 +6,6 @@
 
 import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
-import { keuzesOpen } from '../utils/beoordeling';
 import { pointTotals } from '../domain/exam-info';
 import { tweeCijfers } from '../domain/mix';
 import { nTermVeld, type NormKeuze, normKeuze, normVeld } from '../domain/norm-keuze';
@@ -208,7 +207,6 @@ export function openNewExamModal(
       };
       const taxonomie = wireTaxonomie(el, {
         begin: concept?.taxonomie ?? 'rtti',
-        open: keuzesOpen(),
         slot: () => (isTotaal() ? ZONDER_VRAGEN : null),
         volgt: concept
           ? undefined
@@ -227,7 +225,6 @@ export function openNewExamModal(
       const norm = wireNormBlok(el, {
         begin: concept?.norm ?? normKeuze(exam),
         nTermId: 'f-enterm',
-        open: keuzesOpen(),
         gekozen: concept?.normGekozen,
         niveaus: () => tweeCijfers(soortenNow(), jaarlaagNow()),
         punten: () =>

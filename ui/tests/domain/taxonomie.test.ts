@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { questionSummary } from '../../src/domain/exam-info';
 import { blankQuestions } from '../../src/domain/question-structure';
@@ -14,7 +14,6 @@ import {
   taxonomieVan,
   taxonomieVoorop,
 } from '../../src/domain/taxonomie';
-import { beoordelingOpen } from '../../vite/modes';
 
 const letters = (t: (typeof TAXONOMIE_KEUZES)[number]) => niveausVan(t).map((n) => n.letter);
 
@@ -74,26 +73,4 @@ it('the footer counts per level, and the questions without one', () => {
     '2 vragen · 4 punten · O: 0 (0%) · B: 2 (100%) · I: 0 (0%) · T: 0 (0%) · 1 vraag zonder niveau',
   );
   expect(questionSummary(blankQuestions(2, 'geen'), false, 'geen')).toBe('2 vragen · 4 punten');
-});
-
-it('only a build that asks for it has the new choices open, never the demo (M6 decision 66)', () => {
-  for (const mode of ['production', 'development', 'mock', 'demo'])
-    expect(beoordelingOpen(mode, {})).toBe(false);
-  expect(beoordelingOpen('production', { MAATWERK_BEOORDELING: 'open' })).toBe(true);
-  expect(beoordelingOpen('demo', { MAATWERK_BEOORDELING: 'open' })).toBe(false);
-  expect(__MAATWERK_BEOORDELING__).toBe(false);
-});
-
-it('no workflow, package script or build config opens the choices (M6 decision 66)', () => {
-  const root = new URL('../../../', import.meta.url);
-  const workflows = readdirSync(new URL('.github/workflows/', root));
-  expect(workflows.length).toBeGreaterThan(0);
-  const files = [
-    ...workflows.map((f) => `.github/workflows/${f}`),
-    'package.json',
-    'ui/package.json',
-    'src-tauri/tauri.conf.json',
-  ];
-  for (const f of files)
-    expect(readFileSync(new URL(f, root), 'utf8'), f).not.toContain('MAATWERK_BEOORDELING');
 });

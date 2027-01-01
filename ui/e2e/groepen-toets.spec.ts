@@ -4,6 +4,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import {
+  eenCijfer,
   examMenuPick,
   login,
   readMockJson,
@@ -52,6 +53,7 @@ test('Toets toevoegen: every matching group is ticked; only the ticked ones are 
   await expect(d.locator('#groepen-count')).toHaveText('3 van 3 groepen · 10 leerlingen');
   await box(page, '3b nat').uncheck();
   await expect(d.locator('#groepen-count')).toContainText('2 van 3 groepen');
+  await eenCijfer(page);
   await d.locator('#f-e-next').click();
   await page.locator('#f-esave').click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
