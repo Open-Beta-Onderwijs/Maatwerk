@@ -25,7 +25,23 @@ Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027
   `niveau-teksten.ts` (its cards), the texts of board 166 in `ui/src/domain/niveau-teksten.ts`, in place of `rtti-uitleg.ts`. Tests:
   `niveau-teksten.test.ts`, `ui/e2e/taxonomieen.spec.ts`. Design README 4.21.
 
-**Next action:** sub-task b, the rapport (`crates/maatwerk-core/assets/templates/rapport.typ`, `ui/src/domain/rapport.ts`).
+**Paused** on 2027-01-01 until 00:30 (user). Of b only the reading is done: no code of it is written, and the tree is that of sub-task a.
+
+**Next action:** sub-task b, the rapport. First render the "before" PDF from the unchanged template. Then build, by this design:
+
+- A toets with RTTI, the N-term and one mark gets no new key in its data: the goldens of `tests/golden/typst/rapport-*` and `tests/golden/logic` stay byte-identical.
+- `ui/src/domain/rapport.ts` adds, only for a new choice: `exam_info.taxonomie` (the name) and `niveaus` (letter and name; empty for Geen), `uitleg` per letter (also per
+  student with several vakken), `exam_info.norm`; per student `niveau_points` (`rapportNiveaus`) and, with two marks, `cijfers` (level, cijfer, bin, ranking,
+  overwritten). The `rtti` of a vraag holds the letter of its level. The marks per student: `studentMarks` of `screens/scores/roster.ts`, its rule moved to the domain.
+  An overwritten cijfer may stand in `override.apart`.
+- Decision 83: bins and ranking per mark, over the students of the classes of the toets who get that mark. A student with one of the two marks reads the sentence of one
+  mark, and one wide histogram.
+- `ui/src/services/rapport.ts` reads the texts of the taxonomie (`tekstenPad`, without a file `zonderBestand`), none for Geen.
+- `rapport.typ`: the sentence per cijferbepaling, six hatches, two histograms side by side; Geen as the toets with "Alleen totaal" (one page).
+  `typst_svc/rapport.rs`, `rapport_eval_fields`: check the texts of these levels too. `typst-contract.md` 2.1 and 2.3.
+- Take out `rapportLater` with its test. The new goldens (OBIT, Bloom, Geen, two marks) are candidates outside the repo until the user approves them (Stop 1).
+
+Then c, "Cijfer onder …".
 
 **Choices by Claude, provisional** (the user has not seen them; the advice is to keep them all):
 
