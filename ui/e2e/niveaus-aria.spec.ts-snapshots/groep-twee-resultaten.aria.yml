@@ -1,0 +1,64 @@
+- dialog "Klas 1":
+  - banner:
+    - heading "Klas 1" [level=2]
+    - text: Havo, Vwo
+    - paragraph: "/Docent van Natuur · 3 leerlingen · havo: 0 onvoldoende \\(0%\\) · vwo: 1 onvoldoende \\(\\d+%\\)/"
+    - text: Cijfers
+    - group "Welk cijfer":
+      - button "Havo" [pressed]
+      - button "Vwo"
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten" [selected]
+      - tab "Cijferverdeling"
+      - tab "Boxplot"
+      - tab "Niveau-analyse"
+      - tab "Observaties"
+  - tabpanel:
+    - table:
+      - rowgroup:
+        - row "PERIODE 2 JAAR":
+          - columnheader
+          - columnheader "PERIODE 2"
+          - columnheader "JAAR"
+        - row "Naam HV303 Havo gem. Havo gem. Vwo":
+          - columnheader "Naam"
+          - columnheader "HV303 Havo"
+          - columnheader "gem. Havo"
+          - columnheader "gem. Vwo"
+      - rowgroup:
+        - 'row /Marie-Claire ''t Hart · \d+ Trend havo: gelijk \d+,\d+ \d+,\d+ \d+,\d+/':
+          - 'cell /Marie-Claire ''t Hart · \d+ Trend havo: gelijk/':
+            - button "Marie-Claire 't Hart"
+            - text: ""
+            - 'img "Trend havo: gelijk"'
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+        - 'row /D''Angelo O''Neill · \d+ Trend havo: gelijk \d+,\d+ \d+,\d+ \d+,\d+/':
+          - 'cell /D''Angelo O''Neill · \d+ Trend havo: gelijk/':
+            - button "D'Angelo O'Neill"
+            - text: ""
+            - 'img "Trend havo: gelijk"'
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+        - 'row /Olivia ter Østergaard · \d+ Trend havo: gelijk \d+,\d+ \d+,\d+ \d+,\d+/':
+          - 'cell /Olivia ter Østergaard · \d+ Trend havo: gelijk/':
+            - button "Olivia ter Østergaard"
+            - text: ""
+            - 'img "Trend havo: gelijk"'
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+      - rowgroup:
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+ \d+,\d+/:
+          - cell "GEMIDDELDE"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/

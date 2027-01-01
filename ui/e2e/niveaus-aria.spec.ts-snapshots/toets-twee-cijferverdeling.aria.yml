@@ -1,0 +1,33 @@
+- 'dialog "Overzicht: Lege toets"':
+  - banner:
+    - text: HV303
+    - 'heading "Overzicht: Lege toets" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling" [selected]
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse"
+      - tab "RTTI-analyse"
+      - tab "Onderwerpen"
+      - tab "Observaties"
+  - paragraph: /5 leerlingen · havo \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\) · vwo \d+,\d+ ± \d+,\d+ · 1 onvoldoende \(\d+%\)/
+  - tabpanel:
+    - text: /HV303 Alle leerlingen · 5 leerlingen Havo · 5 leerlingen gem\. \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\)/
+    - img "Cijferverdeling Alle leerlingen, havo": 0 0 0 0 0 0 0 0 0 1 1 0 1 0 1 0 1 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ Vwo · 5 leerlingen gem\. \d+,\d+ ± \d+,\d+ · 1 onvoldoende \(\d+%\)/
+    - img "Cijferverdeling Alle leerlingen, vwo": 0 0 0 0 0 0 0 1 0 1 0 1 0 1 0 1 0 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ Stapgrootte:/
+    - group:
+      - button /\d+,\d+ punten/ [pressed]
+      - button "1 punt"
+    - text: /Klas 1 · 3 leerlingen Havo · 3 leerlingen gem\. \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\)/
+    - img "Cijferverdeling Klas 1, havo": 0 0 0 0 0 1 1 0 1 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ ≤\d+,\d+ Vwo · 3 leerlingen gem\. \d+,\d+ ± \d+,\d+ · 1 onvoldoende \(\d+%\)/
+    - img "Cijferverdeling Klas 1, vwo": 0 0 0 0 1 0 1 0 1 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ ≤\d+,\d+ Klas 2 · 2 leerlingen Havo · 2 leerlingen gem\. \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\)/
+    - img "Cijferverdeling Klas 2, havo": 0 0 0 0 0 1 0 1 0 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ ≤\d+,\d+ Vwo · 2 leerlingen gem\. \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\)/
+    - img "Cijferverdeling Klas 2, vwo": 0 0 0 0 0 1 0 1 0 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ ≤\d+,\d+/

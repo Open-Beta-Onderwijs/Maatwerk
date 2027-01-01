@@ -1,0 +1,26 @@
+- dialog "D'Angelo O'Neill":
+  - banner:
+    - heading "D'Angelo O'Neill" [level=2]
+    - text: 3a
+    - paragraph: /\d+ · jaarlaag 3 · Havo \/ Vwo · Natuurkunde · gemiddeld havo \d+,\d+ · vwo \d+,\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Cijferverloop" [selected]
+      - tab "Analyse"
+      - tab "Onderwerpen"
+  - tabpanel:
+    - heading "Cijferverloop" [level=3]
+    - group:
+      - button "Onderbouw" [pressed]
+      - button "Bovenbouw"
+    - text: /Toets SE-toets Praktische opdracht \(beweeg erover voor de categorieën\) Diagnostisch \(telt niet mee\) havo vwo één staaf = één cijfer 2 4 6 8 \d+ \d+-\d+ · jaarlaag 3 \d+,\d+ \d+,\d+ havo vwo HV303/
+    - heading "Ten opzichte van het toetsgemiddelde" [level=3]
+    - group:
+      - button /\d+-\d+/ [pressed]
+      - button "SE"
+    - text: /D'Angelo \(kleur = cijfer\) Toetsgemiddelde ± 1 standaarddeviatie HV303 Lege toets · havo \d+,\d+ vs \d+,\d+−\d+,\d+ HV303 Lege toets · vwo \d+,\d+ vs \d+,\d+−\d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/
+    - heading "Gemiddeld cijfer per jaar, ten opzichte van de jaarlaag" [level=3]
+    - text: /D'Angelo \(kleur = cijfer\) Jaarlaaggemiddelde ± 1 standaarddeviatie \d+-\d+ · jaarlaag 3 · havo \d+,\d+ vs \d+,\d+−\d+,\d+ \d+-\d+ · jaarlaag 3 · vwo \d+,\d+ vs \d+,\d+−\d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/
+  - contentinfo:
+    - button "← Vorige (Bram van Willems)"
+    - button "Volgende (Marie-Claire 't Hart) →"

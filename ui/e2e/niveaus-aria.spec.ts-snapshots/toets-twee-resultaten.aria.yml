@@ -1,0 +1,113 @@
+- 'dialog "Overzicht: Lege toets"':
+  - banner:
+    - text: HV303
+    - 'heading "Overzicht: Lege toets" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten" [selected]
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse"
+      - tab "RTTI-analyse"
+      - tab "Onderwerpen"
+      - tab "Observaties"
+  - paragraph: /5 leerlingen · havo \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\) · vwo \d+,\d+ ± \d+,\d+ · 1 onvoldoende \(\d+%\)/
+  - tabpanel:
+    - table:
+      - rowgroup:
+        - row "Naam Totaal Cijfer Havo Cijfer Vwo R T1 T2 I":
+          - columnheader "Naam"
+          - columnheader "Totaal"
+          - columnheader "Cijfer Havo"
+          - columnheader "Cijfer Vwo"
+          - columnheader "R"
+          - columnheader "T1"
+          - columnheader "T2"
+          - columnheader "I"
+      - rowgroup:
+        - 'row /Groep Klas 1 · 3 leerlingen · havo: 0 onvoldoendes \(0%\) · vwo: 1 onvoldoende \(\d+%\)/':
+          - 'columnheader /Groep Klas 1 · 3 leerlingen · havo: 0 onvoldoendes \(0%\) · vwo: 1 onvoldoende \(\d+%\)/'
+        - row /Marie-Claire 't Hart \d+ \/ \d+ \d+,\d+ \d+,\d+ \d+% NVT NVT \d+%/:
+          - cell "Marie-Claire 't Hart":
+            - button "Marie-Claire 't Hart"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /D'Angelo O'Neill \d+ \/ \d+ \d+,\d+ \d+,\d+ \d+% NVT NVT 0%/:
+          - cell "D'Angelo O'Neill":
+            - button "D'Angelo O'Neill"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell "0%"
+        - row /Olivia ter Østergaard \d+ \/ \d+ \d+,\d+ \d+,\d+ \d+% NVT NVT \d+%/:
+          - cell "Olivia ter Østergaard":
+            - button "Olivia ter Østergaard"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+ \d+,\d+ \d+% NVT NVT \d+%/:
+          - cell "GEMIDDELDE"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell
+      - rowgroup:
+        - 'row "Groep Klas 2 · 2 leerlingen · havo: 0 onvoldoendes (0%) · vwo: 0 onvoldoendes (0%)"':
+          - 'columnheader "Groep Klas 2 · 2 leerlingen · havo: 0 onvoldoendes (0%) · vwo: 0 onvoldoendes (0%)"'
+        - row /Sem van den Dekker \d+ \/ \d+ \d+,\d+ \d+,\d+ \d+% NVT NVT \d+%/:
+          - cell "Sem van den Dekker":
+            - button "Sem van den Dekker"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /Mila de Meijer \d+ \/ \d+ \d+,\d+ \d+,\d+ \d+% NVT NVT \d+%/:
+          - cell "Mila de Meijer":
+            - button "Mila de Meijer"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+ \d+,\d+ \d+% NVT NVT \d+%/:
+          - cell "GEMIDDELDE"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell

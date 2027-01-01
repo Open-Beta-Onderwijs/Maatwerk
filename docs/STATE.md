@@ -49,9 +49,12 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
 - **f. The Rapport button** (the commit "Rapport genereren says"): `rapportLater` in `ui/src/utils/beoordeling.ts`, used in the ⋮ menu of a toets
   (`ui/src/screens/exam-menu.ts`), the only place that opens a rapport. **M6.5 takes it out again**, with its tests.
 
+- **g. e2e and ARIA snapshots:** the new states of a to e in `ui/e2e/niveaus-aria.spec.ts`; the specs of c to f are `overviews-niveaus.spec.ts` and
+  `cards-niveaus.spec.ts`. The design README was updated with each sub-task.
+
 **In progress:** nothing.
 
-**Next action:** sub-task g, e2e and ARIA snapshots.
+**Next action:** the numbers comparison (`/numbers-diff`) and the before/after images, then the stop.
 
 **Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
 
@@ -87,6 +90,9 @@ another question to the user.
 
 - `modal-groep-leerlingen.aria.yml`: the name of the tab, "RTTI-analyse" is now "Niveau-analyse" (choice 14).
 - `modal-overzicht-rtti-analyse.aria.yml`: the letter before every percentage in the verloop (decision 97).
+- New, 18 files in `ui/e2e/niveaus-aria.spec.ts-snapshots/`: with two marks the Toetsoverzicht (Resultaten, Cijferverdeling, Boxplot, RTTI-analyse), the
+  Groepsoverzicht (Resultaten, Cijferverdeling, Boxplot), the jaarlaag overview, the leerlingprofiel (both tabs) and a card of a toets, groep,
+  jaarlaag and leerling; with Bloom the Toetsoverzicht (Resultaten, Bloom-analyse), the Niveau-analyse of a groep and a card of a toets.
 
 **Open questions:** none that block the work.
 

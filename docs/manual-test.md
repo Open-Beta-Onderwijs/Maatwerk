@@ -191,7 +191,7 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-20** (1.5, stop 2 of M5.9) As the voorzitter Instellingen › Eindtermen, the last card: choose "Volle punten". The tab Onderwerpen of the
       same toets (M-TOE-19) says "Volle punten" and has other percentages; no grade changed. Put it back.
 - [ ] **M-GRP-5** (1.5, M5.9) A student who changed class (havo to havo/vwo, or wiskunde B to A) and has results of the earlier class. Groepsoverzicht of
-      the new klas: Cijferverdeling, Boxplot and RTTI-analyse do not have the earlier toetsen and PO's, except those for the vak and all schoolsoorten of
+      the new klas: Cijferverdeling, Boxplot and Niveau-analyse do not have the earlier toetsen and PO's, except those for the vak and all schoolsoorten of
       the new klas (a student from the parallel class); Resultaten and Observaties do, and the average is
       the same as before. The RTTI-verloop of a toets of the new klas does not have them either. The leerlingprofiel shows all of them.
 - [ ] **M-GRP-6** (1.5, M5.11) Groepsoverzicht of a vmbo klas 3: the SE column is always there, also in a year without an SE-toets (then with "—"), as in klas 4. A havo
@@ -247,7 +247,7 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-28** (1.5, M5.12) Scores invoeren: overwrite a grade and point at it. The tooltip has the look of the app and says "Met de hand overschreven cijfer" with
       the calculated grade. It goes away while you type. Right-click puts the calculated grade back. Overwrite it again and press Delete with the pointer on
       the grade: the tooltip goes at once.
-- [ ] **M-TOE-29** (1.6, M6.1) Toetsoverzicht of a toets with several toetsen before it, RTTI-analyse, and the Groepsoverzicht, RTTI-analyse: no dashed line
+- [ ] **M-TOE-29** (1.6, M6.1) Toetsoverzicht of a toets with several toetsen before it, RTTI-analyse, and the Groepsoverzicht, Niveau-analyse: no dashed line
       of the RTTI-verloop runs through a percentage, in the light and the dark theme.
 - [ ] **M-TOE-30** (1.6, M6.1) Toetsoverzicht, Vraaganalyse, of a toets with a vraag of one point: "1 punt". On Toetsen, Leerlingen and Opdrachten, with filters
       that leave one card: "1 toets van …", "1 leerling van …", "1 opdracht van …".
