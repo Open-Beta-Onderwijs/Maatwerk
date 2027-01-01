@@ -1,23 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Exam overview, tabs RTTI-analyse and Observaties (spec 4.6.5, 4.6.6; decisions 32, 36). RTTI:
-// cards for Alle leerlingen and each group (three per row), then the RTTI-verloop of the
+// Exam overview, the analysis of the levels and Observaties (spec 4.6.5, 4.6.6; decisions 32, 36), for
+// RTTI, OBIT or Bloom (M6 decision 53): cards for Alle leerlingen and each group (three per row), then the RTTI-verloop of the
 // jaarlaag over this school year with this test highlighted (PO's left out). Observaties: bars
 // for all students, a bar per group under each observatie, and a card per observatie with a
 // vertical histogram of the six grade groups (`maatwerk-grades::grade_group`), one shared scale.
 
 import type { HistoryEntry } from '../../domain/attempts';
 import { GRADE_BAR, gradeBarColor } from '../../domain/grade-colors';
+import type { TaxonomieMetNiveaus } from '../../domain/grades';
+import { niveauStijlen } from '../../domain/niveau-stijl';
 import { isPo } from '../../domain/po';
-import { RTTI_CATS, RTTI_NAMES } from '../../domain/rtti-names';
 import { isTotalExam } from '../../domain/total-exam';
 import {
-  pooledRtti,
-  rttiByGradeGroup,
-  rttiPercents,
+  niveauPercents,
+  niveausByGradeGroup,
+  percentsOf,
+  pooledNiveaus,
   type StatAttempt,
 } from '../../domain/statistics';
-import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
+import { metNiveaus, TAXONOMIEEN, taxonomieVan } from '../../domain/taxonomie';
+import type { Exam, Group, Niveau, Observatie, ScoreRecord, Student } from '../../domain/types';
 import { inGraphsOfClasses } from '../../domain/class-exams';
 import { groupFitsExam } from '../../domain/vakken';
 import { emptyHtml, NOTE_ICON, studentCount } from '../../overview/common';
@@ -29,31 +32,63 @@ import {
   rttiLineModel,
   type RttiLinePoint,
 } from '../../overview/rtti-line';
+import { niveauWisselHtml } from '../../overview/wissel';
 import { esc } from '../../utils/html';
 import { GRADE_GROUP_LABELS, gradeGroupIdx as gradeGroupOf } from '../../utils/grades';
 import { groupColor } from './charts';
-import { hasPoints, type ExamOverviewData } from './data';
-
-const pctsOf = (list: StatAttempt[]) => rttiPercents(pooledRtti(list), [...RTTI_CATS]);
+import { hasPoints, markSets, type ExamOverviewData, type MarkSet } from './data';
 
 /** The cards and an empty verloop card; index.ts draws the chart (`verloopHtml`) once the data is there. */
-export function rttiHtml(data: ExamOverviewData): string {
-  if (!hasPoints(data.attempts)) return emptyHtml('Geen RTTI data beschikbaar.');
+export function rttiHtml(
+  data: ExamOverviewData,
+  taxonomie: TaxonomieMetNiveaus,
+  niveau: Niveau | null,
+): string {
+  const { naam } = TAXONOMIEEN[taxonomie];
+  if (!hasPoints(data.attempts)) return emptyHtml(`Geen ${naam} data beschikbaar.`);
+  const card = (title: string, list: StatAttempt[]) =>
+    rttiCardHtml({ title, pcts: niveauPercents(pooledNiveaus(list), taxonomie), taxonomie });
   const cards = [
-    rttiCardHtml({ title: 'Alle leerlingen', pcts: pctsOf(data.attempts) }),
-    ...data.groups
-      .filter((g) => hasPoints(g.attempts))
-      .map((g) => rttiCardHtml({ title: g.group.name, pcts: pctsOf(g.attempts) })),
+    card('Alle leerlingen', data.attempts),
+    ...data.groups.filter((g) => hasPoints(g.attempts)).map((g) => card(g.group.name, g.attempts)),
   ].join('');
   return (
-    `<div class="ov-stack">${rttiLegendHtml()}<div class="ov-grid ov-grid--3 ov-grid--flush">${cards}</div>` +
-    `<div class="ov-card xo-verloop"><div class="ov-card__head"><h3 class="ov-card__h3">RTTI-verloop dit schooljaar, jaarlaag ${esc(String(data.exam.jaarlaag ?? ''))}</h3>` +
-    `<span class="ov-card__spacer"></span><span class="ov-meanline">deze toets gemarkeerd</span></div>${rttiLegendHtml()}` +
+    `<div class="ov-stack">${rttiLegendHtml(taxonomie)}<div class="ov-grid ov-grid--3 ov-grid--flush">${cards}</div>` +
+    `<div class="ov-card xo-verloop"><div class="ov-card__head"><h3 class="ov-card__h3">${naam}-verloop dit schooljaar, jaarlaag ${esc(String(data.exam.jaarlaag ?? ''))}</h3>` +
+    `<span class="ov-card__spacer"></span><span class="ov-meanline">deze toets gemarkeerd</span></div>${rttiLegendHtml(taxonomie)}` +
     `<div class="xo-verloop__chart"><p class="hint">Laden…</p></div>` +
     `<div class="ov-note">${NOTE_ICON}` +
-    `<span>Praktische opdrachten hebben geen RTTI-verdeling en staan niet in het verloop.</span></div></div>` +
-    rttiGradeGroupsHtml(data) +
-    `</div>`
+    `<span>Praktische opdrachten hebben geen ${naam}-verdeling en staan niet in het verloop.</span></div></div>` +
+    `<div class="ov-stack ov-stack--los" data-per="groep">${rttiGradeGroupsHtml(data, taxonomie, niveau)}</div></div>`
+  );
+}
+
+/** The marks that the cijfergroepen can go by, the lower first; none for a toets with one mark. */
+const groepNiveaus = (data: ExamOverviewData): Niveau[] =>
+  markSets(data).flatMap((m) => m.niveau ?? []);
+
+/** The one that is shown: what was chosen, else the highest. */
+const gekozenSet = (data: ExamOverviewData, niveau: Niveau | null): MarkSet | undefined => {
+  const sets = markSets(data);
+  return sets.find((m) => m.niveau === niveau) ?? sets.at(-1);
+};
+
+const INGEDEELD = { label: 'Cijfer voor de indeling', tekst: 'Ingedeeld op het cijfer' };
+
+/** The heading above the cards per cijfergroep; a student is in one cijfergroep per mark. */
+function cijfergroepHead(
+  titel: string,
+  soort: string,
+  data: ExamOverviewData,
+  set: MarkSet | undefined,
+  uitleg: string,
+): string {
+  const wissel = niveauWisselHtml(soort, groepNiveaus(data), set?.niveau ?? null, INGEDEELD);
+  // With the switch the explanation is on a line of its own.
+  return (
+    `<div class="ov-card__head xo-gg__head"><h3 class="ov-card__h3">${titel}</h3>${wissel}` +
+    `<span class="ov-card__spacer"></span><div class="ov-legend ov-legend--inline">${gradeGroupLegend(set?.grades ?? [])}</div>` +
+    `<span class="ov-meanline">${wissel ? '' : '· '}${uitleg}; tussen haakjes de groepsgrootte</span></div>`
   );
 }
 
@@ -89,38 +124,56 @@ function gradeGroupCard(
 }
 
 /**
- * "RTTI per cijfergroep" (user 2026-11-15, back from the old overview): a card per RTTI
- * category with the pooled percentage of each grade group, laid out as "Observaties per
- * cijfergroep". `rttiByGradeGroup` is the core's (pooled points of the normal questions).
+ * "RTTI per cijfergroep" (user 2026-11-15, back from the old overview): a card per level with the
+ * pooled percentage of each grade group, laid out as "Observaties per cijfergroep". The points are
+ * the core's (pooled over the normal questions). `niveau`: by which of two marks.
  */
-function rttiGradeGroupsHtml(data: ExamOverviewData): string {
-  const graded = data.attempts.filter((a) => a.grade !== null);
+export function rttiGradeGroupsHtml(
+  data: ExamOverviewData,
+  taxonomie: TaxonomieMetNiveaus,
+  niveau: Niveau | null,
+): string {
+  const set = gekozenSet(data, niveau);
+  const graded = set?.attempts.filter((a) => a.grade !== null) ?? [];
   if (!graded.length) return '';
-  const pcts = rttiByGradeGroup(graded).map((p) => rttiPercents(p, [...RTTI_CATS]));
-  const cards = RTTI_CATS.map((c, ci) =>
-    gradeGroupCard(
-      `<span class="ov-rtti-key ov-rtti--${c.toLowerCase()}" aria-hidden="true"></span><span class="ov-card__title">${c} <span class="ov-rtti-legend__name">${RTTI_NAMES[c]}</span></span>`,
-      `${c} ${RTTI_NAMES[c]} per cijfergroep`,
-      pcts.map((row, gi) => {
-        const v = row[ci] ?? null;
-        return {
-          v,
-          text: v === null ? '—' : `${v}%`,
-          title: `${GRADE_GROUP_LABELS[gi]}: ${v === null ? 'geen punten' : `${v}%`}`,
-        };
-      }),
-    ),
-  ).join('');
+  const groepen = niveausByGradeGroup(graded).find((g) => g.taxonomie === taxonomie)?.groepen;
+  const pcts = GRADE_GROUP_LABELS.map((_, i) => percentsOf(groepen?.[i] ?? [], taxonomie));
+  const niveaus = niveauStijlen(taxonomie);
+  const cards = niveaus
+    .map(({ letter, naam, kleur }, ci) =>
+      gradeGroupCard(
+        `<span class="ov-rtti-key ov-rtti--${kleur}" aria-hidden="true"></span><span class="ov-card__title">${letter} <span class="ov-rtti-legend__name">${naam}</span></span>`,
+        `${letter} ${naam} per cijfergroep`,
+        pcts.map((row, gi) => {
+          const v = row[ci] ?? null;
+          return {
+            v,
+            text: v === null ? '—' : `${v}%`,
+            title: `${GRADE_GROUP_LABELS[gi]}: ${v === null ? 'geen punten' : `${v}%`}`,
+          };
+        }),
+      ),
+    )
+    .join('');
   return (
-    `<div class="ov-card__head xo-gg__head"><h3 class="ov-card__h3">RTTI per cijfergroep</h3><span class="ov-card__spacer"></span><div class="ov-legend ov-legend--inline">${gradeGroupLegend(data.grades)}</div><span class="ov-meanline">· percentage van de punten; tussen haakjes de groepsgrootte</span></div>` +
-    `<div class="ov-grid ov-grid--4 ov-grid--flush">${cards}</div>`
+    cijfergroepHead(
+      `${TAXONOMIEEN[taxonomie].naam} per cijfergroep`,
+      'groep',
+      data,
+      set,
+      'percentage van de punten',
+    ) + `<div class="ov-grid ov-grid--${niveaus.length > 4 ? 3 : 4} ov-grid--flush">${cards}</div>`
   );
 }
 
+interface VerloopPoint extends RttiLinePoint {
+  taxonomie: TaxonomieMetNiveaus;
+}
+
 /**
- * The verloop's points: per original test of the jaarlaag (no PO's), by volgnummer, the RTTI of
- * the attempts of that test by the students of its groups (`takersOf`), pooled. Tests without RTTI
- * points are left out.
+ * The verloop's points: per original test of the jaarlaag (no PO's), by volgnummer, the levels of
+ * the attempts of that test by the students of its groups (`takersOf`), pooled, in the
+ * taxonomie of that test. Tests without such points are left out.
  *
  * `classes`: the groepen of the open test. Only the tests they take are shown, and those a student of
  * theirs made elsewhere that fit one of them (M5 decisions 142, 146 and 150); without any there is
@@ -134,7 +187,7 @@ export async function verloopPoints(
   takersOf: (exam: Exam) => ReadonlySet<string> | null = () => null,
   classes: readonly Group[] = [],
   current?: string,
-): Promise<RttiLinePoint[]> {
+): Promise<VerloopPoint[]> {
   const recs: (ScoreRecord | null)[] = [];
   for (const s of students) recs.push(await scoresOf(s));
   const ofJaarlaag = exams.filter(
@@ -152,24 +205,36 @@ export async function verloopPoints(
     .filter((e) => !e.parent_id && !isPo(e) && !isTotalExam(e) && shown(e))
     .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));
   return tests
-    .map((exam) => {
+    .flatMap((exam): VerloopPoint[] => {
+      const taxonomie = taxonomieVan(exam);
+      if (!metNiveaus(taxonomie)) return [];
       const takers = takersOf(exam);
       const entries: HistoryEntry[] = recs
         .filter((_, i) => !takers || takers.has(String(students[i]!.id)))
         .map((rec) => rec?.scores?.[exam.id])
         .filter((qs): qs is NonNullable<typeof qs> => !!qs)
         .map((questionScores) => ({ exam, questionScores }));
-      return { exam, pcts: rttiPercents(pooledRtti(entries), [...RTTI_CATS]) };
+      return [{ exam, taxonomie, pcts: niveauPercents(pooledNiveaus(entries), taxonomie) }];
     })
     .filter((p) => p.pcts.some((v) => v !== null));
 }
 
-export function verloopHtml(points: RttiLinePoint[], width: number, currentId: string): string {
-  if (!points.length) return '<p class="hint">Geen data voor vergelijking.</p>';
-  return rttiLineHtml(
-    rttiLineModel(points, Math.max(400, Math.round(width)), 240, currentId),
-    'RTTI-verloop over het schooljaar',
-  );
+/** The chart has the toetsen of one taxonomie (M6 decision 53); under it how many others there are. */
+export function verloopHtml(
+  points: VerloopPoint[],
+  width: number,
+  currentId: string,
+  taxonomie: TaxonomieMetNiveaus,
+): string {
+  const own = points.filter((p) => p.taxonomie === taxonomie);
+  const n = points.length - own.length;
+  const anders = n
+    ? `<div class="ov-note">${NOTE_ICON}<span>${n === 1 ? '1 toets met een andere taxonomie staat' : `${n} toetsen met een andere taxonomie staan`} niet in dit verloop.</span></div>`
+    : '';
+  if (!own.length) return `<p class="hint">Geen data voor vergelijking.</p>${anders}`;
+  const model = rttiLineModel(own, Math.max(400, Math.round(width)), 240, currentId, taxonomie);
+  const label = `${TAXONOMIEEN[taxonomie].naam}-verloop over het schooljaar`;
+  return rttiLineHtml(model, label) + anders;
 }
 
 /** Colours of the six grade groups (spec 4.6.6): below 4 a darker red, else the bar colour of a
@@ -179,7 +244,7 @@ const GRADE_GROUP_COLORS: readonly string[] = [
   ...[4.5, 5.5, 6.5, 7.5, 9].map(gradeBarColor),
 ];
 
-export function observatiesHtml(data: ExamOverviewData): string {
+export function observatiesHtml(data: ExamOverviewData, niveau: Niveau | null = null): string {
   const { observaties, obs } = data;
   if (!observaties.length) return emptyHtml('Geen observaties gekoppeld aan deze toets.');
   if (!observaties.some((o) => obs[o.id]!.count > 0))
@@ -207,17 +272,27 @@ export function observatiesHtml(data: ExamOverviewData): string {
       ) +
       `</div>`
     : '';
-  // Per grade group: the group sizes in the legend, one scale for every card.
-  const sizes = Array(6).fill(0) as number[];
-  for (const g of data.grades) sizes[gradeGroupOf(g)]!++;
-  const max = Math.max(1, ...observaties.flatMap((o) => obs[o.id]!.byGradeGroup));
-  const legend = GRADE_GROUP_LABELS.map(
-    (l, i) =>
-      `<span><span class="ov-legend__key" data-bg="${GRADE_GROUP_COLORS[i]}"></span>${esc(l)} <span class="ov-meanline">(${sizes[i]})</span></span>`,
-  ).join('');
+  return (
+    `<div class="ov-stack">` +
+    `<div class="ov-card"><div class="ov-card__head"><h3 class="ov-card__h3">Observaties, alle leerlingen</h3><span class="ov-card__spacer"></span><span class="ov-meanline">percentage van de ${studentCount(nScored)} met een score</span></div>${all}</div>` +
+    perGroup +
+    `<div class="ov-stack ov-stack--los" data-per="obs">${obsGradeGroupsHtml(data, niveau)}</div></div>`
+  );
+}
+
+/** "Observaties per cijfergroep"; `niveau`: by which of two marks. */
+export function obsGradeGroupsHtml(data: ExamOverviewData, niveau: Niveau | null): string {
+  const { observaties, obs } = data;
+  const set = gekozenSet(data, niveau);
+  const perGroep = (o: Observatie): number[] =>
+    set?.niveau
+      ? (obs[o.id]!.perMark?.[set.niveau] ?? Array<number>(6).fill(0))
+      : obs[o.id]!.byGradeGroup;
+  // One scale for every card.
+  const max = Math.max(1, ...observaties.flatMap(perGroep));
   const cards = observaties
     .map((o) => {
-      const counts = obs[o.id]!.byGradeGroup;
+      const counts = perGroep(o);
       const bars = counts
         .map(
           (n, i) =>
@@ -234,10 +309,7 @@ export function observatiesHtml(data: ExamOverviewData): string {
     })
     .join('');
   return (
-    `<div class="ov-stack">` +
-    `<div class="ov-card"><div class="ov-card__head"><h3 class="ov-card__h3">Observaties, alle leerlingen</h3><span class="ov-card__spacer"></span><span class="ov-meanline">percentage van de ${studentCount(nScored)} met een score</span></div>${all}</div>` +
-    perGroup +
-    `<div class="ov-card__head xo-gg__head"><h3 class="ov-card__h3">Observaties per cijfergroep</h3><span class="ov-card__spacer"></span><div class="ov-legend ov-legend--inline">${legend}</div><span class="ov-meanline">· aantal leerlingen; tussen haakjes de groepsgrootte</span></div>` +
-    `<div class="ov-grid ov-grid--3 ov-grid--flush">${cards}</div></div>`
+    cijfergroepHead('Observaties per cijfergroep', 'obs', data, set, 'aantal leerlingen') +
+    `<div class="ov-grid ov-grid--3 ov-grid--flush">${cards}</div>`
   );
 }

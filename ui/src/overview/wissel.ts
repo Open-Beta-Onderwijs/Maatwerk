@@ -44,12 +44,11 @@ export function gekozenWissel(target: Element): { soort: string; waarde: string 
   return knop && soort ? { soort, waarde: knop.dataset.waarde! } : null;
 }
 
-/** Shows the choice in the switch itself: it is not drawn again, so the button keeps the focus. */
-export function toonWissel(root: ParentNode, soort: string, waarde: string): void {
-  for (const knop of root.querySelectorAll<HTMLElement>('[data-wissel] [data-waarde]'))
-    if (knop.closest<HTMLElement>('[data-wissel]')!.dataset.wissel === soort)
-      knop.setAttribute('aria-pressed', String(knop.dataset.waarde === waarde));
-}
+/** Puts the focus back on the pressed button of a switch that was drawn again. */
+export const focusWissel = (root: ParentNode, soort: string): void =>
+  root
+    .querySelector<HTMLElement>(`[data-wissel="${soort}"] [aria-pressed="true"]`)
+    ?.focus({ preventScroll: true });
 
 /** Havo or vwo; nothing to choose with one mark. */
 export const niveauWisselHtml = (

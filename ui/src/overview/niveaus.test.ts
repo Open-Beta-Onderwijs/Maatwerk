@@ -12,11 +12,11 @@ import type { Exam } from '../domain/types';
 import { rttiCardHtml } from './rtti-card';
 import { rttiLegendHtml, rttiLineHtml, rttiLineModel } from './rtti-line';
 import {
+  focusWissel,
   gekozenWissel,
   niveauWisselHtml,
   taxonomieAantallen,
   taxonomieWisselHtml,
-  toonWissel,
 } from './wissel';
 
 const draw = (html: string): HTMLElement => {
@@ -185,7 +185,7 @@ describe('the switches', () => {
     expect(taxonomieWisselHtml([{ taxonomie: 'rtti', n: 4 }], 'rtti')).toBe('');
   });
 
-  it('say what was chosen and keep the button', () => {
+  it('say what was chosen, and take the focus back when drawn again', () => {
     const aantallen = taxonomieAantallen([toets(), toets(), toets('bloom')], 'rtti');
     const el = draw(
       niveauWisselHtml('groep', ['havo', 'vwo'], 'vwo') + taxonomieWisselHtml(aantallen, 'rtti'),
@@ -199,8 +199,10 @@ describe('the switches', () => {
     expect(bloom!.title).toBe('1 toets met Bloom');
     expect(gekozenWissel(havo!)).toEqual({ soort: 'groep', waarde: 'havo' });
     expect(gekozenWissel(el)).toBeNull();
-    toonWissel(el, 'groep', 'havo');
-    expect(stand()).toEqual(['Havo true', 'Vwo false', 'RTTI (2) true', 'Bloom (1) false']);
-    expect(el.querySelector('button')).toBe(havo);
+    el.innerHTML = niveauWisselHtml('groep', ['havo', 'vwo'], 'havo');
+    document.body.append(el);
+    focusWissel(el, 'groep');
+    expect(document.activeElement?.textContent).toBe('Havo');
+    el.remove();
   });
 });

@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2027-01-01 (M6.4 started)
+Last updated: 2027-01-01 (M6.4, halfway: a and b done)
 Branch: `step/M6.4-overviews`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -16,11 +16,51 @@ Plan: `PLAN.md`, "M6.4 Overviews, leerlingprofiel and cards". Started on 2027-01
 
 **Done:**
 
-- The baseline on d693481b: all checks of the gate for Rust, lint, typecheck and `npm test` green.
-- **a. The shared parts:** `ui/src/domain/niveau-stijl.ts` (letter, name and colour of every level), `ui/src/overview/wissel.ts` (the switches),
-  and the card, the graph and the legend for every taxonomie. The switch between taxonomieën is first used in c.
+- The baseline on d693481b: all checks of the gate for Rust, lint, typecheck and `npm test` green. No Rust file changed since.
+- **a. The shared parts** (28295e08): `ui/src/domain/niveau-stijl.ts` (letter, name and colour of every level), `ui/src/overview/wissel.ts`
+  (the switches), and the card, the graph and the legend for every taxonomie. The switch between taxonomieën is first used in c.
+- **b. Toetsoverzicht and Verzameloverzicht** (the commit "the Toetsoverzicht shows both marks and every taxonomie"): `ui/src/modals/exam-overview/`,
+  the histogram and the boxplot in `ui/src/overview/`, `attemptMarks` in `ui/src/screens/scores/roster.ts`, `computeBestGradeMap` with both marks in
+  `ui/src/store/scores.ts`. Tests: `niveaus.test.ts` in both folders, `ui/e2e/overviews-niveaus.spec.ts`. Design README 4.6.
+- **Ordinary toetsen:** every tab of every Toetsoverzicht and Verzameloverzicht in the synthetic fixtures, compared between d693481b and b (text, tooltips,
+  bars, colours): no
+  difference in `tiny` (66 tabs) and `school` (1787). In `beoordeling` the toetsen with a new taxonomie or two marks differ, as meant; its ordinary
+  RTTI toetsen differ only in the new line under the verloop (choice 2). The scripts were temporary; `/numbers-diff` still has to run before h.
+- **No ARIA snapshot changed.** Snapshots of the new states come in sub-task g.
 
-**Next action:** sub-task b, the Toetsoverzicht and the Verzameloverzicht.
+**In progress:** nothing. This is the planned halfway point (decision 65).
+
+**Next action:** sub-task c, the Groepsoverzicht (board 161 C) and the jaarlaag overview. Start with the data in `ui/src/modals/group-overview/`:
+give its data the taxonomie and the marks per toets (`metNiveaus`, `studentMarks`, `attemptMarks`), then put in the switches of `ui/src/overview/wissel.ts`.
+
+**Do not open the new choices:** `keuzesOpen()` in `ui/src/utils/beoordeling.ts` opens only in sub-task h, after `/numbers-diff`, the images and the user's OK.
+
+**Choices by Claude in a and b, provisional** (the user has not seen them; the advice is to keep them all):
+
+1. In the graph the letter stands before the percentage only for OBIT and Bloom. The board has it for RTTI too; that would change the ordinary graph.
+2. The verloop stays in the analysis tab, though board 162 A does not draw it. It has the toetsen of the same taxonomie, and a line says how many others there are.
+3. Every taxonomie has the layout of RTTI; no extra frame "Bloom per groep".
+4. OBIT has the four RTTI colours. Bloom levels 2 and 4 have a darker shade for text, for the contrast.
+5. The names of the levels are in lower case.
+6. Boxplot: havo and vwo have the two colours of the board, and each set has a row per mark.
+7. Cijferverdeling: a groep with one mark has a card of half the width and gaps are filled, so 2v can stand before 2hv. At step 0,5 every other axis label is hidden.
+8. The havo/vwo switch of the cijfergroepen starts on vwo. The cijfergroepen of Observaties have a switch of their own.
+9. The switches and the Stapgrootte stay as they are when a colleague's save refreshes the overview. For the Stapgrootte this also holds for ordinary toetsen.
+10. "onvoldoendes" is written in full, where the board has "onv.".
+11. Geen: the bars of the Vraaganalyse have the accent colour, without a legend.
+12. Verzameloverzicht: a column with the attempt that counts per mark. Totaal and the levels come from the attempt of the highest mark (decision 78).
+
+**Open questions:** none that block c.
+
+**Gotchas:**
+
+- "Nog geen scores ingevoerd" also shows when the norm of a toets is damaged; it did so before M6.4.
+- With many toetsen the labels under the verloop overlap. It is so for ordinary toetsen too; not part of M6.4, a candidate for the intake.
+- `tools/fixtures` has a fixture `beoordeling` with all new kinds of toetsen; the e2e seed is `ui/e2e/beoordeling-seed.ts` (`startToetsen`).
+- knip fails on an export that only its own file uses: run it after each sub-task.
+
+**Commands**, from the root: `npm run lint`, `npm run typecheck`, `npm test`, `npm run knip`, `npm run test:e2e`;
+in `ui/`: `npx playwright test overviews --project chromium`.
 
 ## From M6.3, still open
 

@@ -55,6 +55,23 @@
   min-width: 0;
   white-space: nowrap;
 }
+/* Two marks side by side in one card (M6.4, board 162 A). */
+.ov-duo {
+  display: flex;
+  gap: 28px;
+}
+.ov-duo__deel {
+  flex: 1;
+  min-width: 0;
+}
+.ov-duo__naam {
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Eighteen bars in half the width: every other axis label. */
+.ov-duo--krap .ov-hist__labels > span:nth-child(even) {
+  visibility: hidden;
+}
 .ov-step {
   display: flex;
   align-items: center;
@@ -111,6 +128,9 @@
   height: 64px;
   border-bottom: 1px solid var(--line);
 }
+.ov-box__row--samen {
+  border-bottom-color: transparent;
+}
 .ov-box__label {
   display: flex;
   flex: none;
@@ -124,6 +144,21 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Which of two marks, and how many students have it: at the right of the label. */
+.ov-box__label > .ov-box__cijfer {
+  flex: none;
+  margin-left: auto;
+}
+.ov-cijfer--laag {
+  --k: var(--accent);
+}
+.ov-cijfer--hoog {
+  --k: var(--anti);
+}
+.ov-box__key-box[class*='ov-cijfer'] {
+  border-color: var(--k);
+  background: color-mix(in srgb, var(--k) 15%, transparent);
 }
 .ov-box__plot {
   position: relative;

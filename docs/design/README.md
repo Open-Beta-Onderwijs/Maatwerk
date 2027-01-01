@@ -549,6 +549,24 @@ cijfers, Vraaganalyse, RTTI-analyse, Onderwerpen, Observaties.
    observatie (three per row) with a vertical histogram of the six grade groups, counts above,
    one shared scale; colours: the bar colour (2.3) halfway each group, below 4 `#C62828`.
 
+**Two marks and other taxonomieën** (M6.4, board 162 A, M6 decisions 50 to 53, 62 and 83). Every number of a mark
+counts only the students who get that mark.
+
+- The summary line has both: "14 leerlingen · havo ● 6,5 ± 0,9 · 0 onvoldoendes (0%) · vwo ● …".
+- Resultaten: a column per mark, "Cijfer" small above "Havo" and "Vwo"; a mark that a student does not get is an empty cell in
+  `--surface-2` with the reason as tooltip; the onvoldoendes per mark in the heading of a group. The level columns are those of the
+  taxonomie, none for Geen.
+- Cijferverdeling: a card with two histograms side by side, one Stapgrootte for both (at 0,5 every other axis label). A group with
+  one mark takes half a row.
+- Boxplot: a row per mark, havo in `--accent` and vwo in `--anti`, without a line between the two.
+- Vraaganalyse: the colour is the level in the taxonomie of the toets; with Geen every bar in `--accent`, without a legend.
+- The tab is named after the taxonomie ("Bloom-analyse") and absent with Geen. The verloop has only the toetsen of that
+  taxonomie and says how many others there are. Six levels: three cards per row.
+- "… per cijfergroep", here and in Observaties, has its own switch "Ingedeeld op het cijfer: Havo | Vwo", at first on the highest. A
+  background refresh keeps it, and the Stapgrootte.
+- Verzameloverzicht: per mark the attempt that counts for it, each with its own resit dot; Totaal, the levels and the observaties are
+  of the attempt of the highest mark (decision 78).
+
 **Verzameloverzicht** (best attempt over the original and its resits): the same modal; Cijfer
 shows the resit dot directly right of the grade, an empty column keeps space before the
 observatie icons; Vraaganalyse, RTTI-analyse and Onderwerpen are disabled with the existing

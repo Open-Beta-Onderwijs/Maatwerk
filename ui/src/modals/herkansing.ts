@@ -16,7 +16,8 @@ import { nTermVeld, normKeuze, normVeld } from '../domain/norm-keuze';
 import { TAXONOMIEEN, taxonomieVan } from '../domain/taxonomie';
 import { blankQuestions, numbered } from '../domain/question-structure';
 import { testBadgeHtml } from '../components/test-badge';
-import type { Exam } from '../domain/types';
+import type { Exam, Student } from '../domain/types';
+import { attemptMarks } from '../screens/scores/roster';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
@@ -269,7 +270,12 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
 }
 
 export async function openBestGradesOverviewModal(parentId: string, year: string): Promise<void> {
-  const bestMap = await Store.computeBestGradeMap(parentId, year);
+  const parent = ((await Store.getExams(year)) as Exam[]).find((e) => e.id === parentId);
+  const students = Store.getStudentsSync(year) as Student[];
+  const marks =
+    parent && attemptMarks([parent, ...Store.getResitsSync(parentId, year)], students, year);
+  const niveaus = marks && new Map(students.map((s, i) => [String(s.id), marks[i]!]));
+  const bestMap = await Store.computeBestGradeMap(parentId, year, undefined, niveaus);
   // scoreOverride maps studentId → { questionScores, exam, grade }
   // The full entry is passed so openExamOverviewModal can use the pre-computed grade
   // (which was calculated against the correct attempt's exam structure) rather than

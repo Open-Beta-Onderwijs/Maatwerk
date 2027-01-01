@@ -7,7 +7,7 @@ import { examResults } from '../domain/grades';
 import { hasData } from '../domain/has-data';
 import { rubricOf } from '../domain/po';
 import { highestEntered } from '../domain/question-locks';
-import type { Exam, Override, ScoreRecord } from '../domain/types';
+import type { Exam, Niveau, Override, ScoreRecord } from '../domain/types';
 import { decode, studentId as asStudentId } from '../domain/v2';
 import { timed } from '../utils/perf';
 import { cache, cachedFile, changedSince, load, readTick } from './cache';
@@ -343,19 +343,39 @@ export async function getStudentHistory(
   return results;
 }
 
-/** Per student id, the best attempt at the exam `parentId` and its resits. */
+/** The best attempt of a student; with two marks that of the highest one, and one per mark. */
+export interface StudentBest extends BestEntry {
+  /** The lower first; only the marks that have a grade. */
+  marks?: (BestEntry & { niveau: Niveau })[];
+}
+
+/**
+ * Per student id, the best attempt at the exam `parentId` and its resits. `niveaus`: per student the
+ * marks of a toets with two, each with an attempt of its own (M6 decisions 76 to 78).
+ */
 export async function computeBestGradeMap(
   parentId: string,
   year: string,
   subject = getActiveSubject()!,
-): Promise<Record<string, BestEntry>> {
+  niveaus: ReadonlyMap<string, readonly Niveau[]> | null = null,
+): Promise<Record<string, StudentBest>> {
   const parentExam = getExamsSync(year, subject).find((e) => e.id === parentId);
   if (!parentExam) return {};
   const attempts = [parentExam, ...getResitsSync(parentId, year, subject)];
-  const best: Record<string, BestEntry> = {};
+  const best: Record<string, StudentBest> = {};
   for (const s of getStudentsSync(year)) {
-    const entry = bestAttempt(await getStudentScores(s.id, year, subject), attempts);
-    if (entry) best[s.id] = entry;
+    const rec = await getStudentScores(s.id, year, subject);
+    const own = niveaus?.get(String(s.id));
+    if (!own) {
+      const entry = bestAttempt(rec, attempts);
+      if (entry) best[s.id] = entry;
+      continue;
+    }
+    const marks = own.flatMap((niveau) => {
+      const entry = bestAttempt(rec, attempts, niveau);
+      return entry ? [{ ...entry, niveau }] : [];
+    });
+    if (marks.length) best[s.id] = { ...marks.at(-1)!, marks };
   }
   return best;
 }

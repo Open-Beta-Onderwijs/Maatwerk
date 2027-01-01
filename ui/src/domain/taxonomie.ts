@@ -89,6 +89,10 @@ export function taxonomieVan(exam: Pick<Exam, 'taxonomie'>): TaxonomieKeuze | nu
 export const opgeslagen = (t: TaxonomieKeuze): OpgeslagenTaxonomie | undefined =>
   t === 'rtti' ? undefined : t;
 
+/** A taxonomie with levels: not Geen and not an unknown one. */
+export const metNiveaus = (t: TaxonomieKeuze | null): t is TaxonomieMetNiveaus =>
+  t !== null && t !== 'geen';
+
 /** The levels that a question can get; none for Geen and for an unknown taxonomie. */
 export const niveausVan = (t: TaxonomieKeuze | null): readonly NiveauTekst[] =>
   t ? TAXONOMIEEN[t].niveaus : [];

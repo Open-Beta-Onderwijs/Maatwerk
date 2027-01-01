@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The Toetsoverzicht of a toets with two marks or another taxonomie (M6.4 b, board 162 A).
+
+import { expect, test, type Page } from '@playwright/test';
+import type { Exam, ScoreRecord } from '../src/domain/types';
+import { CESUUR, EXAM, HV, ID, scoreFile, startToetsen, VRAGEN } from './beoordeling-seed';
+import { readMockJson, watchErrors, withMock } from './helpers';
+
+const KLASSEN = [
+  { soort: HV, wie: [0, 1, 2] },
+  { soort: ['Havo'], wie: [3, 4] },
+];
+/** 20, 28 and 36 punten in the havo/vwo class, 24 and 32 in the havo class. */
+const scores = (ids: string[]): Record<string, Partial<ScoreRecord>> =>
+  Object.fromEntries(
+    [20, 28, 36, 24, 32].map((n, i) => [
+      ids[i]!,
+      { scores: { [ID]: { q1: Math.min(20, n), q2: Math.max(0, n - 20) } } },
+    ]),
+  );
+
+async function openOverzicht(page: Page, change: Record<string, unknown>) {
+  const ids = await startToetsen(page, change, KLASSEN, scores);
+  await page.locator(`[data-action="exam-overview"][data-examid="${ID}"]`).click();
+  const d = page.locator('.modal-exam-overview');
+  await expect(d.locator('.xo-table')).toBeVisible();
+  return { d, ids };
+}
+
+test('two marks: a column, a histogram and a boxplot row for each', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const { d } = await openOverzicht(page, { norm: CESUUR });
+  await expect(d.locator('.xo-summary')).toHaveText(
+    /^5 leerlingen · havo .+ · 0 onvoldoendes \(0%\) · vwo .+ · 1 onvoldoende \(33%\)$/,
+  );
+  await expect(d.locator('th.xo-col-grade')).toHaveText(['Cijfer Havo', 'Cijfer Vwo']);
+  await expect(d.locator('.xo-grade--geen')).toHaveCount(2);
+  const body = d.locator('.dlg-body');
+  const past = () => body.evaluate((e) => e.scrollWidth <= e.clientWidth);
+  expect(await past()).toBe(true);
+
+  await d.locator('[data-tab="cijferverdeling"]').click();
+  await expect(d.locator('.xo-hist-all .ov-hist')).toHaveCount(2);
+  await expect(d.locator('.xo-hist-all .ov-hist__n')).toHaveCount(36);
+  await d.getByRole('button', { name: '1 punt' }).click();
+  await expect(d.locator('.xo-hist-all .ov-hist__n')).toHaveCount(20);
+  await expect(d.locator('.ov-grid--vul > .ov-card')).toHaveCount(2);
+  expect(await past()).toBe(true);
+
+  await d.locator('[data-tab="boxplots"]').click();
+  await expect(d.locator('.ov-box__row')).toHaveCount(5);
+  expect(await past()).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('the cijfergroepen go by the mark of the switch, also after a colleague saved', async ({
+  page,
+}) => {
+  const { d, ids } = await openOverzicht(page, { norm: CESUUR });
+  await d.locator('[data-tab="rtti-analyse"]').click();
+  const wissel = d.getByRole('group', { name: 'Cijfer voor de indeling' });
+  const [havo, vwo] = [
+    wissel.getByRole('button', { name: 'Havo' }),
+    wissel.getByRole('button', { name: 'Vwo' }),
+  ];
+  await expect(vwo).toHaveAttribute('aria-pressed', 'true');
+  const sizes = d.locator('.xo-gg__head .ov-legend');
+  // Vwo: 4,8 for 20 punten; the two of the havo class do not count.
+  await expect(sizes).toContainText('4–5 (1)');
+  await havo.focus();
+  await page.keyboard.press('Enter');
+  await expect(havo).toHaveAttribute('aria-pressed', 'true');
+  await expect(havo).toBeFocused();
+  await expect(sizes).toContainText('4–5 (0)');
+
+  const rel = scoreFile(ids[3]!);
+  const now = await readMockJson<ScoreRecord & { _meta?: { rev?: number } }>(page, rel);
+  await withMock(page, (m, a) => m.externalWrite(a.rel, a.json), {
+    rel,
+    json: {
+      ...now,
+      scores: { [ID]: { q1: 0, q2: 0 } },
+      _meta: { ...now._meta, rev: (now._meta?.rev ?? 0) + 1 },
+    },
+  });
+  await expect(sizes).toContainText('<4 (1)');
+  await expect(havo).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Bloom has its own tab and six levels, Geen has none', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const levels = (niveaus: string[]) =>
+    VRAGEN.map((q, i) => ({ ...q, rtti: '', ...(niveaus[i] && { niveau: niveaus[i] }) }));
+  const { d } = await openOverzicht(page, { taxonomie: 'bloom', questions: levels(['O', 'C']) });
+  await expect(d.locator('th.xo-col-rtti')).toHaveText(['O', 'B', 'T', 'A', 'E', 'C']);
+  await d.getByRole('tab', { name: 'Bloom-analyse' }).click();
+  await expect(d.locator('.ov-rcard').first().locator('.ov-rcard__col')).toHaveCount(6);
+  await expect(d.locator('.ov-rline svg')).toBeVisible();
+  await expect(d.locator('.xo-gg')).toHaveCount(6);
+  // One mark: nothing to choose.
+  await expect(d.locator('[data-wissel]')).toHaveCount(0);
+
+  // A colleague takes the taxonomie away: the tab is gone, the window goes to Resultaten.
+  const now = await readMockJson<{ _meta?: { rev?: number } }>(page, EXAM);
+  await withMock(page, (m, a) => m.externalWrite(a.rel, a.json), {
+    rel: EXAM,
+    json: {
+      ...now,
+      taxonomie: 'geen',
+      questions: levels([]),
+      _meta: { ...now._meta, rev: (now._meta?.rev ?? 0) + 1 },
+    },
+  });
+  await expect(d.getByRole('tab', { name: /-analyse/ })).toHaveCount(0);
+  await expect(d.getByRole('tab', { name: 'Resultaten' })).toHaveAttribute('aria-selected', 'true');
+  await expect(d.locator('.xo-table')).toBeVisible();
+  await expect(d.locator('th.xo-col-rtti')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the Verzameloverzicht has the attempt that counts per mark', async ({ page }) => {
+  const H = `${ID}-h`;
+  // For havo easier than the original, for vwo harder.
+  const norm = {
+    methode: 'cesuur',
+    apart: { havo: { percentage: 30, cijfer: 5.5 }, vwo: { percentage: 90, cijfer: 5.5 } },
+  };
+  const ids = await startToetsen(
+    page,
+    { norm: CESUUR },
+    KLASSEN,
+    (all) => {
+      const recs = scores(all);
+      recs[all[0]!]!.scores![H] = { q1: 19, q2: 0 };
+      return recs;
+    },
+    { id: H, norm } as Partial<Exam> & { id: string },
+  );
+  await page.locator(`[data-action="exam-overview-best"][data-examid="${ID}"]`).click();
+  const d = page.locator('.modal-exam-overview');
+  const rij = d.locator('.ov-row', { has: page.locator(`[data-id="${ids[0]}"]`) });
+  // Naam, Totaal (of the attempt for vwo), Havo and its dot column, Vwo and its dot column.
+  await expect(rij.locator('td').nth(1)).toHaveText('20 / 40');
+  await expect(rij.locator('td').nth(2).locator('.ov-dot')).toHaveAttribute(
+    'title',
+    'Herkansing (poging 2)',
+  );
+  await expect(rij.locator('td').nth(4)).toHaveText('4,8');
+  await expect(d.locator('.xo-table .ov-dot')).toHaveCount(1);
+});

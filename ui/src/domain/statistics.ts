@@ -175,10 +175,6 @@ export interface QuestionStat {
 export const questionStats = (attempts: StatAttempt[]): QuestionStat[] =>
   coreCall('questionStats', attempts);
 
-/** RTTI points per grade group, pooled over normal questions; other taxonomieen are not in it. */
-export const rttiByGradeGroup = (attempts: StatAttempt[]): RttiPoints[] =>
-  coreCall('rttiByGradeGroup', attempts);
-
 /** RTTI points pooled over a student's attempts (decision 7). */
 export const pooledRtti = (history: HistoryEntry[]): RttiPoints => coreCall('pooledRtti', history);
 
@@ -206,7 +202,7 @@ export function niveauPercents(
 }
 
 /** The same of one list of levels. */
-const percentsOf = (
+export const percentsOf = (
   stand: readonly NiveauStand[],
   taxonomie: TaxonomieMetNiveaus,
 ): (number | null)[] =>
@@ -221,7 +217,7 @@ export interface NiveausPerGradeGroup {
   groepen: NiveauStand[][];
 }
 
-/** {@link rttiByGradeGroup}, apart for every taxonomie as in {@link pooledNiveaus}. */
+/** Points per grade group, pooled over normal questions and apart for every taxonomie as in {@link pooledNiveaus}. */
 export const niveausByGradeGroup = (attempts: StatAttempt[]): NiveausPerGradeGroup[] =>
   coreCall('niveausByGradeGroup', attempts);
 
