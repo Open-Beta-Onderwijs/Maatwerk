@@ -153,6 +153,10 @@ export function marks(k: NormKeuze): { niveau: Niveau | null; norm: EenNorm }[] 
   return k.apart.map((n) => ({ niveau: n, norm: eenNorm(methode, k.per[n] ?? k.een) }));
 }
 
+/** The levels of a toets with two marks, the lower first; null with one, or a damaged norm. */
+export const tweeNiveaus = (exam: Pick<Exam, 'norm' | 'n_term'>): readonly Niveau[] | null =>
+  normKeuze(exam).apart;
+
 /** `norm` as the file gets it; undefined: the N-term with one mark, which is `n_term` alone. */
 export function normVeld(k: NormKeuze, stored: Exam['norm']): Exam['norm'] {
   if (!k.methode) return stored;

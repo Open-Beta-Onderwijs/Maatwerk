@@ -746,7 +746,7 @@ the step that has its screen, and the choices open at the end of M6.4 (decision 
 | `<year>/exams/<id>.json`               | `taxonomie`                         | RTTI                                           |
 | the same                               | `norm`                              | the N-term from `n_term`, one mark             |
 | the same, `questions[]`                | `niveau`                            | RTTI: see `rtti`; OBIT, Bloom: no level chosen |
-| the same, `opdrachtenCijfer[]`         | `voor` (written from M6.5)          | the toets has one mark                         |
+| the same, `opdrachtenCijfer[]`         | `voor` (written from M6.5)          | one mark; with two: a rule for each (M6.5 c)   |
 | `<year>/scores/…`, `overrides[examId]` | `apart`                             | `cijfer` counts, with two marks for both       |
 | `school.json`, `secties.<sectie>`      | `taxonomie`, "Staat voorop" per vak | RTTI                                           |
 | `templates/obit/`, `templates/bloom/`  | the files                           | the default texts of the app                   |

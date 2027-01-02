@@ -65,6 +65,10 @@ export function atNiveau<T extends { niveau: Niveau }>(
 
 type Cijfer = Pick<Results, 'grade' | 'calculatedGrade' | 'overridden' | 'overrideStale'>;
 
+/** Of two marks those that a student gets, by their levels of {@link toetsNiveaus}. */
+export const eigenCijfers = (res: Results, niveaus: readonly Niveau[] | undefined) =>
+  res.cijfers?.filter((c) => !niveaus?.length || niveaus.includes(c.niveau));
+
 /** The mark that counts at a level, and how it came about; without one, of two marks the lower. */
 export const cijferAt = (res: Results, niveau: Niveau | undefined): Cijfer =>
   atNiveau(res.cijfers, niveau) ?? res;

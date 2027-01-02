@@ -10,11 +10,13 @@
 // Observaties without a saved coupling fall back to the matching opdrachten
 // that list the observatie in their observaties[].
 
+import { eigenCijfers, niveauSeenAs, toetsNiveaus } from './cijfer-niveaus';
 import { round1 } from './core';
 import { formatFixed, formatNumber, parseDecimal } from './format';
 import { examQuestionLabels } from './question-structure';
 import { examResults } from './grades';
 import { compareStudents } from './ids';
+import { NIVEAU_NAAM, tweeNiveaus } from './norm-keuze';
 import { isPo, rubricOf } from './po';
 import { poObsIds, poStudentObs } from './po-grading';
 import { studentGroup } from './statistics';
@@ -100,23 +102,54 @@ export function opdrachtCoupling(
 }
 
 /**
+ * The rules by the marks that the toets has now (M6 decisions 57 and 102). With two marks every
+ * rule is about one of them: a rule of before, without `voor`, becomes one for each, so that
+ * nobody who is below it falls out; a level that the toets no longer has is the nearest one. With
+ * one mark `voor` falls away, and rules that then say the same become one.
+ */
+function cijferRegels(exam: Exam): CijferCard[] {
+  const regels = exam.opdrachtenCijfer ?? [];
+  const niveaus = tweeNiveaus(exam);
+  if (niveaus) {
+    return regels.flatMap((c) => {
+      if (c.voor && Object.hasOwn(NIVEAU_NAAM, c.voor))
+        return [{ ...c, voor: niveauSeenAs(niveaus, c.voor) ?? c.voor }];
+      return niveaus.map((voor, i) => ({ ...c, id: i ? `${c.id}-${voor}` : c.id, voor }));
+    });
+  }
+  // A damaged norm: which marks there are is not known.
+  if (exam.norm?.apart) return regels;
+  const gezien = new Set<string>();
+  return regels.flatMap(({ voor, ...c }) => {
+    if (!voor) return [c];
+    const inhoud = JSON.stringify([c.onder, [...(c.opdrachten ?? [])].sort()]);
+    if (gezien.has(inhoud)) return [];
+    gezien.add(inhoud);
+    return [c];
+  });
+}
+
+/**
  * Grade cards of the exam (exam.opdrachtenCijfer), without deleted opdrachten.
  * Students whose grade (override included, rounded to one decimal) is below
  * `onder` get the card's opdrachten.
  */
 export function opdrachtCijferCards(exam: Exam, opdrachten: Opdracht[]): CijferCard[] {
   const exists = new Set(opdrachten.map((o) => o.id));
-  return (exam.opdrachtenCijfer ?? []).map((c) => ({
+  return cijferRegels(exam).map((c) => ({
     ...c,
     opdrachten: (c.opdrachten ?? []).filter((id) => exists.has(id)),
   }));
 }
 
 /** The reason shown for a grade card (chip in the modal, header of the opdracht). */
-export function cijferCardReason(card: Pick<CijferCard, 'onder'>): { icon: string; naam: string } {
+export function cijferCardReason(card: Pick<CijferCard, 'onder' | 'voor'>): {
+  icon: string;
+  naam: string;
+} {
   return {
     icon: '5️⃣',
-    naam: `Cijfer onder ${formatFixed(Number(card.onder))}`,
+    naam: `Cijfer ${card.voor ? `${card.voor} ` : ''}onder ${formatFixed(Number(card.onder))}`,
   };
 }
 
@@ -234,8 +267,9 @@ export function assignOpdrachten({
     vraagCards.map((c) => [c.id, []]),
   );
   const scoresOf = (rec: ScoreRecord | null | undefined) => rec?.scores?.[exam.id] ?? {};
+  const niveaus = cijferCards.length ? toetsNiveaus(exam, students, groups) : null;
   const result: Assignment[] = [];
-  for (const s of students) {
+  for (const [i, s] of students.entries()) {
     const rec = recordOf(s.id);
     const own = new Set(studentObs(rec, exam));
     const items = new Map<string, { opdracht: Opdracht; obs: Reason[] }>();
@@ -251,11 +285,13 @@ export function assignOpdrachten({
       obsStudents[obsId]!.push(s.id);
       if (obsById[obsId]) give(coupling[obsId], obsById[obsId]!);
     }
-    const grade = cijferCards.length ? examResults(rec, exam)?.grade : null;
-    if (grade !== null && grade !== undefined) {
-      const rounded = round1(grade);
+    const res = cijferCards.length ? examResults(rec, exam) : null;
+    if (res) {
+      const eigen = eigenCijfers(res, niveaus?.[i]);
       for (const card of cijferCards) {
-        if (!(rounded < card.onder)) continue;
+        // A student without the mark of the rule is not below it.
+        const grade = card.voor ? eigen?.find((c) => c.niveau === card.voor)?.grade : res.grade;
+        if (grade === null || grade === undefined || !(round1(grade) < card.onder)) continue;
         cijferStudents[card.id]!.push(s.id);
         give(card.opdrachten, cijferCardReason(card));
       }

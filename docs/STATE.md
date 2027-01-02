@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2027-01-02 (M6.5 b)
+Last updated: 2027-01-02 (M6.5 c)
 Branch: `step/M6.5-taxonomieen-rapport`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -30,7 +30,10 @@ Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027
   `ui/tests/domain/rapport-niveaus.test.ts`, `crates/maatwerk-core/tests/typst_rapport.rs`. **New goldens** `rapport-obit`, `-bloom`, `-geen` and `-two-marks`:
   committed on the general go-ahead of the user (M6 decision 102), **not yet seen by the user**. `rapportLater` is out.
 
-**Next action:** sub-task c, "Cijfer onder …" (`ui/src/modals/opdrachten-genereren/`, `ui/src/domain/opdrachten.ts`).
+- **c. "Cijfer onder …"** (the commit "Cijfer onder names the mark"): `ui/src/domain/opdrachten.ts` (`cijferRegels`, `assignOpdrachten`) and
+  `ui/src/modals/opdrachten-genereren/`. Tests: `opdrachten-niveaus.test.ts`, `ui/e2e/opdrachten-niveaus.spec.ts`. It solves m2 of the review of M6.4.
+
+**Next action:** sub-task d, the demo (`PLAN.md`), then e, the docs, then `/step-finish` with its pull request (M6 decision 102; no stop in between).
 
 **Choices by Claude** on the go-ahead of 2027-01-02 (M6 decision 102). The user has not seen them and can still change each; behind it the alternative:
 
@@ -49,6 +52,13 @@ Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027
 45. Geen has the layout of "Alleen totaal": one page with text, the second one empty for printing on two sides.
 46. An overwritten havo cijfer without scores: only that cijfer is named. _(Or: also "op vwoniveau een —".)_
 
+47. **The question of the plan, c:** a rule "Cijfer onder 5,5" of before, on a toets that gets two marks, becomes two rules, one for havo and one for vwo, with the
+    same opdrachten. Nobody who is below it falls out, and the teacher sees both and can remove one. A leerling of a mixed class with a 5,5 for havo and a
+    4,8 for vwo then also gets the opdracht. _(Or: only the havo rule, and who has no havo cijfer gets nothing; or: the havo cijfer for everyone, as in M6.4.)_
+48. Opening the window saves nothing; the two rules are written with the first change. _(Or: write them at once.)_
+49. A new rule is for the level that has none yet, else for the lower one. _(Or: always the lower one.)_
+50. Back to one mark the level falls away, and two rules that then say the same become one. _(Or: keep both.)_
+
 **Dutch texts, not yet approved** (those of the boards are):
 
 - "Iemand anders heeft intussen een andere taxonomie voorop gezet. Kies Annuleren om de nieuwste keuze te zien.", after "Staat voorop is niet
@@ -61,14 +71,13 @@ Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027
   - Two Cesuren with their own cijfer: "Voor een 5,5 had je op havoniveau 50% van de punten nodig en voor een 6,0 op vwoniveau 60%."
   - "Deze cijfers zijn met de hand overschreven door de docent." and "Het cijfer op havoniveau is met de hand overschreven door de docent."
   - "Gefeliciteerd! Je resultaat op vwoniveau hoort bij de beste 10% van de toetsresultaten!", only when the two marks differ.
+- Opdrachten genereren: "Cijfer [havo] onder 5,5" with the field "Welk cijfer", and the reason "Cijfer vwo onder 5,5", also on the opdracht.
 
 **Snapshots changed, not yet approved:** `admin-instellingen-taxonomieen` (was `admin-instellingen-rtti`), the whole page; in the 13 others of Instellingen only the
 name in the menu, "RTTI-uitleg" is now "Taxonomieën".
 
-**Not to forget:**
-
-- **"Cijfer onder …" takes the havo cijfer for everyone** in a toets with two marks, also for a vwo leerling (`ui/src/domain/opdrachten.ts`; review M6.4 m2).
-  Sub-task c; 1.6.0 cannot go out without it.
+**Images and PDFs for the user** (on this PC, outside the repo): the folder `M6.5` in the scratchpad of the session, `a` (Instellingen), `b` (the rapporten, before and after) and
+`c` (Opdrachten genereren).
 
 **Manual tests to do:** of M6.3 M-TOE-34 (with `maatwerk-M6.3.exe`), M-TOE-35 to M-TOE-37 and M-GRP-7; of M6.4 M-TOE-38 to M-TOE-42, M-GRP-8, M-LLN-12 and M-CARD-6.
 Those that save a new kind of toets only on a copy or a synthetic folder: that makes the folder read-only for 1.5.

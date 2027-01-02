@@ -16,7 +16,7 @@ import {
   vakNaam,
 } from './vakken';
 import { formatCompact, formatGrade, formatNumber } from './format';
-import { toetsNiveaus } from './cijfer-niveaus';
+import { eigenCijfers, toetsNiveaus } from './cijfer-niveaus';
 import { calcResults, qKind, type Points, type RttiCategory } from './grades';
 import {
   adviceBracket,
@@ -485,8 +485,7 @@ export function buildRapportData({
       const res = calcResults(exam, questionScores, override, rec?.po?.[examId]);
       const { scored, normalMax } = res;
       // Of a toets with two marks those that this student gets (M6 decisions 50 and 80 to 82).
-      const eigen = niveaus?.[i] ?? [];
-      const cijfers = res.cijfers?.filter((c) => !eigen.length || eigen.includes(c.niveau));
+      const cijfers = eigenCijfers(res, niveaus?.[i]);
       const { grade, overridden } = cijfers?.[0] ?? res;
       const overschreven =
         cijfers?.some((c) => c.overridden) ?? typeof override?.cijfer === 'number';
