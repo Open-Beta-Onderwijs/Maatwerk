@@ -746,7 +746,7 @@ the step that has its screen, and the choices open at the end of M6.4 (decision 
 | `<year>/exams/<id>.json`               | `taxonomie`                         | RTTI                                           |
 | the same                               | `norm`                              | the N-term from `n_term`, one mark             |
 | the same, `questions[]`                | `niveau`                            | RTTI: see `rtti`; OBIT, Bloom: no level chosen |
-| the same, `opdrachtenCijfer[]`         | `voor` (written from M6.5)          | the toets has one mark                         |
+| the same, `opdrachtenCijfer[]`         | `voor` (written from M6.5)          | one mark; with two: a rule for each (M6.5 c)   |
 | `<year>/scores/…`, `overrides[examId]` | `apart`                             | `cijfer` counts, with two marks for both       |
 | `school.json`, `secties.<sectie>`      | `taxonomie`, "Staat voorop" per vak | RTTI                                           |
 | `templates/obit/`, `templates/bloom/`  | the files                           | the default texts of the app                   |
@@ -812,7 +812,7 @@ other level), with one mark the other way round.
 - **`secties.<sectie>.taxonomie`**: vak key to `"obit"`, `"bloom"` or `"geen"`. The bestuur of the sectie and the admin write it, as
   `onderwerpTelling`. When a vak moves to another sectie, its value moves along; it follows a new code and goes with a removed vak.
 - **`templates/obit/<vak>_<jaarlaag>.json`** and **`templates/bloom/…`**: the three parts of `templates/rtti/` with the letters above as keys.
-  `leeradvies` and `grenswaarden` have every level but the highest (decision 55). The rights of RTTI-uitleg; an own vak with such a text is not
+  `leeradvies` and `grenswaarden` have every level but the highest (decision 55). The rights of `templates/rtti/`; an own vak with such a text is not
   removed. Geen has no folder.
 
 ### What a 1.5 app does

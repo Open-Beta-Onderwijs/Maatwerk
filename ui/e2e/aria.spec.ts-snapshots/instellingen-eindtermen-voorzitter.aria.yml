@@ -14,7 +14,7 @@
   - heading "Instellingen" [level=2]
   - navigation "Instellingen":
     - text: Sectie natuurkunde
-    - button "RTTI-uitleg"
+    - button "Taxonomieën"
     - button "Combinatievakken / -groepen"
     - button "Eindtermen"
     - button "Doorlopende leerlijn"

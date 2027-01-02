@@ -352,8 +352,8 @@ export class MockRights {
       role?.toLowerCase() === `bestuur:${sectieOf(vak, this.vakSchool()) ?? vak}`;
     return allowed
       ? null
-      : 'Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI ' +
-          'uitleg en het leeradvies (Instellingen › RTTI uitleg).';
+      : 'Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de ' +
+          'uitleg en het leeradvies (Instellingen › Taxonomieën).';
   }
 
   /**

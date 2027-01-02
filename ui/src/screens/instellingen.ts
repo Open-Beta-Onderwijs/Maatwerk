@@ -3,8 +3,8 @@
 // SCREEN: Instellingen (step 45, F-33, decisions 95, 114; rebuilt in step 53b, decisions 170-172,
 // 179, board 109): the title where other tabs have theirs, the page menu in the filter column,
 // the page right of it (max 900 px; Vakken, Secties and Combinaties 1060). The admin's pages: SCHOOL School, Secties,
-// Cijfergemiddelden, RTTI-uitleg; GEGEVENS Snapshots, Onderhoud; PROGRAMMA Editor en AI. A
-// sectievoorzitter or -secretaris (decisions 96, 116) gets RTTI-uitleg (their sectie), the
+// Cijfergemiddelden, Taxonomieën; GEGEVENS Snapshots, Onderhoud; PROGRAMMA Editor en AI. A
+// sectievoorzitter or -secretaris (decisions 96, 116) gets Taxonomieën (their sectie), the
 // combinations (step M3.3), Eindtermen, the leerlijn and a read-only Sectie page; a docent only
 // Eindtermen and the leerlijn, to read (M5 decision 50). Settings are saved with the menu's save bar (no pencils, no Opslaan per
 // page); actions (Herstellen…, Opruimen…, Opnieuw controleren, Map openen) act at once.
@@ -28,7 +28,6 @@ import { instellingenPart, snapshotListCard, type InstellingenPageId } from './i
 import { migrationCard } from './migration-list';
 import { renderGegevens } from './instellingen/gegevens';
 import { rapportenCard } from './instellingen/rapporten';
-import { renderRttiUitleg } from './instellingen/rtti-uitleg';
 import { renderSchool } from './instellingen/school';
 import { renderCombinaties } from './instellingen/combinaties';
 import { renderEindtermen } from './instellingen/eindtermen';
@@ -38,6 +37,7 @@ import { aantalPeriodes } from '../domain/periodes';
 import { sectieNaam } from '../domain/vakken';
 import { renderVakken } from './instellingen/vakken';
 import { renderSectiebestuur, renderSectieOverview } from './instellingen/secties';
+import { renderTaxonomieen } from './instellingen/taxonomieen';
 
 type Api = Pick<
   MaatwerkApi,
@@ -104,7 +104,7 @@ const INTRO = {
   gemiddelden:
     'Hoe het gemiddelde van een leerling wordt getoond, voor de hele school. Jaargemiddelde en ' +
     'SE-gemiddelde hebben elk een eigen instelling.',
-  rtti: 'Uitleg en leeradvies op het leerlingrapport en de toetsanalyseformulieren, per vak en jaarlaag.',
+  taxonomieen: 'Per vak: welke taxonomie voorop staat, en de teksten voor leerlingen.',
   snapshots:
     'Een zip van alle gegevens (zonder foto’s en rapporten) in de map snapshots. Beschermt ' +
     'tegen per ongeluk gewiste of overschreven gegevens; gebruik voor het verdwijnen van de ' +
@@ -281,12 +281,13 @@ export async function renderInstellingen(
       render: instellingenPage('gemiddelden'),
     },
     {
-      id: 'rtti',
+      id: 'taxonomieen',
+      aliases: ['rtti'],
       group: 'School',
-      label: 'RTTI-uitleg',
-      intro: INTRO.rtti,
+      label: 'Taxonomieën',
+      intro: INTRO.taxonomieen,
       version,
-      render: (b, ctx) => renderRttiUitleg(b, ctx),
+      render: (b, ctx) => renderTaxonomieen(b, ctx),
     },
     {
       id: 'snapshots',
@@ -359,11 +360,12 @@ async function renderSectieInstellingen(
   ];
   const alles: SettingsItem[] = [
     {
-      id: 'rtti',
+      id: 'taxonomieen',
+      aliases: ['rtti'],
       group,
-      label: 'RTTI-uitleg',
-      intro: INTRO.rtti,
-      render: (b, ctx) => renderRttiUitleg(b, ctx, { sectie: vak }),
+      label: 'Taxonomieën',
+      intro: INTRO.taxonomieen,
+      render: (b, ctx) => renderTaxonomieen(b, ctx, { sectie: vak }),
     },
     {
       id: 'combinaties',

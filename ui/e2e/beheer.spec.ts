@@ -71,7 +71,7 @@ test('Instellingen: the admin menu, grouped, one page at a time, remembered (ste
     'Eindtermen', // step M5.5
     'Doorlopende leerlijn',
     'Cijfergemiddelden',
-    'RTTI-uitleg',
+    'Taxonomieën',
     'Snapshots',
     'Onderhoud',
     'Editor en AI',
@@ -638,14 +638,14 @@ test('44c: the student import normalises and previews, the strip is live (decisi
   ]);
 });
 
-test('Instellingen › RTTI uitleg: the admin picks the vak in the pane (step 45)', async ({
+test('Instellingen › Taxonomieën: the admin picks the vak in the pane (step 45)', async ({
   page,
 }) => {
-  await adminSettings(page, 'rtti');
-  const vak = page.locator('#rtti-uitleg-vak');
+  await adminSettings(page, 'taxonomieen');
+  const vak = page.locator('#taxonomie-vak');
   // The vakken of every sectie, by name of the sectie.
   await expect(vak.locator('.csel-label')).toHaveText('Biologie');
-  const tabs = page.locator('.rtti-pane__tabs [role="tab"]');
+  const tabs = page.getByRole('group', { name: 'Jaarlaag' }).getByRole('button');
   await expect(tabs).toHaveText(['1', '2', '3', '4', '5', '6']);
   // A change asks first when there is unsaved text.
   await page.locator('textarea[data-uitleg="R"]').fill('Biologie-uitleg');
@@ -667,29 +667,29 @@ test('Instellingen › RTTI uitleg: the admin picks the vak in the pane (step 45
   expect(saved.uitleg.R).toBe('Wiskunde-uitleg');
 });
 
-test('RTTI-uitleg: Standaardtekst invullen fills the empty fields, Standaardwaarden herstellen the sliders (decision 172)', async ({
+test('Taxonomieën: Standaardtekst invullen fills the empty fields, Standaardwaarden herstellen the sliders (decision 172)', async ({
   page,
 }) => {
-  await adminSettings(page, 'rtti');
+  await adminSettings(page, 'taxonomieen');
   const t1 = page.locator('textarea[data-uitleg="T1"]');
   await page.locator('textarea[data-uitleg="R"]').fill('Eigen tekst');
   await page.locator('[data-fill="uitleg"]').click();
-  // Only the empty fields, without "Bijvoorbeeld: ".
+  // Only the empty fields, without "Bijvoorbeeld: " (the texts of board 166).
   await expect(page.locator('textarea[data-uitleg="R"]')).toHaveValue('Eigen tekst');
-  await expect(t1).toHaveValue(/^Trainingsvragen zijn vragen/);
+  await expect(t1).toHaveValue(/^Vragen die erg lijken op de huiswerkopgaven/);
   await page.locator('[data-fill="leeradvies"]').click();
   await expect(page.locator('textarea[data-adv="R-laag"]')).toHaveValue(/^Je hebt veel punten/);
   await page.locator('[data-slider="R-low"]').fill('20');
   await page.locator('[data-grens-reset]').click();
   await expect(page.locator('[data-slider="R-low"]')).toHaveValue('40');
-  await expect(page.locator('[data-slider-labels="R"]')).toHaveText('40% / 70%');
+  await expect(page.locator('[data-slider-labels="R"]')).toHaveText('40% · 70%');
   // Nothing saved until Opslaan.
   expect(await withMock(page, (m) => m.peek('templates/rtti/1018_1.json'))).toBeFalsy();
   await page.locator('#settings-save').click();
   const saved = await withMock(page, (m) =>
     JSON.parse(m.peek('templates/rtti/1018_1.json') ?? '{}'),
   );
-  expect(saved.uitleg.T1).toMatch(/^Trainingsvragen/);
+  expect(saved.uitleg.T1).toMatch(/^Vragen die erg lijken/);
   expect(saved.grenswaarden.R).toEqual({ laag_midden: 40, midden_hoog: 70 });
 });
 

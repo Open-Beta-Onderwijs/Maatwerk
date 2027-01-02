@@ -286,7 +286,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await tab.click();
   const nav = page.getByRole('navigation', { name: 'Instellingen' });
   await expect(nav.locator('.settings-menu__item')).toHaveText([
-    'RTTI-uitleg',
+    'Taxonomieën',
     'Combinatievakken / -groepen',
     'Eindtermen', // step M5.5
     'Doorlopende leerlijn', // step M5.6
@@ -294,7 +294,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   ]);
   await expect(nav.locator('.settings-menu__group')).toHaveText('Sectie natuurkunde');
   // Their own vak: no vak choice.
-  await expect(page.locator('#rtti-uitleg-vak')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Vak' })).toHaveCount(0);
   await page.locator('textarea[data-uitleg="R"]').fill('Uitleg van de sectie');
   // The same save bar as the admin's (decision 179).
   await page.locator('#settings-save').click();
@@ -318,7 +318,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await expect(list.locator('dd').nth(3)).toHaveText('Uit');
 
   // Leaving with unsaved text asks first: another tab, another page.
-  await settingsItem(page, 'rtti');
+  await settingsItem(page, 'taxonomieen');
   await page.locator('textarea[data-uitleg="T1"]').fill('Nog niet opgeslagen');
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
   const ask = page.getByRole('alertdialog', { name: 'Wijzigingen opslaan?' });
@@ -326,7 +326,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await expect(page.locator('#screen-instellingen')).toHaveClass(/\bactive\b/);
   await nav.locator('[data-item="sectie"]').click();
   await ask.getByRole('button', { name: 'Annuleren' }).click();
-  await expect(page.locator('.settings-menu__pane[data-item="rtti"]')).toBeVisible();
+  await expect(page.locator('.settings-menu__pane[data-item="taxonomieen"]')).toBeVisible();
 
   // Review 45 M1: a click on the active tab rebuilds the screen, so it asks too.
   await tab.click();
@@ -364,7 +364,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   expect(refused).toContain('Alleen de sectievoorzitter, de sectiesecretaris of de beheerder');
 });
 
-test('RTTI-uitleg: the bestuur of a sectie with several vakken picks one of them (M3 decision 69)', async ({
+test('Taxonomieën: the bestuur of a sectie with several vakken picks one of them (M3 decision 69)', async ({
   page,
 }) => {
   await page.goto('/');
@@ -378,18 +378,21 @@ test('RTTI-uitleg: the bestuur of a sectie with several vakken picks one of them
   await chooseVak(page, 'wi');
   await page.locator(`.badge-secretaris[data-secretaris-id="${TEACHER}"]`).click();
   await enterPin(page);
-  await openSettings(page, 'rtti');
-  const vak = page.locator('#rtti-uitleg-vak');
-  await vak.locator('.csel-trigger').click();
-  await expect(vak.locator('.csel-option')).toHaveText([
+  await openSettings(page, 'taxonomieen');
+  const vak = page.getByRole('group', { name: 'Vak' }).getByRole('button');
+  await expect(vak).toHaveText([
     'Wiskunde onderbouw',
     'Wiskunde A',
     'Wiskunde B',
     'Wiskunde C',
     'Wiskunde D',
   ]);
-  await vak.locator('.csel-option[data-value="1025"]').click();
-  await expect(page.locator('.rtti-pane__tabs [role="tab"]')).toHaveText(['4', '5', '6']);
+  await vak.filter({ hasText: 'Wiskunde B' }).click();
+  await expect(page.getByRole('group', { name: 'Jaarlaag' }).getByRole('button')).toHaveText([
+    '4',
+    '5',
+    '6',
+  ]);
   await page.locator('textarea[data-uitleg="R"]').fill('Uitleg voor B');
   await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');

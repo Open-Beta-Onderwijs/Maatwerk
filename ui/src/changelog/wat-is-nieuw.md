@@ -3,8 +3,19 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
-## 1.6.0 (31 december 2026)
+## 1.6.0 (2 januari 2027)
 
+- Per toets kies je nu de **taxonomie**: RTTI, OBIT, Bloom of Geen. De overzichten, het leerlingprofiel
+  en het rapport gebruiken die niveaus.
+- Ook de **cijferbepaling** kies je per toets: de N-term, een Cesuur, Goed per punt of Fout per punt.
+- Een klas havo/vwo kan voor één toets **twee cijfers** krijgen, een voor havo en een voor vwo. Bij een
+  nieuwe toets voor zo'n klas staat dat al aan; met "Eén cijfer" zet je het uit.
+- **Instellingen › Taxonomieën** komt in de plaats van RTTI-uitleg. De voorzitter, de secretaris en de
+  beheerder kiezen daar welke taxonomie voorop staat, met uitleg en leeradvies voor leerlingen.
+- In Opdrachten genereren kies je bij twee cijfers voor welk cijfer de grens geldt.
+- **Bestaande toetsen en cijfers veranderen niet.** Ze houden RTTI, de N-term en één cijfer.
+- Zodra iemand een toets met een nieuwe keuze opslaat, kunnen collega's met een oudere versie alleen
+  nog lezen. Maatwerk vraagt dat eerst. Zorg dat **iedereen** de nieuwe versie gebruikt.
 - Bij een overschreven cijfer in het overzicht van een toets zie je nu het **berekende cijfer** als je
   het aanwijst.
 - Een melding staat niet meer over de knop Opslaan heen.

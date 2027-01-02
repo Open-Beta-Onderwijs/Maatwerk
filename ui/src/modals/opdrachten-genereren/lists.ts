@@ -14,7 +14,8 @@ import {
 } from '../../domain/opdrachten';
 import type { Assignment } from '../../domain/opdrachten';
 import { offeredOpdrachten } from '../../domain/opdrachten-filter';
-import type { Observatie, Opdracht } from '../../domain/types';
+import { tweeNiveaus } from '../../domain/norm-keuze';
+import type { CijferCard, Observatie, Opdracht } from '../../domain/types';
 import { Store } from '../../store';
 import { countLabel, fmtOnder, fmtPunten, includedStudents, pairKey, type OgState } from './state';
 import { compareStudents, fullName } from '../../domain/ids';
@@ -86,10 +87,15 @@ function isEditing(list: Element): boolean {
   return active.tagName === 'SELECT' || (active.tagName === 'INPUT' && active.type !== 'checkbox');
 }
 
+const grens = (card: CijferCard, id: string) =>
+  `<input type="text" inputmode="decimal" class="og-cijfer-input" data-action="og-cijfer-onder"
+              data-card="${id}" value="${fmtOnder(card.onder)}" aria-label="Cijfergrens" />`;
+
 function renderCijferList(el: HTMLElement, state: OgState): void {
   const list = el.querySelector('.og-cijfer-list')!;
   if (isEditing(list)) return;
   const reasonIcon = cijferCardReason({ onder: 0 }).icon;
+  const niveaus = tweeNiveaus(state.exam);
   list.innerHTML = state.cijfer
     .map((card) => {
       const selected = card.opdrachten ?? [];
@@ -99,10 +105,19 @@ function renderCijferList(el: HTMLElement, state: OgState): void {
       <div class="og-obs">
         <div class="og-obs-head">
           <span class="og-obs-icon" aria-hidden="true">${reasonIcon}</span>
-          <label class="og-obs-name og-cijfer-head">Cijfer onder
-            <input type="text" inputmode="decimal" class="og-cijfer-input" data-action="og-cijfer-onder"
-              data-card="${card_}" value="${fmtOnder(card.onder)}" aria-label="Cijfergrens" />
-          </label>
+          ${
+            niveaus
+              ? `<span class="og-obs-name og-cijfer-head">Cijfer
+            <select class="og-vraag-select" data-action="og-cijfer-voor" data-card="${card_}" aria-label="Welk cijfer">${niveaus
+              .map((n) => `<option${n === card.voor ? ' selected' : ''}>${n}</option>`)
+              .join('')}</select>
+            onder
+            ${grens(card, card_)}
+          </span>`
+              : `<label class="og-obs-name og-cijfer-head">Cijfer onder
+            ${grens(card, card_)}
+          </label>`
+          }
           ${countHtml(nStudents, selected)}
           <button type="button" class="btn btn--text og-cijfer-remove" data-action="og-cijfer-remove"
             data-card="${card_}" title="Verwijder deze cijfergrens" aria-label="Verwijder deze cijfergrens">✕</button>

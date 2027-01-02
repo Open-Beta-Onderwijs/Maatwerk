@@ -286,7 +286,7 @@ function schoolProblem(files: LockFiles, old: VakSchool, now: VakSchool): string
     if (!inGebruik(u)) {
       if (!removed || !u?.uitleg.length) continue;
       return (
-        `${vakNaam(key, old)} heeft nog RTTI-uitleg (klas ${u.uitleg.join(', ')}). ` +
+        `${vakNaam(key, old)} heeft nog uitleg of leeradvies (klas ${u.uitleg.join(', ')}). ` +
         `${uitlegLeeg(u.uitleg, old.vakken?.[key])} Daarna kun je de code wijzigen of het vak verwijderen.`
       );
     }

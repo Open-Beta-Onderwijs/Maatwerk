@@ -1,14 +1,14 @@
 # Maatwerk
 
-**Toetsresultaten, RTTI-analyse en opdrachten op maat, voor docenten en secties in het
-voortgezet onderwijs.**
+**Toetsresultaten, analyse met RTTI, OBIT of Bloom en opdrachten op maat, voor docenten en
+secties in het voortgezet onderwijs.**
 
 Een spreadsheet weet niet wat een toets is. Elke sectie bouwt haar eigen Excel-bestand, met
 formules die één collega begrijpt, tabbladen die uit de pas lopen en cijfers die net anders
-worden afgerond dan afgesproken. Maatwerk kent toetsen, herkansingen, PO's, weging en RTTI: je
-voert punten in, en de cijfers, analyses en rapporten volgen vanzelf, voor de hele sectie op
-dezelfde manier. En Maatwerk stopt niet bij het cijfer. Per **onderwerp** zie je
-wat een klas en een leerling al beheersen. En hoe een leerling werkt (een rekenfout, een vergeten
+worden afgerond dan afgesproken. Maatwerk kent toetsen, herkansingen, PO's, weging en niveaus
+(RTTI, OBIT of Bloom): je voert punten in, en de cijfers, analyses en rapporten volgen vanzelf,
+voor de hele sectie op dezelfde manier. En Maatwerk stopt niet bij het cijfer. Per **onderwerp**
+zie je wat een klas en een leerling al beheersen. En hoe een leerling werkt (een rekenfout, een vergeten
 eenheid, een vraag die niet goed gelezen is), leg je bij het nakijken vast als **observatie**.
 Daarna krijgt elke leerling met één klik een **opdracht** die daarbij past, als nette PDF, op
 naam, zo uit te delen bij de toetsbespreking. Zo wordt nakijken het begin van de volgende les.
@@ -35,7 +35,7 @@ elke leerling als stip, met de grens van 5,5.
 
 ![Boxplots van de cijfers per groep](docs/images/readme/boxplot-cijfers.png)
 
-**Vraaganalyse.** Per vraag het percentage van de punten, gekleurd naar RTTI-categorie, voor
+**Vraaganalyse.** Per vraag het percentage van de punten, gekleurd naar niveau, voor
 alle leerlingen en per groep. Je ziet meteen welke vragen tegenvielen.
 
 ![Vraaganalyse van een toets](docs/images/readme/vraaganalyse.png)
@@ -46,13 +46,13 @@ de onderwerpen op over meer toetsen.
 
 ![Resultaten per onderwerp van een toets](docs/images/readme/onderwerpen.png)
 
-**RTTI-analyse.** Per toets en per groep: hoe scoort de klas op reproductie, training,
-transfer en inzicht.
+**Analyse per niveau.** Per toets en per groep: hoe scoort de klas op reproductie, training,
+transfer en inzicht. Werkt je sectie met OBIT of Bloom, dan zie je de niveaus daarvan.
 
 ![RTTI-analyse van een toets](docs/images/readme/rtti-analyse.png)
 
 **Leerlingrapport.** Per leerling de punten per vraag en per onderwerp naast het gemiddelde van de
-groep, de observaties en een leeradvies per RTTI-categorie, als PDF om mee te geven of te
+groep, de observaties en een leeradvies per niveau, als PDF om mee te geven of te
 bespreken.
 
 ![Een leerlingrapport als PDF](docs/images/readme/leerlingrapport.png)
@@ -77,9 +77,12 @@ herhaling. Bij het maken van een toets staan de onderwerpen van die periode bove
 
 ## Wat Maatwerk doet
 
-- **Toetsen en PO's:** punten en RTTI per vraag, herkansingen en inhaaltoetsen, rubrics voor
-  praktische opdrachten, en cijfers volgens de afspraken van je school (n-term, weging,
-  afronding).
+- **Toetsen en PO's:** punten en een niveau per vraag, herkansingen en inhaaltoetsen, rubrics voor
+  praktische opdrachten, en cijfers volgens de afspraken van je school (weging, afronding).
+- **Taxonomie:** per toets RTTI, OBIT, Bloom of geen. De sectie schrijft de uitleg en het leeradvies
+  die leerlingen in het rapport lezen.
+- **Cijferbepaling:** per toets de N-term, een cesuur, goed per punt of fout per punt. Een klas
+  havo/vwo kan voor dezelfde toets twee cijfers krijgen, een voor havo en een voor vwo.
 - **Analyses** per toets, groep, jaarlaag en leerling, ook over de jaren heen.
 - **Onderwerpen:** voor de meeste vakken op vmbo, havo en vwo staan de domeinen en eindtermen
   van het examenprogramma klaar. De sectie zet er haar eigen onderwerpen onder en maakt eigen

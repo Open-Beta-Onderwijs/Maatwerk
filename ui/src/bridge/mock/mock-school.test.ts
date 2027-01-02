@@ -114,14 +114,14 @@ describe('guardSchool', () => {
     expect(schoolUsage(used).secties.leeg?.gebruikers).toBe(1);
   });
 
-  it('keeps an own vak with an RTTI-uitleg under its code (M3 decision 96)', () => {
+  it('keeps an own vak with an uitleg under its code (M3 decision 96)', () => {
     const rel = 'templates/rtti/x-wisob_1.json';
     const gone = school((s) => {
       delete s.vakken!['x-wisob'];
       s.secties!.wi!.vakken = s.secties!.wi!.vakken!.filter((v) => v !== 'x-wisob');
     });
     const full = files({ [rel]: { uitleg: { R: '' }, leeradvies: { R: { laag: 'Oefenen' } } } });
-    expect(guardSchool(full, gone)).toMatch(/heeft nog RTTI-uitleg \(klas 1\)/);
+    expect(guardSchool(full, gone)).toMatch(/heeft nog uitleg of leeradvies \(klas 1\)/);
     expect(guardSchool(full, gone)).not.toMatch(/jaarlaag/);
     // Review M3.4 m1: Instellingen has no tab for a jaarlaag the vak does not have; say so.
     const lost = files({ 'templates/rtti/x-wisob_6.json': { uitleg: { R: 'Leren' } } });

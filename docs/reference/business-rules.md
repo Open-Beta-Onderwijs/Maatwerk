@@ -458,6 +458,9 @@ are no cards (`store.js:1265-1282`).
   is computed only if there is at least one card. When it is not null, `rounded = round1(grade)`,
   and the student is assigned the card when `rounded < card.onder` (strict)
   (`store.js:1327-1335`).
+- **Two marks** (M6.5 c, M6 decisions 57 and 102): a card says which mark it is about (`voor`), and a student without that mark is not below it. A card of
+  before, without `voor`, becomes one for each mark; a level that the toets no longer has is the nearest one; back to one mark `voor` falls away, and
+  cards that then say the same become one. Opening the window saves nothing. The reason is "Cijfer vwo onder 5,5".
 - Reason chip: icon `5️⃣` (`'5️⃣'`), name `Cijfer onder <onder with 1 decimal comma>`
   (`store.js:1256-1261`).
 

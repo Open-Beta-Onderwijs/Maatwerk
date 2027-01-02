@@ -172,6 +172,8 @@ test.describe('exam list (spec 4.7)', () => {
   test('a stack: closed by default, opens into a tray, closes again; remembered', async ({
     page,
   }) => {
+    // Three attempts side by side need three columns; with two the third is on the next row.
+    await page.setViewportSize({ width: 1400, height: 900 });
     const { original, resit } = await testWithResit(page);
     await login(page);
     await toetsen(page);
@@ -207,6 +209,8 @@ test.describe('exam list (spec 4.7)', () => {
     await expect(tray.locator('.ttray-outline path')).toHaveAttribute('d', /^M .* Z$/);
     // Spread: the attempt cards end side by side under the stack's row.
     await expect(async () => {
+      // Not halfway the animation, where any two cards are apart.
+      expect(await tray.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
       const boxes = await tray
         .locator('.ttray-card')
         .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));

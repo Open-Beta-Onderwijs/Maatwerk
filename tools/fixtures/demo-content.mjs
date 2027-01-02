@@ -388,7 +388,7 @@ const ALL_WIS = ['x-wisob', '1024', '1025', '1026', '1027'];
 const ALL_SOORT = ['Havo', 'Vwo', 'Gymnasium'];
 
 /**
- * RTTI-uitleg and leeradvies on the rapport (templates/rtti/<vak>_<jaarlaag>.json), the same for
+ * Uitleg and leeradvies on the rapport (templates/rtti/<vak>_<jaarlaag>.json), the same for
  * every vak and jaarlaag; boundaries in percent of the points per category (M1.1c: the README rapport).
  */
 export const RTTI_TEMPLATE = {

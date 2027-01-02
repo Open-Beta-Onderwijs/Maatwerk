@@ -21,7 +21,8 @@ import type { Dialog } from '../../components/dialog';
 import { isPrintRequest } from '../../utils/pdf-frame';
 import { round1 } from '../../domain/core';
 import { parseDecimal } from '../../domain/format';
-import type { Exam, VraagCard } from '../../domain/types';
+import { tweeNiveaus } from '../../domain/norm-keuze';
+import type { CijferCard, Exam, Niveau, VraagCard } from '../../domain/types';
 import { opdrachtenFilterOf } from '../../domain/opdrachten-filter';
 import { isTotalExam } from '../../domain/total-exam';
 import { Store } from '../../store';
@@ -162,6 +163,13 @@ async function saveCoupling(state: OgState, year: string): Promise<void> {
   }
 }
 
+/** A new grade card: with two marks for the first level that has none yet, else the lower. */
+function newCijferCard(state: OgState): CijferCard {
+  const niveaus = tweeNiveaus(state.exam);
+  const voor = niveaus?.find((n) => !state.cijfer.some((c) => c.voor === n)) ?? niveaus?.[0];
+  return { id: opaqueId('cijfer'), onder: 5.5, ...(voor ? { voor } : {}), opdrachten: [] };
+}
+
 /** A new question card: the first question, below half its points (rounded up). */
 function newVraagCard(exam: Exam): VraagCard {
   const q = exam.questions[0]!;
@@ -222,6 +230,20 @@ function onChange(el: HTMLElement, state: OgState, year: string, t: HTMLInputEle
       t.value = fmtOnder(card.onder);
       t.blur(); // lets the refresh re-render the card
       void recompute(el, state, year);
+      break;
+    }
+    case 'og-cijfer-voor': {
+      const card = cijferCard();
+      if (!card) break;
+      card.voor = t.value as Niveau;
+      t.blur(); // lets the refresh re-render the card
+      void recompute(el, state, year).then(() => {
+        // Back to the field, unless the user went on.
+        if (document.activeElement === document.body)
+          el.querySelector<HTMLElement>(
+            `[data-action="og-cijfer-voor"][data-card="${CSS.escape(card.id)}"]`,
+          )?.focus();
+      });
       break;
     }
     case 'og-vraag-vraag': {
@@ -325,7 +347,7 @@ function onClick(
       });
       break;
     case 'og-cijfer-add':
-      state.cijfer.push({ id: opaqueId('cijfer'), onder: 5.5, opdrachten: [] });
+      state.cijfer.push(newCijferCard(state));
       renderObsList(el, state);
       void recompute(el, state, year);
       break;

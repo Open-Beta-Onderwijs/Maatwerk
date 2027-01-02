@@ -36,25 +36,25 @@ berichten by their thread's exam, opdracht or rubric.
 
 ## Reading
 
-| Data                                          | (none) | docent / bestuur           | gast      | beheer      |
-| --------------------------------------------- | ------ | -------------------------- | --------- | ----------- |
-| `config.json`, `school.json`, year names      | yes    | yes                        | yes       | yes         |
-| `gebruikers/*` (names, vakken, colour, photo) | yes ¹  | yes ¹                      | yes ¹     | yes ¹       |
-| `afbeeldingen/*` (photos, logo, watermerk)    | yes    | yes                        | yes       | yes         |
-| `aanwezigheid/*` (who is online)              | -      | yes                        | yes       | yes         |
-| `<year>/students-<year>.json`                 | -      | yes (every student)        | yes       | yes         |
-| `<year>/groups/*`                             | -      | the vak                    | the vak   | all         |
-| `<year>/exams/*`                              | -      | the vak                    | the vak   | all         |
-| `<year>/scores/<vak>/*`                       | -      | the vak, every student ²   | the vak ² | all         |
-| observaties                                   | -      | all ³                      | all ³     | all         |
-| rubrics                                       | -      | the vak                    | the vak   | all         |
-| opdrachten (folders, preview, print)          | -      | all (decision 136)         | the vak   | all         |
-| RTTI uitleg and leeradvies (`templates/rtti`) | -      | the vak                    | the vak   | all         |
-| eindtermen and leerlijn (1.5)                 | -      | the sectie of the vak      | as docent | all         |
-| `instellingen.json`                           | -      | the AI switch only ⁶       | -         | yes         |
-| Berichten                                     | -      | threads they are part of ⁴ | -         | yes ⁴       |
-| snapshots, `sleutels.json`                    | -      | -                          | -         | list only ⁵ |
-| Gegevenscontrole (every file's state)         | -      | -                          | -         | yes         |
+| Data                                                      | (none) | docent / bestuur           | gast      | beheer      |
+| --------------------------------------------------------- | ------ | -------------------------- | --------- | ----------- |
+| `config.json`, `school.json`, year names                  | yes    | yes                        | yes       | yes         |
+| `gebruikers/*` (names, vakken, colour, photo)             | yes ¹  | yes ¹                      | yes ¹     | yes ¹       |
+| `afbeeldingen/*` (photos, logo, watermerk)                | yes    | yes                        | yes       | yes         |
+| `aanwezigheid/*` (who is online)                          | -      | yes                        | yes       | yes         |
+| `<year>/students-<year>.json`                             | -      | yes (every student)        | yes       | yes         |
+| `<year>/groups/*`                                         | -      | the vak                    | the vak   | all         |
+| `<year>/exams/*`                                          | -      | the vak                    | the vak   | all         |
+| `<year>/scores/<vak>/*`                                   | -      | the vak, every student ²   | the vak ² | all         |
+| observaties                                               | -      | all ³                      | all ³     | all         |
+| rubrics                                                   | -      | the vak                    | the vak   | all         |
+| opdrachten (folders, preview, print)                      | -      | all (decision 136)         | the vak   | all         |
+| Uitleg and leeradvies (`templates/rtti`, `obit`, `bloom`) | -      | the vak                    | the vak   | all         |
+| eindtermen and leerlijn (1.5)                             | -      | the sectie of the vak      | as docent | all         |
+| `instellingen.json`                                       | -      | the AI switch only ⁶       | -         | yes         |
+| Berichten                                                 | -      | threads they are part of ⁴ | -         | yes ⁴       |
+| snapshots, `sleutels.json`                                | -      | -                          | -         | list only ⁵ |
+| Gegevenscontrole (every file's state)                     | -      | -                          | -         | yes         |
 
 1. Without the PIN fields (**new**, review M2): `pinHash` and `recoveryCodeHashes` never leave
    the core. A read gives `hasPin: true|false` instead (login screen, Gebruikers).
@@ -102,7 +102,7 @@ the list of files that do not open (`tampered_files`).
 | rubrics                                 | the vak                                          | the vak                                  | all       | -            |
 | opdrachten (every file, images, AI)     | of the vak, keeping the vak in it (decision 136) | as docent                                | all       | -            |
 | groups                                  | -                                                | of the vak: students and teachers only ⁹ | all       | -            |
-| RTTI uitleg and leeradvies              | -                                                | the vak (decision 96)                    | all       | -            |
+| Uitleg and leeradvies per taxonomie     | -                                                | the vak (decision 96)                    | all       | -            |
 | own user file                           | preferences and photo ¹⁰                         | as docent                                | all       | -            |
 | other user files, new users             | -                                                | -                                        | yes ¹⁰    | -            |
 | own photo `afbeeldingen/<own id>.*`     | yes                                              | yes                                      | yes       | -            |

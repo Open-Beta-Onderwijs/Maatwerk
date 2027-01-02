@@ -142,6 +142,29 @@ const PITCH = { OB: 0.68, HA: 0.66, HB: 0.7, VAC: 0.66, VB: 0.74, VD: 0.64 };
 const PITCH_PO = 0.12;
 
 const RTTI = ['R', 'T1', 'T2', 'I'];
+/**
+ * The toetsen of the current year with what 1.6 adds (PLAN.md M6.5 d), by the key of `yearExams`; a resit
+ * has the same as its original. Written by `examFile`: the model keeps the RTTI letters, so no student,
+ * score or observatie depends on this. The docent of the demo teaches both classes.
+ */
+const TWEE = (methode, havo, vwo) => ({ norm: { methode, apart: { havo, vwo } } });
+const TWEE_NTERM = (havo, vwo) => TWEE('nterm', { n_term: havo }, { n_term: vwo });
+const cesuur = (percentage) => ({ percentage, cijfer: 5.5 });
+export const BEOORDELING = {
+  // The havo/vwo class of klas 2: two marks for every toets of the year.
+  '2-hv-t1': TWEE_NTERM(1.3, 0.7),
+  '2-hv-t2': TWEE('cesuur', cesuur(45), cesuur(55)),
+  '2-hv-t3': TWEE_NTERM(1.3, 0.7),
+  '2-hv-t4': TWEE_NTERM(1.2, 0.6),
+  '2-hv-t5': TWEE_NTERM(1.3, 0.7),
+  '2-hv-t6': TWEE_NTERM(1.3, 0.7),
+  // Klas 3 havo: one toets with OBIT, one with a Cesuur.
+  '3-h-t2': { taxonomie: 'obit' },
+  '3-h-t4': { norm: { methode: 'cesuur', ...cesuur(45) } },
+};
+/** Both go from easy to hard, in four levels. */
+const RTTI_OBIT = { R: 'O', T1: 'B', T2: 'I', I: 'T' };
+
 /** How much harder each RTTI category is (logit shift). */
 const RTTI_DIFF = { R: -1.0, T1: -0.25, T2: 0.45, I: 0.95 };
 
@@ -594,6 +617,7 @@ function yearExams(ctx, y, opdrachten) {
   const { r } = ctx;
   const year = DEMO_YEARS[y];
   const exams = [];
+  const beoordeling = y === CURRENT ? BEOORDELING : {};
   const by = (i) => ctx.year.groups[i % ctx.year.groups.length].docenten[0];
   let seq = 0;
   // Ids from a short key, not the title: file names stay under the 64-byte limit.
@@ -607,6 +631,7 @@ function yearExams(ctx, y, opdrachten) {
       kind: 'toets',
       diagnostic: false,
       ...extra,
+      ...(beoordeling[key] && { _beoordeling: beoordeling[key] }),
       _meta: meta(t0(y) + seq * 3_600_000, by(seq)),
     };
   };
@@ -701,9 +726,14 @@ function yearExams(ctx, y, opdrachten) {
     if (Object.keys(ops).length) e.opdrachten = ops;
     if (Number(e.jaarlaag) <= 3 && e._toets === 1) {
       const netjes = opdrachten.find((o) => o.naam.startsWith('Netjes'));
-      e.opdrachtenCijfer = [
-        { id: `cijfer-${t0(y) + Number(e.jaarlaag)}`, onder: 5.5, opdrachten: [netjes.id] },
-      ];
+      // With two marks a rule for each, as the app makes them (M6.5 c).
+      const niveaus = Object.keys(e._beoordeling?.norm?.apart ?? {});
+      e.opdrachtenCijfer = (niveaus.length ? niveaus : [undefined]).map((voor, i) => ({
+        id: `cijfer-${t0(y) + Number(e.jaarlaag) + 10 * i}`,
+        onder: 5.5,
+        ...(voor && { voor }),
+        opdrachten: [netjes.id],
+      }));
     }
   }
   return exams;
@@ -1259,10 +1289,14 @@ function writeBerichten(root, model) {
 }
 
 function examFile(e) {
-  const { _groups, _toets, _onderwerpen, difficulty, ...rest } = e;
+  const { _groups, _toets, _onderwerpen, _beoordeling, difficulty, ...rest } = e;
+  const obit = _beoordeling?.taxonomie === 'obit';
   return {
     ...rest,
-    questions: e.questions.map(({ diff, ...q }) => q),
+    ..._beoordeling,
+    questions: e.questions.map(({ diff, ...q }) =>
+      obit ? { ...q, rtti: '', niveau: RTTI_OBIT[q.rtti] } : q,
+    ),
   };
 }
 
@@ -1335,8 +1369,7 @@ function summarize(model) {
 }
 
 /** Writes the demo data folder into `root`; returns the summary text. */
-export function generateDemo(root) {
-  const model = buildDemo();
+export function generateDemo(root, model = buildDemo()) {
   writeJson(root, 'config.json', {
     activeYear: DEMO_YEARS[CURRENT],
     schema_version: 3,
@@ -1353,7 +1386,7 @@ export function generateDemo(root) {
     schoolsoort: SCHOOLSOORTEN,
     logo: 'afbeeldingen/school-logo.svg',
     watermerk: 'afbeeldingen/school-watermerk.svg',
-    minAppVersion: '1.5.0',
+    minAppVersion: '1.6.0',
     periodes: PERIODES,
     ...school,
   });

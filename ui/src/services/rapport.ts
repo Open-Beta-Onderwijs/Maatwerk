@@ -7,13 +7,9 @@
 import type { MaatwerkApi } from '../bridge/api';
 import { orFallback } from '../bridge/errors';
 import { buildPoRapportData, type PoRapportInput } from '../domain/po-rapport';
-import {
-  buildRapportData,
-  defaultTabData,
-  rttiExplFile,
-  type AdviesData,
-  type OnderwerpInput,
-} from '../domain/rapport';
+import { buildRapportData, niveauTekstenFile, type OnderwerpInput } from '../domain/rapport';
+import { zonderBestand, type AdviesData } from '../domain/niveau-teksten';
+import { metNiveaus, taxonomieVan } from '../domain/taxonomie';
 import type { Exam, Group, Observatie, ScoreRecord, Student, StudentId } from '../domain/types';
 import { examVakken } from '../domain/vakken';
 
@@ -33,21 +29,25 @@ export interface RapportDeps {
   api: Pick<MaatwerkApi, 'readJson' | 'renderRapportPdf'>;
 }
 
-/** The exam's advice file, else the defaults. */
+/** The texts per level of the exam's file, else the defaults of its taxonomie. */
 export async function loadAdviesData(
   exam: Exam,
   api: Pick<MaatwerkApi, 'readJson'>,
 ): Promise<AdviesData> {
-  return readAdviesData(rttiExplFile(exam), api);
+  return readAdviesData(exam, null, api);
 }
 
-/** The advice in `path`; a missing or unreadable file gives the defaults. */
+/** Those of `vak`, or of the exam's only one; a missing or unreadable file gives the defaults. */
 async function readAdviesData(
-  path: string | null,
+  exam: Exam,
+  vak: string | null,
   api: Pick<MaatwerkApi, 'readJson'>,
 ): Promise<AdviesData> {
+  const taxonomie = taxonomieVan(exam);
+  if (!metNiveaus(taxonomie)) return { uitleg: {}, leeradvies: {}, grenswaarden: {} };
+  const path = niveauTekstenFile(exam, vak);
   const data = path ? await orFallback(api.readJson(path), null, 'rapport') : null;
-  return (data as AdviesData | null) ?? defaultTabData();
+  return (data as AdviesData | null) ?? zonderBestand(taxonomie);
 }
 
 /**
@@ -61,7 +61,7 @@ export async function loadAdviesByVak(
   const vakken = examVakken(exam);
   if (vakken.length < 2) return {};
   const out: Record<string, AdviesData> = {};
-  for (const v of vakken) out[v] = await readAdviesData(rttiExplFile(exam, v), api);
+  for (const v of vakken) out[v] = await readAdviesData(exam, v, api);
   return out;
 }
 

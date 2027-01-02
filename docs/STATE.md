@@ -2,34 +2,28 @@
 
 # State
 
-Last updated: 2027-01-01 (M6.4 done, its pull request waits for the user)
-Branch: `step/M6.4-overviews`
+Last updated: 2027-01-02 (M6.5, `/step-finish`)
+Branch: `step/M6.5-taxonomieen-rapport`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
-M6.1, M6.2 and M6.3 are done, merged and tagged (`step-M6.1`, `step-M6.2`, `step-M6.3`; [STATE of M6.1](archive/M6/state/M6.1.md), [of M6.2](archive/M6/state/M6.2.md),
-[of M6.3](archive/M6/state/M6.3.md)). M6.3 is approved as a whole (M6 decision 96). M5 is released (1.5.0, 2026-12-28).
+M6.1 to M6.4 are done, merged and tagged (`step-M6.1` to `step-M6.4`; STATE of [M6.1](archive/M6/state/M6.1.md), [M6.2](archive/M6/state/M6.2.md),
+[M6.3](archive/M6/state/M6.3.md), [M6.4](archive/M6/state/M6.4.md)). M6.3 and M6.4 are approved as a whole (M6 decisions 96 and 99 to 101). M5 is released
+(1.5.0, 2026-12-28).
 
-## M6.4 is ready for the merge
+## Now
 
-The branch `step/M6.4-overviews` has its pull request; the user merges. The step is in [STATE of M6.4](archive/M6/state/M6.4.md).
+M6.5 is finished up to its pull request: [STATE of M6.5](archive/M6/state/M6.5.md), [review](reviews/M6.5.md). It is the last step of M6.
 
-**Not yet approved by the user:** the choices 31 to 35 (the question "Heeft iedereen Maatwerk 1.6?") with its Dutch text, and the four snapshots that changed after
-M6 decision 99: `toets-twee-rtti-analyse`, `modal-toets-new`, `modal-toets-edit`, `modal-herkansing`. All in the same file.
+**Next, in this order:**
 
-**Next: M6.5** (`PLAN.md`), with `/next-step` after the merge.
-
-**For M6.5, not to forget:**
-
-- **"Cijfer onder …" takes the havo cijfer for everyone** in a toets with two marks, also for a vwo leerling (`ui/src/domain/opdrachten.ts`; review M6.4 m2). Opdrachten
-  genereren does not say so, and the choices are open now. Sub-task c; 1.6.0 cannot go out without it.
-- "Rapport genereren" is greyed for a toets with a new choice (`rapportLater` in `ui/src/utils/beoordeling.ts`). Sub-task b takes it out.
-
-**Manual tests to do:** of M6.3 M-TOE-34 (with `maatwerk-M6.3.exe`), M-TOE-35 to M-TOE-37 and M-GRP-7; of M6.4 M-TOE-38 to M-TOE-42, M-GRP-8, M-LLN-12 and M-CARD-6.
-Those that save a new kind of toets only on a copy or a synthetic folder: that makes the folder read-only for 1.5.
-
-**The exe files** (`target/release/`, not in git): `maatwerk.exe` is the build of M6.4, with the choices **open**; `maatwerk-M6.3.exe` has them greyed;
-`maatwerk-M6.3-open.exe` and `maatwerk-M6.2.exe` are older.
+1. The user looks at the pull request. **Not seen yet** (M6 decision 102): the choices 36 to 55, the Dutch texts, the four new goldens, the samples of the demo and the
+   changed snapshots. All of them are listed in the STATE of M6.5.
+2. **Stop 2, the manual tests, has not happened.** It comes before the release: the ten at the top of `docs/manual-test.md`, also on a copy of real data. Open are of M6.3 M-TOE-34
+   to 37 and M-GRP-7; of M6.4 M-TOE-38 to 41, M-GRP-8, M-LLN-12 and M-CARD-6; of M6.5 M-TOE-42 to 45, M-TAX-1 to 3, M-DEMO-3 and M-SYNC-10.
+3. The day of the release in "Wat is nieuw" (now 2 januari 2027; `docs/release.md`, section 3).
+4. The user merges; CI on `main` green; the tags `step-M6.5` and `v1.6.0`; the draft release is published (`docs/release.md`).
+5. `/milestone-closeout`.
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.

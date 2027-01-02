@@ -119,11 +119,10 @@ async function scoresInvoeren(page: Page): Promise<void> {
   });
   await row.locator('td').nth(leeg).click();
   await page.keyboard.press('1');
-  await grid.locator('td.grade-override').hover();
-  await expect(page.locator('.ov-tip').filter({ visible: true })).toBeVisible();
-  // The cursor blinks, and is there right after a key.
+  // The cursor blinks, and is there right after a key. A key hides the tooltip (M6.1), so point at it last.
   await page.keyboard.press('Backspace');
   await page.keyboard.press('2');
+  await grid.locator('td.grade-override').hover();
   await expect(page.locator('.ov-tip').filter({ visible: true })).toBeVisible();
   await page.screenshot({
     path: join(OUT, 'scores-invoeren.png'),

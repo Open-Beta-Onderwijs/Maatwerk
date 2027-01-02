@@ -141,7 +141,8 @@ test('`school`: every toets has its own file, and the cases of a school year are
 
 const manifest = JSON.parse(fs.readFileSync(new URL('./manifest.json', import.meta.url), 'utf8'));
 
-for (const name of Object.keys(manifest)) {
+// The `demo` tree takes seconds to write: demo.test.mjs checks the hash of the one it makes (M1.1 n7).
+for (const name of Object.keys(manifest).filter((n) => n !== 'demo')) {
   test(`fixture '${name}' matches tools/fixtures/manifest.json`, () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), `maatwerk-fx-${name}-`));
     try {

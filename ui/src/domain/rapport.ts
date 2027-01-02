@@ -16,13 +16,15 @@ import {
   vakNaam,
 } from './vakken';
 import { formatCompact, formatGrade, formatNumber } from './format';
-import { calcResults, qKind, type RttiCategory } from './grades';
+import { eigenCijfers, toetsNiveaus } from './cijfer-niveaus';
+import { calcResults, qKind, type Points, type RttiCategory } from './grades';
 import {
   adviceBracket,
   classQuestions,
   ranking,
   rapportBin,
   rapportBins,
+  rapportNiveaus,
   rapportTopics,
   rapportTotals,
   studentGroup,
@@ -34,13 +36,23 @@ import {
   type TopicLinks,
 } from './statistics';
 import { compareStudents, fullName, studentJaarlaag } from './ids';
+import {
+  adviesNiveaus,
+  STANDAARD_GRENZEN,
+  tekstenPad,
+  type AdviesData,
+  type Grenzen,
+} from './niveau-teksten';
+import { marks, normKeuze, normVan } from './norm-keuze';
 import type { Onderwerpen } from './onderwerp-keuze';
 import { onderwerpIndeling, type Leerling, type OnderwerpIndeling } from './onderwerp-resultaten';
 import { examQuestionLabels, examStructureMode } from './question-structure';
+import { metNiveaus, niveausVan, niveauVan, TAXONOMIEEN, taxonomieVan } from './taxonomie';
 import { isTotalExam } from './total-exam';
 import {
   type Exam,
   type Group,
+  type Niveau,
   type Observatie,
   type QuestionScores,
   type ScoreRecord,
@@ -89,6 +101,7 @@ export function scoreDotColor(score: number | null, max: number): string {
 
 export interface Vraag {
   label: string;
+  /** The letter of its level, whatever the taxonomie; empty without one. */
   rtti: string;
   kind: string;
   rtti_color: string;
@@ -110,12 +123,13 @@ const isNotEntered = (v: unknown) =>
  * the rows P, B, D, labelled by id, without the bonus or diag. row when its maximum is 0.
  */
 function assembleVragen(
-  exam: Pick<Exam, 'questions' | 'structureMode'>,
+  exam: Pick<Exam, 'questions' | 'structureMode' | 'taxonomie'>,
   questionScores: QuestionScores | undefined,
   classResults: (ClassQuestion | null)[],
 ): Vraag[] {
   const total = isTotalExam(exam);
   const labels = examQuestionLabels(exam);
+  const taxonomie = taxonomieVan(exam);
   const rows = exam.questions.map((q, i) => {
     const raw = questionScores?.[q.id];
     // N, empty and invalid (text, negative, over the maximum) earn nothing: shown as "N / max"
@@ -127,7 +141,7 @@ function assembleVragen(
 
     return {
       label,
-      rtti: q.rtti,
+      rtti: niveauVan(q, taxonomie),
       kind: qKind(q),
       rtti_color: RAPPORT_RTTI[q.rtti] ?? '#888888',
       score,
@@ -250,11 +264,6 @@ export function subjectDisplayName<S extends string | undefined>(subject: S): st
   return sectieKeys().includes(subject) ? sectieNaam(subject) : vakNaam(subject);
 }
 
-export interface Grenzen {
-  laag_midden: number;
-  midden_hoog: number;
-}
-
 export function getScoreBracket(
   scored: number,
   max: number,
@@ -297,13 +306,6 @@ export function sanitizeTypstMarkup(text: string): string {
   return text;
 }
 
-/** One RTTI explanation and advice file (`templates/rtti/`, C11). */
-export interface AdviesData {
-  uitleg: Record<string, string>;
-  leeradvies: Record<string, Record<'laag' | 'midden' | 'hoog', string>>;
-  grenswaarden: Record<string, Grenzen>;
-}
-
 export interface RapportObservatie {
   icon: string;
   naam: string;
@@ -320,15 +322,17 @@ export interface LeeradviesRow {
 /** The categories with an advice row: R, T1, T2 and I (B11, decision 15). */
 const ADVICE_CATS: RttiCategory[] = ['R', 'T1', 'T2', 'I'];
 
+/** `cats`: the levels with an advice row, of OBIT and Bloom all but the highest (M6 decision 55). */
 export function buildLeeradviesRows(
-  totals: Record<RttiCategory, { scored: number; max: number }>,
+  totals: Record<string, Points>,
   adviesData: AdviesData | null,
   observaties: RapportObservatie[],
+  cats: readonly string[] = ADVICE_CATS,
 ): LeeradviesRow[] {
   const rows: LeeradviesRow[] = [];
 
-  for (const cat of ADVICE_CATS) {
-    const { scored, max } = totals[cat];
+  for (const cat of cats) {
+    const { scored, max } = totals[cat] ?? { scored: 0, max: 0 };
     if (max === 0) continue;
 
     const share = pct(scored, max);
@@ -338,7 +342,7 @@ export function buildLeeradviesRows(
     if (adviesData) {
       // T10: a file without `grenswaarden` (or without this category) uses the defaults;
       // the reference failed on it.
-      const grenzen = adviesData.grenswaarden?.[cat] ?? { laag_midden: 40, midden_hoog: 70 };
+      const grenzen = adviesData.grenswaarden?.[cat] ?? STANDAARD_GRENZEN;
       const bracket = getScoreBracket(scored, max, grenzen);
       const text = (adviesData.leeradvies[cat]?.[bracket] ?? '').trim();
       advies = text ? sanitizeTypstMarkup(text) : '—';
@@ -359,29 +363,24 @@ export function buildLeeradviesRows(
   return rows;
 }
 
-/** The v1 folder `templates/RTTI explanations and advices/` became this (ADR-0003 C11). */
-const RTTI_EXPL_DIR = 'templates/rtti';
-
-/** Path of an explanation/advice file: per vak key and jaarlaag (M3 decision 69). */
-export function rttiExplFilePath(vak: string | undefined, jaar: string | number | undefined) {
-  return `${RTTI_EXPL_DIR}/${vak}_${jaar}.json`;
-}
-
 /**
- * The advice file of an exam (M3 decision 69): of `vak` (a student's own) when given, else of its
- * only vak. Null for an exam of several vakken (decision 188): never the advice of another vak
- * than the student's (decision 189, review 53d M2).
+ * The file with the texts per level for an exam (M3 decision 69), of its taxonomie: of `vak` (a
+ * student's own) when given, else of its only vak. Null without levels (Geen), and for an exam of
+ * several vakken (decision 188): never the advice of another vak than the student's (decision 189,
+ * review 53d M2).
  */
-export function rttiExplFile(
-  exam: Pick<Exam, 'subject' | 'vakken' | 'jaarlaag'>,
+export function niveauTekstenFile(
+  exam: Pick<Exam, 'subject' | 'vakken' | 'jaarlaag' | 'taxonomie'>,
   vak?: string | null,
 ): string | null {
+  const taxonomie = taxonomieVan(exam);
+  if (!metNiveaus(taxonomie)) return null;
   const vakken = examVakken(exam);
   const own = vakken.length
     ? vakken
     : vakkenInJaarlaag(exam.subject, exam.jaarlaag).map(([k]) => k);
   const key = vak ?? (own.length === 1 ? own[0] : null);
-  return key ? rttiExplFilePath(key, exam.jaarlaag) : null;
+  return key ? tekstenPad(taxonomie, key, exam.jaarlaag) : null;
 }
 
 /**
@@ -405,32 +404,28 @@ export function studentAdviesVak(
   return (chosen && fit(chosen)) ?? own.map(fit).find((s) => s) ?? null;
 }
 
-export function defaultTabData(): AdviesData {
-  return {
-    uitleg: { R: '', T1: '', T2: '', I: '' },
-    leeradvies: {
-      R: { laag: '', midden: '', hoog: '' },
-      T1: { laag: '', midden: '', hoog: '' },
-      T2: { laag: '', midden: '', hoog: '' },
-      I: { laag: '', midden: '', hoog: '' },
-    },
-    grenswaarden: {
-      R: { laag_midden: 40, midden_hoog: 70 },
-      T1: { laag_midden: 40, midden_hoog: 70 },
-      T2: { laag_midden: 40, midden_hoog: 70 },
-      I: { laag_midden: 40, midden_hoog: 70 },
-    },
-  };
+/** The uitleg of these levels in an advice file, as the template reads it. */
+const uitlegOf = (advies: AdviesData, letters: readonly string[]): Record<string, string> =>
+  Object.fromEntries(letters.map((l) => [l, advies.uitleg?.[l] ?? '']));
+
+/** One of the marks of a student for a toets with two of them. */
+interface RapportCijfer {
+  niveau: Niveau;
+  grade: string;
+  grade_num: number | null;
+  grade_overridden: boolean;
+  grade_bin: number | null;
+  ranking: 'top10' | 'top20' | null;
 }
 
-/** The RTTI uitleg of an advice file, as the template reads it. */
-function uitlegOf(advies: AdviesData) {
-  return {
-    R: advies.uitleg?.R ?? '',
-    T1: advies.uitleg?.T1 ?? '',
-    T2: advies.uitleg?.T2 ?? '',
-    I: advies.uitleg?.I ?? '',
-  };
+/** What the template says of the cijferbepaling; nothing for the N-term with one mark. */
+function normInfoOf(exam: Exam, niveaus: readonly Niveau[]): object {
+  if (!exam.norm) return {};
+  // A damaged norm gives no cijfer, so there is nothing to say about it.
+  const onbekend = { methode: 'onbekend' };
+  if (niveaus.length)
+    return { norms: Object.fromEntries(niveaus.map((n) => [n, normVan(exam, n) ?? onbekend])) };
+  return { norm: marks(normKeuze(exam))[0]?.norm ?? onbekend };
 }
 
 export interface RapportInput {
@@ -480,19 +475,22 @@ export function buildRapportData({
       )
     : students;
 
+  const niveaus = toetsNiveaus(exam, reported, groups);
   const entries = reported
-    .map((s) => {
+    .map((s, i) => {
       const rec = recordOf(s);
       const questionScores = rec?.scores?.[examId] ?? {};
       const override = rec?.overrides?.[examId];
       const hasScores = Object.keys(questionScores).length > 0;
-      if (!hasScores && typeof override?.cijfer !== 'number') return null;
-      const { scored, normalMax, grade, overridden } = calcResults(
-        exam,
-        questionScores,
-        override,
-        rec?.po?.[examId],
-      );
+      if (!hasScores && !override) return null;
+      const res = calcResults(exam, questionScores, override, rec?.po?.[examId]);
+      const { scored, normalMax } = res;
+      // Of a toets with two marks those that this student gets (M6 decisions 50 and 80 to 82).
+      const cijfers = eigenCijfers(res, niveaus?.[i]);
+      const { grade, overridden } = cijfers?.[0] ?? res;
+      const overschreven =
+        cijfers?.some((c) => c.overridden) ?? typeof override?.cijfer === 'number';
+      if (!hasScores && !overschreven) return null;
       const own = namingGroups(s.id, exam, groups);
       const groupId = studentGroup(s.id, exam, own);
       const group = groups.find((g) => g.id === groupId);
@@ -517,6 +515,7 @@ export function buildRapportData({
         normalMax,
         grade,
         overridden,
+        cijfers,
         hasScores,
         questionScores,
         observaties: obs,
@@ -534,6 +533,18 @@ export function buildRapportData({
   const counted = entries.filter(counts);
   const allQuestionScores = counted.filter((e) => e.hasScores).map((e) => e.questionScores);
   const allGrades = counted.flatMap((e) => (e.grade === null ? [] : [e.grade]));
+  // Of two marks each over the students that get it (M6 decision 83).
+  const gradesAt = (niveau: Niveau) =>
+    counted.flatMap((e) => {
+      const grade = e.cijfers?.find((c) => c.niveau === niveau)?.grade ?? null;
+      return grade === null ? [] : [grade];
+    });
+  // The levels as the grade rules have them: with one damaged norm the other mark stays.
+  const tweeNiveaus = (calcResults(exam, {}).cijfers ?? []).map((c) => c.niveau);
+  const perNiveau = new Map(tweeNiveaus.map((n) => [n, gradesAt(n)] as const));
+  const taxonomie = taxonomieVan(exam);
+  const anders = taxonomie !== 'rtti';
+  const letters = niveausVan(taxonomie).map((n) => n.letter);
   // A question nobody who counts has a score for: no average, not one of 0 (M5 decision 170). `N` and
   // an invalid score are scores, as in the average.
   const classResults = classQuestions(exam.questions, allQuestionScores).map((r, i) =>
@@ -567,10 +578,19 @@ export function buildRapportData({
       )
     : null;
 
+  /** RTTI keeps its key of before 1.6: its rapport did not change. */
+  const uitlegVan = (
+    advies: AdviesData,
+  ): { uitleg?: Record<string, string>; uitleg_rtti?: Record<string, string> } => {
+    const uitleg = uitlegOf(advies, letters);
+    return anders ? { uitleg } : { uitleg_rtti: uitleg };
+  };
   const studentData = entries.map((e) => {
     const blok = blokken?.get(String(e.student.id));
     const vragen = assembleVragen(exam, e.questionScores, classResults);
     const totals = rapportTotals(exam, e.questionScores);
+    const standen = anders ? rapportNiveaus(exam, e.questionScores) : [];
+    const perLetter = Object.fromEntries(standen.map((n) => [n.niveau, n]));
     // An overwritten grade without scores has no advice per category (decision 6).
     const adviceTotals = e.hasScores
       ? totals
@@ -593,10 +613,33 @@ export function buildRapportData({
       vragen: e.hasScores ? vragen : [],
       ...(blok ? { onderwerpen: blok } : {}),
       observaties: e.observaties,
-      leeradvies_rows: buildLeeradviesRows(adviceTotals, e.advies, e.observaties),
+      leeradvies_rows: anders
+        ? buildLeeradviesRows(
+            e.hasScores ? perLetter : {},
+            e.advies,
+            e.observaties,
+            metNiveaus(taxonomie) ? adviesNiveaus(taxonomie) : [],
+          )
+        : buildLeeradviesRows(adviceTotals, e.advies, e.observaties),
+      ...(anders ? { niveau_points: perLetter } : {}),
+      ...(e.cijfers
+        ? {
+            cijfers: e.cijfers.map((c): RapportCijfer => ({
+              niveau: c.niveau,
+              grade: formatGrade(c.grade),
+              grade_num: c.grade,
+              grade_overridden: c.overridden,
+              grade_bin: c.grade === null ? null : rapportBin(c.grade),
+              ranking:
+                c.grade === null || !counts(e)
+                  ? null
+                  : ranking(c.grade, perNiveau.get(c.niveau) ?? []),
+            })),
+          }
+        : {}),
       // A test of several vakken: the uitleg of the student's own (decision 188); the
       // template falls back to the exam's.
-      ...(Object.keys(adviesByVak).length ? { uitleg_rtti: uitlegOf(e.advies) } : {}),
+      ...(Object.keys(adviesByVak).length ? uitlegVan(e.advies) : {}),
     };
   });
 
@@ -609,7 +652,21 @@ export function buildRapportData({
     global_max_points: globalMax,
     n_term: exam?.n_term ?? 1,
     grade_bins: rapportBins(allGrades),
-    uitleg_rtti: uitlegOf(adviesData),
+    ...uitlegVan(adviesData),
+    ...(anders
+      ? {
+          taxonomie: taxonomie ? TAXONOMIEEN[taxonomie].naam : '',
+          niveaus: niveausVan(taxonomie).map(({ letter, naam }) => ({ letter, naam })),
+        }
+      : {}),
+    ...normInfoOf(exam, tweeNiveaus),
+    ...(perNiveau.size
+      ? {
+          grade_bins_per: Object.fromEntries(
+            [...perNiveau].map(([niveau, grades]) => [niveau, rapportBins(grades)]),
+          ),
+        }
+      : {}),
   };
 
   return { studentData, examInfo };

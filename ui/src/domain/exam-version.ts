@@ -40,7 +40,7 @@ const NIVEAUS = 'Van deze toets zien zij de analyse per niveau niet.';
 
 /**
  * What 1.5 does not know in `exams`, the one that changes most first; null when it knows everything.
- * Without the cijfer that a card in Opdrachten genereren goes by (M6.5): no window writes it yet.
+ * Without the cijfer that a "Cijfer onder" rule goes by: only a toets with two marks has one.
  */
 export function newIn16(
   ...exams: Pick<Exam, 'norm' | 'taxonomie' | 'questions'>[]

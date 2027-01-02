@@ -458,8 +458,8 @@ pub(crate) fn changes(old: &SchoolVakken, new: &SchoolVakken) -> bool {
 }
 
 /// M3 decision 70: a vak in use stays in the school and in its sectie. A vak without a sectie can
-/// always get one. M3 decision 96: an own vak with an RTTI-uitleg stays too, under its code; another
-/// code is a vak that goes and one that comes.
+/// always get one. M3 decision 96: an own vak with an uitleg or leeradvies stays too, under its
+/// code; another code is a vak that goes and one that comes.
 fn vak_moved(old: &SchoolVakken, new: &SchoolVakken, usage: &SchoolUsage) -> Option<String> {
     old.vakken.keys().find_map(|key| {
         let removed = !new.vakken.contains_key(key);
@@ -496,8 +496,8 @@ fn vak_moved(old: &SchoolVakken, new: &SchoolVakken, usage: &SchoolUsage) -> Opt
                     )
                 };
                 format!(
-                    "{} heeft nog RTTI-uitleg (klas {}). Maak eerst die teksten leeg bij \
-                     Instellingen › RTTI-uitleg.{first} Daarna kun je de code wijzigen of het vak \
+                    "{} heeft nog uitleg of leeradvies (klas {}). Maak eerst die teksten leeg bij \
+                     Instellingen › Taxonomieën.{first} Daarna kun je de code wijzigen of het vak \
                      verwijderen.",
                     old.naam(key),
                     used.uitleg.join(", ")
@@ -740,7 +740,7 @@ mod tests {
             put(&s, &path, file(uitleg, advies));
             for next in [&gone, &renamed] {
                 let message = locked(write(&s, next));
-                assert!(message.contains("Robotica heeft nog RTTI-uitleg (klas 1)"));
+                assert!(message.contains("Robotica heeft nog uitleg of leeradvies (klas 1)"));
                 assert!(message.contains("Maak eerst die teksten leeg"));
                 assert!(!message.contains("jaarlaag"), "{message}");
             }

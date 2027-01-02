@@ -763,7 +763,7 @@ fn other_invalid_teacher_markup_still_fails_with_a_call_trace() {
     assert_eq!(err.diagnostics[0].message, "unknown variable: bestaatniet");
     let text = err.to_text();
     assert!(
-        text.contains("help: while calling `rtti_uitleg_section`"),
+        text.contains("help: while calling `niveau_uitleg_section`"),
         "{text}"
     );
     assert!(
@@ -1056,5 +1056,196 @@ fn a_failing_own_uitleg_is_named_with_the_student() {
     assert_eq!(
         err.diagnostics[0].hints[0],
         format!("de fout zit in de uitleg bij T1 voor {name}")
+    );
+}
+
+/// A toets with the choices of 1.6 (M6.5, board 167): its data is `buildRapportData`'s output,
+/// checked in `ui/tests/domain/rapport-niveaus.test.ts`.
+fn niveaus_data(id: &str) -> RapportData {
+    let args = decode(&load_case(id)["call"]["args"]);
+    RapportData {
+        students: args[1].clone(),
+        exam_info: args[2].clone(),
+    }
+}
+
+fn niveaus_golden(id: &str) {
+    let doc = compile(&niveaus_data(id), true)
+        .unwrap_or_else(|e| panic!("{id}: {}", e.to_text()))
+        .output;
+    assert_matches_golden(id, &load_case(id), &doc);
+}
+
+#[test]
+fn rapport_obit_matches_the_golden() {
+    niveaus_golden("rapport-obit");
+}
+
+#[test]
+fn rapport_bloom_matches_the_golden() {
+    niveaus_golden("rapport-bloom");
+}
+
+#[test]
+fn rapport_geen_matches_the_golden() {
+    niveaus_golden("rapport-geen");
+}
+
+#[test]
+fn rapport_two_marks_matches_the_golden() {
+    niveaus_golden("rapport-two-marks");
+}
+
+/// The text of the first student's first page after `change`, squashed.
+fn first_page(id: &str, change: impl FnOnce(&mut RapportData)) -> String {
+    let mut data = niveaus_data(id);
+    change(&mut data);
+    let doc = compile(&data, true).unwrap_or_else(|e| panic!("{}", e.to_text()));
+    squash(&page_text(&doc.output, 0))
+}
+
+/// M6 decision 64: a sentence per cijferbepaling.
+#[test]
+fn the_sentence_says_how_the_cijfer_came_about() {
+    for (norm, zin) in [
+        (
+            serde_json::json!({"methode": "nterm", "n_term": 1}),
+            "De N-term is N=1,0.",
+        ),
+        (
+            serde_json::json!({"methode": "cesuur", "percentage": 60, "cijfer": 5.5}),
+            "Voor een 5,5 had je 60% van de punten nodig.",
+        ),
+        (
+            serde_json::json!({"methode": "goed", "punten": 4}),
+            "Elke 4 punten zijn één cijferpunt waard.",
+        ),
+        (
+            serde_json::json!({"methode": "goed", "punten": 1}),
+            "Elk punt is één cijferpunt waard.",
+        ),
+        (
+            serde_json::json!({"methode": "fout", "punten": 2.5}),
+            "Elke 2,5 punten die je miste, kosten één cijferpunt.",
+        ),
+        (
+            serde_json::json!({"methode": "fout", "punten": 1}),
+            "Elk punt dat je miste, kost één cijferpunt.",
+        ),
+        // A damaged norm.
+        (serde_json::json!({"methode": "onbekend"}), "90% goed."),
+    ] {
+        let p1 = first_page("rapport-bloom", |d| d.exam_info["norm"] = norm);
+        let want = squash(&format!("{zin} Je cijfer is een 8,9."));
+        assert!(p1.contains(&want), "{want}: {p1}");
+    }
+}
+
+#[test]
+fn the_sentence_of_two_marks_names_both_levels() {
+    let twee = |m: &str, havo: Value, vwo: Value| {
+        let met = |mut v: Value| {
+            v["methode"] = m.into();
+            v
+        };
+        serde_json::json!({"havo": met(havo), "vwo": met(vwo)})
+    };
+    let n = |v: f64| serde_json::json!({ "n_term": v });
+    let p = |v: f64| serde_json::json!({ "punten": v });
+    let c = |pct: u8, v: f64| serde_json::json!({"percentage": pct, "cijfer": v});
+    let begin = "Op havoniveau is je cijfer een 9,1";
+    for (norms, zin) in [
+        (
+            twee("nterm", n(1.5), n(1.0)),
+            " (N=1,5), op vwoniveau een 8,9 (N=1,0).",
+        ),
+        (
+            twee("cesuur", c(50, 5.5), c(60, 6.0)),
+            ", op vwoniveau een 8,9. Voor een 5,5 had je op havoniveau 50% van de punten nodig en \
+             voor een 6,0 op vwoniveau 60%.",
+        ),
+        (
+            twee("goed", p(1.0), p(4.5)),
+            ", op vwoniveau een 8,9. Op havoniveau is elk punt één cijferpunt waard, op vwoniveau \
+             elke 4,5 punten.",
+        ),
+        (
+            twee("fout", p(4.5), p(1.0)),
+            ", op vwoniveau een 8,9. Op havoniveau kosten elke 4,5 punten die je miste één \
+             cijferpunt, op vwoniveau elk punt.",
+        ),
+    ] {
+        let p1 = first_page("rapport-two-marks", |d| d.exam_info["norms"] = norms);
+        let want = squash(&format!("{begin}{zin}"));
+        assert!(p1.contains(&want), "{want}: {p1}");
+    }
+}
+
+/// M6 decision 75: with one of two marks damaged there is a rapport, without the cijferbepaling.
+#[test]
+fn a_damaged_norm_of_one_mark_says_nothing_of_the_cijferbepaling() {
+    let half = serde_json::json!({
+        "havo": {"methode": "cesuur", "percentage": 50, "cijfer": 5.5},
+        "vwo": {"methode": "onbekend"},
+    });
+    for norms in [half, serde_json::json!({})] {
+        for marks in [2, 1] {
+            let p1 = first_page("rapport-two-marks", |d| {
+                d.exam_info["norms"] = norms.clone();
+                let cijfers = d.students[0]["cijfers"].as_array_mut().unwrap();
+                cijfers.drain(..2 - marks);
+            });
+            let want = if marks == 2 {
+                "Op havoniveau is je cijfer een 9,1, op vwoniveau een 8,9."
+            } else {
+                "Je cijfer is een 8,9."
+            };
+            assert!(p1.contains(&squash(want)), "{want}: {p1}");
+            assert!(!p1.contains("vandepuntennodig"), "{p1}");
+        }
+    }
+}
+
+/// M6 decision 83: the ranking is per mark; one line when both say the same.
+#[test]
+fn the_ranking_line_names_the_level_only_when_the_marks_differ() {
+    let lines = |havo: Value, vwo: Value| {
+        let mut data = niveaus_data("rapport-two-marks");
+        data.students.as_array_mut().unwrap().truncate(1);
+        data.students[0]["cijfers"][0]["ranking"] = havo;
+        data.students[0]["cijfers"][1]["ranking"] = vwo;
+        let text = squash(&all_text(&compile(&data, true).unwrap().output));
+        let once = text.matches("Jeresultaathoort").count();
+        (
+            once,
+            text.contains("opvwoniveauhoort"),
+            text.contains("ophavoniveauhoort"),
+        )
+    };
+    let (top10, top20) = (Value::from("top10"), Value::from("top20"));
+    assert_eq!(lines(top10.clone(), top10.clone()), (1, false, false));
+    assert_eq!(lines(Value::Null, Value::Null), (0, false, false));
+    assert_eq!(lines(Value::Null, top10.clone()), (0, true, false));
+    assert_eq!(lines(top20, top10.clone()), (0, true, true));
+
+    // Only the havo mark has enough cijfers for a histogram: the line says which one it is about.
+    let mut data = niveaus_data("rapport-two-marks");
+    data.students.as_array_mut().unwrap().truncate(1);
+    data.students[0]["cijfers"][0]["ranking"] = top10;
+    data.exam_info["grade_bins_per"]["vwo"] = Value::Null;
+    let text = squash(&all_text(&compile(&data, true).unwrap().output));
+    assert!(text.contains("ophavoniveauhoort"), "{text}");
+}
+
+#[test]
+fn a_failing_uitleg_of_a_bloom_level_is_named() {
+    let mut data = niveaus_data("rapport-bloom");
+    data.exam_info["uitleg"]["C"] = Value::from("#bestaatniet()");
+    let (_tmp, dir) = data_dir(true);
+    let err = render_rapport_pdf(fonts(), &data, &dir, fixed_now()).unwrap_err();
+    assert!(
+        err.to_text().contains("de uitleg bij C"),
+        "{}",
+        err.to_text()
     );
 }

@@ -2,8 +2,8 @@
 
 // The demo's pre-renders (M1.1h, decisions 41-42): the demo build as its docent with real Typst
 // renders (e2e/real-renders.ts on the `demo` fixture). Records the opdrachten (preview pages and
-// a plain PDF each), the rubric (preview and PDF), a sample rapport and a sample batch of
-// Opdrachten genereren, and writes them to ui/src/demo/renders/ (ui/src/demo/renders.ts serves
+// a plain PDF each), the rubric (preview and PDF), a sample rapport per kind of toets and of a PO, and a
+// sample batch of Opdrachten genereren, and writes them to ui/src/demo/renders/ (ui/src/demo/renders.ts serves
 // them). Run with `npm run demo:renders` after a template or fixture change, and commit.
 // Not a test: playwright.config.ts ignores this file.
 
@@ -74,7 +74,13 @@ async function record(page: Page, students: number, jobs: number): Promise<void>
         // The first students with something to show: two observaties or more (M3 decision 115).
         const several = all.filter((s) => (s.observaties as unknown[]).length > 1);
         const r = await rapport(id, several.slice(0, students), info);
-        rec.pdf.rapport = b64(r.pdfPath);
+        rec.pdf[id] = b64(r.pdfPath);
+        return r;
+      };
+      const poRapport = mm.renderPoRapportPdf;
+      mm.renderPoRapportPdf = async (id: string, all: Any[], info: unknown) => {
+        const r = await poRapport(id, all.slice(0, students), info);
+        rec.pdf[id] = b64(r.pdfPath);
         return r;
       };
     },
@@ -85,11 +91,26 @@ async function record(page: Page, students: number, jobs: number): Promise<void>
 const recorded = (page: Page) =>
   page.evaluate(() => (window as unknown as { __demoRec: Recorded }).__demoRec);
 
+/** The toetsen with a sample rapport of their own, by its name (BEOORDELING in tools/fixtures/demo.mjs). */
+const KINDS = {
+  'rapport-twee-cijfers': 'wi-2-hv-t2-2026-2027',
+  'rapport-obit': 'wi-3-h-t2-2026-2027',
+  'rapport-cesuur': 'wi-3-h-t4-2026-2027',
+};
+const PO = 'wi-h4-a-po-2026-2027';
+
 const dialog = (page: Page) => page.locator('.dlg').filter({ visible: true }).last();
 
 async function closeDialog(page: Page): Promise<void> {
   await dialog(page).getByRole('button', { name: 'Sluiten' }).first().click();
   await expect(page.locator('.dlg').filter({ visible: true })).toHaveCount(0);
+}
+
+/** Makes the rapport of a toets or PO on the Toetsen screen; its PDF is recorded under the id. */
+async function makeRapport(page: Page, exam: string): Promise<void> {
+  await examMenuItem(page, exam, 'Rapport genereren');
+  await pdfRecorded(page, exam);
+  await closeDialog(page);
 }
 
 /** Waits until `name` is recorded as a PDF. */
@@ -99,15 +120,19 @@ async function pdfRecorded(page: Page, name: string): Promise<void> {
     .toBe(true);
 }
 
-test('demo pre-renders', async ({ page }) => {
-  test.setTimeout(15 * 60_000);
-  await bootRenders(page);
+async function start(page: Page, role: string): Promise<void> {
   await page.goto('/');
-  await page.locator('.demo-role[data-role="docent"]').click();
+  await page.locator(`.demo-role[data-role="${role}"]`).click();
   await expect(page.locator('#topbar')).toBeVisible();
   await realRenders(page);
   await record(page, SAMPLE_STUDENTS, SAMPLE_JOBS);
   await viewSettled(page);
+}
+
+test('demo pre-renders', async ({ page }) => {
+  test.setTimeout(15 * 60_000);
+  await bootRenders(page);
+  await start(page, 'docent');
 
   // Every opdracht of the fixture: its preview pages and its plain PDF (Afdrukken).
   const ids = await withMock(page, async (m) => {
@@ -135,14 +160,16 @@ test('demo pre-renders', async ({ page }) => {
   await pdfRecorded(page, 'rubric');
   await closeDialog(page);
 
-  // A sample rapport and a sample batch, on the first scored exam of the Toetsen screen.
+  // A sample rapport and a sample batch, on the first scored exam of the Toetsen screen; then a rapport
+  // of each kind of toets that the fixture has (ui/src/demo/renders.ts, `rapportName`).
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
   const menu = page.locator('#exam-list [data-action="exam-menu"]:not([data-kind="summary"])');
   await expect(menu.first()).toBeVisible();
   const exam = (await menu.first().getAttribute('data-id'))!;
-  await examMenuItem(page, exam, 'Rapport genereren');
-  await pdfRecorded(page, 'rapport');
-  await closeDialog(page);
+  await makeRapport(page, exam);
+  // The demo starts with the havo only; the class with two marks is havo/vwo.
+  await page.getByRole('button', { name: 'Wis filters' }).click();
+  for (const id of Object.values(KINDS)) await makeRapport(page, id);
   await examMenuItem(page, exam, 'Opdrachten genereren');
   await dialog(page).locator('[data-action="og-generate"]').click();
   await pdfRecorded(page, 'opdrachten-genereren');
@@ -172,12 +199,23 @@ test('demo pre-renders', async ({ page }) => {
     out.rubric = await hash('rubrics/');
     return out;
   });
+  // The PO of havo 4 has no group of the docent.
+  await start(page, 'voorzitter');
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await makeRapport(page, PO);
+  const po = (await recorded(page)).pdf[PO]!;
+
+  const names = new Map<string, string>([
+    [exam, 'rapport'],
+    ...Object.entries(KINDS).map(([name, id]): [string, string] => [id, name]),
+  ]);
+  const pdfs = Object.entries({ ...rec.pdf, 'rapport-po': po });
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) if (/\.(svg|pdf)$/.test(f)) rmSync(join(OUT, f));
   for (const [name, pages] of Object.entries(rec.svg))
     pages.forEach((svg, i) => writeFileSync(join(OUT, `${name}-${i + 1}.svg`), svg));
-  for (const [name, b64] of Object.entries(rec.pdf))
-    writeFileSync(join(OUT, `${name}.pdf`), Buffer.from(b64, 'base64'));
+  for (const [key, b64] of pdfs)
+    writeFileSync(join(OUT, `${names.get(key) ?? key}.pdf`), Buffer.from(b64, 'base64'));
   writeFileSync(join(OUT, 'sources.json'), `${JSON.stringify(sources, null, 2)}\n`);
   expect(Object.keys(rec.svg).sort()).toEqual(
     [...ids.map((id) => `opdracht-${id}`), 'rubric'].sort(),

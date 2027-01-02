@@ -251,6 +251,8 @@ export interface OpdrachtenFilter {
 export interface CijferCard {
   id: string;
   onder: number;
+  /** 1.6: of a toets with two marks the one that the rule is about (M6 decisions 57, 88). */
+  voor?: Niveau;
   opdrachten?: string[];
   [key: string]: unknown;
 }
