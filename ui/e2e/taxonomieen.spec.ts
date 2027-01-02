@@ -54,7 +54,10 @@ test('"Staat voorop" is saved with the save bar, and is the first choice of a ne
 }) => {
   await secretaris(page);
   await expect(knop(page, 'Staat voorop', 'RTTI')).toHaveAttribute('aria-pressed', 'true');
-  await knop(page, 'Staat voorop', 'OBIT').click();
+  // With the keyboard: WebKit gives a clicked button no focus, so there is none to keep.
+  await knop(page, 'Staat voorop', 'OBIT').focus();
+  await page.keyboard.press('Enter');
+  await expect(knop(page, 'Staat voorop', 'OBIT')).toHaveAttribute('aria-pressed', 'true');
   await expect(knop(page, 'Staat voorop', 'OBIT')).toBeFocused();
   expect((await secties(page))['nat']!.taxonomie).toBeUndefined();
   await bewaar(page);
