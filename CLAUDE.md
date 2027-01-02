@@ -55,7 +55,7 @@ npm run knip                             # unused files, exports and dependencie
 npm run licenses                         # npm licence allowlist (shipped deps only)
 npm run notices                          # regenerate THIRD_PARTY_NOTICES.txt (needs cargo-about 0.9)
 cargo deny check licenses bans sources advisories
-bash tools/check-spdx.sh                 # SPDX headers on tracked sources
+bash tools/check-spdx.sh                 # SPDX headers; over 2 minutes here: in the background
 npm run dev                              # tauri dev (Vite on :1420)
 npm run build:exe                        # target/release/maatwerk.exe (portable, no installer)
 ```

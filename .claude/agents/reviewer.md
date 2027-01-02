@@ -53,7 +53,7 @@ it, and do not edit, commit or push. Say in the finding whether a run confirmed 
    in core; no logic in command handlers; ADR-0002; duplication; public API size.
 6. **Tests**: a bug fix has a test that failed first; missing cases; time- or order-dependent
    tests; golden changes only on purpose with the reason in the commit message.
-   **ARIA snapshots**: a changed `ui/e2e/aria.spec.ts-snapshots/*.aria.yml` for a view the step
+   **ARIA snapshots**: a changed `ui/e2e/*-snapshots/*.aria.yml` for a view the step
    does not touch is a regression (major); for touched views, read the YAML diff for lost
    names, roles or labels.
 7. **Maintainability**: file and function size, naming, dead code, TODOs, comments that lie,

@@ -28,4 +28,7 @@ A change to saved data is a **stop-and-ask** item. Once the user agrees, it need
 3. The minimum-version guard: raise `minAppVersion` (`app_version.rs`) when an older app would
    misread or drop the new data; say in the release notes what happens to older apps.
 4. Update `data-files-v3.md` and the JSON schema.
-5. A manual check by the user on a copy of real data before the release.
+5. A field with parts (a norm per level) can be damaged in one part; the good part keeps working.
+   Test every reader (overviews, leerlingprofiel, rapport) with one good and one damaged part (M6.3
+   m2, M6.4 M1, M6.5 M1).
+6. A manual check by the user on a copy of real data before the release.

@@ -27,6 +27,8 @@ How the suites fit together: `docs/testing.md`.
 - After a change of the data model or a rule, check that the premises of the existing tests can
   still occur: a test whose set-up is no longer possible, or that compares a field that is gone,
   cannot fail. See a rewritten test fail against broken code before you trust it.
+- A layout also holds in a wide font, as the one of CI on Linux: test it so. A test never looks during an
+  animation or before the start page is there: wait for the end state (M6.3, M6.4, M6.5).
 - Visual review is the user's: `/design-round` and the catalogue before/after go to the
   scratchpad, nothing is committed.
 - e2e runs on the mock build (`npm run test:e2e`), Chromium and WebKit; three drag-and-drop tests

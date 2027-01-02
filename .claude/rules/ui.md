@@ -16,6 +16,9 @@ paths:
   the window is open (majors in M5.6, M5.7 and M5.8).
 - Drawing again after a save, a sync or a slow answer keeps the focus, the cursor, typed text and the
   scroll position. An answer for a page that was left, or for an older choice, draws nothing.
+- While a save runs, or after it was refused, what is on the screen is not saved yet: an edit made
+  meanwhile is neither lost nor taken as saved. Test with a save that is held back and with one that
+  is refused (M6.1 M1, M6.3 M1, M6.5 m1).
 - Look: the design spec is `docs/design/README.md` (the spec wins over the mocks in
   `docs/design/mocks`; read only the board you need, the mocks are large). Colours, sizes and
   radii come from `ui/src/styles/tokens.css`; check both light and dark, and the accents.
