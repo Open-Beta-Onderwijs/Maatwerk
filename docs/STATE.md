@@ -17,11 +17,15 @@ The M6 close-out (`docs/process/milestone-closeout.md`):
 
 - [x] 1. Precondition.
 - [x] 2. Archive. `docs/notes/M6-tooltips.md` stays where it is: `taxonomie.test.ts` and `norm-keuze.test.ts` in `ui/tests/domain/` read it.
-- [ ] 3. Backlog. **Stop:** the user goes through the open items of the `ROADMAP.md` intake.
-- [ ] 4. Lessons. **Stop:** the user picks.
-- [ ] 5. Size check. 6. Next milestone (M7): the fresh `PLAN.md`. 7. GitHub. 8. Gate and PR.
+- [ ] 3. Backlog: what M6 finished is out of the `ROADMAP.md` intake, four small items are in. **Stop:** the user goes through the 39 points of list 1.
+- [ ] 4. Lessons: eleven proposals are ready (list 2), none is applied. **Stop:** the user picks.
+- [ ] 5. Size check. 6. Next milestone (M7): the fresh `PLAN.md`; list 3 has what to do, the five points to tell the user and what no longer fits after M6. 7. GitHub. 8. Gate and PR.
 
-**Next action:** the lists for the two stops. The branch has no `PLAN.md` until section 6: do not merge it before that.
+**Next action:** the user's answers on lists 1 and 2 and on the five points of list 3 (F3, F7, F11, F15, F18); apply them, then sections 5 to 8. The branch is not pushed and
+has no `PLAN.md` until section 6: do not merge it before that.
+
+**The lists** are on this PC, outside the repository, in the folder `M6-closeout` of the scratchpad of the session: `1-backlog.md`, `2-lessons.md` and `3-m7.md`. When they
+are gone: list 1 is the intake, list 2 comes from the reviews and the Gotchas in `docs/archive/M6/`, list 3 from `FUTURE_PLAN.md`, part M7.
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: section 6 moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.
@@ -29,7 +33,7 @@ the M8 close-out M9. The design round of M9 is done.
 ## Open questions
 
 - **Manual tests of 1.6: no result reported.** Before the release the user said they would run them later (2027-01-02). The ten that matter most are at the top of
-  `docs/manual-test.md`, also on a copy of real data. Of M6.3: M-TOE-34 to 37 and M-GRP-7; of M6.4: M-TOE-38 to 41, M-GRP-8, M-LLN-12 and M-CARD-6; of M6.5:
+  `docs/manual-test.md`, on a copy of real data. Of M6.1: M-TOE-29 to 32 and M-BEH-5; of M6.2: M-TOE-33; of M6.3: M-TOE-34 to 37 and M-GRP-7; of M6.4: M-TOE-38 to 41, M-GRP-8, M-LLN-12 and M-CARD-6; of M6.5:
   M-TOE-42 to 45, M-TAX-1 to 3, M-DEMO-3 and M-SYNC-10.
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
