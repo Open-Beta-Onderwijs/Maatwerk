@@ -86,15 +86,11 @@ export function loadPrettier(root = ROOT) {
   return createRequire(resolve(root, 'package.json'))('prettier');
 }
 
-/**
- * A shell command without heredoc bodies and quoted strings: what is left are the commands
- * themselves, so a commit message that mentions `cargo` does not count as running it.
- */
-export function commandWords(cmd) {
-  const lines = cmd.split('\n');
+/** A shell command without its heredoc bodies. */
+function withoutHeredocs(cmd) {
   const kept = [];
   let end = null;
-  for (const line of lines) {
+  for (const line of cmd.split('\n')) {
     if (end !== null) {
       if (line.trim() === end) end = null;
       continue;
@@ -103,10 +99,91 @@ export function commandWords(cmd) {
     const m = /<<-?\s*(['"]?)([A-Za-z_][\w]*)\1/.exec(line);
     if (m) end = m[2];
   }
-  return kept
-    .join('\n')
+  return kept.join('\n');
+}
+
+/**
+ * A shell command without heredoc bodies and quoted strings: what is left are the commands
+ * themselves, so a commit message that mentions `cargo` does not count as running it.
+ */
+export function commandWords(cmd) {
+  return withoutHeredocs(cmd)
     .replace(/'[^']*'/g, "''")
     .replace(/"(?:[^"\\]|\\.)*"/g, '""');
+}
+
+/** The commands of a shell line one by one, each as its words without quotes. */
+function commands(cmd) {
+  const out = [];
+  let words = [];
+  for (const [, sep, ...rest] of withoutHeredocs(cmd).matchAll(
+    /([\n;&|()]+)|((?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s;&|()'"])+)/g,
+  )) {
+    if (sep) {
+      out.push(words);
+      words = [];
+    } else words.push(rest[0].replace(/'([^']*)'|"((?:[^"\\]|\\.)*)"/g, (_, x, y) => x ?? y));
+  }
+  return [...out, words].filter((w) => w.length);
+}
+
+/** The options of `git commit` that take the next word as their value. */
+const TAKES_VALUE = /^(-[a-zA-Z]*[mFCct]|--(message|file|author|date|template|trailer))$/;
+
+/** Whether the words after `git commit` hold `-a`, also as `-am`, or `--all`. */
+function commitsAll(args) {
+  for (let i = 0; i < args.length && args[i] !== '--'; i++) {
+    if (args[i] === '--all' || /^-[^-amcCFtSu]*a/.test(args[i])) return true;
+    if (TAKES_VALUE.test(args[i])) i++;
+  }
+  return false;
+}
+
+/**
+ * What a command stages itself before its last `git commit`, which is not in the index yet when a
+ * PreToolUse hook looks: per `git add` or `git commit -a` the folder and the paths, in the words of
+ * `git ls-files`. Left out is what only the shell can fill in, and everything when the command
+ * formats files first.
+ */
+export function stagedByCommand(cmd, cwd = ROOT) {
+  const out = [];
+  let found = [];
+  let dir = cwd;
+  for (const words of commands(cmd)) {
+    if (words.some((w) => /\bprettier\b/.test(w)) && words.some((w) => /^(--write|-w)$/.test(w)))
+      return [];
+    const enter = (to) => {
+      // Only a leading `~` is the home folder; Windows has short names such as `RUNNER~1`.
+      if (!dir || !to || /^~|[$`]/.test(to)) return null;
+      // Git Bash writes `C:/` as `/c/`.
+      const path = process.platform === 'win32' ? to.replace(/^\/([a-zA-Z])(?=\/|$)/, '$1:/') : to;
+      return resolve(dir, path);
+    };
+    if (/^(cd|Set-Location)$/i.test(words[0])) {
+      dir = enter(words[1]);
+      continue;
+    }
+    if (words[0] !== 'git') continue;
+    let at = dir;
+    let i = 1;
+    for (; words[i] === '-C' || words[i] === '-c'; i += 2)
+      if (words[i] === '-C') at = enter(words[i + 1]);
+    const args = words.slice(i + 1);
+    if (words[i] === 'commit') {
+      if (at && commitsAll(args)) found.push({ dir: at, tracked: true, paths: [':/'] });
+      out.push(...found);
+      found = [];
+    } else if (words[i] === 'add' && at) {
+      const has = (re) => args.some((a) => re.test(a));
+      if (has(/^(-n|--dry-run)$/)) continue;
+      const named = args.filter((a) => a !== '--' && !a.startsWith('-'));
+      const paths = named.filter((a) => !/[$`]/.test(a));
+      const tracked = has(/^(-u|--update)$/);
+      if (!named.length && (tracked || has(/^(-A|--all)$/))) paths.push(':/');
+      if (paths.length) found.push({ dir: at, tracked, paths });
+    }
+  }
+  return out;
 }
 
 /** Whether a Bash command runs cargo (at a command position, not as a word in an argument). */

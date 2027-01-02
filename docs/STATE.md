@@ -2,42 +2,37 @@
 
 # State
 
-Last updated: 2027-01-02 (M6.5, `/step-finish`)
-Branch: `step/M6.5-taxonomieen-rapport`
+Last updated: 2027-01-02 (close-out of M6)
+Branch: `chore/M6-closeout`
 
-Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
+**Current step: none.** Phases 1-2, M1, M2, M3, M5 and M6 are history: `docs/archive/` (`README.md` says what is where).
 
-M6.1 to M6.4 are done, merged and tagged (`step-M6.1` to `step-M6.4`; STATE of [M6.1](archive/M6/state/M6.1.md), [M6.2](archive/M6/state/M6.2.md),
-[M6.3](archive/M6/state/M6.3.md), [M6.4](archive/M6/state/M6.4.md)). M6.3 and M6.4 are approved as a whole (M6 decisions 96 and 99 to 101). M5 is released
-(1.5.0, 2026-12-28).
+M6 is done: M6.1 to M6.5 are merged and tagged, and 1.6.0 was published on 2027-01-02. The user approved M6.5 as presented that day
+([STATE of M6.5](archive/M6/state/M6.5.md), M6 decision 103).
 
 ## Now
 
-M6.5 is finished up to its pull request: [STATE of M6.5](archive/M6/state/M6.5.md), [review](reviews/M6.5.md). It is the last step of M6.
+The M6 close-out (`docs/process/milestone-closeout.md`) is finished up to its pull request, `chore/M6-closeout` into `main`. The user answered "All fine" on 2027-01-02 to the backlog, the
+lessons and the points of M7 (M7 decisions 45, 49, 53, 57 and 60 to 63).
 
-**Next, in this order:**
+**Next action:** the user merges the pull request. Then `/next-step` for M7.1 (`PLAN.md`), which first sets the tag `closeout-M6` on the merge commit. M7.1 begins with six small items
+that need no stop; its stop 1, the rules and the data format, comes before any other code.
 
-1. The user looks at the pull request. **Not seen yet** (M6 decision 102): the choices 36 to 55, the Dutch texts, the four new goldens, the samples of the demo and the
-   changed snapshots. All of them are listed in the STATE of M6.5.
-2. **Stop 2, the manual tests, has not happened.** It comes before the release: the ten at the top of `docs/manual-test.md`, also on a copy of real data. Open are of M6.3 M-TOE-34
-   to 37 and M-GRP-7; of M6.4 M-TOE-38 to 41, M-GRP-8, M-LLN-12 and M-CARD-6; of M6.5 M-TOE-42 to 45, M-TAX-1 to 3, M-DEMO-3 and M-SYNC-10.
-3. The day of the release in "Wat is nieuw" (now 2 januari 2027; `docs/release.md`, section 3).
-4. The user merges; CI on `main` green; the tags `step-M6.5` and `v1.6.0`; the draft release is published (`docs/release.md`).
-5. `/milestone-closeout`.
-
-M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
-the M8 close-out M9. The design round of M9 is done.
+M8 and M9 are planned ahead (2026-12-30) in `FUTURE_PLAN.md`. Do not start them: the M7 close-out moves M8 into `PLAN.md`, the M8 close-out M9. The design round of M9 is done.
 
 ## Open questions
 
+- **Manual tests of 1.6: no result reported.** Before the release the user said they would run them later (2027-01-02). The ten that matter most are at the top of
+  `docs/manual-test.md`, on a copy of real data. Of M6.1: M-TOE-29 to 32 and M-BEH-5; of M6.2: M-TOE-33; of M6.3: M-TOE-34 to 37 and M-GRP-7; of M6.4: M-TOE-38 to 41, M-GRP-8, M-LLN-12 and M-CARD-6; of M6.5:
+  M-TOE-42 to 45, M-TAX-1 to 3, M-DEMO-3 and M-SYNC-10.
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 
 ## Still to tell the user
 
-- **The planning of M7:** `FUTURE_PLAN.md`, decisions F7, F18 and the parts of F3, F11 and F15 marked "tell the user".
-- **The planning of M8:** `FUTURE_PLAN.md`, decisions G4, G7, G16, G19, G21 and the parts of G9, G14, G20 and G22 marked "tell the user".
-- **The planning of M9:** `FUTURE_PLAN.md`, decisions H3, H4, H6, H8, H9, H16, H19 to H25, the parts of H15 and H18 marked "tell the user".
+- **The planning of M8:** `FUTURE_PLAN.md`, decisions G4, G7, G16, G19, G21 and the parts of G9, G14, G20 and G22 marked "tell the user"; and the question for 1.8 under "From the check against M6".
+- **The planning of M9:** `FUTURE_PLAN.md`, decisions H3, H4, H6, H8, H16, H19 to H24, the parts of H9, H15, H17, H18, H25 and H26 marked "tell the user", two in the steps
+  (M9.3 d, M9.5 c), and the question for 1.9 under "From the check against M6".
 
 Choices by Claude in M5 that the user saw only in part. All are built and released; a "no" becomes an intake item.
 

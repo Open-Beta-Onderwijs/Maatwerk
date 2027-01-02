@@ -119,9 +119,12 @@ rest is optional.
    Merge nothing else before the tag: a newer push to `main` cancels a run that is still going.
    `node tools/release-packages.mjs vX.Y.Z <merge sha> Open-Beta-Onderwijs/Maatwerk` says beforehand
    whether the tag will take them (read-only; needs `gh`).
-3. Tag the merge commit: `git tag -a vX.Y.Z -m "Maatwerk X.Y.Z"` and `git push origin vX.Y.Z`
+3. Before the tag, ask the user for the result per id of the short list of manual tests (section 2).
+   "Later" is fine and does not block the release: write it down as "no result reported", never as
+   passed, and put the ids in the `ROADMAP.md` intake.
+4. Tag the merge commit: `git tag -a vX.Y.Z -m "Maatwerk X.Y.Z"` and `git push origin vX.Y.Z`
    (version tags are pushed only when the user says so).
-4. CI runs on the tag (`.github/workflows/ci.yml`, `tags: ['v*']`). The job **Packages of the main
+5. CI runs on the tag (`.github/workflows/ci.yml`, `tags: ['v*']`). The job **Packages of the main
    run** (`tools/release-packages.mjs`, M3 decision 75) first checks that the tag is the version in
    `Cargo.toml`, and fails when it is not. Then it looks for the CI run of the push to `main` on exactly
    this commit:

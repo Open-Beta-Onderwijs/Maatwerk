@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The pure checks behind the Claude Code hooks (.claude/hooks, .claude/settings.json).
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, parse } from 'node:path';
 import { test } from 'node:test';
@@ -184,5 +185,95 @@ test('reviews-only: the reviewer writes its review and scratch files outside the
     for (const file of no) assert.ok(!allowed(file), `refused: ${file}`);
   } finally {
     rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('commit-check: also looks at what the same command stages', () => {
+  const hook = fileURLToPath(new URL('../.claude/hooks/commit-check.mjs', import.meta.url));
+  // With a `~`, as in the temp folder of CI on Windows (`RUNNER~1`).
+  const repo = mkdtempSync(join(tmpdir(), 'mw~commit-'));
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'core.autocrlf=false', ...args], { cwd: repo });
+  const write = (file, text) => writeFileSync(join(repo, file), text);
+  /** The hook's own process: true when the command may run. */
+  const allowed = (command) => {
+    const run = spawnSync(process.execPath, [hook], {
+      cwd: repo,
+      env: { ...process.env, CLAUDE_PROJECT_DIR: repo },
+      input: JSON.stringify({ cwd: repo, tool_input: { command } }),
+    });
+    assert.ok(run.status === 0 || run.status === 2, `${command}: ${run.status} ${run.stderr}`);
+    return run.status === 0;
+  };
+  const GOOD = 'const a = 1;\n';
+  const BAD = 'const a   =  1\n';
+  try {
+    // The Prettier of this repository, for a folder without node_modules of its own.
+    const real = createRequire(import.meta.url).resolve('prettier');
+    mkdirSync(join(repo, 'node_modules/prettier'), { recursive: true });
+    write('node_modules/prettier/index.js', `module.exports = require(${JSON.stringify(real)});`);
+    write('.gitignore', 'node_modules/\n');
+    write('package.json', '{}\n');
+    mkdirSync(join(repo, 'sub dir'));
+    for (const f of ['bad.js', 'good.js', 'gone.js', 'sub dir/bad.js']) write(f, GOOD);
+    git('init', '-q');
+    git('add', '-A');
+    git('-c', 'user.name=t', '-c', 'user.email=t@example.org', 'commit', '-q', '-m', 'start');
+    write('bad.js', BAD);
+    write('sub dir/bad.js', BAD);
+    write('new.js', BAD);
+    write('good.js', 'const a = 2;\n');
+    rmSync(join(repo, 'gone.js'));
+    const index = readFileSync(join(repo, '.git/index'));
+    const posix = repo
+      .split('\\')
+      .join('/')
+      .replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`);
+
+    for (const cmd of [
+      'git add bad.js && git commit -m x',
+      "git add -A; git commit -q -F - <<'E'\nmsg\nE",
+      'git add -A\ngit commit -m x',
+      'git add new.js && git commit -m x',
+      'git add -u && git commit -m x',
+      'git add . && git commit -m x',
+      'git add "sub dir" && git commit -m x',
+      `cd "${repo}"; git add good.js bad.js && git commit -m x`,
+      `cd ${posix} && git add bad.js && git commit -m x`,
+      'cd "sub dir" && git add bad.js && git commit -m x',
+      'git commit -am x',
+      "git commit -qa -F - <<'E'\nmsg\nE",
+      'git commit --all -m x',
+    ])
+      assert.ok(!allowed(cmd), `refused: ${cmd}`);
+    for (const cmd of [
+      // Only the files that the command adds count, and a deleted one has no content.
+      'git add good.js && git commit -m x',
+      'git add good.js gone.js && git commit -m x',
+      'git commit -m "git add bad.js"',
+      'git commit -m -a',
+      "git commit -F - <<'E'\ngit add bad.js\nE",
+      'git commit -m x && git add bad.js',
+      'git add bad.js',
+      // The command formats first.
+      'npx prettier --write bad.js && git add bad.js && git commit -m x',
+      // What the shell still has to fill in, and another folder, cannot be looked up.
+      'git add "$FILE" && git commit -m x',
+      `cd "${tmpdir()}" && git add bad.js && git commit -m x`,
+      'cd ~/elsewhere && git add bad.js && git commit -m x',
+    ])
+      assert.ok(allowed(cmd), `allowed: ${cmd}`);
+
+    assert.deepEqual(readFileSync(join(repo, '.git/index')), index, 'the index is untouched');
+    assert.equal(readFileSync(join(repo, 'bad.js'), 'utf8'), BAD);
+
+    // What is staged already counts as before; the file on disk wins when it is added again.
+    git('add', 'bad.js');
+    assert.ok(!allowed('git commit -m x'));
+    write('bad.js', GOOD.replace('1', '3'));
+    assert.ok(!allowed('git commit -m x'));
+    assert.ok(allowed('git add bad.js && git commit -m x'));
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
   }
 });

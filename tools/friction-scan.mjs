@@ -3,8 +3,9 @@
 // tallies failed tool calls by tool and by a normalised first error line, and counts silent
 // problems (mojibake, BOM, PowerShell `2>&1` false failures, long heredocs). Read-only.
 //
-//   node tools/friction-scan.mjs [transcript-dir] [--json out.json] [--top N]
+//   node tools/friction-scan.mjs [transcript-dir] [--since 2026-12-31] [--json out.json] [--top N]
 //
+// `--since` counts only what happened from that day on (UTC), for instance one milestone.
 // The default folder is this repository's project folder under ~/.claude/projects. The output
 // holds commands and error lines: check it for student data before quoting it anywhere.
 import fs from 'node:fs';
@@ -19,6 +20,12 @@ const opt = (name, fallback) => {
 };
 const jsonOut = opt('--json', '');
 const topN = Number(opt('--top', '25'));
+const sinceArg = opt('--since', '');
+const since = sinceArg ? Date.parse(sinceArg) : 0;
+if (Number.isNaN(since)) {
+  console.error(`--since is not a date: ${sinceArg}`);
+  process.exit(1);
+}
 const repoKey = process
   .cwd()
   .replace(/[:\\/]/g, '-')
@@ -113,6 +120,8 @@ const s = {
 };
 
 for (const f of walk(dir)) {
+  // A file that was last written before that day has nothing newer in it.
+  if (since && fs.statSync(f).mtimeMs < since) continue;
   s.files++;
   const uses = new Map();
   const rl = readline.createInterface({ input: fs.createReadStream(f), crlfDelay: Infinity });
@@ -123,6 +132,7 @@ for (const f of walk(dir)) {
     } catch {
       continue;
     }
+    if (since && !(Date.parse(e.timestamp) >= since)) continue;
     const content = e.message?.content;
     if (e.type === 'user' && typeof content === 'string' && !e.isMeta) {
       s.userMessages++;

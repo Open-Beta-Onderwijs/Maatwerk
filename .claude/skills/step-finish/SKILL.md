@@ -32,3 +32,5 @@ disable-model-invocation: true
 6. Wait for CI on the PR (`gh pr checks --watch`; with REST
    `gh api repos/<owner>/<repo>/commits/<sha>/check-runs`). Then stop and report: PR link, CI result,
    review summary, what the user should look at. The user merges; the next `/next-step` tags.
+   In a remote session: report right after the PR, do not wait for CI; the orchestrator watches it
+   (`docs/process/remote-session.md`).
