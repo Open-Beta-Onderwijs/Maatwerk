@@ -130,12 +130,12 @@ starting points.
 Open items with their phase 2 ids. Sources: the "After 1.0" and "User requests" lists of
 `docs/archive/phase-2/backlog.md` (curated in step 55), the reviews of steps 53, 53b and 1.0,
 the old roadmap (`docs/archive/phase-2/ROADMAP.md` section 4), and the steps since. The user went through the
-list on 2026-12-29 (M5 close-out). An id in front of an item (_M6.1._, _M12._) says where it goes; an item without one is
+list on 2026-12-29 (M5 close-out) and again on 2027-01-02 (M6 close-out). An id in front of an item (_M7.1._, _M12._) says where it goes; an item without one is
 for later, without a milestone.
 
 ### Features and requests
 
-- _M7._ **An onderwerp or own domein back from the archive (M5.5):** no screen shows the archive. Now only loading the suggestion or
+- _M7.2._ **An onderwerp or own domein back from the archive (M5.5):** no screen shows the archive. Now only loading the suggestion or
   copying again brings one back.
 - _M11._ **New wiskunde vmbo in the catalogue (user, 2026-12-25; M5 decision 81):** vakcode 1156, Staatscourant
   2026, 33642, first exams in 2029. The first update of the examenprogramma catalogue after M5.2;
@@ -144,7 +144,7 @@ for later, without a milestone.
 - _M11._ **A window "Nieuw examenprogramma" (user, 2026-12-30):** a new programme starts without onderwerpen and with an
   empty leerlijn, and "Kopieer onderwerpen van…" refuses the own list (`eindtermen/wijzig.rs`). The window shows which subdomeinen are added, changed and removed, and
   carries the onderwerpen and the leerlijn over, while the old cohorts keep theirs. First needed for wiskunde vmbo (1156). With it M5.8 m3 (below).
-- **A change inside a shipped programme is silent (found 2026-12-30):** a subdomein that is added or changed under the same programme id gives no badge and holds for every
+- _M7.1._ **A change inside a shipped programme is silent (found 2026-12-30):** a subdomein that is added or changed under the same programme id gives no badge and holds for every
   cohort at once; one that is removed (confirmed in `VERDWENEN`) turns links to it into "Onbekend onderwerp", also in old years. So a real change needs a new programme with `vanaf` and `tm`;
   `docs/process/yearly-update.md` should say so.
 - _M12._ **D11 (P3):** image changes in an opdracht folder are not watched (`deleteImages` sends no
@@ -156,19 +156,19 @@ for later, without a milestone.
 - **The place of three archived onderwerpen with one name (review M5.11 m1; M5 decision 190):** when the first two have the same place, the one line stands there and
   not at the place of the last one (M5 decision 186), so its points count in another subdomein. The first loop of `voegGelijke`
   (`ui/src/domain/onderwerp-keuze.ts`); the cases are in `docs/archive/M5/notes/M5.11-numbers.md`.
-- **Overlapping badges under the RTTI-verloop (user, 2026-12-31):** with many toetsen (seen with 18) the badges under the graph overlap
+- _M7.1._ **Overlapping badges under the RTTI-verloop (user, 2026-12-31):** with many toetsen (seen with 18) the badges under the graph overlap
   (`ui/src/overview/rtti-line.ts`, Toetsoverzicht and groepsoverzicht). The user's solution: stack them vertically when it is so crowded that they overlap.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
   features behind them.
-- **Which taxonomie still has texts (review M6.5 m4):** an own vak with uitleg or leeradvies keeps its code, and the message names only the klas ("klas 1"). Since 1.6 the
+- _M7.1._ **Which taxonomie still has texts (review M6.5 m4):** an own vak with uitleg or leeradvies keeps its code, and the message names only the klas ("klas 1"). Since 1.6 the
   texts can be of RTTI, OBIT or Bloom; say "OBIT klas 1". `uitleg` of `VakUse` in `locks/school.rs`, the mock and `vak-catalogue.ts`.
-- **The rapport of a PO (seen on 2027-01-02, M6.5 d):** a projectgroep without a name gives the heading "Projectgroep Projectgroep 3", and a category
+- _M7.4._ **The rapport of a PO (seen on 2027-01-02, M6.5 d):** a projectgroep without a name gives the heading "Projectgroep Projectgroep 3", and a category
   name of two lines touches the next row of the Scoretabel. Both are of before 1.6; a fix changes the PO goldens.
-- **The explanation at "Puntentotaal" names only the N-term (M6.3, known):** "… waaruit het cijfer berekend wordt, met de N-term", also when the toets has another
+- _M7.1._ **The explanation at "Puntentotaal" names only the N-term (M6.3, known):** "… waaruit het cijfer berekend wordt, met de N-term", also when the toets has another
   cijferbepaling (`ui/src/modals/toets-edit-total.ts`).
-- **"1 / 1 punten" on the rapport (review M6.1 n3):** `crates/maatwerk-core/assets/templates/rapport.typ`, for a toets of one point in all.
+- _M7.4._ **"1 / 1 punten" on the rapport (review M6.1 n3):** `crates/maatwerk-core/assets/templates/rapport.typ`, for a toets of one point in all.
 
 ### Platform, release and dependencies
 
@@ -196,11 +196,11 @@ for later, without a milestone.
 
 ### Robustness and performance
 
-- **`createGroupGrid` is one function of more than 500 lines (M6.3 n3):** `ui/src/screens/scores/group-grid.ts` holds saving, the changes of colleagues, cursors,
+- _M7.3._ **`createGroupGrid` is one function of more than 500 lines (M6.3 n3):** `ui/src/screens/scores/group-grid.ts` holds saving, the changes of colleagues, cursors,
   overwriting and the menu. Split it when it changes again.
 - **One damaged mark of two (M6.3 m2):** the windows show the whole norm as damaged, and choosing again starts both levels anew. The grade rules do keep the good
   one. Only for a file that was damaged outside the app.
-- **The CSV of a toets with a student in two groepen (M6.3):** the rows "Alle groepen" count that student twice, as before.
+- _M7.3._ **The CSV of a toets with a student in two groepen (M6.3):** the rows "Alle groepen" count that student twice, as before.
 - **The first visit of Opdrachten and Instellingen (measured 2026-12-31, M6.1 j):** on a large folder 118 to 153 ms for Opdrachten (133 opdrachten with
   onderwerpen) and about 0,5 s for Instellingen as the admin; the budget is 100 ms. Later visits of Opdrachten are within it. Neither is profiled (`docs/perf.md`,
   "Onderwerpen and combinations").
@@ -211,17 +211,18 @@ for later, without a milestone.
 
 ### Code health
 
-- **Two tests read a note of M6 (M6 close-out):** `taxonomie.test.ts` and `norm-keuze.test.ts` in `ui/tests/domain/` take their expected texts and grades from
+- _M7.1._ **Two tests read a note of M6 (M6 close-out):** `taxonomie.test.ts` and `norm-keuze.test.ts` in `ui/tests/domain/` take their expected texts and grades from
   `docs/notes/M6-tooltips.md`, so that note could not go to the archive. Give the tests their own table, name the note by its file name in `taxonomie.ts` and
   `norm-voorbeeld.ts`, and move it to `docs/archive/M6/notes/`.
 - **The short words in an older Safari (review M6.4 m1):** fixed, but never tried in a Safari before 17.4 (M-MAC-7): "onv." in a narrow card and the level under a bar of the
   Cijferverloop.
-- **M6.2 n1:** `compute()` in `crates/maatwerk-core/src/numbers/compute.rs` is some 340 lines; split it in students, per vak and groups.
-- **An edit while Taxonomieën saves for another vak (found by reading, M6.1):** `andereVak` in `ui/src/screens/instellingen/taxonomieen.ts` saves and
+- _M7.1, only if it changes this code._ **M6.2 n1:** `compute()` in `crates/maatwerk-core/src/numbers/compute.rs` is some 340 lines; split it in students, per vak and groups.
+- _M7.1._ **An edit while Taxonomieën saves for another vak (found by reading, M6.1):** `andereVak` in `ui/src/screens/instellingen/taxonomieen.ts` saves and
   then loads the other vak; what is typed in between is lost. Make the fields inert there too, as `settings-menu.ts` does since M6.1.
-- **M5.8 m3 (with the first examenprogramma that replaces another):** a linked subdomein of the old programme shows on an opdracht as "van een
-  andere sectie", without ✕. Decide that by the vak of the id. **M5.8 n1:** a click on an onderwerp in Instellingen › Eindtermen reads the exams
-  twice. **M5.8 n2:** when a list does not open, the filter Periode counts its opdrachten as "Zonder periode" and does not say so.
+- _M11._ **M5.8 m3 (with the first examenprogramma that replaces another):** a linked subdomein of the old programme shows on an opdracht as "van een
+  andere sectie", without ✕. Decide that by the vak of the id.
+- _M7.2._ **M5.8 n1:** a click on an onderwerp in Instellingen › Eindtermen reads the exams twice.
+- **M5.8 n2:** when a list does not open, the filter Periode counts its opdrachten as "Zonder periode" and does not say so.
 - **53b m1:** Uitloggen over the editor waits up to 30 s for it to close. **53b m3:** the
   jaarlaag overview does not notice its cohort changing shape. **53b m6:** any score file that
   arrives through sync marks its author aanwezig, also an old one. **53b n7:** tab scrolling keys in WebView2
@@ -268,7 +269,7 @@ with the code it touches; take a note out once it is done.
   Berichten panel closes.
 - `ui/src/styles/`: **`u-*` utilities:** move the `!important` one-declaration utilities into component classes.
 - Any file over about 500 lines: **53 m7:** split it when it is worked on; the review of step 53 names the first ones.
-- The search of the tabs (`ui/src/screens/cards/search.ts`, `ui/src/shell/filter-bar.ts`): **53 m8 rest:** the match rules are not all
+- _M7.2._ The search of the tabs (`ui/src/screens/cards/search.ts`, `ui/src/shell/filter-bar.ts`): **53 m8 rest:** the match rules are not all
   tested. **53 n4:** the redraw timer still runs after leaving the tab.
 
 ## Decision log
