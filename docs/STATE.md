@@ -30,7 +30,6 @@ M8 and M9 are planned ahead (2026-12-30) in `FUTURE_PLAN.md`. Do not start them:
 
 ## Still to tell the user
 
-- **M7, four choices from the check against M6:** `PLAN.md`, decisions 64 to 67.
 - **The planning of M8:** `FUTURE_PLAN.md`, decisions G4, G7, G16, G19, G21 and the parts of G9, G14, G20 and G22 marked "tell the user"; and the question for 1.8 under "From the check against M6".
 - **The planning of M9:** `FUTURE_PLAN.md`, decisions H3, H4, H6, H8, H16, H19 to H24, the parts of H9, H15, H17, H18, H25 and H26 marked "tell the user", two in the steps
   (M9.3 d, M9.5 c), and the question for 1.9 under "From the check against M6".
