@@ -190,7 +190,8 @@ test('reviews-only: the reviewer writes its review and scratch files outside the
 
 test('commit-check: also looks at what the same command stages', () => {
   const hook = fileURLToPath(new URL('../.claude/hooks/commit-check.mjs', import.meta.url));
-  const repo = mkdtempSync(join(tmpdir(), 'mw-commit-'));
+  // With a `~`, as in the temp folder of CI on Windows (`RUNNER~1`).
+  const repo = mkdtempSync(join(tmpdir(), 'mw~commit-'));
   const git = (...args) =>
     execFileSync('git', ['-c', 'core.autocrlf=false', ...args], { cwd: repo });
   const write = (file, text) => writeFileSync(join(repo, file), text);
@@ -259,6 +260,7 @@ test('commit-check: also looks at what the same command stages', () => {
       // What the shell still has to fill in, and another folder, cannot be looked up.
       'git add "$FILE" && git commit -m x',
       `cd "${tmpdir()}" && git add bad.js && git commit -m x`,
+      'cd ~/elsewhere && git add bad.js && git commit -m x',
     ])
       assert.ok(allowed(cmd), `allowed: ${cmd}`);
 

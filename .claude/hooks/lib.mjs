@@ -153,7 +153,8 @@ export function stagedByCommand(cmd, cwd = ROOT) {
     if (words.some((w) => /\bprettier\b/.test(w)) && words.some((w) => /^(--write|-w)$/.test(w)))
       return [];
     const enter = (to) => {
-      if (!dir || !to || /[$`~]/.test(to)) return null;
+      // Only a leading `~` is the home folder; Windows has short names such as `RUNNER~1`.
+      if (!dir || !to || /^~|[$`]/.test(to)) return null;
       // Git Bash writes `C:/` as `/c/`.
       const path = process.platform === 'win32' ? to.replace(/^\/([a-zA-Z])(?=\/|$)/, '$1:/') : to;
       return resolve(dir, path);
