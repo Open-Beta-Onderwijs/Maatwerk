@@ -166,6 +166,8 @@ for later, without a milestone.
   texts can be of RTTI, OBIT or Bloom; say "OBIT klas 1". `uitleg` of `VakUse` in `locks/school.rs`, the mock and `vak-catalogue.ts`.
 - **The rapport of a PO (seen on 2027-01-02, M6.5 d):** a projectgroep without a name gives the heading "Projectgroep Projectgroep 3", and a category
   name of two lines touches the next row of the Scoretabel. Both are of before 1.6; a fix changes the PO goldens.
+- **The explanation at "Puntentotaal" names only the N-term (M6.3, known):** "… waaruit het cijfer berekend wordt, met de N-term", also when the toets has another
+  cijferbepaling (`ui/src/modals/toets-edit-total.ts`).
 - **"1 / 1 punten" on the rapport (review M6.1 n3):** `crates/maatwerk-core/assets/templates/rapport.typ`, for a toets of one point in all.
 
 ### Platform, release and dependencies
@@ -176,7 +178,6 @@ for later, without a milestone.
   - TypeScript stays at 6.0 (newest 7.1.2): typescript-eslint 8.79 supports it only below 6.1.
   - The two quick-xml advisories stay ignored in `deny.toml` (decision 214): typst 0.15.1, hayagriva 0.10.1 and citationberg 0.7.0 are the newest and
     still ask for quick-xml 0.38. Look at every typst update.
-  - Done: zbus 5.19.2 has the fix of RUSTSEC-2026-0724, and of two new advisories, so the exception is gone (M6 decision 39).
 - **X-03 Tauri 3** once 3.0 and its plugins are stable.
 - **X-11 rest: installer and updater**, and signing itself once the user has the certificates
   (CI is signing-ready since 55a).
@@ -184,6 +185,9 @@ for later, without a milestone.
   Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs); for 1.5, M-DEMO-1 and 2 (after the release),
   M-SYNC-8 and 9 (two PCs), M-TOE-16 and M-OPD-13 (1.3 next to 1.5) (user, 2026-12-31). The user's "Tests are OK" covers the other
   tests of M5 (M5 decision 203).
+- **Manual tests of 1.6, no result reported** (the user said on 2027-01-02, before the release, that they would run them later): of M6.1 M-TOE-29 to 32 and
+  M-BEH-5; of M6.2 M-TOE-33; of M6.3 M-TOE-34 to 37 and M-GRP-7; of M6.4 M-TOE-38 to 41, M-GRP-8, M-LLN-12 and M-CARD-6; of M6.5 M-TOE-42 to 45, M-TAX-1
+  to 3, M-DEMO-3 and M-SYNC-10. The ten that matter most are at the top of `docs/manual-test.md`.
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real
   programs (ADR-0009 _verify_ rows); they carry the "bèta" tag.
 - **WebKit on Windows (38, 23):** three projectgroepen drag-and-drop tests fail locally under
@@ -207,12 +211,14 @@ for later, without a milestone.
 
 ### Code health
 
+- **Two tests read a note of M6 (M6 close-out):** `taxonomie.test.ts` and `norm-keuze.test.ts` in `ui/tests/domain/` take their expected texts and grades from
+  `docs/notes/M6-tooltips.md`, so that note could not go to the archive. Give the tests their own table, name the note by its file name in `taxonomie.ts` and
+  `norm-voorbeeld.ts`, and move it to `docs/archive/M6/notes/`.
+- **The short words in an older Safari (review M6.4 m1):** fixed, but never tried in a Safari before 17.4 (M-MAC-7): "onv." in a narrow card and the level under a bar of the
+  Cijferverloop.
 - **M6.2 n1:** `compute()` in `crates/maatwerk-core/src/numbers/compute.rs` is some 340 lines; split it in students, per vak and groups.
 - **An edit while Taxonomieën saves for another vak (found by reading, M6.1):** `andereVak` in `ui/src/screens/instellingen/taxonomieen.ts` saves and
   then loads the other vak; what is typed in between is lost. Make the fields inert there too, as `settings-menu.ts` does since M6.1.
-- _M6.3._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
-  save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
-  cannot be put right by choosing that; an exam with more than 20 runs of questions gets the last label more than once at a change.
 - **M5.8 m3 (with the first examenprogramma that replaces another):** a linked subdomein of the old programme shows on an opdracht as "van een
   andere sectie", without ✕. Decide that by the vak of the id. **M5.8 n1:** a click on an onderwerp in Instellingen › Eindtermen reads the exams
   twice. **M5.8 n2:** when a list does not open, the filter Periode counts its opdrachten as "Zonder periode" and does not say so.
@@ -232,9 +238,10 @@ flaky watcher test on macOS; M5.11 did the "—" in the Scoretabel, the rapporte
 onderwerpen with one name (review M5.10 m2, except the case of review M5.11 m1).
 Closed by M6: M6.1 did the dashed lines of the RTTI-verloop and "1 punt" (M5 decision 200), the tooltip of an overwritten grade in the
 Toetsoverzicht and by keyboard (review M5.12 n3 and m1), the error toast over Opslaan, M3.2 n5, M3.3 n1, 53b n4 and n6 (checked in the app), M1.1 n4
-and the comments that name the notes of M5; `maatwerk-cli encrypt` and the measuring tools; the time of the tab Onderwerpen; the older review minors
+and the comments that name the notes of M5; the advisories of zbus (the exception in `deny.toml` is gone); `maatwerk-cli encrypt` and the measuring tools; the time of the tab Onderwerpen; the older review minors
 of phases 1 and 2 (the list: `docs/archive/M6/notes/M6.1-old-minors.md`). M6.5 did M1.1 m1 (a sample rapport for a PO in the demo) and n7 (the node tests
-make the `demo` fixture once; the Vitest test of its results makes its own).
+make the `demo` fixture once; the Vitest test of its results makes its own). M6.3 did M5.7 m4 (`showExamEditor` is split) and M5.7 n4 (a meerkeuzevraag without
+valid opties, more than 20 opgaven). M6.2 did 54a n6 (`berichten-gelezen` of a removed gebruiker).
 Dropped at the M3 close-out (user, 2026-12-24): the logo on the rapport and the watermark on
 opdrachten; they stay where they are (M3 decision 120).
 
