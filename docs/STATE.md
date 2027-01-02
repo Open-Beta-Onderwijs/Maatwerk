@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2027-01-02 (M6.5 d)
+Last updated: 2027-01-02 (M6.5 e)
 Branch: `step/M6.5-taxonomieen-rapport`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
@@ -36,7 +36,10 @@ merge of PR 55 (77cc6935) is merged in.
   only; no student, score or observatie changed. A sample rapport per kind of toets and one for a PO (`ui/src/demo/renders.ts`), **not yet seen by the
   user**. The sample of an ordinary toets is the same file. The two parked notes are done.
 
-**Next action:** sub-task e, the docs (`PLAN.md`), then `/step-finish` with its pull request (M6 decision 102; no stop in between).
+- **e. The docs** (the commit "release notes, README and manual tests of 1.6"): `docs/release-notes/1.6.0.md`, "Wat is nieuw", the README with two new
+  images, `docs/manual-test.md` (a short list of ten for the release; M-TOE-42 to 45, M-TAX-1 to 3, M-DEMO-3, M-SYNC-10).
+
+**Next action:** `/step-finish` with its pull request (M6 decision 102; no stop in between).
 
 **Choices by Claude** on the go-ahead of 2027-01-02 (M6 decision 102). The user has not seen them and can still change each; behind it the alternative:
 
@@ -70,6 +73,10 @@ merge of PR 55 (77cc6935) is merged in.
 52. The demo has sample rapporten for an ordinary toets, two marks, OBIT, a Cesuur and a PO. A toets that a visitor makes with Bloom, Geen or points shows the
     ordinary sample. _(Or: a sample of every kind.)_
 
+53. "Wat is nieuw" has the date 2 januari 2027. It has to be the day of the release; changing it needs a new CI run. _(Or: leave the date to you.)_
+54. The README names OBIT, Bloom, the cijferbepaling and two marks in words; its images still show RTTI, and only the two that really changed are new.
+    _(Or: an extra image of a toets with two marks.)_
+
 **Dutch texts, not yet approved** (those of the boards are):
 
 - "Iemand anders heeft intussen een andere taxonomie voorop gezet. Kies Annuleren om de nieuwste keuze te zien.", after "Staat voorop is niet
@@ -84,13 +91,17 @@ merge of PR 55 (77cc6935) is merged in.
   - "Gefeliciteerd! Je resultaat op vwoniveau hoort bij de beste 10% van de toetsresultaten!", only when the two marks differ.
 - Opdrachten genereren: "Cijfer [havo] onder 5,5" with the field "Welk cijfer", and the reason "Cijfer vwo onder 5,5", also on the opdracht.
 
+- The release notes of 1.6.0, the seven new lines of "Wat is nieuw" and the changed lines of the README.
+
 **Snapshots changed, not yet approved:** `admin-instellingen-taxonomieen` (was `admin-instellingen-rtti`), the whole page; in the 13 others of Instellingen only the
 name in the menu, "RTTI-uitleg" is now "Taxonomieën".
 
 **Images and PDFs for the user** (on this PC, outside the repo): the folder `M6.5` in the scratchpad of the session, `a` (Instellingen), `b` (the rapporten, before and after) and
 `c` (Opdrachten genereren).
 
-**Manual tests to do:** of M6.3 M-TOE-34 (with `maatwerk-M6.3.exe`), M-TOE-35 to M-TOE-37 and M-GRP-7; of M6.4 M-TOE-38 to M-TOE-42, M-GRP-8, M-LLN-12 and M-CARD-6.
+**Manual tests to do:** of M6.3 M-TOE-34 (with `maatwerk-M6.3.exe`), M-TOE-35 to M-TOE-37 and M-GRP-7; of M6.4 M-TOE-38 to M-TOE-41, M-GRP-8, M-LLN-12 and M-CARD-6;
+of M6.5 M-TOE-42 to M-TOE-45, M-TAX-1 to M-TAX-3, M-DEMO-3 and M-SYNC-10. The ten that matter most are at the top of `docs/manual-test.md`. Stop 2 (these tests,
+also on a copy of real data) has **not** happened; it comes before the release.
 Those that save a new kind of toets only on a copy or a synthetic folder: that makes the folder read-only for 1.5.
 
 **The exe files** (`target/release/`, not in git): `maatwerk.exe` is the build of M6.4, with the choices **open**; `maatwerk-M6.3.exe` has them greyed;

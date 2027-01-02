@@ -23,6 +23,22 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
 4. The app converts no older folder any more (step 54b, M-MIG-6): open the copy with Maatwerk 0.47
    first, and a folder of the old app (v1) with 0.29 before that (`docs/archive/phase-2/cutover-runbook.md`).
 
+## Short list for the release of 1.6.0
+
+Ten tests on the real app that the automated tests cannot do; the rest of this file only when something looks wrong. Do them on a **copy**. Numbers 2
+and 3 each need a fresh copy: after the first "Toch opslaan" the question does not come again. The others can share one.
+
+1. M-TOE-33: no number changed.
+2. M-SYNC-10: 1.5 next to 1.6 (needs a second PC, or a second Windows account with its own copy of the exe).
+3. M-TOE-39: the question "Heeft iedereen Maatwerk 1.6?".
+4. M-TOE-42: the rapport of an ordinary toets is the same.
+5. M-TAX-1: the RTTI texts of the school.
+6. M-TOE-37: Scores invoeren with two marks.
+7. M-TOE-44: the rapport with two marks.
+8. M-TOE-43: the rapport of the other kinds.
+9. M-TOE-45: "Cijfer onder" with two marks.
+10. M-GRP-8: the Groepsoverzicht with two averages.
+
 ## Migration to 1.3 (M-MIG13)
 
 Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
@@ -276,7 +292,13 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-TOE-40** (1.6, M6.4) Nieuwe toets for groepen with a havo/vwo klas: "Havo en vwo apart" is chosen by itself. With "Eén cijfer" it is an ordinary toets.
 - [ ] **M-TOE-41** (1.6, M6.4) Toetsoverzicht of a toets with two marks: a column per mark, two histograms, a boxplot row per mark. "RTTI per cijfergroep" starts on Havo;
       with Vwo the groups and their sizes change. A toets with Bloom has the tab "Bloom-analyse", one with Geen has no such tab.
-- [ ] **M-TOE-42** (1.6, M6.4) "Rapport genereren" in the ⋮ menu of a toets with a new choice is greyed and says that it comes later; of an ordinary toets it works.
+- [ ] **M-TOE-42** (1.6, M6.5) "Rapport genereren" of an ordinary toets that you have a rapport of from 1.5: print or open both next to each other. They are the same.
+- [ ] **M-TOE-43** (1.6, M6.5) The rapport of each kind of toets, on a copy: OBIT or Bloom (the column, the uitleg and the two graphs have its levels), Geen (none of these),
+      Cesuur, Goed per punt and Fout per punt (the sentence above the Scoretabel), "Alleen totaal". Print one in black and white: the levels can be told apart.
+- [ ] **M-TOE-44** (1.6, M6.5) The rapport of a toets with two marks. A leerling of the havo/vwo klas reads both cijfers and sees two histograms; one of a havo or
+      vwo klas that made the same toets reads one cijfer and sees one. Overwrite only the vwo cijfer: the rapport says which one is overwritten.
+- [ ] **M-TOE-45** (1.6, M6.5) Opdrachten genereren of a toets with two marks: "+ Cijfer onder … toevoegen" gives a rule with the choice havo or vwo, and the list names the cijfer as the
+      reason. Of a toets that had a rule "Cijfer onder 5,5" before it got two marks there are two rules; remove one, close and open: it stays away.
 - [ ] **M-GRP-8** (1.6, M6.4) Groepsoverzicht of a havo/vwo klas with such a toets: both averages in the last columns, the switch Havo/Vwo starts on Havo and changes
       the cijfers and the arrows. In the jaarlaag overview a klas with two averages names the onvoldoendes of each. Make the window narrow: "onv.", then "h" and "v".
 - [ ] **M-LLN-12** (1.6, M6.4) Leerlingprofiel of a leerling of that klas: a light bar for havo and a full one for vwo above one toets. A leerling without such
@@ -471,12 +493,22 @@ something looks wrong): M-MIG13-1, 2, 3, 4 and 7; M-ADM-5 and 6; M-LEER-5 and 6;
 - [ ] **M-EIN-1** (1.5, M5.12) Instellingen › Doorlopende leerlijn: in a hoofdstuk that has onderwerpen of several subdomeinen of one domein, each onderwerp stands on a
       coloured chip that you can tell from the white behind it: blue for Introductie, teal for Eigen, dashed for Herhaling. Also in the dark theme.
 
+## Taxonomieën (M-TAX)
+
+- [ ] **M-TAX-1** (1.6, M6.5) Instellingen › Taxonomieën as voorzitter: the RTTI texts are those of RTTI-uitleg in 1.5, in every jaarlaag. Change one sentence, Opslaan:
+      it is on the rapport of a toets of that jaarlaag, and the other texts did not change.
+- [ ] **M-TAX-2** (1.6, M6.5) Choose OBIT at "Staat voorop", Opslaan: nothing asks "Heeft iedereen Maatwerk 1.6?", and Nieuwe toets has OBIT chosen already. A 1.5 app on
+      the same copy can still save.
+- [ ] **M-TAX-3** (1.6, M6.5) OBIT and Bloom have texts before anyone wrote them, and the rapport uses them. "Kopiëren naar…" copies a part to other jaarlagen.
+
 ## Demo and README (M-DEMO)
 
 - [ ] **M-DEMO-1** (1.5, M5.12) Open the online demo after the release (before it: `npm run build:demo -w ui` and a preview). Havo 1, "1.1 Getallen": the tab Onderwerpen has results,
       "Rapport genereren" shows the block Onderwerpen, and Instellingen › Eindtermen and Doorlopende leerlijn are filled. Only students with "N" at the last
       two vragen have the observatie "Tijd niet goed verdeeld".
 - [ ] **M-DEMO-2** (1.5, M5.12) Read the README on GitHub: ten images in the order Toetsen to Doorlopende leerlijn, all readable without a click, also on a phone.
+- [ ] **M-DEMO-3** (1.6, M6.5) The demo as Docent, "Wis filters": "2.2 Lineaire verbanden" of havo/vwo 2 has two cijfers, "3.2 Kwadratische formules" of havo 3 has the tab
+      OBIT-analyse and "3.4 Goniometrie" a Cesuur. "Rapport genereren" shows a sample of the same kind, also of a PO.
 
 ## Gebruikers and School (admin) (M-ADM)
 
@@ -594,6 +626,10 @@ through OneDrive or a network share.
 - [ ] **M-SYNC-9** (1.5, M5.12) PC A has 1.5, PC B 1.3, in one fresh copy where nothing of 1.5 was saved. Both save scores: that works. A links an onderwerp to a vraag: the
       question "Heeft iedereen Maatwerk 1.5?" comes. After "Annuleren" B can still save. After "Toch opslaan" and the sync B has the bar "Alleen lezen", also
       while B had Scores invoeren open: the next score is refused with a message and nothing of A is lost. Start 1.5 on B: B can save again.
+- [ ] **M-SYNC-10** (1.6, M6.5) PC A has 1.6, PC B 1.5, in one fresh copy where nothing of 1.6 was saved. Both save scores of an ordinary toets: that works, also after A chose
+      "Staat voorop" and wrote texts for OBIT. A makes a toets with two marks: the question "Heeft iedereen Maatwerk 1.6?" comes. After "Annuleren" B can
+      still save. After "Toch opslaan" and the sync B has the bar "Alleen lezen", also with Scores invoeren open: the next score is refused with a message and nothing of A is lost.
+      B opens that toets: it shows other cijfers (the N-term) and no analysis per level. Start 1.6 on B: B sees what A sees and can save again.
 
 ## Data format v2 (M-MIG)
 
