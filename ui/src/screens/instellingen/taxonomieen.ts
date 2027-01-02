@@ -276,13 +276,17 @@ export async function renderTaxonomieen(
   async function bewaarTeksten(): Promise<boolean> {
     let nieuw = [...bladen.values()].flat().filter((b) => JSON.stringify(b.data) !== b.begin);
     const stuk = nieuw.filter((b) => b.onleesbaar);
+    let overgeslagen: Blad[] = [];
     if (stuk.length) {
       const overwrite = await confirmDialog(
         `Het bestand van ${stuk.map(bladNaam).join(', ')} is onleesbaar (beschadigd of half gesynchroniseerd). ` +
           'Overschrijven met wat je hier ziet? Anders wordt alleen de rest opgeslagen.',
         { title: 'Onleesbaar bestand', okLabel: 'Overschrijven', danger: true },
       );
-      if (!overwrite) nieuw = nieuw.filter((b) => !b.onleesbaar);
+      if (!overwrite) {
+        overgeslagen = stuk;
+        nieuw = nieuw.filter((b) => !b.onleesbaar);
+      }
     }
     const mislukt: { blad: Blad; reden: unknown }[] = [];
     await Promise.all(
@@ -297,7 +301,16 @@ export async function renderTaxonomieen(
         }
       }),
     );
-    if (!mislukt.length) return true;
+    if (!mislukt.length) {
+      if (!overgeslagen.length) return true;
+      // The typed text is only on the screen, so the save bar stays (review M6.5 m1).
+      toast(
+        `Niet opgeslagen: ${overgeslagen.map(bladNaam).join(', ')}. De rest is wel opgeslagen. ` +
+          'Kies Annuleren om het bestand te laten zoals het is.',
+        'error',
+      );
+      return false;
+    }
     if (mislukt.some(({ reden }) => (reden as { code?: string } | null)?.code === 'conflict')) {
       toast(
         `Niet opgeslagen: ${mislukt.map((m) => bladNaam(m.blad)).join(', ')}. Iemand anders heeft ` +

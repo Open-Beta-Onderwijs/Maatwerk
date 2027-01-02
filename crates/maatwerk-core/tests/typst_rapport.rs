@@ -1181,6 +1181,31 @@ fn the_sentence_of_two_marks_names_both_levels() {
     }
 }
 
+/// M6 decision 75: with one of two marks damaged there is a rapport, without the cijferbepaling.
+#[test]
+fn a_damaged_norm_of_one_mark_says_nothing_of_the_cijferbepaling() {
+    let half = serde_json::json!({
+        "havo": {"methode": "cesuur", "percentage": 50, "cijfer": 5.5},
+        "vwo": {"methode": "onbekend"},
+    });
+    for norms in [half, serde_json::json!({})] {
+        for marks in [2, 1] {
+            let p1 = first_page("rapport-two-marks", |d| {
+                d.exam_info["norms"] = norms.clone();
+                let cijfers = d.students[0]["cijfers"].as_array_mut().unwrap();
+                cijfers.drain(..2 - marks);
+            });
+            let want = if marks == 2 {
+                "Op havoniveau is je cijfer een 9,1, op vwoniveau een 8,9."
+            } else {
+                "Je cijfer is een 8,9."
+            };
+            assert!(p1.contains(&squash(want)), "{want}: {p1}");
+            assert!(!p1.contains("vandepuntennodig"), "{p1}");
+        }
+    }
+}
+
 /// M6 decision 83: the ranking is per mark; one line when both say the same.
 #[test]
 fn the_ranking_line_names_the_level_only_when_the_marks_differ() {
@@ -1201,7 +1226,15 @@ fn the_ranking_line_names_the_level_only_when_the_marks_differ() {
     assert_eq!(lines(top10.clone(), top10.clone()), (1, false, false));
     assert_eq!(lines(Value::Null, Value::Null), (0, false, false));
     assert_eq!(lines(Value::Null, top10.clone()), (0, true, false));
-    assert_eq!(lines(top20, top10), (0, true, true));
+    assert_eq!(lines(top20, top10.clone()), (0, true, true));
+
+    // Only the havo mark has enough cijfers for a histogram: the line says which one it is about.
+    let mut data = niveaus_data("rapport-two-marks");
+    data.students.as_array_mut().unwrap().truncate(1);
+    data.students[0]["cijfers"][0]["ranking"] = top10;
+    data.exam_info["grade_bins_per"]["vwo"] = Value::Null;
+    let text = squash(&all_text(&compile(&data, true).unwrap().output));
+    assert!(text.contains("ophavoniveauhoort"), "{text}");
 }
 
 #[test]

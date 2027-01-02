@@ -32,9 +32,23 @@ describe('the rules by the marks of the toets', () => {
     );
   });
 
-  it('a level that the toets does not have is the nearest one (M6 decision 81)', () => {
+  it('a rule for a level that the toets no longer has is one for each mark, once (review M6.5 m2)', () => {
     const vmbo = { methode: 'cesuur', apart: { vmbo: cesuur(50), havo: cesuur(60) } };
-    expect(regels(toets(vmbo, [{ ...oud, voor: 'vwo' }]))).toEqual(['c1 havo 5.5']);
+    expect(regels(toets(vmbo, [{ ...oud, voor: 'vwo' }]))).toEqual([
+      'c1 vmbo 5.5',
+      'c1-havo havo 5.5',
+    ]);
+    // From havo and vwo: the havo rule is there already.
+    const twee = [
+      { ...oud, voor: 'havo' as const },
+      { ...oud, id: 'c2', voor: 'vwo' as const },
+    ];
+    expect(regels(toets(vmbo, twee))).toEqual(['c1 havo 5.5', 'c2 vmbo 5.5']);
+    // Two rules that the teacher made for one level stay, also when they say the same.
+    expect(regels(toets(TWEE, [twee[0]!, { ...twee[0]!, id: 'c3' }]))).toEqual([
+      'c1 havo 5.5',
+      'c3 havo 5.5',
+    ]);
   });
 
   it('back to one mark: no level, and two rules that say the same are one', () => {

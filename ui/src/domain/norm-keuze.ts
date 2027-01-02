@@ -153,6 +153,14 @@ export function marks(k: NormKeuze): { niveau: Niveau | null; norm: EenNorm }[] 
   return k.apart.map((n) => ({ niveau: n, norm: eenNorm(methode, k.per[n] ?? k.een) }));
 }
 
+/** The norm of one of two marks; null when it is damaged, whatever the other one is (M6 decision 75). */
+export function normVan(exam: Pick<Exam, 'norm' | 'n_term'>, niveau: Niveau): EenNorm | null {
+  const norm = exam.norm as { methode?: unknown; apart?: Record<string, unknown> } | undefined;
+  const methode = METHODE_KEUZES.find((m) => m === norm?.methode);
+  const waarden = methode && lees(methode, norm?.apart?.[niveau]);
+  return waarden ? eenNorm(methode, { ...beginWaarden(1, null), ...waarden }) : null;
+}
+
 /** The levels of a toets with two marks, the lower first; null with one, or a damaged norm. */
 export const tweeNiveaus = (exam: Pick<Exam, 'norm' | 'n_term'>): readonly Niveau[] | null =>
   normKeuze(exam).apart;

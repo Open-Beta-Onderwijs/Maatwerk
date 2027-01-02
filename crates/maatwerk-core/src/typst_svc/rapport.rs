@@ -211,9 +211,9 @@ fn items(v: &Value) -> &[Value] {
     v.as_array().map_or(&[], Vec::as_slice)
 }
 
-/// The toets rapport's markup texts: the explanations of the levels (`niveaus` of OBIT and Bloom, else
-/// RTTI; not for an "alleen puntentotaal" exam, whose rapport does not show them), then each student's own explanations (decision 188)
-/// and leeradvies rows.
+/// The toets rapport's markup texts: the explanations of the levels (`niveaus` of OBIT and Bloom,
+/// else RTTI; not for an "alleen puntentotaal" exam, whose rapport does not show them), then each
+/// student's own explanations (decision 188) and leeradvies rows.
 fn rapport_eval_fields(data: &RapportData) -> Vec<EvalField> {
     let total = data.exam_info["total"].as_bool() == Some(true);
     let niveaus = data.exam_info["niveaus"].as_array();

@@ -10,13 +10,13 @@
 // Observaties without a saved coupling fall back to the matching opdrachten
 // that list the observatie in their observaties[].
 
-import { eigenCijfers, niveauSeenAs, toetsNiveaus } from './cijfer-niveaus';
+import { eigenCijfers, toetsNiveaus } from './cijfer-niveaus';
 import { round1 } from './core';
 import { formatFixed, formatNumber, parseDecimal } from './format';
 import { examQuestionLabels } from './question-structure';
 import { examResults } from './grades';
 import { compareStudents } from './ids';
-import { NIVEAU_NAAM, tweeNiveaus } from './norm-keuze';
+import { tweeNiveaus } from './norm-keuze';
 import { isPo, rubricOf } from './po';
 import { poObsIds, poStudentObs } from './po-grading';
 import { studentGroup } from './statistics';
@@ -101,20 +101,27 @@ export function opdrachtCoupling(
   return coupling;
 }
 
+/** What a rule says: its mark, its limit and its opdrachten. */
+const inhoud = ({ voor, onder, opdrachten = [] }: CijferCard): string =>
+  JSON.stringify([voor, onder, [...opdrachten].sort()]);
+
 /**
  * The rules by the marks that the toets has now (M6 decisions 57 and 102). With two marks every
- * rule is about one of them: a rule of before, without `voor`, becomes one for each, so that
- * nobody who is below it falls out; a level that the toets no longer has is the nearest one. With
- * one mark `voor` falls away, and rules that then say the same become one.
+ * rule is about one of them: a rule without `voor`, or for a level that the toets no longer has,
+ * becomes one for each, so that nobody who is below it falls out. With one mark `voor` falls away.
+ * A rule that changed and then says the same as another one is left out.
  */
 function cijferRegels(exam: Exam): CijferCard[] {
   const regels = exam.opdrachtenCijfer ?? [];
   const niveaus = tweeNiveaus(exam);
   if (niveaus) {
+    const past = (c: CijferCard) => !!c.voor && niveaus.includes(c.voor);
+    const gezien = new Set(regels.filter(past).map(inhoud));
     return regels.flatMap((c) => {
-      if (c.voor && Object.hasOwn(NIVEAU_NAAM, c.voor))
-        return [{ ...c, voor: niveauSeenAs(niveaus, c.voor) ?? c.voor }];
-      return niveaus.map((voor, i) => ({ ...c, id: i ? `${c.id}-${voor}` : c.id, voor }));
+      if (past(c)) return [c];
+      const nieuw = niveaus.map((voor) => ({ ...c, voor })).filter((r) => !gezien.has(inhoud(r)));
+      for (const r of nieuw) gezien.add(inhoud(r));
+      return nieuw.map((r, i) => ({ ...r, id: i ? `${c.id}-${r.voor}` : c.id }));
     });
   }
   // A damaged norm: which marks there are is not known.
@@ -122,9 +129,8 @@ function cijferRegels(exam: Exam): CijferCard[] {
   const gezien = new Set<string>();
   return regels.flatMap(({ voor, ...c }) => {
     if (!voor) return [c];
-    const inhoud = JSON.stringify([c.onder, [...(c.opdrachten ?? [])].sort()]);
-    if (gezien.has(inhoud)) return [];
-    gezien.add(inhoud);
+    if (gezien.has(inhoud(c))) return [];
+    gezien.add(inhoud(c));
     return [c];
   });
 }

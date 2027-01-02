@@ -82,6 +82,12 @@ test('4a m4: an unreadable RTTI template is replaced only after asking', async (
   await page.locator('#settings-save').click();
   const ask = page.getByRole('alertdialog', { name: 'Onleesbaar bestand' });
   await expect(ask).toContainText('RTTI klas 3');
+  // "No" keeps the typed text and the save bar, and says what was not saved (review M6.5 m1).
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(page.locator('.toast').last()).toContainText('Niet opgeslagen: RTTI klas 3.');
+  await expect(page.locator('#settings-save')).toBeVisible();
+  await expect(page.locator('textarea[data-uitleg="R"]')).toHaveValue('Nieuwe uitleg');
+  await page.locator('#settings-save').click();
   await ask.getByRole('button', { name: 'Overschrijven' }).click();
   await expect(page.locator('.toast').last()).toContainText('opgeslagen');
   const saved = await readMockJson<{ uitleg: Record<string, string> }>(page, file);

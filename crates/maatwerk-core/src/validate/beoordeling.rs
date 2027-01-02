@@ -197,8 +197,8 @@ fn norm_text(norm: Norm) -> String {
     }
 }
 
-/// `voor` of a "Cijfer onder" rule (M6 decision 88). On a toets with one mark it is no problem yet:
-/// what the app does with such a rule is settled with its screen.
+/// `voor` of a "Cijfer onder" rule (M6 decision 88). On a toets with one mark it is no
+/// problem: there the app leaves `voor` out (`cijferRegels` in `ui/src/domain/opdrachten.ts`).
 fn check_voor(rel: &str, exam: &Value, marks: Option<Normering>, out: &mut Found) {
     let rules = exam.get("opdrachtenCijfer").and_then(Value::as_array);
     for voor in rules.into_iter().flatten().filter_map(|r| field(r, "voor")) {

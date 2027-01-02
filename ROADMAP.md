@@ -162,6 +162,8 @@ for later, without a milestone.
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
   features behind them.
+- **Which taxonomie still has texts (review M6.5 m4):** an own vak with uitleg or leeradvies keeps its code, and the message names only the klas ("klas 1"). Since 1.6 the
+  texts can be of RTTI, OBIT or Bloom; say "OBIT klas 1". `uitleg` of `VakUse` in `locks/school.rs`, the mock and `vak-catalogue.ts`.
 - **The rapport of a PO (seen on 2027-01-02, M6.5 d):** a projectgroep without a name gives the heading "Projectgroep Projectgroep 3", and a category
   name of two lines touches the next row of the Scoretabel. Both are of before 1.6; a fix changes the PO goldens.
 - **"1 / 1 punten" on the rapport (review M6.1 n3):** `crates/maatwerk-core/assets/templates/rapport.typ`, for a toets of one point in all.

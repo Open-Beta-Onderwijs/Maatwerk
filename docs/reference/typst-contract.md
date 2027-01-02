@@ -114,15 +114,15 @@ Package frames show up as `@preview/zero:0.7.1\src\quan.typ:15:25`, with backsla
 **The choices of 1.6** (M6 decisions 53, 55, 64 and 83; board 167; Maatwerk only). A toets with RTTI, the N-term and one mark has none of these fields, so its
 rapport is that of 1.5.
 
-| key                                 | value                                                                                                                                                                                                      |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `exam_info.taxonomie`, `niveaus`    | OBIT, Bloom and Geen: the name, and `{letter, naam}` from low to high; empty for Geen, which has no column, uitleg or charts of the levels, like `total`                                                   |
-| `uitleg` (exam_info, student)       | in place of `uitleg_rtti`: the uitleg per letter; the core checks it in the same way                                                                                                                       |
-| `students[].niveau_points`          | in place of `rtti_points`: per letter `{niveau, scored, max, pct, share}` (`rapport_niveaus` of the grade rules)                                                                                           |
-| `vragen[].rtti`                     | the letter of the level in the taxonomie of the toets; empty without one                                                                                                                                   |
-| `exam_info.norm`                    | one mark, not the N-term: `{methode: cesuur, percentage, cijfer}` or `{methode: goed or fout, punten}`; `{methode: "onbekend"}` for a damaged norm, which has no sentence                                  |
-| `exam_info.norms`, `grade_bins_per` | two marks: per level (`vmbo`, `havo`, `vwo`) the norm, now also `{methode: nterm, n_term}`, and the 12 bins over the students who get that mark (`null` below 10)                                          |
-| `students[].cijfers`                | two marks: the one or two that this student gets, the lower first: `{niveau, grade, grade_num, grade_overridden, grade_bin, ranking}`. `grade` and the other fields of one mark are those of the first one |
+| key                                 | value                                                                                                                                                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `exam_info.taxonomie`, `niveaus`    | OBIT, Bloom and Geen: the name, and `{letter, naam}` from low to high; empty for Geen, which has no column, uitleg or charts of the levels, like `total`                                                          |
+| `uitleg` (exam_info, student)       | in place of `uitleg_rtti`: the uitleg per letter; the core checks it in the same way                                                                                                                              |
+| `students[].niveau_points`          | in place of `rtti_points`: per letter `{niveau, scored, max, pct, share}` (`rapport_niveaus` of the grade rules)                                                                                                  |
+| `vragen[].rtti`                     | the letter of the level in the taxonomie of the toets; empty without one                                                                                                                                          |
+| `exam_info.norm`                    | one mark, not the N-term: `{methode: cesuur, percentage, cijfer}` or `{methode: goed or fout, punten}`; `{methode: "onbekend"}` for a damaged norm, which has no sentence                                         |
+| `exam_info.norms`, `grade_bins_per` | two marks: per level (`vmbo`, `havo`, `vwo`) the norm, now also `{methode: nterm, n_term}` and, for a damaged one, `{methode: "onbekend"}`; and the 12 bins over the students who get that mark (`null` below 10) |
+| `students[].cijfers`                | two marks: the one or two that this student gets, the lower first: `{niveau, grade, grade_num, grade_overridden, grade_bin, ranking}`. `grade` and the other fields of one mark are those of the first one        |
 
 `leeradvies_rows` has a row for every level with points but the highest (RTTI: also I), then the observaties.
 

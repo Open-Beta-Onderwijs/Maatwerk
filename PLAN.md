@@ -139,13 +139,13 @@ next number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step | Title                                                 | Size | Status      |
-| ---- | ----------------------------------------------------- | ---- | ----------- |
-| M6.1 | Maintenance                                           | L    | done        |
-| M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | done        |
-| M6.3 | Toets windows and Scores invoeren                     | L    | done        |
-| M6.4 | Overviews, leerlingprofiel and cards                  | L    | done        |
-| M6.5 | Taxonomieën, rapport and release 1.6.0                | L    | in progress |
+| Step | Title                                                 | Size | Status |
+| ---- | ----------------------------------------------------- | ---- | ------ |
+| M6.1 | Maintenance                                           | L    | done   |
+| M6.2 | Rules and data: cijferbepaling, taxonomies, two marks | L    | done   |
+| M6.3 | Toets windows and Scores invoeren                     | L    | done   |
+| M6.4 | Overviews, leerlingprofiel and cards                  | L    | done   |
+| M6.5 | Taxonomieën, rapport and release 1.6.0                | L    | done   |
 
 ## 4. Steps
 

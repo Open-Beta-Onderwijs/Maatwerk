@@ -43,7 +43,7 @@ import {
   type AdviesData,
   type Grenzen,
 } from './niveau-teksten';
-import { marks, normKeuze } from './norm-keuze';
+import { marks, normKeuze, normVan } from './norm-keuze';
 import type { Onderwerpen } from './onderwerp-keuze';
 import { onderwerpIndeling, type Leerling, type OnderwerpIndeling } from './onderwerp-resultaten';
 import { examQuestionLabels, examStructureMode } from './question-structure';
@@ -365,8 +365,9 @@ export function buildLeeradviesRows(
 
 /**
  * The file with the texts per level for an exam (M3 decision 69), of its taxonomie: of `vak` (a
- * student's own) when given, else of its only vak. Null without levels (Geen), and for an exam of several vakken (decision 188): never the advice of another vak
- * than the student's (decision 189, review 53d M2).
+ * student's own) when given, else of its only vak. Null without levels (Geen), and for an exam of
+ * several vakken (decision 188): never the advice of another vak than the student's (decision 189,
+ * review 53d M2).
  */
 export function niveauTekstenFile(
   exam: Pick<Exam, 'subject' | 'vakken' | 'jaarlaag' | 'taxonomie'>,
@@ -418,13 +419,13 @@ interface RapportCijfer {
 }
 
 /** What the template says of the cijferbepaling; nothing for the N-term with one mark. */
-function normInfoOf(exam: Exam): object {
+function normInfoOf(exam: Exam, niveaus: readonly Niveau[]): object {
   if (!exam.norm) return {};
-  const lijst = marks(normKeuze(exam));
-  if (lijst[0]?.niveau)
-    return { norms: Object.fromEntries(lijst.map(({ niveau, norm }) => [niveau, norm])) };
   // A damaged norm gives no cijfer, so there is nothing to say about it.
-  return { norm: lijst[0]?.norm ?? { methode: 'onbekend' } };
+  const onbekend = { methode: 'onbekend' };
+  if (niveaus.length)
+    return { norms: Object.fromEntries(niveaus.map((n) => [n, normVan(exam, n) ?? onbekend])) };
+  return { norm: marks(normKeuze(exam))[0]?.norm ?? onbekend };
 }
 
 export interface RapportInput {
@@ -538,11 +539,9 @@ export function buildRapportData({
       const grade = e.cijfers?.find((c) => c.niveau === niveau)?.grade ?? null;
       return grade === null ? [] : [grade];
     });
-  const perNiveau = new Map(
-    marks(normKeuze(exam)).flatMap(({ niveau }) =>
-      niveau ? [[niveau, gradesAt(niveau)] as const] : [],
-    ),
-  );
+  // The levels as the grade rules have them: with one damaged norm the other mark stays.
+  const tweeNiveaus = (calcResults(exam, {}).cijfers ?? []).map((c) => c.niveau);
+  const perNiveau = new Map(tweeNiveaus.map((n) => [n, gradesAt(n)] as const));
   const taxonomie = taxonomieVan(exam);
   const anders = taxonomie !== 'rtti';
   const letters = niveausVan(taxonomie).map((n) => n.letter);
@@ -660,7 +659,7 @@ export function buildRapportData({
           niveaus: niveausVan(taxonomie).map(({ letter, naam }) => ({ letter, naam })),
         }
       : {}),
-    ...normInfoOf(exam),
+    ...normInfoOf(exam, tweeNiveaus),
     ...(perNiveau.size
       ? {
           grade_bins_per: Object.fromEntries(

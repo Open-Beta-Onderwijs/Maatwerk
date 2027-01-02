@@ -779,7 +779,7 @@
 
 // `cijfers`: the student's marks, `bins` per mark (M6 decision 83): two histograms side by side, one
 // wide one for a single mark. The order of the students is nearly always the same for both marks, so
-// the ranking line stands there once; where they differ, a line per level.
+// the ranking line stands there once; where they differ, or only one has a histogram, a line per level.
 #let grade_histogram(cijfers, visible: true) = {
   let met = cijfers.filter(c => c.bins != none)
   if met.len() == 0 { return }
@@ -800,7 +800,7 @@
       )
     }
   }
-  if met.map(c => c.ranking).dedup().len() == 1 { ranking_line(met.first().ranking) } else {
+  if met.len() == cijfers.len() and met.map(c => c.ranking).dedup().len() == 1 { ranking_line(met.first().ranking) } else {
     for c in met { ranking_line(c.ranking, niveau: c.niveau) }
   }
 }
@@ -827,12 +827,17 @@
   } else { cijfer }
 }
 
+// The cijferbepaling of one of two marks; a damaged one is not in `norms`, or `onbekend`.
+#let _norm_van(norms, niveau) = norms.at(niveau, default: (methode: "onbekend"))
+
 // Two marks: what each came to, then the cijferbepaling of both, the lower level first.
 #let _twee_cijfers(cijfers, norms) = {
   let (laag, hoog) = cijfers
-  let (a, b) = (norms.at(laag.niveau), norms.at(hoog.niveau))
+  let (a, b) = (_norm_van(norms, laag.niveau), _norm_van(norms, hoog.niveau))
   let n(norm) = if norm.methode == "nterm" [ (N=#_num1(norm.n_term))]
   [#_op(laag.niveau) is je cijfer een *#laag.grade*#n(a), op #(hoog.niveau)niveau een *#hoog.grade*#n(b).]
+  // One of them damaged (M6 decision 75): no sentence about the cijferbepaling.
+  if a.methode != b.methode { return }
   if a.methode == "cesuur" {
     [ Voor een #_num1(a.cijfer) had je op #(laag.niveau)niveau #_num(a.percentage)% van de punten nodig en ]
     if a.cijfer != b.cijfer [voor een #_num1(b.cijfer) ]
@@ -900,7 +905,7 @@
     #v(8pt)
 
     #if student.at("grade_only", default: false) { _alleen_cijfers(cijfers) } else [Je hebt #_num(student.score) / #_num(student.max_score) punten behaald#if student.max_score > 0 [ en had dus #int(student.score_pct)% goed]. #if cijfers.len() == 2 { _twee_cijfers(cijfers, norms) } else {
-      let norm = if "niveau" in cijfers.first() { norms.at(cijfers.first().niveau) } else { exam_info.at("norm", default: none) }
+      let norm = if "niveau" in cijfers.first() { _norm_van(norms, cijfers.first().niveau) } else { exam_info.at("norm", default: none) }
       _een_cijfer(cijfers.first(), norm, exam_info.n_term)
     }]
     #_overschreven(cijfers)

@@ -458,8 +458,8 @@ pub(crate) fn changes(old: &SchoolVakken, new: &SchoolVakken) -> bool {
 }
 
 /// M3 decision 70: a vak in use stays in the school and in its sectie. A vak without a sectie can
-/// always get one. M3 decision 96: an own vak with an uitleg or leeradvies stays too, under its code; another
-/// code is a vak that goes and one that comes.
+/// always get one. M3 decision 96: an own vak with an uitleg or leeradvies stays too, under its
+/// code; another code is a vak that goes and one that comes.
 fn vak_moved(old: &SchoolVakken, new: &SchoolVakken, usage: &SchoolUsage) -> Option<String> {
     old.vakken.keys().find_map(|key| {
         let removed = !new.vakken.contains_key(key);

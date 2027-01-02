@@ -98,6 +98,22 @@ describe('the data of a toets with a choice of 1.6', () => {
     expect(vwo.grade_num).toBe(vwo.cijfers![0]!.grade_num);
   });
 
+  it('two marks of which one is damaged: the other stays as it was (M6 decision 75)', () => {
+    const kapot = { methode: 'cesuur', apart: { havo: cesuur(50), vwo: {} } };
+    const alle = Array.from({ length: 12 }, (_, i) => i);
+    const goed = rapport(toets(TWEE), alle);
+    const { studentData, examInfo } = rapport(toets({ norm: kapot as never }), alle);
+    expect(examInfo).toMatchObject({
+      norms: { havo: { methode: 'cesuur', ...cesuur(50) }, vwo: { methode: 'onbekend' } },
+      grade_bins_per: {
+        havo: (goed.examInfo as { grade_bins_per: Record<string, number[]> }).grade_bins_per.havo,
+        vwo: null,
+      },
+    });
+    expect(studentData[0]!.cijfers![0]).toEqual(goed.studentData[0]!.cijfers![0]);
+    expect(studentData[0]!.cijfers![1]!.grade).toBe('—');
+  });
+
   it('only an overwritten cijfer: a rapport for who gets that mark', () => {
     const scores = { overrides: { niv: { apart: { havo: { cijfer: 7 } } } }, scores: {} };
     const { studentData } = rapport(toets(TWEE), [2, 10], { '900403': scores, '900411': scores });
