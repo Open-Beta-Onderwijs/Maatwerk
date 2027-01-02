@@ -2,38 +2,34 @@
 
 # State
 
-Last updated: 2026-12-31 (M6.3 done, PR 53 open)
-Branch: `step/M6.3-toets-windows`
+Last updated: 2027-01-01 (M6.4 done, its pull request waits for the user)
+Branch: `step/M6.4-overviews`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
-M6.1 and M6.2 are done, merged and tagged (`step-M6.1`, `step-M6.2`; [STATE of M6.1](archive/M6/state/M6.1.md), [of M6.2](archive/M6/state/M6.2.md)).
-M5 is released (1.5.0, 2026-12-28).
+M6.1, M6.2 and M6.3 are done, merged and tagged (`step-M6.1`, `step-M6.2`, `step-M6.3`; [STATE of M6.1](archive/M6/state/M6.1.md), [of M6.2](archive/M6/state/M6.2.md),
+[of M6.3](archive/M6/state/M6.3.md)). M6.3 is approved as a whole (M6 decision 96). M5 is released (1.5.0, 2026-12-28).
 
-## M6.3, waits for the user
+## M6.4 is ready for the merge
 
-Built and reviewed: [its STATE](archive/M6/state/M6.3.md), [review](reviews/M6.3.md). **Pull request:** [53](https://github.com/Open-Beta-Onderwijs/Maatwerk/pull/53), base `main`;
-its text lists what is not approved. Check the CI there.
+The branch `step/M6.4-overviews` has its pull request; the user merges. The step is in [STATE of M6.4](archive/M6/state/M6.4.md).
 
-**CI on Linux failed once** (`dialog.spec.ts`, "labels in a row share one top"): in a wide desktop font "Cijfers" went to a line under "Cijferbepaling" in Toets bewerken.
-Fixed in `toetsen.css`: the space inside those buttons gives way instead. Nothing changes with the Windows font. The exe files are from before this fix.
+**Not yet approved by the user:** the choices 31 to 35 (the question "Heeft iedereen Maatwerk 1.6?") with its Dutch text, and the four snapshots that changed after
+M6 decision 99: `toets-twee-rtti-analyse`, `modal-toets-new`, `modal-toets-edit`, `modal-herkansing`. All in the same file.
 
-**Work stops here for tonight (user, 2026-12-31).** M6.4 does not start by itself.
+**Next: M6.5** (`PLAN.md`), with `/next-step` after the merge.
 
-**Next action:** the user merges PR 53. Then tag the merge commit `step-M6.3` (`/next-step` does it), and start M6.4 only when the user says so.
+**For M6.5, not to forget:**
 
-**Not yet approved by the user.** The lists are in the [STATE of M6.3](archive/M6/state/M6.3.md):
+- **"Cijfer onder …" takes the havo cijfer for everyone** in a toets with two marks, also for a vwo leerling (`ui/src/domain/opdrachten.ts`; review M6.4 m2). Opdrachten
+  genereren does not say so, and the choices are open now. Sub-task c; 1.6.0 cannot go out without it.
+- "Rapport genereren" is greyed for a toets with a new choice (`rapportLater` in `ui/src/utils/beoordeling.ts`). Sub-task b takes it out.
 
-- the choices 1 to 9 (toets windows) and 10 to 18 (Scores invoeren, the label);
-- the Dutch texts under "Dutch texts not yet approved";
-- the images of Scores invoeren (sheets 8 to 13) and the new sheets 1, 3 and 5 with the label "N-term";
-- the new ARIA snapshot `norm-twee-cijfers` (the bar of the norm).
+**Manual tests to do:** of M6.3 M-TOE-34 (with `maatwerk-M6.3.exe`), M-TOE-35 to M-TOE-37 and M-GRP-7; of M6.4 M-TOE-38 to M-TOE-42, M-GRP-8, M-LLN-12 and M-CARD-6.
+Those that save a new kind of toets only on a copy or a synthetic folder: that makes the folder read-only for 1.5.
 
-**Manual tests to do:** M-TOE-34 to M-TOE-36 and M-GRP-7 with the normal build; M-TOE-37 with the open one.
-
-**The exe files** (`target/release/`, not in git): `maatwerk.exe` is the normal build, with the new choices greyed; `maatwerk-M6.3-open.exe` has them
-**open**; `maatwerk-M6.2.exe` is the build of before this step. The open build raises the minimum version of a data folder at the first save of a new kind
-of toets: only for a copy or a synthetic folder.
+**The exe files** (`target/release/`, not in git): `maatwerk.exe` is the build of M6.4, with the choices **open**; `maatwerk-M6.3.exe` has them greyed;
+`maatwerk-M6.3-open.exe` and `maatwerk-M6.2.exe` are older.
 
 M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.

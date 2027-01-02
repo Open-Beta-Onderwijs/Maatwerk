@@ -71,6 +71,22 @@
 .xo-table thead th.xo-col-rtti {
   width: 54px;
 }
+/* "Cijfer" small above Havo and Vwo, as in Scores invoeren. */
+.xo-cijfer {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+/* A mark that the student does not get. */
+.xo-table td.xo-grade--geen {
+  background: var(--surface-2);
+}
+.xo-rtti--bloom2 {
+  color: var(--bloom-2-text);
+}
+.xo-rtti--bloom4 {
+  color: var(--bloom-4-text);
+}
 .xo-rtti--r {
   color: var(--rtti-r-text);
 }

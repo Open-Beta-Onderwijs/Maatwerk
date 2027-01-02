@@ -29,6 +29,7 @@ import { testBadgeHtml } from '../components/test-badge';
 import { pct, stats, type AverageFormat } from '../domain/statistics';
 import type { Exam } from '../domain/types';
 import { esc } from '../utils/html';
+import { inkortbaar } from '../utils/krap';
 
 /** The type badge of a test (spec 2.5), with an optional tooltip. */
 export function examBadgeHtml(exam: Exam, title?: string): string {
@@ -71,7 +72,8 @@ export function axisPct(g: number): number {
 
 /**
  * "gem. 6,4 ± 1,4 · 3 onvoldoendes (30%)", the mean in its grade colour (spec 3.10). `failText`
- * words the count: singular in the Groepen overviews, plural for exams (decision 195).
+ * words the count: singular in the Groepen overviews, plural for exams (decision 195). In a line with
+ * `data-krap` it gets shorter when there is no room (utils/krap.ts).
  */
 export function meanLineHtml(grades: readonly number[], failText: FailCountText): string {
   const s = grades.length ? stats([...grades]) : null;
@@ -79,7 +81,7 @@ export function meanLineHtml(grades: readonly number[], failText: FailCountText)
   const fails = grades.filter((g) => isFail(g)).length;
   return (
     `<span class="ov-meanline">gem. <b data-color="${gradeTextColor(s.mean)}">${formatFixed(s.mean)}</b>` +
-    ` ± ${formatFixed(s.sd)} · ${esc(failText(fails, s.fails))}</span>`
+    ` ± ${formatFixed(s.sd)} · ${inkortbaar(failText(fails, s.fails))}</span>`
   );
 }
 

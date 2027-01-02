@@ -4,7 +4,6 @@
 // 155 B): the choice, "Eén cijfer" or two marks, and under it a block with a line per norm: its
 // fields and what it comes to on this toets.
 
-import { LATER } from '../utils/beoordeling';
 import { formatNTerm, formatNumber } from '../domain/format';
 import {
   apartNaam,
@@ -33,7 +32,7 @@ export function keuzeKnoppen(
   naam: string,
   keuzes: readonly (readonly [value: string, label: string])[],
   gekozen: string | null,
-  reden: (value: string) => string | null,
+  reden: (value: string) => string | null = () => null,
 ): string {
   const knop = ([value, label]: readonly [string, string]) => {
     const waarom = reden(value);
@@ -50,8 +49,6 @@ export interface NormBlokOpties {
   begin: NormKeuze;
   /** The id of the N-term of one mark. */
   nTermId: string;
-  /** The new choices can be used (M6 decision 66). */
-  open: boolean;
   /** The two marks that the toets can have now; null: one. */
   niveaus: () => [Niveau, Niveau] | null;
   /** The normal points; null while the questions are not there. */
@@ -78,8 +75,6 @@ export function wireNormBlok(root: ParentNode, o: NormBlokOpties): NormBlokContr
   const blok = root.querySelector<HTMLElement>('#f-norm')!;
   let keuze = structuredClone(o.begin);
   let zelf = !o.volgt || !!o.gekozen;
-  // A new cijferbepaling in the file while the choices are closed: shown, and it stays as it is.
-  const vast = !o.open && (keuze.methode !== 'nterm' || !!keuze.apart);
 
   /** The cijferbepalingen of which the values were seen; another starts from the points of now. */
   const gezien = new Set([keuze.methode]);
@@ -91,9 +86,9 @@ export function wireNormBlok(root: ParentNode, o: NormBlokOpties): NormBlokContr
 
   /** Only in Nieuwe toets: the levels and groepen of another toets do not change the choice. */
   const volg = () => {
-    if (!o.volgt || vast) return;
+    if (!o.volgt) return;
     const kan = o.niveaus();
-    const apart = zelf ? !!keuze.apart : o.open && o.volgt();
+    const apart = zelf ? !!keuze.apart : o.volgt();
     zetApart(apart ? kan : null);
   };
 
@@ -108,7 +103,6 @@ export function wireNormBlok(root: ParentNode, o: NormBlokOpties): NormBlokContr
           value,
           shown: maten.step < 1 ? formatNTerm(value) : formatNumber(value),
           label: niveau ? `${NIVEAU_NAAM[niveau]} ${naam}` : naam,
-          disabled: vast,
         });
         return `<span class="norm-blok__veld" data-waarde="${waarde}">${voor ? `<span class="muted">${voor}</span>` : ''}${veld}</span>`;
       })
@@ -120,9 +114,8 @@ export function wireNormBlok(root: ParentNode, o: NormBlokOpties): NormBlokContr
   function teken(): void {
     getekend = stand();
     const kan = keuze.apart ?? o.niveaus();
-    const dicht = (nu: boolean) => ((o.open && !vast) || nu ? null : LATER);
     const lijnen = !keuze.methode
-      ? `<p class="norm-blok__uit">${KAPOT}${vast ? '' : ' Kies hierboven opnieuw.'}</p>`
+      ? `<p class="norm-blok__uit">${KAPOT} Kies hierboven opnieuw.</p>`
       : marks(keuze)
           .map(
             ({ niveau }) => `<div class="norm-blok__lijn" data-niveau="${niveau ?? ''}">
@@ -140,7 +133,6 @@ export function wireNormBlok(root: ParentNode, o: NormBlokOpties): NormBlokContr
             'Cijferbepaling',
             METHODE_KEUZES.map((m) => [m, METHODEN[m]] as const),
             keuze.methode,
-            (m) => dicht(m === keuze.methode),
           )}
         </div>
         ${
@@ -155,13 +147,12 @@ export function wireNormBlok(root: ParentNode, o: NormBlokOpties): NormBlokContr
               ['apart', apartNaam(kan)],
             ],
             keuze.apart ? 'apart' : 'een',
-            (v) => dicht((v === 'apart') === !!keuze.apart),
           )}
         </div>`
             : ''
         }
       </div>
-      <div class="norm-blok" role="group" aria-label="Norm"${vast ? ` title="${LATER}"` : ''}>${lijnen}</div>`;
+      <div class="norm-blok" role="group" aria-label="Norm">${lijnen}</div>`;
     wireSpinners(blok);
     uitleg();
   }

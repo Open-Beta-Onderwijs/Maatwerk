@@ -1,0 +1,4 @@
+- button "Havo & vwo 3"
+- text: alle klassen
+- paragraph: Klassen 3 nat cluster, 3a nat, Klas 1, Klas 2
+- text: /7 leerlingen · 4 klassen havo \d+,\d+ ± \d+,\d+ · 2 onvoldoende \(\d+%\) vwo \d+,\d+ ± \d+,\d+ · 3 onvoldoende \(\d+%\)/

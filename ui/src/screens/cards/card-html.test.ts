@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @vitest-environment jsdom
 
 import { describe, expect, it } from 'vitest';
 import type { ShownAverage, StudentCard } from '../../domain/cards';
@@ -156,5 +157,89 @@ describe('group card markup (F-09, F-35)', () => {
   it('without averages: no distribution, "nog geen cijfers"', () => {
     expect(groupDistHtml(none)).toBe('');
     expect(text(groupStatsHtml(none))).toBe('nog geen cijfers');
+  });
+});
+
+describe('havo and vwo fade into each other (M6 decisions 63 and 98, board 165)', () => {
+  const dom = (html: string) => {
+    const el = document.createElement('div');
+    el.innerHTML = html;
+    const tekst = (sel: string) =>
+      [...el.querySelectorAll(sel)].map((e) => e.textContent.replace(/\s+/g, ' ').trim());
+    return { el, tekst };
+  };
+
+  it('a student: a layer per level, and a still line for each', () => {
+    const laag = (niveau: 'havo' | 'vwo', g: number) => ({
+      niveau,
+      bars: [{ grade: g, title: `Toets: ${g}`, diagnostic: false }],
+      average: a1(g),
+      last: g,
+      trend: { last: g, average: g, d: 0, level: 'level' as const },
+    });
+    const { el, tekst } = dom(
+      studentGradesHtml({ ...BASE, perNiveau: [laag('havo', 6.5), laag('vwo', 4.9)] }),
+    );
+    expect(tekst('.s-swap-a, .s-swap-b')).toEqual([
+      '6,5 havo · laatste 6,5',
+      '4,9 vwo · laatste 4,9',
+    ]);
+    expect(tekst('.s-swap__regel')).toEqual(['havo 6,5 laatste 6,5', 'vwo 4,9 laatste 4,9']);
+    expect(el.querySelectorAll('.s-swap-a .s-card__bar')).toHaveLength(1);
+    // A screen reader gets the still lines only.
+    expect(el.querySelectorAll('[aria-hidden="true"] .s-swap__regel')).toHaveLength(0);
+    expect(el.querySelector('.s-swap-still .trend-arrow')!.getAttribute('aria-label')).toBe(
+      'Trend havo: gelijk',
+    );
+  });
+
+  const upper = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10];
+  const hist = (fails: number) => ({
+    bins: [0, 0, 0, 0, fails, 10 - fails, 0, 0, 0, 0],
+    upper,
+    passBin: 5,
+  });
+  const jaar = (niveau: 'havo' | 'vwo', mean: number, fails: number) => ({
+    niveau,
+    year: { n: 10, mean, sd: 0.9, fails: fails * 10 },
+    yearHistogram: hist(fails),
+  });
+  const groep = {
+    ...{ year: null, se: null, yearHistogram: null, seHistogram: null },
+    perNiveau: [jaar('havo', 6.6, 1), jaar('vwo', 6.2, 3)],
+  };
+
+  it('a group: the numbers and the distribution of each, the lines in one step', () => {
+    const { el, tekst } = dom(groupStatsHtml(groep));
+    expect(tekst('.g-swap-a, .g-swap-b')).toEqual([
+      '6,6 ± 0,9havo · 1 onvoldoende (10%)',
+      '6,2 ± 0,9vwo · 3 onvoldoende (30%)',
+    ]);
+    expect(tekst('.g-swap-still > *')).toEqual([
+      'havo 6,6 ± 0,9 · 1 onvoldoende (10%)',
+      'vwo 6,2 ± 0,9 · 3 onvoldoende (30%)',
+    ]);
+    expect(el.querySelectorAll('[data-krap-samen] [data-krap]')).toHaveLength(4);
+    expect(
+      [...dom(groupDistHtml(groep)).el.querySelectorAll('[role="img"]')].map((e) =>
+        e.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Verdeling van de rapportcijfers havo', 'Verdeling van de rapportcijfers vwo']);
+  });
+
+  it('a group with an SE keeps it beside each level', () => {
+    const se = { n: 10, mean: 6.4, sd: 1, fails: 0 };
+    const { tekst } = dom(groupStatsHtml({ ...groep, se }));
+    expect(tekst('.g-swap-a .g-card__line')).toEqual(['SE 6,4 ± 1,0 · R 6,6 ± 0,9']);
+    expect(tekst('.g-swap-still > *')[0]).toBe('SE 6,4 ± 1,0');
+  });
+
+  it('a group with the same for both does not fade', () => {
+    const gelijk = {
+      ...groep,
+      year: groep.perNiveau[0]!.year,
+      perNiveau: [jaar('havo', 6.6, 1), jaar('vwo', 6.6, 1)],
+    };
+    expect(dom(groupStatsHtml(gelijk)).el.querySelector('.g-swap')).toBeNull();
   });
 });

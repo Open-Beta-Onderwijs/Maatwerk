@@ -1,0 +1,119 @@
+- 'dialog "Overzicht: Lege toets"':
+  - banner:
+    - text: HV303
+    - 'heading "Overzicht: Lege toets" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten" [selected]
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse"
+      - tab "Bloom-analyse"
+      - tab "Onderwerpen"
+      - tab "Observaties"
+  - paragraph: /5 leerlingen · \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\)/
+  - tabpanel:
+    - table:
+      - rowgroup:
+        - row "Naam Totaal Cijfer O B T A E C":
+          - columnheader "Naam"
+          - columnheader "Totaal"
+          - columnheader "Cijfer"
+          - columnheader "O"
+          - columnheader "B"
+          - columnheader "T"
+          - columnheader "A"
+          - columnheader "E"
+          - columnheader "C"
+      - rowgroup:
+        - row "Groep Klas 1 · 3 leerlingen · 0 onvoldoendes (0%)":
+          - columnheader "Groep Klas 1 · 3 leerlingen · 0 onvoldoendes (0%)"
+        - row /Marie-Claire 't Hart \d+ \/ \d+ \d+,\d+ \d+% NVT NVT NVT NVT \d+%/:
+          - cell "Marie-Claire 't Hart":
+            - button "Marie-Claire 't Hart"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /D'Angelo O'Neill \d+ \/ \d+ \d+,\d+ \d+% NVT NVT NVT NVT 0%/:
+          - cell "D'Angelo O'Neill":
+            - button "D'Angelo O'Neill"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell "0%"
+        - row /Olivia ter Østergaard \d+ \/ \d+ \d+,\d+ \d+% NVT NVT NVT NVT \d+%/:
+          - cell "Olivia ter Østergaard":
+            - button "Olivia ter Østergaard"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+ \d+% NVT NVT NVT NVT \d+%/:
+          - cell "GEMIDDELDE"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell
+      - rowgroup:
+        - row "Groep Klas 2 · 2 leerlingen · 0 onvoldoendes (0%)":
+          - columnheader "Groep Klas 2 · 2 leerlingen · 0 onvoldoendes (0%)"
+        - row /Sem van den Dekker \d+ \/ \d+ \d+,\d+ \d+% NVT NVT NVT NVT \d+%/:
+          - cell "Sem van den Dekker":
+            - button "Sem van den Dekker"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /Mila de Meijer \d+ \/ \d+ \d+,\d+ \d+% NVT NVT NVT NVT \d+%/:
+          - cell "Mila de Meijer":
+            - button "Mila de Meijer"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+ \d+% NVT NVT NVT NVT \d+%/:
+          - cell "GEMIDDELDE"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell /\d+%/
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell "NVT"
+          - cell /\d+%/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell

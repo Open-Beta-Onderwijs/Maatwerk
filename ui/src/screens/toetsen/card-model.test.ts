@@ -47,6 +47,15 @@ describe('cardRtti', () => {
     expect(r.parts.map((p) => `${p.cat} ${p.text}`)).toEqual(['R 12p', 'T1 14p', 'T2 13p', 'I 9p']);
     expect(r.title.split('\n')[0]).toBe('R (reproductie): 12 punten');
   });
+  it('another taxonomie has its own letters; Geen has no line', () => {
+    const questions = [q('1', 12, 'R', { niveau: 'B' }), q('2', 4, 'I', { niveau: 'C' })];
+    const r = cardRtti(exam({ taxonomie: 'bloom', questions }))!;
+    expect(r.parts.map((p) => `${p.cat} ${p.text} ${p.kleur}`)).toEqual([
+      ...['O 0p r', 'B 12p bloom2', 'T 0p t1', 'A 0p bloom4', 'E 0p t2', 'C 4p i'],
+    ]);
+    expect(r.title.split('\n')[1]).toBe('B (begrijpen): 12 punten');
+    expect(cardRtti(exam({ taxonomie: 'geen' }))).toBeNull();
+  });
   it('is absent for a PO', () => {
     expect(cardRtti(exam({ kind: 'po' } as Partial<Exam>))).toBeNull();
   });
@@ -92,20 +101,18 @@ describe('topObservaties', () => {
 
 describe('cardSummary', () => {
   it('counts, mean ± SD and % onvoldoende; a Verzamelkaart says "beste poging"', () => {
-    const s = cardSummary({ grades: [4, 6, 8], obs: new Map() }, true);
+    const s = cardSummary({ grades: [4, 6, 8] }, true);
     expect(s.countText).toBe('beste poging · 3 leerlingen');
     expect(s.meanText).toBe('6,0');
     expect(s.failText).toBe('1 onvoldoende (33%)');
   });
   it('5,4 fails, 5,5 passes; exam results are plural (decision 195)', () => {
-    const s = cardSummary({ grades: [5.4, 5.5, 3, 9, 6], obs: new Map() }, false);
+    const s = cardSummary({ grades: [5.4, 5.5, 3, 9, 6] }, false);
     expect(s.failText).toBe('2 onvoldoendes (40%)');
-    expect(cardSummary({ grades: [5.4, 7], obs: new Map() }, false).failText).toBe(
-      '1 onvoldoende (50%)',
-    );
+    expect(cardSummary({ grades: [5.4, 7] }, false).failText).toBe('1 onvoldoende (50%)');
   });
   it('without grades', () => {
-    const s = cardSummary({ grades: [], obs: new Map() }, false);
+    const s = cardSummary({ grades: [] }, false);
     expect(s).toMatchObject({
       countText: '0 leerlingen',
       mean: null,

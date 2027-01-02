@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The taxonomie, the cijferbepaling and two marks in the toets windows (M6.3 b to d; boards 155 B and
-// 157 A): greyed in a build as the users have it, and open as a development build has them (M6
-// decision 66).
+// 157 A), open to everyone since the end of M6.4 (M6 decision 66), and the question before the first save
+// that makes Maatwerk 1.5 read-only (M6 decisions 70 and 87).
 
 import { expect, test, type Page } from '@playwright/test';
 import type { Exam, ScoreRecord } from '../src/domain/types';
@@ -26,10 +26,6 @@ const file = (id: string) => `${YEAR}/exams/${id}.json`;
 const HERKANSING = `${ID}-2`;
 const NAAM = 'Vergelijking';
 
-const openKeuzes = (page: Page) =>
-  page.addInitScript(() => {
-    (window as unknown as { __beoordelingOpen: boolean }).__beoordelingOpen = true;
-  });
 const groep = (page: Page, name: string) =>
   page.getByRole('dialog').getByRole('group', { name, exact: true });
 const kies = (page: Page, groepNaam: string, naam: string) =>
@@ -41,7 +37,17 @@ const voet = (page: Page) => page.locator('#f-norm-regel');
 
 const MIX = { schoolsoort: ['Havo', 'Vwo'], jaarlaag: '3', type: 'regular', n_term: 1.3 };
 
-/** The exam without scores as `change` makes it, and what else is seeded, in the list of toetsen. */
+/** `school.json` for a folder that Maatwerk `versie` and newer may write; the page is at `/`. */
+async function school(page: Page, versie: string, nat: object = {}): Promise<object> {
+  const nu = await readMockJson<{ secties: { nat: object } }>(page, 'school.json');
+  const secties = { ...nu.secties, nat: { ...nu.secties.nat, ...nat } };
+  return { ...nu, secties, minAppVersion: versie };
+}
+
+/**
+ * The exam without scores as `change` makes it, and what else is seeded, in the list of toetsen. The
+ * folder has toetsen of 1.6 already, unless `meer` says otherwise: nothing asks.
+ */
 async function start(
   page: Page,
   change: Record<string, unknown> = {},
@@ -64,6 +70,7 @@ async function start(
   await seedFiles(page, {
     [file(ID)]: exam,
     ...(poging ? { [file(HERKANSING)]: herkansing } : {}),
+    'school.json': await school(page, '1.6.0'),
     ...meer,
   });
   await login(page);
@@ -114,74 +121,15 @@ async function nieuwBestand(page: Page): Promise<Exam> {
   return all.find((e) => e.title === NAAM)!;
 }
 
-test.describe('as the users have it: greyed', () => {
-  test('nothing new can be chosen, with the pointer or the keyboard, in any of the windows', async ({
-    page,
-  }) => {
-    const errors = watchErrors(page);
-    await start(page);
-    const dicht = async () => {
-      const nieuw: [string, string[]][] = [
-        ['Taxonomie', ['OBIT', 'Bloom', 'Geen']],
-        ['Cijferbepaling', ['Cesuur', 'Goed per punt', 'Fout per punt']],
-        ['Cijfers', ['Havo en vwo apart']],
-      ];
-      for (const [naam, keuzes] of nieuw)
-        for (const keuze of keuzes) {
-          const knop = groep(page, naam).getByRole('button', { name: keuze, exact: true });
-          await expect(knop).toBeDisabled();
-          await expect(knop).toHaveAttribute('title', /\S/);
-          await knop.dispatchEvent('click');
-          await knop.evaluate((b) => b.focus());
-          await expect(knop).not.toBeFocused();
-        }
-      await expect(gekozen(page, 'Taxonomie')).toHaveText('RTTI');
-      await expect(gekozen(page, 'Cijferbepaling')).toHaveText('N-term');
-      await expect(gekozen(page, 'Cijfers')).toHaveText('Eén cijfer');
-      await expect(norm(page).getByRole('textbox')).toHaveCount(1);
-    };
-    await bewerk(page);
-    await dicht();
-    await page.keyboard.press('Escape');
-    await examMenuItem(page, ID, 'Inhaal / herkansing toevoegen');
-    await dicht();
-    await page.keyboard.press('Escape');
-    await openNieuw(page);
-    await dicht();
-    await page.locator('#f-e-next').click();
-    const exam = await nieuwBestand(page);
-    expect(Object.keys(exam)).not.toContain('norm');
-    expect(Object.keys(exam)).not.toContain('taxonomie');
-    expect(errors).toEqual([]);
-  });
-
-  test('"Staat voorop" of the sectie does not choose one', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('.subject-card').first()).toBeVisible();
-    const school = await readMockJson<{ secties: { nat: object } }>(page, 'school.json');
-    const nat = { ...school.secties.nat, taxonomie: { 1023: 'obit' } };
-    await start(page, {}, undefined, {
-      'school.json': { ...school, secties: { ...school.secties, nat } },
-    });
-    await openNieuw(page);
-    await expect(gekozen(page, 'Taxonomie')).toHaveText('RTTI');
-  });
-
+test.describe('a toets with such a choice in the file', () => {
   for (const [naam, change] of [
     ['two marks and OBIT', NIEUW],
     ['Goed per punt', { norm: { methode: 'goed', punten: 4 } }],
     ['a damaged norm and an unknown taxonomie', { norm: { methode: 'loten' }, taxonomie: 'solo' }],
   ] as const)
-    test(`a toets with ${naam} in the file shows it, and a save damages nothing`, async ({
-      page,
-    }) => {
+    test(`${naam}: a save damages nothing`, async ({ page }) => {
       const exam = await start(page, change);
       await bewerk(page);
-      for (const g of ['Taxonomie', 'Cijferbepaling'])
-        for (const knop of await groep(page, g).getByRole('button', { pressed: false }).all())
-          await expect(knop).toBeDisabled();
-      for (const veld of await norm(page).getByRole('textbox').all())
-        await expect(veld).toBeDisabled();
       const voor = await peek(page);
       await opslaan(page);
       expect(await peek(page)).toBe(voor);
@@ -206,9 +154,7 @@ test.describe('as the users have it: greyed', () => {
   });
 });
 
-test.describe('open, as in a development build', () => {
-  test.beforeEach(({ page }) => openKeuzes(page));
-
+test.describe('the choices', () => {
   test('an ordinary toets that is opened and saved writes the same file', async ({ page }) => {
     await start(page);
     await bewerk(page);
@@ -373,10 +319,8 @@ test.describe('open, as in a development build', () => {
     const errors = watchErrors(page);
     await page.goto('/');
     await expect(page.locator('.subject-card').first()).toBeVisible();
-    const school = await readMockJson<{ secties: { nat: object } }>(page, 'school.json');
-    const nat = { ...school.secties.nat, taxonomie: { 1023: 'obit' } };
     await start(page, {}, undefined, {
-      'school.json': { ...school, secties: { ...school.secties, nat } },
+      'school.json': await school(page, '1.6.0', { taxonomie: { 1023: 'obit' } }),
     });
     await openNieuw(page);
     await expect(gekozen(page, 'Taxonomie')).toHaveText('OBIT');
@@ -470,6 +414,140 @@ test.describe('open, as in a development build', () => {
       expect(box.x + box.width).toBeLessThanOrEqual(width);
     }
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('the question before the first save that 1.5 cannot read (M6 decisions 70 and 87)', () => {
+  const vraagt = (page: Page) =>
+    page.getByRole('alertdialog', { name: 'Heeft iedereen Maatwerk 1.6?' });
+  const minimum = (page: Page) =>
+    readMockJson<{ minAppVersion: string }>(page, 'school.json').then((s) => s.minAppVersion);
+  /** A folder that Maatwerk 1.5 still writes. */
+  async function start15(page: Page, change: Record<string, unknown> = {}) {
+    await page.goto('/');
+    // `start` loads the page again: that would cut off an import that still runs (an error in WebKit).
+    await expect(page.locator('.subject-card').first()).toBeVisible();
+    return start(page, { questions: RTTI_VRAGEN, ...change }, undefined, {
+      'school.json': await school(page, '1.5.0'),
+    });
+  }
+
+  test('Annuleren saves nothing; Toch opslaan raises the version, and then nothing asks again', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await start15(page);
+    const alles = () =>
+      withMock(page, (m, p) => [m.peek(p), m.peek('school.json')] as const, file(ID));
+    const voor = await alles();
+    await bewerk(page);
+    await kies(page, 'Cijferbepaling', 'Cesuur');
+    // Choosing alone asks nothing.
+    await expect(vraagt(page)).toHaveCount(0);
+    await page.locator('#f-esave').click();
+    await expect(vraagt(page)).toContainText(
+      'Deze toets heeft een andere cijferbepaling dan de N-term. Zodra je dit opslaat, kan iedereen met ' +
+        'een oudere versie van Maatwerk alleen nog lezen. Dat geldt voor de hele school, ook voor andere secties.',
+    );
+    await expect(vraagt(page).getByRole('listitem')).toHaveText([
+      'Zij kunnen dan geen scores, toetsen en opdrachten meer opslaan.',
+      'Van deze toets zien zij een ander cijfer: een oudere versie rekent met de N-term.',
+      'Je kunt dit niet terugdraaien.',
+      'Installeer daarom eerst Maatwerk 1.6 op elke computer. Weet je het niet zeker? Vraag het de beheerder.',
+      'Wil je nog wachten? Annuleer en kies RTTI, N-term en Eén cijfer.',
+    ]);
+    const annuleren = vraagt(page).getByRole('button', { name: 'Annuleren' });
+    await expect(annuleren).toBeFocused();
+    await annuleren.click();
+    await expect(vraagt(page)).toHaveCount(0);
+    expect(await alles()).toEqual(voor);
+    // The window stays open with the choice.
+    await expect(gekozen(page, 'Cijferbepaling')).toHaveText('Cesuur');
+
+    await page.locator('#f-esave').click();
+    await vraagt(page).getByRole('button', { name: 'Toch opslaan' }).click();
+    await expect(page.locator('.dlg-backdrop')).toBeHidden();
+    expect((await lees(page)).norm).toEqual({ methode: 'cesuur', ...CESUUR });
+    expect(await minimum(page)).toBe('1.6.0');
+
+    await bewerk(page);
+    await kies(page, 'Cijfers', 'Havo en vwo apart');
+    await opslaan(page);
+    expect((await lees(page)).norm?.apart).toBeTruthy();
+    expect(errors).toEqual([]);
+  });
+
+  for (const [veld, keuze, reden, gevolg] of [
+    ['Cijfers', 'Havo en vwo apart', 'twee cijfers', 'zien zij een ander cijfer'],
+    ['Taxonomie', 'OBIT', 'een andere taxonomie dan RTTI', 'zien zij de analyse per niveau niet'],
+    ['Taxonomie', 'Geen', 'geen taxonomie', 'zien zij de analyse per niveau niet'],
+  ] as const)
+    test(`${veld}, ${keuze}: says what it is`, async ({ page }) => {
+      await start15(page, { questions: RTTI_VRAGEN.map((q) => ({ ...q, rtti: '' })) });
+      await bewerk(page);
+      await kies(page, veld, keuze);
+      await page.locator('#f-esave').click();
+      await expect(vraagt(page)).toContainText(`Deze toets heeft ${reden}.`);
+      await expect(vraagt(page)).toContainText(gevolg);
+    });
+
+  test('an ordinary toets never asks: changed, with a new poging, or a choice taken back', async ({
+    page,
+  }) => {
+    await start15(page);
+    await bewerk(page);
+    await kies(page, 'Cijferbepaling', 'Cesuur');
+    await kies(page, 'Cijferbepaling', 'N-term');
+    await page.locator('#f-etitle2').fill('Andere naam');
+    await opslaan(page);
+    await examMenuItem(page, ID, 'Inhaal / herkansing toevoegen');
+    await page.locator('#f-resit-next').click();
+    await opslaan(page);
+    await openNieuw(page);
+    await kies(page, 'Cijfers', 'Eén cijfer');
+    await page.locator('#f-e-next').click();
+    const nieuw = await nieuwBestand(page);
+    expect(nieuw.norm ?? nieuw.taxonomie).toBeUndefined();
+    expect(await minimum(page)).toBe('1.5.0');
+  });
+
+  test('a new poging with another cijferbepaling asks', async ({ page }) => {
+    await start15(page);
+    await examMenuItem(page, ID, 'Inhaal / herkansing toevoegen');
+    await kies(page, 'Cijferbepaling', 'Goed per punt');
+    await page.locator('#f-resit-next').click();
+    await page.locator('#f-esave').click();
+    await expect(vraagt(page)).toContainText('een andere cijferbepaling dan de N-term');
+  });
+
+  test('Nieuwe toets for a havo/vwo class starts with two marks: one question, also with a meerkeuzevraag', async ({
+    page,
+  }) => {
+    // 1.3 may still write here: both questions would apply.
+    await page.goto('/');
+    await expect(page.locator('.subject-card').first()).toBeVisible();
+    await start(page, {}, undefined, { 'school.json': await school(page, '1.3.0') });
+    await openNieuw(page);
+    await page.locator('#f-e-next').click();
+    await vraag(page, 0).getByRole('combobox').selectOption('MC 4 opties');
+    await page.locator('#f-esave').click();
+    await expect(vraagt(page)).toContainText('Deze toets heeft twee cijfers.');
+    await vraagt(page).getByRole('button', { name: 'Toch opslaan' }).click();
+    await expect(page.locator('.dlg-backdrop')).toBeHidden();
+    expect(await minimum(page)).toBe('1.6.0');
+  });
+
+  test('a colleague was first, while the window was open: nothing asks', async ({ page }) => {
+    await start15(page);
+    await bewerk(page);
+    await kies(page, 'Cijferbepaling', 'Cesuur');
+    await withMock(page, (m) => {
+      const nu = JSON.parse(m.peek('school.json')!);
+      const _meta = { ...nu._meta, rev: (nu._meta?.rev ?? 0) + 1 };
+      m.externalWrite('school.json', { ...nu, minAppVersion: '1.6.0', _meta });
+    });
+    await opslaan(page);
+    expect((await lees(page)).norm).toEqual({ methode: 'cesuur', ...CESUUR });
   });
 });
 

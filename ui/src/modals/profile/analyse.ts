@@ -7,13 +7,15 @@
 // observatie × schooljaar with heat cells "n×" and Totaal.
 
 import { isPo } from '../../domain/po';
-import { RTTI_CATS } from '../../domain/rtti-names';
+import { niveausOf, type TaxonomieMetNiveaus } from '../../domain/grades';
+import { TAXONOMIEEN, taxonomieVan, type TaxonomieKeuze } from '../../domain/taxonomie';
 import { isTotalExam } from '../../domain/total-exam';
-import { pooledRtti, rttiGemHistory, rttiPercents } from '../../domain/statistics';
+import { niveauPercents, percentsOf, pooledNiveaus, rttiGemHistory } from '../../domain/statistics';
 import type { Observatie } from '../../domain/types';
 import { examBadgeHtml, heatTint, NOTE_ICON } from '../../overview/common';
 import { rttiCardHtml } from '../../overview/rtti-card';
 import { rttiLegendHtml } from '../../overview/rtti-line';
+import { taxonomieAantallen, taxonomieWisselHtml } from '../../overview/wissel';
 import { esc } from '../../utils/html';
 import { attemptCode } from '../../domain/exam-info';
 import type { ProfileData, ProfileTest } from './data';
@@ -30,27 +32,58 @@ function rttiTests(d: ProfileData, key: string): ProfileTest[] {
   );
 }
 
-const pctsOf = (t: ProfileTest) =>
-  RTTI_CATS.map((c) => {
-    const v = t.res[c];
-    return typeof v === 'number' ? v : null;
-  });
+const metNiveausVan = (t: ProfileTest): boolean => !isPo(t.exam) && !isTotalExam(t.exam);
 
-export function rttiCardsHtml(d: ProfileData, key: string, yearLabel: (yr: string) => string) {
+/** The taxonomie of the cards: what the teacher chose when the selection has it, else the first of the switch. */
+export function gekozenTaxonomie(
+  d: ProfileData,
+  key: string,
+  voorop: TaxonomieKeuze,
+  gekozen: TaxonomieMetNiveaus | null,
+): TaxonomieMetNiveaus {
+  const aantallen = taxonomieAantallen(
+    rttiTests(d, key).map((t) => t.exam),
+    voorop,
+  );
+  return (
+    aantallen.find((a) => a.taxonomie === gekozen)?.taxonomie ??
+    aantallen[0]?.taxonomie ??
+    (voorop === 'geen' ? 'rtti' : voorop)
+  );
+}
+
+/**
+ * The cards of one taxonomie; with toetsen of more a switch, as levels of two are never in one average (M6
+ * decision 53).
+ */
+export function rttiCardsHtml(
+  d: ProfileData,
+  key: string,
+  yearLabel: (yr: string) => string,
+  voorop: TaxonomieKeuze = 'rtti',
+  taxonomie = gekozenTaxonomie(d, key, voorop, null),
+): string {
+  const { naam } = TAXONOMIEEN[taxonomie];
   const tests = rttiTests(d, key);
   const pos = tests.filter((t) => isPo(t.exam));
   // "Alleen puntentotaal" exams have no RTTI either (decision 99): left out, with a note.
   const totals = tests.filter((t) => !isPo(t.exam) && isTotalExam(t.exam));
-  const rtti = tests.filter((t) => !isPo(t.exam) && !isTotalExam(t.exam));
-  const gem = rttiPercents(pooledRtti(rttiGemHistory(d.history, key)), [...RTTI_CATS]);
-  const cards = rtti
+  const eigen = tests.filter((t) => metNiveausVan(t) && taxonomieVan(t.exam) === taxonomie);
+  const geen = tests.filter((t) => metNiveausVan(t) && taxonomieVan(t.exam) === 'geen');
+  const gem = niveauPercents(pooledNiveaus(rttiGemHistory(d.history, key)), taxonomie);
+  const cards = eigen
     .map((t) =>
-      rttiCardHtml({ leadHtml: examBadgeHtml(t.exam), title: t.exam.title ?? '', pcts: pctsOf(t) }),
+      rttiCardHtml({
+        leadHtml: examBadgeHtml(t.exam),
+        title: t.exam.title ?? '',
+        pcts: percentsOf(niveausOf(t.res), taxonomie),
+        taxonomie,
+      }),
     )
     .join('');
   const avgTitle = `Gemiddeld ${key === 'se' ? 'examendossier' : yearLabel(key)}`;
-  const avg = rtti.length
-    ? rttiCardHtml({ title: avgTitle, pcts: gem, className: 'pf-rcard--avg' })
+  const avg = eigen.length
+    ? rttiCardHtml({ title: avgTitle, pcts: gem, taxonomie, className: 'pf-rcard--avg' })
     : '';
   const names = (list: ProfileTest[]) =>
     list.map((t) => `${attemptCode(t.exam)} ${t.exam.title ?? ''}`.trim()).join(', ');
@@ -59,22 +92,32 @@ export function rttiCardsHtml(d: ProfileData, key: string, yearLabel: (yr: strin
     parts.push(
       names(pos) +
         (pos.length === 1
-          ? ' is een praktische opdracht en heeft geen RTTI-verdeling; die staat niet in deze grafiek.'
-          : ' zijn praktische opdrachten en hebben geen RTTI-verdeling; die staan niet in deze grafiek.'),
+          ? ` is een praktische opdracht en heeft geen ${naam}-verdeling; die staat niet in deze grafiek.`
+          : ` zijn praktische opdrachten en hebben geen ${naam}-verdeling; die staan niet in deze grafiek.`),
     );
   if (totals.length)
     parts.push(
       names(totals) +
         (totals.length === 1
-          ? ' is een toets met alleen een puntentotaal en heeft geen RTTI-verdeling; die staat niet in deze grafiek.'
-          : ' zijn toetsen met alleen een puntentotaal en hebben geen RTTI-verdeling; die staan niet in deze grafiek.'),
+          ? ` is een toets met alleen een puntentotaal en heeft geen ${naam}-verdeling; die staat niet in deze grafiek.`
+          : ` zijn toetsen met alleen een puntentotaal en hebben geen ${naam}-verdeling; die staan niet in deze grafiek.`),
     );
+  if (geen.length)
+    parts.push(`${names(geen)} ${geen.length === 1 ? 'heeft' : 'hebben'} geen taxonomie.`);
   const note = parts.length
     ? `<div class="ov-note">${NOTE_ICON}<span>${esc(parts.join(' '))}</span></div>`
     : '';
-  if (!rtti.length)
-    return `<p class="hint ov-empty">Geen toetsen met RTTI-scores in deze selectie.</p>${note}`;
-  return `${rttiLegendHtml()}<div class="ov-grid pf-rgrid">${cards}${avg}</div>${note}`;
+  if (!eigen.length)
+    return `<p class="hint ov-empty">Geen toetsen met ${naam}-scores in deze selectie.</p>${note}`;
+  const wissel = taxonomieWisselHtml(
+    taxonomieAantallen(
+      tests.map((t) => t.exam),
+      voorop,
+    ),
+    taxonomie,
+    'Het gemiddelde telt alleen de toetsen met deze taxonomie.',
+  );
+  return `${wissel}${rttiLegendHtml(taxonomie)}<div class="ov-grid pf-rgrid">${cards}${avg}</div>${note}`;
 }
 
 export function obsTableHtml(d: ProfileData, yearLabel: (yr: string) => string): string {

@@ -31,12 +31,25 @@ export const schoolsoortNiveaus = (schoolsoorten: string[]): Niveau[] =>
 export const niveauSeenAs = (niveaus: readonly Niveau[], seen: Niveau): Niveau | null =>
   coreCall('niveauSeenAs', niveaus, seen);
 
-/** The grade that counts at a level; without one, of two marks the lower. */
-export function gradeAt(res: Results, niveau: Niveau | undefined): number | null {
-  if (!res.cijfers || !niveau) return res.grade;
+/** Of these numbers per level those that count when seen as `seen`; undefined without any. */
+export function atNiveau<T extends { niveau: Niveau }>(
+  perNiveau: readonly T[] | undefined,
+  seen: Niveau | null | undefined,
+): T | undefined {
+  if (!perNiveau?.length || !seen) return undefined;
   const nearest = niveauSeenAs(
-    res.cijfers.map((c) => c.niveau),
-    niveau,
+    perNiveau.map((p) => p.niveau),
+    seen,
   );
-  return res.cijfers.find((c) => c.niveau === nearest)?.grade ?? null;
+  return perNiveau.find((p) => p.niveau === nearest);
 }
+
+type Cijfer = Pick<Results, 'grade' | 'calculatedGrade' | 'overridden' | 'overrideStale'>;
+
+/** The mark that counts at a level, and how it came about; without one, of two marks the lower. */
+export const cijferAt = (res: Results, niveau: Niveau | undefined): Cijfer =>
+  atNiveau(res.cijfers, niveau) ?? res;
+
+/** The grade of {@link cijferAt}. */
+export const gradeAt = (res: Results, niveau: Niveau | undefined): number | null =>
+  cijferAt(res, niveau).grade;

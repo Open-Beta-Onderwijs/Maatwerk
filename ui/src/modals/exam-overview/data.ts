@@ -7,11 +7,14 @@
 // put each student in one group (`studentGroup`); the Resultaten sections are the exam's groups
 // as in the score modal.
 
+import { cijferAt } from '../../domain/cijfer-niveaus';
 import { calcResults, type Results } from '../../domain/grades';
+import { markOf } from '../../domain/overrides';
 import { questionStats, studentGroup, type StatAttempt } from '../../domain/statistics';
 import type {
   Exam,
   Group,
+  Niveau,
   Observatie,
   Override,
   QuestionScores,
@@ -22,14 +25,31 @@ import { examTakers, takingGroups } from '../../domain/vakken';
 import { Store } from '../../store';
 import { gradeGroupIdx } from '../../utils/grades';
 import { byObsName } from '../../overview/obs-bars';
+import type { OverriddenGrade } from '../../overview/overridden-tip';
+import { attemptMarks, gridMarks } from '../../screens/scores/roster';
 import { summaryObservaties } from '../../domain/summary-obs';
 
-/** The attempt that counts per student in the verzameloverzicht (computeBestGradeMap). */
-export interface BestEntry {
+/** An attempt that counts in the verzameloverzicht (computeBestGradeMap). */
+interface BestAttempt {
   exam?: Exam;
   questionScores?: QuestionScores;
   grade?: number | null;
   override?: Override;
+}
+
+/** Of a student; of two marks the attempt of the highest one, which the levels come from (M6 decision 78). */
+export interface BestEntry extends BestAttempt {
+  marks?: (BestAttempt & { niveau: Niveau })[];
+}
+
+/** One of two marks of a student. */
+interface StudentMark {
+  niveau: Niveau;
+  grade: number | null;
+  /** The attempt that counts for this mark in the verzameloverzicht, else null. */
+  attempt: Exam | null;
+  /** What the tooltip says; null when the mark is not overwritten. */
+  overschreven: OverriddenGrade | null;
 }
 
 export interface StudentData {
@@ -38,7 +58,10 @@ export interface StudentData {
   questionScores: QuestionScores;
   override: Override | undefined;
   results: Results | null;
+  /** Of two marks the highest one that the student has. */
   grade: number | null;
+  /** The marks of a toets with two that this student gets, the lower first; absent with one mark. */
+  marks?: StudentMark[];
   /** The attempt that counts in the verzameloverzicht, else null. */
   attempt: Exam | null;
   obs: string[];
@@ -48,6 +71,8 @@ interface ObsCount {
   count: number;
   byGroup: Record<string, number>;
   byGradeGroup: number[];
+  /** The same for every mark of a toets with two. */
+  perMark?: Partial<Record<Niveau, number[]>>;
 }
 
 export interface Graded {
@@ -55,15 +80,35 @@ export interface Graded {
   grade: number;
 }
 
-interface GroupStats {
-  group: Group;
+/** The students who get one mark: a histogram, a boxplot, the cijfergroepen. */
+export interface MarkSet {
+  /** Null for a toets with one mark. */
+  niveau: Niveau | null;
   grades: number[];
-  attempts: StatAttempt[];
   /** The students with a grade, for the boxplot dots. */
   graded: Graded[];
+  /** With the grade of this mark. */
+  attempts: StatAttempt[];
 }
 
-export interface ExamOverviewData {
+/** Everyone, or a group. With two marks `grades` and `graded` are empty: see {@link markSets}. */
+export interface Stand extends Omit<MarkSet, 'niveau'> {
+  marks?: MarkSet[];
+}
+
+interface GroupStats extends Stand {
+  group: Group;
+}
+
+/** The sets with a grade to show, the lower mark first; with one mark there is one. */
+export const markSets = (stand: Stand): MarkSet[] =>
+  (stand.marks ?? [{ ...stand, niveau: null }]).filter((m) => m.grades.length);
+
+/** How many students have a grade, each once. */
+export const gradedCount = (stand: Stand): number =>
+  new Set(markSets(stand).flatMap((m) => m.graded.map((g) => g.id))).size;
+
+export interface ExamOverviewData extends Stand {
   exam: Exam;
   year: string;
   isSummary: boolean;
@@ -71,9 +116,10 @@ export interface ExamOverviewData {
   students: Student[];
   /** Per student id; absent when the student has neither scores nor observaties. */
   byStudent: Map<string, StudentData>;
-  grades: number[];
-  graded: Graded[];
-  attempts: StatAttempt[];
+  /** The marks of a toets with two that these students get; absent with one mark. */
+  niveaus?: readonly Niveau[];
+  /** Per student id the marks that the student gets. */
+  marksOf?: ReadonlyMap<string, readonly Niveau[]>;
   /** The group that a student counts in: one of the exam's. */
   groupOf: (s: Student) => Group | undefined;
   /** Per group (one group per student), by name. */
@@ -119,9 +165,18 @@ export async function loadExamOverview(
     obs[o.id] = { count: 0, byGroup: {}, byGradeGroup: Array(6).fill(0) };
 
   const byStudent = new Map<string, StudentData>();
-  const grades: number[] = [];
-  const graded: Graded[] = [];
-  const attempts: StatAttempt[] = [];
+  const perStudent = attemptMarks(allAttempts, students, year);
+  const niveaus = gridMarks(perStudent)?.niveaus;
+  const marksOf = perStudent && new Map(students.map((s, i) => [String(s.id), perStudent[i]!]));
+  const newStand = (): Stand => ({
+    grades: [],
+    graded: [],
+    attempts: [],
+    ...(niveaus && {
+      marks: niveaus.map((niveau) => ({ niveau, grades: [], graded: [], attempts: [] })),
+    }),
+  });
+  const all = newStand();
   const groupStats = new Map<string, GroupStats>();
 
   // One folder read instead of one per student (review 29 m5).
@@ -139,13 +194,16 @@ export async function loadExamOverview(
       allAttempts.map((e) => e.id),
     );
     const grp = groupOf(s);
-    const countObs = (grade: number | null) => {
+    const countObs = (grade: number | null, marks: StudentMark[] | undefined) => {
       for (const id of studentObs) {
         const acc = obs[id];
         if (!acc) continue;
         acc.count++;
         if (grp) acc.byGroup[grp.id] = (acc.byGroup[grp.id] ?? 0) + 1;
-        if (grade !== null) acc.byGradeGroup[gradeGroupIdx(grade)]!++;
+        for (const m of marks ?? [])
+          if (m.grade !== null)
+            ((acc.perMark ??= {})[m.niveau] ??= Array(6).fill(0))[gradeGroupIdx(m.grade)]!++;
+        if (!marks && grade !== null) acc.byGradeGroup[gradeGroupIdx(grade)]!++;
       }
     };
     // The attempt that counts is read with its own questions, not the original's (B14).
@@ -173,33 +231,67 @@ export async function loadExamOverview(
       continue;
     }
     const results = hasScores || override ? calcResults(evalExam, qs, override) : null;
-    const grade = best?.grade ?? results?.grade ?? null;
-    if (grade !== null) {
-      grades.push(grade);
-      graded.push({ id: String(s.id), grade });
-    }
+    const id = String(s.id);
+    const marks = marksOf?.get(id)?.map((niveau): StudentMark => {
+      // In the verzameloverzicht every mark has an attempt of its own, read with its own questions.
+      const own = best
+        ? best.marks?.find((m) => m.niveau === niveau)
+        : { exam, override, questionScores: qs };
+      const from = own?.exam;
+      const res =
+        best && from ? calcResults(from, own.questionScores ?? {}, own.override) : results;
+      const mark = from && res ? cijferAt(res, niveau) : null;
+      return {
+        niveau,
+        grade: mark?.grade ?? null,
+        attempt: best ? (from ?? null) : null,
+        overschreven: mark?.overridden
+          ? {
+              calculatedGrade: mark.calculatedGrade,
+              stale: mark.overrideStale,
+              berekend: markOf(own!.override, from!.norm?.apart ? niveau : null)?.berekend ?? null,
+            }
+          : null,
+      };
+    });
+    const grade = marks
+      ? (marks.filter((m) => m.grade !== null).at(-1)?.grade ?? null)
+      : (best?.grade ?? results?.grade ?? null);
     const attempt: StatAttempt = { exam: evalExam, questionScores: qs, grade };
-    attempts.push(attempt);
-    byStudent.set(String(s.id), {
+    /** Counts the student in everyone's numbers, or in those of a group. */
+    const count = (stand: Stand) => {
+      stand.attempts.push(attempt);
+      if (!marks) {
+        if (grade === null) return;
+        stand.grades.push(grade);
+        stand.graded.push({ id, grade });
+        return;
+      }
+      for (const m of marks) {
+        const set = stand.marks?.find((x) => x.niveau === m.niveau);
+        if (!set) continue;
+        set.attempts.push({ ...attempt, grade: m.grade });
+        if (m.grade === null) continue;
+        set.grades.push(m.grade);
+        set.graded.push({ id, grade: m.grade });
+      }
+    };
+    count(all);
+    byStudent.set(id, {
       exam: evalExam,
       questionScores: qs,
       override,
       results,
       grade,
+      marks,
       attempt: best?.exam ?? null,
       obs: studentObs,
     });
     if (grp) {
-      if (!groupStats.has(grp.id))
-        groupStats.set(grp.id, { group: grp, grades: [], attempts: [], graded: [] });
-      const g = groupStats.get(grp.id)!;
-      if (grade !== null) {
-        g.grades.push(grade);
-        g.graded.push({ id: String(s.id), grade });
-      }
-      g.attempts.push(attempt);
+      if (!groupStats.has(grp.id)) groupStats.set(grp.id, { group: grp, ...newStand() });
+      count(groupStats.get(grp.id)!);
     }
-    countObs(grade);
+    countObs(grade, marks);
   }
 
   return {
@@ -208,9 +300,8 @@ export async function loadExamOverview(
     isSummary,
     students,
     byStudent,
-    grades,
-    graded,
-    attempts,
+    ...all,
+    ...(niveaus && marksOf ? { niveaus, marksOf } : {}),
     groupOf,
     groups: [...groupStats.values()].sort((a, b) => a.group.name.localeCompare(b.group.name)),
     observaties,

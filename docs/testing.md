@@ -99,6 +99,7 @@ Playwright runs with `locale: 'nl-NL'`, `timezoneId: 'Europe/Amsterdam'` and a 1
 `ui/e2e/aria.spec.ts` opens every view of `e2e/views.ts` and compares its accessibility tree
 (roles, names, text, states) with `ui/e2e/aria.spec.ts-snapshots/<view>.aria.yml`: the whole
 page for screens, the top dialog for modals. They replaced the pixel baselines in step 56.
+`ui/e2e/niveaus-aria.spec.ts` does the same for the views with two marks and with Bloom.
 Chromium and WebKit share the files (both gave the same tree for every view).
 
 - A step that changes a view re-records that view only:

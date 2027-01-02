@@ -18,6 +18,7 @@ import {
   type GradeInfo,
   type GridData,
 } from '../../domain/scoregrid';
+import { niveauStijlen } from '../../domain/niveau-stijl';
 import { NIVEAU_NAAM } from '../../domain/norm-keuze';
 import { niveausVan, niveauVan, taxonomieVan } from '../../domain/taxonomie';
 import { examStructureMode, loneQuestionIds } from '../../domain/question-structure';
@@ -90,12 +91,6 @@ export interface GridColumn extends Column {
 
 /** Column widths (board 13); # and Naam stick to the left. */
 const COL_WIDTH = { nr: 72, name: 190, question: 38, spacer: 10, obs: 32 } as const;
-
-/** The colours of OBIT (four) and Bloom (six) by level; the classes are in score-grid.css. */
-const LEVEL_COLOURS: Record<number, readonly string[]> = {
-  4: ['r', 't1', 't2', 'i'],
-  6: ['r', 'bloom2', 't1', 'bloom4', 't2', 'i'],
-};
 
 // A grid cell's text as a number; null when empty or not a number.
 const cellNumber = (v: unknown): number | null => {
@@ -194,9 +189,10 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
   const obsHeader = (o: Observatie, oi: number) =>
     `<span class="hdr-obs" role="img" aria-label="${esc(o.naam ?? '')}" title="${esc(o.naam ?? '')}${oi < 12 ? ` (F${oi + 1})` : ''}">${esc(o.icon ?? '')}</span>`;
   const taxonomie = taxonomieVan(exam);
+  const stijlen = niveauStijlen(taxonomie);
   const niveaus = niveausVan(taxonomie);
   const pctHeader = ({ letter, naam }: { letter: string; naam: string }, k: number) => {
-    const kleur = taxonomie === 'rtti' ? letter.toLowerCase() : LEVEL_COLOURS[niveaus.length]![k]!;
+    const { kleur } = stijlen[k]!;
     const html = `<span class="sc-pct-key sc-pct-key--${kleur}" aria-hidden="true"></span>${letter}%`;
     return taxonomie === 'rtti' ? html : `<span title="${esc(naam)}">${html}</span>`;
   };

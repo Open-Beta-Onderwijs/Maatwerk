@@ -21,17 +21,23 @@ export interface BoxRow {
   labelHtml: string;
   kind: TestKind;
   points: BoxPoint[];
+  /** Which of two marks the row is of: its own colour in place of that of the type. */
+  cijfer?: 'laag' | 'hoog';
+  /** Without points, in place of "Nog geen cijfers". */
+  leeg?: string;
+  /** The next row is the other mark of the same set: no line between the two. */
+  samen?: boolean;
 }
 
 const pct = (g: number) => axisPct(g).toFixed(2);
 
 /** One row; `extra` adds classes (the jaarlaag overview's class rows). */
 export function boxRowHtml(r: BoxRow, extra = ''): string {
-  const cls = extra ? ` ${extra}` : '';
+  const cls = `${r.samen ? ' ov-box__row--samen' : ''}${extra ? ` ${extra}` : ''}`;
   const box = boxStats(r.points.map((p) => p.grade));
   const label = `<div class="ov-box__label">${r.labelHtml}</div>`;
   if (!box) {
-    return `<div class="ov-box__row${cls}">${label}<div class="ov-box__plot"><div class="ov-pass-line" data-left="${pct(PASS)}%"></div></div><span class="ov-box__med">Nog geen cijfers</span></div>`;
+    return `<div class="ov-box__row${cls}">${label}<div class="ov-box__plot"><div class="ov-pass-line" data-left="${pct(PASS)}%"></div></div><span class="ov-box__med">${esc(r.leeg ?? 'Nog geen cijfers')}</span></div>`;
   }
   const range = Math.max(0.4, axisPct(box.max) - axisPct(box.min));
   const iqr = Math.max(0.8, axisPct(box.q3) - axisPct(box.q1));
@@ -43,7 +49,7 @@ export function boxRowHtml(r: BoxRow, extra = ''): string {
     )
     .join('');
   return (
-    `<div class="ov-box__row ${kindClass(r.kind)}${cls}">${label}<div class="ov-box__plot">` +
+    `<div class="ov-box__row ${r.cijfer ? `ov-cijfer--${r.cijfer}` : kindClass(r.kind)}${cls}">${label}<div class="ov-box__plot">` +
     `<div class="ov-pass-line" data-left="${pct(PASS)}%"></div>` +
     `<div class="ov-box__whisker" data-left="${pct(box.min)}%" data-w="${range.toFixed(2)}%"></div>` +
     `<div class="ov-box__cap" data-left="${pct(box.min)}%"></div><div class="ov-box__cap" data-left="${pct(box.max)}%"></div>` +
@@ -53,10 +59,17 @@ export function boxRowHtml(r: BoxRow, extra = ''): string {
   );
 }
 
-export function boxLegendHtml(): string {
+/** `marks`: the two marks by name, the lower first, when the colour tells them apart. */
+export function boxLegendHtml(marks: readonly string[] = []): string {
+  const keys = marks.map(
+    (naam, i) =>
+      `<span><span class="ov-box__key-box ov-cijfer--${i ? 'hoog' : 'laag'}"></span>${esc(naam)}</span>`,
+  );
   return (
     `<div class="ov-box__legend">` +
-    `<span><span class="ov-box__key-box"></span>kwartielen en mediaan (kleur = toetssoort)</span>` +
+    (marks.length
+      ? `${keys.join('')}<span>kwartielen en mediaan</span>`
+      : `<span><span class="ov-box__key-box"></span>kwartielen en mediaan (kleur = toetssoort)</span>`) +
     `<span><span class="ov-box__key-dot"></span>leerling</span>` +
     `<span><span class="ov-box__key-pass"></span>5,5</span></div>`
   );
@@ -69,6 +82,6 @@ export function boxAxisHtml(): string {
 }
 
 /** The legend, a row per set and the 1-10 axis. */
-export function boxplotHtml(rows: BoxRow[]): string {
-  return `${boxLegendHtml()}<div class="ov-box">${rows.map((r) => boxRowHtml(r)).join('')}${boxAxisHtml()}</div>`;
+export function boxplotHtml(rows: BoxRow[], marks?: readonly string[]): string {
+  return `${boxLegendHtml(marks)}<div class="ov-box">${rows.map((r) => boxRowHtml(r)).join('')}${boxAxisHtml()}</div>`;
 }

@@ -7,13 +7,23 @@
 // the toetsoverzicht's colours (`groupColor`). Every number comes from the crate.
 
 import type { Observatie } from '../../domain/types';
+import { formatFixed } from '../../domain/format';
 import { emptyHtml, examBadgeHtml, ovPillHtml } from '../../overview/common';
 import { boxAxisHtml, boxLegendHtml, boxRowHtml } from '../../overview/boxplot';
 import { obsGroupBarsHtml } from '../../overview/obs-bars';
 import { averagesStats, columnStats } from '../../overview/sections';
 import { esc } from '../../utils/html';
+import { inkortbaar } from '../../utils/krap';
 import { groupColor } from '../exam-overview/charts';
-import { failsSummary, obsRows, type GroupModel } from './model';
+import {
+  columnNiveau,
+  failsSummary,
+  isEigen,
+  obsRows,
+  yearAt,
+  yearColumns,
+  type GroupModel,
+} from './model';
 import { examNumber } from '../../domain/exam-info';
 
 export interface ClassSection {
@@ -41,15 +51,29 @@ export function classRowHtml(m: GroupModel, sec: ClassSection, sep: (j: number) 
       fmt,
     ).mean;
   const jaar =
-    `<td class="ov-col-jaar gl-sep gl-class__mean">${ovPillHtml(avg((r) => r.yearAvg, m.formats.r))}</td>` +
+    yearColumns(m)
+      .map((niveau, i) => {
+        const mean = avg((r) => yearAt(r, niveau)?.raw ?? null, m.formats.r);
+        const own = rows.some((r) => isEigen(r, niveau));
+        const pill =
+          own || mean === null
+            ? ovPillHtml(mean)
+            : `<span class="ov-pill gl-pill--ander">${formatFixed(mean)}</span>`;
+        return `<td class="ov-col-jaar${i ? '' : ' gl-sep'} gl-class__mean">${pill}</td>`;
+      })
+      .join('') +
     (m.showSe
       ? `<td class="ov-col-jaar gl-class__mean">${ovPillHtml(avg((r) => r.seAvg, m.formats.se))}</td>`
       : '');
   // "· 22 leerlingen · 2 onvoldoende (9%)" (user, 2026-12-11).
-  const fails = failsSummary(m, sec.rows);
+  const fails = failsSummary(m, sec.rows)
+    .split(' · ')
+    .filter(Boolean)
+    .map((deel) => ` · <span class="gl-class__deel">${inkortbaar(deel)}</span>`)
+    .join('');
   return (
-    `<tr class="gl-class"><th class="gl-class__head" scope="row">${esc(sec.name)} ` +
-    `<span class="ov-section__extra">${esc(sec.docent)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${fails ? ` · ${esc(fails)}` : ''}</span></th>` +
+    `<tr class="gl-class"><th class="gl-class__head${m.niveaus?.length ? ' gl-class__head--twee' : ''}" scope="row"><div data-krap="0">${esc(sec.name)} ` +
+    `<span class="ov-section__extra">${esc(sec.docent)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${fails}</span></div></th>` +
     `${means}${jaar}</tr>`
   );
 }
@@ -80,7 +104,7 @@ export function boxBlocksHtml(
           labelHtml:
             `<button type="button" class="gl-boxblock__toggle" data-action="box-toggle" aria-expanded="false">${CHEVRON}` +
             `${examBadgeHtml(c.original)}<span class="gl-boxblock__title"><span title="${esc(title)}">${esc(title)}</span>` +
-            `<span class="gl-boxblock__sub">alle klassen · ${points(j, everyone).length}</span></span></button>`,
+            `<span class="gl-boxblock__sub">${columnNiveau(m, c) ? `${columnNiveau(m, c)} · ` : ''}alle klassen · ${points(j, everyone).length}</span></span></button>`,
           kind: c.kind,
           points: points(j, everyone),
         },
@@ -95,6 +119,9 @@ export function boxBlocksHtml(
                 `<span>${esc(sec.name)} <span class="gl-boxblock__n">· ${points(j, sec.rows).length}</span></span>`,
               kind: c.kind,
               points: points(j, sec.rows),
+              ...(sec.rows.length && sec.rows.every((i) => m.rows[i]!.cells[j]!.geenCijfer)
+                ? { leeg: `Geen cijfer voor ${m.niveau}` }
+                : {}),
             },
             'gl-boxblock__class',
           ),
@@ -110,32 +137,45 @@ export function boxBlocksHtml(
   );
 }
 
-/** Opens or closes one block, or all of them; the toolbar button follows. */
+const boxBlocks = (pane: HTMLElement) => [
+  ...pane.querySelectorAll<HTMLElement>('[data-box-block]'),
+];
+const isOpen = (block: HTMLElement) => block.classList.contains('gl-boxblock--open');
+
+function setBoxBlock(block: HTMLElement, open: boolean): void {
+  block.classList.toggle('gl-boxblock--open', open);
+  block.querySelector('.gl-boxblock__classes')?.toggleAttribute('hidden', !open);
+  block.querySelector('[data-action="box-toggle"]')?.setAttribute('aria-expanded', String(open));
+}
+
+function syncBoxButton(pane: HTMLElement): void {
+  const all = pane.querySelector<HTMLElement>('[data-action="box-all"]');
+  if (all) all.textContent = boxBlocks(pane).every(isOpen) ? 'Alles inklappen' : 'Alles uitklappen';
+}
+
+/** Which blocks are open now; the answer opens them again in a pane that was drawn again. */
+export function openBoxBlocks(pane: HTMLElement): () => void {
+  const open = boxBlocks(pane).map(isOpen);
+  return () => {
+    if (!open.includes(true)) return;
+    boxBlocks(pane).forEach((b, i) => setBoxBlock(b, open[i] ?? false));
+    syncBoxButton(pane);
+  };
+}
+
+/** Opens or closes one block, or all of them; the toolbar button follows. Once per pane. */
 export function wireBoxBlocks(pane: HTMLElement): void {
-  const blocks = () => [...pane.querySelectorAll<HTMLElement>('[data-box-block]')];
-  const set = (block: HTMLElement, open: boolean) => {
-    block.classList.toggle('gl-boxblock--open', open);
-    block.querySelector('.gl-boxblock__classes')?.toggleAttribute('hidden', !open);
-    block.querySelector('[data-action="box-toggle"]')?.setAttribute('aria-expanded', String(open));
-  };
-  const sync = () => {
-    const all = pane.querySelector<HTMLElement>('[data-action="box-all"]');
-    if (all)
-      all.textContent = blocks().every((b) => b.classList.contains('gl-boxblock--open'))
-        ? 'Alles inklappen'
-        : 'Alles uitklappen';
-  };
   pane.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
     if (!b) return;
     if (b.dataset.action === 'box-toggle') {
       const block = b.closest<HTMLElement>('[data-box-block]');
-      if (block) set(block, !block.classList.contains('gl-boxblock--open'));
+      if (block) setBoxBlock(block, !isOpen(block));
     } else if (b.dataset.action === 'box-all') {
-      const open = !blocks().every((x) => x.classList.contains('gl-boxblock--open'));
-      blocks().forEach((x) => set(x, open));
+      const open = !boxBlocks(pane).every(isOpen);
+      boxBlocks(pane).forEach((x) => setBoxBlock(x, open));
     } else return;
-    sync();
+    syncBoxButton(pane);
   });
 }
 

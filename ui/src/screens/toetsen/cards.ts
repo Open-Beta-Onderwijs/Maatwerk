@@ -14,10 +14,9 @@ import { testKind, testKindLabel } from '../../domain/test-type';
 import { testBadgeHtml } from '../../components/test-badge';
 import type { Exam } from '../../domain/types';
 import { ICONS } from '../../utils/icons';
+import { histHtml } from '../cards/card-html';
 import { miniHistHtml } from '../cards/mini-hist';
 import { cardLine1, cardRtti, miniHistogram } from './card-model';
-
-export { miniHistHtml } from '../cards/mini-hist';
 
 /** Which card a ⋮ menu belongs to: no resits, the Verzamelkaart of a stack, or one attempt. */
 export type CardKind = 'solo' | 'summary' | 'attempt';
@@ -93,7 +92,7 @@ function examCardHtml(
     .map((a) => `<span class="presence-badges" data-presence-exam="${esc(a.id)}"></span>`)
     .join('');
   return `
-    <article class="tcard tcard--link${diagnostic ? ' tcard--diagnostic' : ''}${isPo(e) ? ' tcard--po' : ''}" data-exam-card="${esc(e.id)}" data-kind="${kind}">
+    <article class="tcard tcard--link${diagnostic ? ' tcard--diagnostic' : ''}${isPo(e) ? ' tcard--po' : ''}" data-exam-card="${esc(e.id)}" data-kind="${kind}" data-krap-ruimte>
       <div class="tcard-head">
         ${badge(e)}
         ${title(e, kind, (kind === 'attempt' ? original.title : e.title) ?? '')}
@@ -110,13 +109,13 @@ function examCardHtml(
               ? `<div class="tcard-line tcard-rtti" title="${esc(rtti.title)}">${rtti.parts
                   .map(
                     (p, i) =>
-                      `${i ? '<span class="tcard-sep" aria-hidden="true">·</span>' : ''}<b class="rtti-${p.cat.toLowerCase()}">${p.cat}</b> ${esc(p.text)}`,
+                      `${i ? '<span class="tcard-sep" aria-hidden="true">·</span>' : ''}<b class="rtti-${p.kleur}">${p.cat}</b> ${esc(p.text)}`,
                   )
                   .join('')}</div>`
               : ''
           }
         </div>
-        <div class="tcard-hist" role="img" aria-label="Cijferverdeling" data-hist>${miniHistHtml(hist.bars, hist.passPct)}</div>
+        <div class="tcard-dist" data-hist>${histHtml(miniHistHtml(hist.bars, hist.passPct), 'Cijferverdeling')}</div>
       </div>
       <div class="tcard-foot">
         <div class="tcard-count">

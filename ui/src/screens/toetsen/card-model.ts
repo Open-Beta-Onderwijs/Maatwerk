@@ -6,25 +6,24 @@
 
 import { compareNames } from '../../domain/ids';
 import { pointTotals } from '../../domain/exam-info';
+import { niveauStijlen } from '../../domain/niveau-stijl';
+import { taxonomieVan } from '../../domain/taxonomie';
 import { isFail } from '../../domain/core';
 import { examFailCountText, formatFixed, formatNumber } from '../../domain/format';
-import type { RttiCategory } from '../../domain/grades';
 import { isPo, rubricOf } from '../../domain/po';
 import { checkRubric } from '../../domain/rubric';
 import { isTotalExam } from '../../domain/total-exam';
-import { histogram, stats, type Histogram, type Stats } from '../../domain/statistics';
+import {
+  histogram,
+  rapportNiveaus,
+  stats,
+  type Histogram,
+  type Stats,
+} from '../../domain/statistics';
 import { miniBars, type MiniBar } from '../cards/mini-hist';
 
 export { MINI_HIST_H, type MiniBar } from '../cards/mini-hist';
-import type { Exam, Observatie } from '../../domain/types';
-
-const RTTI: readonly RttiCategory[] = ['R', 'T1', 'T2', 'I'];
-const RTTI_NAME: Record<RttiCategory, string> = {
-  R: 'reproductie',
-  T1: 'training',
-  T2: 'transfer',
-  I: 'inzicht',
-};
+import type { Exam, Niveau, Observatie } from '../../domain/types';
 
 const punten = (n: number) => `${formatNumber(n)} ${n === 1 ? 'punt' : 'punten'}`;
 
@@ -52,20 +51,28 @@ export function cardLine1(e: Exam): string {
   return parts.join(' · ');
 }
 
-export interface RttiPart {
-  cat: RttiCategory;
+interface RttiPart {
+  /** The letter of the level. */
+  cat: string;
+  kleur: string;
   /** "12p" */
   text: string;
 }
 
-/** Line 2: the points per RTTI category; null for a PO (rubrics can have many categories). */
+/** Line 2: the points per level of the taxonomie; null for a PO (rubrics can have many categories) and for Geen. */
 export function cardRtti(e: Exam): { parts: RttiPart[]; title: string } | null {
   // No RTTI line for a PO or an "alleen puntentotaal" exam (decision 99).
   if (isPo(e) || isTotalExam(e)) return null;
-  const t = pointTotals(e.questions ?? []);
+  const niveaus = niveauStijlen(taxonomieVan(e));
+  if (!niveaus.length) return null;
+  const max = new Map(rapportNiveaus(e, {}).map((n) => [n.niveau, n.max]));
+  const punt = (letter: string) => max.get(letter) ?? 0;
   return {
-    parts: RTTI.map((cat) => ({ cat, text: `${formatNumber(t.byRtti[cat])}p` })),
-    title: RTTI.map((c) => `${c} (${RTTI_NAME[c]}): ${punten(t.byRtti[c])}`).join('\n'),
+    parts: niveaus.map(({ letter, kleur }) => ({
+      ...{ cat: letter, kleur },
+      text: `${formatNumber(punt(letter))}p`,
+    })),
+    title: niveaus.map((n) => `${n.letter} (${n.naam}): ${punten(punt(n.letter))}`).join('\n'),
   };
 }
 
@@ -105,15 +112,21 @@ export function topObservaties(
     }));
 }
 
-/** The numbers behind a card, read from the score files. */
-export interface CardNumbers {
+/** The grades of a card, or of one of its two marks. */
+export interface CardGrades {
   /** The grades that count (a Verzamelkaart: the best attempt per student). */
   grades: number[];
   /** The core's statistics and mini histogram of those grades, when it sent them (review 38 n4). */
   stats?: Stats | null;
   histogram?: Histogram;
+}
+
+/** The numbers behind a card, read from the score files. */
+export interface CardNumbers extends CardGrades {
   /** Observatie id -> number of students. */
   obs: Map<string, number>;
+  /** For a toets with two marks: those of each, the lower first. */
+  perNiveau?: readonly (CardGrades & { niveau: Niveau })[];
 }
 
 export interface CardSummary {
@@ -127,7 +140,7 @@ export interface CardSummary {
 }
 
 /** The bottom of a card: the student count and the average block. */
-export function cardSummary(numbers: CardNumbers, best: boolean): CardSummary {
+export function cardSummary(numbers: CardGrades, best: boolean): CardSummary {
   const st = numbers.stats !== undefined ? numbers.stats : stats(numbers.grades);
   const n = st?.n ?? 0;
   const count = `${n} ${n === 1 ? 'leerling' : 'leerlingen'}`;

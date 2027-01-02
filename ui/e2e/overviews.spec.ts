@@ -26,7 +26,7 @@ test.describe('group overview (board 45)', () => {
       'Resultaten',
       'Cijferverdeling',
       'Boxplot',
-      'RTTI-analyse',
+      'Niveau-analyse',
       'Observaties',
     ]);
     const columns = await d.locator('.gl-table thead th.gl-col:not(.gl-col--jaar)').count();

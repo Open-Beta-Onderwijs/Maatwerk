@@ -283,6 +283,84 @@
   }
 }
 
+/* Two averages, havo and vwo (M6 decision 63, board 165): bars, average, arrow and the small line fade
+   together, on the same clock. The still layer is what a screen reader reads, and what reduced motion
+   shows: a line per level. */
+.s-swap {
+  position: relative;
+  display: grid;
+  justify-items: end;
+}
+.s-swap > span {
+  grid-area: 1 / 1;
+}
+.s-swap-a,
+.s-swap-b {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: opacity 0.7s ease-in-out;
+}
+.s-swap-b,
+:root[data-card-swap='b'] .s-swap-a {
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-card-swap='b'] .s-swap-b {
+  opacity: 1;
+  pointer-events: auto;
+}
+.s-swap-still {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  align-items: center;
+  gap: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.s-swap__regel {
+  display: contents;
+}
+.s-swap__regel .s-card__avg {
+  justify-content: flex-end;
+}
+.s-swap__regel .s-card__avg-value {
+  font-size: 15px;
+  line-height: 20px;
+}
+.kaart-niveau {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .s-swap > .s-swap-still {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-swap > .s-swap-a,
+  .s-swap > .s-swap-b {
+    display: none;
+  }
+}
+
+.g-swap-still b:not(.kaart-niveau) {
+  font-size: 15px;
+}
+
+/* A line on a card with the onvoldoendes: krap.ts shortens it when it is wider than this. */
+.kaart-regel {
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 /* ── Trend arrow (F-08, spec 2.4) ─────────────────────────────────────────── */
 .trend-arrow {
   flex: none;
@@ -309,7 +387,7 @@
 .card.g-card {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) fit-content(60%);
   grid-template-areas:
     'head head'
     'names dist'
@@ -405,6 +483,7 @@
 }
 .g-card__grades {
   grid-area: grades;
+  min-width: 0;
   align-self: end;
   display: flex;
   flex-direction: column;
@@ -475,6 +554,8 @@
 .g-swap {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, max-content);
+  max-width: 100%;
   justify-items: end;
 }
 .g-swap > span {
@@ -482,7 +563,11 @@
 }
 .g-card__grades .g-swap-a,
 .g-card__grades .g-swap-b,
-.g-card__grades .g-swap-still {
+.g-card__grades .g-swap-still,
+.tcard-avg .g-swap-a,
+.tcard-avg .g-swap-b,
+.tcard-avg .g-swap-still {
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-end;

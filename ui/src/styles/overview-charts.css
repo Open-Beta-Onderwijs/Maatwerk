@@ -55,6 +55,23 @@
   min-width: 0;
   white-space: nowrap;
 }
+/* Two marks side by side in one card (M6.4, board 162 A). */
+.ov-duo {
+  display: flex;
+  gap: 28px;
+}
+.ov-duo__deel {
+  flex: 1;
+  min-width: 0;
+}
+.ov-duo__naam {
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Eighteen bars in half the width: every other axis label. */
+.ov-duo--krap .ov-hist__labels > span:nth-child(even) {
+  visibility: hidden;
+}
 .ov-step {
   display: flex;
   align-items: center;
@@ -111,6 +128,9 @@
   height: 64px;
   border-bottom: 1px solid var(--line);
 }
+.ov-box__row--samen {
+  border-bottom-color: transparent;
+}
 .ov-box__label {
   display: flex;
   flex: none;
@@ -124,6 +144,21 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Which of two marks, and how many students have it: at the right of the label. */
+.ov-box__label > .ov-box__cijfer {
+  flex: none;
+  margin-left: auto;
+}
+.ov-cijfer--laag {
+  --k: var(--accent);
+}
+.ov-cijfer--hoog {
+  --k: var(--anti);
+}
+.ov-box__key-box[class*='ov-cijfer'] {
+  border-color: var(--k);
+  background: color-mix(in srgb, var(--k) 15%, transparent);
 }
 .ov-box__plot {
   position: relative;
@@ -210,6 +245,12 @@ html[data-theme='dark'] .ov-box__box {
 .ov-rtti--i {
   background: var(--rtti-i);
 }
+.ov-rtti--bloom2 {
+  background: var(--bloom-2);
+}
+.ov-rtti--bloom4 {
+  background: var(--bloom-4);
+}
 .ov-rtti-legend {
   display: flex;
   flex-wrap: wrap;
@@ -274,6 +315,12 @@ html[data-theme='dark'] .ov-box__box {
 .ov-rline__value--i {
   fill: var(--rtti-i-text);
 }
+.ov-rline__value--bloom2 {
+  fill: var(--bloom-2-text);
+}
+.ov-rline__value--bloom4 {
+  fill: var(--bloom-4-text);
+}
 .ov-rline__codes {
   position: absolute;
   right: 0;
@@ -325,6 +372,28 @@ html[data-theme='dark'] .ov-box__box {
   font-size: 12px;
   font-weight: 700;
   text-align: center;
+}
+
+/* Six levels (Bloom): three cards still fit on a line. */
+.ov-rcard--zes .ov-rcard__bars,
+.ov-rcard--zes .ov-rcard__keys {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding-right: 4px;
+  padding-left: 4px;
+}
+.ov-rcard--zes .ov-rcard__v {
+  font-size: 12px;
+}
+
+/* ── Which mark, which taxonomie (M6.4) ────────────────────────────────────── */
+.ov-wissel {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* ── Observatie bars ───────────────────────────────────────────────────────── */

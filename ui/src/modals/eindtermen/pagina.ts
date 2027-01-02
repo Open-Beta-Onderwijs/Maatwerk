@@ -47,23 +47,37 @@ export const magOpslaan = (wat = 'eindtermen'): Promise<boolean> =>
   vraagVoor15(`Er zijn op school nog geen ${wat} opgeslagen.`);
 
 /** The same for a toets with something new; `aanleiding` is the sentence that says what. */
-export async function vraagVoor15(aanleiding: string): Promise<boolean> {
+export const vraagVoor15 = (aanleiding: string): Promise<boolean> => vraagVersie('1.5', aanleiding);
+
+/** For what 1.5 does not know (M6 decision 70); `gevolg`: what it shows of this toets from then on. */
+export const vraagVoor16 = (aanleiding: string, gevolg: string): Promise<boolean> =>
+  vraagVersie('1.6', aanleiding, gevolg);
+
+async function vraagVersie(
+  versie: '1.5' | '1.6',
+  aanleiding: string,
+  gevolg = '',
+): Promise<boolean> {
   // The demo has no colleagues and no other version.
   if (__MAATWERK_DEMO__) return true;
   // An unreadable `school.json` asks too: better once too often.
-  if (!(await Store.eersteEindtermen().catch(() => true))) return true;
+  if (!(await Store.eersteVoorVersie(`${versie}.0`).catch(() => true))) return true;
   return confirmDialog(
     `${aanleiding} Zodra je dit opslaat, kan iedereen met ` +
       'een oudere versie van Maatwerk alleen nog lezen. Dat geldt voor de hele school, ook voor andere secties.',
     {
-      title: 'Heeft iedereen Maatwerk 1.5?',
+      title: `Heeft iedereen Maatwerk ${versie}?`,
       okLabel: 'Toch opslaan',
       focus: 'cancel',
       detailsHtml:
         '<ul class="et-waarschuwing">' +
         '<li>Zij kunnen dan geen scores, toetsen en opdrachten meer opslaan.</li>' +
+        (gevolg ? `<li>${gevolg}</li>` : '') +
         '<li>Je kunt dit niet terugdraaien.</li>' +
-        '<li>Installeer daarom eerst Maatwerk 1.5 op elke computer. Weet je het niet zeker? Vraag het de beheerder.</li>' +
+        `<li>Installeer daarom eerst Maatwerk ${versie} op elke computer. Weet je het niet zeker? Vraag het de beheerder.</li>` +
+        (gevolg
+          ? '<li>Wil je nog wachten? Annuleer en kies RTTI, N-term en Eén cijfer.</li>'
+          : '') +
         '</ul>',
     },
   );

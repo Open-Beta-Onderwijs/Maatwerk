@@ -1,0 +1,19 @@
+- dialog "Klas 1":
+  - banner:
+    - heading "Klas 1" [level=2]
+    - text: Havo, Vwo
+    - paragraph: Docent van Natuur · 3 leerlingen · 0 onvoldoende (0%)
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot"
+      - tab "Niveau-analyse" [selected]
+      - tab "Observaties"
+  - tabpanel:
+    - heading "Bloom-verloop over het jaar" [level=3]
+    - text: O onthouden B begrijpen T toepassen A analyseren E evalueren C creëren
+    - img "Bloom-verloop over het schooljaar": /0% \d+% \d+% \d+% \d+% O \d+% C \d+%/
+    - text: HV303 HV303 Lege toets
+    - 'img /Bloom Lege toets: O \d+%, B NVT, T NVT, A NVT, E NVT, C \d+%/': /\d+% NVT NVT NVT NVT \d+%/
+    - text: O B T A E C

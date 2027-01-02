@@ -8,10 +8,10 @@ import type { Exam } from '../domain/types';
 import { cutLine, rttiLineHtml, rttiLineModel } from './rtti-line';
 
 it.each([
-  ['a few toetsen', 4, 1000],
-  ['many toetsen', 18, 1100],
-  ['many toetsen in a small window', 14, 800],
-])('draws no line through a percentage: %s (M5 decision 200)', (_, n, width) => {
+  ['a few toetsen', 4, 1000, 4],
+  ['many toetsen', 18, 1100, 4],
+  ['many toetsen in a small window', 14, 800, 2],
+])('draws no line through a percentage: %s (M5 decision 200)', (_, n, width, whole) => {
   const points = Array.from({ length: n }, (__, i) => ({
     exam: { id: `t${i}`, volgnummer: 301 + i, questions: [] } as unknown as Exam,
     pcts: [79, 75 + ((i * 7) % 9), 50, 30 + ((i * 13) % 30)],
@@ -22,7 +22,8 @@ it.each([
   const svg = new DOMParser().parseFromString(html, 'text/html');
   const texts = [...svg.querySelectorAll('.ov-rline__value')].map((t) => {
     const [x, y] = [Number(t.getAttribute('x')), Number(t.getAttribute('y'))];
-    return { x0: x, x1: x + 22, y0: y - 8, y1: y };
+    const letter = { R: 11, I: 7 }[t.textContent!.charAt(0)] ?? 16;
+    return { x0: x, x1: x + letter + 22, y0: y - 8, y1: y };
   });
   expect(texts).toHaveLength(4 * n);
   const ends = [...svg.querySelectorAll('[stroke-dasharray]')].flatMap((line) =>
@@ -31,9 +32,9 @@ it.each([
       .filter(Boolean)
       .map((piece) => piece.split('L').map((p) => p.split(',').map(Number))),
   );
-  // Still a line between every two toetsen, in every category (from about 40 px apart: closer than
-  // that a percentage takes the whole room between two dots).
-  expect(ends.length).toBeGreaterThanOrEqual(4 * (n - 1));
+  // Still a line between every two toetsen, in every category. From about 54 px apart: closer than
+  // that "T1 75%" takes the whole room between two dots (M6 decision 97), and only R and I have one.
+  expect(ends.length).toBeGreaterThanOrEqual(whole * (n - 1));
   const through = ends.filter(([a, b]) =>
     Array.from({ length: 101 }, (__, k) => k / 100).some((k) => {
       const x = a![0]! + k * (b![0]! - a![0]!);

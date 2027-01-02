@@ -204,6 +204,10 @@ Text (letters, percentages) uses `--rtti-*-text` (decision 234): light `#307E3D 
 except T1 and T2 in the light theme (the user prefers the fill colour). On the band of the
 RTTI-verloop (3.10) they stay under it: the user keeps the visible band.
 
+**Other taxonomieën (M6.4, M6 decision 53):** OBIT has the same four colours, from low to high. Bloom has six: O
+as R, B `#1F9E93` (`--bloom-2`), T as T1, A `#7A62C9` (`--bloom-4`), E as T2, C as I. Text: light `#197D74` and
+`#6F56C2`, dark `#1F9E93` and `#9580D8`, all at least 4.5:1. One list for the code: `ui/src/domain/niveau-stijl.ts`.
+
 **Names (user, 2026-11-14, F-26):** R = reproductie, T1 = training, T2 = transfer, I = inzicht,
 everywhere in the UI (legends, tooltips, headings, help text), as the rapport already does
 (`rapport.typ`). Never "toepassen bekend" / "toepassen nieuw".
@@ -389,8 +393,17 @@ HTML/CSS; the app may use Chart.js where it gives the same result.
   (5 5, 75% opacity) that stop at every percentage in their way (M6.1), a dot per value and **its percentage always shown** in the text shade (2.6),
   right of the dot. Per test the four labels are sorted and pushed apart to at least 14 px (the
   stack moves up if it would cross the axis). Legend with the names of 2.6. The current test
-  gets an accent-tint band where the chart sits in that test's overview.
-- **RTTI card:** badge and title, four bars (2.6) with the percentage above, R/T1/T2/I below.
+  gets an accent-tint band where the chart sits in that test's overview. One graph has the levels of one
+  taxonomie, all of them (M6 decisions 53 and 62); its letter stands before every percentage ("T1 75%",
+  M6 decision 97).
+- **RTTI card:** badge and title, four bars (2.6) with the percentage above, R/T1/T2/I below. With OBIT or Bloom its own
+  letters; the six bars of Bloom are narrower.
+- **The line with the onvoldoendes** (M6 decisions 97 and 98), in the overviews and on the cards: "onvoldoende(s)" in full
+  when the line fits on one row, else "onv.", else also "h" and "v" for havo and vwo. It goes by the real width of the line, and lines that
+  belong together (two marks in one card) take the same step. The full word stays for a screen reader and as tooltip. Code: `ui/src/utils/krap.ts`.
+- **Switches** (M6.4): "Havo | Vwo" where one of two marks is shown, and "Bloom (5) | RTTI (2)" where a view has
+  toetsen of more taxonomieën, with the number of toetsen and what the sectie has "voorop" first. The segmented
+  control; absent with one thing to choose.
 - **Observatie bars:** a row per observatie: icon, name, bar, "n (p%)"; alphabetical unless
   grouped by category.
 - **Grade tooltip:** hovering a grade or score cell shows a tooltip under the cell (aligned left
@@ -459,6 +472,9 @@ group on the second row (80 below 1100 px), no line between Gast and Beheer.
 - **Years 4–6** (on the vmbo from klas 3, by the schoolsoort of the student; with havo in it as havo; M5 decision 176): the small line alternates between "laatste X,X" and "SE X,X": each visible
   ~3.8 s, 0.7 s cross-fade, cycle 9 s, all cards in sync. Hover shows both (`title`). Under
   reduced motion show "laatste X,X · SE X,X" on one line.
+- **Two averages** (M6.4, board 165, M6 decision 63): bars, average, arrow and small line fade together between havo and vwo,
+  on the same clock; the small line is "havo · laatste 4,9" (the level in accent text, 12/600), with "· SE 6,1" in years 4–6. Under
+  reduced motion a line per level: "havo ↘ 6,7 laatste 4,9". A card that shows the same for both stands still.
 - No grades yet: "Nog geen cijfers" (italic, muted).
 - **Admin** keeps the plain list (no grades), restyled with the new tokens.
 
@@ -471,6 +487,11 @@ group on the second row (80 below 1100 px), no line between Gast and Beheer.
     colour from 20%);
   - upper school, as on the student cards, by the schoolsoorten of the class (**variant B**): "SE 6,2 ± 1,3 · R 6,6 ± 1,5" on one line, then the
     onvoldoende line.
+  - two averages (M6.4, board 165): the distribution, the average and the line "havo · 2 onvoldoende (14%)" fade between
+    havo and vwo, on the clock of the SE; an SE average stands beside both. Under reduced motion a line per level, without the
+    distribution. The verzamelkaart does the same.
+  - the onvoldoende line is as long as the card allows (M6 decision 98): in full, "onv.", then also "h" and "v"; both levels in
+    the same form.
 - No trend per group.
 
 ### 4.5 Group overview modal (F-10, board 45)
@@ -493,12 +514,23 @@ lazy-loaded with placeholders (3.4):
 2. **Cijferverdeling:** a card per test, three per row: badge and title, "gem. ... onvoldoende" on
    its own line, histogram with 1 point (3.10).
 3. **Boxplot:** a row per test in its type colour, students as dots (3.10).
-4. **RTTI-analyse:** RTTI-verloop over the year (3.10), then an RTTI card per test (PO's
+4. **Niveau-analyse** (until 1.5 RTTI-analyse): RTTI-verloop over the year (3.10), then an RTTI card per test (PO's
    skipped), two per row.
 5. **Observaties:** table: observatie (alphabetical; icon and name) × test and PO badges; cell
    "n (p%)" (students, percentage of the group) with an accent tint by intensity; empty when the
    observatie's toetstype does not fit the test; "—" for none. Last column Totaal: times given
    this year. PO observaties count every member of the projectgroep.
+
+**Two levels and other taxonomieën** (M6.4, board 161 C, M6 decisions 50 to 54, 62, 78 and 81 to 84), also in the jaarlaag
+overview. Only for classes of two levels with a toets with two marks; else nothing differs.
+
+- "Cijfers Havo | Vwo" in the header, at first on havo, on the tabs Resultaten, Cijferverdeling and Boxplot. The cijfers, the trend
+  arrow and the graphs are of that level; the name of it stands under the badge, or after the title. A refresh keeps it.
+- JAAR always has both averages, "gem." above "Havo" and "Vwo"; the line under the name has the onvoldoendes of both.
+- A mark that a student does not get is an empty cell in `--surface-2` with the reason as tooltip. The one average of a havo student
+  in a jaarlaag of havo and vwo counts in both columns (decision 84); in the one of vwo it is muted, with a tooltip.
+- The levels and the observaties are of the attempt of the highest mark (decision 78).
+- Niveau-analyse: with toetsen of more taxonomieën the switch of 3.10; the note says where the others are, and which toetsen have none.
 
 ### 4.6 Exam overview modal (F-11, board 46)
 
@@ -540,6 +572,24 @@ cijfers, Vraaganalyse, RTTI-analyse, Onderwerpen, Observaties.
    observatie (three per row) with a vertical histogram of the six grade groups, counts above,
    one shared scale; colours: the bar colour (2.3) halfway each group, below 4 `#C62828`.
 
+**Two marks and other taxonomieën** (M6.4, board 162 A, M6 decisions 50 to 53, 62 and 83). Every number of a mark
+counts only the students who get that mark.
+
+- The summary line has both: "14 leerlingen · havo ● 6,5 ± 0,9 · 0 onvoldoendes (0%) · vwo ● …".
+- Resultaten: a column per mark, "Cijfer" small above "Havo" and "Vwo"; a mark that a student does not get is an empty cell in
+  `--surface-2` with the reason as tooltip; the onvoldoendes per mark in the heading of a group. The level columns are those of the
+  taxonomie, none for Geen.
+- Cijferverdeling: a card with two histograms side by side, one Stapgrootte for both (at 0,5 every other axis label). A group with
+  one mark takes half a row.
+- Boxplot: a row per mark, havo in `--accent` and vwo in `--anti`, without a line between the two.
+- Vraaganalyse: the colour is the level in the taxonomie of the toets; with Geen every bar in `--accent`, without a legend.
+- The tab is named after the taxonomie ("Bloom-analyse") and absent with Geen. The verloop has only the toetsen of that
+  taxonomie and says how many others there are. Six levels: three cards per row.
+- "… per cijfergroep", here and in Observaties, has its own switch "Ingedeeld op het cijfer: Havo | Vwo", at first on havo (M6 decision 99). A
+  background refresh keeps it, and the Stapgrootte.
+- Verzameloverzicht: per mark the attempt that counts for it, each with its own resit dot; Totaal, the levels and the observaties are
+  of the attempt of the highest mark (decision 78).
+
 **Verzameloverzicht** (best attempt over the original and its resits): the same modal; Cijfer
 shows the resit dot directly right of the grade, an empty column keeps space before the
 observatie icons; Vraaganalyse, RTTI-analyse and Onderwerpen are disabled with the existing
@@ -558,21 +608,24 @@ Cards since step 33 (user, 2026-11-17); the list design of step 20 is replaced.
   to its left.
 - **Card** (fixed height, 214 px in the mock; radius 12):
   - top: badge (2.5), title (15/650, accent text; diagnostic grey italic), ⋮. A click on the card
-    opens the overview; "Overzicht openen" moves into the ⋮ menu.
+    opens the overview; "Overzicht openen" moves into the ⋮ menu. Until M6.5 "Rapport genereren" is disabled for a toets with
+    two marks, another cijferbepaling or another taxonomie, with the reason as tooltip.
   - middle left: kind pill ("Toets", "Praktische opdracht", "SE-toets", "SE praktische opdracht",
     "Diagnostisch"; an attempt adds its label pill and the lock pill); line 1 "48 punten · weging
     rapport 2 · SE 10" (no SE part without SE weging; diagnostic: "30 punten · telt niet mee");
     line 2 the points per RTTI category "R 12p · T1 14p · T2 13p · I 9p" (a category without
     points shows "0p" too, so the four always line up; step 53, review 33 n7), the letters in the RTTI
     colours (2.6), the names in the tooltip. A PO has no line 2 (rubrics can have many
-    categories).
+    categories). Another taxonomie has its own letters and colours, and Geen has no line 2 (M6.4).
   - middle right: a mini histogram (104 × 46) against the right edge, centred vertically between
     the top row and the bottom block: the bins of 3.10 with step 1, grade colours, the dashed 5,5
     line, the count per bin in the tooltip.
   - bottom left: "<n> leerlingen" (a Verzamelkaart: "beste poging · <n> leerlingen") and under it
     the three most given observaties (icon and count; tooltip with the name).
   - bottom right: the average ± SD (average 20 px in its grade colour) and under it
-    "<p>% onvoldoende".
+    "<n> onvoldoendes (<p>%)", shortened as on the Groepen cards (4.4).
+  - two marks (M6.4, board 165): the histogram, the average block and, when it differs, the count fade between havo and vwo, as
+    on the Groepen cards. A mark that nobody has is left out.
 - **Attempts (stack):** a test with resits is a stack with the Verzamelkaart on top (its numbers
   over the best attempt per student).
   - Closed (default; open or closed remembered per session): the attempt cards, the same size as
@@ -762,7 +815,6 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
   - Two marks: a column per mark, "Cijfer" small above "Havo" or "Vwo", for the marks that the students of that groep have. A student without
     that mark has an empty grey cell with a tooltip. The groep heading counts per mark: "havo: 0 onvoldoendes (0%) · vwo: 1 onvoldoende (17%)".
   - The level columns are those of the taxonomie: four for RTTI and OBIT, six for Bloom, none for Geen.
-  - Until the choices open (M6 decision 66) such a norm is shown faded and cannot be changed; scores and overwritten grades can.
 - **A student in two groepen of the toets** (M6 decision 90) has a row in both; the two always show the same.
 
 ### 4.11 Toets modals
@@ -776,8 +828,6 @@ with tabs; the footer has the totals on every tab: "12 vragen · 41 punten · R:
     one choice); Schoolsoort, Jaarlaag, Vak and Periode with the label left; a line; Weging, Weging SE, Taxonomie;
     the norm block (below); Nummering van de vragen, with Puntentotaal next to it at "Alleen totaal". Weging SE only with
     PTA; Diagnostisch sets Weging to 0 (off) and shows a grey note with the diagnostic badge.
-  - OBIT, Bloom, Geen, the other cijferbepalingen and two marks are greyed, with the tooltip "Komt in een volgende versie", until M6.4
-    (M6 decision 66). They store nothing.
   - Step 2 starts with one opgave and one vraag. There is no Aantal vragen.
   - Something missing: a message, and the focus on the field.
 - **Toets bewerken:** title with badge, "Toets bewerken · Jaarlaag 5 · Gymnasium · 2026-2027". Tabs Gegevens en groepen, Vragen,
@@ -965,6 +1015,15 @@ periode last, as in the tab Toetsen (M5 decision 160), and a herkansing or inhaa
 2. **Analyse:** "RTTI-scores per toets" (school-year toggle and Examendossier): an RTTI card per
    test (PO's left out, with a note) and a "Gemiddeld <jaar>" card with an accent border;
    "Observaties per schooljaar": table observatie × schooljaar with heat cells "n×" and Totaal.
+   **Two marks and other taxonomieën** (M6.4, board 163 A, M6 decisions 53, 62, 78, 80, 83, 84), only for a student who has them:
+   - Cijferverloop: two bars for a toets with two marks, the lower level light (33% of the type colour, a border in it), the higher one full; the
+     grade above each, "havo" and "vwo" below ("h" and "v" when the toetsen stand close together), a line in the legend. A herkansing can count for one
+     of the two: the tooltip says which poging. The class of each school year decides the marks, so a student who left a mixed class
+     has two bars in that year and one in the next.
+   - Toetsgemiddelde: a row per mark ("· havo"), next to the average of that mark. Per jaar: a row per average; in the jaarlaag someone
+     with two averages counts with the one of the row. The line under the name ends with "gemiddeld havo 6,8 · vwo 5,9".
+   - Analyse: the heading has the name of the taxonomie; with more than one the switch of 3.10, with "Het gemiddelde telt alleen de toetsen met deze
+     taxonomie.".
 3. **Onderwerpen** (M5.10, board 145 A): one card with a toggle, the school year of the profile (first),
    Onderbouw, Bovenbouw (split as in the Cijferverloop) or SE (all years; M5 decision 166), and a line "Verdeelde punten · 4 toetsen uit 2 schooljaren ·
    beste poging, zonder diagnostische toetsen" (or "Volle punten", as the sectie chose). A copied onderwerp has the name of the
@@ -1126,6 +1185,9 @@ onderwerpen laden…" (only with suggestions). Every change saves at once.
 - "Onderwerp wijzigen": Naam, Staat onder and, for an own domein, "Bereidt voor op" (optional).
 - "Heeft iedereen Maatwerk 1.5?": before the save that makes older apps read-only for the whole school (M5 decision 107).
   Annuleren has the focus and writes nothing.
+- "Heeft iedereen Maatwerk 1.6?": the same before the first save of a toets with another taxonomie or cijferbepaling, or with two marks (M6
+  decisions 70 and 87). It also says what an older app shows of this toets, and how to wait. Annuleren has the focus and writes nothing. Never both
+  questions at one save; never in the demo.
 - Verwijderen says what happens: in use, to the archive; else deleted.
 
 With two programmes side by side the choices of a place name the programme and its klassen.

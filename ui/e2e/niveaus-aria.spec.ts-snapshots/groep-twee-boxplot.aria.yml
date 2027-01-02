@@ -1,0 +1,17 @@
+- dialog "Klas 1":
+  - banner:
+    - heading "Klas 1" [level=2]
+    - text: Havo, Vwo
+    - paragraph: "/Docent van Natuur · 3 leerlingen · havo: 0 onvoldoende \\(0%\\) · vwo: 1 onvoldoende \\(\\d+%\\)/"
+    - text: Cijfers
+    - group "Welk cijfer":
+      - button "Havo" [pressed]
+      - button "Vwo"
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot" [selected]
+      - tab "Niveau-analyse"
+      - tab "Observaties"
+  - tabpanel: /kwartielen en mediaan \(kleur = toetssoort\) leerling \d+,\d+ HV303 Lege toets · havo mediaan \d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/

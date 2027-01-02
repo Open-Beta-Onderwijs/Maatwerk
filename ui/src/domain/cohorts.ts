@@ -8,10 +8,12 @@
 // come from the crate (`cohortCardNumbers`).
 
 import { isUpperSchool, type GroupCardNumbers } from './cards';
-import { numbersInVak, type VakNumbers } from './numbers';
+import { atNiveau } from './cijfer-niveaus';
+import { numbersInVak, type Shown, type VakNumbers } from './numbers';
 import { classVak, groupPlace, placeHeading, placeKey } from './category-sections';
 import { vakkenOf } from './vakken';
 import { SCHOOLSOORTEN } from './schoolsoort';
+import type { Niveau } from './types';
 import { histogramOfAverages, statsOfAverages } from './statistics';
 
 export interface CohortGroup {
@@ -155,7 +157,8 @@ export function arrangeCards<G extends CohortGroup>(
  * The card's numbers (decisions 21, 92, 161; M3 decision 53): mean, SD, % onvoldoende and the
  * distribution of the shown year averages of the cohort's students together, each over the vak of
  * their own class, by the crate's `statsOfAverages` and `histogramOfAverages` (as the core does per
- * group). Upper school: the SE averages too.
+ * group). Upper school: the SE averages too. Classes with two averages: both, over every student, one
+ * with a single average in both (M6 decision 84).
  */
 export function cohortCardNumbers(cohort: Cohort, numbers: VakNumbers): GroupCardNumbers {
   const own = [...classOfStudents(cohort.groups)];
@@ -163,16 +166,32 @@ export function cohortCardNumbers(cohort: Cohort, numbers: VakNumbers): GroupCar
     cohort.jaarlaag,
     cohort.groups.flatMap((g) => g.schoolsoort ?? []),
   );
-  const raws = (pick: 'average' | 'se') =>
-    own
-      .map(([id, g]) => numbersInVak(numbers, id, classVak(g))?.[pick]?.raw ?? null)
-      .filter((x): x is number => x !== null);
-  const of = (pick: 'average' | 'se', fmt: VakNumbers['formats']['r']) => {
-    const xs = raws(pick);
+  const numbersOf = own.map(([id, g]) => numbersInVak(numbers, id, classVak(g)));
+  const of = (averages: (Shown | null | undefined)[], fmt: VakNumbers['formats']['r']) => {
+    const xs = averages.flatMap((s) => (s ? [s.raw] : []));
     const stats = xs.length ? statsOfAverages(xs, fmt) : null;
     return { stats, hist: stats ? histogramOfAverages(xs, fmt) : null };
   };
-  const year = of('average', numbers.formats.r);
-  const se = upper ? of('se', numbers.formats.se) : { stats: null, hist: null };
-  return { year: year.stats, se: se.stats, yearHistogram: year.hist, seHistogram: se.hist };
+  const yearOf = (at: Niveau | null) => {
+    const year = of(
+      numbersOf.map((n) => (atNiveau(n?.perNiveau, at) ?? n)?.average),
+      numbers.formats.r,
+    );
+    return { year: year.stats, yearHistogram: year.hist };
+  };
+  const se = upper
+    ? of(
+        numbersOf.map((n) => n?.se),
+        numbers.formats.se,
+      )
+    : { stats: null, hist: null };
+  const niveaus = cohort.groups
+    .map((g) => numbers.groups[g.id]?.perNiveau?.map((p) => p.niveau) ?? [])
+    .find((n) => n.length);
+  return {
+    ...yearOf(null),
+    se: se.stats,
+    seHistogram: se.hist,
+    ...(niveaus && { perNiveau: niveaus.map((niveau) => ({ niveau, ...yearOf(niveau) })) }),
+  };
 }

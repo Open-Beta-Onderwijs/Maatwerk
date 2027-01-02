@@ -4,7 +4,15 @@
 // boot, every tab, create an exam, enter a score, open the rapport.
 
 import { expect, test } from '@playwright/test';
-import { YEAR, examMenuItem, login, readMockJson, watchErrors, withMock } from './helpers';
+import {
+  eenCijfer,
+  YEAR,
+  examMenuItem,
+  login,
+  readMockJson,
+  watchErrors,
+  withMock,
+} from './helpers';
 import { screen } from './views';
 
 interface ScoreFile {
@@ -27,6 +35,7 @@ test('boot, tabs, create exam, enter score, rapport', async ({ page }) => {
   await page.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
   await page.locator('.jl-btn[data-jl="3"]').click();
   await page.locator('.per-btn[data-per="1"]').click();
+  await eenCijfer(page);
   await page.locator('#f-e-next').click();
   await page.locator('#f-esave').click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
