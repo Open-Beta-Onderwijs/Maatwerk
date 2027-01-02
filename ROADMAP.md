@@ -17,8 +17,8 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | M3        | 1.3     | Vakken (with the layout of M4)                              | done: 1.3.0 on 2026-12-24 (archive `docs/archive/M3/`) |
 | M4        | -       | Layout of Leerlingen, Groepen and Toetsen                   | merged into M3 (2026-12-20, M3 decision 31)            |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn                         | done: 1.5.0 on 2026-12-28 (archive `docs/archive/M5/`) |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | current: M6.1 started                                  |
-| M7        | 1.7     | Observaties and Onderwerpen together                        | planned: `FUTURE_PLAN.md`, until M6 is closed out      |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes                 | done: 1.6.0 on 2027-01-02 (archive `docs/archive/M6/`) |
+| M7        | 1.7     | Observaties and Onderwerpen together                        | current: `PLAN.md`, M7.1 is next                       |
 | M8        | 1.8     | Opmerkingen on questions and exams                          | planned: `FUTURE_PLAN.md`, until M7 is closed out      |
 | M9        | 1.9     | Across vakken: leerlijn, Andere vakken, profielkeuzerapport | planned: `FUTURE_PLAN.md`, until M8 is closed out      |
 | M10       | 1.10    | Periode- and jaarrapporten                                  | to plan                                                |
@@ -70,8 +70,9 @@ starting points.
   The RTTI tabs and graphs everywhere follow the taxonomy of the toets (user, 2026-12-28). A sectie will usually
   choose one for all its toetsen. Where toetsen with different taxonomies meet: never one average over two
   taxonomies; a view shows one at a time, with a switch when there are more. Which one shows first is for the planning.
+  Done 2027-01-02 (`docs/archive/M6/PLAN.md` decisions 33-103, steps M6.1-M6.5).
 - **M7 Observaties and Onderwerpen together (1.7):** with onderwerpen in place, an observatie is about a skill that does
-  not belong to one onderwerp. Changes the data format. Planned 2026-12-29 (`FUTURE_PLAN.md`, steps M7.1-M7.4); where the plan
+  not belong to one onderwerp. Changes the data format. Planned 2026-12-29 (`PLAN.md`, steps M7.1-M7.4); where the plan
   differs from the points below, the plan wins.
   - Every observatie gets one of four categories: Gedragsobservaties (homework, attitude in class), Basisvaardigheden
     (lezen, schrijven, rekenen), Metacognitieve vaardigheden (not checking whether the question is answered, not seeing
@@ -90,7 +91,7 @@ starting points.
   whether the student sees it, on the rapport. Berichten stay what they are, communication between teachers about exams
   and PO's (user, 2026-12-28, M5 decision 180). A PO gets one per leerling, and every teacher of the vak can read a note that
   is not shown to the student. Changes the data format and the rapport. Planned 2026-12-30 (`FUTURE_PLAN.md`, steps M8.1-M8.3).
-- **M9 Across vakken (1.9):** planned 2026-12-30 (`FUTURE_PLAN.md`, steps M9.1-M9.5; the design round is open). Where the plan differs from the points
+- **M9 Across vakken (1.9):** planned 2026-12-30 (`FUTURE_PLAN.md`, steps M9.1-M9.5; the design round is done). Where the plan differs from the points
   below, the plan wins: the profielkeuzerapport is built on an advice per vak, by criteria of the sectie.
   - **Leerlijn between secties:** a preferred order between onderwerpen of different vakken: Differentiëren (wiskunde B)
     after Snelheid bepalen met raaklijn (natuurkunde), Krachten (natuurkunde) after Goniometrische functies (wiskunde B).
@@ -108,6 +109,7 @@ starting points.
 - **M11 Jaarovergang, new school and help (1.11):** wizards Jaarovergang and Opzetten nieuwe school for the admins, a
   Rondleiding for new users, and FAQ / Help in the user menu. With the new wiskunde vmbo and the window "Nieuw examenprogramma" from the intake. **Ships before
   2027-08-01,** the start of the next school year; if it gets late, it moves forward in the order.
+  The wizard Jaarovergang follows the rule of M6 decisions 52 and 92: a new mixed klas is refused outside the allowed mixes, also when last year had one (M6.3 e).
 - **M12 Opdrachten editor (1.12):** right before the composer, which uses the same editor.
   - `lib.typ`: a few more standard Typst modules, three more styles for the existing blocks (a sectie chooses), Goed-,
     Fout- and Deels-blokken, and an own module for simple plots of functions (wiskunde). An opdracht with a changed

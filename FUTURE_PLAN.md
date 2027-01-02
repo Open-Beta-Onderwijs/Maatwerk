@@ -1,205 +1,13 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-# Future plan: milestones M7, M8 and M9
+# Future plan: milestones M8 and M9
 
-**Temporary.** Plans of milestones that are planned ahead wait here while `PLAN.md` holds M6; nothing in this file is started before the milestone
-in front of it is closed out. The M6 close-out moves part M7 into the fresh `PLAN.md`, the M7 close-out moves part M8, the M8 close-out part M9; the last one deletes this file
+**Temporary.** Plans of milestones that are planned ahead wait here while `PLAN.md` holds M7; nothing in this file is started before the milestone
+in front of it is closed out. The M7 close-out moves part M8 into the fresh `PLAN.md`, the M8 close-out part M9; the last one deletes this file
 (`docs/process/milestone-closeout.md`, section 6). `/next-step` reads only `PLAN.md`.
 
-- [Part M7: Observaties and Onderwerpen together (1.7)](#part-m7-observaties-and-onderwerpen-together-17), decisions F1 to F18, steps M7.1 to M7.4
 - [Part M8: Opmerkingen on questions and exams (1.8)](#part-m8-opmerkingen-on-questions-and-exams-18), decisions G1 to G23, steps M8.1 to M8.3
 - [Part M9: Across vakken (1.9)](#part-m9-across-vakken-19), decisions H1 to H27, steps M9.1 to M9.5
-
-# Part M7: Observaties and Onderwerpen together (1.7)
-
-Planned in Claude desktop on 2026-12-29, against `main` at `2eda3a30`, before any step of M6 was built. Scope: `ROADMAP.md`.
-
-## M7: when this moves into PLAN.md
-
-1. The decisions below get the next free numbers of the new `PLAN.md`, and "F3" in the step sections becomes that number. Until then cite them as
-   `M7 plan F3`, in no code.
-2. The working rules and the decisions that still hold come from the M6 plan, as at every close-out.
-3. Check the plan against what M6 built, and change the text where it differs:
-   - the overviews: the havo/vwo switch, the switch between taxonomies, "Niveau-analyse", and the files in `ui/src/overview/` and
-     `ui/src/modals/exam-overview/` (M6.4);
-   - Scores invoeren: two columns and the bar with the norm (M6.3); the split of `toets-edit.ts` (M6.3 a);
-   - the rules of Opdrachten genereren, "Cijfer onder …" with two marks (M6.5 c), and the rapport and its goldens (M6.5 b);
-   - `minAppVersion` is 1.6.0 where a folder uses something new of M6; the checks in `validate/` (M6.2 b).
-4. Intake items and parked notes that came up during M6: take along what M7 changes anyway (M6 decision 43).
-5. Choose whether M7 starts with a maintenance step, as M6 did. None is planned here.
-
-## M7: decisions
-
-| #   | Decision                                                                                                                                                                                                                                                                                                                                     | Who                                                    |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| F1  | (2026-12-28, M5 decision 177) **An observatie is about a skill that does not belong to one onderwerp.** Every observatie has one of four categories: Basisvaardigheden (lezen, schrijven, rekenen), Gedrag (homework, attitude), Metacognitief (checking an answer, making a plan), Vakspecifiek, overkoepelend (significantie, rekenfouten) | user (the short names: boards 173 and 174)             |
-| F2  | (2026-12-29) **Existing observaties start as "Zonder categorie".** The window "Observaties indelen" lists them all, so a sectie sorts them in a few minutes; it is not forced. A new or edited observatie must have a category                                                                                                               | user                                                   |
-| F3  | (2026-12-29) **The order is alphabetical everywhere:** the categories (Basisvaardigheden, Gedrag, Metacognitief, Vakspecifiek, and Zonder categorie last), and the observaties by name within a category                                                                                                                                     | user (Zonder categorie last: Claude, tell the user)    |
-| F4  | (2026-12-29) **An observatie can be linked to at most one onderwerp per list** (vak and schoolsoort), optional. A whole subdomein or domein is allowed, for example significantie to the Vaardigheden of natuurkunde                                                                                                                         | user                                                   |
-| F5  | (2026-12-29) **A link never changes the percentage of an onderwerp.** The observatie is only shown with it                                                                                                                                                                                                                                   | user                                                   |
-| F6  | (2026-12-29) **Archive:** an observatie in use cannot be deleted but can go to the archive. It is no longer offered for a toets or rubric that does not have it; where it is already used it can still be ticked, and its results stay. An extra filter on the tab shows the archive, and brings one back                                    | user                                                   |
-| F7  | (2026-12-29) **An observatie that is shared with another sectie** cannot be archived, as it cannot be deleted now: a sectie first takes its own vak out                                                                                                                                                                                      | Claude, tell the user                                  |
-| F8  | (2026-12-29) **An onderwerp or own domein comes back from the archive** through a filter in Instellingen › Eindtermen (intake M5.5)                                                                                                                                                                                                          | user                                                   |
-| F9  | (2026-12-29) **One tab "Onderwerpen en observaties"** (boards 168 A, 169) in the Toetsoverzicht, the groepsoverzicht and the leerlingprofiel: one list, an observatie under its onderwerp, then "Observaties zonder onderwerp" per category. The cards per groep and per cijfergroep stay under it. A PO keeps its own tab Observaties       | user                                                   |
-| F10 | (2026-12-29) **Groepsoverzicht** (board 169): a row per onderwerp, a column per toets with the percentage of the group, and the year last. The year adds up the points of the toetsen; it is not the average of the percentages                                                                                                              | user                                                   |
-| F11 | (2026-12-29) **Leerlingprofiel:** an observatie shows "2 van 3 toetsen" for the chosen years. The table "Observaties per schooljaar" moves from the tab Analyse to under the list, so the comparison between years is not lost                                                                                                               | user (board 169); the table: Claude, tell the user     |
-| F12 | (2026-12-29) **Scores invoeren** (board 171 A): the icon with the name slanted above it, as the rubric categories of a PO. Sorted by category and by name (F3), **without** an extra row for the categories and without lines between them                                                                                                   | user                                                   |
-| F13 | (2026-12-29) **Tab Observaties** (board 173 A): a heading per category that folds, and the filters Categorie and Actief (options Actief, the default, Gearchiveerd and Alle). A yellow bar "… observaties hebben nog geen categorie" with "Indelen…" stands there until all are sorted                                                       | user                                                   |
-| F14 | (2026-12-29) **"Onderwerp onder … %"** (board 176) next to "Cijfer onder …" and "Vraag onder …": it looks at this toets only. The teacher adds the rule by hand; the opdrachten of the onderwerp are already ticked                                                                                                                          | user                                                   |
-| F15 | (2026-12-29) **Its details:** 55% at first, the border of the red colour in the overviews; strictly below, compared with the whole percentage that the overviews show; a student without a result for the onderwerp gets nothing. An onderwerp or a subdomein of the toets can be chosen                                                     | user (55, no result); Claude, tell the user (the rest) |
-| F16 | (2026-12-29) **Rapport:** the observaties stay where they are and in the same order; a linked one names its onderwerp, "(bij Kettingregel)". Categories are not shown to the student                                                                                                                                                         | user                                                   |
-| F17 | (2026-12-29) **Not in M7:** onderwerpen on rubrics                                                                                                                                                                                                                                                                                           | user                                                   |
-| F18 | (2026-12-29) **M7 has four steps.** The app version becomes 1.7.0 in M7.1, before the first write that raises `minAppVersion` (as M6 decision 67). The release is in M7.4                                                                                                                                                                    | Claude, tell the user                                  |
-
-## M7: status
-
-| Step | Title                                                | Size | Status  |
-| ---- | ---------------------------------------------------- | ---- | ------- |
-| M7.1 | Rules and data: category, link, archive, results     | M    | planned |
-| M7.2 | Tab Observaties, Observatie bewerken and the archive | L    | planned |
-| M7.3 | Scores invoeren and the combined tab                 | L    | planned |
-| M7.4 | Opdrachten, rapport, demo and release 1.7.0          | L    | planned |
-
-## M7: steps
-
-The boards 168 to 176 are on the canvas "Maatwerk redesign", page "observaties en onderwerpen (M7)"; the mock files named below are in
-`docs/design/mocks/`. The numbers in the mocks are made up.
-
-### M7.1 Rules and data
-
-**Goal:** every number and every stored field of M7 exists and is tested, without a change on a screen except Gegevenscontrole.
-
-**Decisions:** F1-F7, F10, F11, F14, F15, F18.
-
-**Stop 1 (rules and data format), before any code:** one note, `docs/notes/M7.1-rules.md`, and the user's explicit OK on both halves.
-
-_Data format._ Proposal, all additive:
-
-| Where                        | Field                                                                   | Meaning                                                                                                                                                                          |
-| ---------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `observaties/<id>.json`      | `categorie`: `"basis"`, `"gedrag"`, `"metacognitief"`, `"vakspecifiek"` | absent: Zonder categorie. No migration                                                                                                                                           |
-| `observaties/<id>.json`      | `onderwerpen`: a list of ids, at most one per list                      | an onderwerp, subdomein or domein; absent when empty, as on a question                                                                                                           |
-| `observaties/<id>.json`      | `archief`: `true`                                                       | absent: not in the archive, as in `eindtermen/`                                                                                                                                  |
-| toets, `opdrachtenOnderwerp` | `[{ id, onderwerpen: [id], onder, opdrachten: [opdrachtId] }]`          | next to `opdrachtenCijfer` and `opdrachtenVraag`; the key goes when it is empty. A list of ids, because one choice can stand for a copied onderwerp in the lists of havo and vwo |
-
-**A question for this stop:** when `minAppVersion` goes to 1.7.0. Check first that a 1.6 app keeps the fields when it saves an observatie or a toets.
-If so, recommendation: not for a category or a link (a 1.6 app only does not show them), but at the first archived observatie and the first
-`opdrachtenOnderwerp`. A 1.6 app would offer the archived one again, and would leave out the opdrachten of the rule without a word.
-
-_Rules, with worked examples:_
-
-- the percentage of a groep per toets, and of the year: the points pooled by grade rules 36 and 37, for the toetsen that a groep shows (M6 decisions
-  36 to 38), the best poging, no diagnostic toetsen in the year. A student who came from another groep; a toets of two vakken; both ways of
-  `onderwerpTelling`;
-- "2 van 3 toetsen" in the leerlingprofiel. Proposal: of the chosen toetsen, those that have the observatie and in which the student has a score;
-- "Onderwerp onder … %": 54,5% shows as 55% and is not below 55; empty questions; bonus and diagnostic questions; a rule on a whole
-  subdomein; an onderwerp that is no longer on the toets (the rule stays and says so).
-
-**Sub-tasks:**
-
-- **a. The data format:** version 1.7.0 first (F18), then `model.rs`, `ui/src/domain/types.ts`, the schemas (`observatie.schema.json` misses `toetstypes` too),
-  `data-files-v3.md`, the guard and the synthetic fixtures.
-- **b. Locks and rights in the core:** `eindtermen::gebruik` counts an onderwerp that an observatie or a rule names as in use, also after a split of vmbo-gl
-  and vmbo-tl. The guard on an observatie: one link per list, an id of a list that fits its vakken and schoolsoorten, archiving by F7. Who may do it is
-  who may edit an observatie now (`rights.md`). An archived observatie stays on toetsen, pogingen and rubrics that have it, and is refused on others.
-- **c. Gegevenscontrole:** an unknown category, two links in one list, an unknown onderwerp, a rule without onderwerp or with a percentage outside 1 to 100. In
-  a file under `validate/`.
-- **d. Numbers:** the groep per toets and per year from `pooled_topics` (`crates/maatwerk-grades/src/topics.rs`) through the WASM and the mock, in one batch call per
-  groep. When no function of the crate fits: stop and ask. Measure on a large folder against `docs/perf.md`.
-- **e. The order (F3):** one comparison in `ui/src/domain/`, used by every list of M7.2 and M7.3.
-- **f.** `grade-rules.md` with the approved examples as tests, `rights.md`, `edit-locks.md`, `/step-finish`.
-
-**Stop 2 (numbers), before the merge:** `/numbers-diff`: existing numbers do not change; a table of the new ones next to the examples of stop 1.
-
-**Views touched:** Gegevenscontrole. **Size:** M.
-
-### M7.2 Tab Observaties, Observatie bewerken and the archive
-
-**Goal:** a sectie can sort, link and archive its observaties.
-
-**Decisions:** F1-F4, F6-F8, F13. Mock: `M7ObsScherm` (`scherm`: tab, indelen, bewerken).
-
-**Sub-tasks:**
-
-- **a. Tab Observaties** (board 173 A): headings per category that fold as those of Leerlingen, Groepen and Toetsen; an empty category has no heading;
-  the onderwerp as a pill on the card; the filters Categorie and Actief (Actief, Gearchiveerd, Alle) above Toetstype (`ui/src/screens/observaties/`). With it the parked notes 53 m8
-  rest (tests for the match rules of the search) and 53 n4 (the redraw timer after leaving the tab), because `filter-bar.ts` and the search are
-  touched anyway.
-- **b. Observatie bewerken** (board 174): Categorie with one line that explains the chosen one, required; Onderwerp per list with the picker of M5
-  (`onderwerp-kiezer.ts`), one choice. The picker offers a domein only when it has no subdomeinen; here every whole
-  domein can be chosen too (F4), and exam questions keep what they have. Taking out a vak or schoolsoort also takes out its link, and the window says so. "Archiveren" and "Terughalen", also in the menu of the card,
-  with the reason when it is not possible (F7).
-- **c. Observaties indelen** (board 174): all observaties without a category that the login may edit, four buttons each. Opslaan writes only what was
-  chosen, one file at a time; what a colleague changed meanwhile is kept, and what failed stays in the list. A gast does not see the bar.
-- **d. Offering:** Toets bewerken, Nieuwe toets, Poging toevoegen, the rubric editor and Opdracht bewerken list by category (F3), without archived
-  ones that they do not have already. An archived one that they do have says "gearchiveerd".
-- **e. Archive of onderwerpen (F8):** in Instellingen › Eindtermen the same filter Actief (Actief, Gearchiveerd, Alle), which shows archived onderwerpen and own domeinen, with "Terughalen"
-  (`eindtermen-kaarten.ts`, `eindtermen/wijzig.rs`). An onderwerp under an archived own domein brings the domein back too. Take the item out of the intake.
-- **f.** e2e with a colleague's save while a window is open, keyboard, 1024 px, light and dark; ARIA snapshots; `docs/design/README.md` (4.12, 4.16, 4.21).
-  `/step-finish`.
-
-**Stop:** none planned halfway. For the user's look at the PR: before and after of the views, and the sorting window on a copy of real data.
-
-**Views touched:** Observaties, Observatie bewerken, Observaties indelen (new), Toets bewerken, Nieuwe toets, Poging toevoegen, rubric editor, Opdracht bewerken,
-Instellingen › Eindtermen. **Size:** L.
-
-### M7.3 Scores invoeren and the combined tab
-
-**Goal:** a teacher sees the name of an observatie while scoring, and results per onderwerp and observaties in one place.
-
-**Decisions:** F3, F5, F9-F12; M6 decisions 36-38, 61, 62. Mocks: `M7ScoresScherm` (variant A), `M7OverzichtScherm` (`scherm`: toets, groep, profiel; variant A).
-
-**Sub-tasks:**
-
-- **a. Scores invoeren** (board 171 A): icon and slanted name with `slantHeadHtml` (`ui/src/components/slant-head.ts`), the order of F3, no extra row. A long
-  name ends in "…" and is whole in the tooltip and for a screen reader. The columns for scores and grades do not get wider; the height of the head is
-  measured by the longest name, with a limit. The CSV export follows the same order. **Say in the release notes** that the columns stand in another order than in
-  1.6: who pastes ticks from a spreadsheet has to look.
-- **b. Toetsoverzicht** (board 168 A): the tabs Onderwerpen and Observaties become "Onderwerpen en observaties" (`exam-overview/onderwerpen.ts`, `rtti-obs.ts`). The
-  table Per leerling gets a column per observatie after the onderwerpen. The cards per groep and per cijfergroep stay under it, with the havo/vwo switch of
-  M6. A toets with only a total, without onderwerpen, and the Verzameloverzicht show the observaties alone; without observaties only the onderwerpen.
-- **Halfway:** a and b are done and the tree is green; `/pause` and a fresh session.
-- **c. Groepsoverzicht** (board 169) and the jaarlaag overview: one table; a linked observatie under its onderwerp; a tooltip with the points; the columns of PO's stay for
-  the observaties. The columns are those of the tables now (M6 decision 37). A toets of an other vak or schoolsoort than the list has no onderwerpen in
-  it. The lists load when the tab opens.
-- **d. Leerlingprofiel** (board 169, F11): the observaties in the list, for the buttons of M5 (school year, Onderbouw or Bovenbouw, SE); the table per
-  schooljaar moves here from `profile/analyse.ts`.
-- **e.** An observatie linked to a whole subdomein or domein stands directly under that heading. One that is linked to an onderwerp that the view does not have
-  stands with "Observaties zonder onderwerp", with "bij …" after its name, so none disappears.
-- **f.** e2e, ARIA snapshots, `docs/design/README.md` (4.5, 4.6, 4.10, 4.15). `/step-finish`.
-
-**Stop (numbers), before the merge:** `/numbers-diff`: the results per onderwerp and the counts per observatie are those of before; the new ones of the groep as
-approved in M7.1. Before and after of the views, light and dark.
-
-**Views touched:** Scores invoeren, Toetsoverzicht, Verzameloverzicht, groepsoverzicht, jaarlaag overview, leerlingprofiel. **Size:** L.
-
-### M7.4 Opdrachten, rapport, demo and release 1.7.0
-
-**Goal:** opdrachten follow the result per onderwerp, the demo shows how it all works together, and 1.7.0 is out.
-
-**Decisions:** F14-F16, F18; M5 decisions 184, 193-195. Mock: `M7RegelsItem`.
-
-**Sub-tasks:**
-
-- **a. "Onderwerp onder … %"** in `ui/src/domain/opdrachten.ts` and `modals/opdrachten-genereren/`: the choice of the onderwerpen and subdomeinen of this toets, the
-  percentage, the opdrachten that are linked to it and fit the toets already ticked, and the number of students at once. The reason on the opdracht: "Kettingregel onder
-  55%". Not for a PO or a toets with only a total. A rule with a deleted opdracht or an archived onderwerp keeps working for what is left.
-- **b. Rapport:** "(bij …)" after the name of a linked observatie, by the list of the student; `rapport.typ`, `rapport.rs`, `ui/src/domain/rapport.ts`,
-  `typst-contract.md`. A golden with a linked observatie.
-- **Stop 1 (goldens):** the PDFs before and after in the scratchpad. A rapport without a linked observatie does not change.
-- **c. The demo:** the eight observaties about an onderwerp go (`M5.12-demo-observaties.md`, section 2), their opdrachten are linked to the onderwerp and get a rule; the others get their
-  category from that note, and a few a link. Every opdracht still reaches students. Then the pre-rendered PDFs and the README images again.
-- **d. Docs:** `docs/manual-test.md`, also for a 1.6 app next to 1.7 on one folder; the release notes and "Wat is nieuw": sort your observaties, the new
-  order of the columns, what an older app does. The README, "Van observatie naar opdracht".
-- **Stop 2 (the user):** the manual tests, also on a copy of real data (`.claude/rules/data-format.md`), before the release.
-- **e.** `/step-finish`; after the merge the tag and the draft release (`docs/release.md`). Then `/milestone-closeout`.
-
-**Views touched:** Opdrachten genereren, rapport, the demo. **Size:** L.
-
-### The parked notes and M7
-
-The planning went through `ROADMAP.md`, "Parked notes" (M6 decision 43). Done in M7: 53 m8 rest and 53 n4 (M7.2 a). As far as the changed lines go: lines over 100
-columns, the `u-*` utilities, and files over 500 lines. The others stay parked. They are not marked in `ROADMAP.md` yet, because M6 may still change that list.
 
 # Part M8: Opmerkingen on questions and exams (1.8)
 
@@ -208,13 +16,16 @@ opmerking about one student, on a vraag or on the whole toets, for the student o
 
 ## M8: when this moves into PLAN.md
 
-1. As points 1, 2, 4 and 5 of part M7: "G3" becomes the next free number, and until then it is cited as `M8 plan G3`, in no code.
-2. Check the plan against what M6 and M7 built, and change the text where it differs:
-   - Scores invoeren: the bar with the norm and two columns for the grade (M6.3 f), icon and slanted name (M7.3 a);
-   - the tabs of the Toetsoverzicht and the leerlingprofiel (M6.4, M7.3 b and d);
-   - the rapport: the blocks Observaties and Leeradvies and the goldens (M6.5 b, M7.4 b);
-   - what a gast can read, and the fields in the score file (`overrides` per level, M6.2).
-3. Look again whether `#num` means the same in `lib.typ` (package zero) and in the rapport (package unify).
+1. The decisions below get the next free numbers of the new `PLAN.md`, and "G3" in the step sections becomes that number. Until then cite them as
+   `M8 plan G3`, in no code. The working rules and the decisions that still hold come from the plan before it, as at every close-out.
+2. Check the plan against what M7 built, and change the text where it differs. M6 is done: checked on 2027-01-02 (M6 close-out), the text below follows it.
+   - Scores invoeren: icon and slanted name (M7.3 a), and the split of `group-grid.ts`;
+   - the tabs of the Toetsoverzicht and the leerlingprofiel (M7.3 b and d);
+   - the rapport: the block Observaties and the goldens (M7.4 b);
+   - "Heeft iedereen Maatwerk 1.7?" (M7 decision 64): the question for 1.8 follows it.
+3. Intake items and parked notes that came up before it: take along what the milestone changes anyway (M7 decision 38).
+4. Choose whether the milestone starts with a maintenance step. None is planned here.
+5. Look again whether `#num` means the same in `lib.typ` (package zero) and in the rapport (package unify).
 
 ## M8: decisions
 
@@ -242,7 +53,7 @@ All of 2026-12-30.
 | G18 | **Each poging has its own opmerkingen.** A toets with only a total has only the one on the whole toets. They are not in the CSV export                                                                                                                                                                | user (accepted defaults)                                                         |
 | G19 | **An opmerking counts as use:** a student, a vraag or a toets that has one is locked as one with scores (`edit-locks.md`)                                                                                                                                                                             | Claude, tell the user                                                            |
 | G20 | **Not in M8:** a text for several students at once, search over all opmerkingen, opmerkingen on opdrachten. Berichten stay what they are, between teachers                                                                                                                                            | user (the first; Berichten: M5 decision 180); Claude, tell the user (the rest)   |
-| G21 | **M8 has three steps.** The app version becomes 1.8.0 in M8.1, before the first write that raises `minAppVersion` (as F18). The release is in M8.3                                                                                                                                                    | Claude, tell the user                                                            |
+| G21 | **M8 has three steps.** The app version becomes 1.8.0 in M8.1, before the first write that raises `minAppVersion` (as M7 decision 60). The release is in M8.3                                                                                                                                         | Claude, tell the user                                                            |
 | G22 | **The Leeradvies in Observatie bewerken gets the preview too** (M8.2 g): the same block under the field, drawn as a leeradvies on the rapport. A leeradvies stays full Typst markup; the rules of G8 are only for opmerkingen. No B and I there                                                       | user (2026-12-30); Claude, tell the user (the second half)                       |
 | G23 | **The texts in Instellingen › Taxonomieën get the preview too** (board 184 B, M8.2 h): under the row of the field, over the full width, one at a time and only for the field with the focus. For the uitleg of a niveau that is right under the field. A field with a mistake keeps its orange border | user (2026-12-30)                                                                |
 
@@ -255,6 +66,16 @@ All of 2026-12-30.
 | M8.3 | Overviews, rapport, demo and release 1.8.0 | L    | planned |
 
 ## M8: steps
+
+**From the check against M6** (2027-01-02), to work out in the steps:
+
+- **The question before the first save:** since M6.4 a toets with something new asks "Heeft iedereen Maatwerk 1.6?". M8 raises the version at the first opmerking, so the same question
+  for 1.8 belongs to M8.1 (the rule) and M8.2 a (the window). Proposal: yes, one question at a time. (Claude, tell the user.)
+- **A student in two groepen of one toets** has two rows in Scores invoeren that always show the same (M6 decision 90). An opmerking and its corner are in both at once, also in the column Opm. (M8.2 d, e).
+- **Two marks:** a klas can have two columns for the cijfer, each with its own right click and overwriting. The column Opm. stands after both, and there is one opmerking per toets, not one per mark (M8.2 d).
+- **Instellingen › Taxonomieën** is built (`taxonomieen.ts`, `niveau-teksten.ts` in `ui/src/screens/instellingen/`). A field with a mistake has **no** orange border there now, so M8.2 h makes it (G23 says "keeps").
+  A page without saved texts of OBIT or Bloom shows the default texts as real text: the preview works on those too.
+- **The rapport** has goldens for OBIT, Bloom, Geen and two marks as well; "does not change without visible opmerkingen" holds for those too (M8.3 b).
 
 The boards 177 to 185 are on the canvas "Maatwerk redesign", page "opmerkingen (M8)"; the mock files named below are in
 `docs/design/mocks/`. The names and numbers in the mocks are made up. M8 changes no grade and no other number.
@@ -376,7 +197,7 @@ _Text._ The rules of G8 with worked examples, one list that is the test of the c
 ### The parked notes and M8
 
 The planning went through `ROADMAP.md`, "Parked notes" (M6 decision 43) and the intake. In M8: review 1.0 n9, when it is small (M8.1 b), and point 14 of `edit-locks.md` (M8.1 f). As far as the changed lines go: lines over 100
-columns, the `u-*` utilities, and files over 500 lines. The others stay parked. They are not marked in `ROADMAP.md` yet, because M6 and M7 may still change that list.
+columns, the `u-*` utilities, and files over 500 lines. The others stay parked. They are not marked in `ROADMAP.md` yet, because M7 may still change that list.
 
 # Part M9: Across vakken (1.9)
 
@@ -391,13 +212,15 @@ alphabetical order. No remarks on 191. 195 A and C together, C per periode.
 
 ## M9: when this moves into PLAN.md
 
-1. As points 1, 2, 4 and 5 of part M7: "H3" becomes the next free number, and until then it is cited as `M9 plan H3`, in no code.
-2. Check the plan against what M6, M7 and M8 built, and change the text where it differs:
-   - two marks in a mixed class, the switch between taxonomies and the leerlingprofiel (M6.4);
+1. The decisions below get the next free numbers of the new `PLAN.md`, and "H3" in the step sections becomes that number. Until then cite them as
+   `M9 plan H3`, in no code. The working rules and the decisions that still hold come from the plan before it, as at every close-out.
+2. Check the plan against what M7 and M8 built, and change the text where it differs. M6 is done: checked on 2027-01-02 (M6 close-out), the text below follows it.
    - "Onderwerpen en observaties" in the leerlingprofiel, the categories and the archive of observaties, the links from an observatie to an onderwerp (M7.1, M7.3 d);
    - the tab Opmerkingen, and what the core leaves out of a score file for a gast (M8.1 b): an opmerking never goes to another sectie;
    - the preview of a text and its rules (M8.1 c), when the toelichting of an advice uses them.
-3. Ask whether the school has approved Andere vakken (H5).
+3. Intake items and parked notes that came up before it: take along what the milestone changes anyway (M7 decision 38).
+4. Choose whether the milestone starts with a maintenance step. None is planned here.
+5. Ask whether the school has approved Andere vakken (H5).
 
 ## M9: decisions
 
@@ -427,7 +250,7 @@ All of 2026-12-30, unless a date stands there.
 | H20 | **A criterion without a result** (the toets was not made, a field is empty) is not "no". When it decides, there is no generated advice but "Nog niet te bepalen", with what is missing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Claude, tell the user                                                                                          |
 | H21 | **Vaststellen:** the bestuur of a sectie fixes the advices of a vak. From then on a new grade does not change them, and only then do they stand on the PDF. It can be undone                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Claude, tell the user                                                                                          |
 | H22 | **A toelichting** per advice, optional, a short text that comes on the PDF                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Claude, tell the user                                                                                          |
-| H23 | **M9 has five steps.** The app version becomes 1.9.0 in M9.1, before the first write that raises `minAppVersion` (as F18). The release is in M9.5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Claude, tell the user                                                                                          |
+| H23 | **M9 has five steps.** The app version becomes 1.9.0 in M9.1, before the first write that raises `minAppVersion` (as M7 decision 60). The release is in M9.5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Claude, tell the user                                                                                          |
 | H24 | **Not in M9:** a role for the mentor or decaan, a choice of the student in the app, weights, checks of the rules of a profiel (which vakken go together), an advice on the schoolsoort                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Claude, tell the user                                                                                          |
 | H25 | **The way to the advices** (boards 197 and 198). **Groepsoverzicht,** tab Resultaten: a narrow block "Advies" right after the periode of H26 and before the next one, a column per bovenbouw vak, with "Invullen…" in its heading. A switch "Adviezen tonen" hides and shows the block (user, 2026-12-31). **Toetsen:** in the jaarlaag with advice a card "Profielkeuze-advies" after the toetsen of that periode, as a periode of its own with the name "Advies". Also in the ⋮ menu of a groep card, and "Profielkeuzeadviezen…" in the tab Leerlingen for the overview per klas                                                                                                                                                     | user (the block and the card); the ⋮ menu, Leerlingen and what stands on the card: Claude, tell the user       |
 | H26 | **The admin sets the periode in which the advices are given,** per schoolsoort next to the klas (board 191). Without a periode there is no advice for that schoolsoort: no block and no card                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | user (per schoolsoort, and nothing without a periode: Claude, tell the user)                                   |
@@ -444,6 +267,15 @@ All of 2026-12-30, unless a date stands there.
 | M9.5 | Rapport, overview per klas, export, demo and 1.9.0 | L    | planned |
 
 ## M9: steps
+
+**From the check against M6** (2027-01-02), to work out in the steps:
+
+- **The question before the first save:** the same as for M8, with 1.9, at the first file in `advies/` (M9.1, M9.4). Proposal: yes. (Claude, tell the user.)
+- **A mixed class in a jaarlaag with advice** exists: havo/vwo up to klas 3 and vmbo/havo up to klas 2 (M6 decision 52), and such a student has two averages (`perNiveau` of the core). The open question at stop 1 of
+  M9.1, an advice for one or both, is about these students. In H19 a vmbo/havo class of klas 2 gets the advice for vmbo only, unless the admin sets havo there too.
+- **Which classes count:** the level of a student follows the class of that school year, and a student in two classes has the levels of both (M6 decisions 80 to 82). The command of M9.1 c uses the same.
+- **Groepsoverzicht, tab Resultaten:** the switch Havo/Vwo stands in the header and the two averages in the last columns. The block "Advies" stays by its periode, and does not follow the switch: it is per vak (M9.4).
+- **Toetsen:** cards of toetsen fade between havo and vwo. The card "Profielkeuze-advies" does not fade: its rows are per vak or per groep (M9.4).
 
 ### M9.1 Rules, rights and data
 
@@ -479,7 +311,7 @@ _The rules of an advice._ With worked examples, in `grade-rules.md`:
   most (or at least) … times;
 - the score on an onderwerp: the points of the toetsen of this year pooled, as in the leerlingprofiel, with the choice of the sectie for several onderwerpen
   (`onderwerpTelling`), compared as the whole percentage that is shown. Without a question on it: no result (H20);
-- an observatie counts the toetsen and PO's of this year in which the student got it, as "2 van 3 toetsen" in the leerlingprofiel (M7 plan F11). A toets that does not have the observatie does not count.
+- an observatie counts the toetsen and PO's of this year in which the student got it, as "2 van 3 toetsen" in the leerlingprofiel (M7 decision 53). A toets that does not have the observatie does not count.
   Never given is 0, and that is a result. To decide at the stop: what it is when no toets had the observatie. Proposal: no result;
 - the average is compared as it is shown (`Shown`), so 6,45 that shows as 6,5 is 6,5. Grades: the best poging, without diagnostic toetsen;
 - a level holds when all its criteria hold. From high to low: one "no" goes to the next level; without a "no" but with an unknown one it stops at "Nog niet te
@@ -542,7 +374,7 @@ _The rules of an advice._ With worked examples, in `grade-rules.md`:
   Vakken in alphabetical order. The tab is not there when the login may not see it, and loads when it opens.
 - **c. Observaties of all vakken** below the results, the own vak too, as in board 195 (mock `M9ObsScherm`, variant AC), with the switch "Per vak" and "Per periode"; the choice is kept as the other view choices. An observatie with several `subjects` counts in each vak where it was
   given. A category counts the toetsen with at least one observatie of it, so vakken that use other observaties can still be compared. "Zonder categorie" stands last, and only when it has
-  something. Counts as "2 van 3 toetsen" (M7 plan F11). In "Per vak" an observatie of one vak has no row of its own, but counts in its category.
+  something. Counts as "2 van 3 toetsen" (M7 decision 53). In "Per vak" an observatie of one vak has no row of its own, but counts in its category.
   In "Per periode" stands "6 van 9 toetsen" with a block per toets, in the order of the vakken, because the app does not know which toets came first across vakken; a click names the toets
   and its observaties. The periodes are those of the school (3 to 5); toetsen without a periode stand in a last column "Zonder periode", only when there are any.
 - **d. No comparison:** no average of the klas of another vak, because the teacher does not know that klas. (Claude, tell the user.)

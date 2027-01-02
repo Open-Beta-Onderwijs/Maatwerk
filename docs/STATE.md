@@ -7,28 +7,18 @@ Branch: `chore/M6-closeout`
 
 **Current step: none.** Phases 1-2, M1, M2, M3, M5 and M6 are history: `docs/archive/` (`README.md` says what is where).
 
-M6 is done: M6.1 to M6.5 are merged and tagged, and 1.6.0 was published on 2027-01-02 (`v1.6.0` and `step-M6.5` on a8bb8273). The user approved M6.5 as
-presented that day: "Everything looks good to me". Those are the choices 36 to 55, the Dutch texts, the four new goldens, the samples of the demo and the changed snapshots
-([STATE of M6.5](archive/M6/state/M6.5.md)), and 2 January 2027 as the day of the release.
+M6 is done: M6.1 to M6.5 are merged and tagged, and 1.6.0 was published on 2027-01-02. The user approved M6.5 as presented that day
+([STATE of M6.5](archive/M6/state/M6.5.md), M6 decision 103).
 
 ## Now
 
-The M6 close-out (`docs/process/milestone-closeout.md`):
+The M6 close-out (`docs/process/milestone-closeout.md`) is finished up to its pull request, `chore/M6-closeout` into `main`. The user answered "All fine" on 2027-01-02 to the backlog, the
+lessons and the points of M7 (M7 decisions 45, 49, 53, 57 and 60 to 63).
 
-- [x] 1. Precondition.
-- [x] 2. Archive. `docs/notes/M6-tooltips.md` stays where it is: `taxonomie.test.ts` and `norm-keuze.test.ts` in `ui/tests/domain/` read it.
-- [ ] 3. Backlog: what M6 finished is out of the `ROADMAP.md` intake, four small items are in. **Stop:** the user goes through the 39 points of list 1.
-- [ ] 4. Lessons: eleven proposals are ready (list 2), none is applied. **Stop:** the user picks.
-- [ ] 5. Size check. 6. Next milestone (M7): the fresh `PLAN.md`; list 3 has what to do, the five points to tell the user and what no longer fits after M6. 7. GitHub. 8. Gate and PR.
+**Next action:** the user merges the pull request. Then `/next-step` for M7.1 (`PLAN.md`), which first sets the tag `closeout-M6` on the merge commit. M7.1 begins with six small items
+that need no stop; its stop 1, the rules and the data format, comes before any other code.
 
-**Next action:** the user's answers on lists 1 and 2 and on the five points of list 3 (F3, F7, F11, F15, F18); apply them, then sections 5 to 8. The branch is not pushed and
-has no `PLAN.md` until section 6: do not merge it before that.
-
-**The lists** are on this PC, outside the repository, in the folder `M6-closeout` of the scratchpad of the session: `1-backlog.md`, `2-lessons.md` and `3-m7.md`. When they
-are gone: list 1 is the intake, list 2 comes from the reviews and the Gotchas in `docs/archive/M6/`, list 3 from `FUTURE_PLAN.md`, part M7.
-
-M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: section 6 moves M7 into `PLAN.md`, the M7 close-out M8,
-the M8 close-out M9. The design round of M9 is done.
+M8 and M9 are planned ahead (2026-12-30) in `FUTURE_PLAN.md`. Do not start them: the M7 close-out moves M8 into `PLAN.md`, the M8 close-out M9. The design round of M9 is done.
 
 ## Open questions
 
@@ -40,9 +30,10 @@ the M8 close-out M9. The design round of M9 is done.
 
 ## Still to tell the user
 
-- **The planning of M7:** `FUTURE_PLAN.md`, decisions F7, F18 and the parts of F3, F11 and F15 marked "tell the user".
-- **The planning of M8:** `FUTURE_PLAN.md`, decisions G4, G7, G16, G19, G21 and the parts of G9, G14, G20 and G22 marked "tell the user".
-- **The planning of M9:** `FUTURE_PLAN.md`, decisions H3, H4, H6, H8, H9, H16, H19 to H25, the parts of H15 and H18 marked "tell the user".
+- **M7, four choices from the check against M6:** `PLAN.md`, decisions 64 to 67.
+- **The planning of M8:** `FUTURE_PLAN.md`, decisions G4, G7, G16, G19, G21 and the parts of G9, G14, G20 and G22 marked "tell the user"; and the question for 1.8 under "From the check against M6".
+- **The planning of M9:** `FUTURE_PLAN.md`, decisions H3, H4, H6, H8, H16, H19 to H24, the parts of H9, H15, H17, H18, H25 and H26 marked "tell the user", two in the steps
+  (M9.3 d, M9.5 c), and the question for 1.9 under "From the check against M6".
 
 Choices by Claude in M5 that the user saw only in part. All are built and released; a "no" becomes an intake item.
 
