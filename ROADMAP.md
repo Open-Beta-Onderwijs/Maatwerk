@@ -233,7 +233,7 @@ onderwerpen with one name (review M5.10 m2, except the case of review M5.11 m1).
 Closed by M6: M6.1 did the dashed lines of the RTTI-verloop and "1 punt" (M5 decision 200), the tooltip of an overwritten grade in the
 Toetsoverzicht and by keyboard (review M5.12 n3 and m1), the error toast over Opslaan, M3.2 n5, M3.3 n1, 53b n4 and n6 (checked in the app), M1.1 n4
 and the comments that name the notes of M5; `maatwerk-cli encrypt` and the measuring tools; the time of the tab Onderwerpen; the older review minors
-of phases 1 and 2 (the list: `docs/notes/M6.1-old-minors.md`). M6.5 did M1.1 m1 (a sample rapport for a PO in the demo) and n7 (the node tests
+of phases 1 and 2 (the list: `docs/archive/M6/notes/M6.1-old-minors.md`). M6.5 did M1.1 m1 (a sample rapport for a PO in the demo) and n7 (the node tests
 make the `demo` fixture once; the Vitest test of its results makes its own).
 Dropped at the M3 close-out (user, 2026-12-24): the logo on the rapport and the watermark on
 opdrachten; they stay where they are (M3 decision 120).

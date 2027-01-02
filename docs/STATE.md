@@ -2,34 +2,35 @@
 
 # State
 
-Last updated: 2027-01-02 (M6.5, `/step-finish`)
-Branch: `step/M6.5-taxonomieen-rapport`
+Last updated: 2027-01-02 (close-out of M6)
+Branch: `chore/M6-closeout`
 
-Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
+**Current step: none.** Phases 1-2, M1, M2, M3, M5 and M6 are history: `docs/archive/` (`README.md` says what is where).
 
-M6.1 to M6.4 are done, merged and tagged (`step-M6.1` to `step-M6.4`; STATE of [M6.1](archive/M6/state/M6.1.md), [M6.2](archive/M6/state/M6.2.md),
-[M6.3](archive/M6/state/M6.3.md), [M6.4](archive/M6/state/M6.4.md)). M6.3 and M6.4 are approved as a whole (M6 decisions 96 and 99 to 101). M5 is released
-(1.5.0, 2026-12-28).
+M6 is done: M6.1 to M6.5 are merged and tagged, and 1.6.0 was published on 2027-01-02 (`v1.6.0` and `step-M6.5` on a8bb8273). The user approved M6.5 as
+presented that day: "Everything looks good to me". Those are the choices 36 to 55, the Dutch texts, the four new goldens, the samples of the demo and the changed snapshots
+([STATE of M6.5](archive/M6/state/M6.5.md)), and 2 January 2027 as the day of the release.
 
 ## Now
 
-M6.5 is finished up to its pull request: [STATE of M6.5](archive/M6/state/M6.5.md), [review](reviews/M6.5.md). It is the last step of M6.
+The M6 close-out (`docs/process/milestone-closeout.md`):
 
-**Next, in this order:**
+- [x] 1. Precondition.
+- [x] 2. Archive. `docs/notes/M6-tooltips.md` stays where it is: `taxonomie.test.ts` and `norm-keuze.test.ts` in `ui/tests/domain/` read it.
+- [ ] 3. Backlog. **Stop:** the user goes through the open items of the `ROADMAP.md` intake.
+- [ ] 4. Lessons. **Stop:** the user picks.
+- [ ] 5. Size check. 6. Next milestone (M7): the fresh `PLAN.md`. 7. GitHub. 8. Gate and PR.
 
-1. The user looks at the pull request. **Not seen yet** (M6 decision 102): the choices 36 to 55, the Dutch texts, the four new goldens, the samples of the demo and the
-   changed snapshots. All of them are listed in the STATE of M6.5.
-2. **Stop 2, the manual tests, has not happened.** It comes before the release: the ten at the top of `docs/manual-test.md`, also on a copy of real data. Open are of M6.3 M-TOE-34
-   to 37 and M-GRP-7; of M6.4 M-TOE-38 to 41, M-GRP-8, M-LLN-12 and M-CARD-6; of M6.5 M-TOE-42 to 45, M-TAX-1 to 3, M-DEMO-3 and M-SYNC-10.
-3. The day of the release in "Wat is nieuw" (now 2 januari 2027; `docs/release.md`, section 3).
-4. The user merges; CI on `main` green; the tags `step-M6.5` and `v1.6.0`; the draft release is published (`docs/release.md`).
-5. `/milestone-closeout`.
+**Next action:** the lists for the two stops. The branch has no `PLAN.md` until section 6: do not merge it before that.
 
-M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: the M6 close-out moves M7 into `PLAN.md`, the M7 close-out M8,
+M7, M8 and M9 are planned ahead (2026-12-29 and 30) in `FUTURE_PLAN.md`. Do not start them: section 6 moves M7 into `PLAN.md`, the M7 close-out M8,
 the M8 close-out M9. The design round of M9 is done.
 
 ## Open questions
 
+- **Manual tests of 1.6: no result reported.** Before the release the user said they would run them later (2027-01-02). The ten that matter most are at the top of
+  `docs/manual-test.md`, also on a copy of real data. Of M6.3: M-TOE-34 to 37 and M-GRP-7; of M6.4: M-TOE-38 to 41, M-GRP-8, M-LLN-12 and M-CARD-6; of M6.5:
+  M-TOE-42 to 45, M-TAX-1 to 3, M-DEMO-3 and M-SYNC-10.
 - **Manual tests not run** (user, 2026-12-31): M-SYNC-8, M-SYNC-9, M-TOE-16, M-OPD-13, M-DEMO-1 and M-DEMO-2 (`docs/manual-test.md`). They stay open; the
   list is in the `ROADMAP.md` intake, "Manual tests not run".
 
