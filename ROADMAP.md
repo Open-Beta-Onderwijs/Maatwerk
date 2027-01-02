@@ -162,6 +162,8 @@ for later, without a milestone.
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
   features behind them.
+- **The rapport of a PO (seen on 2027-01-02, M6.5 d):** a projectgroep without a name gives the heading "Projectgroep Projectgroep 3", and a category
+  name of two lines touches the next row of the Scoretabel. Both are of before 1.6; a fix changes the PO goldens.
 - **"1 / 1 punten" on the rapport (review M6.1 n3):** `crates/maatwerk-core/assets/templates/rapport.typ`, for a toets of one point in all.
 
 ### Platform, release and dependencies
@@ -204,7 +206,7 @@ for later, without a milestone.
 ### Code health
 
 - **M6.2 n1:** `compute()` in `crates/maatwerk-core/src/numbers/compute.rs` is some 340 lines; split it in students, per vak and groups.
-- **An edit while RTTI-uitleg saves for another vak (found by reading, M6.1):** `switchVak` in `ui/src/screens/instellingen/rtti-uitleg.ts` saves and
+- **An edit while Taxonomieën saves for another vak (found by reading, M6.1):** `andereVak` in `ui/src/screens/instellingen/taxonomieen.ts` saves and
   then loads the other vak; what is typed in between is lost. Make the fields inert there too, as `settings-menu.ts` does since M6.1.
 - _M6.3._ **M5.7 m4 rest:** `showExamEditor` (`ui/src/modals/toets-edit.ts`) is one function of about 400 lines for three windows; what a
   save writes is out of it (`exam-edit.ts`). **M5.7 n4:** a question with `type: "mc"` and no valid `opties` shows as Open vraag and
@@ -229,7 +231,8 @@ onderwerpen with one name (review M5.10 m2, except the case of review M5.11 m1).
 Closed by M6: M6.1 did the dashed lines of the RTTI-verloop and "1 punt" (M5 decision 200), the tooltip of an overwritten grade in the
 Toetsoverzicht and by keyboard (review M5.12 n3 and m1), the error toast over Opslaan, M3.2 n5, M3.3 n1, 53b n4 and n6 (checked in the app), M1.1 n4
 and the comments that name the notes of M5; `maatwerk-cli encrypt` and the measuring tools; the time of the tab Onderwerpen; the older review minors
-of phases 1 and 2 (the list: `docs/notes/M6.1-old-minors.md`).
+of phases 1 and 2 (the list: `docs/notes/M6.1-old-minors.md`). M6.5 did M1.1 m1 (a sample rapport for a PO in the demo) and n7 (the node tests
+make the `demo` fixture once; the Vitest test of its results makes its own).
 Dropped at the M3 close-out (user, 2026-12-24): the logo on the rapport and the watermark on
 opdrachten; they stay where they are (M3 decision 120).
 
@@ -249,10 +252,6 @@ with the code it touches; take a note out once it is done.
   local copy.
 - `crates/maatwerk-cli/`: `typst compile` has no time limit, and `render-serve` drops warnings in batch answers (developer tools only).
 - `ui/e2e/readme-shots.spec.ts` and its images: **M1.1 n6:** the README PNGs are not optimised (there is no PNG tool in the project).
-- _M6.5._ `tools/fixtures/generate.test.mjs`, `demo.test.mjs`: **M1.1 n7:** `npm test` generates the `demo` fixture twice; a shared temp tree
-  halves it.
-- _M6.5._ `ui/src/demo/renders.ts`, `ui/e2e/demo-renders.spec.ts`: **M1.1 m1 rest:** the PO rapport of the demo has no pre-render and shows the
-  mock's placeholder PDF.
 - Any Rust or TS file: **review 1.0 n62:** lines over 100 columns (144 in Rust and about 320 in TS at 1.0).
 - `crates/maatwerk-core/assets/fonts/`: **5a emoji font:** Noto Color Emoji is still the first version we bundled. A newer one adds emoji and can change how
   the icons of observaties look, in the app and in the rapport.

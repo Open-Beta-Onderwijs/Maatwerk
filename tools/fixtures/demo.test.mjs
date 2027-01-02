@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Checks on the `demo` fixture (PLAN.md M1.1 sub-task a, decisions 30-37). Determinism (same seed,
-// same bytes) is checked by generate.test.mjs against tools/fixtures/manifest.json.
+// Checks on the `demo` fixture (PLAN.md M1.1 sub-task a, decisions 30-37), and that it is the one of
+// tools/fixtures/manifest.json: same seed, same bytes (generate.test.mjs does the other fixtures).
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,7 +15,8 @@ import {
   OPDRACHTEN,
 } from './demo-content.mjs';
 import { PERIODES, TOETS_ONDERWERPEN } from './demo-onderwerpen.mjs';
-import { DEMO_YEARS, buildDemo, generateDemo, gradeEstimate } from './demo.mjs';
+import { BEOORDELING, DEMO_YEARS, buildDemo, generateDemo, gradeEstimate } from './demo.mjs';
+import { treeHash } from './generate.mjs';
 
 const model = buildDemo();
 const VWO = new Set(['V', 'G']);
@@ -26,9 +27,16 @@ const groupFiles = (year) =>
 
 before(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'maatwerk-demo-'));
-  generateDemo(root);
+  generateDemo(root, model);
 });
 after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+test("fixture 'demo' matches tools/fixtures/manifest.json", () => {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(import.meta.dirname, 'manifest.json'), 'utf8'),
+  );
+  assert.deepEqual(treeHash(root), manifest.demo);
+});
 
 test('the current year is 2026-2027, with the five years before it', () => {
   assert.deepEqual(read('config.json').activeYear, '2026-2027');
@@ -577,6 +585,50 @@ test('one toets of the docent is entered for three quarters, with one overwritte
     }
 });
 
+test('the docent of the demo has a class with two marks, a toets with OBIT and one with a Cesuur (M6.5 d)', () => {
+  const now = DEMO_YEARS.at(-1);
+  const joost = DOCENTEN.find((d) => d.rol === 'docent').id;
+  const mine = new Set(
+    groupFiles(now)
+      .filter((g) => g.docenten.includes(joost))
+      .map((g) => g.id),
+  );
+  const examsOf = (year) =>
+    fs.readdirSync(path.join(root, year, 'exams')).map((f) => read(`${year}/exams/${f}`));
+  const nieuw = (e) => e.norm || e.taxonomie || e.questions.some((q) => q.niveau);
+  for (const year of DEMO_YEARS.slice(0, -1))
+    assert.ok(!examsOf(year).some(nieuw), `${year}: before 1.6`);
+
+  const exams = examsOf(now).filter(nieuw);
+  const of = (key) => exams.filter((e) => (e.parent_id ?? e.id) === `wi-${key}-${now}`);
+  for (const key of Object.keys(BEOORDELING)) assert.ok(of(key).length, key);
+  assert.ok(exams.every((e) => e.groepen.some((g) => mine.has(g))));
+  // An inhaal is graded as its original.
+  const [a, b] = of('2-hv-t3');
+  assert.deepEqual(a.norm, b.norm);
+
+  const mixed = examsOf(now).filter(
+    (e) => e.jaarlaag === '2' && e.schoolsoort.includes('Havo') && e.schoolsoort.includes('Vwo'),
+  );
+  assert.ok(mixed.length >= 6);
+  for (const e of mixed) assert.deepEqual(Object.keys(e.norm.apart), ['havo', 'vwo'], e.id);
+  for (const e of mixed.filter((x) => x.opdrachtenCijfer))
+    assert.deepEqual(
+      e.opdrachtenCijfer.map((r) => r.voor),
+      ['havo', 'vwo'],
+      e.id,
+    );
+
+  const obit = exams.filter((e) => e.taxonomie);
+  assert.ok(obit.length);
+  for (const e of obit) {
+    assert.equal(e.taxonomie, 'obit');
+    assert.ok(e.questions.every((q) => q.rtti === ''));
+    assert.deepEqual([...new Set(e.questions.map((q) => q.niveau))].sort(), ['B', 'I', 'O', 'T']);
+  }
+  assert.equal(read('school.json').minAppVersion, '1.6.0');
+});
+
 test('klas 1 havo has an inhaal of a few students, for the verzamelkaart', () => {
   const year = model.years.at(-1);
   const id = `wi-1-h-t3-inhaal-${year.name}`;
@@ -645,7 +697,9 @@ test('the demo pre-renders match the fixture (npm run demo:renders, review M1.1 
       assert.ok(rendered.includes(`${name}.pdf`), `${name}.pdf missing: ${stale}`);
   }
   // Nothing left over from an opdracht that is gone.
-  const known = new Set([...Object.keys(want), 'rapport', 'opdrachten-genereren']);
+  const samples = ['', '-twee-cijfers', '-obit', '-cesuur', '-po'].map((k) => `rapport${k}`);
+  for (const name of samples) assert.ok(rendered.includes(`${name}.pdf`), `${name}: ${stale}`);
+  const known = new Set([...Object.keys(want), ...samples, 'opdrachten-genereren']);
   for (const f of rendered) {
     if (f === 'sources.json') continue;
     const name = f.replace(/(-\d+)?\.(svg|pdf)$/, '');

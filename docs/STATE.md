@@ -2,20 +2,19 @@
 
 # State
 
-Last updated: 2027-01-02 (M6.5 c)
+Last updated: 2027-01-02 (M6.5 d)
 Branch: `step/M6.5-taxonomieen-rapport`
 
 Phases 1-2, M1, M2, M3 and M5 are history: `docs/archive/` (`README.md` says what is where).
 
-M6.1, M6.2 and M6.3 are done, merged and tagged (`step-M6.1`, `step-M6.2`, `step-M6.3`; [STATE of M6.1](archive/M6/state/M6.1.md), [of M6.2](archive/M6/state/M6.2.md),
-[of M6.3](archive/M6/state/M6.3.md)). M6.3 is approved as a whole (M6 decision 96). M5 is released (1.5.0, 2026-12-28).
-
-M6.4 is approved as a whole (M6 decisions 99 to 101; [STATE of M6.4](archive/M6/state/M6.4.md)). Its pull request 55 is open; the user merges. After the
-merge: the tag `step-M6.4` on the merge commit, then merge `origin/main` into this branch, no rebase.
+M6.1 to M6.4 are done, merged and tagged (`step-M6.1` to `step-M6.4`; STATE of [M6.1](archive/M6/state/M6.1.md), [M6.2](archive/M6/state/M6.2.md),
+[M6.3](archive/M6/state/M6.3.md), [M6.4](archive/M6/state/M6.4.md)). M6.3 and M6.4 are approved as a whole (M6 decisions 96 and 99 to 101). M5 is released
+(1.5.0, 2026-12-28).
 
 ## M6.5 Taxonomieën, rapport and release 1.6.0
 
-Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027-01-01. The branch starts from the branch of PR 55 (67e1fbde), not from `main`.
+Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027-01-01. The branch started from the branch of PR 55 (67e1fbde); `main` with the
+merge of PR 55 (77cc6935) is merged in.
 
 **Done:**
 
@@ -33,7 +32,11 @@ Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027
 - **c. "Cijfer onder …"** (the commit "Cijfer onder names the mark"): `ui/src/domain/opdrachten.ts` (`cijferRegels`, `assignOpdrachten`) and
   `ui/src/modals/opdrachten-genereren/`. Tests: `opdrachten-niveaus.test.ts`, `ui/e2e/opdrachten-niveaus.spec.ts`. It solves m2 of the review of M6.4.
 
-**Next action:** sub-task d, the demo (`PLAN.md`), then e, the docs, then `/step-finish` with its pull request (M6 decision 102; no stop in between).
+- **d. The demo** (the commit "the demo has two marks, OBIT and a Cesuur"): `BEOORDELING` in `tools/fixtures/demo.mjs`, for toetsen of the current year
+  only; no student, score or observatie changed. A sample rapport per kind of toets and one for a PO (`ui/src/demo/renders.ts`), **not yet seen by the
+  user**. The sample of an ordinary toets is the same file. The two parked notes are done.
+
+**Next action:** sub-task e, the docs (`PLAN.md`), then `/step-finish` with its pull request (M6 decision 102; no stop in between).
 
 **Choices by Claude** on the go-ahead of 2027-01-02 (M6 decision 102). The user has not seen them and can still change each; behind it the alternative:
 
@@ -48,8 +51,10 @@ Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027
 42. A leerling who gets one of the two marks (a vwo class) reads the sentence of one mark, without the level, and sees one wide histogram. _(Or: "Op
     vwoniveau is je cijfer een …".)_
 43. The "beste 10%" line stands there once when both marks say the same, as on the board. When they differ, a line per level. _(Or: only the best of the two.)_
-44. The N-term of two marks has a decimal ("N=1,0", as on the board); with one mark it stays "N=1", because that rapport may not change.
-45. Geen has the layout of "Alleen totaal": one page with text, the second one empty for printing on two sides.
+44. The N-term of two marks has a decimal ("N=1,0", as on the board); with one mark it stays "N=1", because that rapport may not change. _(Or: also
+    "N=1" with two marks.)_
+45. Geen has the layout of "Alleen totaal": one page with text, the second one empty for printing on two sides. _(Or: the histogram on a second page, as
+    for the other taxonomieën.)_
 46. An overwritten havo cijfer without scores: only that cijfer is named. _(Or: also "op vwoniveau een —".)_
 
 47. **The question of the plan, c:** a rule "Cijfer onder 5,5" of before, on a toets that gets two marks, becomes two rules, one for havo and one for vwo, with the
@@ -58,6 +63,12 @@ Plan: `PLAN.md`, "M6.5 Taxonomieën, rapport and release 1.6.0". Started on 2027
 48. Opening the window saves nothing; the two rules are written with the first change. _(Or: write them at once.)_
 49. A new rule is for the level that has none yet, else for the lower one. _(Or: always the lower one.)_
 50. Back to one mark the level falls away, and two rules that then say the same become one. _(Or: keep both.)_
+
+51. The demo: all toetsen of the havo/vwo class of klas 2 (`HV2Cwi`, of the docent of the demo) have two marks, 2.2 with a Cesuur and the others with the N-term; in
+    klas 3 havo 3.2 has OBIT and 3.4 a Cesuur. _(Or: one toets of each, or Bloom in place of OBIT.)_ The demo still starts with the filter Havo, so the class
+    with two marks shows after "Wis filters". _(Or: start with all schoolsoorten.)_
+52. The demo has sample rapporten for an ordinary toets, two marks, OBIT, a Cesuur and a PO. A toets that a visitor makes with Bloom, Geen or points shows the
+    ordinary sample. _(Or: a sample of every kind.)_
 
 **Dutch texts, not yet approved** (those of the boards are):
 

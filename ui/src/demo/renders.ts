@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Pre-rendered Typst output for the demo (M1.1h, decisions 41-42): `npm run demo:renders`
-// renders the demo fixture's opdrachten, its rubric, one sample rapport and one sample batch of
-// Opdrachten genereren with the real renderer into ./renders/. The demo shows them instead of
+// renders the demo fixture's opdrachten, its rubric, a sample rapport per kind of toets and for a PO, and
+// one sample batch of Opdrachten genereren with the real renderer into ./renders/. The demo shows them instead of
 // the mock's placeholder pages. They do not follow edits: an edited opdracht shows its stored
 // pages, and a new opdracht falls back to the mock's placeholder.
 
@@ -21,8 +21,9 @@ const PDFS = import.meta.glob<string>('./renders/*.pdf', {
 
 /** The rubric's pages and PDF. */
 const RUBRIC = 'rubric';
-/** The sample rapport, shown for every toets. */
+/** The sample rapporten: for every ordinary toets, and for every PO. */
 const RAPPORT = 'rapport';
+const RAPPORT_PO = 'rapport-po';
 /** The sample batch of Opdrachten genereren, shown for every batch of more than one job. */
 const BATCH = 'opdrachten-genereren';
 const opdracht = (id: string) => `opdracht-${id}`;
@@ -62,6 +63,18 @@ async function pdf(name: string): Promise<Uint8Array | null> {
 /** The pre-render for a batch: an opdracht's own PDF for one job, else the sample. */
 export function batchName(jobs: readonly Pick<BatchJob, 'opdrachtId'>[]): string {
   return jobs.length === 1 ? opdracht(jobs[0]!.opdrachtId) : BATCH;
+}
+
+/**
+ * The sample rapport for a toets, by what its rapport says (domain/rapport.ts): two marks, OBIT or a
+ * Cesuur have their own; a kind without a toets in the demo (Bloom, Goed per punt) shows the ordinary one.
+ */
+export function rapportName(info: Record<string, unknown>): string {
+  if (info.norms) return `${RAPPORT}-twee-cijfers`;
+  if (info.taxonomie === 'OBIT') return `${RAPPORT}-obit`;
+  if ((info.norm as { methode?: string } | undefined)?.methode === 'cesuur')
+    return `${RAPPORT}-cesuur`;
+  return RAPPORT;
 }
 
 /**
@@ -106,7 +119,14 @@ export function installRenders(mock: MockApi): void {
   const rapportPdf = m.renderRapportPdf.bind(m);
   m.renderRapportPdf = async (examId, students, info) => {
     const r = await rapportPdf(examId, students, info);
-    await replace(r.pdfPath, RAPPORT);
+    await replace(r.pdfPath, rapportName(info));
+    return r;
+  };
+
+  const poRapportPdf = m.renderPoRapportPdf.bind(m);
+  m.renderPoRapportPdf = async (examId, students, info) => {
+    const r = await poRapportPdf(examId, students, info);
+    await replace(r.pdfPath, RAPPORT_PO);
     return r;
   };
 

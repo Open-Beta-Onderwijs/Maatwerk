@@ -172,7 +172,8 @@ with other questions and a link to a deleted opdracht. `demo` = the public demo'
 students a year who keep their id while moving through the classes, about 6200 files, checked by
 `demo.test.mjs`. Its onderwerpen and leerlijnen are in `demo-onderwerpen.mjs`: the suggestions of the catalogue in the bovenbouw (so
 an update of the catalogue changes this fixture), own domeinen in the onderbouw. One toets, 1.4 of `H1Awi`, is entered for three quarters
-and has one overwritten grade. `beoordeling` (`beoordeling.mjs`, 34 files) = klas 2 of wiskunde with a class havo/vwo, a havo and a vwo
+and has one overwritten grade. In the current year the toetsen of `HV2Cwi` have two marks (2.2 with a Cesuur), 3.2 of klas 3 havo has OBIT and 3.4 a
+Cesuur (`BEOORDELING`). `beoordeling` (`beoordeling.mjs`, 34 files) = klas 2 of wiskunde with a class havo/vwo, a havo and a vwo
 class, and a toets of every taxonomie and cijferbepaling of 1.6; a fixture of its own, so the numbers and hashes of the others stay. `manifest.json` pins a SHA-256 over the generated
 tree (`npm test` checks it). Edge cases: bonus and diagnostic questions, `N`, invalid and
 missing scores, a resit chain with another structure, cluster groups, empty and one-student
